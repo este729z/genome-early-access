@@ -231,10 +231,42 @@ function ai(){
  '<div class="grid2"><section class="box">'+sectionHead('Reviewed data cohort','Technical specification and measurements are eligible in the sample.')+aiRows()+'<div class="panel-total"><strong>'+aiSelected.size+'</strong><div><b>Records selected for the demo package</b><small>Manifest contains synthetic metadata and citations.</small></div></div><div class="actions"><button class="primary" data-action="download" '+(aiSelected.size?'':'disabled')+'>Download demo research package</button>'+askButton('Ask about this cohort','ai')+'</div></section><section class="box">'+sectionHead('Purpose and lineage','Follow the recorded decision behind eligibility.')+'<div class="list"><div class="list-row"><span class="list-mark">✓</span><div class="grow"><strong>Approved demonstration use</strong><p>Technical specification and synthetic test measurements.</p>'+cite('R09','Data-use review')+'</div></div><div class="list-row"><span class="list-mark amber">!</span><div class="grow"><strong>Excluded workforce access inventory</strong><p>Record R12 carries an exclusion for this research use.</p>'+cite('R12','Recorded exclusion')+'</div></div><div class="list-row"><span class="list-mark">◇</span><div class="grow"><strong>Trace any selected record</strong><p>Exact source, path, revision and location accompany each sample entry.</p>'+cite('R04')+' '+cite('R05')+'</div></div></div><div class="muted-note">This demo records a reviewed purpose. Model training and production readiness require further checks in a deployed environment.</div></section></div>';
 }
 const renderers={home,ask,atlas,radar,project,data,ai};
+const baseTitle=document.title;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const isKey=v=>typeof v==='string'&&v.length<=80;
+const FOCUS_ATTRS=['view','radarFilter','node','sourceFilter','source','ai','evidence','ask','action'];
+function focusKey(el=document.activeElement){
+ if(!el||el===document.body||el===main||drawer.contains(el))return null;
+ if(el.id)return '#'+CSS.escape(el.id);
+ for(const k of FOCUS_ATTRS){const v=el.dataset?.[k];if(v!=null)return '[data-'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+CSS.escape(v)+'"]'}
+ return null;
+}
+function restoreFocus(sel,preventScroll=false){
+ if(!isKey(sel))return false;
+ try{const el=document.querySelector(sel);if(el){el.focus({preventScroll});return document.activeElement===el}}catch{}
+ return false;
+}
+function entry(view,focus=null,y=0){return {v:1,view,radarFilter,selectedNode,currentSource,focus,y}}
+function applyState(s){
+ if(isKey(s.radarFilter))radarFilter=s.radarFilter;
+ if(isKey(s.selectedNode))selectedNode=s.selectedNode;
+ if(isKey(s.currentSource))currentSource=s.currentSource;
+}
+function go(view,{focus=null,scroll=false}={}){
+ if(!Object.hasOwn(views,view))return;
+ const cur=history.state;
+ if(cur?.v)history.replaceState({...cur,focus:focusKey(),y:Math.round(scrollY)},'');
+ const next=entry(view,focus,scroll?0:Math.round(scrollY));
+ const same=cur?.v&&cur.view===view&&cur.radarFilter===radarFilter&&cur.selectedNode===selectedNode&&cur.currentSource===currentSource;
+ history[same?'replaceState':'pushState'](next,'','#'+view);
+ render(view,{focus:!focus,scroll});
+ if(focus)restoreFocus(focus);
+}
 function render(view=currentView,{focus=false,scroll=false}={}){
- if(!renderers[view])view='home';
+ if(!Object.hasOwn(renderers,view))view='home';
  if(graphObserver){graphObserver.disconnect();graphObserver=null}
  currentView=view;
+ document.title=views[view]+' – '+baseTitle;
  document.querySelector('#crumb').textContent=views[view];
  document.querySelectorAll('.nav-item').forEach(item=>{let active=item.dataset.view===view;item.classList.toggle('active',active);active?item.setAttribute('aria-current','page'):item.removeAttribute('aria-current')});
  main.innerHTML=renderers[view]()+footer();
@@ -242,7 +274,7 @@ function render(view=currentView,{focus=false,scroll=false}={}){
  if(view==='atlas'){requestAnimationFrame(drawGraph);if(window.ResizeObserver){graphObserver=new ResizeObserver(drawGraph);graphObserver.observe(document.querySelector('#network'))}}
  if(focus)main.focus({preventScroll:true});
 }
-function navigate(view){if(!views[view])return;history.replaceState(null,'','#'+view);render(view,{focus:true,scroll:true})}
+function navigate(view){go(view,{scroll:true})}
 function submitAsk(id,question){
  if(!id||!answers[id]){askHistory.push({id:null,question});lastAsked=null}
  else{askHistory.push({id,question:question||answers[id].question});lastAsked=id}
@@ -287,10 +319,10 @@ document.addEventListener('click',event=>{
  if(d.evidence){openEvidence(d.evidence);return}
  if(d.view){navigate(d.view);return}
  if(d.ask){submitAsk(d.ask);return}
- if(d.radarFilter){radarFilter=d.radarFilter;render('radar');document.querySelector('[data-radar-filter="'+CSS.escape(radarFilter)+'"]')?.focus();return}
- if(d.node){selectedNode=d.node;render('atlas');document.querySelector('#node-'+CSS.escape(selectedNode))?.focus();return}
- if(d.source){currentSource=d.source;dataQuery='';if(drawer.open)drawer.close();navigate('data');return}
- if(d.sourceFilter){currentSource=d.sourceFilter===currentSource?'all':d.sourceFilter;render('data');document.querySelector('#source-select')?.focus();return}
+ if(d.radarFilter){radarFilter=d.radarFilter;go('radar',{focus:'[data-radar-filter="'+CSS.escape(radarFilter)+'"]'});return}
+ if(d.node){selectedNode=d.node;go('atlas',{focus:'#node-'+CSS.escape(selectedNode)});return}
+ if(d.source){currentSource=d.source;dataQuery='';if(drawer.open){lastFocused=null;drawer.close()}navigate('data');return}
+ if(d.sourceFilter){currentSource=d.sourceFilter===currentSource?'all':d.sourceFilter;go('data',{focus:'#source-select'});return}
  if(d.action==='close'){drawer.close();return}
  if(d.action==='about'){openAbout();return}
  if(d.action==='download'){download();return}
@@ -300,13 +332,30 @@ document.addEventListener('submit',event=>{if(event.target.id!=='ask-form')retur
 document.addEventListener('input',event=>{if(event.target.id!=='data-search')return;dataQuery=event.target.value;document.querySelector('#data-table').innerHTML=dataTable()});
 document.addEventListener('change',event=>{
  const target=event.target;
- if(target.id==='source-select'){currentSource=target.value;render('data');document.querySelector('#source-select')?.focus()}
+ if(target.id==='source-select'){currentSource=target.value;go('data',{focus:'#source-select'})}
  if(target.dataset.ai&&(target.dataset.ai==='R04'||target.dataset.ai==='R05')){target.checked?aiSelected.add(target.dataset.ai):aiSelected.delete(target.dataset.ai);const id=target.dataset.ai;render('ai');document.querySelector('[data-ai="'+id+'"]')?.focus()}
 });
 drawer.addEventListener('close',()=>{if(lastFocused?.isConnected)lastFocused.focus();lastFocused=null});
-window.addEventListener('hashchange',()=>render(views[location.hash.slice(1)]?location.hash.slice(1):'home',{scroll:true}));
+window.addEventListener('popstate',e=>{
+ let s=e.state;
+ if(!s?.v){const h=location.hash.slice(1);s=entry(Object.hasOwn(views,h)?h:'home');history.replaceState(s,'')}
+ if(s.currentSource!==currentSource)dataQuery="";
+ applyState(s);
+ if(drawer.open){lastFocused=null;drawer.close()}
+ render(Object.hasOwn(views,s.view)?s.view:'home');
+ scrollTo(0,Number.isFinite(s.y)?s.y:0);
+ if(!restoreFocus(s.focus,true))main.focus({preventScroll:true});
+});
+{
+ const h=location.hash.slice(1),s=history.state?.v?history.state:null;
+ if(s)applyState(s);
+ const view=Object.hasOwn(views,h)?h:'home';
+ history.replaceState(entry(view,null,s?.y||0),'');
+ render(view);
+ if(s?.y)scrollTo(0,s.y);
+}
 window.addEventListener('resize',()=>{if(currentView==='atlas')drawGraph()});
-render(views[location.hash.slice(1)]?location.hash.slice(1):'home');
+
 </script>
 </body>
 </html>
