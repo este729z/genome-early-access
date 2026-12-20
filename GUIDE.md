@@ -1,42 +1,28 @@
 # Start with a finding
 
-**[Open the browser sample](https://este729z.github.io/genome-early-access/)** and follow a finding to its source. Compare the original measurement with the requirement. Open Atlas to see what else is connected. The sample uses prepared results and cannot inspect your files.
+**[Open the interactive tour](https://este729z.github.io/genome-early-access/)**. Choose **Investigate**, select a business question, then open a supporting record. In **Atlas**, choose a relationship to see its evidence. In **Ask**, try “Compare NFS and SMB” and then “Who owns them?”
+
+Northstar Systems is a fictional company. Sentinel is an optional fictional engineering project. All sources and figures are simulated. Browser answers use prepared records and local calculations. No account, model download or connection to your files is needed.
 
 ## Desktop preview guide
 
-These instructions apply once a download is listed in [Desktop availability](README.md#desktop-availability). Use the installer that matches your processor. Keep an internet connection available for the first launch while GENOME retrieves its runtime and local AI.
+[Ubuntu 24.04 Desktop downloads](README.md#desktop-availability) are available now. Other platforms remain in preparation. Use the installer that matches your processor. Keep an internet connection available for the first launch while GENOME retrieves its runtime and local AI.
 
 > **Stop** if a file is reported as malware, damaged, altered or blocked by policy. Do not override those alerts. An unrecognized publisher is a different warning. Continue only for a verified official download on a device where installation is permitted.
 
-### Check the download
-
-Compare the file size and SHA-256 value with the exact release entry. If your file manager provides a checksum tool, select SHA-256. Alternatively, these optional checks read the downloaded file. Replace the path with the actual filename.
-
-| System | Optional integrity check |
-| --- | --- |
-| macOS | `shasum -a 256 "/path/to/installer.dmg"` |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 -LiteralPath "C:\path\to\installer.exe"` |
-| Ubuntu | `sha256sum "/path/to/installer.deb"` |
-
-A match checks the file against the listed release. It cannot establish publisher identity. If anything differs, stop and download a fresh copy from the official release.
-
-### macOS · Apple Silicon
-
-**Open disk image → Applications → GENOME**
-
-The preview uses an ad hoc signature and has not been notarized. If macOS reports only an unidentified developer, review **System Settings → Privacy & Security → Security** after the first attempt. Confirm the app name before choosing **Open Anyway** if offered and permitted. Never disable Gatekeeper.
-
-### Windows · x64 and ARM64
-
-**Settings → System → About → System type** shows the processor architecture. Open the matching installer. The runtime needs virtualization and WSL 2. Windows may ask for administrator approval or a restart to enable these features.
-
-If SmartScreen reports only an unrecognized app, choose **More info** to inspect its identity. Choose **Run anyway** only for a verified preview when allowed. If the option is unavailable, stop. Do not disable security controls.
-
 ### Ubuntu 24.04 Desktop
 
-**Files → Downloads → Open With → App Center or Software Install → Install**
+Use **Settings → System → About** to check the processor. Choose [x64 for Intel or AMD](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb) or [ARM64 for Arm](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb).
 
-Open the matching .deb package. Confirm the system installation prompt, then open GENOME from Applications. A managed computer may require help from its administrator.
+1. In Downloads, open the .deb with **App Center** or **Software Install**.
+2. Choose **Install**. Review Ubuntu’s prompt. A managed computer may require administrator approval.
+3. Open **GENOME** from Applications. Leave your connection active for the first launch. GENOME downloads and verifies about 4.9 GB of runtime and model files automatically. You do not need to assemble the .bin files.
+
+These Early Access packages are unsigned. If you want to verify the installer separately, compare its SHA-256 with the [x64 release](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) or [ARM64 release](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1). A matching checksum confirms file integrity, not publisher identity. The releases also include the evaluation license, third-party notices and corresponding sources.
+
+### macOS and Windows
+
+Installers are in preparation. Use the [browser tour](https://este729z.github.io/genome-early-access/) in the meantime. Follow your organization’s security policies.
 
 ## First launch and recovery
 

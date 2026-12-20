@@ -1,25 +1,39 @@
 <p align="center"><img src="images/genome.svg" width="64" alt=""></p>
 <h1 align="center">GENOME</h1>
-<p align="center"><strong>See how your files connect. Follow a finding back to the exact words behind it.</strong></p>
+<p align="center"><strong>Enterprise data intelligence across files, databases and cloud storage.</strong></p>
+
+<p align="center"><a href="https://este729z.github.io/genome-early-access/"><strong>Explore GENOME instantly</strong></a> · <a href="#desktop-availability"><strong>Download GENOME</strong></a> · <a href="https://este729z.github.io/genome-early-access/#how"><strong>See how it works</strong></a></p>
 
 **[Download for Ubuntu x64 · 3.9 MB](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb)**  ·  **[Download for Ubuntu ARM64 · 3.6 MB](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb)**
 
-**[Explore the interactive sample →](https://este729z.github.io/genome-early-access/)**  ·  [Desktop availability](#desktop-availability)  ·  [Getting started](GUIDE.md)  ·  [Feedback](https://github.com/este729z/genome-early-access/issues/new)
+Find out what you have, who owns it and what depends on it. Follow a finding from the business question to the supporting passage or measurement. Check dates, conflicting records and access requirements before making a decision.
 
-The browser experience uses fictional records and prepared findings. No installation, sign-in or access to your files.
+[![GENOME interactive overview showing simulated storage, growth and access risks](images/enterprise-overview.jpg)](https://este729z.github.io/genome-early-access/)
+
+## Explore a fictional company
+
+The [interactive tour](https://este729z.github.io/genome-early-access/) uses twelve simulated sources at Northstar Systems. All names, records and storage figures are illustrative. The browser performs local calculations and uses prepared answers. It requires no sign-in, live connections or access to your files.
+
+| Start with a question | Follow the evidence |
+| --- | --- |
+| [Where did storage grow fastest?](https://este729z.github.io/genome-early-access/#case-9) | Compare departmental usage over three assessments. |
+| [What could break during a migration?](https://este729z.github.io/genome-early-access/#case-6) | Trace order snapshots to warehouse dispatch in [Atlas](https://este729z.github.io/genome-early-access/#atlas). |
+| [Which data is ready for AI?](https://este729z.github.io/genome-early-access/#ai) | Separate cases approved for retrieval from records awaiting review. |
+| [Why did net orders fall?](https://este729z.github.io/genome-early-access/#case-7) | Reconcile the sales update with returns in the ledger. |
+| [Who can see sensitive reports?](https://este729z.github.io/genome-early-access/#case-4) | Compare a sharing rule with the intended audience. |
+
+[Ask a follow-up](https://este729z.github.io/genome-early-access/#ask) or [browse all ten investigations](https://este729z.github.io/genome-early-access/#cases). The [source inventory](https://este729z.github.io/genome-early-access/#sources) illustrates vendor-neutral analysis across file shares, object stores, collaboration platforms, PostgreSQL and structured APIs. Simulation does not establish vendor certification or live connectivity.
+
+## Inside the desktop application
+
+These screenshots show the bundled fictional engineering example. [Reconstruct the Sentinel project](https://este729z.github.io/genome-early-access/engineering.html) to see how a test exceeded a requirement and affected a release decision.
 
 ![GENOME Home showing a 211 ms result against a 200 ms limit in a fictional engineering project](images/sample-home.jpg)
-
-## Would you release this controller?
-
-Two trials passed. The third took **211 ms**, 11 ms over the limit. A release is on hold. GENOME brings the test report, requirement and decision together so you can see what changed and what still needs investigation.
 
 | Follow the connections | Check the original words |
 | --- | --- |
 | [![Atlas maps a controller pipeline to the event export and its supporting documents](images/sample-atlas.jpg)](images/sample-atlas.jpg) | [![GENOME highlights the exact line reporting the third trial and required limit](images/sample-cited-finding.jpg)](images/sample-cited-finding.jpg) |
 | Explore a dependency and see whether the source describes it as planned, disputed or established. | Open a citation to compare the conclusion with the passage in context. |
-
-These are screenshots of the desktop application with its bundled sample. The browser tour is a separate interactive example.
 
 ## Desktop availability
 

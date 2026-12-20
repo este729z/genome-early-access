@@ -1,372 +1,399 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#102833">
-<link rel="icon" type="image/svg+xml" sizes="any" href="./genome.svg">
-<title>GENOME · Interactive demonstration</title>
-<style>
-:root{color-scheme:light;--ink:#142b33;--muted:#526871;--nav:#102833;--accent:#087e83;--accent-dark:#075c61;--light-teal:#e2f5f3;--line:#dfe8eb;--surface:#fff;--bg:#f4f7f8;--red:#9d3d2d;--red-bg:#faebe6;--amber:#805b15;--amber-bg:#fff4d9;--green:#236d4c;--green-bg:#e7f4ec;--radius:14px;--shadow:0 4px 17px #19374208}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}a{color:var(--accent-dark)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #26b9ae;outline-offset:3px}
-.skip{position:absolute;top:-70px;left:20px;background:white;padding:12px;z-index:20}.skip:focus{top:10px}
-.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
-.sidebar{background:var(--nav);color:#f2faf9;display:flex;flex-direction:column;padding:22px 18px;position:sticky;top:0;height:100vh;z-index:4}
-.brand{display:flex;align-items:center;gap:12px;margin:0 4px 34px;font-size:25px;font-weight:800;letter-spacing:2px}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="description" content="Explore GENOME, a vendor-neutral enterprise data intelligence platform. Follow business questions across a simulated company, from storage and AI readiness to the original records.">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./genome.svg"><title>GENOME · Explore enterprise data</title><style>
+:root{--ink:#14171a;--muted:#5d6560;--paper:#f6faf9;--surface:#fff;--line:#e3dfd5;--teal:#0f7a72;--cobalt:#1f4fd1;--indigo:#4338a8;--amber:#b86e00;--nav:#102833;--nav-ink:#c4f4ee;--focus:#1f4fd1;--warn:#9a3412;--r:6px;--sh:0 1px 2px rgba(20,23,26,.06),0 6px 20px -12px rgba(20,23,26,.18);--ease:160ms cubic-bezier(.2,.7,.2,1);--sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;--serif:"Iowan Old Style","Charter","Georgia",serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{max-width:100%;display:block}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.02em;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:0;text-wrap:pretty;overflow-wrap:break-word}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+a{color:var(--cobalt);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:var(--r)}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:28px;padding:24px 14px;background:var(--nav);color:var(--nav-ink);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px;color:#fff;text-decoration:none;font-weight:700;letter-spacing:.14em;font-size:14px}
+.brand img{width:34px;height:34px;border-radius:4px}
+aside nav{display:flex;flex-direction:column;gap:2px}
+aside nav button{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:var(--r);color:var(--nav-ink);font-size:14px;font-weight:500;transition:background var(--ease),color var(--ease);white-space:nowrap}
+aside nav button span{font:500 11px/1 var(--mono);opacity:.55;letter-spacing:.04em}
+aside nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+aside nav button[aria-current=page]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 #5fd3c3}
+aside nav button[aria-current=page] span{opacity:1;color:#5bdfcb}
+aside :focus-visible{outline-color:#5bdfcb}
+.asidefoot{margin-top:auto;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.12);font-size:12px;opacity:.65}
 
-.workplace{display:flex;gap:11px;align-items:center;margin-bottom:24px;padding:12px 10px;border:1px solid #ffffff1a;border-radius:12px;background:#ffffff06}.initials{display:grid;place-items:center;width:36px;height:36px;background:#1d5256;color:#c6ffed;font-weight:750;border-radius:9px;flex-shrink:0}
-.workplace strong{display:block;font-size:13px}.workplace small{color:#a1bdbd;display:block}
-nav{display:flex;flex-direction:column;gap:3px}.nav-label{margin:0 10px 8px;color:#9cbdba;font-size:10px;letter-spacing:1.7px;font-weight:700;text-transform:uppercase}
-.nav-item{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 10px;border:0;background:transparent;color:#b9d1d0;border-radius:9px;font-size:14px;width:100%;font-weight:550;white-space:nowrap}
-.nav-item span:first-child{font-size:20px;display:inline-grid;place-items:center;width:22px;line-height:1}
-.nav-item:hover,.nav-item.active{color:#fff;background:#25434a}.nav-item.active{box-shadow:inset 3px 0 #7ce2d8}.nav-item .nav-count{margin-left:auto;font-size:11px;background:#2d5558;color:#c2f8ef;padding:1px 6px;border-radius:5px}
-.side-foot{margin-top:auto;padding-top:20px;color:#abc0c0;font-size:12px}.side-foot .status{margin:0 0 12px;color:#bce8dc;display:flex;align-items:center;gap:8px}
-.workspace{min-width:0}.topbar{height:64px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:14px;position:sticky;top:0;z-index:3}
-.breadcrumb{font-weight:650;color:#25434a;font-size:13px}.breadcrumb small{font-size:12px;font-weight:450;color:var(--muted)}.top-tools{display:flex;align-items:center;gap:12px}
-.dot{width:7px;height:7px;border-radius:50%;background:#208b68;display:inline-block;flex-shrink:0}
-.demo-label{display:flex;align-items:center;gap:7px;color:#2c5759;font-size:11px;font-weight:730;text-transform:uppercase;letter-spacing:.6px}
-.top-tools .ghost{font-size:12px;white-space:nowrap}.content{padding:30px;max-width:1500px;margin:0 auto}
-.page-head{margin:0 0 25px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.page-head h1{font-size:31px;line-height:1.15;margin:0 0 8px;letter-spacing:-.9px}.page-head p{margin:0;color:var(--muted)}
-.eyebrow{font-size:10px;font-weight:790;letter-spacing:1.45px;text-transform:uppercase;color:var(--accent-dark);margin:0 0 8px}
-.box{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}.box h2,.box h3{margin:0;color:var(--ink);letter-spacing:-.3px}.box h2{font-size:18px}.box h3{font-size:15px}.sub{color:var(--muted);font-size:13px;margin:5px 0 0}
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);gap:28px;padding:29px;background:linear-gradient(122deg,#102c33,#1b4e51);color:#f7fffc;border-radius:17px;overflow:hidden;margin-bottom:20px;box-shadow:0 10px 30px #1b3d4119}
-.hero .eyebrow{color:#9bdfd9}.hero h2{font-size:29px;letter-spacing:-.9px;line-height:1.16;margin:10px 0 13px;max-width:600px}.hero p{color:#d0e5e5;max-width:600px;font-size:14px;margin:0 0 22px}.hero button{white-space:normal}
-.hero-side{background:#f2fcf913;border:1px solid #d1f7f233;padding:18px;border-radius:12px;display:grid;gap:15px;align-content:center}.hero-side small{color:#b5d6d4}.hero-side p{font-size:12px;margin:0}.hero-side strong{font-size:27px;line-height:1;letter-spacing:-.9px;display:block;color:#fff}.hero-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-compare>div+div{border-left:1px solid #bfece540;padding-left:14px}
-.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
-.primary,.secondary,.ghost,.dark-cta,.text-action,.chip{border-radius:8px;border:1px solid transparent;font-weight:650;padding:9px 13px;font-size:13px;line-height:1.2}
-.primary{background:var(--accent);color:white}.primary:hover{background:var(--accent-dark)}
-.dark-cta{background:#e7fbf4;color:#133b3d}.dark-cta:hover{background:white}.secondary,.ghost,.chip{background:white;border-color:var(--line);color:#26474e}.secondary:hover,.ghost:hover,.chip:hover{border-color:#94bcb9;background:#f2faf8}
-.hero .ghost{background:transparent;color:#ddf3ef;border-color:#b2e2dd60}.hero .ghost:hover{background:#ffffff12}
-.text-action{background:none;color:var(--accent-dark);padding:6px 0;text-align:left}.text-action:hover{text-decoration:underline}
-.status-pill{border-radius:100px;background:var(--light-teal);color:var(--accent-dark);font-size:11px;line-height:1.3;font-weight:700;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.status-pill.red{background:var(--red-bg);color:var(--red)}.status-pill.amber{background:var(--amber-bg);color:var(--amber)}.status-pill.green{background:var(--green-bg);color:var(--green)}.status-pill.gray{background:#ecf0f1;color:#50676b}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}.metric{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.metric .value{font-size:31px;font-weight:730;line-height:1.1;letter-spacing:-1px;margin:7px 0}.metric .label{color:var(--muted);font-size:12px;font-weight:600}.metric .note{color:#577375;font-size:11px;white-space:normal}.metric .value.warning{color:var(--red)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin:20px 0}.grid-equal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.list{display:flex;flex-direction:column;gap:0}
-.list-row{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-top:1px solid #eaf0f1}.list-row:first-child{border-top:none;padding-top:0}.list-mark{display:grid;place-items:center;border-radius:10px;background:var(--light-teal);width:38px;height:38px;flex-shrink:0;font-size:19px;font-weight:650;color:var(--accent-dark)}.list-mark.red{background:var(--red-bg);color:#a44835}.list-mark.amber{background:var(--amber-bg);color:#90651a}.grow{flex:1;min-width:0}.list-row strong{font-size:14px;display:block;margin:0 0 4px}.list-row p{color:var(--muted);margin:0 0 5px;font-size:12px}.list-row .text-action{padding-bottom:0;font-size:12px}
-.sources-mini{margin:18px 0 7px;display:flex;gap:10px}.mini-source{flex:1;display:flex;flex-direction:column;min-width:0;gap:4px;padding:10px;border:1px solid var(--line);background:#f8fbfb;border-radius:9px}.mini-source strong{font-size:12px}.mini-source small{color:var(--muted);font-size:11px}.source-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:#e9f0f3;border-radius:9px;font-size:12px;font-weight:750;color:#396072;flex-shrink:0}.sources-mini .source-icon{width:27px;height:27px;font-size:10px}
-.path-stack{margin-top:20px;position:relative}.path-step{position:relative;padding:3px 0 18px 29px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}.path-step:before{content:"";position:absolute;left:7px;top:11px;height:100%;width:2px;background:#d9e6e5}.path-step:last-child:before{display:none}.path-step:after{content:"";position:absolute;left:2px;top:8px;border-radius:50%;width:12px;height:12px;background:#e7f5ef;border:2px solid #35956b;box-shadow:0 0 0 4px #fff}.path-step.danger:after{background:#faeee8;border-color:#b94e35}.path-step.wait:after{background:#f3f5f5;border-color:#879b9b}.path-step b{display:block;font-size:14px}.path-step small{color:var(--muted);display:block;margin:4px 0;font-size:12px}
-.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:17px}.chip[aria-pressed=true]{background:#dff5ef;border-color:#89c6ba;color:#185d59}
-.finding-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.finding-card{border-top:3px solid #d9e9e8}.finding-card.severe{border-top-color:#ca6b50}.finding-card.caution{border-top-color:#d8a84e}.finding-card h2{font-size:19px;margin:12px 0 7px}.finding-card p{color:var(--muted);font-size:14px}.finding-card .why{background:#f6f9f9;border-radius:9px;padding:12px;margin:15px 0;color:#38545c;font-size:13px}.evidence-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}.cite{border:1px solid #c4e4df;background:#eff9f6;color:#22645f;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:650;line-height:1.2}.cite:hover{background:#d9f1ea}.muted-note{color:#506970;font-size:12px;padding:10px 12px;border-radius:8px;background:#edf3f5}
-.ask-space{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:19px;align-items:start}.prompt-list{display:grid;gap:9px;margin-top:15px}.prompt{background:#fff;border:1px solid var(--line);text-align:left;border-radius:10px;padding:11px 13px;font-size:13px;font-weight:550;color:#37525c}.prompt:hover{border-color:#78b5b2;background:#f4fbfa}
-.ask-form{display:flex;align-items:center;gap:9px;border:1px solid #a9cbca;border-radius:13px;background:white;padding:9px 11px;margin-bottom:13px}.ask-form:focus-within{box-shadow:0 0 0 3px #bce2dd}.ask-form input{flex:1;min-width:0;padding:7px;border:none;outline:none;background:none}
-.message{padding:16px;margin:12px 0;border-radius:12px;background:white;border:1px solid var(--line)}.message.user{background:#e7f4f1;margin-left:34px}.message.answer{margin-right:12px;box-shadow:var(--shadow)}.message h2{margin:6px 0 11px;font-size:20px;letter-spacing:-.5px}.message p{font-size:14px;margin:8px 0}.answer-step{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid #edf1f2}.answer-step .list-mark{width:28px;height:28px;font-size:13px;border-radius:7px}
-.question-evidence{display:grid;gap:8px;margin-top:12px}.question-evidence button{text-align:left;border:1px solid var(--line);padding:10px;background:#f5faf9;border-radius:9px;font-size:12px;font-weight:620}.question-evidence small{display:block;color:var(--muted);font-weight:450;font-size:11px;overflow-wrap:anywhere}
-.graph-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:17px;align-items:start}.network{position:relative;min-height:465px;background:radial-gradient(#cfdfde 1px,transparent 1px) 0 0/16px 16px,#f8fbfb;padding:20px 13px;border:1px solid var(--line);border-radius:13px}.network canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.nodes{display:grid;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:29px 13px;align-items:stretch;z-index:1}.node{border:1px solid #c7d7d8;background:#fff;border-radius:11px;padding:13px 10px;min-width:0;text-align:left;box-shadow:0 4px 9px #253e4910;min-height:103px}.node:hover,.node.selected{border-color:#118a88;box-shadow:0 0 0 2px #b9e6df,0 5px 14px #2b666c16}.node strong{display:block;font-size:12px;line-height:1.4;margin:5px 0}.node small{font-size:10px;color:#567078;display:block;overflow-wrap:anywhere}.node-type{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#52767a;font-weight:750}.node.project{grid-column:2}.node.req{grid-column:1}.node.approval{grid-column:2}.node.test{grid-column:3}.node.release{grid-column:2}.node.ops{grid-column:1}.node.data{grid-column:3}.network-key{display:flex;gap:13px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:11px}.line-key{display:inline-block;width:15px;height:2px;background:#7fa6a6;vertical-align:middle;margin-right:4px}.line-key.alert{background:#c36f54}.selected-details{position:sticky;top:84px}.record-title{font-size:20px!important;margin:11px 0!important}.relationship-list{padding:0;margin:13px 0;list-style:none}.relationship-list li{padding:11px 0;border-top:1px solid var(--line);font-size:12px}.relationship-list li b{display:block}.relationship-list .text-action{font-size:11px}
-.timeline{position:relative;margin:18px 0 0;padding-left:19px;border-left:2px solid #c9dddc}.timeline-item{position:relative;padding:0 0 24px 13px}.timeline-item:before{position:absolute;content:"";width:10px;height:10px;border:2px solid var(--accent);background:white;border-radius:50%;left:-25px;top:4px}.timeline-item:last-child{padding-bottom:2px}.timeline-item h3{margin:3px 0 4px}.timeline-item p{color:var(--muted);font-size:13px;margin:3px 0 7px}.timeline-item .date{color:var(--accent-dark);font-size:11px;font-weight:700;letter-spacing:.3px}.chart{position:relative;background:#f8fbfa;border:1px solid #e2eeee;border-radius:10px;padding:18px 12px;margin:18px 0 12px}.bar-row{display:grid;grid-template-columns:47px 1fr 62px;align-items:center;gap:9px;margin:15px 0;font-size:12px}.bar-track{position:relative;background:#e5eded;height:21px;border-radius:5px}.bar-track .bar{display:block;height:100%;background:#459b87;border-radius:5px}.bar-track .bar.bad{background:#be6a4e}.bar-track:after{content:"";position:absolute;left:80%;top:-6px;height:33px;border-left:2px dashed #657d7d}.bar-row .number{text-align:right;font-weight:700}.chart-caption{color:var(--muted);font-size:11px}
-.table-wrap{overflow:auto;border-radius:10px;border:1px solid var(--line)}table{width:100%;border-collapse:collapse;background:#fff;font-size:12px;min-width:600px}th{text-align:left;background:#f0f5f5;color:#496267;font-size:11px;font-weight:720;padding:13px 14px;white-space:nowrap}td{border-top:1px solid #e8eeee;padding:13px 14px;vertical-align:middle}td strong{font-size:13px}td small{display:block;color:var(--muted);max-width:320px;overflow-wrap:anywhere}tr:hover td{background:#fbfdfc}.table-file{display:flex;align-items:center;gap:10px}.table-actions{display:flex;align-items:center;gap:8px}.input-control{background:white;border:1px solid #cbdcde;border-radius:8px;min-height:39px;padding:8px 10px;font-size:13px}.input-control.search{flex:1;min-width:150px}.source-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}.source-card{cursor:pointer;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:white}.source-card[aria-pressed=true]{background:#ecf7f5;border-color:#88bdb8}.source-card strong{display:block;font-size:14px;margin:10px 0 4px}.source-card small{display:block;color:var(--muted);font-size:12px}
-.ai-rows{display:grid;gap:10px;margin:15px 0}.ai-row{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px}.ai-row input{margin-top:4px;width:17px;height:17px;accent-color:var(--accent)}.ai-row .grow small{display:block;color:var(--muted);font-size:12px}.panel-total{display:flex;align-items:center;gap:15px;background:#edf7f2;padding:14px;border-radius:10px;margin:12px 0}.panel-total strong{font-size:25px;line-height:1}.panel-total small{display:block;color:#437164}
-dialog{max-height:100dvh;border:none;box-shadow:-12px 0 40px #12292f22;padding:0;margin:0 0 0 auto;width:min(490px,100%);max-width:none;height:100%;background:white;color:var(--ink)}
-dialog::backdrop{background:#142c3660}.drawer-inner{min-height:100%;padding:20px 24px;display:flex;flex-direction:column;gap:18px}.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.close{border-radius:8px;border:1px solid var(--line);background:#f4f7f8;display:grid;place-items:center;width:35px;height:35px;font-size:21px}.drawer-inner h2{font-size:23px;letter-spacing:-.7px;line-height:1.2;margin:2px 0}.drawer-inner p{margin:0;color:var(--muted);font-size:13px}.drawer-inner dl{margin:0;display:grid;grid-template-columns:100px 1fr;gap:10px;font-size:12px}.drawer-inner dt{color:var(--muted)}.drawer-inner dd{font-weight:550;margin:0;overflow-wrap:anywhere}.quoted{margin:0;padding:15px;border:1px solid #b9ded7;border-left:4px solid #369b8a;border-radius:8px;background:#edf8f4;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.75 ui-monospace,SFMono-Regular,monospace}.verified-ref{border:1px solid var(--line);border-radius:10px;padding:12px;background:#f5f9f9;overflow-wrap:anywhere}.verified-ref code{font-size:12px;color:var(--accent-dark)}.toast{position:fixed;bottom:22px;right:22px;z-index:50;max-width:calc(100vw - 44px);padding:12px 16px;background:#163d43;color:white;border-radius:10px;box-shadow:0 4px 23px #10283330;display:none;font-size:13px}.toast.visible{display:block}
-footer{margin-top:26px;padding:15px 0;border-top:1px solid var(--line);color:#668083;font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px}
-.empty{padding:24px;color:var(--muted);font-size:13px;text-align:center}
-@media(max-width:1050px){.shell{grid-template-columns:196px minmax(0,1fr)}.sidebar{padding:19px 12px}.content{padding:22px}.topbar{padding:0 22px}.hero{gap:15px;padding:22px}.ask-space,.graph-layout{grid-template-columns:minmax(0,1fr)}.selected-details{position:static}.source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sources-mini{flex-wrap:wrap}.mini-source{min-width:95px}.stats{gap:9px}.metric{padding:12px}}
-@media(max-width:740px){.shell{display:block}.sidebar{height:auto;position:static;padding:13px 14px;gap:8px}.brand{margin:0 0 3px;font-size:21px}.workplace,.nav-label,.side-foot{display:none}nav{display:flex;flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:thin;padding-bottom:3px}.nav-item{width:auto;padding:9px 11px;gap:7px;font-size:12px}.nav-item span:first-child{font-size:17px;width:17px}.nav-item.active{box-shadow:inset 0 -2px #7ce2d8}.nav-count{display:none}.topbar{position:static;padding:0 16px;height:48px}.demo-label{font-size:9px}.breadcrumb small{display:none}.top-tools .ghost{padding:7px 8px}.content{padding:18px 14px}.page-head{align-items:flex-start;margin-bottom:18px}.page-head h1{font-size:25px}.page-head p{font-size:13px}.page-head>.actions{display:none}.hero{grid-template-columns:1fr;gap:16px;padding:21px}.hero h2{font-size:25px}.hero-side{padding:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric .value{font-size:26px}.grid2,.grid-equal,.finding-grid{grid-template-columns:1fr;gap:13px;margin:13px 0}.box{padding:15px}.network{padding:12px 7px;min-height:420px}.nodes{gap:22px 7px}.node{padding:10px 7px;min-height:112px}.node strong{font-size:11px}.node .status-pill{font-size:9px;padding:4px}.source-grid{gap:8px}.list-row .status-pill{font-size:9px;padding:4px 6px}.drawer-inner{padding:20px}.ask-form .primary{padding:9px}.message.user{margin-left:15px}.message.answer{margin-right:0}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-.ubuntu-release{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;padding:14px clamp(14px,3vw,30px);background:var(--light-teal);color:var(--ink);font-size:13px}
-.ubuntu-release p{margin:0 auto 0 0;line-height:1.55}
-.ubuntu-release small{display:block;font-size:12px;color:var(--muted)}
-.ubuntu-release a{color:var(--accent-dark);font-weight:650}
-.ubuntu-links{display:flex;gap:8px;flex-wrap:wrap}
-.ubuntu-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;background:var(--accent-dark);color:white;text-decoration:none;border-radius:8px}
-.ubuntu-links a:hover{text-decoration:underline}
-.ubuntu-release a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-@media(max-width:600px){.ubuntu-links{width:100%}.ubuntu-links a{flex:1 1 auto;justify-content:center}}
-</style>
-</head>
-<body>
-<a href="#main" class="skip">Skip to main content</a>
-<div class="shell">
-  <aside class="sidebar" aria-label="Application navigation">
-    <div class="brand"><img class="genome-logo" src="./genome.svg" width="36" height="36" alt="">GENOME</div>
-    <div class="workplace"><div class="initials">NS</div><div><strong>Northstar Systems</strong><small>Fictional company</small></div></div>
-    <div class="nav-label">Workspace</div>
-    <nav id="nav" aria-label="Workspace sections">
-      <button class="nav-item active" data-view="home"><span aria-hidden="true">⌂</span>Overview</button>
-      <button class="nav-item" data-view="ask"><span aria-hidden="true">✦</span>Ask GENOME</button>
-      <button class="nav-item" data-view="atlas"><span aria-hidden="true">⌘</span>Knowledge Atlas</button>
-      <button class="nav-item" data-view="radar"><span aria-hidden="true">◎</span>Discovery Radar<span class="nav-count">3</span></button>
-      <button class="nav-item" data-view="project"><span aria-hidden="true">▤</span>Project brief</button>
-      <button class="nav-item" data-view="data"><span aria-hidden="true">▦</span>Data & sources</button>
-      <button class="nav-item" data-view="ai"><span aria-hidden="true">◇</span>AI readiness</button>
-    </nav>
-    <div class="side-foot"><div class="status"><span class="dot"></span>12 synthetic records available</div>Interactive offline demonstration<br>Evidence snapshot · 15 Sep 2026</div>
-  </aside>
-  <div class="workspace">
-    <header class="topbar"><div class="breadcrumb"><small>Enterprise intelligence / </small><span id="crumb">Overview</span></div><div class="top-tools"><span class="demo-label"><span class="dot"></span>Fictional project</span><button class="ghost" data-action="about">About demo</button></div></header>
-    <section class="ubuntu-release" aria-label="Ubuntu downloads"><p><strong>GENOME for Ubuntu 24.04 Desktop</strong> · Early Access<small>Unsigned .deb · First launch downloads 4.9 GB. <a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md">Installation guide</a></small></p><div class="ubuntu-links"><a href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb">Download x64 <span aria-hidden="true">↓</span></a><a href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb">Download ARM64 <span aria-hidden="true">↓</span></a></div></section>
-    <main id="main" class="content" tabindex="-1"></main>
-  </div>
-</div>
-<dialog id="drawer" aria-label="Evidence details"><div class="drawer-inner" id="drawer-content"></div></dialog>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
+.workspace{min-width:0;display:flex;flex-direction:column}
+.workspace>header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px clamp(16px,4vw,48px);background:rgba(250,248,243,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.org{font-weight:650;font-size:14px}
+.sim,.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:500;white-space:nowrap}
+.sim::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.download{margin-left:auto;padding:7px 14px;border:1px solid var(--ink);border-radius:var(--r);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none;transition:background var(--ease),color var(--ease)}
+.download:hover{background:var(--ink);color:var(--paper)}
+main{flex:1;width:100%;max-width:1240px;padding:clamp(20px,2.6vw,34px) clamp(16px,4vw,48px) 64px;display:flex;flex-direction:column;gap:clamp(22px,2.4vw,32px)}
+.workspace>footer{padding:24px clamp(16px,4vw,48px);border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+.hero{max-width:900px;display:grid;gap:14px}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,5vw,46px);line-height:1.06;letter-spacing:-.025em}
+.hero p{font-size:clamp(16px,1.6vw,18px);color:var(--muted);max-width:62ch}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 18px;border-radius:var(--r);font-weight:600;font-size:14px;text-decoration:none;border:1px solid transparent;transition:background var(--ease),border-color var(--ease),transform var(--ease)}
+.primary{background:var(--ink);color:var(--paper)}
+.primary:hover{background:var(--teal)}
+.secondary{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.secondary:hover{border-color:var(--ink)}
+.primary:active,.secondary:active{transform:translateY(1px)}
+.link,.cite{color:var(--cobalt);font-weight:600;font-size:14px;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--cobalt) 35%,transparent);text-underline-offset:4px;transition:text-decoration-color var(--ease)}
+.link:hover,.cite:hover{text-decoration-color:currentColor}
+.cite{display:inline;font-size:.8em;font-weight:500;vertical-align:baseline;padding:0 2px}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stat{display:grid;gap:4px;padding:20px;background:var(--surface);min-width:0;transition:background var(--ease)}
+.stat:hover{background:#f4f1ea}
+.stat small{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stat strong{font:600 clamp(24px,2.6vw,32px)/1.1 var(--serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--teal);font-weight:500}
+
+.split{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px}
+.split>*{min-width:0}
+.panel{min-width:0;padding:clamp(18px,2.4vw,28px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);display:flex;flex-direction:column;gap:18px}
+.heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+.heading h2{font-size:clamp(19px,2vw,22px)}
+.chart{width:100%;height:auto;overflow:visible}
+.chart text{font:12px var(--sans);fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:10px;height:10px;border-radius:2px;flex:none}
+
+.barlist{display:grid;gap:6px}
+.barlist button{display:grid;gap:7px;width:100%;padding:10px;margin:0 -10px;width:calc(100% + 20px);border-radius:var(--r);transition:background var(--ease)}
+.barlist button:hover{background:#f6f3ec}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;min-width:0}
+.line span{min-width:0;overflow-wrap:anywhere}
+.line b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{height:8px;background:#eeeae1;border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:inherit;transition:width 400ms ease}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);transition:border-color var(--ease),box-shadow var(--ease),transform var(--ease)}
+.card:hover{border-color:var(--ink);box-shadow:var(--sh);transform:translateY(-2px)}
+.card small{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.card h3{font-size:18px}
+.card p{font-size:14px;color:var(--muted)}
+.card .link{margin-top:auto}
+
+.row{display:flex;align-items:center;gap:16px;width:100%;padding:14px 4px;border-bottom:1px solid var(--line);transition:background var(--ease)}
+.row:hover{background:#f6f3ec}
+.rank{flex:none;width:2ch;font:600 18px/1 var(--serif);color:var(--muted);font-variant-numeric:tabular-nums}
+.row>div{flex:1;min-width:0;display:grid}
+.row strong{font-weight:600;overflow-wrap:anywhere}
+.row small{color:var(--muted);font-size:13px}
+.arrow{flex:none;color:var(--muted);transition:transform var(--ease),color var(--ease)}
+.row:hover .arrow{transform:translateX(3px);color:var(--ink)}
+
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13px;font-weight:500;transition:all var(--ease)}
+.pills button:hover{border-color:var(--ink)}
+.pills button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+.sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.source{display:grid;gap:6px;min-width:0;padding:16px;border:1px solid var(--line);border-left:3px solid var(--indigo);border-radius:var(--r);background:var(--surface);transition:border-color var(--ease)}
+.source:hover{border-color:var(--indigo)}
+.source p{font-size:13px;color:var(--muted)}
+
+.callout{padding:16px 18px;border-left:3px solid var(--teal);background:color-mix(in srgb,var(--teal) 7%,var(--surface));border-radius:0 var(--r) var(--r) 0;font-size:15px}
+.quote,dialog blockquote{margin:0;padding:4px 0 4px 18px;border-left:2px solid var(--ink);font:italic 400 clamp(17px,1.8vw,20px)/1.45 var(--serif)}
+
+.askform{display:flex;flex-wrap:wrap;gap:10px}
+.askform input{flex:1 1 220px;min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color var(--ease)}
+.askform input:hover{border-color:#bfb9ab}
+.askform input:focus-visible{outline:3px solid var(--focus);outline-offset:0;border-color:var(--focus)}
+.askform input::placeholder{color:#8a8f8a}
+.turn{display:grid;gap:8px;padding:18px 0;border-top:1px solid var(--line)}
+.turn h3{font-size:15px}
+
+.graph-scroll{overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);-webkit-overflow-scrolling:touch}
+.network{display:block;min-width:720px;max-width:none;height:auto}
+.network text{font:12px var(--sans);fill:var(--ink);pointer-events:none}
+.network g[role=button]{cursor:pointer;outline:none}
+.network g[role=button] circle,.network g[role=button] rect{transition:stroke-width var(--ease),opacity var(--ease)}
+.network g[role=button]:hover circle,.network g[role=button]:hover rect{stroke:var(--ink);stroke-width:2}
+.network g[role=button]:focus-visible circle,.network g[role=button]:focus-visible rect{stroke:var(--focus);stroke-width:4}
+
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--ink);font:600 12px/1 var(--mono)}
+.muted{color:var(--muted)}
+.warning{padding:12px 16px;border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);background:color-mix(in srgb,var(--amber) 9%,var(--surface));border-radius:var(--r);color:var(--warn);font-size:14px}
+
+dialog#detail{width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 48px);padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px -20px rgba(20,23,26,.4)}
+dialog#detail[open]{display:grid;gap:16px}
+dialog::backdrop{background:rgba(16,39,31,.45)}
+.close{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r);font-size:20px;color:var(--muted)}
+.close:hover{background:#f2efe8;color:var(--ink)}
+dialog dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0;font-size:14px}
+dialog dt{color:var(--muted)}
+dialog dd{margin:0;overflow-wrap:anywhere}
+
+@media (max-width:1024px){.split{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+.app{grid-template-columns:minmax(0,1fr)}
+aside{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 12px;overflow:visible}
+.brand{flex:none;padding:4px}
+aside nav{flex-direction:row;flex:1;min-width:0;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;gap:4px}
+aside nav::-webkit-scrollbar{display:none}
+aside nav button{width:auto;flex:none;scroll-snap-align:start;padding:8px 12px}
+aside nav button[aria-current=page]{box-shadow:inset 0 -2px 0 #5fd3c3}
+.asidefoot{display:none}
+.workspace>header{position:static}}
+@media (max-width:520px){
+body{font-size:15px}
+.stats{grid-template-columns:minmax(0,1fr)}
+.brand{font-size:12px;gap:6px}
+.download{margin-left:0}
+.actions>.primary,.actions>.secondary,.askform .primary{flex:1 1 100%}
+dialog dl{grid-template-columns:minmax(0,1fr)}
+dialog dd{margin-bottom:6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.card:hover,.row:hover .arrow{transform:none}}
+@media (forced-colors:active){aside nav button[aria-current=page],.pills button[aria-pressed=true]{outline:2px solid CanvasText}}
+
+.skip{position:fixed;left:-10000px;top:0;background:white;padding:12px;z-index:30}.skip:focus{left:0}
+.trend{display:flex;align-items:flex-end;gap:12px;flex:1;background:repeating-linear-gradient(to top,transparent,transparent 43px,#eef2ef 44px);padding:15px 0 0}
+.column{flex:1;display:grid;justify-items:center;gap:8px;text-align:center;font-size:13px}
+.column i{width:65%;border-radius:5px 5px 0 0}.column:hover i{filter:brightness(.85)}
+.column span{color:var(--muted)}.barlist .track,.source .track{display:block;width:100%}
+main:focus,.turn:focus{outline:none}main{overflow-wrap:anywhere}select{max-width:100%;padding:10px;font:inherit;background:white;border:1px solid var(--line);border-radius:5px;color:var(--ink)}
+button.row>div,button.stat,button.card{min-width:0}.row small,.row strong{display:block}.row{text-align:left}.row .arrow{margin-left:auto}.graph-scroll{max-width:100%;overflow-x:auto}
+.cite{overflow-wrap:anywhere;max-width:100%}.actions{min-width:0}.askform input{min-width:0}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:13px}.stat strong{font-size:23px}.stat span{font-size:12px}.workspace>header{gap:8px 12px}.sim{order:3;width:100%}.download{margin-left:auto}.hero h1{font-size:32px}.network{display:none}.graph-scroll{display:none}.row{gap:8px}.hero{gap:14px}.hero .primary,.hero .secondary{justify-content:center}.column{font-size:12px}.trend{gap:6px}}
+@media(max-width:600px){.column i{max-height:none}.column{gap:4px}.trend{background:none}.column i{transform-origin:bottom}.hero .actions{gap:10px}}
+@media(min-width:1025px){.split .barlist button{padding-block:7px}.split .panel{gap:12px}.barlist .line{font-size:14px}}
+@media(min-width:761px){.brand img{width:38px;height:38px}}
+</style></head>
+<body><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#home" aria-label="GENOME home"><img src="genome.svg" alt="">GENOME</a><nav aria-label="Explore GENOME"></nav><div class="asidefoot">Northstar Systems<br>Fictional enterprise<br>15 September 2026</div></aside>
+<div class="workspace"><header><span class="org">Simulated data</span><span class="sim">Northstar Systems · Fictional company</span><a href="#download" class="download">Download GENOME</a></header>
+<main id="main" tabindex="-1"></main>
+<footer>Illustrative workflows · No live connections or AI · <a href="https://github.com/este729z/genome-early-access">GENOME on GitHub</a> · <a href="engineering.html">Fictional engineering project</a></footer></div></div>
+<dialog id="detail" aria-labelledby="proof-title"></dialog>
+<template id="downloads"><div class="actions"><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb">Download x64 <span aria-hidden="true">↓</span></a><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb">Download ARM64 <span aria-hidden="true">↓</span></a></div></template>
 <script>
 'use strict';
-const sources=[
- {id:'docs',abbr:'SP',name:'Project workspace',kind:'SharePoint demo',detail:'Project governance',count:3},
- {id:'nas',abbr:'FS',name:'Engineering vault',kind:'NFS demo',detail:'Test & design',count:3},
- {id:'archive',abbr:'AZ',name:'Archive library',kind:'Azure object demo',detail:'Versioned records',count:3},
- {id:'ops',abbr:'OP',name:'Operations share',kind:'SMB demo',detail:'Handover & planning',count:3}
+const rows=[
+['Dell PowerScale / OneFS','Design archive','Engineering','Maya Patel',38,42,48,60,'Photos and design revisions','powerscale onefs dell'],
+['SMB','Operations share','Operations','Luis Vega',18,19,21,32,'Shift handovers and exports','smb'],
+['NFS','Engineering vault','Engineering','Maya Patel',15,16,18,24,'Validation and test data','nfs'],
+['S3-compatible','Order history','Operations','Luis Vega',20,22,25,40,'Nightly order snapshots','s3'],
+['Azure Blob','Archive library','Engineering','Nora Chen',9,10,11,20,'Retired specifications and approvals','azure'],
+['Google Cloud Storage','Support corpus','Support','Leah Park',7,8,10,16,'De-identified support cases','gcs google cloud storage'],
+['SharePoint','Project workspace','Engineering','Nora Chen',5,5,6,10,'Decision registers and charters','sharepoint'],
+['OneDrive','People exports','People','Dina Ali',2,3,3,6,'Benefits reconciliation','onedrive'],
+['Google Drive','Service playbooks','Support','Leah Park',4,4,5,8,'Procedures and escalation guides','google drive'],
+['Local folders','Field notebooks','Operations','Luis Vega',2,2,2,4,'Technician notes','local folders'],
+['PostgreSQL','Orders database','Finance','Iris Kim',11,12,14,20,'Orders, returns and billing','postgres postgresql'],
+['HTTPS records API','Service registry','Operations','Evan Fox',1,1,1,2,'Service owners and dependencies','api https']
 ];
-const records=[
- {id:'R01',source:'docs',name:'Sentinel project charter',file:'S17-charter.md',path:'/projects/sentinel/S17-charter.md',type:'Project mandate',owner:'Nora Chen',date:'2026-09-02',revision:'r03',locator:'Lines 7–10',text:'Project ID: PRJ-S17\nPilot release: 2026-09-18\nRelease requires an approved safety review and passing pressure-control validation.\nAccountable owner: Nora Chen.'},
- {id:'R02',source:'docs',name:'Release decision register',file:'release-decisions.csv',path:'/projects/sentinel/release-decisions.csv',type:'Decision register',owner:'Nora Chen',date:'2026-09-15',revision:'r07',locator:'Row 9, columns B–E',text:'DEC-S17-14 | 2026-09-15 | HOLD\nTrial 3 exceeds the 200 ms acceptance limit. Reopen the release decision after a passing retest and renewed approval.'},
- {id:'R03',source:'docs',name:'Safety review renewal',file:'renewal-request.md',path:'/projects/sentinel/renewal-request.md',type:'Review request',owner:'Eli Morgan',date:'2026-09-14',revision:'r01',locator:'Lines 4–6',text:'Approval renewal requested for PRJ-S17.\nReview status: Pending.\nEli Morgan will submit a new safety determination.'},
- {id:'R04',source:'nas',name:'Pressure-control specification',file:'REQ-S17-pressure.md',path:'/engineering/sentinel/specifications/REQ-S17-pressure.md',type:'Requirement',owner:'Maya Patel',date:'2026-09-03',revision:'r04',locator:'Section 3, requirement REQ-S17-08',text:'Requirement ID: REQ-S17-08\nMaximum valve closure time: 200 ms.\nValidation requires a recorded measurement against this limit.'},
- {id:'R05',source:'nas',name:'Closure validation results',file:'S17-closure-trials.csv',path:'/engineering/sentinel/tests/S17-closure-trials.csv',type:'Test dataset',owner:'Maya Patel',date:'2026-09-13',revision:'r02',locator:'Row 4, columns B–E',text:'TEST-S17-08 | Trial 3 | 211 ms | 200 ms | FAIL',rows:[['1','186 ms','200 ms','PASS'],['2','194 ms','200 ms','PASS'],['3','211 ms','200 ms','FAIL']]},
- {id:'R06',source:'nas',name:'Retest procedure',file:'S17-retest.md',path:'/engineering/sentinel/tests/S17-retest.md',type:'Procedure',owner:'Maya Patel',date:'2026-09-15',revision:'r01',locator:'Lines 5–8',text:'Retest plan: TEST-S17-08\nInspect the actuator, adjust the closure profile and repeat validation.\nMaya Patel owns the retest. No new result has been recorded.'},
- {id:'R07',source:'archive',name:'Recorded safety approval',file:'S17-safety-approval.txt',path:'/approvals/sentinel/2026/S17-safety-approval.txt',type:'Approval',owner:'Eli Morgan',date:'2026-08-12',revision:'r02',locator:'Lines 5–7',text:'Approval status: Approved\nApproval valid through: 2026-09-12\nApproval valid from: 2026-08-12'},
- {id:'R08',source:'archive',name:'Earlier pressure-control specification',file:'REQ-S17-pressure-r03.md',path:'/archive/sentinel/specifications/REQ-S17-pressure-r03.md',type:'Superseded specification',owner:'Maya Patel',date:'2026-08-28',revision:'r03',locator:'Header and section 3',text:'Revision: R03\nRequirement ID: REQ-S17-08\nMaximum valve closure time: 230 ms.\nArchive role: superseded by R04.'},
- {id:'R09',source:'archive',name:'Data-use review',file:'S17-data-use.md',path:'/approvals/sentinel/data-use-review.md',type:'Purpose review',owner:'Robin Park',date:'2026-09-11',revision:'r01',locator:'Lines 10–13',text:'Approved demonstration use: synthetic test measurements and technical specification.\nExclude individual access logs and employee identifiers from the demonstration research package.'},
- {id:'R10',source:'ops',name:'Pilot operations handover',file:'pilot-handover.md',path:'/operations/sentinel/pilot-handover.md',type:'Workflow',owner:'Sam Rivera',date:'2026-09-15',revision:'r05',locator:'Step 4, Lines 14–17',text:'Workflow step 4: Pilot deployment.\nPrerequisite: Release decision marked GO.\nStatus: Waiting for release authorization.\nOperations owner: Sam Rivera.'},
- {id:'R11',source:'ops',name:'Capacity planning note',file:'sentinel-capacity-plan.md',path:'/operations/sentinel/sentinel-capacity-plan.md',type:'Business measure',owner:'Robin Park',date:'2026-09-10',revision:'r02',locator:'Section 2, Lines 5–7',text:'Planning estimate: 8 pilot sites.\nProduction rollout estimate requires pilot completion.\nThis note records a planning estimate, without committed rollout capacity.'},
- {id:'R12',source:'ops',name:'Access inventory',file:'access-inventory.csv',path:'/operations/sentinel/access-inventory.csv',type:'Restricted-use inventory',owner:'Robin Park',date:'2026-09-11',revision:'r01',locator:'Review classification',text:'Collection: synthetic workforce access events.\nRecorded use decision: exclude from research package.\nIndividual identifiers are omitted from this demo.'}
+const dates=['15 Jul','15 Aug','15 Sep'],ids=rows.map((_,i)=>i),sum=(a,k)=>a.reduce((t,i)=>t+rows[i][k],0),fmt=n=>Number(n.toFixed(1)).toLocaleString('en-US'),pct=(a,b)=>b?fmt(100*a/b)+'%':'—';
+const facts=[
+[0,'archive-audit.csv','Digest groups · 15 Sep','Of 48 TB used, 8 TB are additional identical versions. Legal hold covers 2 TB of those copies. All removals require owner review.'],
+[3,'snapshot-policy.md','Recovery · section 2','Keep order snapshots for 90 days. These are disaster-recovery copies, not candidates for deduplication.'],
+[5,'corpus-review.csv','September cohort · row 3','10,000 support cases. 8,400 passed redaction and are approved for internal retrieval evaluation. 1,600 await review. No training permission.'],
+[8,'service-playbook.md','Support · policy 4','Use approved cases with the service team only. Test answer quality against the escalation guide before use.'],
+[2,'S17-closure-trials.csv','13 Sep · trials 1–3','Valve closure: 186 ms, 194 ms, 211 ms. Acceptance limit: 200 ms. The third trial failed.'],
+[6,'release-decisions.csv','15 Sep · row 9','DEC-S17-14 | HOLD. Reopen after a passing retest and renewed approval.'],
+[4,'S17-safety-approval.txt','12 Aug · lines 5–7','Approval status: Approved. Valid from 12 August through 12 September 2026.'],
+[7,'benefits-access.csv','Access review · row 8','A link for all employees covers 36 benefits reports. The intended group is People Operations. No external access or download is established.'],
+[11,'services.json','Benefits review · policy','Benefits exports are restricted to People Operations. Business owner: Dina Ali.'],
+[10,'order-jobs.sql','Order export · schedule','Billing reads Orders at 01:00 UTC. At 02:00 UTC the exporter writes order snapshots to S3-compatible storage.'],
+[11,'services.json','Fulfilment · dependencies','Dispatch reads the latest order snapshot at 03:00 UTC. Without it, warehouse pick lists are delayed. Service owner: Evan Fox.'],
+[1,'migration-plan.md','Cutover · proposed','Move order snapshots to a new bucket. Retain the original reader through validation. Cutover is proposed, not approved.'],
+[10,'monthly-close.csv','Net orders · August and September','August: $1,200,000 gross less $90,000 returns. September: $1,260,000 gross less $165,000 returns. USD, same reporting scope.'],
+[1,'sales-update.md','September headline','Gross orders rose 5% over August. Returns are excluded from this headline.'],
+[9,'field-note.txt','12 Sep · recovery route','For a missing pick list, check the 02:00 snapshot before retrying Dispatch. Luis Vega owns the handover.'],
+[8,'recovery-guide.md','Revision 6 · 14 Sep','A retry requires a validated snapshot and warehouse approval. Do not backfill while the exporter is running.'],
+[2,'REQ-S17-pressure.md','Revision 4 · requirement 08','Maximum valve closure time: 200 ms. Validation requires a recorded measurement.']
 ];
-const byId=id=>records.find(record=>record.id===id);
-const sourceOf=record=>sources.find(source=>source.id===record.source);
-const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
-const views={home:'Overview',ask:'Ask GENOME',atlas:'Knowledge Atlas',radar:'Discovery Radar',project:'Project brief',data:'Data & sources',ai:'AI readiness'};
-let currentView='home', selectedNode='project', radarFilter='all', currentSource='all', dataQuery='', askHistory=[], lastAsked=null, aiSelected=new Set(['R04','R05']);
-let graphObserver=null, lastFocused=null;
-const findings=[
- {id:'hold',kind:'Release',severity:'red',title:'Pilot release is on hold',summary:'Trial 3 measured 211 ms against the 200 ms closure limit. The release decision records HOLD.',why:'The release and handover both depend on completed validation. The documented deadline is three days after the evidence snapshot.',evidence:['R04','R05','R02','R10'],ask:'hold'},
- {id:'expiry',kind:'Authority',severity:'amber',title:'Safety approval window has ended',summary:'The recorded approval expired on 12 September 2026. Renewal is pending at the 15 September snapshot.',why:'A historical approval and a current authorization have different evidence needs. The renewal request does not establish renewed approval.',evidence:['R07','R03'],ask:'approval'},
- {id:'research',kind:'AI readiness',severity:'teal',title:'A reviewed research cohort is available',summary:'The data-use review identifies the technical specification and test measurements as eligible for this demonstration.',why:'Excluded access records remain outside the reviewed research selection, supporting purpose-specific reuse.',evidence:['R09','R04','R05'],ask:'ai'}
+const cases=[
+['Discovery','Where is our data concentrated?','Engineering holds the largest share','Four systems contain designs, tests, project decisions and archived approvals. Start with the design archive before expanding storage.',[0,2,4,6],ids.map(i=>'s'+i),'Explore storage',1],
+['Capacity','How much storage could we recover?','6 TB worth reviewing','8 TB of extra copies minus 2 TB on hold leaves 6 TB for owner review. Recovery is not guaranteed. Order snapshots have a separate retention rule.',[0,3],[0,1],'Compare growth',9],
+['AI readiness','Which data can we use for AI?','8,400 cases eligible for evaluation','84% of the support cohort passed redaction. Keep 1,600 out of the pilot. Approval covers internal retrieval evaluation only, not model training.',[5,8],[2,3],'Review access risks',4],
+['Engineering','Why is the controller release on hold?','Closure time exceeded the limit by 5.5%','Trial 3 took 211 ms against 200 ms. The earlier approval expired on 12 September. The decision requires a passing retest and renewed approval.',[2,6,4],[4,16,5,6],'Reconstruct Sentinel',3],
+['Sensitive data','Who can see the benefits reports?','36 reports shared too broadly','An employee-wide link exceeds the People Operations policy. Ask Dina Ali to review the link. The records do not show who opened it.',[7,11],[7,8],'See affected systems',5],
+['Dependencies','What depends on the orders database?','One export feeds warehouse dispatch','Billing reads Orders directly. Dispatch relies on the 02:00 snapshot. A missed export can delay pick lists even if Billing succeeds.',[10,3,11],[9,10],'Assess a migration',6],
+['Migration','What breaks if we move order snapshots?','Validate the reader before switching buckets','The proposed move affects the 03:00 Dispatch job. Verify a complete snapshot, test the new reader and retain the original until validation. No move has been approved.',[1,10,3,11],[11,9,10],'Find recovery instructions',8],
+['Finance','Why did net orders fall as sales grew?','Net orders fell $15,000','Gross orders rose $60,000, but returns increased $75,000. Net orders fell from $1,110,000 to $1,095,000. The update and the ledger measure different things.',[1,10],[12,13],'Trace order data',5],
+['Knowledge','How do we recover missing pick lists?','Check the snapshot before retrying','Luis Vega’s field note explains the failure. The newer guide adds warehouse approval and an export check before any retry.',[9,8,11],[14,15,10],'Trace dependencies',5],
+['History','Where did storage grow fastest?','Designs added the most data','The design archive added 10 TB since July. People exports had the fastest growth rate, from 2 to 3 TB (+50%). Review both before planning capacity.',[0,7],ids.map(i=>'s'+i),'Review capacity',1]
 ];
-const nodes=[
- {id:'project',class:'project',kind:'Project',name:'Sentinel pilot',code:'PRJ-S17',state:'In review',tone:'amber',records:['R01']},
- {id:'req',class:'req',kind:'Requirement',name:'Closure within 200 ms',code:'REQ-S17-08',state:'Recorded',tone:'green',records:['R04','R08']},
- {id:'approval',class:'approval',kind:'Authority',name:'Safety approval',code:'APR-S17',state:'Expired',tone:'amber',records:['R07','R03']},
- {id:'test',class:'test',kind:'Validation',name:'Trial 3 · 211 ms',code:'TEST-S17-08',state:'Fail',tone:'red',records:['R05','R06']},
- {id:'ops',class:'ops',kind:'Workflow',name:'Operations handover',code:'Step 4',state:'Waiting',tone:'gray',records:['R10']},
- {id:'release',class:'release',kind:'Decision',name:'Pilot release HOLD',code:'DEC-S17-14',state:'Blocked',tone:'red',records:['R02']},
- {id:'data',class:'data',kind:'Data use',name:'Reviewed research cohort',code:'S17 research',state:'Eligible',tone:'green',records:['R09','R04','R05','R12']}
-];
-const edges=[
- {from:'project',to:'req',label:'requires',evidence:'R01'},
- {from:'project',to:'approval',label:'requires approval',evidence:'R01'},
- {from:'req',to:'test',label:'validated by',evidence:'R05'},
- {from:'test',to:'release',label:'holds release',evidence:'R02',alert:true},
- {from:'approval',to:'release',label:'awaits approval',evidence:'R01',alert:true},
- {from:'release',to:'ops',label:'gates handover',evidence:'R10',alert:true},
- {from:'test',to:'data',label:'included in reviewed use',evidence:'R09'},
- {from:'project',to:'release',label:'release decision',evidence:'R02'}
-];
-const answers={
- hold:{question:'Why is the Sentinel release on hold?',title:'One failed test and an outstanding approval block release.',summary:'The decision register records HOLD on 15 September. A passing pressure-control retest and renewed approval are required before a GO decision. The evidence does not establish a new release date.',steps:[['Validation failed','Trial 3 exceeded the recorded 200 ms limit by 11 ms (5.5%).',['R04','R05']],['Approval requires review','The existing approval expired 12 September. The renewal request is pending.',['R07','R03']],['Operations is gated by release','The existing handover requires a GO decision. The register still records HOLD.',['R02','R10']]],refs:['R04','R05','R07','R03','R02','R10'],next:'project'},
- approval:{question:'Can we use the recorded approval for current operations?',title:'The recorded approval window ended on 12 September.',summary:'On the snapshot date of 15 September 2026, the approval is historical. A renewal has been requested and its status is pending. Current authorization needs a renewed decision.',steps:[['Recorded period','The source states approval from 12 August through 12 September 2026.',['R07']],['Renewal status','The project record states pending renewal, with Eli Morgan assigned.',['R03']],['Release relevance','The charter requires approved safety review before release.',['R01']]],refs:['R07','R03','R01'],next:'radar'},
- measurement:{question:'What evidence supports the 211 ms result?',title:'The test dataset records the failed measurement in row 4.',summary:'The current requirement (record R04) specifies 200 ms and the test dataset (record R05) records 211 ms. The archived earlier specification (record R08, revision r03) states a superseded limit of 230 ms.',steps:[['Current stated requirement','R04 specifies a maximum closure time of 200 ms.',['R04']],['Reported result','TEST-S17-08, Trial 3 records 211 ms and FAIL.',['R05']],['Earlier revision','The earlier specification (record R08, revision r03) states 230 ms and identifies revision r04 as its successor.',['R08']]],refs:['R04','R05','R08'],next:'atlas'},
- ai:{question:'Which data can be included in the reviewed AI research cohort?',title:'Two technical records meet the recorded demonstration-use decision.',summary:'The reviewed demonstration cohort contains the technical specification and test measurements. The access inventory remains excluded under the recorded data-use decision.',steps:[['Technical specification','R04 documents the requirement and its limit.',['R04']],['Test measurements','The synthetic test dataset supplies the recorded trial measurements.',['R05']],['Purpose boundary','The data-use review explicitly excludes workforce access records and identifiers.',['R09','R12']]],refs:['R09','R04','R05','R12'],next:'ai'},
- owners:{question:'Who owns the next steps?',title:'Four recorded roles explain the handover path.',summary:'The charter identifies Nora Chen as accountable project owner. Maya Patel owns retest, Eli Morgan handles approval renewal, and Sam Rivera owns the dependent operations handover.',steps:[['Engineering','Retest owner: Maya Patel.',['R06']],['Safety review','Renewal owner: Eli Morgan.',['R03']],['Release and operations','Accountable owner Nora Chen and operations owner Sam Rivera.',['R01','R10']]],refs:['R06','R03','R01','R10'],next:'project'}
-};
-const main=document.querySelector('#main'),drawer=document.querySelector('#drawer'),drawerBody=document.querySelector('#drawer-content');
-const pill=(label,tone='teal')=>'<span class="status-pill '+esc(tone)+'">'+esc(label)+'</span>';
-const cite=(id,label)=>'<button class="cite" data-evidence="'+esc(id)+'">'+esc(label||id)+'</button>';
-const evidenceList=ids=>'<div class="evidence-line">'+ids.map(id=>cite(id)).join('')+'</div>';
-const button=(textValue,view,style='primary')=>'<button class="'+style+'" data-view="'+esc(view)+'">'+esc(textValue)+'</button>';
-const askButton=(textValue,id,style='secondary')=>'<button class="'+style+'" data-ask="'+esc(id)+'">'+esc(textValue)+'</button>';
-const pageHead=(title,subtitle,extra='')=>'<div class="page-head"><div><h1>'+esc(title)+'</h1><p>'+esc(subtitle)+'</p></div>'+extra+'</div>';
-const sectionHead=(title,subtitle,extra='')=>'<div class="section-head"><div><h2>'+esc(title)+'</h2>'+(subtitle?'<p class="sub">'+esc(subtitle)+'</p>':'')+'</div>'+extra+'</div>';
-const footer=()=>'<footer><span>GENOME · Northstar Systems synthetic enterprise demonstration</span><span>15 Sep 2026 · Precomputed findings</span></footer>';
-function metric(label,value,note,warning=false){return '<div class="metric"><div class="label">'+esc(label)+'</div><div class="value'+(warning?' warning':'')+'">'+esc(value)+'</div><div class="note">'+esc(note)+'</div></div>'}
-function findingRow(finding){return '<div class="list-row"><div class="list-mark '+(finding.severity==='teal'?'':finding.severity)+'" aria-hidden="true">'+(finding.severity==='red'?'!':finding.severity==='amber'?'◷':'◇')+'</div><div class="grow"><strong>'+esc(finding.title)+'</strong><p>'+esc(finding.summary)+'</p>'+askButton('Investigate →',finding.ask,'text-action')+'</div>'+pill(finding.kind,finding.severity)+'</div>'}
-function projectSteps(){
-  const steps=[['Requirement','R04 closure limit: 200 ms','Recorded','green','R04',''],['Validation','Trial 3: 211 ms','Failed','red','R05','danger'],['Safety approval','Renewal request pending','Review','amber','R03','danger'],['Release decision','Pilot release HOLD','Blocked','red','R02','danger'],['Operations handover','Requires GO decision','Waiting','gray','R10','wait']];
-  return '<div class="path-stack">'+steps.map(step=>'<div class="path-step '+step[5]+'"><div><b>'+step[0]+'</b><small>'+esc(step[1])+'</small>'+cite(step[4],'View record')+'</div>'+pill(step[2],step[3])+'</div>').join('')+'</div>';
-}
-function home(){
-  return pageHead('Your data, connected','Fictional engineering project · Sentinel pressure-control rollout',button('Explore source records','data','secondary'))+
-  '<section class="hero"><div><div class="eyebrow">RELEASE INTELLIGENCE · PRJ-S17</div>'+pill('Release hold','red')+'<h2>Resolve the release gate before the pilot.</h2><p>GENOME links the recorded requirement, engineering test, safety approval and operations handover. Two prerequisites need action before the recorded pilot deadline.</p><div class="actions">'+askButton('Investigate release hold →','hold','dark-cta')+button('Open project brief','project','ghost')+'</div></div><div class="hero-side"><small>PRESSURE-CONTROL VALIDATION · TRIAL 3</small><div class="hero-compare"><div><strong>211 ms</strong><small>Reported result</small></div><div><strong>200 ms</strong><small>Recorded limit</small></div></div><p>11 ms above the acceptance limit. Result recorded as FAIL.</p><div class="actions">'+cite('R05','Test record')+cite('R04','Requirement')+'</div></div></section>'+
-  '<div class="stats">'+metric('Connected source types','4','Synthetic source records')+metric('Recorded files','12','Selected demonstration cohort')+metric('Recorded relationships','8','Evidence-linked graph')+metric('Review priorities','3','2 release prerequisites',true)+'</div>'+
-  '<div class="grid2"><section class="box">'+sectionHead('What needs attention','Findings surfaced from the recorded evidence.',button('Open Radar','radar','ghost'))+'<div class="list">'+findings.map(findingRow).join('')+'</div></section><section class="box">'+sectionHead('Project release path','Follow the recorded prerequisites.')+projectSteps()+'</section></div>'+
-  '<section class="box">'+sectionHead('Sources in this assessment','Open a source to inspect its sample records.',button('View data','data','ghost'))+'<div class="sources-mini">'+sources.map(s=>'<button class="mini-source" data-source="'+s.id+'" style="text-align:left;cursor:pointer"><span class="source-icon">'+s.abbr+'</span><strong>'+esc(s.name)+'</strong><small>'+s.count+' files · '+esc(s.kind)+'</small></button>').join('')+'</div></section>';
-}
-function renderAnswer(entry){
-  const ans=answers[entry.id];
-  return '<div class="message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="message answer"><div class="eyebrow">GENOME · PRECOMPUTED RESPONSE</div><h2>'+esc(ans.title)+'</h2><p>'+esc(ans.summary)+'</p><div>'+ans.steps.map((step,i)=>'<div class="answer-step"><div class="list-mark" aria-hidden="true">'+(i+1)+'</div><div class="grow"><strong>'+esc(step[0])+'</strong><p>'+esc(step[1])+'</p>'+evidenceList(step[2])+'</div></div>').join('')+'</div><div class="actions">'+button('Continue investigation →',ans.next,'secondary')+'</div></div>';
-}
-function ask(){
-  const latest=lastAsked&&answers[lastAsked];
-  return pageHead('Ask GENOME','Explore the recorded synthetic evidence through guided questions.')+
-  '<div class="ask-space"><div><form class="ask-form" id="ask-form"><input id="ask-input" name="question" placeholder="Ask about the Sentinel release…" aria-label="Question about the demo" maxlength="300" autocomplete="off"><button class="primary" type="submit">Ask →</button></form><div class="muted-note">The demo matches your question to five precomputed response paths. Each result links to the exact synthetic record.</div><div id="ask-messages">'+(askHistory.length?askHistory.map(entry=>entry.id?renderAnswer(entry):'<div class="message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="message answer"><h2>Choose an available demo question</h2><p>The five prepared questions cover release, approval, measurement, AI use and owners.</p></div>').join(''):'<section class="box" style="margin-top:14px"><h2>Start with a question</h2><p class="sub">Ask about a recorded issue or select a guided question.</p><div class="prompt-list">'+Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'prompt')).join('')+'</div></section>')+'</div></div><aside><section class="box"><h2>'+ (latest?'Answer evidence':'Explore questions')+'</h2><p class="sub">'+(latest?'Original records supporting the selected response.':'Suggested questions available in this offline demo.')+'</p><div class="question-evidence">'+(latest?latest.refs.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.revision)+' · '+esc(r.locator)+'</small></button>'}).join(''):Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'prompt')).join(''))+'</div></section></aside></div>';
-}
-function atlas(){
-  const selected=nodes.find(n=>n.id===selectedNode);
-  const related=edges.filter(e=>e.from===selectedNode||e.to===selectedNode);
-  return pageHead('Knowledge Atlas','Navigate documented relationships across projects, validation, authority and data use.',button('View project brief','project','secondary'))+
-  '<div class="graph-layout"><section class="box">'+sectionHead('Sentinel · recorded relationships',nodes.length+' objects · '+edges.length+' relationships')+'<div class="network" id="network"><canvas id="relationship-canvas" aria-hidden="true"></canvas><div class="nodes">'+nodes.map(n=>'<button class="node '+n.class+(n.id===selectedNode?' selected':'')+'" data-node="'+n.id+'" id="node-'+n.id+'" aria-pressed="'+(n.id===selectedNode)+'"><span class="node-type">'+esc(n.kind)+'</span><strong>'+esc(n.name)+'</strong><small>'+esc(n.code)+'</small><div style="margin-top:8px">'+pill(n.state,n.tone)+'</div></button>').join('')+'</div></div><div class="network-key"><span><i class="line-key"></i>Recorded relationship</span><span><i class="line-key alert"></i>Release constraint</span><span>Select an object to inspect evidence.</span></div></section><aside class="box selected-details"><div class="eyebrow">'+esc(selected.kind)+'</div><h2 class="record-title">'+esc(selected.name)+'</h2>'+pill(selected.state,selected.tone)+'<div class="question-evidence">'+selected.records.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.locator)+'</small></button>'}).join('')+'</div><h3 style="margin-top:20px">Related objects</h3><ul class="relationship-list">'+related.map(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to),other=e.from===selectedNode?b:a;return '<li><b>'+esc(a.name)+'</b>'+esc(e.label)+' <strong>'+esc(b.name)+'</strong><br><button class="text-action" data-node="'+other.id+'">Explore '+esc(other.kind.toLowerCase())+'</button> '+cite(e.evidence)+'</li>'}).join('')+'</ul></aside></div>';
-}
-function drawGraph(){
- const region=document.querySelector('#network'),canvas=document.querySelector('#relationship-canvas');
- if(!region||!canvas)return;
- const rect=region.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,2);
- canvas.width=Math.round(rect.width*scale);canvas.height=Math.round(rect.height*scale);
- const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(scale,scale);ctx.clearRect(0,0,rect.width,rect.height);
- for(const edge of edges){
-  const from=document.getElementById('node-'+edge.from).getBoundingClientRect(),to=document.getElementById('node-'+edge.to).getBoundingClientRect();
-  let x1=from.left+from.width/2-rect.left,y1=from.top+from.height/2-rect.top,x2=to.left+to.width/2-rect.left,y2=to.top+to.height/2-rect.top;
-  const active=edge.from===selectedNode||edge.to===selectedNode;
-  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=edge.alert?'#c36f54':active?'#228784':'#a5bcba';ctx.lineWidth=active?2.3:1.4;ctx.setLineDash(edge.alert?[5,3]:[]);ctx.stroke();ctx.setLineDash([]);
- }
-}
-function radar(){
- return pageHead('Discovery Radar','Three consequential signals from the recorded Sentinel evidence.')+
-  '<div class="filter-row" aria-label="Filter findings">'+['all','Release','Authority','AI readiness'].map(category=>'<button class="chip" data-radar-filter="'+esc(category)+'" aria-pressed="'+(radarFilter===category)+'">'+esc(category==='all'?'All findings':category)+'</button>').join('')+'</div>'+
-  '<div class="finding-grid">'+findings.filter(f=>radarFilter==='all'||f.kind===radarFilter).map(f=>'<article class="box finding-card '+(f.severity==='red'?'severe':f.severity==='amber'?'caution':'')+'">'+pill(f.kind,f.severity)+'<h2>'+esc(f.title)+'</h2><p>'+esc(f.summary)+'</p><div class="why"><strong>Why this matters</strong><br>'+esc(f.why)+'</div><div class="eyebrow">Recorded evidence</div>'+evidenceList(f.evidence)+'<div class="actions" style="margin-top:15px">'+askButton('Investigate →',f.ask)+button('Open records','data','secondary')+'</div></article>').join('')+'</div>';
-}
-function project(){
- const timeline=[['02 Sep 2026','Project charter recorded','Pilot planned for 18 September with defined release prerequisites.','R01'],['03 Sep 2026','R04 requirement recorded','Maximum valve closure time is 200 ms.','R04'],['12 Sep 2026','Recorded approval window ends','Historical authority ends on this date.','R07'],['13 Sep 2026','Trial 3 fails validation','Reported closure time of 211 ms exceeds the limit.','R05'],['14 Sep 2026','Renewal requested','Safety review is pending.','R03'],['15 Sep 2026','Release register records HOLD','Retest and renewed approval required.','R02'],['18 Sep 2026','Original pilot deadline','Recorded planning date remains visible. Latest decision is HOLD.','R01']];
- return pageHead('Sentinel project brief','PRJ-S17 · Reconstructed from the supporting project records.',button('Explore relationships','atlas','secondary'))+
-  '<section class="hero"><div><div class="eyebrow">PILOT RELEASE · SEPTEMBER 2026</div>'+pill('Hold recorded','red')+'<h2>Two gates need resolution.</h2><p>Validation exceeds the maximum closure time and the safety approval window has ended. The operations handover remains gated by the release decision.</p><div class="actions">'+askButton('Ask who owns the next steps','owners','dark-cta')+cite('R02','Recorded decision')+'</div></div><div class="hero-side"><small>ORIGINAL PILOT DEADLINE</small><strong>18 Sep</strong><p>Planning estimate: 8 pilot sites. A production rollout estimate requires pilot completion.</p>'+cite('R11','Planning evidence')+'</div></section>'+
-  '<div class="grid2"><section class="box">'+sectionHead('Recorded validation','TEST-S17-08 · Closure time, milliseconds')+'<div class="chart" role="img" aria-label="Trial 1, 186 milliseconds pass. Trial 2, 194 milliseconds pass. Trial 3, 211 milliseconds, fail. Limit 200 milliseconds.">'+byId('R05').rows.map((row,i)=>{let value=parseInt(row[1]);return '<div class="bar-row"><span>Trial '+row[0]+'</span><div class="bar-track"><span class="bar '+(i===2?'bad':'')+'" style="width:'+value/250*100+'%"></span></div><span class="number">'+row[1]+'</span></div>'}).join('')+'<div class="chart-caption">Dashed line = 200 ms acceptance limit</div></div><div class="actions">'+cite('R05','Open test result')+cite('R04','Open current specification')+cite('R08','Earlier revision')+'</div><div class="muted-note" style="margin-top:12px">The 230 ms limit in archived record R08 (revision r03) is superseded by record R04 (revision r04).</div></section><section class="box">'+sectionHead('Release prerequisites','Current status from the demonstration snapshot.')+projectSteps()+'</section></div>'+
-  '<section class="box">'+sectionHead('Recorded history','Events and dates used in this reconstruction.')+'<div class="timeline">'+timeline.map(event=>'<div class="timeline-item"><span class="date">'+event[0]+'</span><h3>'+esc(event[1])+'</h3><p>'+esc(event[2])+'</p>'+cite(event[3],'Open source')+'</div>').join('')+'</div></section>';
-}
-function dataTable(){
- const q=dataQuery.trim().toLowerCase();
- const selected=records.filter(r=>(currentSource==='all'||r.source===currentSource)&&(!q||[r.name,r.file,r.path,r.owner,r.type,sourceOf(r).name].some(x=>x.toLowerCase().includes(q))));
- return '<div class="sub" style="margin:0 0 10px">'+selected.length+' of '+records.length+' synthetic records</div><div class="table-wrap"><table><thead><tr><th scope="col">File / record</th><th scope="col">Source</th><th scope="col">Owner</th><th scope="col">Revision</th><th scope="col">Evidence</th></tr></thead><tbody>'+selected.map(r=>'<tr><td><div class="table-file"><span class="source-icon">'+esc(r.file.split('.').at(-1).toUpperCase())+'</span><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.path)+'</small></div></div></td><td>'+esc(sourceOf(r).name)+'<small>'+esc(r.type)+'</small></td><td>'+esc(r.owner)+'</td><td>'+esc(r.revision)+'<small>'+esc(r.date)+'</small></td><td>'+cite(r.id,'Open record →')+'</td></tr>').join('')+(selected.length?'':'<tr><td colspan="5" class="empty">No matching sample records. Try another source or search.</td></tr>')+'</tbody></table></div>';
-}
-function data(){
- return pageHead('Data & sources','Inspect the synthetic records that support the demo findings.')+
- '<div class="source-grid">'+sources.map(s=>'<button class="source-card" data-source-filter="'+s.id+'" aria-pressed="'+(currentSource===s.id)+'"><span class="source-icon">'+s.abbr+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.kind)+' · '+s.count+' records</small></button>').join('')+'</div>'+
- '<section class="box"><div class="section-head"><div><h2>Recorded inventory</h2><p class="sub">Select individual records to open their exact saved locations.</p></div></div><div class="filter-row"><label for="source-select" class="sub" style="margin:0">Source</label><select id="source-select" class="input-control"><option value="all"'+(currentSource==='all'?' selected':'')+'>All sources</option>'+sources.map(s=>'<option value="'+s.id+'"'+(currentSource===s.id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><input id="data-search" class="input-control search" type="search" aria-label="Search synthetic records" placeholder="Search file, owner or type" value="'+esc(dataQuery)+'"></div><div id="data-table">'+dataTable()+'</div></section>';
-}
-function aiRows(){
- const cohort=[['R04','Technical specification','Eligible under reviewed demonstration use',true],['R05','Test measurements','Eligible under reviewed demonstration use',true],['R08','Earlier specification','Superseded revision',false],['R12','Access inventory','Excluded by recorded purpose review',false]];
- return '<div class="ai-rows">'+cohort.map(([id,title,desc,enabled])=>'<label class="ai-row"><input type="checkbox" data-ai="'+id+'" '+(aiSelected.has(id)?'checked ':'')+(!enabled?'disabled':'')+'><div class="grow"><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></div>'+pill(enabled?'Eligible':'Withheld',enabled?'green':'amber')+'</label><div style="margin:-4px 0 1px 27px">'+cite(id,'Open '+id)+'</div>').join('')+'</div>';
-}
-function ai(){
- return pageHead('AI readiness','Check the recorded purpose and choose a bounded research cohort.')+
- '<div class="stats">'+metric('Eligible records','2','Reviewed demonstration use')+metric('Withheld records','2','Authority or purpose boundary')+metric('Source types','2','Technical data and review')+metric('Selected records',String(aiSelected.size),'Local demo package')+'</div>'+
- '<div class="grid2"><section class="box">'+sectionHead('Reviewed data cohort','Technical specification and measurements are eligible in the sample.')+aiRows()+'<div class="panel-total"><strong>'+aiSelected.size+'</strong><div><b>Records selected for the demo package</b><small>Manifest contains synthetic metadata and citations.</small></div></div><div class="actions"><button class="primary" data-action="download" '+(aiSelected.size?'':'disabled')+'>Download demo research package</button>'+askButton('Ask about this cohort','ai')+'</div></section><section class="box">'+sectionHead('Purpose and lineage','Follow the recorded decision behind eligibility.')+'<div class="list"><div class="list-row"><span class="list-mark">✓</span><div class="grow"><strong>Approved demonstration use</strong><p>Technical specification and synthetic test measurements.</p>'+cite('R09','Data-use review')+'</div></div><div class="list-row"><span class="list-mark amber">!</span><div class="grow"><strong>Excluded workforce access inventory</strong><p>Record R12 carries an exclusion for this research use.</p>'+cite('R12','Recorded exclusion')+'</div></div><div class="list-row"><span class="list-mark">◇</span><div class="grow"><strong>Trace any selected record</strong><p>Exact source, path, revision and location accompany each sample entry.</p>'+cite('R04')+' '+cite('R05')+'</div></div></div><div class="muted-note">This demo records a reviewed purpose. Model training and production readiness require further checks in a deployed environment.</div></section></div>';
-}
-const renderers={home,ask,atlas,radar,project,data,ai};
-const baseTitle=document.title;
-if('scrollRestoration' in history)history.scrollRestoration='manual';
-const isKey=v=>typeof v==='string'&&v.length<=80;
-const FOCUS_ATTRS=['view','radarFilter','node','sourceFilter','source','ai','evidence','ask','action'];
-function focusKey(el=document.activeElement){
- if(!el||el===document.body||el===main||drawer.contains(el))return null;
- if(el.id)return '#'+CSS.escape(el.id);
- for(const k of FOCUS_ATTRS){const v=el.dataset?.[k];if(v!=null)return '[data-'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+CSS.escape(v)+'"]'}
- return null;
-}
-function restoreFocus(sel,preventScroll=false){
- if(!isKey(sel))return false;
- try{const el=document.querySelector(sel);if(el){el.focus({preventScroll});return document.activeElement===el}}catch{}
- return false;
-}
-function entry(view,focus=null,y=0){return {v:1,view,radarFilter,selectedNode,currentSource,focus,y}}
-function applyState(s){
- if(isKey(s.radarFilter))radarFilter=s.radarFilter;
- if(isKey(s.selectedNode))selectedNode=s.selectedNode;
- if(isKey(s.currentSource))currentSource=s.currentSource;
-}
-function go(view,{focus=null,scroll=false}={}){
- if(!Object.hasOwn(views,view))return;
- const cur=history.state;
- if(cur?.v)history.replaceState({...cur,focus:focusKey(),y:Math.round(scrollY)},'');
- const next=entry(view,focus,scroll?0:Math.round(scrollY));
- const same=cur?.v&&cur.view===view&&cur.radarFilter===radarFilter&&cur.selectedNode===selectedNode&&cur.currentSource===currentSource;
- history[same?'replaceState':'pushState'](next,'','#'+view);
- render(view,{focus:!focus,scroll});
- if(focus)restoreFocus(focus);
-}
-function render(view=currentView,{focus=false,scroll=false}={}){
- if(!Object.hasOwn(renderers,view))view='home';
- if(graphObserver){graphObserver.disconnect();graphObserver=null}
- currentView=view;
- document.title=views[view]+' – '+baseTitle;
- document.querySelector('#crumb').textContent=views[view];
- document.querySelectorAll('.nav-item').forEach(item=>{let active=item.dataset.view===view;item.classList.toggle('active',active);active?item.setAttribute('aria-current','page'):item.removeAttribute('aria-current')});
- main.innerHTML=renderers[view]()+footer();
- if(scroll)window.scrollTo(0,0);
- if(view==='atlas'){requestAnimationFrame(drawGraph);if(window.ResizeObserver){graphObserver=new ResizeObserver(drawGraph);graphObserver.observe(document.querySelector('#network'))}}
- if(focus)main.focus({preventScroll:true});
-}
-function navigate(view){go(view,{scroll:true})}
-function submitAsk(id,question){
- if(!id||!answers[id]){askHistory.push({id:null,question});lastAsked=null}
- else{askHistory.push({id,question:question||answers[id].question});lastAsked=id}
- if(askHistory.length>4)askHistory=askHistory.slice(-4);
- navigate('ask');
- requestAnimationFrame(()=>document.querySelector('#ask-messages')?.lastElementChild?.scrollIntoView({block:'nearest',behavior:'auto'}));
-}
-function matchQuestion(question){
- const text=question.toLowerCase();
- if(/who|owner|responsib/.test(text))return 'owners';
- if(/approval|authority|renew|expired/.test(text))return 'approval';
- if(/research|training|cohort|artificial|\bai\b/.test(text))return 'ai';
- if(/\b211\b|trial 3|measurement|test result|\b200\b|revision/.test(text))return 'measurement';
- if(/release|hold|blocked|pilot|prerequisite/.test(text))return 'hold';
- return null;
-}
-function openEvidence(id){
- const r=byId(id);if(!r)return;
- const reference='demo:'+r.id+':'+r.revision+':'+r.locator.replaceAll(' ','-');
- lastFocused=document.activeElement;
- drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">Source evidence · '+r.id+'</span><button class="close" data-action="close" aria-label="Close evidence">×</button></div><div><h2>'+esc(r.name)+'</h2><p>'+esc(sourceOf(r).name)+' · '+esc(r.type)+'</p></div><dl><dt>Source</dt><dd>'+esc(sourceOf(r).kind)+'</dd><dt>Original path</dt><dd>'+esc(r.path)+'</dd><dt>Owner</dt><dd>'+esc(r.owner)+'</dd><dt>Revision</dt><dd>'+esc(r.revision)+'</dd><dt>Recorded date</dt><dd>'+esc(r.date)+'</dd><dt>Location</dt><dd>'+esc(r.locator)+'</dd></dl><div><div class="eyebrow">Recorded excerpt</div><blockquote class="quoted">'+esc(r.text)+'</blockquote></div>'+(r.rows?'<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>Trial</th><th>Measured</th><th>Limit</th><th>Result</th></tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+'<div class="verified-ref"><p class="eyebrow" style="margin-bottom:5px">Exact demo reference</p><code>'+esc(reference)+'</code><p style="margin-top:7px">The reference identifies the sample revision and location shown above. This demo uses local identifiers.</p></div><div class="actions"><button class="primary" data-copy="'+esc(reference)+'">Copy reference</button><button class="secondary" data-source="'+r.source+'">Inspect source records</button></div><div class="muted-note">Synthetic source evidence · recorded snapshot of 15 September 2026.</div>';
- if(!drawer.open)drawer.showModal();
- drawer.querySelector('.close').focus();
-}
-function openAbout(){
- lastFocused=document.activeElement;
- drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">About demo</span><button class="close" data-action="close" aria-label="Close demo information">×</button></div><h2>GENOME enterprise intelligence</h2><p>This standalone interactive demonstration explores an original fictional organization, Northstar Systems, and its Sentinel pressure-control rollout.</p><div class="box"><h3>Included capabilities</h3><p style="margin-top:8px">Browse a curated 12-record dataset across four synthetic source types, explore documented dependencies, investigate precomputed answers, inspect exact source locations and download selected demonstration metadata.</p></div><div class="box"><h3>Demo scope</h3><p style="margin-top:8px">All findings are precomputed and all data is fictional. The HTML opens directly in a browser and stores its sample data locally. Live connector access, model execution and cryptographic signing require the installed product.</p></div><button class="primary" data-action="close">Return to workspace</button>';
- if(!drawer.open)drawer.showModal();
- drawer.querySelector('.close').focus();
-}
-function toast(textValue){
- const item=document.querySelector('#toast');item.textContent=textValue;item.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>item.classList.remove('visible'),2700);
-}
-function download(){
- if(!aiSelected.size)return;
- const packet={schema:'genome.synthetic-demo-research-package/v1',workspace:'Northstar Systems fictional demonstration',snapshot:'2026-09-15',purpose:'reviewed demonstration use',status:'synthetic / precomputed',records:[...aiSelected].filter(id=>id==='R04'||id==='R05').map(id=>{const r=byId(id);return {record_id:r.id,source:sourceOf(r).name,path:r.path,revision:r.revision,location:r.locator,qualified_use:'demonstration research'}}),source_review:{record_id:'R09',revision:'r01'},raw_content_included:false};
- const url=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));const anchor=document.createElement('a');anchor.href=url;anchor.download='GENOME_Sentinel_Demo_Research_Package.json';document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Demo research package prepared');
-}
-document.addEventListener('click',event=>{
- const target=event.target.closest('button');if(!target)return;
- const d=target.dataset;
- if(d.evidence){openEvidence(d.evidence);return}
- if(d.view){navigate(d.view);return}
- if(d.ask){submitAsk(d.ask);return}
- if(d.radarFilter){radarFilter=d.radarFilter;go('radar',{focus:'[data-radar-filter="'+CSS.escape(radarFilter)+'"]'});return}
- if(d.node){selectedNode=d.node;go('atlas',{focus:'#node-'+CSS.escape(selectedNode)});return}
- if(d.source){currentSource=d.source;dataQuery='';if(drawer.open){lastFocused=null;drawer.close()}navigate('data');return}
- if(d.sourceFilter){currentSource=d.sourceFilter===currentSource?'all':d.sourceFilter;go('data',{focus:'#source-select'});return}
- if(d.action==='close'){drawer.close();return}
- if(d.action==='about'){openAbout();return}
- if(d.action==='download'){download();return}
- if(d.copy){const copy=d.copy;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(copy).then(()=>toast('Demo reference copied')).catch(()=>toast(copy))}else{toast(copy)}}
-});
-document.addEventListener('submit',event=>{if(event.target.id!=='ask-form')return;event.preventDefault();const question=String(new FormData(event.target).get('question')||'').trim();if(!question)return;submitAsk(matchQuestion(question),question)});
-document.addEventListener('input',event=>{if(event.target.id!=='data-search')return;dataQuery=event.target.value;document.querySelector('#data-table').innerHTML=dataTable()});
-document.addEventListener('change',event=>{
- const target=event.target;
- if(target.id==='source-select'){currentSource=target.value;go('data',{focus:'#source-select'})}
- if(target.dataset.ai&&(target.dataset.ai==='R04'||target.dataset.ai==='R05')){target.checked?aiSelected.add(target.dataset.ai):aiSelected.delete(target.dataset.ai);const id=target.dataset.ai;render('ai');document.querySelector('[data-ai="'+id+'"]')?.focus()}
-});
-drawer.addEventListener('close',()=>{if(lastFocused?.isConnected)lastFocused.focus();lastFocused=null});
-window.addEventListener('popstate',e=>{
- let s=e.state;
- if(!s?.v){const h=location.hash.slice(1);s=entry(Object.hasOwn(views,h)?h:'home');history.replaceState(s,'')}
- if(s.currentSource!==currentSource)dataQuery="";
- applyState(s);
- if(drawer.open){lastFocused=null;drawer.close()}
- render(Object.hasOwn(views,s.view)?s.view:'home');
- scrollTo(0,Number.isFinite(s.y)?s.y:0);
- if(!restoreFocus(s.focus,true))main.focus({preventScroll:true});
-});
-{
- const h=location.hash.slice(1),s=history.state?.v?history.state:null;
- if(s)applyState(s);
- const view=Object.hasOwn(views,h)?h:'home';
- history.replaceState(entry(view,null,s?.y||0),'');
- render(view);
- if(s?.y)scrollTo(0,s.y);
-}
-window.addEventListener('resize',()=>{if(currentView==='atlas')drawGraph()});
+const links=[[10,3,'Writes order snapshots',9],[3,11,'Dispatch reads snapshots',10],[1,3,'Proposes moving snapshots',11],[9,11,'Restores pick lists',14],[8,9,'Qualifies recovery steps',15],[5,8,'Governed by service policy',3],[7,11,'Access policy in registry',8],[2,6,'Failed trial blocks release',5],[4,6,'Earlier approval expired',6],[10,1,'Reconciles gross orders',12]];
+const priorities=[[4,'Access','Review first'],[3,'Release','On hold'],[6,'Continuity','Before cutover'],[7,'Finance','Reconcile'],[1,'Capacity','Review copies'],[2,'Opportunity','Pilot eligible']];
 
-</script>
-</body>
-</html>
+function answer(q,ctx){
+const s=' '+String(q==null?'':q).toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9$%. -]+/g,' ').replace(/\s+/g,' ').trim()+' ',has=r=>r.test(s),wc=s.trim().split(' ').length;
+if(!(ctx&&Array.isArray(ctx.scope)&&Array.isArray(ctx.refs)))ctx=null;
+else ctx={title:String(ctx.title||''),refs:ctx.refs.filter(r=>Number.isInteger(r)?!!facts[r]:/^s\d+$/.test(r)&&!!rows[+String(r).slice(1)]),scope:ctx.scope.filter(i=>Number.isInteger(i)&&rows[i]),topic:Number.isInteger(ctx.topic)&&cases[ctx.topic]?ctx.topic:null};
+const guided=cases.findIndex(c=>c[1].toLowerCase().replace(/[^a-z0-9 ]/g,'').trim()===s.replace(/[^a-z0-9 ]/g,'').trim());
+if(guided>=0){const c=cases[guided];return {title:c[2],text:c[3],refs:c[5],scope:c[4],topic:guided}}
+const keep=ctx?ctx.scope:[],R=(title,text,refs=[],scope=keep,topic=null)=>({title,text,refs:[...refs],scope:[...scope],topic});
+const nm=i=>rows[i][1]+' ('+rows[i][0]+')',S=a=>a.map(i=>'s'+i),U=a=>[...new Set(a)],u=(i,k)=>rows[i][4+k],sg=x=>(x>=0?'+':'')+fmt(x),$=x=>(x<0?'−$':'$')+Math.abs(x).toLocaleString('en-US');
+const ev=r=>typeof r==='string'?(i=>nm(i)+': '+dates.map((d,k)=>d+' '+u(i,k)+' TB').join(', ')+', quota '+rows[i][7]+' TB')(+r.slice(1)):facts[r][1]+' · '+facts[r][2]+': '+facts[r][3];
+const help='Ask about: where data is concentrated, recoverable storage, AI-ready data, the controller hold, benefits access, order dependencies, the snapshot migration, net orders, pick-list recovery or storage growth. Name sources (e.g. NFS, S3) or a department to filter.';
+const C=c=>R(cases[c][2],cases[c][3],cases[c][5],cases[c][4],c);
+const CF=[[3,[4,6,5],'Approval expired on 12 September. The 15 September decision records a hold after trial 3 exceeded 200 ms.'],[7,[12,13],'The sales update reports gross orders up 5%; the ledger shows net orders down $15,000 because returns rose $75,000. They measure different things.'],[8,[14,15],'The 12 Sep field note says check the snapshot, then retry; the newer 14 Sep guide also requires a validated snapshot and warehouse approval, and no backfill while the exporter runs.']];
+const F=()=>{const g=[1200000,1260000],r=[90000,165000],n=[g[0]-r[0],g[1]-r[1]];return R(cases[7][2],'Gross: '+$(g[0])+' → '+$(g[1])+' ('+$(g[1]-g[0])+', '+pct(g[1]-g[0],g[0])+'). Returns: '+$(r[0])+' → '+$(r[1])+' ('+$(r[1]-r[0])+', '+pct(r[1]-r[0],r[0])+'). Net: '+$(n[0])+' → '+$(n[1])+' ('+$(n[1]-n[0])+', '+pct(n[1]-n[0],n[0])+'). Return rate: '+pct(r[0],g[0])+' → '+pct(r[1],g[1])+' of gross. Both months are USD in the same reporting scope. The +5% sales headline excludes returns.',cases[7][5],cases[7][4],7)};
+if(has(/\b(train\w*|fine.?tun\w*)\b.*\b(model|llm|ai)\b|\b(model|llm) training\b/))return R('No training permission','The support cohort approval covers internal retrieval evaluation of 8,400 redacted cases only. The records give no training permission.',[2],[5],2);
+if(has(/^ (please )?(delete|remove|purge|move|migrate|approve|revoke|share|send|email|grant|disable|deploy|run|execute|restore|retry|backfill|cut ?over|fix|change|update|lock|unshare)\b/))return R('Action not supported','This demo only explains recorded evidence. It cannot delete, move, share, approve or change anything, and no action has been taken. Ask what the records show, e.g. what a change would affect.');
+if(has(/\b(jan(uary)?|feb(ruary)?|march|apr(il)?|june?|oct(ober)?|nov(ember)?|dec(ember)?|q[1-4]|last year|next (week|month|quarter|year)|forecast\w*|predict\w*|projected|projection|year end)\b/)||has(/\b20(1\d|2[0-57-9]|3\d)\b/)||(has(/\b(today|now|currently|this (week|month)|yesterday)\b/)&&has(/\b(used|usage|tb|free|space|grow|grew|growth|size)\b/)))return R('Date not covered','Storage usage is recorded only for 15 Jul, 15 Aug and 15 Sep 2026; quota is current. No other dates or forecasts are estimated. Ask about one of those dates or an interval between them.');
+const mon=[/\bjul(y)?\b/,/\baug(ust)?\b/,/\bsep(t|tember)?\b/].map((r,i)=>r.test(s)?i:-1).filter(i=>i>=0);
+const AL=[['powerscale','onefs','dell','design archive'],['smb','operations share'],['nfs','engineering vault'],['s3','order history','snapshot bucket'],['azure','blob','archive library'],['gcs','google cloud( storage)?','support corpus'],['sharepoint','project workspace'],['onedrive','people exports'],['google drive','gdrive','service playbooks?'],['local folders?','field notebooks?'],['postgres(ql)?','orders? (database|db)'],['https','records api','api','service registry']];
+let t=s,src=[];AL.forEach((a,i)=>a.forEach(p=>{const r=new RegExp('\\b'+p+'\\b','g');if(r.test(t)){src.push(i);t=t.replace(r,' ')}}));
+if(has(/\bgoogle\b/)&&!src.some(i=>i===5||i===8))return R('Which Google source?','Do you mean Google Cloud Storage (support corpus) or Google Drive (service playbooks)?');
+t=t.replace(/\bpeople (operations|ops)\b/g,'people');
+const dep=[['Engineering',/\bengineering\b/],['Operations',/\b(operations|ops)\b/],['Support',/\bsupport\b/],['People',/\b(people|hr)\b/],['Finance',/\bfinance\b/]].filter(d=>d[1].test(t)).map(d=>d[0]);
+const filt=U(src.concat(ids.filter(i=>dep.includes(rows[i][2]))));
+if(has(/\b(costs?|price|pricing|spend|budget|cheaper|expensive|per tb|egress|latency|bandwidth|file count|how many (files|users|downloads|views)|who (opened|viewed|downloaded|accessed))\b/))return R('Not in the records','That quantity is not recorded, so it is not estimated. Recorded figures: used TB on three dates, current quota TB, the evidence files and the August–September order ledger.',[],filt.length?filt:keep);
+if(has(/\b(conflict\w*|contradict\w*|disagree\w*|inconsisten\w*|mismatch\w*|discrepan\w*)\b/)){const m=ctx&&ctx.topic!=null?CF.filter(c=>c[0]===ctx.topic):[],L=m.length?m:CF;return R(L.length>1?L.length+' conflicts in the evidence':'Conflicting records',L.map(c=>c[2]).join(' '),U(L.flatMap(c=>c[1])),U(L.flatMap(c=>c[1].map(f=>facts[f][0]))),L.length===1?L[0][0]:null)}
+const CK=[/concentrat|where is (our|the|all) data|largest share|most data|biggest (share|source)|data (overview|inventory|landscape)|what data do we (have|hold)/,/\b(reclaim\w*|dedup\w*|duplicat\w*|extra copies|identical|free up|recover(able)? (storage|space|capacity|tb)|could we recover|save space|redundan\w*)/,/\b(ai|ml|llm|machine learning|retrieval|redact\w*|eligible)\b/,/\b(controller|release|valve|closure|s17|sentinel|trials?|retest|on hold)\b/,/\b(benefits?|overshar\w*|shared too|who can (see|access|view)|access risks?|sensitive|exposure|permissions?)\b/,/\b(depend\w*|downstream|relies|rely|feeds?|what (uses|reads))\b/,/\b(migrat\w*|move|moving|cutover|cut over|switch\w* buckets?|new bucket)\b/,/\b(net orders?|gross|returns|revenue|sales|ledger|monthly close|return rate)\b/,/\b(pick ?lists?|recovery (route|guide|instructions|steps|procedure)|retry\w*|backfill\w*|recover missing)\b/,/\b(grow|grew|growth|grown|fastest|trends?|over time)\b/];
+const cm=ids.slice(0,10).filter(i=>CK[i].test(s)),one=cm.length===1?cm[0]:null;
+const pro=has(/\b(it|its|that|this|those|these|them|they|same|there)\b/),fu=!!ctx&&!filt.length&&(pro||wc<=4||has(/^ (and|what about|how about|also|then)\b/));
+const base=filt.length?filt:fu&&ctx.scope.length?ctx.scope:null,tp=fu?ctx.topic:null,tgt=one!=null?C(one):ctx;
+const kcmp=has(/\b(compare|comparison|versus|vs|against|difference between)\b/),kfree=has(/\b(free space|headroom|remaining|room left|space left|available|quota|how much free|left)\b/)&&!has(/free up/),kgrow=has(/\b(grow|grew|growth|grown|fastest|increase\w*|trend|change[ds]?|added|delta)\b/),kuse=has(/\b(tb|terabytes?|usage|used|size|how (much|big)|total|sum|combined|storage|holds?)\b/),kpct=has(/%|percent|utili[sz]ation|\bfull\b/);
+const M=(sc,tp)=>{const ref=S(sc),T=k=>sum(sc,4+k),many=sc.length>1;
+if(kcmp&&mon.length)return R("Choose a comparison period","The two-source comparison uses September against July. For another interval, ask for growth from July to August by source.",[],sc,tp);if(kcmp){if(sc.length<2)return R('Name a second source','A comparison needs at least two sources or a department, e.g. NFS and S3.',[],sc,tp);return R(sc.length>3?'Comparing '+sc.length+' sources':sc.map(i=>rows[i][1]).join(' vs '),sc.map(i=>nm(i)+': '+u(i,2)+' TB on 15 Sep, '+sg(u(i,2)-u(i,0))+' TB since 15 Jul ('+pct(u(i,2)-u(i,0),u(i,0))+'), '+(rows[i][7]-u(i,2))+' TB below quota').join('; ')+'. Combined: '+T(2)+' TB used, '+sg(T(2)-T(0))+' TB since 15 Jul.',ref,sc,tp)}
+if(kfree&&mon.some(m=>m!==2))return R("Only current quotas are available","Historical snapshots contain usage but no historical allocation. Choose September or ask how much was used.",S(sc),sc,tp);
+if(kfree){const f=i=>rows[i][7]-u(i,2),Z=sc.reduce((a,i)=>a+f(i),0);return R(fmt(Z)+' TB below quota'+(many?' across '+sc.length+' sources':''),(many?sc.map(i=>nm(i)+': '+f(i)+' TB of '+rows[i][7]+' TB').join('; '):nm(sc[0])+': '+f(sc[0])+' TB of '+rows[sc[0]][7]+' TB')+'. Current quota minus 15 Sep usage; later usage is not recorded.'+(kpct?' A utilisation percentage would mix dates, so none is given.':''),ref,sc,tp)}
+if(kgrow||mon.length>1||tp===9){let a=0,b=2;if(mon.length>1){a=Math.min(...mon);b=Math.max(...mon)}else if(mon.length)a=mon[0]===2?1:mon[0];const d=i=>u(i,b)-u(i,a),o=[...sc].sort((x,y)=>d(y)-d(x)),p=[...sc].sort((x,y)=>d(y)/u(y,a)-d(x)/u(x,a));
+return R(many?'Most added: '+rows[o[0]][1]+' ('+sg(d(o[0]))+' TB)':rows[o[0]][1]+' changed '+sg(d(o[0]))+' TB',dates[a]+' to '+dates[b]+' 2026. '+o.map(i=>nm(i)+': '+u(i,a)+' → '+u(i,b)+' TB ('+sg(d(i))+' TB, '+pct(d(i),u(i,a))+')').join('; ')+'.'+(many?' Fastest rate: '+rows[p[0]][1]+' ('+pct(d(p[0]),u(p[0],a))+'). Combined: '+sg(T(b)-T(a))+' TB.':''),ref,sc,tp)}
+const k=mon.length?mon[0]:2,z=T(k),o=[...sc].sort((x,y)=>u(y,k)-u(x,k));return R(fmt(z)+' TB used on '+dates[k]+(many?' across '+sc.length+' sources':''),o.map(i=>nm(i)+': '+u(i,k)+' TB'+(many?' ('+pct(u(i,k),z)+')':'')).join('; ')+'. Usage is recorded for 15 Jul, 15 Aug and 15 Sep 2026 only.',S(o),sc,tp)};
+if(has(/\b(who owns|owners?|owned|responsible|in charge|accountable)\b/)){const sc=filt.length?filt:one!=null?cases[one][4]:base;if(!sc)return R('Which source?','Name a source or department, or ask after an answer that has a scope.');return R('Recorded owner'+(U(sc.map(i=>rows[i][3])).length>1?'s':'')+': '+U(sc.map(i=>rows[i][3])).join(', '),sc.map(i=>nm(i)+': '+rows[i][3]).join('; ')+'.',S(sc),sc,one!=null?one:tp)}
+if(has(/\b(evidence|proof|cite|citations?|show (me )?(the )?(records|rows|data|sources?)|based on what|what is (that|this|it) based on)\b/)&&!filt.length){if(!tgt)return R('Nothing to cite yet','Ask a question first; evidence is shown for that answer.');return R('Evidence: '+tgt.title,tgt.refs.map(ev).join(' | ')||'No evidence was attached to the previous answer.',tgt.refs,tgt.scope,tgt.topic)}
+if(has(/\b(why|explain|reason|how come)\b/)&&!cm.length&&!filt.length&&ctx){if(ctx.topic!=null){const c=cases[ctx.topic];return R(c[2],c[3]+' Evidence: '+c[5].map(ev).join(' | '),c[5],ctx.scope,ctx.topic)}return R('How these figures were derived','Directly from the recorded storage rows: used TB on 15 Jul, 15 Aug and 15 Sep 2026 and current quota. Nothing is estimated.',ctx.refs,ctx.scope,null)}
+if(has(/\bwhat( has|s)? changed\b/)&&!cm.length){if(fu&&ctx.topic===7)return F();const m=fu?CF.filter(c=>c[0]===ctx.topic):[];if(m.length)return R('What changed',m[0][2],m[0][1],U(m[0][1].map(f=>facts[f][0])),m[0][0]);return M(base||ids,tp)}
+if(cm.length>1)return R('Which question do you mean?','This mixes '+cm.map(i=>cases[i][0]).join(' and ')+'. Ask one at a time, e.g. “'+cases[cm[0]][1]+'”',[],filt.length?filt:keep);
+if(one!=null&&one!==0&&one!==9&&filt.some(i=>!cases[one][4].includes(i)))return R('No matching finding','The named sources do not match the evidence for this investigation. Specify a different source or ask about its storage.',[],filt);
+if(one===7)return F();
+if(one!=null&&one!==0&&one!==9)return C(one);
+let sc=base;if(kcmp&&ctx&&pro&&filt.length)sc=U(ctx.scope.concat(filt));
+if(!sc&&kgrow)return M(ids,9);
+if(sc&&(kfree||kcmp||kgrow||kuse||mon.length||filt.length||one!=null))return M(sc,tp);
+if(one!=null)return C(one);
+if(kfree||kcmp||kgrow||kuse)return M(ids,null);
+return R(ctx?'I can’t answer that follow-up from the records':'I can’t answer that from the records',help);
+}
+
+const $=s=>document.querySelector(s), main=$('main'), dialog=$('#detail');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nav=['Overview','Investigate','Sources','Atlas','Radar','AI readiness','Ask'],keys=['home','cases','sources','atlas','radar','ai','ask'];
+const departments=[...new Set(rows.map(r=>r[2]))],colors=['#08776c','#3364b9','#916335','#7364ac','#9c4741'];
+const btn=(label,to,cls='link')=>`<button type="button" class="${cls}" data-to="${to}">${label}</button>`;
+const hero=(k,t,p='',action='')=>`<section class="hero"><div class="eyebrow">${k}</div><h1>${t}</h1>${p?'<p>'+p+'</p>':''}${action?'<div class="actions">'+action+'</div>':''}</section>`;
+const panel=(title,body,extra='')=>`<section class="panel"><div class="heading"><h2>${title}</h2>${extra}</div>${body}</section>`;
+const stat=(label,value,sub,to)=>btn(`<small>${label}</small><strong>${value}</strong><span>${sub} →</span>`,to,'stat');
+const total=sum(ids,6),limit=sum(ids,7),start=sum(ids,4);
+const sourceRefs=a=>a.map(i=>'s'+i);
+const cite=(ref)=>btn(typeof ref==='string'?rows[+ref.slice(1)][0]+' · inventory':facts[ref][1],'proof-'+ref,'cite');
+const citations=refs=>'<div class="actions">'+[...new Set(refs)].map(cite).join('')+'</div>';
+const list=(title,sub,to,n='')=>btn(`${n?'<span class="rank">'+n+'</span>':''}<div><strong>${title}</strong><small>${sub}</small></div><span class="arrow">→</span>`,to,'row');
+const byDept=d=>ids.filter(i=>rows[i][2]===d);
+const bar=(name,val,max,label,to,color)=>btn(`<span class="line"><span>${name}</span><b>${label}</b></span><span class="track"><i style="width:${100*val/max}%;background:${color}"></i></span>`,to,'');
+const dist=()=>panel('Storage by department','<div class="barlist">'+departments.map((d,i)=>[d,sum(byDept(d),6),i]).sort((a,b)=>b[1]-a[1]).map(([d,n,i])=>bar(d,n,total,n+' TB','sources-'+i,colors[i])).join('')+'</div>',btn('12 sources','sources'));
+function trend(a=ids){
+ const vals=dates.map((d,i)=>sum(a,i+4)),top=Math.max(...vals)*1.25;
+ return '<div class="trend">'+vals.map((n,i)=>btn(`<b>${n} TB</b><i style="height:${n/top*180}px;background:${i===2?colors[0]:'#9cc8bd'}"></i><span>${dates[i]}</span>`,'history-'+i,'column')).join('')+'</div>';
+}
+const radar=n=>priorities.slice(0,n).map(([i,status,level],j)=>list(cases[i][2],status+' · '+level,'case-'+i,j+1)).join('');
+const cards=a=>'<div class="cards">'+a.map(i=>btn(`<small>${cases[i][0]}</small><h3>${cases[i][1]}</h3><p>${cases[i][2]}</p><span class="link">Investigate →</span>`,'case-'+i,'card')).join('')+'</div>';
+function home(){return hero('GENOME · Enterprise data intelligence','See what your data means, wherever it lives.','Follow a business question across files, databases and cloud storage. Find the owners, see what changed and check the source behind each conclusion.',btn('Explore investigations','cases','primary')+btn('Download GENOME','download','secondary')+btn('How it works','how'))+
+'<div class="stats">'+stat('Storage in use',total+' TB',pct(total,limit)+' of '+limit+' TB','sources')+stat('Since July','+'+(total-start)+' TB',pct(total-start,start)+' growth','history-2')+stat('Access review','36 files','Benefits reports','case-4')+stat('AI evaluation','84%','8,400 eligible cases','ai')+'</div>'+
+'<div class="split">'+panel('Storage growth',trend()+'<small>Simulated monthly snapshots · 2026</small>',btn('Compare','history-2'))+dist()+'</div>'+
+panel('What needs attention',radar(3),btn('All findings','radar'))+cards([7,5,8])}
+function sources(d){
+ const a=departments[d]?byDept(departments[d]):ids;
+ return hero('Inventory · 15 September 2026',sum(a,6)+' TB across '+a.length+' simulated sources','Assigned capacity reflects the sample’s storage budgets. No live infrastructure is connected.')+
+ '<div class="pills">'+['All',...departments].map((s,i)=>`<button data-to="${i?'sources-'+(i-1):'sources'}" aria-pressed="${a===ids?i===0:i===d+1}">${s}</button>`).join('')+'</div>'+
+ '<div class="sources">'+a.map(i=>{let [name,t,dept,o,,,v,m]=rows[i];return btn(`<small>${name}</small><h3>${t}</h3><div class="line"><b>${v} / ${m} TB</b><span>${pct(v,m)}</span></div><div class="track"><i style="width:${100*v/m}%;background:${colors[departments.indexOf(dept)]}"></i></div><p>${dept} · ${o}</p>`,'source-'+i,'source')}).join('')+'</div>'+btn('Compare all snapshots','history-2')}
+function source(i){
+ const [name,t,dept,o,,,v,m,desc]=rows[i],relevant=cases.map((c,k)=>c[4].includes(i)?k:-1).filter(k=>k>=0)
+ return hero(name+' · Simulated source',t,desc+' · '+dept+' · '+o,btn('View inventory record','proof-s'+i,'primary')+btn('Show connections','atlas-'+i))+ '<div class="split">'+panel('Storage over time',trend([i]).replaceAll('data-to="history-', 'data-to="proof-s'+i+'" data-period="'),btn((m-v)+' TB unallocated','proof-s'+i))+panel('Source evidence',citations(facts.flatMap((r,k)=>r[0]===i?[k]:[])))+'</div>'+cards(relevant)}
+function historyView(d){
+ let first=d===0?4:d+3,last=d===0?4:d+4;
+ return hero('Historical comparison · 2026',dates[d]+' · '+sum(ids,last)+' TB',d?'Change from '+dates[d-1]+': +'+(sum(ids,last)-sum(ids,first))+' TB across the same 12 sources.':'July is the first recorded snapshot. No earlier baseline is available.')+'<div class="pills">'+dates.map((t,i)=>`<button aria-pressed="${i===d}" data-to="history-${i}">${t}</button>`).join('')+'</div>'+panel('Usage by source','<div class="barlist">'+[...ids].sort((a,b)=>rows[b][last]-rows[a][last]).map(i=>bar(rows[i][0],rows[i][last],sum(ids,last),rows[i][last]+' TB'+(d?' · +'+(rows[i][last]-rows[i][first]):''),'proof-s'+i,colors[departments.indexOf(rows[i][2])])).join('')+'</div>',btn('July to September','case-9'))}
+function evidence(ref){
+ const inventory=ref.startsWith('s'),n=Number(ref.slice(inventory?1:0)),r=inventory?rows[n]:facts[n],i=inventory?n:r[0],src=rows[i];
+ const text=inventory?dates.map((d,k)=>d+': '+r[k+4]+' TB').join(' · ')+' · Allocated: '+r[7]+' TB. '+r[8]+'.':r[3];
+ dialog.innerHTML=`<div class="heading"><span class="eyebrow">Fictional source record</span><button class="close" aria-label="Close evidence" autofocus>×</button></div><h2 id="proof-title">${inventory?'Storage inventory':r[1]}</h2><p>${src[0]} · ${inventory?'Inventory row '+(n+1):r[2]}</p><blockquote>${text}</blockquote><dl><dt>Workspace</dt><dd>${src[1]}</dd><dt>Source owner</dt><dd>${src[3]}</dd><dt>Assessment</dt><dd>15 Sep 2026 · simulated</dd></dl><div class="actions">${btn('Explore source','source-'+i,'primary')}${btn('Open Atlas','atlas-'+i)}</div>`;dialog.showModal()
+}
+function investigation(i){
+ const [k,q,t,p,a,refs,action,next]=cases[i];
+ let visual=i===0?dist():i===9?panel('Storage growth',trend(),btn('View history','history-2')):i===3?panel('Valve closure · limit 200 ms','<div class="barlist">'+[186,194,211].map((v,j)=>bar('Trial '+(j+1),v,220,v+' ms','proof-4',v>200?'#ac422a':colors[0])).join('')+'</div>'):i===7?panel('Net orders · USD','<div class="barlist">'+[1110000,1095000].map((v,j)=>bar(['August','September'][j],v,1200000,'$'+fmt(v),'proof-12',colors[j])).join('')+'</div>'):i===2?panel('Support cases','<div class="barlist">'+bar('Approved for retrieval',8400,10000,'8,400','proof-2',colors[0])+bar('Pending',1600,10000,'1,600','proof-2',colors[2])+'</div>'):i===1?panel('8 TB in additional copies','<div class="barlist">'+bar('Under review',6,8,'6 TB','proof-0',colors[0])+bar('Legal hold',2,8,'2 TB','proof-0',colors[2])+'</div>'):panel('Connected records',a.map(j=>list(rows[j][1],rows[j][0]+' · '+rows[j][3],'source-'+j)).join(''));
+ return hero(k+' · '+q,t,p,(i===3?'<a class="primary" href="engineering.html">Reconstruct Sentinel →</a>':btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i))+ '<div class="split">'+visual+panel('Supporting evidence',citations(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+ (i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
+}
+
+function atlas(i=3){
+ const edges=links.filter(([a,b])=>a===i||b===i),others=[...new Set(edges.map(([a,b])=>a===i?b:a))];
+ const h= Math.max(270,others.length*100+30),mid=h/2;
+ function node(k,x,y,central=false){let r=rows[k];return `<g role="button" tabindex="0" data-to="${central?'source':'atlas'}-${k}" aria-label="${central?'Explore':'Focus on'} ${r[1]}"><rect x="${x}" y="${y-33}" width="196" height="66" rx="10" stroke="${colors[departments.indexOf(r[2])]}" fill="${central?'#d5f3eb':'white'}"/><text x="${x+14}" y="${y-4}" style="font-weight:700">${r[1]}</text><text x="${x+14}" y="${y+15}">${r[0]} · ${r[6]} TB</text></g>`}
+ const y=j=>h*(j+.5)/others.length;
+ const graph=others.map((k,j)=>{let [a,b,t,e]=edges.find(([a,b])=>a===k||b===k),d=a===i?'M214 '+mid+' C310 '+mid+' 436 '+y(j)+' 532 '+y(j):'M532 '+y(j)+' C436 '+y(j)+' 310 '+mid+' 214 '+mid;return `<path d="${d}" stroke="#59847b" stroke-width="2" fill="none" marker-end="url(#dir)"/><g tabindex="0" role="button" data-to="proof-${e}" aria-label="Evidence: ${t}"><rect x="258" y="${(mid+y(j))/2-13}" width="228" height="26" rx="8" fill="#f2f6f3"/><text x="372" y="${(mid+y(j))/2+4}" text-anchor="middle">${t}</text></g>`+node(k,534,y(j))}).join('');
+ return hero('Semantic Atlas · simulated relationships',rows[i][1],others.length?'Choose a connected source to recenter the map. Select a relationship to see the record behind it.':'No documented relationships for this source. Explore the inventory or choose another system.')+
+ '<label>Center on <select id="focus">'+rows.map((r,k)=>`<option value="${k}" ${k===i?'selected':''}>${r[0]} · ${r[1]}</option>`).join('')+'</select></label>'+
+ panel('Source relationships',`<div class="graph-scroll"><svg class="network" width="100%" viewBox="0 0 750 ${h}" aria-label="Directed relationships for ${rows[i][1]}"><defs><marker id="dir" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#59847b"/></marker></defs>${graph}${node(i,16,mid,true)}</svg></div>`+edges.map(([a,b,t,e])=>list(t,rows[a][1]+' → '+rows[b][1],'proof-'+e)).join('')+'<div class="pills">'+others.map(k=>btn('Explore '+rows[k][1],'atlas-'+k)).join('')+'</div>',btn('Inspect source','source-'+i))+cards(cases.flatMap((c,j)=>c[4].includes(i)?[j]:[]))}
+const conversations=[];
+function askView(){
+ return hero('Ask GENOME','Ask about the sample','Local calculations and prepared findings from fictional records. No live AI or uploads. Questions stay in this tab.')+
+ '<form class="askform"><label class="visually-hidden" for="question">Your question</label><input id="question" placeholder="Compare NFS and SMB" maxlength="360" autocomplete="off" required><button class="primary">Ask →</button></form>'+
+ '<div class="pills">'+['What grew fastest?','Which data is AI ready?','Who owns OneDrive?','Why did net orders fall?','Compare S3 and Azure'].map((q,j)=>`<button data-question="${q}">${q}</button>`).join('')+'</div>'+
+ (conversations.length?'<div class="heading"><h2>Latest answer first</h2>'+btn('Clear conversation','clear')+'</div>':'')+
+ conversations.slice().reverse().map(({q,a})=>`<section class="turn"><small>${esc(q)}</small><h3>${esc(a.title)}</h3>${a.text.length>325?'<details><summary>Show calculation and source breakdown</summary><p>'+esc(a.text)+'</p></details>':'<p>'+esc(a.text)+'</p>'}${citations(a.refs)}<div class="actions">${a.topic!=null?btn('Open investigation','case-'+a.topic):''}${a.scope.length?btn('View related sources','atlas-'+a.scope[0]):''}</div></section>`).join('')+
+ (conversations.length?'':cases.map((c,i)=>list(c[1],c[0],'ask-'+i)).join(''))}
+function addQuestion(q,idx){
+ let a=idx==null?answer(q,conversations.at(-1)?.a||null):{title:cases[idx][2],text:cases[idx][3],refs:cases[idx][5],scope:cases[idx][4],topic:idx};
+ conversations.push({q,a});if(conversations.length>30)conversations.shift()
+}
+function how(){return hero('How it works','Follow one finding back to its source','Northstar Systems, its people, projects and records are fictional. Figures represent a simulated estate, not a benchmark. This browser tour illustrates workflows. It does not connect to live providers or scan your files.')+panel('Try it in three steps',list('Start with a question','Which storage could we recover?','case-1',1)+list('Follow the relationship','Which services depend on order snapshots?','atlas-3',2)+list('Test the explanation','Compare the financial update with the ledger.','ask-7',3))+btn('See desktop options','download','primary')}
+function download(){return hero('Desktop · Early Access','Try GENOME on your data','Choose your Ubuntu 24.04 Desktop processor. Intel and AMD PCs typically use x64. ARM64 is for Arm systems. These evaluation packages are unsigned.')+document.querySelector('#downloads').innerHTML+panel('First launch','<ol class="steps"><li>Open the .deb in Ubuntu App Center and install. Follow your device’s security policies.</li><li>Open GENOME with an internet connection. The app retrieves and verifies approximately 4.9 GB of components.</li><li>Choose the sample or a folder you are authorized to analyze. Ask a question and open a citation.</li></ol><p>Windows and Mac downloads are not available yet. The browser sample works without installation.</p><a href="https://github.com/este729z/genome-early-access">Requirements, sources and evaluation terms →</a>')}
+function show(){
+ if(dialog.open)dialog.close();
+ let [key,v]=location.hash.slice(1).split('-'),i=Number(v);let content;
+ if(!Number.isInteger(i)||i<0)i=undefined;
+ switch(key){
+ case 'cases':content=hero('Ten investigations','Start with a business question','Explore the simulated estate. Every finding opens its supporting records.')+cards(cases.map((_,k)=>k));break;
+ case 'case':content=investigation(cases[i]?i:0);break;
+ case 'sources':content=sources(i);break;
+ case 'source':content=source(rows[i]?i:0);break;
+ case 'atlas':content=atlas(rows[i]?i:3);break;
+ case 'history':content=historyView(i<=2?i:2);break;
+ case 'radar':content=hero('Discovery Radar','What needs attention?','Ordered by potential consequence in this scenario. No action has been taken.')+panel('Review queue',radar(6));break;
+ case 'ai':content=investigation(2);break;
+ case 'how':content=how();break;
+ case 'download':content=download();break;
+ case 'ask':content=askView();break;
+ default:key='home';content=home()
+ }
+ main.innerHTML=content;
+ let active=({case:'cases',source:'sources',history:'sources'})[key]||key;
+ document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.to===active){b.setAttribute('aria-current','page');b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-16}else b.removeAttribute('aria-current')});
+ document.title='GENOME · '+main.querySelector('h1').textContent;
+ main.focus({preventScroll:true});window.scrollTo(0,0);
+ if(key==='ask'&&conversations.length){const t=$('.turn');t.tabIndex=-1;t.focus({preventScroll:true})}
+}
+function go(to){
+ if(to.startsWith('proof-'))return evidence(to.slice(6));
+ if(to==='clear'){conversations.length=0;to='ask'}
+ if(to.startsWith('ask-')){const i=Number(to.slice(4));addQuestion(cases[i][1],i);to='ask'}
+ if(location.hash==='#'+to)show();else location.hash=to
+}
+document.addEventListener('click',e=>{if(e.target.closest('.close'))return dialog.close();const target=e.target.closest('[data-to],[data-question]');if(!target)return;if(target.dataset.question){addQuestion(target.dataset.question);go('ask')}else go(target.dataset.to)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[role=button]')){e.preventDefault();go(e.target.dataset.to)}});
+document.addEventListener('change',e=>{if(e.target.id==='focus')go('atlas-'+e.target.value)});
+document.addEventListener('submit',e=>{e.preventDefault();const q=$('#question').value.trim();if(q){addQuestion(q);go('ask')}});
+window.addEventListener('hashchange',show);
+$('nav').innerHTML=nav.map((t,i)=>btn('<span>0'+(i+1)+'</span>'+t,keys[i],'')).join('');
+show();
+
+</script></body></html>

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102833">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./genome.svg">
+<title>GENOME · Fictional engineering investigation</title>
+<style>
+:root{color-scheme:light;--ink:#142b33;--muted:#526871;--nav:#10282e;--accent:#087e83;--accent-dark:#075c61;--light-teal:#e2f5f3;--line:#dfe8eb;--surface:#fff;--bg:#f4f7f8;--red:#9d3d2d;--red-bg:#faebe6;--amber:#805b15;--amber-bg:#fff4d9;--green:#236d4c;--green-bg:#e7f4ec;--radius:14px;--shadow:0 4px 17px #19374208}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}a{color:var(--accent-dark)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #26b9ae;outline-offset:3px}
+.skip{position:absolute;top:-70px;left:20px;background:white;padding:12px;z-index:20}.skip:focus{top:10px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--nav);color:#f2faf9;display:flex;flex-direction:column;padding:22px 18px;position:sticky;top:0;height:100vh;z-index:4}
+.brand{display:flex;align-items:center;gap:12px;margin:0 4px 34px;font-size:25px;font-weight:800;letter-spacing:2px}
+
+
+.workplace{display:flex;gap:11px;align-items:center;margin-bottom:24px;padding:12px 10px;border:1px solid #ffffff1a;border-radius:12px;background:#ffffff06}.initials{display:grid;place-items:center;width:36px;height:36px;background:#1d5256;color:#c6ffed;font-weight:750;border-radius:9px;flex-shrink:0}
+.workplace strong{display:block;font-size:13px}.workplace small{color:#a1bdbd;display:block}
+nav{display:flex;flex-direction:column;gap:3px}.nav-label{margin:0 10px 8px;color:#9cbdba;font-size:10px;letter-spacing:1.7px;font-weight:700;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 10px;border:0;background:transparent;color:#b9d1d0;border-radius:9px;font-size:14px;width:100%;font-weight:550;white-space:nowrap}
+.nav-item span:first-child{font-size:20px;display:inline-grid;place-items:center;width:22px;line-height:1}
+.nav-item:hover,.nav-item.active{color:#fff;background:#25434a}.nav-item.active{box-shadow:inset 3px 0 #7ce2d8}.nav-item .nav-count{margin-left:auto;font-size:11px;background:#2d5558;color:#c2f8ef;padding:1px 6px;border-radius:5px}
+.side-foot{margin-top:auto;padding-top:20px;color:#abc0c0;font-size:12px}.side-foot .status{margin:0 0 12px;color:#bce8dc;display:flex;align-items:center;gap:8px}
+.workspace{min-width:0}.topbar{height:64px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:14px;position:sticky;top:0;z-index:3}
+.breadcrumb{font-weight:650;color:#25434a;font-size:13px}.breadcrumb small{font-size:12px;font-weight:450;color:var(--muted)}.top-tools{display:flex;align-items:center;gap:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:#208b68;display:inline-block;flex-shrink:0}
+.demo-label{display:flex;align-items:center;gap:7px;color:#2c5759;font-size:11px;font-weight:730;text-transform:uppercase;letter-spacing:.6px}
+.top-tools .ghost{font-size:12px;white-space:nowrap}.content{padding:30px;max-width:1500px;margin:0 auto}
+.page-head{margin:0 0 25px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.page-head h1{font-size:31px;line-height:1.15;margin:0 0 8px;letter-spacing:-.9px}.page-head p{margin:0;color:var(--muted)}
+.eyebrow{font-size:10px;font-weight:790;letter-spacing:1.45px;text-transform:uppercase;color:var(--accent-dark);margin:0 0 8px}
+.box{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}.box h2,.box h3{margin:0;color:var(--ink);letter-spacing:-.3px}.box h2{font-size:18px}.box h3{font-size:15px}.sub{color:var(--muted);font-size:13px;margin:5px 0 0}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);gap:28px;padding:29px;background:linear-gradient(122deg,#102c33,#1b4e51);color:#f7fffc;border-radius:17px;overflow:hidden;margin-bottom:20px;box-shadow:0 10px 30px #1b3d4119}
+.hero .eyebrow{color:#9bdfd9}.hero h2{font-size:29px;letter-spacing:-.9px;line-height:1.16;margin:10px 0 13px;max-width:600px}.hero p{color:#d0e5e5;max-width:600px;font-size:14px;margin:0 0 22px}.hero button{white-space:normal}
+.hero-side{background:#f2fcf913;border:1px solid #d1f7f233;padding:18px;border-radius:12px;display:grid;gap:15px;align-content:center}.hero-side small{color:#b5d6d4}.hero-side p{font-size:12px;margin:0}.hero-side strong{font-size:27px;line-height:1;letter-spacing:-.9px;display:block;color:#fff}.hero-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-compare>div+div{border-left:1px solid #bfece540;padding-left:14px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.primary,.secondary,.ghost,.dark-cta,.text-action,.chip{border-radius:8px;border:1px solid transparent;font-weight:650;padding:9px 13px;font-size:13px;line-height:1.2}
+.primary{background:var(--accent);color:white}.primary:hover{background:var(--accent-dark)}
+.dark-cta{background:#e7fbf4;color:#133b3d}.dark-cta:hover{background:white}.secondary,.ghost,.chip{background:white;border-color:var(--line);color:#26474e}.secondary:hover,.ghost:hover,.chip:hover{border-color:#94bcb9;background:#f2faf8}
+.hero .ghost{background:transparent;color:#ddf3ef;border-color:#b2e2dd60}.hero .ghost:hover{background:#ffffff12}
+.text-action{background:none;color:var(--accent-dark);padding:6px 0;text-align:left}.text-action:hover{text-decoration:underline}
+.status-pill{border-radius:100px;background:var(--light-teal);color:var(--accent-dark);font-size:11px;line-height:1.3;font-weight:700;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.status-pill.red{background:var(--red-bg);color:var(--red)}.status-pill.amber{background:var(--amber-bg);color:var(--amber)}.status-pill.green{background:var(--green-bg);color:var(--green)}.status-pill.gray{background:#ecf0f1;color:#50676b}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}.metric{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.metric .value{font-size:31px;font-weight:730;line-height:1.1;letter-spacing:-1px;margin:7px 0}.metric .label{color:var(--muted);font-size:12px;font-weight:600}.metric .note{color:#577375;font-size:11px;white-space:normal}.metric .value.warning{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin:20px 0}.grid-equal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.list{display:flex;flex-direction:column;gap:0}
+.list-row{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-top:1px solid #eaf0f1}.list-row:first-child{border-top:none;padding-top:0}.list-mark{display:grid;place-items:center;border-radius:10px;background:var(--light-teal);width:38px;height:38px;flex-shrink:0;font-size:19px;font-weight:650;color:var(--accent-dark)}.list-mark.red{background:var(--red-bg);color:#a44835}.list-mark.amber{background:var(--amber-bg);color:#90651a}.grow{flex:1;min-width:0}.list-row strong{font-size:14px;display:block;margin:0 0 4px}.list-row p{color:var(--muted);margin:0 0 5px;font-size:12px}.list-row .text-action{padding-bottom:0;font-size:12px}
+.sources-mini{margin:18px 0 7px;display:flex;gap:10px}.mini-source{flex:1;display:flex;flex-direction:column;min-width:0;gap:4px;padding:10px;border:1px solid var(--line);background:#f8fbfb;border-radius:9px}.mini-source strong{font-size:12px}.mini-source small{color:var(--muted);font-size:11px}.source-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:#e9f0f3;border-radius:9px;font-size:12px;font-weight:750;color:#396072;flex-shrink:0}.sources-mini .source-icon{width:27px;height:27px;font-size:10px}
+.path-stack{margin-top:20px;position:relative}.path-step{position:relative;padding:3px 0 18px 29px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}.path-step:before{content:"";position:absolute;left:7px;top:11px;height:100%;width:2px;background:#d9e6e5}.path-step:last-child:before{display:none}.path-step:after{content:"";position:absolute;left:2px;top:8px;border-radius:50%;width:12px;height:12px;background:#e7f5ef;border:2px solid #35956b;box-shadow:0 0 0 4px #fff}.path-step.danger:after{background:#faeee8;border-color:#b94e35}.path-step.wait:after{background:#f3f5f5;border-color:#879b9b}.path-step b{display:block;font-size:14px}.path-step small{color:var(--muted);display:block;margin:4px 0;font-size:12px}
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:17px}.chip[aria-pressed=true]{background:#dff5ef;border-color:#89c6ba;color:#185d59}
+.finding-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.finding-card{border-top:3px solid #d9e9e8}.finding-card.severe{border-top-color:#ca6b50}.finding-card.caution{border-top-color:#d8a84e}.finding-card h2{font-size:19px;margin:12px 0 7px}.finding-card p{color:var(--muted);font-size:14px}.finding-card .why{background:#f6f9f9;border-radius:9px;padding:12px;margin:15px 0;color:#38545c;font-size:13px}.evidence-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}.cite{border:1px solid #c4e4df;background:#eff9f6;color:#22645f;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:650;line-height:1.2}.cite:hover{background:#d9f1ea}.muted-note{color:#506970;font-size:12px;padding:10px 12px;border-radius:8px;background:#edf3f5}
+.ask-space{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:19px;align-items:start}.prompt-list{display:grid;gap:9px;margin-top:15px}.prompt{background:#fff;border:1px solid var(--line);text-align:left;border-radius:10px;padding:11px 13px;font-size:13px;font-weight:550;color:#37525c}.prompt:hover{border-color:#78b5b2;background:#f4fbfa}
+.ask-form{display:flex;align-items:center;gap:9px;border:1px solid #a9cbca;border-radius:13px;background:white;padding:9px 11px;margin-bottom:13px}.ask-form:focus-within{box-shadow:0 0 0 3px #bce2dd}.ask-form input{flex:1;min-width:0;padding:7px;border:none;outline:none;background:none}
+.message{padding:16px;margin:12px 0;border-radius:12px;background:white;border:1px solid var(--line)}.message.user{background:#e7f4f1;margin-left:34px}.message.answer{margin-right:12px;box-shadow:var(--shadow)}.message h2{margin:6px 0 11px;font-size:20px;letter-spacing:-.5px}.message p{font-size:14px;margin:8px 0}.answer-step{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid #edf1f2}.answer-step .list-mark{width:28px;height:28px;font-size:13px;border-radius:7px}
+.question-evidence{display:grid;gap:8px;margin-top:12px}.question-evidence button{text-align:left;border:1px solid var(--line);padding:10px;background:#f5faf9;border-radius:9px;font-size:12px;font-weight:620}.question-evidence small{display:block;color:var(--muted);font-weight:450;font-size:11px;overflow-wrap:anywhere}
+.graph-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:17px;align-items:start}.network{position:relative;min-height:465px;background:radial-gradient(#cfdfde 1px,transparent 1px) 0 0/16px 16px,#f8fbfb;padding:20px 13px;border:1px solid var(--line);border-radius:13px}.network canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.nodes{display:grid;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:29px 13px;align-items:stretch;z-index:1}.node{border:1px solid #c7d7d8;background:#fff;border-radius:11px;padding:13px 10px;min-width:0;text-align:left;box-shadow:0 4px 9px #253e4910;min-height:103px}.node:hover,.node.selected{border-color:#118a88;box-shadow:0 0 0 2px #b9e6df,0 5px 14px #2b666c16}.node strong{display:block;font-size:12px;line-height:1.4;margin:5px 0}.node small{font-size:10px;color:#567078;display:block;overflow-wrap:anywhere}.node-type{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#52767a;font-weight:750}.node.project{grid-column:2}.node.req{grid-column:1}.node.approval{grid-column:2}.node.test{grid-column:3}.node.release{grid-column:2}.node.ops{grid-column:1}.node.data{grid-column:3}.network-key{display:flex;gap:13px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:11px}.line-key{display:inline-block;width:15px;height:2px;background:#7fa6a6;vertical-align:middle;margin-right:4px}.line-key.alert{background:#c36f54}.selected-details{position:sticky;top:84px}.record-title{font-size:20px!important;margin:11px 0!important}.relationship-list{padding:0;margin:13px 0;list-style:none}.relationship-list li{padding:11px 0;border-top:1px solid var(--line);font-size:12px}.relationship-list li b{display:block}.relationship-list .text-action{font-size:11px}
+.timeline{position:relative;margin:18px 0 0;padding-left:19px;border-left:2px solid #c9dddc}.timeline-item{position:relative;padding:0 0 24px 13px}.timeline-item:before{position:absolute;content:"";width:10px;height:10px;border:2px solid var(--accent);background:white;border-radius:50%;left:-25px;top:4px}.timeline-item:last-child{padding-bottom:2px}.timeline-item h3{margin:3px 0 4px}.timeline-item p{color:var(--muted);font-size:13px;margin:3px 0 7px}.timeline-item .date{color:var(--accent-dark);font-size:11px;font-weight:700;letter-spacing:.3px}.chart{position:relative;background:#f8fbfa;border:1px solid #e2eeee;border-radius:10px;padding:18px 12px;margin:18px 0 12px}.bar-row{display:grid;grid-template-columns:47px 1fr 62px;align-items:center;gap:9px;margin:15px 0;font-size:12px}.bar-track{position:relative;background:#e5eded;height:21px;border-radius:5px}.bar-track .bar{display:block;height:100%;background:#459b87;border-radius:5px}.bar-track .bar.bad{background:#be6a4e}.bar-track:after{content:"";position:absolute;left:80%;top:-6px;height:33px;border-left:2px dashed #657d7d}.bar-row .number{text-align:right;font-weight:700}.chart-caption{color:var(--muted);font-size:11px}
+.table-wrap{overflow:auto;border-radius:10px;border:1px solid var(--line)}table{width:100%;border-collapse:collapse;background:#fff;font-size:12px;min-width:600px}th{text-align:left;background:#f0f5f5;color:#496267;font-size:11px;font-weight:720;padding:13px 14px;white-space:nowrap}td{border-top:1px solid #e8eeee;padding:13px 14px;vertical-align:middle}td strong{font-size:13px}td small{display:block;color:var(--muted);max-width:320px;overflow-wrap:anywhere}tr:hover td{background:#fbfdfc}.table-file{display:flex;align-items:center;gap:10px}.table-actions{display:flex;align-items:center;gap:8px}.input-control{background:white;border:1px solid #cbdcde;border-radius:8px;min-height:39px;padding:8px 10px;font-size:13px}.input-control.search{flex:1;min-width:150px}.source-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}.source-card{cursor:pointer;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:white}.source-card[aria-pressed=true]{background:#ecf7f5;border-color:#88bdb8}.source-card strong{display:block;font-size:14px;margin:10px 0 4px}.source-card small{display:block;color:var(--muted);font-size:12px}
+.ai-rows{display:grid;gap:10px;margin:15px 0}.ai-row{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px}.ai-row input{margin-top:4px;width:17px;height:17px;accent-color:var(--accent)}.ai-row .grow small{display:block;color:var(--muted);font-size:12px}.panel-total{display:flex;align-items:center;gap:15px;background:#edf7f2;padding:14px;border-radius:10px;margin:12px 0}.panel-total strong{font-size:25px;line-height:1}.panel-total small{display:block;color:#437164}
+dialog{max-height:100dvh;border:none;box-shadow:-12px 0 40px #12292f22;padding:0;margin:0 0 0 auto;width:min(490px,100%);max-width:none;height:100%;background:white;color:var(--ink)}
+dialog::backdrop{background:#142c3660}.drawer-inner{min-height:100%;padding:20px 24px;display:flex;flex-direction:column;gap:18px}.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.close{border-radius:8px;border:1px solid var(--line);background:#f4f7f8;display:grid;place-items:center;width:35px;height:35px;font-size:21px}.drawer-inner h2{font-size:23px;letter-spacing:-.7px;line-height:1.2;margin:2px 0}.drawer-inner p{margin:0;color:var(--muted);font-size:13px}.drawer-inner dl{margin:0;display:grid;grid-template-columns:100px 1fr;gap:10px;font-size:12px}.drawer-inner dt{color:var(--muted)}.drawer-inner dd{font-weight:550;margin:0;overflow-wrap:anywhere}.quoted{margin:0;padding:15px;border:1px solid #b9ded7;border-left:4px solid #369b8a;border-radius:8px;background:#edf8f4;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.75 ui-monospace,SFMono-Regular,monospace}.verified-ref{border:1px solid var(--line);border-radius:10px;padding:12px;background:#f5f9f9;overflow-wrap:anywhere}.verified-ref code{font-size:12px;color:var(--accent-dark)}.toast{position:fixed;bottom:22px;right:22px;z-index:50;max-width:calc(100vw - 44px);padding:12px 16px;background:#163d43;color:white;border-radius:10px;box-shadow:0 4px 23px #10282e30;display:none;font-size:13px}.toast.visible{display:block}
+footer{margin-top:26px;padding:15px 0;border-top:1px solid var(--line);color:#668083;font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:7px}
+.empty{padding:24px;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:1050px){.shell{grid-template-columns:196px minmax(0,1fr)}.sidebar{padding:19px 12px}.content{padding:22px}.topbar{padding:0 22px}.hero{gap:15px;padding:22px}.ask-space,.graph-layout{grid-template-columns:minmax(0,1fr)}.selected-details{position:static}.source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sources-mini{flex-wrap:wrap}.mini-source{min-width:95px}.stats{gap:9px}.metric{padding:12px}}
+@media(max-width:740px){.shell{display:block}.sidebar{height:auto;position:static;padding:13px 14px;gap:8px}.brand{margin:0 0 3px;font-size:21px}.workplace,.nav-label,.side-foot{display:none}nav{display:flex;flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:thin;padding-bottom:3px}.nav-item{width:auto;padding:9px 11px;gap:7px;font-size:12px}.nav-item span:first-child{font-size:17px;width:17px}.nav-item.active{box-shadow:inset 0 -2px #7ce2d8}.nav-count{display:none}.topbar{position:static;padding:0 16px;height:48px}.demo-label{font-size:9px}.breadcrumb small{display:none}.top-tools .ghost{padding:7px 8px}.content{padding:18px 14px}.page-head{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:18px}.page-head h1{font-size:25px}.page-head p{font-size:13px}.page-head>.actions{display:flex}.hero{grid-template-columns:1fr;gap:16px;padding:21px}.hero h2{font-size:25px}.hero-side{padding:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric .value{font-size:26px}.grid2,.grid-equal,.finding-grid{grid-template-columns:1fr;gap:13px;margin:13px 0}.box{padding:15px}.network{padding:12px 7px;min-height:420px}.nodes{gap:22px 7px}.node{padding:10px 7px;min-height:112px}.node strong{font-size:11px}.node .status-pill{font-size:9px;padding:4px}.source-grid{gap:8px}.list-row .status-pill{font-size:9px;padding:4px 6px}.drawer-inner{padding:20px}.ask-form .primary{padding:9px}.message.user{margin-left:15px}.message.answer{margin-right:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Skip to main content</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Application navigation">
+    <div class="brand"><img class="genome-logo" src="./genome.svg" width="36" height="36" alt="">GENOME</div>
+    <div class="workplace"><div class="initials">NS</div><div><strong>Northstar Systems</strong><small>Fictional company</small></div></div>
+    <div class="nav-label">Workspace</div>
+    <nav id="nav" aria-label="Workspace sections">
+      <button class="nav-item active" data-view="home"><span aria-hidden="true">⌂</span>Overview</button>
+      <button class="nav-item" data-view="ask"><span aria-hidden="true">✦</span>Ask GENOME</button>
+      <button class="nav-item" data-view="atlas"><span aria-hidden="true">⌘</span>Knowledge Atlas</button>
+      <button class="nav-item" data-view="radar"><span aria-hidden="true">◎</span>Discovery Radar<span class="nav-count">3</span></button>
+      <button class="nav-item" data-view="project"><span aria-hidden="true">▤</span>Project brief</button>
+      <button class="nav-item" data-view="data"><span aria-hidden="true">▦</span>Data & sources</button>
+      <button class="nav-item" data-view="ai"><span aria-hidden="true">◇</span>AI readiness</button>
+    </nav>
+    <div class="side-foot"><div class="status"><span class="dot"></span>12 synthetic records available</div>Interactive offline demonstration<br>Evidence snapshot · 15 Sep 2026</div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="breadcrumb"><small>Enterprise intelligence / </small><span id="crumb">Overview</span></div><div class="top-tools"><span class="demo-label"><span class="dot"></span>Fictional project</span><button class="ghost" data-action="about">About demo</button></div></header>
+    <div style="padding:12px 18px;background:#e2f5f3;font-size:14px"><a style="color:#075c61;font-weight:700" href="./index.html#cases">← All investigations</a> · Sentinel is a fictional engineering project at Northstar Systems. All records are simulated. <a style="color:#075c61" href="./index.html#download">Download GENOME</a></div><main id="main" class="content" tabindex="-1"></main>
+  </div>
+</div>
+<dialog id="drawer" aria-label="Evidence details"><div class="drawer-inner" id="drawer-content"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const sources=[
+ {id:'docs',abbr:'SP',name:'Project workspace',kind:'SharePoint demo',detail:'Project governance',count:3},
+ {id:'nas',abbr:'FS',name:'Engineering vault',kind:'NFS demo',detail:'Test & design',count:3},
+ {id:'archive',abbr:'AZ',name:'Archive library',kind:'Azure object demo',detail:'Versioned records',count:3},
+ {id:'ops',abbr:'OP',name:'Operations share',kind:'SMB demo',detail:'Handover & planning',count:3}
+];
+const records=[
+ {id:'R01',source:'docs',name:'Sentinel project charter',file:'S17-charter.md',path:'/projects/sentinel/S17-charter.md',type:'Project mandate',owner:'Nora Chen',date:'2026-09-02',revision:'r03',locator:'Lines 7–10',text:'Project ID: PRJ-S17\nPilot release: 2026-09-18\nRelease requires an approved safety review and passing pressure-control validation.\nAccountable owner: Nora Chen.'},
+ {id:'R02',source:'docs',name:'Release decision register',file:'release-decisions.csv',path:'/projects/sentinel/release-decisions.csv',type:'Decision register',owner:'Nora Chen',date:'2026-09-15',revision:'r07',locator:'Row 9, columns B–E',text:'DEC-S17-14 | 2026-09-15 | HOLD\nTrial 3 exceeds the 200 ms acceptance limit. Reopen the release decision after a passing retest and renewed approval.'},
+ {id:'R03',source:'docs',name:'Safety review renewal',file:'renewal-request.md',path:'/projects/sentinel/renewal-request.md',type:'Review request',owner:'Eli Morgan',date:'2026-09-14',revision:'r01',locator:'Lines 4–6',text:'Approval renewal requested for PRJ-S17.\nReview status: Pending.\nEli Morgan will submit a new safety determination.'},
+ {id:'R04',source:'nas',name:'Pressure-control specification',file:'REQ-S17-pressure.md',path:'/engineering/sentinel/specifications/REQ-S17-pressure.md',type:'Requirement',owner:'Maya Patel',date:'2026-09-03',revision:'r04',locator:'Section 3, requirement REQ-S17-08',text:'Requirement ID: REQ-S17-08\nMaximum valve closure time: 200 ms.\nValidation requires a recorded measurement against this limit.'},
+ {id:'R05',source:'nas',name:'Closure validation results',file:'S17-closure-trials.csv',path:'/engineering/sentinel/tests/S17-closure-trials.csv',type:'Test dataset',owner:'Maya Patel',date:'2026-09-13',revision:'r02',locator:'Row 4, columns B–E',text:'TEST-S17-08 | Trial 3 | 211 ms | 200 ms | FAIL',rows:[['1','186 ms','200 ms','PASS'],['2','194 ms','200 ms','PASS'],['3','211 ms','200 ms','FAIL']]},
+ {id:'R06',source:'nas',name:'Retest procedure',file:'S17-retest.md',path:'/engineering/sentinel/tests/S17-retest.md',type:'Procedure',owner:'Maya Patel',date:'2026-09-15',revision:'r01',locator:'Lines 5–8',text:'Retest plan: TEST-S17-08\nInspect the actuator, adjust the closure profile and repeat validation.\nMaya Patel owns the retest. No new result has been recorded.'},
+ {id:'R07',source:'archive',name:'Recorded safety approval',file:'S17-safety-approval.txt',path:'/approvals/sentinel/2026/S17-safety-approval.txt',type:'Approval',owner:'Eli Morgan',date:'2026-08-12',revision:'r02',locator:'Lines 5–7',text:'Approval status: Approved\nApproval valid through: 2026-09-12\nApproval valid from: 2026-08-12'},
+ {id:'R08',source:'archive',name:'Earlier pressure-control specification',file:'REQ-S17-pressure-r03.md',path:'/archive/sentinel/specifications/REQ-S17-pressure-r03.md',type:'Superseded specification',owner:'Maya Patel',date:'2026-08-28',revision:'r03',locator:'Header and section 3',text:'Revision: R03\nRequirement ID: REQ-S17-08\nMaximum valve closure time: 230 ms.\nArchive role: superseded by R04.'},
+ {id:'R09',source:'archive',name:'Data-use review',file:'S17-data-use.md',path:'/approvals/sentinel/data-use-review.md',type:'Purpose review',owner:'Robin Park',date:'2026-09-11',revision:'r01',locator:'Lines 10–13',text:'Approved demonstration use: synthetic test measurements and technical specification.\nExclude individual access logs and employee identifiers from the demonstration research package.'},
+ {id:'R10',source:'ops',name:'Pilot operations handover',file:'pilot-handover.md',path:'/operations/sentinel/pilot-handover.md',type:'Workflow',owner:'Sam Rivera',date:'2026-09-15',revision:'r05',locator:'Step 4, Lines 14–17',text:'Workflow step 4: Pilot deployment.\nPrerequisite: Release decision marked GO.\nStatus: Waiting for release authorization.\nOperations owner: Sam Rivera.'},
+ {id:'R11',source:'ops',name:'Capacity planning note',file:'sentinel-capacity-plan.md',path:'/operations/sentinel/sentinel-capacity-plan.md',type:'Business measure',owner:'Robin Park',date:'2026-09-10',revision:'r02',locator:'Section 2, Lines 5–7',text:'Planning estimate: 8 pilot sites.\nProduction rollout estimate requires pilot completion.\nThis note records a planning estimate, without committed rollout capacity.'},
+ {id:'R12',source:'ops',name:'Access inventory',file:'access-inventory.csv',path:'/operations/sentinel/access-inventory.csv',type:'Restricted-use inventory',owner:'Robin Park',date:'2026-09-11',revision:'r01',locator:'Review classification',text:'Collection: synthetic workforce access events.\nRecorded use decision: exclude from research package.\nIndividual identifiers are omitted from this demo.'}
+];
+const byId=id=>records.find(record=>record.id===id);
+const sourceOf=record=>sources.find(source=>source.id===record.source);
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const views={home:'Overview',ask:'Ask GENOME',atlas:'Knowledge Atlas',radar:'Discovery Radar',project:'Project brief',data:'Data & sources',ai:'AI readiness'};
+let currentView='home', selectedNode='project', radarFilter='all', currentSource='all', dataQuery='', askHistory=[], lastAsked=null, aiSelected=new Set(['R04','R05']);
+let graphObserver=null, lastFocused=null;
+const findings=[
+ {id:'hold',kind:'Release',severity:'red',title:'Pilot release is on hold',summary:'Trial 3 measured 211 ms against the 200 ms closure limit. The release decision records HOLD.',why:'The release and handover both depend on completed validation. The documented deadline is three days after the evidence snapshot.',evidence:['R04','R05','R02','R10'],ask:'hold'},
+ {id:'expiry',kind:'Authority',severity:'amber',title:'Safety approval window has ended',summary:'The recorded approval expired on 12 September 2026. Renewal is pending at the 15 September snapshot.',why:'A historical approval and a current authorization have different evidence needs. The renewal request does not establish renewed approval.',evidence:['R07','R03'],ask:'approval'},
+ {id:'research',kind:'AI readiness',severity:'teal',title:'A reviewed research cohort is available',summary:'The data-use review identifies the technical specification and test measurements as eligible for this demonstration.',why:'Excluded access records remain outside the reviewed research selection, supporting purpose-specific reuse.',evidence:['R09','R04','R05'],ask:'ai'}
+];
+const nodes=[
+ {id:'project',class:'project',kind:'Project',name:'Sentinel pilot',code:'PRJ-S17',state:'In review',tone:'amber',records:['R01']},
+ {id:'req',class:'req',kind:'Requirement',name:'Closure within 200 ms',code:'REQ-S17-08',state:'Recorded',tone:'green',records:['R04','R08']},
+ {id:'approval',class:'approval',kind:'Authority',name:'Safety approval',code:'APR-S17',state:'Expired',tone:'amber',records:['R07','R03']},
+ {id:'test',class:'test',kind:'Validation',name:'Trial 3 · 211 ms',code:'TEST-S17-08',state:'Fail',tone:'red',records:['R05','R06']},
+ {id:'ops',class:'ops',kind:'Workflow',name:'Operations handover',code:'Step 4',state:'Waiting',tone:'gray',records:['R10']},
+ {id:'release',class:'release',kind:'Decision',name:'Pilot release HOLD',code:'DEC-S17-14',state:'Blocked',tone:'red',records:['R02']},
+ {id:'data',class:'data',kind:'Data use',name:'Reviewed research cohort',code:'S17 research',state:'Eligible',tone:'green',records:['R09','R04','R05','R12']}
+];
+const edges=[
+ {from:'project',to:'req',label:'requires',evidence:'R01'},
+ {from:'project',to:'approval',label:'requires approval',evidence:'R01'},
+ {from:'req',to:'test',label:'validated by',evidence:'R05'},
+ {from:'test',to:'release',label:'holds release',evidence:'R02',alert:true},
+ {from:'approval',to:'release',label:'awaits approval',evidence:'R01',alert:true},
+ {from:'release',to:'ops',label:'gates handover',evidence:'R10',alert:true},
+ {from:'test',to:'data',label:'included in reviewed use',evidence:'R09'},
+ {from:'project',to:'release',label:'release decision',evidence:'R02'}
+];
+const answers={
+ hold:{question:'Why is the Sentinel release on hold?',title:'One failed test and an outstanding approval block release.',summary:'The decision register records HOLD on 15 September. A passing pressure-control retest and renewed approval are required before a GO decision. The evidence does not establish a new release date.',steps:[['Validation failed','Trial 3 exceeded the recorded 200 ms limit by 11 ms (5.5%).',['R04','R05']],['Approval requires review','The existing approval expired 12 September. The renewal request is pending.',['R07','R03']],['Operations is gated by release','The existing handover requires a GO decision. The register still records HOLD.',['R02','R10']]],refs:['R04','R05','R07','R03','R02','R10'],next:'project'},
+ approval:{question:'Can we use the recorded approval for current operations?',title:'The recorded approval window ended on 12 September.',summary:'On the snapshot date of 15 September 2026, the approval is historical. A renewal has been requested and its status is pending. Current authorization needs a renewed decision.',steps:[['Recorded period','The source states approval from 12 August through 12 September 2026.',['R07']],['Renewal status','The project record states pending renewal, with Eli Morgan assigned.',['R03']],['Release relevance','The charter requires approved safety review before release.',['R01']]],refs:['R07','R03','R01'],next:'radar'},
+ measurement:{question:'What evidence supports the 211 ms result?',title:'The test dataset records the failed measurement in row 4.',summary:'The current requirement (record R04) specifies 200 ms and the test dataset (record R05) records 211 ms. The archived earlier specification (record R08, revision r03) states a superseded limit of 230 ms.',steps:[['Current stated requirement','R04 specifies a maximum closure time of 200 ms.',['R04']],['Reported result','TEST-S17-08, Trial 3 records 211 ms and FAIL.',['R05']],['Earlier revision','The earlier specification (record R08, revision r03) states 230 ms and identifies revision r04 as its successor.',['R08']]],refs:['R04','R05','R08'],next:'atlas'},
+ ai:{question:'Which data can be included in the reviewed AI research cohort?',title:'Two technical records meet the recorded demonstration-use decision.',summary:'The reviewed demonstration cohort contains the technical specification and test measurements. The access inventory remains excluded under the recorded data-use decision.',steps:[['Technical specification','R04 documents the requirement and its limit.',['R04']],['Test measurements','The synthetic test dataset supplies the recorded trial measurements.',['R05']],['Purpose boundary','The data-use review explicitly excludes workforce access records and identifiers.',['R09','R12']]],refs:['R09','R04','R05','R12'],next:'ai'},
+ owners:{question:'Who owns the next steps?',title:'Four recorded roles explain the handover path.',summary:'The charter identifies Nora Chen as accountable project owner. Maya Patel owns retest, Eli Morgan handles approval renewal, and Sam Rivera owns the dependent operations handover.',steps:[['Engineering','Retest owner: Maya Patel.',['R06']],['Safety review','Renewal owner: Eli Morgan.',['R03']],['Release and operations','Accountable owner Nora Chen and operations owner Sam Rivera.',['R01','R10']]],refs:['R06','R03','R01','R10'],next:'project'}
+};
+const main=document.querySelector('#main'),drawer=document.querySelector('#drawer'),drawerBody=document.querySelector('#drawer-content');
+const pill=(label,tone='teal')=>'<span class="status-pill '+esc(tone)+'">'+esc(label)+'</span>';
+const cite=(id,label)=>'<button class="cite" data-evidence="'+esc(id)+'">'+esc(label||id)+'</button>';
+const evidenceList=ids=>'<div class="evidence-line">'+ids.map(id=>cite(id)).join('')+'</div>';
+const button=(textValue,view,style='primary')=>'<button class="'+style+'" data-view="'+esc(view)+'">'+esc(textValue)+'</button>';
+const askButton=(textValue,id,style='secondary')=>'<button class="'+style+'" data-ask="'+esc(id)+'">'+esc(textValue)+'</button>';
+const pageHead=(title,subtitle,extra='')=>'<div class="page-head"><div><h1>'+esc(title)+'</h1><p>'+esc(subtitle)+'</p></div>'+extra+'</div>';
+const sectionHead=(title,subtitle,extra='')=>'<div class="section-head"><div><h2>'+esc(title)+'</h2>'+(subtitle?'<p class="sub">'+esc(subtitle)+'</p>':'')+'</div>'+extra+'</div>';
+const footer=()=>'<footer><span>GENOME · Northstar Systems synthetic enterprise demonstration</span><span>15 Sep 2026 · Precomputed findings</span></footer>';
+function metric(label,value,note,warning=false){return '<div class="metric"><div class="label">'+esc(label)+'</div><div class="value'+(warning?' warning':'')+'">'+esc(value)+'</div><div class="note">'+esc(note)+'</div></div>'}
+function findingRow(finding){return '<div class="list-row"><div class="list-mark '+(finding.severity==='teal'?'':finding.severity)+'" aria-hidden="true">'+(finding.severity==='red'?'!':finding.severity==='amber'?'◷':'◇')+'</div><div class="grow"><strong>'+esc(finding.title)+'</strong><p>'+esc(finding.summary)+'</p>'+askButton('Investigate →',finding.ask,'text-action')+'</div>'+pill(finding.kind,finding.severity)+'</div>'}
+function projectSteps(){
+  const steps=[['Requirement','R04 closure limit: 200 ms','Recorded','green','R04',''],['Validation','Trial 3: 211 ms','Failed','red','R05','danger'],['Safety approval','Renewal request pending','Review','amber','R03','danger'],['Release decision','Pilot release HOLD','Blocked','red','R02','danger'],['Operations handover','Requires GO decision','Waiting','gray','R10','wait']];
+  return '<div class="path-stack">'+steps.map(step=>'<div class="path-step '+step[5]+'"><div><b>'+step[0]+'</b><small>'+esc(step[1])+'</small>'+cite(step[4],'View record')+'</div>'+pill(step[2],step[3])+'</div>').join('')+'</div>';
+}
+function home(){
+  return pageHead('Your data, connected','Fictional engineering project · Sentinel pressure-control rollout',button('Explore source records','data','secondary'))+
+  '<section class="hero"><div><div class="eyebrow">RELEASE INTELLIGENCE · PRJ-S17</div>'+pill('Release hold','red')+'<h2>Resolve the release gate before the pilot.</h2><p>GENOME links the recorded requirement, engineering test, safety approval and operations handover. Two prerequisites need action before the recorded pilot deadline.</p><div class="actions">'+askButton('Investigate release hold →','hold','dark-cta')+button('Open project brief','project','ghost')+'</div></div><div class="hero-side"><small>PRESSURE-CONTROL VALIDATION · TRIAL 3</small><div class="hero-compare"><div><strong>211 ms</strong><small>Reported result</small></div><div><strong>200 ms</strong><small>Recorded limit</small></div></div><p>11 ms above the acceptance limit. Result recorded as FAIL.</p><div class="actions">'+cite('R05','Test record')+cite('R04','Requirement')+'</div></div></section>'+
+  '<div class="stats">'+metric('Connected source types','4','Synthetic source records')+metric('Recorded files','12','Selected demonstration cohort')+metric('Recorded relationships','8','Evidence-linked graph')+metric('Review priorities','3','2 release prerequisites',true)+'</div>'+
+  '<div class="grid2"><section class="box">'+sectionHead('What needs attention','Findings surfaced from the recorded evidence.',button('Open Radar','radar','ghost'))+'<div class="list">'+findings.map(findingRow).join('')+'</div></section><section class="box">'+sectionHead('Project release path','Follow the recorded prerequisites.')+projectSteps()+'</section></div>'+
+  '<section class="box">'+sectionHead('Sources in this assessment','Open a source to inspect its sample records.',button('View data','data','ghost'))+'<div class="sources-mini">'+sources.map(s=>'<button class="mini-source" data-source="'+s.id+'" style="text-align:left;cursor:pointer"><span class="source-icon">'+s.abbr+'</span><strong>'+esc(s.name)+'</strong><small>'+s.count+' files · '+esc(s.kind)+'</small></button>').join('')+'</div></section>';
+}
+function renderAnswer(entry){
+  const ans=answers[entry.id];
+  return '<div class="message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="message answer"><div class="eyebrow">GENOME · PRECOMPUTED RESPONSE</div><h2>'+esc(ans.title)+'</h2><p>'+esc(ans.summary)+'</p><div>'+ans.steps.map((step,i)=>'<div class="answer-step"><div class="list-mark" aria-hidden="true">'+(i+1)+'</div><div class="grow"><strong>'+esc(step[0])+'</strong><p>'+esc(step[1])+'</p>'+evidenceList(step[2])+'</div></div>').join('')+'</div><div class="actions">'+button('Continue investigation →',ans.next,'secondary')+'</div></div>';
+}
+function ask(){
+  const latest=lastAsked&&answers[lastAsked];
+  return pageHead('Ask GENOME','Explore the recorded synthetic evidence through guided questions.')+
+  '<div class="ask-space"><div><form class="ask-form" id="ask-form"><input id="ask-input" name="question" placeholder="Ask about the Sentinel release…" aria-label="Question about the demo" maxlength="300" autocomplete="off"><button class="primary" type="submit">Ask →</button></form><div class="muted-note">The demo matches your question to five precomputed response paths. Each result links to the exact synthetic record.</div><div id="ask-messages">'+(askHistory.length?askHistory.map(entry=>entry.id?renderAnswer(entry):'<div class="message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="message answer"><h2>Choose an available demo question</h2><p>The five prepared questions cover release, approval, measurement, AI use and owners.</p></div>').join(''):'<section class="box" style="margin-top:14px"><h2>Start with a question</h2><p class="sub">Ask about a recorded issue or select a guided question.</p><div class="prompt-list">'+Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'prompt')).join('')+'</div></section>')+'</div></div><aside><section class="box"><h2>'+ (latest?'Answer evidence':'Explore questions')+'</h2><p class="sub">'+(latest?'Original records supporting the selected response.':'Suggested questions available in this offline demo.')+'</p><div class="question-evidence">'+(latest?latest.refs.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.revision)+' · '+esc(r.locator)+'</small></button>'}).join(''):Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'prompt')).join(''))+'</div></section></aside></div>';
+}
+function atlas(){
+  const selected=nodes.find(n=>n.id===selectedNode);
+  const related=edges.filter(e=>e.from===selectedNode||e.to===selectedNode);
+  return pageHead('Knowledge Atlas','Navigate documented relationships across projects, validation, authority and data use.',button('View project brief','project','secondary'))+
+  '<div class="graph-layout"><section class="box">'+sectionHead('Sentinel · recorded relationships',nodes.length+' objects · '+edges.length+' relationships')+'<div class="network" id="network"><canvas id="relationship-canvas" aria-hidden="true"></canvas><div class="nodes">'+nodes.map(n=>'<button class="node '+n.class+(n.id===selectedNode?' selected':'')+'" data-node="'+n.id+'" id="node-'+n.id+'" aria-pressed="'+(n.id===selectedNode)+'"><span class="node-type">'+esc(n.kind)+'</span><strong>'+esc(n.name)+'</strong><small>'+esc(n.code)+'</small><div style="margin-top:8px">'+pill(n.state,n.tone)+'</div></button>').join('')+'</div></div><div class="network-key"><span><i class="line-key"></i>Recorded relationship</span><span><i class="line-key alert"></i>Release constraint</span><span>Select an object to inspect evidence.</span></div></section><aside class="box selected-details"><div class="eyebrow">'+esc(selected.kind)+'</div><h2 class="record-title">'+esc(selected.name)+'</h2>'+pill(selected.state,selected.tone)+'<div class="question-evidence">'+selected.records.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.locator)+'</small></button>'}).join('')+'</div><h3 style="margin-top:20px">Related objects</h3><ul class="relationship-list">'+related.map(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to),other=e.from===selectedNode?b:a;return '<li><b>'+esc(a.name)+'</b>'+esc(e.label)+' <strong>'+esc(b.name)+'</strong><br><button class="text-action" data-node="'+other.id+'">Explore '+esc(other.kind.toLowerCase())+'</button> '+cite(e.evidence)+'</li>'}).join('')+'</ul></aside></div>';
+}
+function drawGraph(){
+ const region=document.querySelector('#network'),canvas=document.querySelector('#relationship-canvas');
+ if(!region||!canvas)return;
+ const rect=region.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(rect.width*scale);canvas.height=Math.round(rect.height*scale);
+ const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(scale,scale);ctx.clearRect(0,0,rect.width,rect.height);
+ for(const edge of edges){
+  const from=document.getElementById('node-'+edge.from).getBoundingClientRect(),to=document.getElementById('node-'+edge.to).getBoundingClientRect();
+  let x1=from.left+from.width/2-rect.left,y1=from.top+from.height/2-rect.top,x2=to.left+to.width/2-rect.left,y2=to.top+to.height/2-rect.top;
+  const active=edge.from===selectedNode||edge.to===selectedNode;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=edge.alert?'#c36f54':active?'#228784':'#a5bcba';ctx.lineWidth=active?2.3:1.4;ctx.setLineDash(edge.alert?[5,3]:[]);ctx.stroke();ctx.setLineDash([]);
+ }
+}
+function radar(){
+ return pageHead('Discovery Radar','Three consequential signals from the recorded Sentinel evidence.')+
+  '<div class="filter-row" aria-label="Filter findings">'+['all','Release','Authority','AI readiness'].map(category=>'<button class="chip" data-radar-filter="'+esc(category)+'" aria-pressed="'+(radarFilter===category)+'">'+esc(category==='all'?'All findings':category)+'</button>').join('')+'</div>'+
+  '<div class="finding-grid">'+findings.filter(f=>radarFilter==='all'||f.kind===radarFilter).map(f=>'<article class="box finding-card '+(f.severity==='red'?'severe':f.severity==='amber'?'caution':'')+'">'+pill(f.kind,f.severity)+'<h2>'+esc(f.title)+'</h2><p>'+esc(f.summary)+'</p><div class="why"><strong>Why this matters</strong><br>'+esc(f.why)+'</div><div class="eyebrow">Recorded evidence</div>'+evidenceList(f.evidence)+'<div class="actions" style="margin-top:15px">'+askButton('Investigate →',f.ask)+button('Open records','data','secondary')+'</div></article>').join('')+'</div>';
+}
+function project(){
+ const timeline=[['02 Sep 2026','Project charter recorded','Pilot planned for 18 September with defined release prerequisites.','R01'],['03 Sep 2026','R04 requirement recorded','Maximum valve closure time is 200 ms.','R04'],['12 Sep 2026','Recorded approval window ends','Historical authority ends on this date.','R07'],['13 Sep 2026','Trial 3 fails validation','Reported closure time of 211 ms exceeds the limit.','R05'],['14 Sep 2026','Renewal requested','Safety review is pending.','R03'],['15 Sep 2026','Release register records HOLD','Retest and renewed approval required.','R02'],['18 Sep 2026','Original pilot deadline','Recorded planning date remains visible. Latest decision is HOLD.','R01']];
+ return pageHead('Sentinel project brief','PRJ-S17 · Reconstructed from the supporting project records.',button('Explore relationships','atlas','secondary'))+
+  '<section class="hero"><div><div class="eyebrow">PILOT RELEASE · SEPTEMBER 2026</div>'+pill('Hold recorded','red')+'<h2>Two gates need resolution.</h2><p>Validation exceeds the maximum closure time and the safety approval window has ended. The operations handover remains gated by the release decision.</p><div class="actions">'+askButton('Ask who owns the next steps','owners','dark-cta')+cite('R02','Recorded decision')+'</div></div><div class="hero-side"><small>ORIGINAL PILOT DEADLINE</small><strong>18 Sep</strong><p>Planning estimate: 8 pilot sites. A production rollout estimate requires pilot completion.</p>'+cite('R11','Planning evidence')+'</div></section>'+
+  '<div class="grid2"><section class="box">'+sectionHead('Recorded validation','TEST-S17-08 · Closure time, milliseconds')+'<div class="chart" role="img" aria-label="Trial 1, 186 milliseconds pass. Trial 2, 194 milliseconds pass. Trial 3, 211 milliseconds, fail. Limit 200 milliseconds.">'+byId('R05').rows.map((row,i)=>{let value=parseInt(row[1]);return '<div class="bar-row"><span>Trial '+row[0]+'</span><div class="bar-track"><span class="bar '+(i===2?'bad':'')+'" style="width:'+value/250*100+'%"></span></div><span class="number">'+row[1]+'</span></div>'}).join('')+'<div class="chart-caption">Dashed line = 200 ms acceptance limit</div></div><div class="actions">'+cite('R05','Open test result')+cite('R04','Open current specification')+cite('R08','Earlier revision')+'</div><div class="muted-note" style="margin-top:12px">The 230 ms limit in archived record R08 (revision r03) is superseded by record R04 (revision r04).</div></section><section class="box">'+sectionHead('Release prerequisites','Current status from the demonstration snapshot.')+projectSteps()+'</section></div>'+
+  '<section class="box">'+sectionHead('Recorded history','Events and dates used in this reconstruction.')+'<div class="timeline">'+timeline.map(event=>'<div class="timeline-item"><span class="date">'+event[0]+'</span><h3>'+esc(event[1])+'</h3><p>'+esc(event[2])+'</p>'+cite(event[3],'Open source')+'</div>').join('')+'</div></section>';
+}
+function dataTable(){
+ const q=dataQuery.trim().toLowerCase();
+ const selected=records.filter(r=>(currentSource==='all'||r.source===currentSource)&&(!q||[r.name,r.file,r.path,r.owner,r.type,sourceOf(r).name].some(x=>x.toLowerCase().includes(q))));
+ return '<div class="sub" style="margin:0 0 10px">'+selected.length+' of '+records.length+' synthetic records</div><div class="table-wrap"><table><thead><tr><th scope="col">File / record</th><th scope="col">Source</th><th scope="col">Owner</th><th scope="col">Revision</th><th scope="col">Evidence</th></tr></thead><tbody>'+selected.map(r=>'<tr><td><div class="table-file"><span class="source-icon">'+esc(r.file.split('.').at(-1).toUpperCase())+'</span><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.path)+'</small></div></div></td><td>'+esc(sourceOf(r).name)+'<small>'+esc(r.type)+'</small></td><td>'+esc(r.owner)+'</td><td>'+esc(r.revision)+'<small>'+esc(r.date)+'</small></td><td>'+cite(r.id,'Open record →')+'</td></tr>').join('')+(selected.length?'':'<tr><td colspan="5" class="empty">No matching sample records. Try another source or search.</td></tr>')+'</tbody></table></div>';
+}
+function data(){
+ return pageHead('Data & sources','Inspect the synthetic records that support the demo findings.')+
+ '<div class="source-grid">'+sources.map(s=>'<button class="source-card" data-source-filter="'+s.id+'" aria-pressed="'+(currentSource===s.id)+'"><span class="source-icon">'+s.abbr+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.kind)+' · '+s.count+' records</small></button>').join('')+'</div>'+
+ '<section class="box"><div class="section-head"><div><h2>Recorded inventory</h2><p class="sub">Select individual records to open their exact saved locations.</p></div></div><div class="filter-row"><label for="source-select" class="sub" style="margin:0">Source</label><select id="source-select" class="input-control"><option value="all"'+(currentSource==='all'?' selected':'')+'>All sources</option>'+sources.map(s=>'<option value="'+s.id+'"'+(currentSource===s.id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><input id="data-search" class="input-control search" type="search" aria-label="Search synthetic records" placeholder="Search file, owner or type" value="'+esc(dataQuery)+'"></div><div id="data-table">'+dataTable()+'</div></section>';
+}
+function aiRows(){
+ const cohort=[['R04','Technical specification','Eligible under reviewed demonstration use',true],['R05','Test measurements','Eligible under reviewed demonstration use',true],['R08','Earlier specification','Superseded revision',false],['R12','Access inventory','Excluded by recorded purpose review',false]];
+ return '<div class="ai-rows">'+cohort.map(([id,title,desc,enabled])=>'<label class="ai-row"><input type="checkbox" data-ai="'+id+'" '+(aiSelected.has(id)?'checked ':'')+(!enabled?'disabled':'')+'><div class="grow"><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></div>'+pill(enabled?'Eligible':'Withheld',enabled?'green':'amber')+'</label><div style="margin:-4px 0 1px 27px">'+cite(id,'Open '+id)+'</div>').join('')+'</div>';
+}
+function ai(){
+ return pageHead('AI readiness','Check the recorded purpose and choose a bounded research cohort.')+
+ '<div class="stats">'+metric('Eligible records','2','Reviewed demonstration use')+metric('Withheld records','2','Authority or purpose boundary')+metric('Source types','2','Technical data and review')+metric('Selected records',String(aiSelected.size),'Local demo package')+'</div>'+
+ '<div class="grid2"><section class="box">'+sectionHead('Reviewed data cohort','Technical specification and measurements are eligible in the sample.')+aiRows()+'<div class="panel-total"><strong>'+aiSelected.size+'</strong><div><b>Records selected for the demo package</b><small>Manifest contains synthetic metadata and citations.</small></div></div><div class="actions"><button class="primary" data-action="download" '+(aiSelected.size?'':'disabled')+'>Download demo research package</button>'+askButton('Ask about this cohort','ai')+'</div></section><section class="box">'+sectionHead('Purpose and lineage','Follow the recorded decision behind eligibility.')+'<div class="list"><div class="list-row"><span class="list-mark">✓</span><div class="grow"><strong>Approved demonstration use</strong><p>Technical specification and synthetic test measurements.</p>'+cite('R09','Data-use review')+'</div></div><div class="list-row"><span class="list-mark amber">!</span><div class="grow"><strong>Excluded workforce access inventory</strong><p>Record R12 carries an exclusion for this research use.</p>'+cite('R12','Recorded exclusion')+'</div></div><div class="list-row"><span class="list-mark">◇</span><div class="grow"><strong>Trace any selected record</strong><p>Exact source, path, revision and location accompany each sample entry.</p>'+cite('R04')+' '+cite('R05')+'</div></div></div><div class="muted-note">This demo records a reviewed purpose. Model training and production readiness require further checks in a deployed environment.</div></section></div>';
+}
+const renderers={home,ask,atlas,radar,project,data,ai};
+const baseTitle=document.title;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const isKey=v=>typeof v==='string'&&v.length<=80;
+const FOCUS_ATTRS=['view','radarFilter','node','sourceFilter','source','ai','evidence','ask','action'];
+function focusKey(el=document.activeElement){
+ if(!el||el===document.body||el===main||drawer.contains(el))return null;
+ if(el.id)return '#'+CSS.escape(el.id);
+ const prefix=el.closest('#main .page-head')?'#main .page-head ':el.closest('#main')?'#main ':el.closest('#nav')?'#nav ':'';
+ for(const k of FOCUS_ATTRS){const v=el.dataset?.[k];if(v!=null)return prefix+'[data-'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+CSS.escape(v)+'"]'}
+ return null;
+}
+function restoreFocus(sel,preventScroll=false){
+ if(!isKey(sel))return false;
+ try{const el=document.querySelector(sel);if(el){el.focus({preventScroll});return document.activeElement===el}}catch{}
+ return false;
+}
+function entry(view,focus=null,y=0){return {v:1,view,radarFilter,selectedNode,currentSource,focus,y}}
+function applyState(s){
+ if(isKey(s.radarFilter))radarFilter=s.radarFilter;
+ if(isKey(s.selectedNode))selectedNode=s.selectedNode;
+ if(isKey(s.currentSource))currentSource=s.currentSource;
+}
+function go(view,{focus=null,scroll=false}={}){
+ if(!Object.hasOwn(views,view))return;
+ const cur=history.state;
+ if(cur?.v)history.replaceState({...cur,focus:focusKey(),y:Math.round(scrollY)},'');
+ const next=entry(view,focus,scroll?0:Math.round(scrollY));
+ const same=cur?.v&&cur.view===view&&cur.radarFilter===radarFilter&&cur.selectedNode===selectedNode&&cur.currentSource===currentSource;
+ history[same?'replaceState':'pushState'](next,'','#'+view);
+ render(view,{focus:!focus,scroll});
+ if(focus)restoreFocus(focus);
+}
+function revealCurrentNav(){
+ const nav=document.querySelector('#nav'),selected=nav.querySelector('[aria-current="page"]');
+ if(!selected||nav.scrollWidth<=nav.clientWidth)return;
+ const strip=nav.getBoundingClientRect(),item=selected.getBoundingClientRect();
+ if(item.left<strip.left)nav.scrollLeft-=Math.ceil(strip.left-item.left);
+ else if(item.right>strip.right)nav.scrollLeft+=Math.ceil(item.right-strip.right);
+}
+function render(view=currentView,{focus=false,scroll=false}={}){
+ if(!Object.hasOwn(renderers,view))view='home';
+ if(graphObserver){graphObserver.disconnect();graphObserver=null}
+ currentView=view;
+ document.title=views[view]+' – '+baseTitle;
+ document.querySelector('#crumb').textContent=views[view];
+ document.querySelectorAll('.nav-item').forEach(item=>{let active=item.dataset.view===view;item.classList.toggle('active',active);active?item.setAttribute('aria-current','page'):item.removeAttribute('aria-current')});
+ revealCurrentNav();
+ main.innerHTML=renderers[view]()+footer();
+ if(scroll)window.scrollTo(0,0);
+ if(view==='atlas'){requestAnimationFrame(drawGraph);if(window.ResizeObserver){graphObserver=new ResizeObserver(drawGraph);graphObserver.observe(document.querySelector('#network'))}}
+ if(focus)main.focus({preventScroll:true});
+}
+function navigate(view){go(view,{scroll:true})}
+function submitAsk(id,question){
+ if(!id||!answers[id]){askHistory.push({id:null,question});lastAsked=null}
+ else{askHistory.push({id,question:question||answers[id].question});lastAsked=id}
+ if(askHistory.length>4)askHistory=askHistory.slice(-4);
+ navigate('ask');
+ requestAnimationFrame(()=>document.querySelector('#ask-messages')?.lastElementChild?.scrollIntoView({block:'nearest',behavior:'auto'}));
+}
+function matchQuestion(question){
+ const text=question.toLowerCase();
+ if(/who|owner|responsib/.test(text))return 'owners';
+ if(/approval|authority|renew|expired/.test(text))return 'approval';
+ if(/research|training|cohort|artificial|\bai\b/.test(text))return 'ai';
+ if(/\b211\b|trial 3|measurement|test result|\b200\b|revision/.test(text))return 'measurement';
+ if(/release|hold|blocked|pilot|prerequisite/.test(text))return 'hold';
+ return null;
+}
+function openEvidence(id){
+ const r=byId(id);if(!r)return;
+ const reference='demo:'+r.id+':'+r.revision+':'+r.locator.replaceAll(' ','-');
+ lastFocused=document.activeElement;
+ drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">Source evidence · '+r.id+'</span><button class="close" data-action="close" aria-label="Close evidence">×</button></div><div><h2>'+esc(r.name)+'</h2><p>'+esc(sourceOf(r).name)+' · '+esc(r.type)+'</p></div><dl><dt>Source</dt><dd>'+esc(sourceOf(r).kind)+'</dd><dt>Original path</dt><dd>'+esc(r.path)+'</dd><dt>Owner</dt><dd>'+esc(r.owner)+'</dd><dt>Revision</dt><dd>'+esc(r.revision)+'</dd><dt>Recorded date</dt><dd>'+esc(r.date)+'</dd><dt>Location</dt><dd>'+esc(r.locator)+'</dd></dl><div><div class="eyebrow">Recorded excerpt</div><blockquote class="quoted">'+esc(r.text)+'</blockquote></div>'+(r.rows?'<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>Trial</th><th>Measured</th><th>Limit</th><th>Result</th></tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+'<div class="verified-ref"><p class="eyebrow" style="margin-bottom:5px">Exact demo reference</p><code>'+esc(reference)+'</code><p style="margin-top:7px">The reference identifies the sample revision and location shown above. This demo uses local identifiers.</p></div><div class="actions"><button class="primary" data-copy="'+esc(reference)+'">Copy reference</button><button class="secondary" data-source="'+r.source+'">Inspect source records</button></div><div class="muted-note">Synthetic source evidence · recorded snapshot of 15 September 2026.</div>';
+ if(!drawer.open)drawer.showModal();
+ drawer.querySelector('.close').focus();
+}
+function openAbout(){
+ lastFocused=document.activeElement;
+ drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">About demo</span><button class="close" data-action="close" aria-label="Close demo information">×</button></div><h2>GENOME enterprise intelligence</h2><p>This standalone interactive demonstration explores an original fictional organization, Northstar Systems, and its Sentinel pressure-control rollout.</p><div class="box"><h3>Included capabilities</h3><p style="margin-top:8px">Browse a curated 12-record dataset across four synthetic source types, explore documented dependencies, investigate precomputed answers, inspect exact source locations and download selected demonstration metadata.</p></div><div class="box"><h3>Demo scope</h3><p style="margin-top:8px">All findings are precomputed and all data is fictional. The HTML opens directly in a browser and stores its sample data locally. Live connector access, model execution and cryptographic signing require the installed product.</p></div><button class="primary" data-action="close">Return to workspace</button>';
+ if(!drawer.open)drawer.showModal();
+ drawer.querySelector('.close').focus();
+}
+function toast(textValue){
+ const item=document.querySelector('#toast');item.textContent=textValue;item.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>item.classList.remove('visible'),2700);
+}
+function download(){
+ if(!aiSelected.size)return;
+ const packet={schema:'genome.synthetic-demo-research-package/v1',workspace:'Northstar Systems fictional demonstration',snapshot:'2026-09-15',purpose:'reviewed demonstration use',status:'synthetic / precomputed',records:[...aiSelected].filter(id=>id==='R04'||id==='R05').map(id=>{const r=byId(id);return {record_id:r.id,source:sourceOf(r).name,path:r.path,revision:r.revision,location:r.locator,qualified_use:'demonstration research'}}),source_review:{record_id:'R09',revision:'r01'},raw_content_included:false};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));const anchor=document.createElement('a');anchor.href=url;anchor.download='GENOME_Sentinel_Demo_Research_Package.json';document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Demo research package prepared');
+}
+document.addEventListener('click',event=>{
+ const target=event.target.closest('button');if(!target)return;
+ const d=target.dataset;
+ if(d.evidence){openEvidence(d.evidence);return}
+ if(d.view){navigate(d.view);return}
+ if(d.ask){submitAsk(d.ask);return}
+ if(d.radarFilter){radarFilter=d.radarFilter;go('radar',{focus:'[data-radar-filter="'+CSS.escape(radarFilter)+'"]'});return}
+ if(d.node){selectedNode=d.node;go('atlas',{focus:'#node-'+CSS.escape(selectedNode)});return}
+ if(d.source){currentSource=d.source;dataQuery='';if(drawer.open){lastFocused=null;drawer.close()}navigate('data');return}
+ if(d.sourceFilter){currentSource=d.sourceFilter===currentSource?'all':d.sourceFilter;go('data',{focus:'#source-select'});return}
+ if(d.action==='close'){drawer.close();return}
+ if(d.action==='about'){openAbout();return}
+ if(d.action==='download'){download();return}
+ if(d.copy){const copy=d.copy;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(copy).then(()=>toast('Demo reference copied')).catch(()=>toast(copy))}else{toast(copy)}}
+});
+document.addEventListener('submit',event=>{if(event.target.id!=='ask-form')return;event.preventDefault();const question=String(new FormData(event.target).get('question')||'').trim();if(!question)return;submitAsk(matchQuestion(question),question)});
+document.addEventListener('input',event=>{if(event.target.id!=='data-search')return;dataQuery=event.target.value;document.querySelector('#data-table').innerHTML=dataTable()});
+document.addEventListener('change',event=>{
+ const target=event.target;
+ if(target.id==='source-select'){currentSource=target.value;go('data',{focus:'#source-select'})}
+ if(target.dataset.ai&&(target.dataset.ai==='R04'||target.dataset.ai==='R05')){target.checked?aiSelected.add(target.dataset.ai):aiSelected.delete(target.dataset.ai);const id=target.dataset.ai;render('ai');document.querySelector('[data-ai="'+id+'"]')?.focus()}
+});
+drawer.addEventListener('close',()=>{if(lastFocused?.isConnected)lastFocused.focus();lastFocused=null});
+window.addEventListener('popstate',e=>{
+ let s=e.state;
+ if(!s?.v){const h=location.hash.slice(1);s=entry(Object.hasOwn(views,h)?h:'home');history.replaceState(s,'')}
+ if(s.currentSource!==currentSource)dataQuery="";
+ applyState(s);
+ if(drawer.open){lastFocused=null;drawer.close()}
+ render(Object.hasOwn(views,s.view)?s.view:'home');
+ scrollTo(0,Number.isFinite(s.y)?s.y:0);
+ if(!restoreFocus(s.focus,true))main.focus({preventScroll:true});
+});
+{
+ const h=location.hash.slice(1),s=history.state?.v?history.state:null;
+ if(s)applyState(s);
+ const view=Object.hasOwn(views,h)?h:'home';
+ history.replaceState(entry(view,null,s?.y||0),'');
+ render(view);
+ if(s?.y)scrollTo(0,s.y);
+}
+window.addEventListener('resize',()=>{revealCurrentNav();if(currentView==='atlas')drawGraph()});
+
+</script>
+</body>
+</html>
