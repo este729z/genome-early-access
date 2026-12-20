@@ -1,6 +1,24 @@
+# Choose how to start
+
+[Use my own data](https://este729z.github.io/genome-early-access/#mine) opens an empty workspace. Choose files, drop a folder or use the folder picker where available. Select a file type or **Extra copies** to narrow the list. Clear filters and search for a phrase, then select a match to read the highlighted text. **Clear workspace** forgets your selection without editing the originals.
+
+The browser compares file bytes for exact duplicates. It can search extracted text from supported text, Markdown, CSV, TSV, JSON, JSON Lines and Word (.docx) files. Preview limits are 8 MiB per input and 131,072 extracted characters. The workspace holds up to 500 files. A match covers only the preview. A missing match does not rule out content elsewhere in a document. File contents are not uploaded. Reloading or leaving the page clears the selection. Use the workspace switcher to keep it while exploring the demo.
+
+## Connect a source
+
+For connected storage, [download GENOME](README.md#desktop-availability), open **Connections** in the installed application and choose the source type. Use only authorized, read-only access. Start with a small scope, test access, run an assessment and inspect a finding against its evidence.
+
+- **Files and folders** — select the specific folder you want to explore. A synced folder represents its local contents.
+- **Network storage** — select Dell PowerScale / OneFS, SMB or NFS as appropriate. Confirm the server, share or export and the permitted folder.
+- **Object storage** — choose S3-compatible storage, Azure Blob or Google Cloud Storage. Limit the scope to an appropriate bucket, container or prefix.
+- **Cloud drives** — select Google Drive, OneDrive or SharePoint. Provider setup and administrator consent may be needed. Confirm the intended account and folder.
+- **Databases and APIs** — use a read-only PostgreSQL account or an authorized HTTPS records endpoint. For offline tabular work, select CSV or JSON files directly in the browser.
+
+Never enter infrastructure credentials on the public demo page. Provider configuration and available access vary by environment.
+
 # Start with a finding
 
-**[Open the interactive tour](https://este729z.github.io/genome-early-access/)**. Choose **Investigate**, select a business question, then open a supporting record. In **Atlas**, choose a relationship to see its evidence. In **Ask**, try “Compare NFS and SMB” and then “Who owns them?”
+**[Open the interactive tour](https://este729z.github.io/genome-early-access/#demo)**. Choose **All 10 investigations**, select a business question, then open a supporting record. In **Atlas**, choose a relationship to see its evidence. In **Ask**, try “Compare NFS and SMB” and then “Who owns them?”
 
 Northstar Systems is a fictional company. Sentinel is an optional fictional engineering project. All sources and figures are simulated. Browser answers use prepared records and local calculations. No account, model download or connection to your files is needed.
 

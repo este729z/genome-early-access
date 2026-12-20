@@ -2,13 +2,17 @@
 <h1 align="center">GENOME</h1>
 <p align="center"><strong>Enterprise data intelligence across files, databases and cloud storage.</strong></p>
 
-<p align="center"><a href="https://este729z.github.io/genome-early-access/"><strong>Explore GENOME instantly</strong></a> · <a href="#desktop-availability"><strong>Download GENOME</strong></a> · <a href="https://este729z.github.io/genome-early-access/#how"><strong>See how it works</strong></a></p>
+<p align="center"><a href="https://este729z.github.io/genome-early-access/#demo"><strong>Explore a guided demo</strong></a> · <a href="https://este729z.github.io/genome-early-access/#mine"><strong>Use my own data</strong></a> · <a href="#desktop-availability"><strong>Download GENOME</strong></a></p>
 
 **[Download for Ubuntu x64 · 3.9 MB](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb)**  ·  **[Download for Ubuntu ARM64 · 3.6 MB](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb)**
 
 Find out what you have, who owns it and what depends on it. Follow a finding from the business question to the supporting passage or measurement. Check dates, conflicting records and access requirements before making a decision.
 
 [![GENOME interactive overview showing simulated storage, growth and access risks](images/enterprise-overview.jpg)](https://este729z.github.io/genome-early-access/)
+
+## Try your own files in a minute
+
+[Open an empty workspace](https://este729z.github.io/genome-early-access/#mine). Drop a few files, select **Extra copies** to see identical contents, or search for a phrase and open the highlighted passage. No account or installation. Your selection stays in this tab, separate from the sample. Clearing it leaves the originals alone. [Formats and desktop connections](GUIDE.md#connect-a-source).
 
 ## Explore a fictional company
 
@@ -53,7 +57,7 @@ These evaluation packages are unsigned. Follow [the installation guide](GUIDE.md
 
 The desktop app can assess a local folder, network storage or supported cloud sources, subject to your existing permissions. Start with a small folder you’re allowed to inspect. Ask a question, open the cited passage, then explore related files. A missing connection does not prove that two records are unrelated.
 
-**Privacy.** The public sample uses no live AI and requires no uploaded documents. GitHub hosts the site and receives ordinary web requests. The desktop application runs local analysis and AI. Connecting remote sources requires network access to those services. Treat local indexes, reports and exported evidence as sensitive.
+**Privacy.** The browser workspace reads selected files locally without uploading them. The guided demo uses simulated data and prepared answers. Neither browser path runs live AI. GitHub hosts the site and receives ordinary web requests. The desktop application runs local analysis and AI. Connecting remote sources requires network access to those services. Treat local indexes, reports and exported evidence as sensitive.
 
 [Installation and recovery](GUIDE.md) · [Preview notes and rights](NOTICE.md)
 
