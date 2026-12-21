@@ -2,9 +2,9 @@
 <h1 align="center">GENOME</h1>
 <p align="center"><strong>Enterprise data intelligence across files, databases and cloud storage.</strong></p>
 
-<p align="center"><a href="https://este729z.github.io/genome-early-access/#demo"><strong>Explore a guided demo</strong></a> · <a href="https://este729z.github.io/genome-early-access/#mine"><strong>Use my own data</strong></a> · <a href="https://este729z.github.io/genome-early-access/#download"><strong>Get GENOME for your device</strong></a></p>
+<p align="center"><a href="https://este729z.github.io/genome-early-access/#mine"><strong>Open GENOME in your browser</strong></a> · <a href="https://este729z.github.io/genome-early-access/#demo">Try the guided demo</a> · <a href="#desktop-availability">Desktop downloads</a></p>
 
-**[Download for Ubuntu x64 · 3.9 MB](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb)**  ·  **[Download for Ubuntu ARM64 · 3.6 MB](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb)**
+<p align="center">No account or installation needed for the browser edition. Choose your own files or explore the sample.</p>
 
 Find out what you have, who owns it and what depends on it. Follow a finding from the business question to the supporting passage or measurement. Check dates, conflicting records and access requirements before making a decision.
 
@@ -47,15 +47,20 @@ The browser edition searches selected files locally. For connected storage, save
 
 ## Desktop availability
 
-| Platform | Installer | Status |
-| --- | --- | --- |
-| macOS · Apple Silicon | Disk image | Coming soon |
-| Windows · x64 | Windows installer | Coming soon |
-| Windows · ARM64 | Windows installer | Coming soon |
-| Ubuntu 24.04 Desktop · x64 | [Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb) | [Early Access · checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) |
-| Ubuntu 24.04 Desktop · ARM64 | [Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb) | [Early Access · checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1) |
+**[Open GENOME now](https://este729z.github.io/genome-early-access/#mine)** in a current browser. Select **Choose files** to start, or use **Choose folder** if your browser supports it. You can also [add the browser app to your device](https://este729z.github.io/genome-early-access/#download) where supported.
 
-Open the downloaded package with Ubuntu App Center, install it, then open **GENOME** from Applications. First launch retrieves about 4.9 GB of checked components. Keep your internet connection active. Start with the sample or choose a small folder you’re authorized to inspect.
+| Platform | Use now | Native desktop installer |
+| --- | --- | --- |
+| macOS · Apple Silicon | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Mac disk image pending |
+| macOS · Intel | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Browser edition only |
+| Windows · x64 | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Windows installer pending |
+| Windows · ARM64 | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Windows installer pending |
+| Ubuntu 24.04 Desktop · x64 | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | **[Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb)** · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) |
+| Ubuntu 24.04 Desktop · ARM64 | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | **[Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb)** · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1) |
+| Other Linux distributions · ChromeOS | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Browser edition only |
+| iPhone · iPad · Android | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Browser edition only |
+
+**Ubuntu Early Access** · Open the downloaded package with Ubuntu App Center, install it, then open **GENOME** from Applications. First launch retrieves about 4.9 GB of checked components. Keep your internet connection active. Start with the sample or choose a small folder you’re authorized to inspect.
 
 These evaluation packages have no verified publisher signature. If a security warning prevents installation, keep your protections enabled and [open the browser workspace](https://este729z.github.io/genome-early-access/#mine) instead. Follow [the installation guide](GUIDE.md) and respect your device’s security policies. GitHub’s **Code → Download ZIP** contains only the showcase.
 
