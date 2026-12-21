@@ -1495,27 +1495,31 @@ const priorities=[[4,'Access','Review first'],[3,'Release','On hold'],[6,'Contin
 function productHelp(q){
  const s=q.toLowerCase().replace(/[-_]/g,' ').replace(/\s+/g,' ').trim();
  const providers=[
- [/\b(one\s*fs|power\s*scale|isilon|dell)\b/,'Dell PowerScale / OneFS','Choose PowerScale, confirm the cluster address and certificate, then select an authorized directory.'],
+ [/\b(collector|metadata (?:zip|import|listing)|offline listing|file scanner|import (?:a |my )?(?:zip|inventory))\b/,'Collector metadata ZIP','Choose Collector metadata ZIP and select an authorized export. This reads a listing without connecting to the original storage. It cannot search files that were not collected.'],
+ [/\b(sshfs|already mounted|mounted (?:folder|drive|share)|runtime mount|kerberos|nfs ?v4)\b/,'Already mounted folder','Choose Already mounted folder. Select a path already available to the GENOME runtime. A mount on your computer may not be visible inside the app.'],
+ [/\b(sftp|ssh|secure file transfer)\b/,'SFTP folder','Choose SFTP folder. Confirm the SSH host key with the server owner before entering read-only credentials. Choose the permitted remote path.'],
+ [/\b(one\s*fs|power\s*scale|isilon)\b/,'Dell PowerScale / OneFS','Choose PowerScale, confirm the cluster address and certificate, then select an authorized directory.'],
  [/\b(smb|cifs|windows share|network share)\b/,'SMB','Enter the server and share name. Start with a folder you have permission to read.'],
  [/\bnfs\b/,'NFS','Choose NFS and specify the server and exported directory. Confirm the client is allowed to read that export.'],
- [/\b(s3|aws|amazon|object storage|minio|bucket)\b/,'S3-compatible storage','Choose S3-compatible storage. Confirm the endpoint and region, then select a bucket and an optional prefix. Use read-only access.'],
  [/\b(azure|blob)\b/,'Azure Blob','Choose Azure Blob. Confirm the account, container and optional prefix.'],
- [/\b(gcs|google cloud)\b/,'Google Cloud Storage','Choose Google Cloud Storage and the permitted bucket and prefix.'],
+ [/\b(gcs|google cloud)\b/,'Google Cloud Storage','Choose Google Cloud Storage bucket. Use a read-only HMAC key and the permitted bucket or prefix.'],
  [/\b(google drive|gdrive|one\s*drive|share\s*point|microsoft 365|google workspace)\b/,'Cloud drives','Choose the drive provider. Sign in on its official consent page and check the account, site and folder. You may need administrator setup or consent.'],
- [/\b(postgres(?:ql)?|database|sql)\b/,'PostgreSQL','Choose PostgreSQL. Check the server, database and TLS settings, then select only the schemas or tables you may read.'],
+ [/\b(s3|aws|amazon|object storage|minio|objectscale|bucket)\b/,'S3-compatible storage','Choose S3-compatible storage. Confirm the endpoint and region, then select a bucket and an optional prefix. Use read-only access.'],
+ [/\b(postgres(?:ql)?|database|sql)\b/,'PostgreSQL','Choose PostgreSQL view. Check the server, database and TLS settings. Select an authorized read-only view, then choose fields and record scope.'],
  [/\b(api|apis|https|endpoint|structured records?)\b/,'HTTPS records','Choose the HTTPS records connection. Confirm the endpoint, authorization and record selection.'],
  [/\b(files?|folders?|documents?|csv|xlsx|pdf|desktop folder|local disk|own data)\b/,'Files and folders','Choose files or a folder in My workspace. Your browser reads them locally. Select a result to see the supporting text.']
  ];
- if(/^(?:how much|how many|who |which |when |what (?:grew|changed|was|is the size))/.test(s))return null;
+ if(/^(?:how much|how many|who |when |what (?:grew|changed|was|is the size))/.test(s))return null;
+ if(/^(?:which|what)\b/.test(s)&&/\b(usage|used|free space|capacity|grew|growth|size|largest|duplicates?|risk)\b/.test(s)&&!/\b(connect|configure|permissions?|setup|install)\b/.test(s))return null;
  const m=providers.find(([pattern])=>pattern.test(s));
  const install=/\b(install(?:ing|ation)?|download(?:ing)?|system requirements?|get genome|uninstall|update genome)\b/.test(s)&&(!m||/\bgenome\b/.test(s));
- const setup=/\b(connect(?:ing|ion|ions)?|reconnect|set ?up|configure|configuration|authenticate|authentication|authenticate with|permissions?|authorise|credential[s]?|sign ?in|log ?in|authorize|authori[sz]ation|oauth|access keys?|mount|import|upload|link my|troubleshoot|add|integrate)\b/.test(s);
- const how=/^(?:please |help me |can you (?:help me |show me )?)?(?:how|where|what do|what are the steps|can i|can we|does genome|i (?:need|want)|help|show me|connect|add|configure|set ?up|authenticate|install|download|import|upload|sign ?in|use my|open my|link my|troubleshoot)\b/.test(s);
- const explicit=/\b(help|setup|guide|permissions?|credentials?|authentication|trouble|cannot|can't|failed|error|sign ?in)\b/.test(s);
- if(!install&&!(m&&/^(?:what is|what’s|what's|do you support|does genome support|can genome access)\b/.test(s))&&!(setup&&(how||explicit||s.split(' ').length<=4))&&!(how&&m&&/\b(use|start|access my|bring|choose|open my|search my|browse my)\b/.test(s))&&!/^(?:help(?: me)?|how (?:do i use|does) genome(?: work)?|what can genome do|how do i get started)[?.!]*$/.test(s))return null;
+ const setup=/\b(connect(?:ing|ion|ions)?|reconnect|set ?up|configure|configuration|authenticate|authentication|authenticate with|permissions?|host key|hmac|consent|access denied|authorise|credential[s]?|sign ?in|log ?in|authorize|authori[sz]ation|oauth|access keys?|mount|import|upload|link my|troubleshoot|add|integrate)\b/.test(s);
+ const how=/^(?:please |help me |can you (?:help me |show me )?)?(?:how|where|what credentials|which credentials|what do|what are the steps|can i|can we|does genome|i (?:need|want)|help|show me|connect|add|configure|set ?up|authenticate|install|download|import|upload|sign ?in|use my|open my|link my|troubleshoot)\b/.test(s);
+ const explicit=/\b(help|setup|guide|permissions?|host key|hmac|consent|access denied|credentials?|authentication|trouble|cannot|can't|failed|error|sign ?in)\b/.test(s);
+ if(!install&&!(m&&/^(?:why|which|what|can|is|does) .*(?:connect|credential|permission|sign in|set up|access denied)/.test(s))&&!(m&&/^(?:what is|what’s|what's|do you support|does genome support|can genome access)\b/.test(s))&&!(setup&&(how||explicit||/^(which|what) (permissions?|credentials?|authentication)/.test(s)||s.split(' ').length<=4))&&!(how&&m&&/\b(use|start|access my|bring|choose|open my|search my|browse my)\b/.test(s))&&!/^(?:help(?: me)?|how (?:do i use|does) genome(?: work)?|what can genome do|how do i get started)[?.!]*$/.test(s))return null;
  const local=m&&m[1]==='Files and folders';
  const title=install?'Install GENOME':m?'Set up '+m[1]:'Get started with GENOME';
- const text=install?'Choose your platform on the download page. Ubuntu Desktop is available now. On other systems, explore your own files here while desktop installers are in preparation.':local?m[2]:m?'In the desktop app, open Connections. '+m[2]+' Test access before starting an assessment. Never enter credentials on this website.':'Open My workspace for local files. For connected sources, open Connections in the desktop app, choose a source and test access. This tour uses simulated records.';
+ const text=install?'Choose your platform on the download page. Ubuntu Desktop is available now. On other systems, explore your own files here while desktop installers are in preparation.':local?m[2]:m&&m[1]==='Collector metadata ZIP'?'In the desktop app, open Connections. '+m[2]:m?'In the desktop app, open Connections. '+m[2]+' Test access before starting an assessment. Never enter credentials on this website.':'Open My workspace for local files. For connected sources, open Connections in the desktop app, choose a source and test access. This tour uses simulated records.';
  return {title,text,refs:[],scope:[],help:install?'install':local?'local':'source'}
 }
 function helpLinks(a){

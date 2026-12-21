@@ -16,9 +16,11 @@ For connected storage, [download GENOME](README.md#desktop-availability), open *
 
 - **Files and folders** — select the specific folder you want to explore. A synced folder represents its local contents.
 - **Network storage** — select Dell PowerScale / OneFS, SMB or NFS as appropriate. Confirm the server, share or export and the permitted folder.
-- **Object storage** — choose S3-compatible storage, Azure Blob or Google Cloud Storage. Limit the scope to an appropriate bucket, container or prefix.
+- **SFTP** — choose SFTP folder. Verify the SSH host key with the server owner before entering read-only credentials. For SSHFS or an existing mount, choose Already mounted folder only if GENOME can access the path.
+- **Object storage** — choose S3 bucket for Amazon S3, MinIO or ObjectScale, Azure Blob Storage for containers, or Google Cloud Storage bucket with a read-only HMAC key. Limit the scope to an appropriate bucket, container or prefix.
 - **Cloud drives** — select Google Drive, OneDrive or SharePoint. Provider setup and administrator consent may be needed. Confirm the intended account and folder.
-- **Databases and APIs** — use a read-only PostgreSQL account or an authorized HTTPS records endpoint. For offline tabular work, select CSV or JSON files directly in the browser.
+- **Databases and APIs** — use a read-only PostgreSQL view or an authorized HTTPS records endpoint. For offline tabular work, select CSV or JSON files directly in the browser.
+- **Collector metadata ZIP** — import an authorized listing without a live connection. Only the metadata in that export is available. To search document contents, select the original files or connect to their source.
 
 Never enter infrastructure credentials on the public demo page. Provider configuration and available access vary by environment.
 
