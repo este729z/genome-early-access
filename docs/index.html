@@ -1217,7 +1217,7 @@ function scan(){
  const g=groups(),group=[...g].filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1])[0];
  if(group){const copies=items.filter(x=>x.group===group[0]);measured(copies.length+' selections have identical contents','Byte-for-byte match. Compare locations before taking action. Physical disk savings are unknown.',copies.slice(0,12))}
  const seen=new Set(),input=[];let left=4000000;
- for(const x of items){if(x.group!=null&&seen.has(x.group))continue;seen.add(x.group);const text=(x.searchText??x.text??'').slice(0,Math.min(left,32000));left-=text.length;input.push({id:x.id,file:{name:x.file.name},text})}
+ for(const x of items){const repeated=x.group!=null&&seen.has(x.group);seen.add(x.group);const text=repeated?'':(x.searchText??x.text??'').slice(0,Math.min(left,32000));left-=text.length;input.push({id:x.id,path:x.path,repeated,file:{name:x.file.name},text})}
  scanState='Checking for possible connections…';findings();
  try{
  const worker=inspector=workerFor(discover.toString()+';self.onmessage=e=>self.postMessage(discover(e.data))');
@@ -1259,7 +1259,7 @@ async function pdfPreview(file){
 }
 
 function discover(files){
-const F=(Array.isArray(files)?files:[]).slice(0,500).filter(f=>f&&typeof f.text=='string').map(f=>({id:f.id,n:String(f.file&&f.file.name||f.path||''),t:f.text.slice(0,2e5)})),out=[],MH=12;
+const F=(Array.isArray(files)?files:[]).slice(0,500).filter(f=>f&&!f.repeated&&typeof f.text=='string').map(f=>({id:f.id,n:String(f.file&&f.file.name||f.path||''),t:f.text.slice(0,2e5)})),out=[],MH=12;
 const add=(title,reason,kind,hits)=>{hits.length&&out.push({title,reason,kind,hits:hits.slice(0,MH)})};
 const each=(re,t,cb,max=500)=>{re.lastIndex=0;let m,n=0;while(n++<max&&(m=re.exec(t))){if(!m[0].length){re.lastIndex++;continue}cb(m)}};
 const H=(f,s,l)=>({id:f.id,start:s,end:s+l}),q=(s,k)=>'"'+s.slice(0,k)+'"';
@@ -1280,8 +1280,214 @@ const DR=[[/\b((?:19|20)\d\d)-(\d\d)-(\d\d)\b/g,m=>iso(m[1],+m[2],m[3])],[RegExp
 const DL=/\b(due|deadline|until|no later than|expir\w*|submi\w*|by)\b[^.\n]{0,20}$/i,D=new Map();
 F.forEach(f=>DR.forEach(([re,fn])=>each(re,f.t,m=>{const k=fn(m);if(!k)return;let o=D.get(k);o||D.set(k,o={f:new Map(),dl:[]});const h=H(f,m.index,m[0].length);o.f.has(f.id)||o.f.set(f.id,h);DL.test(f.t.slice(Math.max(0,m.index-40),m.index))&&o.dl.push(h)})));
 [...D].slice(0,300).forEach(([k,o])=>{o.dl.length&&add('Deadline candidate: '+k,'Unambiguous date preceded by deadline-like wording; verify context.','deadline',o.dl);o.f.size>1&&add('Shared date: '+k,'Same date appears in '+o.f.size+' files; may indicate a common event.','date',[...o.f.values()])});
-const BN=new Map(),seen=new Set();F.forEach(f=>{const n=f.n.toLowerCase();n.length>4&&BN.set(n,(BN.get(n)||[]).concat(f))});
-F.forEach(f=>each(/[\w.-]+\.(?:pdf|docx?|xlsx?|pptx?|txt|md|csv|json|rtf|odt)\b/gi,f.t,m=>(BN.get(m[0].toLowerCase())||[]).forEach(o=>{const k=f.id+'>'+o.id;if(seen.size>=120||o.id===f.id||seen.has(k))return;seen.add(k);add('Cross-reference: '+q(f.n,50)+' mentions '+q(o.n,50),'Literal filename found in text.','reference',[H(f,m.index,m[0].length),H(o,0,0)])}),200));
+function matchReferences(files) {
+  const MAX_FILES = 500, MAX_TOTAL_CHARS = 4000000, MAX_KEY_LEN = 512;
+  const MAX_MATCHES_PER_FILE = 1500, MAX_OUTPUT_OPS_PER_FILE = 64000, MAX_RESULTS = 120;
+  const MARK = /\p{M}/u, WORD = /[\p{L}\p{N}\p{M}\p{Pc}]/u, SPACE = /\s/u;
+  if (!Array.isArray(files)) return [];
+
+  const isCont = c => c >= 0x300 && ((c >= 0x1160 && c <= 0x11FF) || MARK.test(String.fromCodePoint(c)));
+  const isWord = c => c < 0x80
+    ? (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
+    : WORD.test(String.fromCodePoint(c));
+  const normKey = s => Array.from(s.normalize('NFC').replace(/\\/g,'/'),c=>c.toLowerCase()).join('');
+  const list = [];
+  for (let i = 0; i < files.length && list.length < MAX_FILES; i++) {
+    const f = files[i];
+    if (f && typeof f === 'object' && typeof f.n === 'string') list.push(f);
+  }
+  const keyMap = new Map(); // keyString -> index
+  const keys = [];          // { s, len, ids: [] }
+  const addKey = (s, id) => {
+    if (!s || s.length > MAX_KEY_LEN) return;
+    let k = keyMap.get(s);
+    if (k === undefined) { k = keys.length; keyMap.set(s, k); keys.push({ s, len: s.length, ids: [] }); }
+    if (!keys[k].ids.includes(id)) keys[k].ids.push(id);
+  };
+  for (const f of list) {
+    const name = normKey(f.n);
+    if (name && /\.[\p{L}\p{N}]{1,20}$/u.test(name)) addKey(name, f.id);
+  }
+  const paths = new Map(list.map(f => [f.id, normKey(f.path || f.n)]));
+  if (!keys.length) return [];
+
+  // ---- Aho-Corasick automaton over UTF-16 code units (linear, no backtracking) ----
+  const kids = [new Map()], fail = [0], term = [-1], dict = [0];
+  for (let k = 0; k < keys.length; k++) {
+    let s = 0;
+    const str = keys[k].s;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      let n = kids[s].get(c);
+      if (n === undefined) {
+        n = kids.length; kids[s].set(c, n);
+        kids.push(new Map()); fail.push(0); term.push(-1); dict.push(0);
+      }
+      s = n;
+    }
+    term[s] = k;
+  }
+  const queue = [];
+  for (const v of kids[0].values()) queue.push(v);
+  for (let qi = 0; qi < queue.length; qi++) {
+    const u = queue[qi];
+    for (const [c, v] of kids[u]) {
+      let f = fail[u];
+      while (f > 0 && !kids[f].has(c)) f = fail[f];
+      const t = kids[f].get(c);
+      fail[v] = t !== undefined && t !== v ? t : 0;
+      dict[v] = term[fail[v]] >= 0 ? fail[v] : dict[fail[v]];
+      queue.push(v);
+    }
+  }
+
+  const cpBefore = (s, i) => {
+    const lo = s.charCodeAt(i - 1);
+    if (lo >= 0xDC00 && lo <= 0xDFFF && i >= 2) {
+      const hi = s.charCodeAt(i - 2);
+      if (hi >= 0xD800 && hi <= 0xDBFF) return ((hi - 0xD800) << 10) + (lo - 0xDC00) + 0x10000;
+    }
+    return lo;
+  };
+
+  const results = [];
+  let budget = MAX_TOTAL_CHARS;
+
+  for (const f of list) {
+    if (results.length >= MAX_RESULTS || budget <= 0) break;
+    let text = typeof f.t === 'string' ? f.t : '';
+    if (!text) continue;
+    if (text.length > budget) text = text.slice(0, budget);
+    budget -= text.length;
+
+    // ---- NFC-normalize per cluster with an offset map back to the original ----
+    const parts = [], oStart = [], oEnd = [], gStart = [];
+    for (let i = 0, L = text.length; i < L;) {
+      const a = i;
+      i += text.codePointAt(i) > 0xFFFF ? 2 : 1;
+      let ascii = text.charCodeAt(a) < 0x80;
+      while (i < L) {
+        const c = text.codePointAt(i);
+        if (!isCont(c)) break;
+        ascii = false;
+        i += c > 0xFFFF ? 2 : 1;
+      }
+      let g = text.slice(a, i);
+      if (!ascii) g = g.normalize('NFC');
+      else if (g === '\\') g = '/';
+      g = g.toLowerCase(); parts.push(g);
+      for (let k = 0; k < g.length; k++) { oStart.push(a); oEnd.push(i); gStart.push(k === 0 ? 1 : 0); }
+    }
+    const norm = parts.join('');
+    const N = norm.length;
+
+    const startOk = ns => {
+      if (gStart[ns] !== 1) return false;
+      if (ns === 0) return true;
+      const p = cpBefore(norm, ns);
+      return !(isWord(p) || p === 45 || p === 46);
+    };
+    const endOk = ne => {
+      if (ne < N && gStart[ne] !== 1) return false;
+      if (ne >= N) return true;
+      const c = norm.codePointAt(ne);
+      if (isWord(c) || c === 45 || c === 47) return false;
+      if (c === 46 && ne + 1 < N && isWord(norm.codePointAt(ne + 1))) return false;
+      return true;
+    };
+
+    // ---- Scan ----
+    const found = [];
+    let s = 0, ops = 0;
+    scan: for (let i = 0; i < N; i++) {
+      const c = norm.charCodeAt(i);
+      while (s > 0 && !kids[s].has(c)) s = fail[s];
+      s = kids[s].get(c) ?? 0;
+      let o = term[s] >= 0 ? s : dict[s];
+      while (o > 0) {
+        if (++ops > MAX_OUTPUT_OPS_PER_FILE) break scan;
+        const k = term[o], ne = i + 1, ns = ne - keys[k].len;
+        if (startOk(ns) && endOk(ne)) {
+          found.push({ ns, ne, k });
+          if (found.length >= MAX_MATCHES_PER_FILE) break scan;
+        }
+        o = dict[o];
+      }
+    }
+    if (!found.length) continue;
+
+    // ---- Longest complete match wins; no overlaps ----
+    found.sort((x, y) => (y.ne - y.ns) - (x.ne - x.ns) || x.ns - y.ns);
+    const used = new Uint8Array(N);
+    const chosen = [];
+    outer: for (const m of found) {
+      for (let j = m.ns; j < m.ne; j++) if (used[j]) continue outer;
+      for (let j = m.ns; j < m.ne; j++) used[j] = 1;
+      chosen.push(m);
+    }
+    chosen.sort((x, y) => x.ns - y.ns);
+
+    const pairs = /"([^"\n]{1,2048})"|“([^”\n]{1,2048})”|‘([^’\n]{1,2048})’|«([^»\n]{1,2048})»|`([^`\n]{1,2048})`|(?:^|(?<=\s))'([^'\n]{1,2048})'(?=$|[\s.,;:!?])/gu;
+    const quoted = [...norm.matchAll(pairs)];
+    let qi=0;
+    const seen=new Set();
+    for (const m of chosen) {
+      if (results.length >= MAX_RESULTS) break;
+      let at=m.ns;
+      while(qi<quoted.length && quoted[qi].index+quoted[qi][0].length<=at) qi++;
+      const quote=quoted[qi],inside=quote && quote.index<at && at<quote.index+quote[0].length;
+      if(inside && m.ne!==quote.index+quote[0].length-1)continue;
+      let candidates=keys[m.k].ids;
+      if(norm[at-1]==='/'){
+        // Only match a path actually present in the selection. Never fall
+        // back to the basename after an unknown directory.
+        let best=-1,qualified=[];
+        for(const id of candidates){
+          const path=paths.get(id);
+          const parts=path.split('/');
+          for(let j=0;j<parts.length-1;j++){
+            const suffix=parts.slice(j).join('/'),pos=m.ne-suffix.length;
+            if(pos<0||!norm.startsWith(suffix,pos)||!startOk(pos))continue;
+            let begin=pos;
+            if(norm[pos-1]==='/'){
+              const relative=norm.slice(Math.max(0,pos-128),pos).match(/(?:^|[\s"'“‘«(])((?:\.\.?\/)+|\/)$/u);
+              if(!relative)continue;
+              begin-=relative[1].length;
+              const dirs=paths.get(f.id).split('/').slice(0,-1);
+              if(relative[1].startsWith('.')){
+                let valid=true;
+                for(const part of relative[1].split('/'))if(part==='..'&&!dirs.pop())valid=false;
+                if(!valid||[...dirs,suffix].join('/')!==path)continue;
+              }else if(j!==0)continue;
+            }
+            if(begin<best||best===-1){best=begin;qualified=[id]}
+            else if(begin===best)qualified.push(id);
+            break;
+          }
+        }
+        if(best===-1)continue;
+        at=best;candidates=qualified;
+      }
+      if(inside && at!==quote.index+1)continue;
+      // A bare duplicate name is not proof of which folder was intended.
+      const key=candidates.join(',');
+      if(seen.has(key)||candidates.length===1&&candidates[0]===f.id)continue;
+      seen.add(key);
+      const start=oStart[at],end=oEnd[m.ne-1];
+      results.push({ id: f.id, start, end, candidates, name: text.slice(start, end) });
+    }
+  }
+  return results;
+}
+
+const catalog=files.map(f=>({id:f.id,n:f.file.name,path:f.path,t:f.text}));
+const byId=new Map(catalog.map(f=>[f.id,f]));
+for(const r of matchReferences(catalog)){
+ const source=byId.get(r.id),many=r.candidates.length>1;
+ const title=many?'Which file does '+q(source.n,50)+' refer to?':q(source.n,50)+' mentions '+q(r.name,90);
+ const reason=many?r.candidates.length+' selected files match '+q(r.name,80)+'. No target was assumed. Compare the paths and the source passage.'+(r.candidates.length>=MH?' Showing the first '+(MH-1)+' candidates.':''):'This filename appears in the source. Check the passage before inferring a dependency.';
+ add(title,reason,'reference',[H(source,r.start,r.end-r.start),...r.candidates.map(id=>H(byId.get(id),0,0))]);
+}
 const SW=new Set('about after again their there which would could should these those where while other being under above between within without using through because before during first second third shall must also please thank regards'.split(' '));
 const T=F.map(f=>{const c=new Map();each(/\b[a-z]{5,20}\b/gi,f.t,m=>{const w=m[0].toLowerCase();if(SW.has(w))return;const o=c.get(w);o?o.n++:c.set(w,{n:1,i:m.index})},2e4);return new Map([...c].filter(e=>e[1].n>1).sort((a,b)=>b[1].n-a[1].n).slice(0,20))});
 const P=[];for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const s=[...T[i].keys()].filter(w=>T[j].has(w));s.length>=3&&P.length<1500&&P.push([i,j,s])}
