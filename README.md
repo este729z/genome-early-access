@@ -2,7 +2,7 @@
 <h1 align="center">GENOME</h1>
 <p align="center"><strong>Enterprise data intelligence across files, databases and cloud storage.</strong></p>
 
-<p align="center"><a href="https://este729z.github.io/genome-early-access/#demo"><strong>Explore a guided demo</strong></a> · <a href="https://este729z.github.io/genome-early-access/#mine"><strong>Use my own data</strong></a> · <a href="#desktop-availability"><strong>Download GENOME</strong></a></p>
+<p align="center"><a href="https://este729z.github.io/genome-early-access/#demo"><strong>Explore a guided demo</strong></a> · <a href="https://este729z.github.io/genome-early-access/#mine"><strong>Use my own data</strong></a> · <a href="https://este729z.github.io/genome-early-access/#download"><strong>Get GENOME for your device</strong></a></p>
 
 **[Download for Ubuntu x64 · 3.9 MB](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb)**  ·  **[Download for Ubuntu ARM64 · 3.6 MB](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb)**
 
@@ -39,6 +39,12 @@ These screenshots show the bundled fictional engineering example. [Reconstruct t
 | [![Atlas maps a controller pipeline to the event export and its supporting documents](images/sample-atlas.jpg)](images/sample-atlas.jpg) | [![GENOME highlights the exact line reporting the third trial and required limit](images/sample-cited-finding.jpg)](images/sample-cited-finding.jpg) |
 | Explore a dependency and see whether the source describes it as planned, disputed or established. | Open a citation to compare the conclusion with the passage in context. |
 
+## Choose your edition
+
+**[Open GENOME on this device](https://este729z.github.io/genome-early-access/#download)** for the browser workspace, installation options and desktop downloads. Try your own files on a computer, Chromebook, phone or tablet. Where supported, install the browser app from the browser menu or use Safari’s Share → Add to Home Screen. Open it once online before relying on offline access. Browser storage can be cleared. Files must be selected again after closing the window.
+
+The browser edition searches selected files locally. For connected storage, saved assessments and local AI, use the desktop edition.
+
 ## Desktop availability
 
 | Platform | Installer | Status |
@@ -51,7 +57,7 @@ These screenshots show the bundled fictional engineering example. [Reconstruct t
 
 Open the downloaded package with Ubuntu App Center, install it, then open **GENOME** from Applications. First launch retrieves about 4.9 GB of checked components. Keep your internet connection active. Start with the sample or choose a small folder you’re authorized to inspect.
 
-These evaluation packages are unsigned. Follow [the installation guide](GUIDE.md) and respect your device’s security policies. GitHub’s **Code → Download ZIP** contains only the showcase.
+These evaluation packages have no verified publisher signature. If a security warning prevents installation, keep your protections enabled and [open the browser workspace](https://este729z.github.io/genome-early-access/#mine) instead. Follow [the installation guide](GUIDE.md) and respect your device’s security policies. GitHub’s **Code → Download ZIP** contains only the showcase.
 
 ## Using your own data
 

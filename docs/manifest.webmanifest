@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "GENOME",
+  "short_name": "GENOME",
+  "description": "Explore local files privately and see the evidence behind your findings.",
+  "lang": "en",
+  "start_url": "./#mine",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6faf9",
+  "theme_color": "#102833",
+  "icons": [
+    {
+      "src": "./icons/genome-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/genome-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

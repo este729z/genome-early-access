@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Explore files in your browser without uploading them, or follow a guided example from a business question to its evidence.">
-<link rel="icon" type="image/svg+xml" sizes="any" href="./genome.svg"><title>GENOME · Explore enterprise data</title><style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Explore files in your browser without uploading them, or follow a guided example from a business question to its evidence.">
+<link rel="icon" type="image/svg+xml" sizes="any" href="./genome.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icons/genome-192.png"><meta name="theme-color" content="#102833"><title>GENOME · Explore enterprise data</title><style>
 :root{--ink:#14171a;--muted:#5d6560;--paper:#f6faf9;--surface:#fff;--line:#e3dfd5;--teal:#0f7a72;--cobalt:#1f4fd1;--indigo:#4338a8;--amber:#b86e00;--nav:#102833;--nav-ink:#c4f4ee;--focus:#1f4fd1;--warn:#9a3412;--r:6px;--sh:0 1px 2px rgba(20,23,26,.06),0 6px 20px -12px rgba(20,23,26,.18);--ease:160ms cubic-bezier(.2,.7,.2,1);--sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;--serif:"Iowan Old Style","Charter","Georgia",serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -226,13 +226,14 @@ mark{background:#ffea92;color:#142e34}
 .mine details p{margin-top:12px}
 @media(max-width:860px){.simple .switcher{order:4;width:100%}.workspace>header{padding:10px 14px}.wordmark img{width:28px}.simple .download{margin-left:auto;font-size:12px;padding:6px 9px}.simple .workspace>header{gap:8px}.switcher{max-width:100%}.switcher a{padding:6px 8px;font-size:12px}}
 @media(max-width:620px){.paths{grid-template-columns:1fr;gap:12px}.path{display:grid;grid-template-columns:32px 1fr;gap:6px 12px}.path svg{width:30px;height:30px;grid-row:1/3}.path small,.path b{grid-column:2}.path b{padding-top:0}.start main{gap:18px}.intro p{margin-top:10px}.mine .actions button{flex:auto}.wordmark{font-size:12px;gap:6px}.fileline{gap:6px}.mine .toolbar select{flex:1 1 130px}.switcher{width:100%}.workspace>header .sim{white-space:normal}}
-.cp{font-size:14px;color:#102833;margin-top:18px}.cp-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#e6eeeb;margin-bottom:10px}.cp-l{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.cp-r{display:flex;align-items:center;gap:7px;padding:7px 10px;background:white;border:1px solid #dee6e3;border-radius:6px}.cp-r:hover,.cp-r[aria-pressed=true]{border-color:#0f7a72;background:#e8f3f2}.cp-k{width:10px;height:10px;border-radius:2px;flex:none}.cp-n{font-weight:600}.cp .c0{background:#102833}.cp .c1{background:#0f7a72}.cp .c2{background:#4f8fa8}.cp .c3{background:#8fb9b2}.cp .c4{background:#c9a55c}.cp .c5{background:#a86b5a}.cp .c6{background:#b8c3c8}.simple .ownlink{display:none}.app .ownlink{font-size:14px}.mine .stat{overflow-wrap:anywhere}.mine .stat[aria-pressed=true]{background:#d9f8f4}.mine .fileopen{min-height:44px}.mine button:disabled{opacity:.5;cursor:default}body.simple .workspace>header{position:sticky}@media(max-width:620px){.simple .workspace>header{position:static}.paths a:not(:has(svg)) {display:flex}} @media(min-width:861px) and (max-width:1220px){.workspace>header .sim{order:5}} #findings{display:grid;gap:8px}#findings details{padding:10px 14px}#findings summary{overflow-wrap:anywhere}#findings .actions{margin-top:10px}#findings .actions button{max-width:100%;overflow-wrap:anywhere}.coverage{font-size:14px;color:#355455;margin-top:14px}.mine .stat{padding:14px}.mine .drop{padding:20px}.mine main{gap:20px}</style></head>
+.cp{font-size:14px;color:#102833;margin-top:18px}.cp-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#e6eeeb;margin-bottom:10px}.cp-l{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.cp-r{display:flex;align-items:center;gap:7px;padding:7px 10px;background:white;border:1px solid #dee6e3;border-radius:6px}.cp-r:hover,.cp-r[aria-pressed=true]{border-color:#0f7a72;background:#e8f3f2}.cp-k{width:10px;height:10px;border-radius:2px;flex:none}.cp-n{font-weight:600}.cp .c0{background:#102833}.cp .c1{background:#0f7a72}.cp .c2{background:#4f8fa8}.cp .c3{background:#8fb9b2}.cp .c4{background:#c9a55c}.cp .c5{background:#a86b5a}.cp .c6{background:#b8c3c8}.simple .ownlink{display:none}.app .ownlink{font-size:14px}.mine .stat{overflow-wrap:anywhere}.mine .stat[aria-pressed=true]{background:#d9f8f4}.mine .fileopen{min-height:44px}.mine button:disabled{opacity:.5;cursor:default}body.simple .workspace>header{position:sticky}@media(max-width:620px){.simple .workspace>header{position:static}.paths a:not(:has(svg)) {display:flex}} @media(min-width:861px) and (max-width:1220px){.workspace>header .sim{order:5}} #findings{display:grid;gap:8px}#findings details{padding:10px 14px}#findings summary{overflow-wrap:anywhere}#findings .actions{margin-top:10px}#findings .actions button{max-width:100%;overflow-wrap:anywhere}.coverage{font-size:14px;color:#355455;margin-top:14px}.mine .stat{padding:14px}.mine .drop{padding:20px}.mine main{gap:20px}.access{max-width:820px;margin:0 auto}.access [hidden]{display:none!important}.access .edition{border-top:1px solid #ccded9;padding:24px 0 12px;margin-top:24px}.access h2{font:600 clamp(23px,3vw,30px)/1.2 var(--serif);color:var(--nav)}.access .edition p{line-height:1.55;color:#42575a;margin:10px 0 16px;max-width:68ch}.access summary{cursor:pointer;font-weight:600;color:var(--teal);padding:12px 0}.access small{display:block;margin-top:14px;color:var(--muted)}.access select{font:inherit;padding:10px 12px;max-width:100%;border:1px solid #779491;background:white;color:var(--nav);border-radius:var(--r)}.access label{font-weight:600;margin-right:6px}.access .actions{display:flex;gap:10px;flex-wrap:wrap}.access .edition a:not(.primary,.secondary){color:var(--teal);text-decoration:underline}.access .edition a,.access summary{overflow-wrap:anywhere}@media(max-width:620px){.access label{display:block;margin-bottom:6px}.access .actions>* , .access select{width:100%;min-height:44px}.access .edition{padding-top:16px;margin-top:18px}}
+</style></head>
 <body><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#start" aria-label="GENOME home"><img src="genome.svg" alt="">GENOME</a><nav aria-label="Explore GENOME"></nav><div class="asidefoot">Northstar Systems<br>Fictional enterprise<br>15 September 2026</div></aside>
 <div class="workspace"><header><a class="wordmark" href="#start"><img alt="" src="genome.svg"> GENOME</a><div class="switcher" role="group" aria-label="Switch workspace"><a href="#demo">Demo workspace</a><a href="#mine">My workspace</a></div><a class="link ownlink" href="#mine">Add data</a><span class="org">Simulated data</span><span class="sim">Northstar Systems · Fictional company</span><a href="#download" class="download">Download GENOME</a></header>
 <main id="main" tabindex="-1"></main>
 <footer>Illustrative workflows · No live connections or AI · <a href="https://github.com/este729z/genome-early-access">GENOME on GitHub</a> · <a href="engineering.html" target="_blank" rel="noopener noreferrer">Fictional engineering project</a></footer></div></div>
 <dialog id="detail" aria-labelledby="proof-title"></dialog>
-<template id="downloads"><div class="actions"><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb">Download x64 <span aria-hidden="true">↓</span></a><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb">Download ARM64 <span aria-hidden="true">↓</span></a></div></template>
+<template id="downloads"><div class="actions"><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb">Ubuntu x64 · 3.9 MB <span aria-hidden="true">↓</span></a><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb">Ubuntu ARM64 · 3.6 MB <span aria-hidden="true">↓</span></a></div></template>
 <script>
 /* Local, bounded preview extraction for the synthetic personal workspace.
  * No document code is executed; the returned strings are untrusted display text.
@@ -1157,7 +1158,7 @@ const svg=path=>'<svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke=
 const start='<section class="intro"><h1>Find what matters in your data.</h1><p>See what you have, spot duplicate files and follow answers back to the source. Try it now, right in your browser.</p></section>'+
 '<div class="paths"><a class="path" href="#demo">'+svg('<circle cx="17" cy="17" r="12"/><path d="M26 26L36 36M11 18L15 14L19 18L24 12"/>')+'<strong>Explore a guided demo</strong><small>Follow a business question through a fictional company’s data.</small><b>Choose a question →</b></a>'+
 '<a class="path" href="#mine">'+svg('<path d="M3 32V8H16L20 12H37V32ZM14 22H26M20 16V28"/>')+'<strong>Use my own data</strong><small>Start empty. Explore files and folders in this tab without uploading them.</small><b>Open my workspace →</b></a></div>'+
-'<div class="obtain"><div><strong>Need connected sources or local AI?</strong><p class="quiet">Get the desktop app for deeper analysis and saved work.</p></div><a class="primary" href="#download">Download GENOME</a></div>';
+'<div class="obtain"><div><strong>Take GENOME with you</strong><p class="quiet">Add the browser app to your device or check desktop availability.</p></div><a class="primary" href="#download">Get GENOME</a></div>';
 let items=[],session=null,serial=0,query='',kind='',folder='',dups=false,sort='name',count=50,status='',timer;
 const fmt=n=>n<1024?n+' B':(n<1048576?(n/1024).toFixed(1)+' KiB':(n/1048576).toLocaleString(undefined,{maximumFractionDigits:2})+' MiB');
 const controls=()=>button('files','Choose files','primary')+('webkitdirectory' in document.createElement('input')?button('folder','Choose folder','secondary'):'<span>Use individual files in this browser.</span>');
@@ -1857,7 +1858,165 @@ function addQuestion(q,idx){
  conversations.push({q,a});if(conversations.length>30)conversations.shift()
 }
 function how(){return hero('How it works','Follow one finding back to its source','Northstar Systems, its people, projects and records are fictional. Figures represent a simulated estate, not a benchmark. This browser tour illustrates workflows. It does not connect to live providers or scan your files.')+panel('Try it in three steps',list('Start with a question','Which storage could we recover?','case-1',1)+list('Follow the relationship','Which services depend on order snapshots?','atlas-3',2)+list('Test the explanation','Compare the financial update with the ledger.','ask-7',3))+btn('See desktop options','download','primary')}
-function download(){return hero('Desktop · Early Access','Try GENOME on your data','Choose your Ubuntu 24.04 Desktop processor. Intel and AMD PCs typically use x64. ARM64 is for Arm systems. These evaluation packages are unsigned.')+document.querySelector('#downloads').innerHTML+panel('First launch','<ol class="steps"><li>Open the .deb in Ubuntu App Center and install. Follow your device’s security policies.</li><li>Open GENOME with an internet connection. The app retrieves and verifies approximately 4.9 GB of components.</li><li>Choose the sample or a folder you are authorized to analyze. Ask a question and open a citation.</li></ol><p>Windows and Mac downloads are not available yet. You can explore your own files in this browser without installation.</p><a href="https://github.com/este729z/genome-early-access">Requirements, sources and evaluation terms →</a>')}
+async function deviceHint(nav) {
+  const UNKNOWN = Object.freeze({ os: 'unknown', arch: 'unknown' });
+  if (!nav || typeof nav !== 'object') return UNKNOWN;
+  const ua = typeof nav.userAgent === 'string' ? nav.userAgent : '';
+  const navPlatform = typeof nav.platform === 'string' ? nav.platform : '';
+  const touchPoints = typeof nav.maxTouchPoints === 'number' ? nav.maxTouchPoints : 0;
+  const uad =
+    nav.userAgentData && typeof nav.userAgentData === 'object' ? nav.userAgentData : null;
+  let chPlatform = uad && typeof uad.platform === 'string' ? uad.platform : '';
+  let he = null;
+  if (uad && typeof uad.getHighEntropyValues === 'function') {
+    try {
+      he = await Promise.race([
+        Promise.resolve().then(() =>
+          uad.getHighEntropyValues(['architecture', 'bitness', 'platform'])
+        ),
+        new Promise((resolve) => setTimeout(() => resolve(null), 500)),
+      ]);
+      if (!he || typeof he !== 'object') he = null;
+    } catch {
+      he = null;
+    }
+  }
+  if (he && typeof he.platform === 'string' && he.platform) chPlatform = he.platform;
+  let chArch = 'unknown';
+  if (he) {
+    const a = typeof he.architecture === 'string' ? he.architecture.toLowerCase() : '';
+    const b = typeof he.bitness === 'string' ? he.bitness : '';
+    if (a === 'arm' && b === '64') chArch = 'arm64';
+    else if (a === 'x86' && b === '64') chArch = 'x64';
+  }
+  const p = chPlatform.toLowerCase();
+  let os = 'unknown';
+  if (/\b(iPhone|iPad|iPod)\b/.test(ua)) {
+    os = 'ios';
+  } else if (/Macintosh/.test(ua) && touchPoints > 1) {
+    os = 'ios';
+  } else if (p === 'android' || /\bAndroid\b/.test(ua)) {
+    os = 'android';
+  } else if (p === 'chrome os' || p === 'chromeos' || /\bCrOS\b/.test(ua)) {
+    os = 'chromeos';
+  } else if (p === 'windows' || (!p && /\bWindows NT\b|\bWin(32|64)\b/.test(ua))) {
+    os = 'win';
+  } else if (p === 'macos' || (!p && /Macintosh|Mac OS X/.test(ua))) {
+    os = 'mac';
+  } else if (p === 'linux' || (!p && /\bLinux\b/.test(ua))) {
+    os = 'linux';
+  }
+  let arch = 'unknown';
+  switch (os) {
+    case 'ios': break;
+    case 'mac':
+      arch = chArch === 'arm64' ? 'arm64' : 'unknown';
+      break;
+    case 'win':
+      arch = chArch === 'arm64' ? 'arm64' : 'unknown';
+      break;
+    case 'chromeos':
+      arch = chArch;
+      break;
+    case 'android': {
+      if (chArch !== 'unknown') {
+        arch = chArch;
+        break;
+      }
+      const s = `${navPlatform} ${ua}`;
+      if (/\baarch64\b|\barm64\b/i.test(s)) arch = 'arm64';
+      else if (/\bx86_64\b/i.test(s)) arch = 'x64';
+      break;
+    }
+    case 'linux': {
+      if (chArch !== 'unknown') {
+        arch = chArch;
+        break;
+      }
+      if (!uad && !/Chrome|Chromium|Edg\//.test(ua)) {
+        const s = `${navPlatform} ${ua}`;
+        if (/\baarch64\b|\barm64\b/i.test(s)) arch = 'arm64';
+        else if (/\bx86_64\b|\bamd64\b/i.test(s)) arch = 'x64';
+      }
+      break;
+    }
+    default:
+      arch = 'unknown';
+  }
+  return Object.freeze({ os, arch });
+}
+
+let appPrompt=null,installedHere=false,offlineReady=false;
+const standalone=()=>installedHere||window.navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)').matches;
+const helpText={
+ ios:'Open this page in Safari. Tap Share, then Add to Home Screen. Choose Open as Web App if offered.',
+ mac:'In Safari, choose File → Add to Dock if available. In Chrome, look for Install in the address bar.',
+ android:'In Chrome, open the menu and choose Install app or Add to Home screen if available.',
+ other:'Look for Install in the address bar or browser menu. If it isn’t available, bookmark this page.'
+};
+function refreshInstall(){
+ const button=document.getElementById('installBrowser'),help=document.getElementById('installHelp');
+ if(!button||!help)return;
+ button.hidden=standalone()||!appPrompt;
+ help.hidden=standalone()||!!appPrompt;
+ document.getElementById('installState').textContent=(standalone()?'Opened as an app. ':'')+(offlineReady?'Offline access is ready while this browser keeps its saved copy. Reconnect for current downloads.':'Keep this page bookmarked for quick access.');
+}
+window.addEventListener('beforeinstallprompt',e=>{
+ if(!e.prompt)return;
+ e.preventDefault();appPrompt=e;refreshInstall();
+});
+window.addEventListener('appinstalled',()=>{installedHere=true;appPrompt=null;refreshInstall()});
+function setupDownloads(){
+ const chooser=document.getElementById('platformChoice');
+ let chosen=false;
+ const promptButton=document.getElementById('installBrowser');
+ promptButton.onclick=async()=>{
+  const pending=appPrompt;if(!pending)return;
+  appPrompt=null;promptButton.disabled=true;
+  try{await pending.prompt();await pending.userChoice}
+  catch{document.getElementById('installHelp')?.setAttribute('open','')}
+  finally{promptButton.disabled=false;refreshInstall()}
+ };
+ refreshInstall();
+ const info=document.getElementById('platformInfo');
+ const label=document.getElementById('platformHint');
+ function renderChoice(){
+  const os=chooser.value;
+  document.getElementById('ubuntuLinks').hidden=os!=='ubuntu';
+  info.textContent=({
+   ubuntu:'Choose the processor shown in Settings → System → About. Use x64 for Intel or AMD, ARM64 for Arm.',
+   win:'Windows x64 and ARM64 installers aren’t available yet. Use the browser edition now. The desktop edition will require WSL 2 and virtualization.',
+   mac:'The Apple Silicon installer is being prepared. Check Apple menu → About This Mac for your chip. Intel Mac users can use the browser edition.',
+   other:'Use the browser edition on this device. Desktop downloads currently require Ubuntu 24.04 Desktop.',
+   choose:'Choose a system to check desktop availability. The browser workspace works without a desktop installer.'
+  })[os];
+ }
+ chooser.onchange=()=>{chosen=true;label.textContent='';renderChoice()};
+ renderChoice();
+ deviceHint(navigator).then(({os,arch})=>{
+  if(!chooser.isConnected)return;
+  document.getElementById('installGuide').textContent=helpText[os]||helpText.other;
+  if(chosen)return;
+  const device=({ios:'iPhone or iPad',android:'Android',chromeos:'Chromebook',mac:'Mac',win:'Windows',linux:'Linux'})[os];
+  if(!device)return;
+  const chip=arch==='arm64'?'ARM64':arch==='x64'?'x64':'';
+  label.textContent=os==='linux'?'Linux detected. '+(chip?'For Ubuntu 24.04 Desktop, '+chip+' looks like the right download. Confirm in Settings first.':'Select Ubuntu below only if you use Ubuntu 24.04 Desktop.'):'Recommended for '+device+' · Browser edition';
+  if(os!=='linux')chooser.value=os==='mac'||os==='win'?os:'other';
+  renderChoice();
+ }).catch(()=>{});
+}
+function download(){
+ return '<section class="access"><div class="intro"><h1>Get GENOME</h1><p id="platformHint" aria-live="polite">Start in your browser or choose a desktop installer.</p></div>'+
+ '<section class="edition"><h2>Browser edition</h2><p>Explore files, compare copies and open matching passages. Files stay on this device. Select them again after closing the app.</p>'+
+ '<div class="actions"><a class="primary" href="#mine">Open my workspace →</a><a class="secondary" href="#demo">Try the demo</a><button hidden type="button" class="secondary" id="installBrowser">Install browser app</button></div>'+
+ '<small id="installState" role="status"></small><details id="installHelp"><summary>Add GENOME to this device</summary><p id="installGuide">'+helpText.other+'</p></details></section>'+
+ '<section class="edition"><h2>Desktop edition</h2><p>Connect storage, keep assessments and ask the local AI questions across documents.</p>'+
+ '<label for="platformChoice">Operating system</label> <select id="platformChoice"><option value="choose">Choose your system</option><option value="ubuntu">Ubuntu 24.04 Desktop</option><option value="win">Windows</option><option value="mac">macOS</option><option value="other">Other Linux, Chromebook or mobile</option></select>'+
+ '<p id="platformInfo" aria-live="polite"></p><div id="ubuntuLinks" hidden>'+document.querySelector('#downloads').innerHTML+
+ '<p>Open the .deb in App Center. Start GENOME from Applications and stay online while it retrieves and verifies about 4.9 GB of components. Choose the sample or a folder you can access.</p></div>'+
+ '<details><summary>Security warnings and installation help</summary><p>Early Access installers are unsigned by a verified publisher. Use only official downloads. If macOS cannot verify the developer, Windows SmartScreen blocks setup or your organization restricts installation, keep protections on. Use the browser edition or contact your administrator.</p></details>'+
+ '<p><a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md">Installation and connection guide</a> · <a href="https://github.com/este729z/genome-early-access#desktop-availability">All releases and notices</a></p></section></section>'
+}
 function show(){
  if(dialog.open)dialog.close();
  let [key,v]=location.hash.slice(1).split('-'),i=Number(v);let content;
@@ -1882,7 +2041,7 @@ function show(){
  case 'ask':content=askView();break;
  default:key='home';content=home()
  }
- main.innerHTML=content;if(mine)Personal.render();
+ main.innerHTML=content;if(mine)Personal.render();if(key==='download')setupDownloads();
  let active=({case:'cases',source:'sources',history:'sources'})[key]||key;
  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.to===active){b.setAttribute('aria-current','page');b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-16}else b.removeAttribute('aria-current')});
  document.title='GENOME · '+main.querySelector('h1').textContent;
@@ -1902,5 +2061,11 @@ document.addEventListener('submit',e=>{e.preventDefault();const q=$('#question')
 window.addEventListener('hashchange',show);
 $('nav').innerHTML=nav.map((t,i)=>btn('<span>0'+(i+1)+'</span>'+t,keys[i],'')).join('');
 show();
+if(location.protocol==='https:'&&'serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
+ .then(()=>navigator.serviceWorker.ready)
+ .then(()=>{offlineReady=true;refreshInstall()})
+ .catch(()=>{ /* Online use remains available without persistent browser storage. */ });
+}
 
 </script></body></html>
