@@ -264,7 +264,12 @@ mark{background:#ffea92;color:#142e34}
     if (options.rowsClipped) notes.push('Structured preview is bounded to 100 rows, 32 columns, 1,024 characters per cell and 131,072 total cell characters.');
     if (options.extra) notes.push(options.extra);
     const coverage = options.coverage || (text.length > MAX_TEXT || options.textClipped ? 'partial' : 'full');
-    return {text: text.slice(0, MAX_TEXT), rows, note: notes.join(' '), coverage};
+    const result = {text: text.slice(0, MAX_TEXT), rows, note: notes.join(' '), coverage};
+    if (typeof options.searchText === 'string') {
+      if (options.searchText.length !== text.length) throw new Error('Office search and display text disagree.');
+      result.searchText = options.searchText.slice(0, MAX_TEXT);
+    }
+    return result;
   }
 
   function table() {
@@ -572,10 +577,12 @@ mark{background:#ffea92;color:#142e34}
 
   async function docxPreview(bytes) {
     const archive = zipArchive(bytes);
+    const budget = officeBudget();
     const entry = archive.member('word/document.xml');
     if (!entry) throw new Error('DOCX main document is not available.');
     const xml = decode(await extractEntry(entry));
     if (/<\s*!(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw new Error('DOCX XML contains an unsupported DTD or entity declaration.');
+    checkXmlMarkup(xml, budget);
     const parsed = new DOMParser().parseFromString(xml, 'application/xml');
     const root = parsed.documentElement;
     if (!root || root.localName !== 'document' || !WORD_NAMESPACES.has(root.namespaceURI) ||
@@ -596,6 +603,7 @@ mark{background:#ffea92;color:#142e34}
       length += part.length;
     }
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!visitXml(budget)) break;
       if (node.namespaceURI !== ns) continue;
       if (length >= MAX_TEXT) {
         clipped = true;
@@ -606,13 +614,19 @@ mark{background:#ffea92;color:#142e34}
       else if (node.localName === 'tab') append('\t');
       else if (node.localName === 'br' || node.localName === 'cr') append('\n');
     }
-    return preview(parts.join(''), [], 'DOCX main document text preview.',
-      {coverage: 'partial', textClipped: clipped, extra: 'Other parts, images, comments, headers and layout were not extracted.'});
+    const text = parts.join('');
+    const extra = ['Other parts, images, comments, headers and layout were not extracted.'];
+    if (budget.visitLimited) extra.push('The XML node preview limit was reached.');
+    if (!hasSearchableText(text)) extra.push('No extractable text was found; only the filename is searchable.');
+    return preview(text, [], 'DOCX main document text preview.',
+      {coverage: hasSearchableText(text) ? 'partial' : 'name', textClipped: clipped, extra: extra.join(' ')});
   }
 
   const MAX_OFFICE_PARTS = 24;
   const MAX_OFFICE_ITEMS = 2000;
   const MAX_OFFICE_VISITS = 20000;
+  const MAX_XML_MARKUP = 160000;
+  const MAX_XML_VISITS = 120000;
   const SPREADSHEET_NAMESPACES = new Set([
     'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
     'http://purl.oclc.org/ooxml/spreadsheetml/main',
@@ -630,6 +644,28 @@ mark{background:#ffea92;color:#142e34}
   const PACKAGE_RELATIONSHIP_NAMESPACE = new Set(['http://schemas.openxmlformats.org/package/2006/relationships']);
 
   class OfficeLimit extends Error {}
+
+  function officeBudget() {
+    return {remaining: MAX_INPUT, markup: MAX_XML_MARKUP, visits: MAX_XML_VISITS, visitLimited: false};
+  }
+
+  function checkXmlMarkup(xml, budget) {
+    // Bound DOM allocation before parsing, including pathological empty elements.
+    for (let index = xml.indexOf('<'); index >= 0; index = xml.indexOf('<', index + 1)) {
+      if (--budget.markup < 0) throw new OfficeLimit('Office XML markup preview limit reached.');
+    }
+  }
+
+  function visitXml(budget) {
+    if (budget.visits <= 0) { budget.visitLimited = true; return false; }
+    budget.visits--;
+    return true;
+  }
+
+  // Each UTF-16 code unit of a generated label is masked independently; source
+  // offsets and line breaks therefore remain identical to the rendered evidence.
+  const hideGenerated = value => value.replace(/[^\r\n]/g, '\0');
+  const hasSearchableText = value => /[^\s\u0000]/.test(value);
 
   function direct(parent, namespace, localName) {
     for (let child = parent?.firstElementChild; child; child = child.nextElementSibling)
@@ -655,6 +691,7 @@ mark{background:#ffea92;color:#142e34}
     budget.remaining -= entry.size;
     const xml = decode(await extractEntry(entry));
     if (/<\s*!(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw new Error('Office XML contains an unsupported DTD or entity declaration.');
+    checkXmlMarkup(xml, budget);
     const parsed = new DOMParser().parseFromString(xml, 'application/xml');
     const root = parsed.documentElement;
     if (!root || root.localName !== rootName || !namespaces.has(root.namespaceURI) ||
@@ -700,45 +737,52 @@ mark{background:#ffea92;color:#142e34}
     return member.startsWith(prefix) && member.endsWith('.xml') ? member : null;
   }
 
-  function richText(root, namespace, spreadsheet = false) {
+  function richText(root, namespace, budget, spreadsheet = false) {
     const parts = [];
     let length = 0;
+    let clipped = false;
     const walker = root.ownerDocument.createTreeWalker(root, 1);
-    for (let current = walker.nextNode(); current; current = walker.nextNode()) {
+    outer: for (let current = walker.nextNode(); current; current = walker.nextNode()) {
+      if (!visitXml(budget)) { clipped = true; break; }
       if (current.namespaceURI !== namespace) continue;
       let value;
       if (current.localName === 't') {
         if (spreadsheet) {
           let phonetic = false;
-          for (let parent = current.parentElement; parent && parent !== root; parent = parent.parentElement)
+          for (let parent = current.parentElement; parent && parent !== root; parent = parent.parentElement) {
+            if (!visitXml(budget)) { clipped = true; break outer; }
             if (parent.namespaceURI === namespace && parent.localName === 'rPh') { phonetic = true; break; }
+          }
           if (phonetic) continue;
         }
         value = current.textContent || '';
       } else if (!spreadsheet && current.localName === 'br') value = '\n';
       else if (!spreadsheet && current.localName === 'tab') value = '\t';
       else continue;
+      if (!value) continue;
       const remaining = MAX_TEXT + 1 - length;
       parts.push(value.slice(0, remaining));
       length += Math.min(value.length, remaining);
-      if (length > MAX_TEXT) break;
+      if (length > MAX_TEXT) { clipped = true; break; }
     }
-    return parts.join('');
+    return {text: parts.join(''), clipped};
   }
 
   function officeOutput(header) {
     const structured = table();
     structured.add(header);
     const parts = [];
+    const searchParts = [];
     let length = 0;
     let count = 0;
     let textClipped = false;
     let itemLimit = false;
-    function add(label, value, cells) {
+    function add(label, value, cells, searchable = value) {
       if (count >= MAX_OFFICE_ITEMS) {
         itemLimit = true;
         return false;
       }
+      if (searchable.length !== value.length) throw new Error('Office search and display text disagree.');
       const prefix = label + ': ';
       const space = MAX_TEXT - length - prefix.length - 1;
       if (space < 0) {
@@ -747,6 +791,7 @@ mark{background:#ffea92;color:#142e34}
       }
       const kept = value.slice(0, space);
       parts.push(prefix + kept + '\n');
+      searchParts.push(hideGenerated(prefix) + searchable.slice(0, space) + '\n');
       length += prefix.length + kept.length + 1;
       structured.add(cells);
       count++;
@@ -755,9 +800,12 @@ mark{background:#ffea92;color:#142e34}
     }
     function finish(label, details) {
       if (itemLimit) details.push('At most 2,000 recorded text locations are previewed.');
-      if (!count) details.push('No readable text locations were found in the previewed parts.');
-      return preview(parts.join('').replace(/\n$/, ''), count ? structured.rows : [], label, {
-        coverage: 'partial', textClipped, rowsClipped: structured.clipped, extra: details.join(' '),
+      const text = parts.join('').replace(/\n$/, '');
+      const searchText = searchParts.join('').replace(/\n$/, '');
+      const searchable = hasSearchableText(searchText);
+      if (!searchable) details.push('No searchable source text was found in the previewed parts; only the filename is searchable.');
+      return preview(text, count ? structured.rows : [], label, {
+        coverage: searchable ? 'partial' : 'name', searchText, textClipped, rowsClipped: structured.clipped, extra: details.join(' '),
       });
     }
     return {add, finish};
@@ -771,22 +819,35 @@ mark{background:#ffea92;color:#142e34}
     return column <= 16384 && Number(match[2]) <= 1048576;
   }
 
-  function spreadsheetCell(cell, namespace, strings) {
+  function sharedString(strings, index, budget) {
+    if (strings.cache.has(index)) return strings.cache.get(index);
+    const extracted = richText(strings.items[index], strings.namespace, budget, true);
+    // Repeated cells reuse the same exact extracted value, including empty text.
+    // A cache bounded by the output budget cannot amplify document memory.
+    if (strings.cache.size < MAX_OFFICE_ITEMS && strings.cachedCharacters + extracted.text.length <= MAX_TEXT) {
+      strings.cache.set(index, extracted);
+      strings.cachedCharacters += extracted.text.length;
+    }
+    return extracted;
+  }
+
+  function spreadsheetCell(cell, namespace, strings, budget) {
     const type = cell.getAttribute('t') || 'n';
     const stored = direct(cell, namespace, 'v');
     const formulaNode = direct(cell, namespace, 'f');
     let value = '';
     let qualification = 'stored value';
+    let clipped = false;
     if (type === 'inlineStr') {
       const inline = direct(cell, namespace, 'is');
-      if (inline) value = richText(inline, namespace, true);
+      if (inline) ({text: value, clipped} = richText(inline, namespace, budget, true));
       else if (!formulaNode) return null;
       qualification = 'inline text';
     } else if (type === 's') {
       const indexText = stored?.textContent || '';
       const index = /^(?:0|[1-9]\d*)$/.test(indexText) ? Number(indexText) : -1;
       if (Number.isSafeInteger(index) && index >= 0 && index < (strings?.items.length || 0)) {
-        value = richText(strings.items[index], strings.namespace, true);
+        ({text: value, clipped} = sharedString(strings, index, budget));
         qualification = 'shared text';
       } else if (formulaNode) qualification = 'unresolved shared text';
       else return {unresolved: true};
@@ -806,12 +867,12 @@ mark{background:#ffea92;color:#142e34}
         qualification = (hasCache ? 'cached formula result; ' + qualification : 'no cached formula result') + '; formula not evaluated';
       }
     }
-    return {value, qualification, formula, hasFormula: Boolean(formulaNode)};
+    return {value, qualification, formula, hasFormula: Boolean(formulaNode), clipped};
   }
 
   async function xlsxPreview(bytes) {
     const archive = zipArchive(bytes);
-    const budget = {remaining: MAX_INPUT};
+    const budget = officeBudget();
     const workbookPart = 'xl/workbook.xml';
     const workbook = await xmlPart(archive, workbookPart, budget, 'workbook', SPREADSHEET_NAMESPACES);
     const namespace = workbook.namespaceURI;
@@ -829,7 +890,8 @@ mark{background:#ffea92;color:#142e34}
     if (stringsPath) {
       try {
         const shared = await xmlPart(archive, stringsPath, budget, 'sst', SPREADSHEET_NAMESPACES);
-        strings = {items: [...directElements(shared, shared.namespaceURI, 'si')], namespace: shared.namespaceURI};
+        strings = {items: [...directElements(shared, shared.namespaceURI, 'si')], namespace: shared.namespaceURI,
+          cache: new Map(), cachedCharacters: 0};
       } catch (error) {
         if (!(error instanceof OfficeLimit)) throw error;
         budgetLimited = true;
@@ -879,13 +941,18 @@ mark{background:#ffea92;color:#142e34}
           }
           if (seenCells.has(reference)) throw new Error('XLSX has duplicate cell references within a worksheet.');
           seenCells.add(reference);
-          const entry = spreadsheetCell(cell, sheetNs, strings);
+          const entry = spreadsheetCell(cell, sheetNs, strings, budget);
           if (!entry) continue;
           if (entry.unresolved) { unresolved++; continue; }
-          const qualification = entry.qualification + (hidden && hidden !== 'visible' ? '; ' + hidden + ' sheet' : '');
-          const formulaNote = entry.hasFormula ? '\nStored formula (not evaluated): ' + (entry.formula || '[shared/implicit formula]') : '';
+          const qualification = entry.qualification + (entry.clipped ? '; text location truncated' : '') +
+            (hidden && hidden !== 'visible' ? '; ' + hidden + ' sheet' : '');
+          const formulaPrefix = '\nStored formula (not evaluated): ';
+          const formulaDisplay = entry.formula || '[shared/implicit formula]';
+          const formulaNote = entry.hasFormula ? formulaPrefix + formulaDisplay : '';
+          const formulaSearch = entry.hasFormula ? hideGenerated(formulaPrefix) + (entry.formula || hideGenerated(formulaDisplay)) : '';
           if (!output.add(sheetLabel + reference + ' [' + qualification + ']', entry.value + formulaNote,
-              [name, reference, entry.value, qualification, entry.formula])) break outer;
+              [name, reference, entry.value, qualification, entry.formula], entry.value + formulaSearch)) break outer;
+          if (budget.visitLimited) break outer;
         }
       }
     }
@@ -893,7 +960,8 @@ mark{background:#ffea92;color:#142e34}
     if (unresolved) details.push(unresolved + ' cell(s) lacked an exact supported value or coordinate.');
     if (scanLimited) details.push('At most 20,000 stored cells were examined.');
     if (omitted) details.push('Some sheets lacked a supported local worksheet relation or exceeded the 24-sheet preview limit.');
-    if (budgetLimited) details.push('The combined XML preview reached the 8 MiB limit.');
+    if (budgetLimited) details.push('The combined XML preview reached its size or markup limit.');
+    if (budget.visitLimited) details.push('The XML node preview limit was reached; later text locations were not read.');
     return output.finish('XLSX worksheet and cell preview.', details);
   }
 
@@ -905,29 +973,35 @@ mark{background:#ffea92;color:#142e34}
     return {id, label: 'shape ID ' + id + (name && name.length <= 512 ? ' (' + name + ')' : '')};
   }
 
-  function paragraphText(body, drawingNs) {
-    const paragraph = [];
+  function paragraphText(body, drawingNs, budget) {
+    const paragraphs = [];
     let length = 0;
+    let clipped = false;
     for (const part of directElements(body, drawingNs, 'p')) {
-      const text = richText(part, drawingNs);
-      const remaining = MAX_TEXT + 1 - length;
-      paragraph.push(text.slice(0, remaining));
-      length += Math.min(text.length, remaining) + 1;
-      if (length > MAX_TEXT) break;
+      const extracted = richText(part, drawingNs, budget);
+      const separator = paragraphs.length ? 1 : 0;
+      const remaining = MAX_TEXT + 1 - length - separator;
+      if (remaining < 0) { clipped = true; break; }
+      paragraphs.push(extracted.text.slice(0, remaining));
+      length += Math.min(extracted.text.length, remaining) + separator;
+      if (extracted.clipped || extracted.text.length > remaining || length > MAX_TEXT) {
+        clipped = true;
+        break;
+      }
     }
-    return paragraph.join('\n');
+    return {text: paragraphs.join('\n'), clipped};
   }
 
   async function pptxPreview(bytes) {
     const archive = zipArchive(bytes);
-    const budget = {remaining: MAX_INPUT};
+    const budget = officeBudget();
     const presentationPart = 'ppt/presentation.xml';
     const presentation = await xmlPart(archive, presentationPart, budget, 'presentation', PRESENTATION_NAMESPACES);
     const namespace = presentation.namespaceURI;
     const relationRoot = await xmlPart(archive, 'ppt/_rels/presentation.xml.rels', budget, 'Relationships', PACKAGE_RELATIONSHIP_NAMESPACE);
     const relationshipMap = relations(relationRoot);
     const slides = direct(presentation, namespace, 'sldIdLst');
-    if (!slides) return preview('', [], 'PPTX has no recorded slide list.', {coverage: 'partial'});
+    if (!slides) return preview('', [], 'PPTX has no recorded slide list; only the filename is searchable.', {coverage: 'name'});
     const output = officeOutput(['Slide', 'Object', 'Location', 'Text']);
     const seenParts = new Set();
     let slideNumber = 0;
@@ -961,6 +1035,7 @@ mark{background:#ffea92;color:#142e34}
       const seenShapes = new Set();
       const walker = slide.ownerDocument.createTreeWalker(tree, 1);
       for (let object = walker.nextNode(); object; object = walker.nextNode()) {
+        if (!visitXml(budget)) break outer;
         if (object.namespaceURI !== slideNs || !['sp', 'graphicFrame'].includes(object.localName)) continue;
         if (++scannedObjects > MAX_OFFICE_VISITS) { scanLimited = true; break outer; }
         const frame = object.localName === 'graphicFrame';
@@ -974,11 +1049,11 @@ mark{background:#ffea92;color:#142e34}
           let paragraphNumber = 0;
           for (const paragraph of directElements(body, drawingNs, 'p')) {
             paragraphNumber++;
-            const text = richText(paragraph, drawingNs);
-            if (!text) continue;
-            const location = 'paragraph ' + paragraphNumber;
-            if (!output.add(source + ', ' + location + ' [' + path + ']', text,
+            const {text, clipped} = richText(paragraph, drawingNs, budget);
+            const location = 'paragraph ' + paragraphNumber + (clipped ? ' (preview truncated)' : '');
+            if (text && !output.add(source + ', ' + location + ' [' + path + ']', text,
                 [String(slideNumber), identity.label, location, text])) break outer;
+            if (budget.visitLimited) break outer;
           }
         } else {
           const tables = object.getElementsByTagNameNS(drawingNs, 'tbl');
@@ -992,11 +1067,12 @@ mark{background:#ffea92;color:#142e34}
                 if (++scannedObjects > MAX_OFFICE_VISITS) { scanLimited = true; break outer; }
                 const body = direct(cell, drawingNs, 'txBody');
                 if (!body) continue;
-                const text = paragraphText(body, drawingNs);
-                if (!text) continue;
-                const location = 'table ' + (tableIndex + 1) + ', row ' + rowNumber + ', cell ' + cellNumber;
-                if (!output.add(source + ', ' + location + ' [' + path + ']', text,
+                const {text, clipped} = paragraphText(body, drawingNs, budget);
+                const location = 'table ' + (tableIndex + 1) + ', row ' + rowNumber + ', cell ' + cellNumber +
+                  (clipped ? ' (preview truncated)' : '');
+                if (text && !output.add(source + ', ' + location + ' [' + path + ']', text,
                     [String(slideNumber), identity.label, location, text])) break outer;
+                if (budget.visitLimited) break outer;
               }
             }
           }
@@ -1007,7 +1083,8 @@ mark{background:#ffea92;color:#142e34}
     if (unresolved) details.push(unresolved + ' slide object(s) lacked a supported exact identifier.');
     if (scanLimited) details.push('At most 20,000 slide objects and table cells were examined.');
     if (omitted) details.push('Some slides lacked a supported local slide relation or exceeded the 24-slide preview limit.');
-    if (budgetLimited) details.push('The combined XML preview reached the 8 MiB limit.');
+    if (budgetLimited) details.push('The combined XML preview reached its size or markup limit.');
+    if (budget.visitLimited) details.push('The XML node preview limit was reached; later text locations were not read.');
     return output.finish('PPTX slide and text-object preview.', details);
   }
 
@@ -1124,8 +1201,9 @@ function findings(){
  if(!active())return;
  const area=one('findings');area.hidden=!items.length;
  if(!items.length){area.replaceChildren();return}
+ const result=(o,i,more='')=>'<details><summary>'+h(o.title)+'</summary><p><b>'+(o.exact?'Measured':'Possible match')+'</b> · '+h(o.reason)+'</p><div class="actions">'+o.hits.map((hit,j)=>{const f=items.find(x=>x.id===hit.id);return f?button('hit:'+i+':'+j,h(f.path)):''}).join('')+'</div>'+more+'</details>';
  area.innerHTML='<div class="minehead"><h2>Worth exploring</h2><small>Local checks · No AI</small></div>'+
- (observations.length?observations.map((o,i)=>'<details><summary>'+h(o.title)+'</summary><p><b>'+(o.exact?'Measured':'Possible match')+'</b> · '+h(o.reason)+'</p><div class="actions">'+o.hits.map((hit,j)=>{const f=items.find(x=>x.id===hit.id);return f?button('hit:'+i+':'+j,h(f.path)):''}).join('')+'</div></details>').join(''):'')+
+ (observations.length?observations.filter(o=>!o.secondary).map((o,i)=>result(o,i,(o.related?.length?'<details><summary>More like this ('+o.related.length+')</summary>'+o.related.map(x=>result(x,observations.indexOf(x))).join('')+'</details>':''))).join(''):'')+
  '<small>'+h(scanState)+'</small>';
 }
 function scan(){
@@ -1134,19 +1212,20 @@ function scan(){
  const ranked=items.slice().sort((a,b)=>b.size-a.size),total=ranked.reduce((n,x)=>n+x.size,0);
  const measured=(title,reason,files)=>observations.push({title,reason,exact:true,hits:files.map(f=>({id:f.id,start:0,end:0}))});
  if(total&&items.length>1){
- const top=ranked[0],med=ranked[Math.floor(ranked.length/2)];
- measured(top.file.name+' accounts for '+(top.size*100/total).toFixed(1)+'% of selected bytes',fmt(top.size)+' of '+fmt(total)+'. '+(ranked.length>3&&top.size>4*med.size?'More than four times the middle file size. ':'')+'Review the largest files first.',ranked.slice(0,3))}
+ const top=ranked[0],median=(ranked[Math.floor((ranked.length-1)/2)].size+ranked[Math.floor(ranked.length/2)].size)/2;
+ measured(top.file.name+' accounts for '+(top.size*100/total).toFixed(1)+'% of selected bytes',fmt(top.size)+' of '+fmt(total)+'. '+(ranked.length>3&&top.size>4*median?'More than four times the median file size. ':'')+'Review the largest files first.',ranked.slice(0,3))}
  const g=groups(),group=[...g].filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1])[0];
  if(group){const copies=items.filter(x=>x.group===group[0]);measured(copies.length+' selections have identical contents','Byte-for-byte match. Compare locations before taking action. Physical disk savings are unknown.',copies.slice(0,12))}
  const seen=new Set(),input=[];let left=4000000;
- for(const x of items){if(x.group!=null&&seen.has(x.group))continue;seen.add(x.group);const text=(x.text||'').slice(0,Math.min(left,32000));left-=text.length;input.push({id:x.id,file:{name:x.file.name},text})}
+ for(const x of items){if(x.group!=null&&seen.has(x.group))continue;seen.add(x.group);const text=(x.searchText??x.text??'').slice(0,Math.min(left,32000));left-=text.length;input.push({id:x.id,file:{name:x.file.name},text})}
  scanState='Checking for possible connections…';findings();
  try{
  const worker=inspector=workerFor(discover.toString()+';self.onmessage=e=>self.postMessage(discover(e.data))');
  const finish=data=>{worker.terminate();if(inspector!==worker)return;inspector=null;
  if(!data){scanState='Additional text checks unavailable. You can still search the file list.';findings();return}
  const order=['deadline','reference','sensitive','version','project','organization','person','topic','date'];
- for(const k of order){const o=data.find(x=>x.kind===k);if(o)observations.push(o)}
+ for(const kind of order){const matches=data.filter(x=>x.kind===kind);if(matches.length)observations.push({...matches[0],related:matches.slice(1,21)})}
+ for(const o of observations.slice())for(const extra of o.related||[]){extra.secondary=true;observations.push(extra)}
  scanState='Suggestions use filenames and up to 32,000 preview characters per distinct file (4 million total). Open the source to check each match.';findings()};
  worker.onmessage=e=>finish(e.data);worker.onerror=()=>finish(null);worker.postMessage(input);setTimeout(()=>{if(inspector===worker)finish(null)},7000)
  }catch{scanState='Text suggestions unavailable in this browser.';findings()}
@@ -1160,15 +1239,15 @@ async function pdfPreview(file){
  const pdf=await import(${JSON.stringify(url+'pdf.min.mjs')});
  self.pdfjsWorker=await import(${JSON.stringify(url+'pdf.worker.min.mjs')});
  const doc=await pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),disableFontFace:true,isEvalSupported:false,useSystemFonts:false,useWorkerFetch:false,useWasm:false,disableAutoFetch:true,disableRange:true,disableStream:true,stopAtErrors:true,disableXfa:true,maxImageSize:1000000}).promise;
- let text='',pages=0,budget=131072;
+ let text='',searchText='',pages=0,budget=131072;
  for(let i=1;i<=Math.min(40,doc.numPages)&&budget>80;i++){
  const page=await doc.getPage(i),reader=page.streamTextContent().getReader();let content='';
  while(budget>80){const chunk=await reader.read();if(chunk.done)break;
  for(const entry of chunk.value.items){if(!entry.str)continue;const t=entry.str.slice(0,budget-40)+(entry.hasEOL?'\\n':' ');content+=t;budget-=t.length;if(budget<=80)break}}
  if(budget<=80)await reader.cancel();page.cleanup();pages++;
- if(content.trim()){const label='Page '+i+'\\n';text+=label+content+'\\n';budget-=label.length+1}
+ if(content.trim()){const label='Page '+i+'\\n';searchText+=String.fromCharCode(0).repeat(label.length-1)+String.fromCharCode(10)+content+String.fromCharCode(10);text+=label+content+'\\n';budget-=label.length+1}
  }
- self.postMessage({documentPreview:true,text,rows:[],coverage:text?'partial':'name',note:pages+' of '+doc.numPages+' PDF pages checked. '+(text?'Text layer only. Images and layout are not searched.':'No extractable text in checked pages. Search covers the filename only.')});
+ self.postMessage({documentPreview:true,text,searchText,rows:[],coverage:text?'partial':'name',note:pages+' of '+doc.numPages+' PDF pages checked. '+(text?'Text layer only. Images and layout are not searched.':'No extractable text in checked pages. Search covers the filename only.')});
  }catch(e){self.postMessage({documentPreview:true,text:'',rows:[],coverage:'unreadable',note:e.name==='PasswordException'?'Protected PDF. Open it in your trusted reader.':'PDF text could not be read in this browser.'})}
 }`;
  return new Promise(resolve=>{
@@ -1210,7 +1289,7 @@ P.sort((a,b)=>b[2].length-a[2].length).slice(0,30).forEach(([i,j,s])=>add('Relat
 const luhn=s=>{const d=s.replace(/\D/g,'');let t=0;for(let k=0;k<d.length;k++){let x=+d[d.length-1-k];k%2&&(x*=2)>9&&(x-=9);t+=x}return t%10==0};
 const SR=[['credential-like assignment',/\b(?:password|passwd|pwd|api[_-]?key|secret|token)\s*[:=]\s*\S+/gi],['private key block',/-----BEGIN [A-Z ]*PRIVATE KEY-----/g],['SSN-like number',/\b\d{3}-\d{2}-\d{4}\b/g],['payment card-like number',/\b\d(?:[ -]?\d){12,18}\b/g,luhn],['IBAN-like number',/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}\b/g],['confidentiality marking',/\b(?:confidential|do not (?:distribute|share)|privileged)\b/gi],['email address',/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g]];
 F.forEach(f=>SR.forEach(([l,re,ok])=>{const h=[];each(re,f.t,m=>(!ok||ok(m[0]))&&h.push(H(f,m.index,m[0].length)),100);add('Possible sensitive content: '+l+' in '+q(f.n,50),h.length+' pattern match(es); values omitted, review manually.','sensitive',h)}));
-return [...new Map(out.sort((a,b)=>b.hits.length-a.hits.length).map(x=>[x.kind,x]).reverse()).values()];
+const counts=new Map();return out.sort((a,b)=>b.hits.length-a.hits.length).filter(x=>{const n=counts.get(x.kind)||0;counts.set(x.kind,n+1);return n<21});
 }
 
 function progress(){
@@ -1223,7 +1302,7 @@ function progress(){
 }
 function mark(s,pos,len){return pos<0?h(s):h(s.slice(0,pos))+'<mark>'+h(s.slice(pos,pos+len))+'</mark>'+h(s.slice(pos+len))}
 const locate=(s,q)=>q?new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'iu').exec(s)?.index??-1:-1;
-function snippet(x){const i=locate(x.text,query);if(i<0)return '';let a=Math.max(0,i-55),b=i+query.length+95;return '<span class="snippet">'+(a?'…':'')+mark(x.text.slice(a,b),i-a,query.length)+(b<x.text.length?'…':'')+'</span>'}
+function snippet(x){const i=locate(x.searchText??x.text,query);if(i<0)return '';let a=Math.max(0,i-55),b=i+query.length+95;return '<span class="snippet">'+(a?'…':'')+mark(x.text.slice(a,b),i-a,query.length)+(b<x.text.length?'…':'')+'</span>'}
 function groups(){const m=new Map();for(const x of items){if(x.group!=null)m.set(x.group,(m.get(x.group)||0)+1)}return m}
 function composition(types,sum){
 const ordered=[...types].map(([t,[c,b]],i)=>({t,c,b,i:i+1})).sort((x,y)=>y.b-x.b||x.i-y.i),top=ordered.slice(0,6),rest=ordered.slice(6);
@@ -1250,11 +1329,11 @@ function render(){
 }
 function results(){
  if(!active()||!items.length)return;const g=groups();
- const scope=items.filter(x=>(!dups||g.get(x.group)>1)&&(!folder||x.dir===folder)&&(!kind||x.type===kind));const list=scope.filter(x=>(!query||locate(x.path,query)>=0||locate(x.text,query)>=0)).sort((a,b)=>(sort==='size'?b.size-a.size:sort==='date'?b.file.lastModified-a.file.lastModified:0)||a.path.localeCompare(b.path));
+ const scope=items.filter(x=>(!dups||g.get(x.group)>1)&&(!folder||x.dir===folder)&&(!kind||x.type===kind));const list=scope.filter(x=>(!query||locate(x.path,query)>=0||locate(x.searchText??x.text,query)>=0)).sort((a,b)=>(sort==='size'?b.size-a.size:sort==='date'?b.file.lastModified-a.file.lastModified:0)||a.path.localeCompare(b.path));
  one('results').innerHTML=coverage(scope)+'<div class="minehead" style="margin:16px 0"><b>'+(dups?'Duplicate files':'Files')+' · '+list.length+'</b>'+((query||dups||kind||folder)?button('all','Clear filters'):'')+'</div>'+list.slice(0,count).map(x=>'<div class="fileline">'+button('open:'+x.id,'<b>'+h(x.file.name)+'</b><small>'+h(x.dir?x.dir+' · ':'')+fmt(x.size)+(g.get(x.group)>1?' · '+g.get(x.group)+' identical files':'')+'</small>'+snippet(x)+(x.note?'<small>'+h(x.note)+'</small>':''),'fileopen')+button('remove:'+x.id,'Remove','discard')+'</div>').join('')+(list.length>count?button('more','Show more files'):'')+(!list.length?'<p>No match in the searched text and filenames. Unread sections may still contain it.</p>':'');
 }
 function openFile(x,hit){
- const idx=hit?(hit.end>hit.start?hit.start:-1):locate(x.text,query),twins=items.filter(t=>x.group!=null&&t.group===x.group&&t!==x);
+ const idx=hit?(hit.end>hit.start?hit.start:-1):locate(x.searchText??x.text,query),twins=items.filter(t=>x.group!=null&&t.group===x.group&&t!==x);
  detail.innerHTML='<div class="sticky"><h2 id="proof-title">'+h(x.file.name)+'</h2><button class="close secondary">Close</button></div><p>'+h(x.path)+' · '+x.size.toLocaleString()+' bytes</p>'+
  (twins.length?'<p>Identical contents · '+twins.map(t=>button('open:'+t.id,h(t.path))).join(', ')+'</p>':'')+
  (x.note?'<p>'+h(x.note)+'</p>':'')+
@@ -1264,6 +1343,18 @@ function openFile(x,hit){
 }
 function stop(){session=null;cancelTasks();scan();status='Analysis canceled. Completed files stay in this workspace.';render()}
 function check(job){if(session!==job)throw new Error('Canceled')}
+// Sample only to reject impossible matches. Equality always requires all bytes.
+const signatures=new WeakMap();
+async function signature(file,job){
+ if(!globalThis.crypto?.subtle)return '';
+ if(signatures.has(file))return signatures.get(file);
+ const n=file.size,span=4096;
+ const sample=n<=span*3?file:new Blob([file.slice(0,span),file.slice(Math.floor((n-span)/2),Math.floor((n-span)/2)+span),file.slice(n-span)]);
+ const bytes=await sample.arrayBuffer();check(job);
+ if(bytes.byteLength!==Math.min(n,span*3))throw Error('File changed');
+ const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('.');
+ check(job);signatures.set(file,key);return key
+}
 async function equal(a,b,job){
  for(let n=0;n<a.size;n+=524288){
  check(job);const [u,v]=await Promise.all([a,b].map(f=>f.slice(n,n+524288).arrayBuffer()));check(job);
@@ -1279,7 +1370,7 @@ function dragEntries(transfer){
 }
 async function add(input){
  if(session||!input.length)return;
- const job=session={done:0,max:0},pending=[],room=500-items.length;let missing=0,full=false,skipped=0;cancelTasks();
+ const selection={},job=session={done:0,max:0},pending=[],room=500-items.length;let missing=0,full=false,skipped=0;cancelTasks();
  status='Reading selected folder entries…';render();
  async function collect(entry,base='',depth=0){
  check(job);if(pending.length>=room){full=true;return}
@@ -1298,18 +1389,19 @@ async function add(input){
  for(const [file,path] of pending){
  check(job);status='Checking '+(job.done+1)+' of '+job.max+' · '+file.name;progress();
  const id=++serial,size=file.size,dir=path.slice(0,Math.max(0,path.lastIndexOf('/'))),type=file.name.match(/\.([\p{L}\p{N}_+-]{1,24})$/u)?.[1].toUpperCase()||'Other';
- let text='',rows=[],note='',group=id,coverage='unreadable';
+ let text='',searchText,rows=[],note='',group=id,coverage='unreadable';
  try{if(size)await file.slice(0,1).arrayBuffer();
  const candidates=new Map(items.filter(t=>t.size===size&&t.group!=null).map(t=>[t.group,t.file]));
- for(const [key,prior] of candidates){if(await equal(file,prior,job)){group=key;break}}
+ const fingerprint=candidates.size?await signature(file,job):null;
+ for(const [key,prior] of candidates){if(fingerprint!==await signature(prior,job))continue;if(await equal(file,prior,job)){group=key;break}}
  }catch(e){check(job);group=null;note='Could not compare contents. Select the files again.'}
  check(job);
- const earlier=items.find(x=>x.file===file||(group!=null&&x.group===group&&file.name===x.file.name&&(!dir||!x.dir||dir===x.dir)));
+ const earlier=items.find(x=>x.file===file||(group!=null&&x.group===group&&file.name===x.file.name&&(!dir||!x.dir||dir===x.dir||(x.selection!==selection&&(dir.endsWith('/'+x.dir)||x.dir.endsWith('/'+dir))))));
  if(earlier&&(earlier.file===file||!await decide(earlier,path))){check(job);skipped++;job.done++;continue}
- try{check(job);const r=await (type==='PDF'?pdfPreview(file):window.GenomeExtract(file));coverage=r.coverage||'partial';text=r.text;rows=r.rows;note=[note,r.note].filter(Boolean).join(' ')}
+ try{check(job);const r=await (type==='PDF'?pdfPreview(file):window.GenomeExtract(file));coverage=r.coverage||'partial';text=r.text;searchText=r.searchText;rows=r.rows;note=[note,r.note].filter(Boolean).join(' ')}
  catch(e){check(job);note+=' Text preview unavailable.'}
- check(job);items.push({file,path,dir,type,id,size,text,rows,note,group,coverage});job.done++;
- if(job.done%10===0){render();await new Promise(r=>setTimeout(r,0))}
+ check(job);items.push({selection,file,path,dir,type,id,size,text,searchText,rows,note,group,coverage});job.done++;
+ if(job.done%10===0){if(job.done<=20||job.done%50===0)render();else progress();await new Promise(r=>setTimeout(r,0))}
  }
  check(job);session=null;
  excluded+=missing+skipped+(full?1:0);overflow||=full;const added=job.done-skipped;status=[added?'Added '+added+(added===1?' file.':' files.'):'No files added.',skipped?skipped+' repeated selections skipped.':'',full?'Limit reached. Only the first 500 files are included.':'',missing?missing+' entries could not be opened.':'',items.some(t=>t.group==null)?'Duplicate check incomplete for unreadable files.':''].filter(Boolean).join(' ');
