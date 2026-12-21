@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Explore files in your browser without uploading them, or follow a guided example from a business question to its evidence.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><meta name="description" content="Explore files in your browser without uploading them, or follow a guided example from a business question to its evidence.">
 <link rel="icon" type="image/svg+xml" sizes="any" href="./genome.svg"><title>GENOME · Explore enterprise data</title><style>
 :root{--ink:#14171a;--muted:#5d6560;--paper:#f6faf9;--surface:#fff;--line:#e3dfd5;--teal:#0f7a72;--cobalt:#1f4fd1;--indigo:#4338a8;--amber:#b86e00;--nav:#102833;--nav-ink:#c4f4ee;--focus:#1f4fd1;--warn:#9a3412;--r:6px;--sh:0 1px 2px rgba(20,23,26,.06),0 6px 20px -12px rgba(20,23,26,.18);--ease:160ms cubic-bezier(.2,.7,.2,1);--sans:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;--serif:"Iowan Old Style","Charter","Georgia",serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 *,*::before,*::after{box-sizing:border-box}
@@ -226,7 +226,7 @@ mark{background:#ffea92;color:#142e34}
 .mine details p{margin-top:12px}
 @media(max-width:860px){.simple .switcher{order:4;width:100%}.workspace>header{padding:10px 14px}.wordmark img{width:28px}.simple .download{margin-left:auto;font-size:12px;padding:6px 9px}.simple .workspace>header{gap:8px}.switcher{max-width:100%}.switcher a{padding:6px 8px;font-size:12px}}
 @media(max-width:620px){.paths{grid-template-columns:1fr;gap:12px}.path{display:grid;grid-template-columns:32px 1fr;gap:6px 12px}.path svg{width:30px;height:30px;grid-row:1/3}.path small,.path b{grid-column:2}.path b{padding-top:0}.start main{gap:18px}.intro p{margin-top:10px}.mine .actions button{flex:auto}.wordmark{font-size:12px;gap:6px}.fileline{gap:6px}.mine .toolbar select{flex:1 1 130px}.switcher{width:100%}.workspace>header .sim{white-space:normal}}
-.cp{font-size:14px;color:#102833;margin-top:18px}.cp-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#e6eeeb;margin-bottom:10px}.cp-l{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.cp-r{display:flex;align-items:center;gap:7px;padding:7px 10px;background:white;border:1px solid #dee6e3;border-radius:6px}.cp-r:hover,.cp-r[aria-pressed=true]{border-color:#0f7a72;background:#e8f3f2}.cp-k{width:10px;height:10px;border-radius:2px;flex:none}.cp-n{font-weight:600}.cp .c0{background:#102833}.cp .c1{background:#0f7a72}.cp .c2{background:#4f8fa8}.cp .c3{background:#8fb9b2}.cp .c4{background:#c9a55c}.cp .c5{background:#a86b5a}.cp .c6{background:#b8c3c8}.simple .ownlink{display:none}.app .ownlink{font-size:14px}.mine .stat{overflow-wrap:anywhere}.mine .stat[aria-pressed=true]{background:#d9f8f4}.mine .fileopen{min-height:44px}.mine button:disabled{opacity:.5;cursor:default}body.simple .workspace>header{position:sticky}@media(max-width:620px){.simple .workspace>header{position:static}.paths a:not(:has(svg)) {display:flex}} @media(min-width:861px) and (max-width:1220px){.workspace>header .sim{order:5}} </style></head>
+.cp{font-size:14px;color:#102833;margin-top:18px}.cp-bar{display:flex;height:10px;border-radius:6px;overflow:hidden;background:#e6eeeb;margin-bottom:10px}.cp-l{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.cp-r{display:flex;align-items:center;gap:7px;padding:7px 10px;background:white;border:1px solid #dee6e3;border-radius:6px}.cp-r:hover,.cp-r[aria-pressed=true]{border-color:#0f7a72;background:#e8f3f2}.cp-k{width:10px;height:10px;border-radius:2px;flex:none}.cp-n{font-weight:600}.cp .c0{background:#102833}.cp .c1{background:#0f7a72}.cp .c2{background:#4f8fa8}.cp .c3{background:#8fb9b2}.cp .c4{background:#c9a55c}.cp .c5{background:#a86b5a}.cp .c6{background:#b8c3c8}.simple .ownlink{display:none}.app .ownlink{font-size:14px}.mine .stat{overflow-wrap:anywhere}.mine .stat[aria-pressed=true]{background:#d9f8f4}.mine .fileopen{min-height:44px}.mine button:disabled{opacity:.5;cursor:default}body.simple .workspace>header{position:sticky}@media(max-width:620px){.simple .workspace>header{position:static}.paths a:not(:has(svg)) {display:flex}} @media(min-width:861px) and (max-width:1220px){.workspace>header .sim{order:5}} #findings{display:grid;gap:8px}#findings details{padding:10px 14px}#findings summary{overflow-wrap:anywhere}#findings .actions{margin-top:10px}#findings .actions button{max-width:100%;overflow-wrap:anywhere}.coverage{font-size:14px;color:#355455;margin-top:14px}.mine .stat{padding:14px}.mine .drop{padding:20px}.mine main{gap:20px}</style></head>
 <body><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#start" aria-label="GENOME home"><img src="genome.svg" alt="">GENOME</a><nav aria-label="Explore GENOME"></nav><div class="asidefoot">Northstar Systems<br>Fictional enterprise<br>15 September 2026</div></aside>
 <div class="workspace"><header><a class="wordmark" href="#start"><img alt="" src="genome.svg"> GENOME</a><div class="switcher" role="group" aria-label="Switch workspace"><a href="#demo">Demo workspace</a><a href="#mine">My workspace</a></div><a class="link ownlink" href="#mine">Add data</a><span class="org">Simulated data</span><span class="sim">Northstar Systems · Fictional company</span><a href="#download" class="download">Download GENOME</a></header>
 <main id="main" tabindex="-1"></main>
@@ -250,8 +250,8 @@ mark{background:#ffea92;color:#142e34}
     'http://purl.oclc.org/ooxml/wordprocessingml/main',
   ]);
 
-  function empty(note) {
-    return {text: '', rows: [], note};
+  function empty(note, coverage = 'unreadable') {
+    return {text: '', rows: [], note, coverage};
   }
 
   function decode(bytes) {
@@ -263,7 +263,8 @@ mark{background:#ffea92;color:#142e34}
     if (text.length > MAX_TEXT || options.textClipped) notes.push('Text preview is limited to 131,072 characters.');
     if (options.rowsClipped) notes.push('Structured preview is bounded to 100 rows, 32 columns, 1,024 characters per cell and 131,072 total cell characters.');
     if (options.extra) notes.push(options.extra);
-    return {text: text.slice(0, MAX_TEXT), rows, note: notes.join(' ')};
+    const coverage = options.coverage || (text.length > MAX_TEXT || options.textClipped ? 'partial' : 'full');
+    return {text: text.slice(0, MAX_TEXT), rows, note: notes.join(' '), coverage};
   }
 
   function table() {
@@ -474,13 +475,10 @@ mark{background:#ffea92;color:#142e34}
     return (value ^ 0xffffffff) >>> 0;
   }
 
-  function documentEntry(bytes) {
+  function zipArchive(bytes) {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const u16 = offset => view.getUint16(offset, true);
     const u32 = offset => view.getUint32(offset, true);
-    const member = 'word/document.xml';
-    const nameIsDocument = (offset, length) => length === member.length &&
-      Array.from(bytes.subarray(offset, offset + length)).every((byte, index) => byte === member.charCodeAt(index));
     let end = -1;
     for (let offset = bytes.length - 22; offset >= Math.max(0, bytes.length - 65557); offset--) {
       if (u32(offset) === 0x06054b50 && offset + 22 + u16(offset + 20) === bytes.length) {
@@ -489,59 +487,65 @@ mark{background:#ffea92;color:#142e34}
       }
     }
     if (end < 0 || u16(end + 4) || u16(end + 6) || u16(end + 8) !== u16(end + 10))
-      throw new Error('Unsupported or invalid DOCX archive.');
+      throw new Error('Unsupported or invalid Office archive.');
     const count = u16(end + 10);
     const directoryStart = u32(end + 16);
     const directoryEnd = directoryStart + u32(end + 12);
     if (count > 2048 || directoryEnd !== end || directoryStart > directoryEnd)
-      throw new Error('DOCX archive directory is unsupported or exceeds the preview limit.');
+      throw new Error('Office archive directory is unsupported or exceeds the preview limit.');
     let offset = directoryStart;
-    let entry = null;
+    const entries = new Map();
     for (let index = 0; index < count; index++) {
       if (offset + 46 > directoryEnd || u32(offset) !== 0x02014b50)
-        throw new Error('Invalid DOCX ZIP directory.');
+        throw new Error('Invalid Office ZIP directory.');
       const length = u16(offset + 28);
       const nameOffset = offset + 46;
       const next = nameOffset + length + u16(offset + 30) + u16(offset + 32);
-      if (next > directoryEnd) throw new Error('Invalid DOCX ZIP directory entry.');
-      if (nameIsDocument(nameOffset, length)) {
-        if (entry) throw new Error('DOCX contains duplicate main document entries.');
-        const flags = u16(offset + 8);
-        const method = u16(offset + 10);
-        const compressedSize = u32(offset + 20);
-        const size = u32(offset + 24);
-        const local = u32(offset + 42);
-        if ((flags & 0x41) || u16(offset + 34) || ![0, 8].includes(method))
-          throw new Error('Encrypted or unsupported DOCX main document.');
-        if (size > MAX_INPUT || compressedSize > MAX_INPUT)
-          throw new Error('DOCX main document exceeds the 8 MiB input limit.');
-        if (local + 30 > directoryStart || u32(local) !== 0x04034b50 ||
-            u16(local + 6) !== flags || u16(local + 8) !== method)
-          throw new Error('DOCX main document ZIP headers disagree.');
-        const localNameLength = u16(local + 26);
-        const dataStart = local + 30 + localNameLength + u16(local + 28);
-        if (dataStart + compressedSize > directoryStart || !nameIsDocument(local + 30, localNameLength))
-          throw new Error('Invalid DOCX main document bounds.');
-        entry = {method, size, crc: u32(offset + 16), data: bytes.subarray(dataStart, dataStart + compressedSize)};
-      }
+      if (next > directoryEnd) throw new Error('Invalid Office ZIP directory entry.');
+      const name = decode(bytes.subarray(nameOffset, nameOffset + length));
+      if (entries.has(name)) throw new Error('Office archive contains duplicate part names.');
+      entries.set(name, {
+        flags: u16(offset + 8), method: u16(offset + 10), crc: u32(offset + 16),
+        compressedSize: u32(offset + 20), size: u32(offset + 24), disk: u16(offset + 34),
+        local: u32(offset + 42),
+      });
       offset = next;
     }
-    if (offset !== directoryEnd || !entry) throw new Error('DOCX main document is not available.');
-    return entry;
+    if (offset !== directoryEnd) throw new Error('Invalid Office ZIP directory length.');
+    return {
+      member(name) {
+        const entry = entries.get(name);
+        if (!entry) return null;
+        const {flags, method, compressedSize, size, disk, local} = entry;
+        if ((flags & 0x41) || disk || ![0, 8].includes(method))
+          throw new Error('Encrypted or unsupported Office XML part.');
+        if (size > MAX_INPUT || compressedSize > MAX_INPUT)
+          throw new OfficeLimit('Office uncompressed XML exceeds the 8 MiB preview limit.');
+        if (local + 30 > directoryStart || u32(local) !== 0x04034b50 ||
+            u16(local + 6) !== flags || u16(local + 8) !== method)
+          throw new Error('Office ZIP headers disagree.');
+        const localNameLength = u16(local + 26);
+        const dataStart = local + 30 + localNameLength + u16(local + 28);
+        if (dataStart + compressedSize > directoryStart ||
+            decode(bytes.subarray(local + 30, local + 30 + localNameLength)) !== name)
+          throw new Error('Invalid Office XML part bounds.');
+        return {method, size, crc: entry.crc, data: bytes.subarray(dataStart, dataStart + compressedSize)};
+      },
+    };
   }
 
   async function extractEntry(entry) {
     let output;
     if (entry.method === 0) {
-      if (entry.data.length !== entry.size) throw new Error('Stored DOCX entry size disagrees.');
+      if (entry.data.length !== entry.size) throw new Error('Stored Office XML entry size disagrees.');
       output = entry.data;
     } else {
-      if (typeof DecompressionStream !== 'function') throw new Error('This browser cannot decompress DOCX previews.');
+      if (typeof DecompressionStream !== 'function') throw new Error('This browser cannot decompress Office previews.');
       let decompressor;
       try {
         decompressor = new DecompressionStream('deflate-raw');
       } catch {
-        throw new Error('This browser cannot decompress DOCX previews.');
+        throw new Error('This browser cannot decompress Office previews.');
       }
       const reader = new Blob([entry.data]).stream().pipeThrough(decompressor).getReader();
       output = new Uint8Array(entry.size);
@@ -550,11 +554,11 @@ mark{background:#ffea92;color:#142e34}
         for (;;) {
           const {done, value} = await reader.read();
           if (done) break;
-          if (offset + value.length > output.length) throw new Error('DOCX entry exceeded its declared size.');
+          if (offset + value.length > output.length) throw new Error('Office XML entry exceeded its declared size.');
           output.set(value, offset);
           offset += value.length;
         }
-        if (offset !== output.length) throw new Error('DOCX entry is incomplete.');
+        if (offset !== output.length) throw new Error('Office XML entry is incomplete.');
       } catch (error) {
         await reader.cancel().catch(() => {});
         throw error;
@@ -562,12 +566,15 @@ mark{background:#ffea92;color:#142e34}
         reader.releaseLock();
       }
     }
-    if (crc32(output) !== entry.crc) throw new Error('DOCX main document integrity check failed.');
+    if (crc32(output) !== entry.crc) throw new Error('Office XML integrity check failed.');
     return output;
   }
 
   async function docxPreview(bytes) {
-    const xml = decode(await extractEntry(documentEntry(bytes)));
+    const archive = zipArchive(bytes);
+    const entry = archive.member('word/document.xml');
+    if (!entry) throw new Error('DOCX main document is not available.');
+    const xml = decode(await extractEntry(entry));
     if (/<\s*!(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw new Error('DOCX XML contains an unsupported DTD or entity declaration.');
     const parsed = new DOMParser().parseFromString(xml, 'application/xml');
     const root = parsed.documentElement;
@@ -600,18 +607,419 @@ mark{background:#ffea92;color:#142e34}
       else if (node.localName === 'br' || node.localName === 'cr') append('\n');
     }
     return preview(parts.join(''), [], 'DOCX main document text preview.',
-      {textClipped: clipped, extra: 'Other parts, images, comments, headers and layout were not extracted.'});
+      {coverage: 'partial', textClipped: clipped, extra: 'Other parts, images, comments, headers and layout were not extracted.'});
+  }
+
+  const MAX_OFFICE_PARTS = 24;
+  const MAX_OFFICE_ITEMS = 2000;
+  const MAX_OFFICE_VISITS = 20000;
+  const SPREADSHEET_NAMESPACES = new Set([
+    'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+    'http://purl.oclc.org/ooxml/spreadsheetml/main',
+  ]);
+  const PRESENTATION_NAMESPACES = new Set([
+    'http://schemas.openxmlformats.org/presentationml/2006/main',
+    'http://purl.oclc.org/ooxml/presentationml/main',
+  ]);
+  const DRAWING_TRANSITIONAL = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+  const DRAWING_STRICT = 'http://purl.oclc.org/ooxml/drawingml/main';
+  const RELATIONSHIP_NAMESPACES = [
+    'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+    'http://purl.oclc.org/ooxml/officeDocument/relationships',
+  ];
+  const PACKAGE_RELATIONSHIP_NAMESPACE = new Set(['http://schemas.openxmlformats.org/package/2006/relationships']);
+
+  class OfficeLimit extends Error {}
+
+  function direct(parent, namespace, localName) {
+    for (let child = parent?.firstElementChild; child; child = child.nextElementSibling)
+      if (child.namespaceURI === namespace && child.localName === localName) return child;
+    return null;
+  }
+
+  function* directElements(parent, namespace, localName) {
+    for (let child = parent?.firstElementChild; child; child = child.nextElementSibling)
+      if (child.namespaceURI === namespace && child.localName === localName) yield child;
+  }
+
+  function relationshipId(node) {
+    const values = new Set(RELATIONSHIP_NAMESPACES.map(namespace => node.getAttributeNS(namespace, 'id')).filter(Boolean));
+    if (values.size > 1) throw new Error('Office part relationship identity is ambiguous.');
+    return values.values().next().value || null;
+  }
+
+  async function xmlPart(archive, name, budget, rootName, namespaces) {
+    const entry = archive.member(name);
+    if (!entry) throw new Error('Office required XML part is missing.');
+    if (entry.size > budget.remaining) throw new OfficeLimit('Office combined XML preview reached the 8 MiB limit.');
+    budget.remaining -= entry.size;
+    const xml = decode(await extractEntry(entry));
+    if (/<\s*!(?:DOCTYPE|ENTITY)\b/i.test(xml)) throw new Error('Office XML contains an unsupported DTD or entity declaration.');
+    const parsed = new DOMParser().parseFromString(xml, 'application/xml');
+    const root = parsed.documentElement;
+    if (!root || root.localName !== rootName || !namespaces.has(root.namespaceURI) ||
+        parsed.getElementsByTagName('parsererror').length)
+      throw new Error('Invalid Office XML part.');
+    return root;
+  }
+
+  function relations(root) {
+    const result = new Map();
+    for (const relationship of directElements(root, root.namespaceURI, 'Relationship')) {
+      const id = relationship.getAttribute('Id');
+      if (!id || result.has(id)) throw new Error('Office relationship identifiers are missing or duplicated.');
+      result.set(id, {
+        type: relationship.getAttribute('Type'),
+        target: relationship.getAttribute('Target'),
+        mode: relationship.getAttribute('TargetMode'),
+      });
+    }
+    return result;
+  }
+
+  function hasRelationType(relationship, kind) {
+    return !!relationship && RELATIONSHIP_NAMESPACES.some(namespace => relationship.type === namespace + '/' + kind);
+  }
+
+  function localPart(base, relationship, kind, prefix) {
+    if (!hasRelationType(relationship, kind) || (relationship.mode && relationship.mode !== 'Internal')) return null;
+    const target = relationship.target;
+    // Only package-local paths can name members; no URI is opened or fetched.
+    if (!target || target.length > 512 || /[^A-Za-z0-9._/-]/.test(target) || target.startsWith('//')) return null;
+    const relative = target.startsWith('/') ? target.slice(1) : base.slice(0, base.lastIndexOf('/') + 1) + target;
+    const segments = [];
+    for (const segment of relative.split('/')) {
+      if (!segment) return null;
+      if (segment === '.') continue;
+      if (segment === '..') {
+        if (!segments.length) return null;
+        segments.pop();
+      } else segments.push(segment);
+    }
+    const member = segments.join('/');
+    return member.startsWith(prefix) && member.endsWith('.xml') ? member : null;
+  }
+
+  function richText(root, namespace, spreadsheet = false) {
+    const parts = [];
+    let length = 0;
+    const walker = root.ownerDocument.createTreeWalker(root, 1);
+    for (let current = walker.nextNode(); current; current = walker.nextNode()) {
+      if (current.namespaceURI !== namespace) continue;
+      let value;
+      if (current.localName === 't') {
+        if (spreadsheet) {
+          let phonetic = false;
+          for (let parent = current.parentElement; parent && parent !== root; parent = parent.parentElement)
+            if (parent.namespaceURI === namespace && parent.localName === 'rPh') { phonetic = true; break; }
+          if (phonetic) continue;
+        }
+        value = current.textContent || '';
+      } else if (!spreadsheet && current.localName === 'br') value = '\n';
+      else if (!spreadsheet && current.localName === 'tab') value = '\t';
+      else continue;
+      const remaining = MAX_TEXT + 1 - length;
+      parts.push(value.slice(0, remaining));
+      length += Math.min(value.length, remaining);
+      if (length > MAX_TEXT) break;
+    }
+    return parts.join('');
+  }
+
+  function officeOutput(header) {
+    const structured = table();
+    structured.add(header);
+    const parts = [];
+    let length = 0;
+    let count = 0;
+    let textClipped = false;
+    let itemLimit = false;
+    function add(label, value, cells) {
+      if (count >= MAX_OFFICE_ITEMS) {
+        itemLimit = true;
+        return false;
+      }
+      const prefix = label + ': ';
+      const space = MAX_TEXT - length - prefix.length - 1;
+      if (space < 0) {
+        textClipped = true;
+        return false;
+      }
+      const kept = value.slice(0, space);
+      parts.push(prefix + kept + '\n');
+      length += prefix.length + kept.length + 1;
+      structured.add(cells);
+      count++;
+      if (kept.length < value.length) textClipped = true;
+      return !textClipped;
+    }
+    function finish(label, details) {
+      if (itemLimit) details.push('At most 2,000 recorded text locations are previewed.');
+      if (!count) details.push('No readable text locations were found in the previewed parts.');
+      return preview(parts.join('').replace(/\n$/, ''), count ? structured.rows : [], label, {
+        coverage: 'partial', textClipped, rowsClipped: structured.clipped, extra: details.join(' '),
+      });
+    }
+    return {add, finish};
+  }
+
+  function exactCell(reference) {
+    const match = /^([A-Z]{1,3})([1-9]\d{0,6})$/.exec(reference || '');
+    if (!match) return false;
+    let column = 0;
+    for (const character of match[1]) column = column * 26 + character.charCodeAt(0) - 64;
+    return column <= 16384 && Number(match[2]) <= 1048576;
+  }
+
+  function spreadsheetCell(cell, namespace, strings) {
+    const type = cell.getAttribute('t') || 'n';
+    const stored = direct(cell, namespace, 'v');
+    const formulaNode = direct(cell, namespace, 'f');
+    let value = '';
+    let qualification = 'stored value';
+    if (type === 'inlineStr') {
+      const inline = direct(cell, namespace, 'is');
+      if (inline) value = richText(inline, namespace, true);
+      else if (!formulaNode) return null;
+      qualification = 'inline text';
+    } else if (type === 's') {
+      const indexText = stored?.textContent || '';
+      const index = /^(?:0|[1-9]\d*)$/.test(indexText) ? Number(indexText) : -1;
+      if (Number.isSafeInteger(index) && index >= 0 && index < (strings?.items.length || 0)) {
+        value = richText(strings.items[index], strings.namespace, true);
+        qualification = 'shared text';
+      } else if (formulaNode) qualification = 'unresolved shared text';
+      else return {unresolved: true};
+    } else if (['n', 'str', 'b', 'e', 'd'].includes(type)) {
+      if (stored) value = stored.textContent || '';
+      else if (!formulaNode) return null;
+      if (type === 'b') qualification = ['0', '1'].includes(value) ? 'stored boolean (0=false, 1=true)' : 'unrecognized boolean encoding; stored text';
+      if (type === 'e') qualification = 'stored error';
+      if (type === 'd') qualification = 'stored date text';
+      if (type === 'n') qualification = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?$/.test(value) ? 'stored number; cell formatting not applied' : 'unrecognized numeric encoding; stored text';
+    } else return {unresolved: true};
+    const formula = formulaNode ? formulaNode.textContent || '' : '';
+    if (formulaNode) {
+      if (qualification === 'unresolved shared text') qualification += '; formula not evaluated';
+      else {
+        const hasCache = stored && (stored.textContent !== '' || type === 'str');
+        qualification = (hasCache ? 'cached formula result; ' + qualification : 'no cached formula result') + '; formula not evaluated';
+      }
+    }
+    return {value, qualification, formula, hasFormula: Boolean(formulaNode)};
+  }
+
+  async function xlsxPreview(bytes) {
+    const archive = zipArchive(bytes);
+    const budget = {remaining: MAX_INPUT};
+    const workbookPart = 'xl/workbook.xml';
+    const workbook = await xmlPart(archive, workbookPart, budget, 'workbook', SPREADSHEET_NAMESPACES);
+    const namespace = workbook.namespaceURI;
+    const relationRoot = await xmlPart(archive, 'xl/_rels/workbook.xml.rels', budget, 'Relationships', PACKAGE_RELATIONSHIP_NAMESPACE);
+    const relationshipMap = relations(relationRoot);
+    const sheetsRoot = direct(workbook, namespace, 'sheets');
+    if (!sheetsRoot) throw new Error('XLSX sheet declarations are unavailable.');
+    const sharedRelations = [...relationshipMap.values()].filter(relationship => hasRelationType(relationship, 'sharedStrings'));
+    if (sharedRelations.length > 1) throw new Error('XLSX shared-string identity is ambiguous.');
+    let strings = null;
+    let unresolved = 0;
+    let omitted = 0;
+    let budgetLimited = false;
+    const stringsPath = localPart(workbookPart, sharedRelations[0], 'sharedStrings', 'xl/');
+    if (stringsPath) {
+      try {
+        const shared = await xmlPart(archive, stringsPath, budget, 'sst', SPREADSHEET_NAMESPACES);
+        strings = {items: [...directElements(shared, shared.namespaceURI, 'si')], namespace: shared.namespaceURI};
+      } catch (error) {
+        if (!(error instanceof OfficeLimit)) throw error;
+        budgetLimited = true;
+      }
+    }
+    const output = officeOutput(['Sheet', 'Cell', 'Value', 'Qualification', 'Formula (not evaluated)']);
+    const seenNames = new Set();
+    const seenWorksheetParts = new Set();
+    let scannedCells = 0;
+    let scanLimited = false;
+    let sheetNumber = 0;
+    outer: for (const declaration of directElements(sheetsRoot, namespace, 'sheet')) {
+      if (++sheetNumber > MAX_OFFICE_PARTS) {
+        omitted++;
+        break;
+      }
+      const name = declaration.getAttribute('name');
+      const relationship = relationshipMap.get(relationshipId(declaration));
+      const path = localPart(workbookPart, relationship, 'worksheet', 'xl/worksheets/');
+      if (!name || name.length > 255 || seenNames.has(name.toLowerCase())) throw new Error('XLSX sheet names are missing or ambiguous.');
+      seenNames.add(name.toLowerCase());
+      if (!path) { omitted++; continue; }
+      if (seenWorksheetParts.has(path)) throw new Error('XLSX has duplicate worksheet part references.');
+      seenWorksheetParts.add(path);
+      let sheet;
+      try {
+        sheet = await xmlPart(archive, path, budget, 'worksheet', SPREADSHEET_NAMESPACES);
+      } catch (error) {
+        if (!(error instanceof OfficeLimit)) throw error;
+        budgetLimited = true;
+        break;
+      }
+      const sheetNs = sheet.namespaceURI;
+      const sheetData = direct(sheet, sheetNs, 'sheetData');
+      if (!sheetData) continue;
+      const seenCells = new Set();
+      const sheetLabel = "'" + name.replaceAll("'", "''") + "'!";
+      const hidden = declaration.getAttribute('state');
+      for (const row of directElements(sheetData, sheetNs, 'row')) {
+        for (const cell of directElements(row, sheetNs, 'c')) {
+          if (++scannedCells > MAX_OFFICE_VISITS) { scanLimited = true; break outer; }
+          const reference = cell.getAttribute('r');
+          const rowNumber = row.getAttribute('r');
+          if (!exactCell(reference) || (rowNumber && Number(reference.replace(/^[A-Z]+/, '')) !== Number(rowNumber))) {
+            unresolved++;
+            continue;
+          }
+          if (seenCells.has(reference)) throw new Error('XLSX has duplicate cell references within a worksheet.');
+          seenCells.add(reference);
+          const entry = spreadsheetCell(cell, sheetNs, strings);
+          if (!entry) continue;
+          if (entry.unresolved) { unresolved++; continue; }
+          const qualification = entry.qualification + (hidden && hidden !== 'visible' ? '; ' + hidden + ' sheet' : '');
+          const formulaNote = entry.hasFormula ? '\nStored formula (not evaluated): ' + (entry.formula || '[shared/implicit formula]') : '';
+          if (!output.add(sheetLabel + reference + ' [' + qualification + ']', entry.value + formulaNote,
+              [name, reference, entry.value, qualification, entry.formula])) break outer;
+        }
+      }
+    }
+    const details = ['Cell addresses are recorded worksheet coordinates. Formulas are never executed; cached values, where present, are shown with a qualification. Styles, displayed date/number formats, comments, charts, external links and other parts were not read.'];
+    if (unresolved) details.push(unresolved + ' cell(s) lacked an exact supported value or coordinate.');
+    if (scanLimited) details.push('At most 20,000 stored cells were examined.');
+    if (omitted) details.push('Some sheets lacked a supported local worksheet relation or exceeded the 24-sheet preview limit.');
+    if (budgetLimited) details.push('The combined XML preview reached the 8 MiB limit.');
+    return output.finish('XLSX worksheet and cell preview.', details);
+  }
+
+  function shapeIdentity(shape, namespace, frame = false) {
+    const properties = direct(direct(shape, namespace, frame ? 'nvGraphicFramePr' : 'nvSpPr'), namespace, 'cNvPr');
+    const id = properties?.getAttribute('id');
+    if (!id || !/^\d{1,10}$/.test(id)) return null;
+    const name = properties.getAttribute('name') || '';
+    return {id, label: 'shape ID ' + id + (name && name.length <= 512 ? ' (' + name + ')' : '')};
+  }
+
+  function paragraphText(body, drawingNs) {
+    const paragraph = [];
+    let length = 0;
+    for (const part of directElements(body, drawingNs, 'p')) {
+      const text = richText(part, drawingNs);
+      const remaining = MAX_TEXT + 1 - length;
+      paragraph.push(text.slice(0, remaining));
+      length += Math.min(text.length, remaining) + 1;
+      if (length > MAX_TEXT) break;
+    }
+    return paragraph.join('\n');
+  }
+
+  async function pptxPreview(bytes) {
+    const archive = zipArchive(bytes);
+    const budget = {remaining: MAX_INPUT};
+    const presentationPart = 'ppt/presentation.xml';
+    const presentation = await xmlPart(archive, presentationPart, budget, 'presentation', PRESENTATION_NAMESPACES);
+    const namespace = presentation.namespaceURI;
+    const relationRoot = await xmlPart(archive, 'ppt/_rels/presentation.xml.rels', budget, 'Relationships', PACKAGE_RELATIONSHIP_NAMESPACE);
+    const relationshipMap = relations(relationRoot);
+    const slides = direct(presentation, namespace, 'sldIdLst');
+    if (!slides) return preview('', [], 'PPTX has no recorded slide list.', {coverage: 'partial'});
+    const output = officeOutput(['Slide', 'Object', 'Location', 'Text']);
+    const seenParts = new Set();
+    let slideNumber = 0;
+    let scannedObjects = 0;
+    let scanLimited = false;
+    let omitted = 0;
+    let unresolved = 0;
+    let budgetLimited = false;
+    outer: for (const declaration of directElements(slides, namespace, 'sldId')) {
+      if (++slideNumber > MAX_OFFICE_PARTS) {
+        omitted++;
+        break;
+      }
+      const path = localPart(presentationPart, relationshipMap.get(relationshipId(declaration)), 'slide', 'ppt/slides/');
+      if (!path) { omitted++; continue; }
+      if (seenParts.has(path)) throw new Error('PPTX has duplicate slide part references.');
+      seenParts.add(path);
+      let slide;
+      try {
+        slide = await xmlPart(archive, path, budget, 'sld', PRESENTATION_NAMESPACES);
+      } catch (error) {
+        if (!(error instanceof OfficeLimit)) throw error;
+        budgetLimited = true;
+        break;
+      }
+      const slideNs = slide.namespaceURI;
+      const drawingNs = slideNs.startsWith('http://purl.oclc.org/') ? DRAWING_STRICT : DRAWING_TRANSITIONAL;
+      const tree = direct(direct(slide, slideNs, 'cSld'), slideNs, 'spTree');
+      if (!tree) continue;
+      const hidden = slide.getAttribute('show') === '0' ? ' [hidden slide]' : '';
+      const seenShapes = new Set();
+      const walker = slide.ownerDocument.createTreeWalker(tree, 1);
+      for (let object = walker.nextNode(); object; object = walker.nextNode()) {
+        if (object.namespaceURI !== slideNs || !['sp', 'graphicFrame'].includes(object.localName)) continue;
+        if (++scannedObjects > MAX_OFFICE_VISITS) { scanLimited = true; break outer; }
+        const frame = object.localName === 'graphicFrame';
+        const identity = shapeIdentity(object, slideNs, frame);
+        if (!identity) { unresolved++; continue; }
+        if (seenShapes.has(identity.id)) throw new Error('PPTX has duplicate shape identifiers within a slide.');
+        seenShapes.add(identity.id);
+        const source = 'Slide ' + slideNumber + hidden + ', ' + identity.label;
+        if (!frame) {
+          const body = direct(object, slideNs, 'txBody');
+          let paragraphNumber = 0;
+          for (const paragraph of directElements(body, drawingNs, 'p')) {
+            paragraphNumber++;
+            const text = richText(paragraph, drawingNs);
+            if (!text) continue;
+            const location = 'paragraph ' + paragraphNumber;
+            if (!output.add(source + ', ' + location + ' [' + path + ']', text,
+                [String(slideNumber), identity.label, location, text])) break outer;
+          }
+        } else {
+          const tables = object.getElementsByTagNameNS(drawingNs, 'tbl');
+          for (let tableIndex = 0; tableIndex < tables.length; tableIndex++) {
+            let rowNumber = 0;
+            for (const row of directElements(tables[tableIndex], drawingNs, 'tr')) {
+              rowNumber++;
+              let cellNumber = 0;
+              for (const cell of directElements(row, drawingNs, 'tc')) {
+                cellNumber++;
+                if (++scannedObjects > MAX_OFFICE_VISITS) { scanLimited = true; break outer; }
+                const body = direct(cell, drawingNs, 'txBody');
+                if (!body) continue;
+                const text = paragraphText(body, drawingNs);
+                if (!text) continue;
+                const location = 'table ' + (tableIndex + 1) + ', row ' + rowNumber + ', cell ' + cellNumber;
+                if (!output.add(source + ', ' + location + ' [' + path + ']', text,
+                    [String(slideNumber), identity.label, location, text])) break outer;
+              }
+            }
+          }
+        }
+      }
+    }
+    const details = ['Slide numbers follow the recorded presentation order. Table cell labels are XML row and cell positions. Images, charts, embedded media, layouts, notes and external references were not read.'];
+    if (unresolved) details.push(unresolved + ' slide object(s) lacked a supported exact identifier.');
+    if (scanLimited) details.push('At most 20,000 slide objects and table cells were examined.');
+    if (omitted) details.push('Some slides lacked a supported local slide relation or exceeded the 24-slide preview limit.');
+    if (budgetLimited) details.push('The combined XML preview reached the 8 MiB limit.');
+    return output.finish('PPTX slide and text-object preview.', details);
   }
 
   window.GenomeExtract = async function GenomeExtract(file) {
     if (!file || typeof file.name !== 'string' || typeof file.arrayBuffer !== 'function' ||
         !Number.isSafeInteger(file.size) || file.size < 0)
       return empty('Choose a local file to preview.');
-    if (file.size > MAX_INPUT) return empty('This file exceeds the 8 MiB local preview input limit.');
+    if (file.size > MAX_INPUT) return empty('This file exceeds the 8 MiB local preview input limit; no content was read.', 'name');
     const extension = file.name.toLowerCase().split('.').pop();
     const plain = PLAIN.has(extension) || (!file.name.includes('.') && file.type === 'text/plain');
-    if (!plain && !['csv', 'tsv', 'json', 'jsonl', 'ndjson', 'docx'].includes(extension))
-      return empty('No local text extractor is available for this file type.');
+    if (!plain && !['csv', 'tsv', 'json', 'jsonl', 'ndjson', 'docx', 'xlsx', 'pptx'].includes(extension))
+      return empty('No local text extractor is available for this file type.', 'name');
     let bytes;
     try {
       bytes = new Uint8Array(await file.arrayBuffer());
@@ -619,13 +1027,14 @@ mark{background:#ffea92;color:#142e34}
     } catch {
       return empty('The selected file could not be read.');
     }
-    if (extension === 'docx') {
+    if (['docx', 'xlsx', 'pptx'].includes(extension)) {
       try {
-        return await docxPreview(bytes);
+        const extract = {docx: docxPreview, xlsx: xlsxPreview, pptx: pptxPreview}[extension];
+        return await extract(bytes);
       } catch (error) {
-        const message = error instanceof Error && /^(?:DOCX|This browser|Unsupported or invalid DOCX|Invalid DOCX|Stored DOCX|Encrypted or unsupported DOCX)/.test(error.message)
-          ? error.message : 'The DOCX main document could not be decoded.';
-        return empty(message);
+        const message = error instanceof Error && /^(?:DOCX|XLSX|PPTX|Office|This browser|Unsupported or invalid Office|Invalid Office|Stored Office|Encrypted or unsupported Office)/.test(error.message)
+          ? error.message : 'The Office document could not be decoded.';
+        return empty(message, error instanceof OfficeLimit || message.startsWith('This browser') ? 'name' : 'unreadable');
       }
     }
     let text;
@@ -678,14 +1087,132 @@ const controls=()=>button('files','Choose files','primary')+('webkitdirectory' i
 const setup='<details id="connect"><summary>Connect another source · Desktop</summary><p>In the browser, choose local files or a folder you can open, including a synced folder. The browser reads a snapshot and never asks for service credentials.</p>'+
 '<p><b>Network storage</b> · Dell PowerScale / OneFS, SMB shares and NFS exports</p><p><b>Object storage</b> · S3-compatible storage, Azure Blob and Google Cloud Storage</p><p><b>Cloud drives</b> · Google Drive, OneDrive and SharePoint</p><p><b>Databases and records</b> · PostgreSQL, HTTPS APIs and structured records</p>'+
 '<p>Open the desktop app, choose Connections, add the source and check access before starting an assessment. Cloud sign-in can require administrator setup.</p><p><a href="#download">Download GENOME</a> · <a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md#connect-a-source" target="_blank" rel="noopener noreferrer">Connection guide ↗</a></p></details>';
+const handoff='<details><summary>Continue this investigation on desktop</summary><p>Connect the original folder or a remote source, run a saved assessment and ask questions across documents. Explore relationships in Atlas, compare changes over time and inspect cited evidence.</p><p>Your browser selection stays here. Save a private text reminder with the current search and filters, then reopen the same source in the app. No file contents, sign-in details or file list are included. The reminder may contain sensitive search terms or a folder name. It is not an automatic import.</p><div class="actions">'+button('handoff','Save a local reminder','secondary')+'<a href="#download">Get GENOME</a></div></details>';
+function saveBrief(){
+ const a=document.createElement('a');const note=['GENOME · Continue on desktop','1. Open Connections and choose the same original folder or authorized source.','2. Run an assessment. Use Explore to find the files and open any supporting text.','3. Review related files in Atlas or ask a question about the source.','Selected files: '+items.length,'Search: '+(query||'None'),'Folder filter: '+(folder||'All'),'Type: '+(kind||'All'),'Matching contents only: '+(dups?'Yes':'No')].join('\n');
+ a.href=URL.createObjectURL(new Blob([note],{type:'text/plain;charset=utf-8'}));a.download='GENOME-next-steps.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
 function shell(){
 return '<div class="minehead"><h1>My workspace</h1><div class="actions">'+button('add','Add data','primary')+button('clear','Clear workspace')+'</div></div>'+
 '<section class="drop" id="drop"><h2>Drop files or a folder here</h2><div class="actions">'+controls()+'</div><p class="quiet">Only add files you’re authorized to read. Nothing is uploaded. Clear this workspace or reload to forget your selection.</p><input hidden id="choose" type="file" multiple><input hidden id="dirs" type="file" webkitdirectory multiple></section>'+
-'<div id="work" role="status" aria-live="polite"></div><section id="totals"></section>'+
-'<section id="browse"><div class="toolbar"><input id="find" type="search" placeholder="Search file names and contents" aria-label="Search file names and contents" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="200"><select id="folders" aria-label="Filter by folder"></select><select id="order" aria-label="Sort files"><option value="name">Name A–Z</option><option value="size">Largest first</option><option value="date">Newest first</option></select></div><div id="results"></div></section>'+setup+
-'<details><summary>What can I search? How are files handled?</summary><p>Text, Markdown, CSV, TSV, JSON, JSON Lines and supported Word documents up to 8 MiB. Search covers the extracted preview (up to 131,072 characters per file). Larger, unsupported or unreadable files still count toward storage. For PDFs, images and deeper analysis use <a href="#download">GENOME desktop</a>.</p><p>Up to 500 files per workspace. Duplicate checks compare actual bytes, even when names differ. Sizes reflect selected file contents, not physical space saved. Only folders containing selected files are listed.</p><p>Selections stay in memory while you switch between My workspace and the demo. No saved browser database, server processing or external AI. Removing a file here never changes the original.</p></details>';
+'<div id="work" role="status" aria-live="polite"></div><section id="totals"></section><section id="findings" hidden></section>'+
+'<section id="browse"><div class="toolbar"><input id="find" type="search" placeholder="Search file names and contents" aria-label="Search file names and contents" spellcheck="false" autocomplete="off" autocorrect="off" maxlength="200"><select id="folders" aria-label="Filter by folder"></select><select id="order" aria-label="Sort files"><option value="name">Name A–Z</option><option value="size">Largest first</option><option value="date">Newest first</option></select></div><div id="results"></div></section>'+setup+handoff+
+'<details><summary>What can I search? How are files handled?</summary><p>Text, Markdown, CSV, TSV, JSON, JSON Lines, PDF text, Word (.docx), Excel (.xlsx) and PowerPoint (.pptx) up to 8 MiB. Search covers the extracted preview (up to 131,072 characters per file). Larger, unsupported or unreadable files still count toward storage. PDF previews check the first 40 pages at most. For OCR and deeper analysis use <a href="#download">GENOME desktop</a>.</p><p>Up to 500 files per workspace. Duplicate checks compare actual bytes, even when names differ. Sizes reflect selected file contents, not physical space saved. Only folders containing selected files are listed. Repeated selections are not proof of separate disk copies. <a href="./pdfjs/LICENSE" target="_blank" rel="noopener">PDF.js license</a>.</p><p>Selections stay in memory while you switch between My workspace and the demo. No saved browser database, server processing or external AI. Removing a file here never changes the original.</p></details>';
 }
 const active=()=>!!one('drop');
+let excluded=0,overflow=false,promptSelection=null,observations=[],inspector=null,scanState='',cancelRead=null;
+function coverage(scope){
+ const totals={full:0,partial:0,name:0,unreadable:0};
+ for(const x of scope)totals[x.coverage]++;
+ const skipped=items.length-scope.length+excluded;
+ return '<p class="coverage" role="status"><strong>'+(query?'Search coverage':'Available to search')+'</strong> · '+totals.full+' full text · '+totals.partial+' partial text · '+totals.name+' filename only · '+totals.unreadable+' unreadable · '+(overflow?'at least ':'')+skipped+' excluded'+(overflow?' (selection limit reached)':'')+'</p>';
+}
+function decide(earlier,path){
+ return new Promise(resolve=>{
+   if(!active()){resolve(false);return}
+   promptSelection=keep=>{promptSelection=null;detail.close();resolve(keep)};
+   detail.innerHTML='<h2 id="proof-title">Have you already added this file?</h2><p><b>'+h(path)+'</b> matches <b>'+h(earlier.path)+'</b> in name and contents. The browser cannot confirm whether these are two locations.</p><p>Skip it to avoid counting the same file twice. Keep both only if they are separate copies.</p><div class="actions">'+button('skip','Skip this selection','primary')+button('keep','Keep both copies','secondary')+'</div>';
+   detail.showModal()
+ })
+}
+function cancelTasks(){if(promptSelection)promptSelection(false);if(cancelRead)cancelRead();inspector?.terminate();inspector=null;observations=[];scanState=''}
+function workerFor(code,type='classic'){
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+ try{return new Worker(url,{type})}finally{URL.revokeObjectURL(url)}
+}
+function findings(){
+ if(!active())return;
+ const area=one('findings');area.hidden=!items.length;
+ if(!items.length){area.replaceChildren();return}
+ area.innerHTML='<div class="minehead"><h2>Worth exploring</h2><small>Local checks · No AI</small></div>'+
+ (observations.length?observations.map((o,i)=>'<details><summary>'+h(o.title)+'</summary><p><b>'+(o.exact?'Measured':'Possible match')+'</b> · '+h(o.reason)+'</p><div class="actions">'+o.hits.map((hit,j)=>{const f=items.find(x=>x.id===hit.id);return f?button('hit:'+i+':'+j,h(f.path)):''}).join('')+'</div></details>').join(''):'')+
+ '<small>'+h(scanState)+'</small>';
+}
+function scan(){
+ inspector?.terminate();inspector=null;observations=[];scanState='';
+ if(!items.length){findings();return}
+ const ranked=items.slice().sort((a,b)=>b.size-a.size),total=ranked.reduce((n,x)=>n+x.size,0);
+ const measured=(title,reason,files)=>observations.push({title,reason,exact:true,hits:files.map(f=>({id:f.id,start:0,end:0}))});
+ if(total&&items.length>1){
+ const top=ranked[0],med=ranked[Math.floor(ranked.length/2)];
+ measured(top.file.name+' accounts for '+(top.size*100/total).toFixed(1)+'% of selected bytes',fmt(top.size)+' of '+fmt(total)+'. '+(ranked.length>3&&top.size>4*med.size?'More than four times the middle file size. ':'')+'Review the largest files first.',ranked.slice(0,3))}
+ const g=groups(),group=[...g].filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1])[0];
+ if(group){const copies=items.filter(x=>x.group===group[0]);measured(copies.length+' selections have identical contents','Byte-for-byte match. Compare locations before taking action. Physical disk savings are unknown.',copies.slice(0,12))}
+ const seen=new Set(),input=[];let left=4000000;
+ for(const x of items){if(x.group!=null&&seen.has(x.group))continue;seen.add(x.group);const text=(x.text||'').slice(0,Math.min(left,32000));left-=text.length;input.push({id:x.id,file:{name:x.file.name},text})}
+ scanState='Checking for possible connections…';findings();
+ try{
+ const worker=inspector=workerFor(discover.toString()+';self.onmessage=e=>self.postMessage(discover(e.data))');
+ const finish=data=>{worker.terminate();if(inspector!==worker)return;inspector=null;
+ if(!data){scanState='Additional text checks unavailable. You can still search the file list.';findings();return}
+ const order=['deadline','reference','sensitive','version','project','organization','person','topic','date'];
+ for(const k of order){const o=data.find(x=>x.kind===k);if(o)observations.push(o)}
+ scanState='Suggestions use filenames and up to 32,000 preview characters per distinct file (4 million total). Open the source to check each match.';findings()};
+ worker.onmessage=e=>finish(e.data);worker.onerror=()=>finish(null);worker.postMessage(input);setTimeout(()=>{if(inspector===worker)finish(null)},7000)
+ }catch{scanState='Text suggestions unavailable in this browser.';findings()}
+}
+async function pdfPreview(file){
+ const fail=note=>({text:'',rows:[],coverage:'unreadable',note});
+ if(file.size>8388608)return {...fail('PDF exceeds 8 MiB. Search covers the filename only.'),coverage:'name'};
+ const url=new URL('./pdfjs/',location.href).href;
+ const code=`self.onmessage=async({data:file})=>{
+ try{
+ const pdf=await import(${JSON.stringify(url+'pdf.min.mjs')});
+ self.pdfjsWorker=await import(${JSON.stringify(url+'pdf.worker.min.mjs')});
+ const doc=await pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),disableFontFace:true,isEvalSupported:false,useSystemFonts:false,useWorkerFetch:false,useWasm:false,disableAutoFetch:true,disableRange:true,disableStream:true,stopAtErrors:true,disableXfa:true,maxImageSize:1000000}).promise;
+ let text='',pages=0,budget=131072;
+ for(let i=1;i<=Math.min(40,doc.numPages)&&budget>80;i++){
+ const page=await doc.getPage(i),reader=page.streamTextContent().getReader();let content='';
+ while(budget>80){const chunk=await reader.read();if(chunk.done)break;
+ for(const entry of chunk.value.items){if(!entry.str)continue;const t=entry.str.slice(0,budget-40)+(entry.hasEOL?'\\n':' ');content+=t;budget-=t.length;if(budget<=80)break}}
+ if(budget<=80)await reader.cancel();page.cleanup();pages++;
+ if(content.trim()){const label='Page '+i+'\\n';text+=label+content+'\\n';budget-=label.length+1}
+ }
+ self.postMessage({documentPreview:true,text,rows:[],coverage:text?'partial':'name',note:pages+' of '+doc.numPages+' PDF pages checked. '+(text?'Text layer only. Images and layout are not searched.':'No extractable text in checked pages. Search covers the filename only.')});
+ }catch(e){self.postMessage({documentPreview:true,text:'',rows:[],coverage:'unreadable',note:e.name==='PasswordException'?'Protected PDF. Open it in your trusted reader.':'PDF text could not be read in this browser.'})}
+}`;
+ return new Promise(resolve=>{
+ const w=workerFor(code,'module');
+ const finish=r=>{clearTimeout(limit);cancelRead=null;w.terminate();resolve(r)};
+ const limit=setTimeout(()=>finish(fail('PDF preview timed out. Try a smaller file.')),12000);
+ cancelRead=()=>finish(fail('Canceled'));w.onerror=()=>finish(fail('PDF reader unavailable.'));w.onmessage=e=>{if(e.data?.documentPreview===true&&typeof e.data.text==='string'&&Array.isArray(e.data.rows))finish(e.data)};w.postMessage(file)
+ })
+}
+
+function discover(files){
+const F=(Array.isArray(files)?files:[]).slice(0,500).filter(f=>f&&typeof f.text=='string').map(f=>({id:f.id,n:String(f.file&&f.file.name||f.path||''),t:f.text.slice(0,2e5)})),out=[],MH=12;
+const add=(title,reason,kind,hits)=>{hits.length&&out.push({title,reason,kind,hits:hits.slice(0,MH)})};
+const each=(re,t,cb,max=500)=>{re.lastIndex=0;let m,n=0;while(n++<max&&(m=re.exec(t))){if(!m[0].length){re.lastIndex++;continue}cb(m)}};
+const H=(f,s,l)=>({id:f.id,start:s,end:s+l}),q=(s,k)=>'"'+s.slice(0,k)+'"';
+const base=n=>n.toLowerCase().replace(/[_.-]/g,' ').replace(/ [a-z0-9]{1,5}$/,'').replace(/\(\d+\)|\bcopy( of)?\b|\b(v|ver|version|rev)[ ._-]*\d+\b|\b(final|draft|old|new|latest|updated|edited|revised)\b|\d{4}[-_.]?\d{2}[-_.]?\d{2}/g,' ').replace(/[\s._-]+/g,' ').trim();
+const g=Object.create(null);F.forEach(f=>{const b=base(f.n);b.length>2&&(g[b]=g[b]||[]).push(f)});
+for(const b in g)g[b].length>1&&add('Possible versions of '+q(b,60),g[b].length+' filenames match after removing version, copy and date markers; check the actual files to confirm a revision.','version',g[b].map(f=>H(f,0,0)));
+const STOP=new Set('The This That These Those And But For With From Dear Best Kind Regards Thank Thanks Please Page Table Figure Section Chapter Note New Total Summary Inc Ltd Corp Group Bank University Foundation Agency Ministry Project Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December'.split(' '));
+const E=new Map(),reg=(k,kind,f,m)=>{let o=E.get(k);o||E.set(k,o={kind,f:new Map()});o.f.has(f.id)||o.f.set(f.id,H(f,m.index,m[0].length))};
+F.forEach(f=>{
+each(/\b([A-Z][a-z]{1,15}) ([A-Z][a-z]{1,20})\b/g,f.t,m=>E.size>=12000||STOP.has(m[1])||STOP.has(m[2])||reg(m[0],'person',f,m),3000);
+each(/\b(?:[A-Z][\w&'-]* ){1,3}(?:Inc|LLC|Ltd|Corp|Corporation|GmbH|University|Foundation|Agency|Ministry|Bank|Group)\b/g,f.t,m=>reg(m[0],'organization',f,m));
+each(/\bProject [A-Z][\w-]+/g,f.t,m=>reg(m[0],'project',f,m))});
+[...E].filter(e=>e[1].f.size>1).sort((a,b)=>b[1].f.size-a[1].f.size).slice(0,40).forEach(([k,o])=>add('Recurring '+(o.kind=='person'?'name':o.kind)+': '+k,'Appears in '+o.f.size+' files'+(o.kind=='person'?'; name-like phrase, may not be a person.':'.'),o.kind,[...o.f.values()]));
+const MO='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),mi=s=>MO.indexOf(s.slice(0,3).toLowerCase())+1;
+const iso=(y,mo,d)=>{y=+y;d=+d;return mo<1||mo>12||d<1||d>new Date(Date.UTC(y,mo,0)).getUTCDate()?null:y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
+const MN='(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
+const DR=[[/\b((?:19|20)\d\d)-(\d\d)-(\d\d)\b/g,m=>iso(m[1],+m[2],m[3])],[RegExp('\\b'+MN+' (\\d{1,2})(?:st|nd|rd|th)?,? ((?:19|20)\\d\\d)\\b','g'),m=>iso(m[3],mi(m[1]),m[2])],[RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)? '+MN+',? ((?:19|20)\\d\\d)\\b','g'),m=>iso(m[3],mi(m[2]),m[1])]];
+const DL=/\b(due|deadline|until|no later than|expir\w*|submi\w*|by)\b[^.\n]{0,20}$/i,D=new Map();
+F.forEach(f=>DR.forEach(([re,fn])=>each(re,f.t,m=>{const k=fn(m);if(!k)return;let o=D.get(k);o||D.set(k,o={f:new Map(),dl:[]});const h=H(f,m.index,m[0].length);o.f.has(f.id)||o.f.set(f.id,h);DL.test(f.t.slice(Math.max(0,m.index-40),m.index))&&o.dl.push(h)})));
+[...D].slice(0,300).forEach(([k,o])=>{o.dl.length&&add('Deadline candidate: '+k,'Unambiguous date preceded by deadline-like wording; verify context.','deadline',o.dl);o.f.size>1&&add('Shared date: '+k,'Same date appears in '+o.f.size+' files; may indicate a common event.','date',[...o.f.values()])});
+const BN=new Map(),seen=new Set();F.forEach(f=>{const n=f.n.toLowerCase();n.length>4&&BN.set(n,(BN.get(n)||[]).concat(f))});
+F.forEach(f=>each(/[\w.-]+\.(?:pdf|docx?|xlsx?|pptx?|txt|md|csv|json|rtf|odt)\b/gi,f.t,m=>(BN.get(m[0].toLowerCase())||[]).forEach(o=>{const k=f.id+'>'+o.id;if(seen.size>=120||o.id===f.id||seen.has(k))return;seen.add(k);add('Cross-reference: '+q(f.n,50)+' mentions '+q(o.n,50),'Literal filename found in text.','reference',[H(f,m.index,m[0].length),H(o,0,0)])}),200));
+const SW=new Set('about after again their there which would could should these those where while other being under above between within without using through because before during first second third shall must also please thank regards'.split(' '));
+const T=F.map(f=>{const c=new Map();each(/\b[a-z]{5,20}\b/gi,f.t,m=>{const w=m[0].toLowerCase();if(SW.has(w))return;const o=c.get(w);o?o.n++:c.set(w,{n:1,i:m.index})},2e4);return new Map([...c].filter(e=>e[1].n>1).sort((a,b)=>b[1].n-a[1].n).slice(0,20))});
+const P=[];for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++){const s=[...T[i].keys()].filter(w=>T[j].has(w));s.length>=3&&P.length<1500&&P.push([i,j,s])}
+P.sort((a,b)=>b[2].length-a[2].length).slice(0,30).forEach(([i,j,s])=>add('Related subject: '+q(F[i].n,40)+' & '+q(F[j].n,40),'Share '+s.length+' of their most frequent longer words, e.g. '+s.slice(0,5).join(', ')+'.','topic',s.slice(0,3).flatMap(w=>[H(F[i],T[i].get(w).i,w.length),H(F[j],T[j].get(w).i,w.length)])));
+const luhn=s=>{const d=s.replace(/\D/g,'');let t=0;for(let k=0;k<d.length;k++){let x=+d[d.length-1-k];k%2&&(x*=2)>9&&(x-=9);t+=x}return t%10==0};
+const SR=[['credential-like assignment',/\b(?:password|passwd|pwd|api[_-]?key|secret|token)\s*[:=]\s*\S+/gi],['private key block',/-----BEGIN [A-Z ]*PRIVATE KEY-----/g],['SSN-like number',/\b\d{3}-\d{2}-\d{4}\b/g],['payment card-like number',/\b\d(?:[ -]?\d){12,18}\b/g,luhn],['IBAN-like number',/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}\b/g],['confidentiality marking',/\b(?:confidential|do not (?:distribute|share)|privileged)\b/gi],['email address',/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g]];
+F.forEach(f=>SR.forEach(([l,re,ok])=>{const h=[];each(re,f.t,m=>(!ok||ok(m[0]))&&h.push(H(f,m.index,m[0].length)),100);add('Possible sensitive content: '+l+' in '+q(f.n,50),h.length+' pattern match(es); values omitted, review manually.','sensitive',h)}));
+return [...new Map(out.sort((a,b)=>b.hits.length-a.hits.length).map(x=>[x.kind,x]).reverse()).values()];
+}
+
 function progress(){
  if(!active())return;
  const el=one('work');
@@ -708,7 +1235,7 @@ return '<section class="cp" aria-label="Storage by file type"><div class="cp-bar
 }
 function render(){
  if(!active())return;progress();
- one('browse').hidden=!items.length;
+ findings();one('browse').hidden=!items.length;
 
  main.querySelector('[data-own=clear]').hidden=!items.length&&!session;
  main.querySelector('[data-own=add]').hidden=!items.length;
@@ -717,25 +1244,25 @@ function render(){
  const g=groups(),types=new Map(),dirs=new Set();let sum=0,extra=0,bytes=0,seen=new Set();
  for(const x of items){sum+=x.size;const t=types.get(x.type)||[0,0];t[0]++;t[1]+=x.size;types.set(x.type,t);if(x.dir)dirs.add(x.dir);if(g.get(x.group)>1){if(seen.has(x.group)){extra++;bytes+=x.size}seen.add(x.group)}}
  if(!types.has(kind))kind='';if(!dirs.has(folder))folder='';
- one('totals').innerHTML='<div class="stats"><button class="stat" data-own="all"><span>Files</span><strong>'+items.length+'</strong><small>'+dirs.size+' folders</small></button><button class="stat" data-own="largest"><span>Selected size</span><strong>'+fmt(sum)+'</strong><small>Largest first →</small></button><button class="stat" data-own="duplicates" aria-pressed="'+dups+'"><span>Extra copies</span><strong>'+extra+'</strong><small>'+fmt(bytes)+' duplicated →</small></button><div class="stat"><span>Searchable text</span><strong>'+items.filter(x=>x.text).length+'</strong><small>of '+items.length+' files</small></div></div>'+composition(types,sum);
+ one('totals').innerHTML='<div class="stats"><button class="stat" data-own="all"><span>Files</span><strong>'+items.length+'</strong><small>'+dirs.size+' folders</small></button><button class="stat" data-own="largest"><span>Selected size</span><strong>'+fmt(sum)+'</strong><small>Largest first →</small></button><button class="stat" data-own="duplicates" aria-pressed="'+dups+'"><span>Extra copies</span><strong>'+extra+'</strong><small>'+fmt(bytes)+' in matching files →</small></button><div class="stat"><span>Searchable text</span><strong>'+items.filter(x=>x.text).length+'</strong><small>of '+items.length+' files</small></div></div>'+composition(types,sum);
  one('folders').replaceChildren(new Option('All folders',''),...[...dirs].sort().map(d=>new Option(d,d)));one('folders').value=folder;one('folders').hidden=!dirs.size;
  one('order').value=sort;one('find').value=query;results()
 }
 function results(){
  if(!active()||!items.length)return;const g=groups();
- const list=items.filter(x=>(!dups||g.get(x.group)>1)&&(!folder||x.dir===folder)&&(!kind||x.type===kind)&&(!query||locate(x.path,query)>=0||locate(x.text,query)>=0)).sort((a,b)=>(sort==='size'?b.size-a.size:sort==='date'?b.file.lastModified-a.file.lastModified:0)||a.path.localeCompare(b.path));
- one('results').innerHTML='<div class="minehead" style="margin:16px 0"><b>'+(dups?'Duplicate files':'Files')+' · '+list.length+'</b>'+((query||dups||kind||folder)?button('all','Clear filters'):'')+'</div>'+list.slice(0,count).map(x=>'<div class="fileline">'+button('open:'+x.id,'<b>'+h(x.file.name)+'</b><small>'+h(x.dir?x.dir+' · ':'')+fmt(x.size)+(g.get(x.group)>1?' · '+g.get(x.group)+' identical files':'')+'</small>'+snippet(x)+(x.note?'<small>'+h(x.note)+'</small>':''),'fileopen')+button('remove:'+x.id,'Remove','discard')+'</div>').join('')+(list.length>count?button('more','Show more files'):'')+(!list.length?'<p>No matching files in this selection.</p>':'');
+ const scope=items.filter(x=>(!dups||g.get(x.group)>1)&&(!folder||x.dir===folder)&&(!kind||x.type===kind));const list=scope.filter(x=>(!query||locate(x.path,query)>=0||locate(x.text,query)>=0)).sort((a,b)=>(sort==='size'?b.size-a.size:sort==='date'?b.file.lastModified-a.file.lastModified:0)||a.path.localeCompare(b.path));
+ one('results').innerHTML=coverage(scope)+'<div class="minehead" style="margin:16px 0"><b>'+(dups?'Duplicate files':'Files')+' · '+list.length+'</b>'+((query||dups||kind||folder)?button('all','Clear filters'):'')+'</div>'+list.slice(0,count).map(x=>'<div class="fileline">'+button('open:'+x.id,'<b>'+h(x.file.name)+'</b><small>'+h(x.dir?x.dir+' · ':'')+fmt(x.size)+(g.get(x.group)>1?' · '+g.get(x.group)+' identical files':'')+'</small>'+snippet(x)+(x.note?'<small>'+h(x.note)+'</small>':''),'fileopen')+button('remove:'+x.id,'Remove','discard')+'</div>').join('')+(list.length>count?button('more','Show more files'):'')+(!list.length?'<p>No match in the searched text and filenames. Unread sections may still contain it.</p>':'');
 }
-function openFile(x){
- const idx=locate(x.text,query),twins=items.filter(t=>x.group!=null&&t.group===x.group&&t!==x);
+function openFile(x,hit){
+ const idx=hit?(hit.end>hit.start?hit.start:-1):locate(x.text,query),twins=items.filter(t=>x.group!=null&&t.group===x.group&&t!==x);
  detail.innerHTML='<div class="sticky"><h2 id="proof-title">'+h(x.file.name)+'</h2><button class="close secondary">Close</button></div><p>'+h(x.path)+' · '+x.size.toLocaleString()+' bytes</p>'+
  (twins.length?'<p>Identical contents · '+twins.map(t=>button('open:'+t.id,h(t.path))).join(', ')+'</p>':'')+
  (x.note?'<p>'+h(x.note)+'</p>':'')+
  (x.rows.length?'<details '+(idx<0?'open':'')+'><summary>Table preview · '+x.rows.length+' rows</summary><div class="sheet"><table>'+x.rows.map(row=>'<tr>'+row.map(c=>'<td>'+h(c)+'</td>').join('')+'</tr>').join('')+'</table></div></details>':'')+
- (x.text?'<pre dir="auto">'+mark(x.text,idx,query.length)+'</pre>':x.note?'':'<p>No readable text.</p>');
+ (x.text?'<pre dir="auto">'+mark(x.text,idx,hit?hit.end-hit.start:query.length)+'</pre>':x.note?'':'<p>No readable text.</p>');
  if(!detail.open)detail.showModal();detail.scrollTop=0;detail.querySelector('mark')?.scrollIntoView({block:'center'});
 }
-function stop(){session=null;status='Analysis canceled. Completed files stay in this workspace.';render()}
+function stop(){session=null;cancelTasks();scan();status='Analysis canceled. Completed files stay in this workspace.';render()}
 function check(job){if(session!==job)throw new Error('Canceled')}
 async function equal(a,b,job){
  for(let n=0;n<a.size;n+=524288){
@@ -752,7 +1279,7 @@ function dragEntries(transfer){
 }
 async function add(input){
  if(session||!input.length)return;
- const job=session={done:0,max:0},pending=[],room=500-items.length;let missing=0,full=false;
+ const job=session={done:0,max:0},pending=[],room=500-items.length;let missing=0,full=false,skipped=0;cancelTasks();
  status='Reading selected folder entries…';render();
  async function collect(entry,base='',depth=0){
  check(job);if(pending.length>=room){full=true;return}
@@ -771,33 +1298,39 @@ async function add(input){
  for(const [file,path] of pending){
  check(job);status='Checking '+(job.done+1)+' of '+job.max+' · '+file.name;progress();
  const id=++serial,size=file.size,dir=path.slice(0,Math.max(0,path.lastIndexOf('/'))),type=file.name.match(/\.([\p{L}\p{N}_+-]{1,24})$/u)?.[1].toUpperCase()||'Other';
- let text='',rows=[],note='',group=id;
+ let text='',rows=[],note='',group=id,coverage='unreadable';
  try{if(size)await file.slice(0,1).arrayBuffer();
  const candidates=new Map(items.filter(t=>t.size===size&&t.group!=null).map(t=>[t.group,t.file]));
  for(const [key,prior] of candidates){if(await equal(file,prior,job)){group=key;break}}
  }catch(e){check(job);group=null;note='Could not compare contents. Select the files again.'}
- try{check(job);const r=await window.GenomeExtract(file);text=r.text;rows=r.rows;note=[note,r.note].filter(Boolean).join(' ')}
+ check(job);
+ const earlier=items.find(x=>x.file===file||(group!=null&&x.group===group&&file.name===x.file.name&&(!dir||!x.dir||dir===x.dir)));
+ if(earlier&&(earlier.file===file||!await decide(earlier,path))){check(job);skipped++;job.done++;continue}
+ try{check(job);const r=await (type==='PDF'?pdfPreview(file):window.GenomeExtract(file));coverage=r.coverage||'partial';text=r.text;rows=r.rows;note=[note,r.note].filter(Boolean).join(' ')}
  catch(e){check(job);note+=' Text preview unavailable.'}
- check(job);items.push({file,path,dir,type,id,size,text,rows,note,group});job.done++;
- if(job.done%10===0){progress();await new Promise(r=>setTimeout(r,0))}
+ check(job);items.push({file,path,dir,type,id,size,text,rows,note,group,coverage});job.done++;
+ if(job.done%10===0){render();await new Promise(r=>setTimeout(r,0))}
  }
  check(job);session=null;
- status=[job.done?'Added '+job.done+(job.done===1?' file.':' files.'):'No files added.',full?'Limit reached. Only the first 500 files are included.':'',missing?missing+' entries could not be opened.':'',items.some(t=>t.group==null)?'Duplicate check incomplete for unreadable files.':''].filter(Boolean).join(' ');
- resetFilters();render()
+ excluded+=missing+skipped+(full?1:0);overflow||=full;const added=job.done-skipped;status=[added?'Added '+added+(added===1?' file.':' files.'):'No files added.',skipped?skipped+' repeated selections skipped.':'',full?'Limit reached. Only the first 500 files are included.':'',missing?missing+' entries could not be opened.':'',items.some(t=>t.group==null)?'Duplicate check incomplete for unreadable files.':''].filter(Boolean).join(' ');
+ resetFilters();scan();render()
  }catch(e){if(session===job){session=null;status='Could not finish reading. Try adding fewer files at once.';render()}}
 }
 function resetFilters(){kind=folder=query='';dups=false;count=50}
 function click(action){
  const [what,n]=action.split(':'),x=items.find(t=>t.id===Number(n));
+ if(what==='hit'){const hit=observations[n]?.hits[Number(action.split(':')[2])],f=items.find(t=>t.id===hit?.id);if(f)return openFile(f,hit);return}
+ if(what==='handoff')return saveBrief();
+ if((what==='skip'||what==='keep')&&promptSelection)return promptSelection(what==='keep');
  if(what==='open'&&x)return openFile(x);
  if(what==='clear'){
  detail.innerHTML='<h2 id="proof-title">Clear my workspace?</h2><p>Forget the files and results in this tab. Original files stay untouched.</p><div class="actions">'+button('erase','Clear workspace','primary')+'<button class="secondary close">Keep files</button></div>';detail.showModal();return
  }
- if(what==='erase'){session=null;items=[];resetFilters();sort='name';status='Workspace cleared. Your original files are unchanged.';detail.close();detail.replaceChildren();return render()}
+ if(what==='erase'){session=null;cancelTasks();excluded=0;overflow=false;items=[];resetFilters();sort='name';status='Workspace cleared. Your original files are unchanged.';detail.close();detail.replaceChildren();return render()}
  if(what==='cancel')return stop();
  if(what==='files'||what==='folder')return one(what==='files'?'choose':'dirs').click();
  if(what==='add'){one('drop').scrollIntoView({block:'center'});return main.querySelector('[data-own=files]').focus()}
- if(what==='remove'&&x){if(session)stop();items=items.filter(t=>t!==x);status='Removed from this tab only.';if(!items.length)resetFilters()}
+ if(what==='remove'&&x){if(session)stop();items=items.filter(t=>t!==x);scan();status='Removed from this tab only.';if(!items.length)resetFilters()}
  if(what==='duplicates'){const next=!dups;resetFilters();dups=next}
  if(what==='largest'){resetFilters();sort='size'}
  if(what==='all')resetFilters();
@@ -806,14 +1339,14 @@ function click(action){
  render()
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-own]');if(b&&active())click(b.dataset.own)});
-detail.addEventListener('close',()=>{if(!detail.open)detail.replaceChildren()});
+detail.addEventListener('close',()=>{if(!detail.open){if(promptSelection)promptSelection(false);detail.replaceChildren()}});
 document.addEventListener('input',e=>{if(e.target.id==='find'){query=e.target.value.trim();count=50;clearTimeout(timer);timer=setTimeout(results,100)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='choose'||t.id==='dirs'){const files=Array.from(t.files);t.value='';add(files)}
  if(t.id==='order'){sort=t.value;results()}if(t.id==='folders'){folder=t.value;count=50;results()}});
 window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect=active()&&!session?'copy':'none';one('drop')?.classList.add('over')}});
 window.addEventListener('dragleave',e=>{if(!e.relatedTarget)one('drop')?.classList.remove('over')});
 window.addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();if(active()){one('drop').classList.remove('over');add(dragEntries(e.dataTransfer))}});
-window.addEventListener('pagehide',()=>{session=null;items=[];resetFilters();status='';detail.close();detail.replaceChildren();if(active())render()});return {start,shell,render}
+window.addEventListener('pagehide',()=>{session=null;cancelTasks();excluded=0;overflow=false;items=[];resetFilters();status='';detail.close();detail.replaceChildren();if(active())render()});return {start,shell,render}
 })();
 
 </script><script>
@@ -867,7 +1400,39 @@ const cases=[
 const links=[[10,3,'Writes order snapshots',9],[3,11,'Dispatch reads snapshots',10],[1,3,'Proposes moving snapshots',11],[9,11,'Restores pick lists',14],[8,9,'Qualifies recovery steps',15],[5,8,'Governed by service policy',3],[7,11,'Access policy in registry',8],[2,6,'Failed trial blocks release',5],[4,6,'Earlier approval expired',6],[10,1,'Reconciles gross orders',12]];
 const priorities=[[4,'Access','Review first'],[3,'Release','On hold'],[6,'Continuity','Before cutover'],[7,'Finance','Reconcile'],[1,'Capacity','Review copies'],[2,'Opportunity','Pilot eligible']];
 
-function answer(q,ctx){
+function productHelp(q){
+ const s=q.toLowerCase().replace(/[-_]/g,' ').replace(/\s+/g,' ').trim();
+ const providers=[
+ [/\b(one\s*fs|power\s*scale|isilon|dell)\b/,'Dell PowerScale / OneFS','Choose PowerScale, confirm the cluster address and certificate, then select an authorized directory.'],
+ [/\b(smb|cifs|windows share|network share)\b/,'SMB','Enter the server and share name. Start with a folder you have permission to read.'],
+ [/\bnfs\b/,'NFS','Choose NFS and specify the server and exported directory. Confirm the client is allowed to read that export.'],
+ [/\b(s3|aws|amazon|object storage|minio|bucket)\b/,'S3-compatible storage','Choose S3-compatible storage. Confirm the endpoint and region, then select a bucket and an optional prefix. Use read-only access.'],
+ [/\b(azure|blob)\b/,'Azure Blob','Choose Azure Blob. Confirm the account, container and optional prefix.'],
+ [/\b(gcs|google cloud)\b/,'Google Cloud Storage','Choose Google Cloud Storage and the permitted bucket and prefix.'],
+ [/\b(google drive|gdrive|one\s*drive|share\s*point|microsoft 365|google workspace)\b/,'Cloud drives','Choose the drive provider. Sign in on its official consent page and check the account, site and folder. You may need administrator setup or consent.'],
+ [/\b(postgres(?:ql)?|database|sql)\b/,'PostgreSQL','Choose PostgreSQL. Check the server, database and TLS settings, then select only the schemas or tables you may read.'],
+ [/\b(api|apis|https|endpoint|structured records?)\b/,'HTTPS records','Choose the HTTPS records connection. Confirm the endpoint, authorization and record selection.'],
+ [/\b(files?|folders?|documents?|csv|xlsx|pdf|desktop folder|local disk|own data)\b/,'Files and folders','Choose files or a folder in My workspace. Your browser reads them locally. Select a result to see the supporting text.']
+ ];
+ if(/^(?:how much|how many|who |which |when |what (?:grew|changed|was|is the size))/.test(s))return null;
+ const m=providers.find(([pattern])=>pattern.test(s));
+ const install=/\b(install(?:ing|ation)?|download(?:ing)?|system requirements?|get genome|uninstall|update genome)\b/.test(s)&&(!m||/\bgenome\b/.test(s));
+ const setup=/\b(connect(?:ing|ion|ions)?|reconnect|set ?up|configure|configuration|authenticate|authentication|authenticate with|permissions?|authorise|credential[s]?|sign ?in|log ?in|authorize|authori[sz]ation|oauth|access keys?|mount|import|upload|link my|troubleshoot|add|integrate)\b/.test(s);
+ const how=/^(?:please |help me |can you (?:help me |show me )?)?(?:how|where|what do|what are the steps|can i|can we|does genome|i (?:need|want)|help|show me|connect|add|configure|set ?up|authenticate|install|download|import|upload|sign ?in|use my|open my|link my|troubleshoot)\b/.test(s);
+ const explicit=/\b(help|setup|guide|permissions?|credentials?|authentication|trouble|cannot|can't|failed|error|sign ?in)\b/.test(s);
+ if(!install&&!(m&&/^(?:what is|what’s|what's|do you support|does genome support|can genome access)\b/.test(s))&&!(setup&&(how||explicit||s.split(' ').length<=4))&&!(how&&m&&/\b(use|start|access my|bring|choose|open my|search my|browse my)\b/.test(s))&&!/^(?:help(?: me)?|how (?:do i use|does) genome(?: work)?|what can genome do|how do i get started)[?.!]*$/.test(s))return null;
+ const local=m&&m[1]==='Files and folders';
+ const title=install?'Install GENOME':m?'Set up '+m[1]:'Get started with GENOME';
+ const text=install?'Choose your platform on the download page. Ubuntu Desktop is available now. On other systems, explore your own files here while desktop installers are in preparation.':local?m[2]:m?'In the desktop app, open Connections. '+m[2]+' Test access before starting an assessment. Never enter credentials on this website.':'Open My workspace for local files. For connected sources, open Connections in the desktop app, choose a source and test access. This tour uses simulated records.';
+ return {title,text,refs:[],scope:[],help:install?'install':local?'local':'source'}
+}
+function helpLinks(a){
+ const local=btn('Use my own data','mine',a.help==='local'?'primary':'link'),download=btn('Download GENOME','download',a.help==='install'?'primary':'link');
+ const guide='<a target="_blank" rel="noopener noreferrer" class="'+(a.help==='source'?'primary':'link')+'" href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md#connect-a-source">Connection guide ↗</a>';
+ return a.help==='install'?download+local+guide:a.help==='local'?local+guide+download:guide+download+local
+}
+
+function answer(q,ctx){const guideAnswer=productHelp(q);if(guideAnswer)return guideAnswer;
 const s=' '+String(q==null?'':q).toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9$%. -]+/g,' ').replace(/\s+/g,' ').trim()+' ',has=r=>r.test(s),wc=s.trim().split(' ').length;
 if(!(ctx&&Array.isArray(ctx.scope)&&Array.isArray(ctx.refs)))ctx=null;
 else ctx={title:String(ctx.title||''),refs:ctx.refs.filter(r=>Number.isInteger(r)?!!facts[r]:/^s\d+$/.test(r)&&!!rows[+String(r).slice(1)]),scope:ctx.scope.filter(i=>Number.isInteger(i)&&rows[i]),topic:Number.isInteger(ctx.topic)&&cases[ctx.topic]?ctx.topic:null};
@@ -983,7 +1548,7 @@ function askView(){
  '<form class="askform"><label class="visually-hidden" for="question">Your question</label><input id="question" placeholder="Compare NFS and SMB" maxlength="360" autocomplete="off" required><button class="primary">Ask →</button></form>'+
  '<div class="pills">'+['What grew fastest?','Which data is AI ready?','Who owns OneDrive?','Why did net orders fall?','Compare S3 and Azure'].map((q,j)=>`<button data-question="${q}">${q}</button>`).join('')+'</div>'+
  (conversations.length?'<div class="heading"><h2>Latest answer first</h2>'+btn('Clear conversation','clear')+'</div>':'')+
- conversations.slice().reverse().map(({q,a})=>`<section class="turn"><small>${esc(q)}</small><h3>${esc(a.title)}</h3>${a.text.length>325?'<details><summary>Show calculation and source breakdown</summary><p>'+esc(a.text)+'</p></details>':'<p>'+esc(a.text)+'</p>'}${citations(a.refs)}<div class="actions">${a.topic!=null?btn('Open investigation','case-'+a.topic):''}${a.scope.length?btn('View related sources','atlas-'+a.scope[0]):''}</div></section>`).join('')+
+ conversations.slice().reverse().map(({q,a})=>`<section class="turn"><small>${esc(q)}</small><h3>${esc(a.title)}</h3>${a.text.length>325?'<details><summary>Show calculation and source breakdown</summary><p>'+esc(a.text)+'</p></details>':'<p>'+esc(a.text)+'</p>'}${citations(a.refs)}<div class="actions">${a.help?helpLinks(a):""}${a.topic!=null?btn('Open investigation','case-'+a.topic):''}${a.scope.length?btn('View related sources','atlas-'+a.scope[0]):''}</div></section>`).join('')+
  (conversations.length?'':cases.map((c,i)=>list(c[1],c[0],'ask-'+i)).join(''))}
 function addQuestion(q,idx){
  let a=idx==null?answer(q,conversations.at(-1)?.a||null):{title:cases[idx][2],text:cases[idx][3],refs:cases[idx][5],scope:cases[idx][4],topic:idx};
@@ -1031,7 +1596,7 @@ function go(to){
 document.addEventListener('click',e=>{if(e.target.closest('.close'))return dialog.close();const target=e.target.closest('[data-to],[data-question]');if(!target)return;if(target.dataset.question){addQuestion(target.dataset.question);go('ask')}else go(target.dataset.to)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[role=button]')){e.preventDefault();go(e.target.dataset.to)}});
 document.addEventListener('change',e=>{if(e.target.id==='focus')go('atlas-'+e.target.value)});
-document.addEventListener('submit',e=>{e.preventDefault();const q=$('#question').value.trim();if(q){if(/\b(add|upload|select|import|connect|use|drop|open|choose|bring|analy[sz]e|search|browse)\b/i.test(q)&&/\b(files?|folders?|my (?:own )?(?:data|documents?|workspace)|personal data|own workspace|data sources?)\b/i.test(q)&&/\b(my|own|personal|how|can i|upload|import|add|drop)\b/i.test(q)){go('mine');return}addQuestion(q);go('ask')}});
+document.addEventListener('submit',e=>{e.preventDefault();const q=$('#question').value.trim();if(!q)return;const help=productHelp(q);if(help?.help==='local'&&/\b(my|own|personal)\b/i.test(q)){go('mine');return}addQuestion(q);go('ask')});
 window.addEventListener('hashchange',show);
 $('nav').innerHTML=nav.map((t,i)=>btn('<span>0'+(i+1)+'</span>'+t,keys[i],'')).join('');
 show();

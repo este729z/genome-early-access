@@ -2,7 +2,13 @@
 
 [Use my own data](https://este729z.github.io/genome-early-access/#mine) opens an empty workspace. Choose files, drop a folder or use the folder picker where available. Select a file type or **Extra copies** to narrow the list. Clear filters and search for a phrase, then select a match to read the highlighted text. **Clear workspace** forgets your selection without editing the originals.
 
-The browser compares file bytes for exact duplicates. It can search extracted text from supported text, Markdown, CSV, TSV, JSON, JSON Lines and Word (.docx) files. Preview limits are 8 MiB per input and 131,072 extracted characters. The workspace holds up to 500 files. A match covers only the preview. A missing match does not rule out content elsewhere in a document. File contents are not uploaded. Reloading or leaving the page clears the selection. Use the workspace switcher to keep it while exploring the demo.
+The browser compares file bytes. If two selections have the same name and contents but their locations are ambiguous, skip the repeat or confirm that they are separate copies. Files with identical bytes in distinct selected folders remain visible. Byte totals describe selections. They do not measure recoverable disk space.
+
+**Search coverage** appears with your results. Text, Markdown, CSV, TSV, JSON and JSON Lines can be fully searched when all their text fits. Word, PDF, Excel and PowerPoint are partial previews. Scans, embedded objects, charts and other non-text content can be missed. PDF previews cover up to 40 pages. Each preview accepts up to 8 MiB and returns at most 131,072 characters. Unsupported files are searchable by name. Unreadable files and exclusions are counted separately. A search miss does not rule out a match elsewhere.
+
+**Worth exploring** opens the files and passages behind a finding. Storage and exact contents are measured. Shared names, dates, references, version clues and possible sensitive information are suggestions to review, not AI decisions. The browser samples up to 32,000 preview characters per distinct file and four million in total for these suggestions.
+
+Select up to 500 files. GENOME does not upload their contents. Reloading or leaving the page clears the selection. Use the workspace switcher to keep it while exploring the demo. **Continue this investigation on desktop** can save a local text reminder with your search and filters. Keep it private. Select the original source again in the desktop application.
 
 ## Connect a source
 

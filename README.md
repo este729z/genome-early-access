@@ -12,7 +12,7 @@ Find out what you have, who owns it and what depends on it. Follow a finding fro
 
 ## Try your own files in a minute
 
-[Open an empty workspace](https://este729z.github.io/genome-early-access/#mine). Drop a few files, select **Extra copies** to see identical contents, or search for a phrase and open the highlighted passage. No account or installation. Your selection stays in this tab, separate from the sample. Clearing it leaves the originals alone. [Formats and desktop connections](GUIDE.md#connect-a-source).
+[Open an empty workspace](https://este729z.github.io/genome-early-access/#mine). Drop a few files. Look for matching copies, possible versions or a date worth checking. Search for a phrase and open the highlighted passage in a PDF, Word document, spreadsheet, slide deck or text file. No account or installation. Your selection stays in this tab, separate from the sample. Clearing it leaves the originals alone. [Formats and desktop connections](GUIDE.md#connect-a-source).
 
 ## Explore a fictional company
 

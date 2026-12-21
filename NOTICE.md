@@ -4,12 +4,18 @@ Copyright © 2026 Estifanos Zerai-Misgun. All rights reserved.
 
 [GENOME Early Access Evaluation License](EVALUATION-LICENSE.md) · Free personal and internal evaluation, including non-production proofs of concept, reviews and investor demonstrations. Share the official link. Do not redistribute the software or use it for commercial production.
 
-## Browser sample
+## Browser workspaces
 
-The Northstar Systems workspace shows a fictional release investigation. Explore the project, compare a test result to its requirement and open the exact supporting record. Answers are prepared examples. The sample runs in your browser with no live AI, account, external scripts or access to your own files. The optional export contains only synthetic record references. GitHub serves these pages and receives ordinary web requests. Feedback submitted to GitHub Issues is public.
+The guided demo uses fictional records, prepared responses and local calculations. My workspace starts empty. GENOME reads only the files you select, processes them locally and does not send their contents or your search terms to a server. Browser suggestions use text and filename patterns, not live AI. Preview and search coverage vary by format. Verify potential matches in the original documents.
+
+Reload or clear the workspace to discard the selection. An optional reminder saved to your device includes the search and filters you chose. Keep it private. GitHub hosts the site and the reader modules and receives ordinary web requests. Feedback submitted to GitHub Issues is public.
 
 ## Desktop preview
 
-Desktop screenshots show a separate bundled sample. Desktop software and third-party runtime components are not included in this website. When available, each downloadable release will identify its supported hardware, package sizes, integrity values and third-party notices. Third-party licenses continue to govern their respective components.
+Desktop screenshots show a separate bundled sample. Desktop packages and runtime components are distributed through the linked releases. Check each release for supported hardware, package sizes, integrity values and third-party notices. Third-party licenses continue to govern their respective components.
 
 Installed GENOME stores assessment results and workspace information locally, including evidence that may contain sensitive text. Local inference uses installed models. Initial provisioning contacts download hosts. Remote connections, account sign-in, renewal and any configured external processing can involve network requests to the selected providers. Check the source scope and provider settings before connecting. Keep private evidence, reports and exported files in an appropriate location.
+
+## Browser PDF reader
+
+The personal workspace includes unmodified PDF.js 6.5.438 distribution modules (copyright 2024 Mozilla Foundation), distributed under the [Apache License, Version 2.0](docs/pdfjs/LICENSE). [Upstream package](https://www.npmjs.com/package/pdfjs-dist/v/6.5.438). The reader runs in the browser. No third-party document service is used.
