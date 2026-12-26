@@ -332,3 +332,5 @@ In an investigation of one inventory, ask `Storage by file type owned by "Financ
 **Which connections would get harder to follow?** In Data Atlas, use **Trace paths** and **Test another route** to leave out a step or connection. Expand the longer paths to compare link counts and open evidence for both routes. The comparison uses only the links shown in the selected direction. It changes no files and cannot establish operational impact.
 
 **Find files that cite the same sources.** In your Data Atlas, choose a file and expand **Files citing the same sources** when available. Compare the original mentions side by side or center the map on a shared file. Counts use distinct referenced files in the map, so repeated mentions count once. Overlap alone does not establish a dependency.
+
+**Compare references in Ask.** Try **Compare references in “Memo.txt” and “Review.txt”** or **Which files cite both “Contract.txt” and “Terms.txt”?** Use quoted filenames or relative paths from your selection. Select a check mark to jump to the supporting evidence. The comparison counts distinct files in checked mentions only.

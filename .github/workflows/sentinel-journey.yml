@@ -1,4 +1,4 @@
-name: Check visible chart controls in all departments and a disconnected workspace
+name: Activate conditional controls with folder duplicate and saved answer fixtures
 on:
   push:
     branches: [codex/genome109-integrated-sentinel-20261226]
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [check-charts, demo-offline, audit-demo, demo-phone]
+        scenario: [check-personal-extra]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
