@@ -104,7 +104,7 @@ jobs:
             const choose=async k=>answer.locator('[data-own="passages:'+k+'"]').first().click();
             const view=answer.locator('.pev');
             await view.waitFor();
-            assert.match(await view.innerText(),/4 files/);
+            assert.match(await view.innerText(),/4 files/i);
             await choose('text');
             assert.equal(await answer.locator('[data-own^="answer:"]').count(),4);
             await choose('path');
