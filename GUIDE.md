@@ -273,3 +273,5 @@ In **Data Atlas**, open **Explore … separate groups** when the visible map has
 Ask uses the same visible reference boundaries as Data Atlas for citation rankings, move groups and file impact. A filename split across separate extracted passages does not count as a single mention.
 
 Move previews keep links between added files available for review, even when no references cross the proposed boundary.
+
+**Compare destinations** in an Atlas move preview to see which Windows, macOS and Linux naming rules affect your proposed files. Inspect flagged paths, choose a destination and enter a copy window capacity to plan the order. If another investigation is open, confirm before replacing it. These checks do not test permissions or free space, and no files are copied.

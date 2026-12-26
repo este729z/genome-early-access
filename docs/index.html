@@ -5977,6 +5977,9 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .mvb-proof li small{grid-column:1;color:var(--muted);white-space:normal}
 .mvb-proof li button{grid-area:1/2/3/3;align-self:center}
 @media(max-width:680px){.mvb-proof li{display:flex;flex-direction:column;align-items:start}.mvb-proof li button{align-self:start}}
+
+.mtc{--mtc-bc:#b42318;--mtc-rc:#b7791f;--mtc-cc:#2b6cb0;color:var(--ink);font-size:.9375rem;line-height:1.4;max-width:48rem}.mtc-sum{margin:0 0 .5rem;color:var(--muted)}.mtc-sum b,.mtc-n b{color:var(--ink)}.mtc-key{display:flex;flex-wrap:wrap;gap:.25rem .9rem;margin:0 0 .5rem;padding:0;list-style:none;font-size:.8125rem;color:var(--muted)}.mtc-key li{display:flex;align-items:center;gap:.35rem}.mtc-s{display:inline-block;width:.75rem;height:.75rem;border-radius:2px}.mtc-list{margin:0;padding:0;list-style:none}.mtc-row{padding:.65rem 0;border-top:1px solid var(--line)}.mtc-row:last-child{border-bottom:1px solid var(--line)}.mtc-os{margin:0 0 .35rem;font-size:.9375rem;font-weight:600}.mtc-bar{display:flex;height:.75rem;border-radius:3px;overflow:hidden;background:var(--line)}.mtc-bar span{display:block;height:100%;min-width:0}.mtc-bar span+span{box-shadow:inset 1px 0 #fff}.mtc-b{background:var(--mtc-bc)}.mtc-r{background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.45) 3px 5px) var(--mtc-rc)}.mtc-c{background:var(--mtc-cc)}.mtc-n,.mtc-fx{margin:.35rem 0 0;font-size:.8125rem;color:var(--muted)}.mtc-fx{color:var(--ink)}.mtc-act{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}.mtc-btn{min-height:2.5rem;padding:.35rem .9rem;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-size:.875rem;cursor:pointer}.mtc-btn:hover{border-color:var(--ink)}.mtc-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.mtc-pri{border-color:var(--ink);font-weight:600}.mtc-note{margin:.6rem 0 0;font-size:.75rem;color:var(--muted)}.mtc-none{color:var(--muted)}@media (min-width:40rem){.mtc-row{display:grid;grid-template-columns:6rem 1fr auto;gap:.25rem 1rem;align-items:center}.mtc-os{grid-column:1;grid-row:1;margin:0}.mtc-bar{grid-column:2;grid-row:1}.mtc-n,.mtc-fx{grid-column:2;margin:0}.mtc-act{grid-column:3;grid-row:1/span 3;margin:0}}
+[data-move-targets]{min-width:0;overflow-wrap:anywhere;max-width:100%;margin-block:10px}[data-move-targets]:empty{display:none}[data-move-issues] li{margin:8px 0}[data-move-issues] p{margin:4px 0}
 </style></head>
 <body class="starting simple"><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#start" aria-label="GENOME home"><img src="genome.svg" alt=""><span>GENOME</span></a><button type="button" class="gnav-toggle" id="gnavToggle" aria-expanded="false" aria-controls="gnav"><span class="gnav-burger" aria-hidden="true"></span><span class="gnav-toggle-label">Menu</span><span class="gnav-current" id="gnavCurrent"></span></button><nav id="gnav" class="gnav" aria-label="Explore GENOME"></nav><div class="asidefoot" id="activeSpace"></div></aside>
 <div class="workspace"><header><a class="wordmark" href="#start"><img alt="" src="genome.svg"> GENOME</a><button id="railSize" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="gnav" aria-expanded="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg></button><div class="switcher" role="group" aria-label="Switch workspace"><a href="#demo">Demo workspace</a><a href="#mine">My workspace</a></div><div id="spaceTools"><button id="spaceFind" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"></button><button id="spaceAsk" type="button">Ask GENOME</button><button id="spaceConnect" type="button">Connections</button></div><a href="#download" class="download">Download GENOME</a></header>
@@ -20004,10 +20007,12 @@ function paintMovePreview(panel,review,files,prefix,extras,refocus){
      button(prefix+'Proof:'+edge.index,'Read mention','secondary')+'</li>';
    }).join('')+'</ul></details>';
  };
- review.preview=scenario;
+ review.preview=scenario;review.targets=null;
  box.innerHTML=moveBoundaryView(scenario,files,prefix,h,fmt)+
   proof(scenario.newLinks,'New links to check')+proof(scenario.internal,'Original links now inside the group')+
-  proof(scenario.betweenAdded,'Links between files added to the preview');
+  proof(scenario.betweenAdded,'Links between files added to the preview')+
+  (scenario.before?button(prefix+'Targets:0','Compare destinations for '+(review.ids.size+scenario.added.length)+' files','secondary')+
+    '<div data-move-targets tabindex="-1"></div>':'');
  if(refocus){
   const point=box.querySelector('[data-own^="'+prefix+'Undo:"], [data-own^="'+prefix+'Try:"]')||box;
   point.focus({preventScroll:true});
@@ -20015,6 +20020,85 @@ function paintMovePreview(panel,review,files,prefix,extras,refocus){
  }
  return true;
 }
+function moveTargetView(model,prefix,esc,fmt){var m=model||{},p=String(prefix==null?'':prefix),N={windows:'Windows',mac:'macOS',linux:'Linux'};function n(v){v=Number(v);return Number.isFinite(v)&&v>0?Math.floor(v):0}function L(a){return Array.isArray(a)?a.length:0}function s(v){return esc(String(v))}function sz(v){v=String(v==null?'':v).trim();if(/^\d+$/.test(v)){var x=Number(v);if(Number.isSafeInteger(x))return s(fmt(x))}return v?s(v)+' B':'—'}var T=n(m.total),A=n(m.added),ts=Array.isArray(m.targets)?m.targets:[],h='<section class="mtc" aria-label="Destination comparison"><p class="mtc-sum"><b>'+s(T)+'</b> files · '+sz(m.bytes)+(A?' · <b>'+s(A)+'</b> added':'')+'</p><ul class="mtc-key" aria-hidden="true"><li><i class="mtc-s mtc-b"></i>Rename</li><li><i class="mtc-s mtc-r"></i>Check</li><li><i class="mtc-s mtc-c"></i>Clear</li></ul><ol class="mtc-list">';ts.forEach(function(t,i){t=t||{};var b=n(t.blocked),r=n(t.review),D=Math.max(T,b+r),c=Math.max(0,T-b-r),nm=N[t.target]||String(t.target||'Target '+(i+1)),nf=L(t.newlyFlagged),es=L(t.escalated),fa=L(t.flaggedAdditions),fl=L(t.flagged),fx=[];function w(x){return D?(x/D*100).toFixed(2)+'%':'0%'}function seg(k,x){return x?'<span class="'+k+'" style="width:'+w(x)+'"></span>':''}if(nf)fx.push(nf+' earlier '+(nf>1?'files':'file')+' now flagged');if(es)fx.push(es+' raised to rename');if(fa)fx.push(fa+' added files to review');h+='<li class="mtc-row"><h3 class="mtc-os">'+s(nm)+'</h3><div class="mtc-bar" role="img" aria-label="'+s(nm+': '+b+' rename, '+r+' check, '+c+' clear')+'">'+seg('mtc-b',b)+seg('mtc-r',r)+seg('mtc-c',c)+'</div><p class="mtc-n"><b>'+s(b)+'</b> rename · <b>'+s(r)+'</b> check · '+s(c)+' clear · needs review '+sz(t.heldBytes)+'</p>'+(fx.length?'<p class="mtc-fx">'+s(fx.join(' · '))+'</p>':A?'<p class="mtc-fx">No new name issues detected</p>':'')+'<div class="mtc-act">'+(fl?'<button type="button" class="mtc-btn" data-own="'+s(p+'Issues:'+i)+'" aria-label="'+s(nm+' issues, '+fl+(fl>1?' files':' file'))+'">Issues ('+s(fl)+')</button>':'')+'<button type="button" class="mtc-btn mtc-pri" data-own="'+s(p+'Plan:'+i)+'" aria-label="'+s('Plan copy to '+nm)+'">Plan copy</button></div></li>'});if(!ts.length)h+='<li class="mtc-row mtc-none">No destinations</li>';return h+'</ol><p class="mtc-note">Name and rule checks only. Check permissions and available space separately.</p></section>'}
+function previewDestination(panel,review,files,prefix,action,index,stale){
+ const host=panel.querySelector('[data-move-targets]');
+ if(!host||!review.preview)return;
+ const proposed=new Set([...review.ids,...review.preview.added]);
+ const selected=[...proposed].map(id=>files.get(id));
+ if(selected.some(f=>!f||!Number.isSafeInteger(f.size)||f.size<0||typeof f.path!=='string'||f.path.length>4096))return stale();
+ if(action==='Targets'){
+  const checks=new Map();
+  const before=compareTargets([...review.ids].map(id=>files.get(id)),(rows,target)=>DestPreflight.destinationConflicts(rows,target));
+  const after=compareTargets(selected,(rows,target)=>{
+   const result=DestPreflight.destinationConflicts(rows,target);
+   checks.set(target,result);
+   return result;
+  });
+  const model=moveTargetChanges(before,after);
+  if(!model)return stale();
+  review.targets={model,checks,preview:review.preview,visible:new Set(),files:workspaceBinding(selected)};
+  host.innerHTML=moveTargetView(model,prefix,h,fmt)+'<div tabindex="-1" data-move-issues></div>';
+  directoryFocus(host);return;
+ }
+ const state=review.targets;
+ if(!state||state.preview!==review.preview||!sameWorkspaceFiles(state.files,selected))return stale();
+ const box=host.querySelector('[data-move-issues]');
+ if(!box)return;
+ if(action==='Inspect'){
+  if(!state.visible.has(index)||!proposed.has(index))return;
+  return openFile(files.get(index),undefined,undefined,proposed);
+ }
+ if(action==='Dismiss'){
+  state.pending=null;state.visible.clear();box.replaceChildren();directoryFocus(host);return;
+ }
+ const paged=action==='IssuePage';
+ const target=state.model.targets[paged?state.active:index];
+ if(!target)return;
+ const name={windows:'Windows',mac:'macOS',linux:'Linux'}[target.target];
+ if(!name)return;
+ if(action==='Issues'||paged){
+  state.pending=null;
+  const offset=paged?index:0;
+  if(offset<0||offset>=target.flagged.length||offset%10)return;
+  const ids=target.flagged.slice(offset,offset+10);
+  if(!paged)state.active=index;
+  state.visible=new Set(ids);
+  const reasons=new Map(ids.map(id=>[id,new Set()]));
+  for(const group of state.checks.get(target.target).groups)
+   for(const id of group.sourceIds)reasons.get(id)?.add(group.reason);
+  const rows=ids.map(id=>{
+   const label=target.newlyFlagged.includes(id)?'New issue on original file':target.escalated.includes(id)?'Now blocked':target.flaggedAdditions.includes(id)?'Added file':'Original file';
+   return '<li><strong>'+label+'</strong> · '+h(files.get(id).path)+
+    '<p>'+[...reasons.get(id)].map(reason=>h(reason)).join(' · ')+'</p>'+
+    button(prefix+'Inspect:'+id,'Inspect file','secondary')+'</li>';
+  });
+  box.innerHTML='<strong>'+name+' · '+(offset+1)+'–'+(offset+ids.length)+' of '+target.flagged.length+'</strong><ol start="'+(offset+1)+'">'+rows.join('')+'</ol>'+
+   (offset?button(prefix+'IssuePage:'+(offset-10),'Previous','secondary'):'')+
+   (offset+10<target.flagged.length?button(prefix+'IssuePage:'+(offset+10),'Next','secondary'):'');
+  directoryFocus(box);return;
+ }
+ if(action!=='Plan'&&action!=='Confirm')return;
+ if(action==='Confirm'){
+  if(state.pending?.target!==target||!sameIdSet(studyIds,state.pending.ids))return stale();
+ }else if(studyIds.size){
+  state.pending={target,ids:[...studyIds]};
+  state.visible.clear();
+  box.innerHTML='<p>Start a '+name+' plan for '+proposed.size+' files? This replaces the current investigation of '+studyIds.size+' files and its unsaved checks. Your files stay unchanged.</p>'+
+   button(prefix+'Confirm:'+index,'Start new plan','primary')+button(prefix+'Dismiss:0','Keep current investigation','secondary');
+  directoryFocus(box);return;
+ }
+ if(!one('dxSelection')||selected.some(f=>!directoryModel.parentByFile.has(f.id)))return stale();
+ studyIds.clear();for(const id of proposed)studyIds.add(id);
+ studyOpen=true;reviewOffset=0;reviewTerm='';impactId=null;
+ personalSection('explore');collapseStudy(false);results();studyControls();updateNext();
+ const plan=one('preflight');
+ if(!plan||!sameIdSet(studyIds,[...proposed]))return;
+ plan.open=true;
+ preflightClick('destTarget:'+target.target);
+ one('preflightResult')?.scrollIntoView({block:'start'});
+}
+
 function outsideReferences(what,key){
  if(session||inspector||!dateIndex)return;
  const study=what.startsWith('dxCross'),prefix=study?'dxCross':'dxOutside';
@@ -20040,6 +20124,7 @@ function outsideReferences(what,key){
  };
  if(!currentLinkScan(review.scan,items)||review.source!==referenceHits||review.ids.size!==ids.size||
     [...ids].some(id=>!review.ids.has(id)))return stale();
+ if(['Targets','Plan','Issues','IssuePage','Inspect','Confirm','Dismiss'].includes(action))return previewDestination(panel,review,files,prefix,action,Number(key),stale);
  if(['Try','Undo','Reset','Proof'].includes(action)){
   const preview=review.preview;
   if(!preview)return;
@@ -23004,7 +23089,91 @@ function compareTargets(files, inspect) {
     common: ids.filter(id => count(id) === 3)
   };
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = { compareTargets };
+function moveTargetChanges(before, after) {
+  var NAMES = ['windows', 'mac', 'linux'];
+  var DEC = /^(0|[1-9][0-9]*)$/;
+  function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  function isId(v) { return typeof v === 'number' && Number.isSafeInteger(v) && v > 0; }
+  function isDec(v) { return typeof v === 'string' && DEC.test(v); }
+  function ids(a) {
+    if (!Array.isArray(a)) return null;
+    var s = new Set();
+    for (var i = 0; i < a.length; i++) {
+      if (!isId(a[i]) || s.has(a[i])) return null;
+      s.add(a[i]);
+    }
+    return s;
+  }
+  function parse(r) {
+    if (!isObj(r) || !Number.isSafeInteger(r.total) || r.total < 0 || !isDec(r.bytes)) return null;
+    if (!Array.isArray(r.targets) || r.targets.length !== NAMES.length) return null;
+    var common = ids(r.common);
+    if (!common) return null;
+    var bytes = BigInt(r.bytes);
+    var byName = {};
+    var seen = new Map();
+    for (var i = 0; i < r.targets.length; i++) {
+      var t = r.targets[i];
+      if (!isObj(t) || NAMES.indexOf(t.target) < 0 || byName[t.target]) return null;
+      if (!isDec(t.heldBytes) || BigInt(t.heldBytes) > bytes) return null;
+      var lists = { blocked: ids(t.blocked), review: ids(t.review), clear: ids(t.clear) };
+      var unique = ids(t.unique);
+      if (!lists.blocked || !lists.review || !lists.clear || !unique) return null;
+      var status = new Map();
+      for (var k in lists) {
+        for (var id of lists[k]) {
+          if (status.has(id)) return null;
+          status.set(id, k);
+        }
+      }
+      if(status.size!==r.total)return null;
+      for (var id2 of status.keys()) seen.set(id2, (seen.get(id2) || 0) + 1);
+      byName[t.target] = { status: status, unique: unique, blocked: lists.blocked.size, review: lists.review.size, heldBytes: t.heldBytes };
+    }
+    if (seen.size !== r.total) return null;
+    for(const id of common)if(!seen.has(id))return null;
+    for(const id of seen.keys()){
+      const flagged=NAMES.filter(key=>byName[key].status.get(id)!=='clear');
+      if(common.has(id)!==(flagged.length===3))return null;
+      for(const key of NAMES)if(byName[key].unique.has(id)!==(flagged.length===1&&flagged[0]===key))return null;
+    }
+    for(const key of NAMES)for(const id of byName[key].unique)if(!seen.has(id))return null;
+    return { byName: byName, all: seen };
+  }
+  var b = parse(before);
+  var a = parse(after);
+  if (!b || !a) return null;
+  for (var id of b.all.keys()) if (!a.all.has(id)) return null;
+  var asc = function (x, y) { return x - y; };
+  var targets = [];
+  for (var i = 0; i < NAMES.length; i++) {
+    var bt = b.byName[NAMES[i]];
+    var at = a.byName[NAMES[i]];
+    for (var bid of bt.status.keys()) if (!at.status.has(bid)) return null;
+    var newlyFlagged = [], escalated = [], flaggedAdditions = [], flagged = [];
+    at.status.forEach(function (s, fid) {
+      if (s === 'clear') return;
+      flagged.push(fid);
+      var prev = bt.status.get(fid);
+      if (prev === 'clear') newlyFlagged.push(fid);
+      if (prev === 'review' && s === 'blocked') escalated.push(fid);
+      if (!b.all.has(fid)) flaggedAdditions.push(fid);
+    });
+    targets.push({
+      target: NAMES[i],
+      blocked: at.blocked,
+      review: at.review,
+      heldBytes: at.heldBytes,
+      newlyFlagged: newlyFlagged.sort(asc),
+      escalated: escalated.sort(asc),
+      flaggedAdditions: flaggedAdditions.sort(asc),
+      flagged: flagged.sort(asc)
+    });
+  }
+  return { total: after.total, bytes: after.bytes, added: a.all.size - b.all.size, targets: targets };
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { compareTargets, moveTargetChanges };
 
 'use strict';
 
@@ -29644,7 +29813,7 @@ function directoryAction(what,key,x,action=''){
   answerPage=Math.floor(index/8);showPersonalAsk();directoryFocus(one('gdmp-date-'+index));return
  }
  if(['dxIds','dxIdPage','dxIdLeft','dxIdRight'].includes(what))return actOnTables(what,key);
- if(/^dx(?:Outside|Cross)(?:Pair|Mention|Trail|Try|Undo|Reset|Proof)?$/.test(what))return outsideReferences(what,key);
+ if(/^dx(?:Outside|Cross)(?:Pair|Mention|Trail|Try|Undo|Reset|Proof|Targets|Plan|Issues|IssuePage|Inspect|Confirm|Dismiss)?$/.test(what))return outsideReferences(what,key);
  if(what==='dxChain'){
   if(!studyOpen||session||inspector||!['fwd','rev'].includes(key))return;
   const start=Number(one('dxTraceStart')?.value||NaN),end=Number(one('dxTraceEnd')?.value||NaN);
@@ -33643,7 +33812,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-full-width-move-evidence-1';
+  const expectedRelease = 'atlas-destination-comparison-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
