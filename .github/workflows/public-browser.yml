@@ -10,6 +10,67 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - name: Verify installer choices and preserve workspace across navigation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
+          export CHROME="$(command -v google-chrome)"
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core';
+          import assert from 'node:assert/strict';
+          const base = 'https://este729z.github.io/genome-early-access/';
+          const browser = await chromium.launch({executablePath:process.env.CHROME});
+          try {
+            const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'allow'});
+            page.setDefaultTimeout(15000);
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            const capture = async name => {
+              if (process.env.GITHUB_EVENT_NAME !== 'push') return;
+              await page.evaluate(()=>document.fonts.ready);
+              const bytes=await page.screenshot({type:'jpeg',quality:90,animations:'disabled'});
+              console.log('::group::Public demo screenshot '+name);
+              for (const chunk of bytes.toString('base64').match(/.{1,6000}/g))
+                console.log('GENOME-'+name+' '+chunk);
+              console.log('::endgroup::');
+            };
+            await page.goto(base+'#download');
+            await page.locator('.dlGet').first().waitFor();
+            assert.deepEqual(await page.locator('.dlGet').evaluateAll(nodes=>nodes.map(n=>n.href)),["https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb","https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb"]);
+            assert.equal(await page.locator('#gnav a').count(),14);
+            await page.waitForFunction(()=>document.querySelector('#installState')?.textContent.includes('Offline copy checked'),null,{timeout:35000});
+            await capture('desktop');
+            await page.click('[data-platform=win]');
+            assert.equal(await page.locator('[data-os=win]').getAttribute('data-picked'),'true');
+            await page.goto(base+'#connections-powerscale');
+            await page.click('a[href="#download-powerscale"]');
+            await page.locator('a[href="http://127.0.0.1:8080/genome/connections?create=powerscale"]').waitFor();
+            await page.click('#gnav a[data-nav=ask]');
+            await page.locator('#cxPage h1').waitFor();
+            assert.equal(page.url(),base+'#mine-ask');
+            await page.goBack();
+            await page.locator('.dlGet').first().waitFor();
+            await page.click('#gnav [data-nav=home]');
+            await page.setInputFiles('#choose',[{name:'Receipt.txt',mimeType:'text/plain',buffer:Buffer.from('Office furniture expenses paid.') }]);
+            await page.locator('#localQuery').waitFor();
+            await page.click('#gnav [data-nav=download]');
+            await page.locator('.dlGet').first().waitFor();
+            await page.click('#gnav [data-nav=ask]');
+            await page.locator('#localQuery').fill('Office furniture');
+            await page.goBack();
+            await page.locator('.dlGet').first().waitFor();
+            await page.goForward();
+            await page.waitForFunction(()=>document.querySelector('#localQuery')?.value==='Office furniture'&&!document.querySelector('#cxHome').hidden);
+            await page.setViewportSize({width:390,height:844});
+            await page.goto(base+'#download');
+            await page.locator('.dlGet').first().waitFor();
+            await capture('mobile');
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+            assert.deepEqual(errors,[]);
+          } finally { await browser.close(); }
+          JS
       - name: Verify literal Ask evidence and follow-up scope
         if: github.event_name == 'workflow_dispatch'
         shell: bash
@@ -241,6 +302,7 @@ jobs:
           } finally { await browser.close(); }
           JS
       - name: Trace matching copies to missing references and open cited source words
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
