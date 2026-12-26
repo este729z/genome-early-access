@@ -8,7 +8,7 @@
 
 **Browser license** · Free for personal use and internal evaluation. Business production use requires a separate agreement. [Read the terms](GENOME-LICENSE.md).
 
-**Start with your files.** Choose a few related documents. Search for a project name, then open a match to see the original passage. Check search coverage to see which files were read in full.
+**Start with your files.** Choose a few related documents. Ask `Which documents mention both “budget” and “approval”?` with two terms from your files. Follow up with `Which of those also mention “renewal”?` and open a match to see the original passage. Check search coverage to see which files were read in full.
 
 **Working with shared storage?** [Browse Connections](https://este729z.github.io/genome-early-access/#connections) to check local coverage, open an inventory or find the desktop setup for your provider. [PowerScale and OneFS](https://este729z.github.io/genome-early-access/#connections-powerscale) include a guided example.
 

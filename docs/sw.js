@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'connections-coverage-2';
+const RELEASE = 'ask-quoted-evidence-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

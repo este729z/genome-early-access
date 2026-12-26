@@ -11264,22 +11264,27 @@ function phraseQuery(question){
  const quoted=scanLiterals(text)||[];
  if(!quoted.length)return null;
  const first=quoted[0],last=quoted.at(-1);
- const before=text.slice(0,first.index).trim().replace(/\s+/g,' ');
+ // Read operators outside the literal spans only. "Both" and "either"
+ // require a matching conjunction. They are never ignored as filler.
+ const prefix=text.slice(0,first.index).trim().replace(/\s+/g,' ');
+ const operator=/\b(both|either)$/i.exec(prefix)?.[1].toLowerCase();
+ const before=operator?prefix.slice(0,-operator.length).trim():prefix;
  const after=text.slice(last.end).trim().replace(/[?.!]+$/,'').trim().replace(/\s+/g,' ');
  const unitTail=/^(?:together )?(?:on|in) (?:the same|one) (page|slide|row)(?= |$)/i.exec(after);
  const tail=unitTail||/^(?:(?:together )?in (?:the same|one) passage|in (?:the |their )?(?:text|contents?))(?= |$)/i.exec(after);
  const unit=unitTail?.[1].toLowerCase();
  const proximity=!!tail&&/passage$/i.test(tail[0]);
  const remainder=after.slice(tail?.[0].length||0).trim();
- const leadingScope=/^(?:please )?which of (?:these|those) (?:files|documents|results) (?:mention|contain)$/i.test(before);
+ const leadingScope=/^(?:please )?(?:which of (?:these|those)(?: (?:files|documents|results))?|(?:of|among) (?:these|those)(?: (?:files|documents|results))?,? which(?: ones)?) (?:also )?(?:mention|contain)$/i.test(before);
  const trailingScope=/^(?:in|among|within) (?:these|those) (?:files|results|documents)$/i.test(remainder);
  if((leadingScope&&trailingScope)||(remainder&&!trailingScope))return null;
  const scoped=leadingScope||trailingScope;
- const validPrefix=/^(?:please )?(?:find|search for|look for|(?:show|find|list) (?:files|documents) (?:with|containing)|which (?:files|documents) (?:mention|contain))$/i.test(before);
+ const validPrefix=/^(?:please )?(?:find|search for|look for|(?:show(?: me)?|find|list) (?:all )?(?:files|documents) (?:with|containing|mentioning|that (?:mention|contain))|(?:which|what) (?:files|documents) (?:mention|contain))$/i.test(before);
+ const textOnly=leadingScope||/\b(?:mention|mentioning|contain|containing)$/.test(before.toLowerCase());
  if((!validPrefix&&!leadingScope)||quoted.length>6)return null;
  if(quoted.length===1){
-  if(unit||proximity||(!tail&&!scoped)||!first.value.trim())return null;
-  return {scoped,all:true,terms:[first.value],...(tail?{contentOnly:true}:{})};
+  if(operator||unit||proximity||(!tail&&!scoped&&!textOnly)||!first.value.trim())return null;
+  return {scoped,all:true,terms:[first.value],...(tail||textOnly?{contentOnly:true}:{})};
  }
  const joins=quoted.slice(1).map((match,i)=>text.slice(quoted[i].end,match.index).trim().toLowerCase());
  // A list needs an explicit final operator. Never infer AND from commas
@@ -11291,8 +11296,10 @@ function phraseQuery(question){
  }
  const terms=quoted.map(match=>match.value);
  if(!['and','or'].includes(joins[0])||joins.some(x=>x!==joins[0])||terms.some(t=>!t.trim()))return null;
+ if(operator&&(joins[0]!== (operator==='both'?'and':'or')||
+    new Set(terms.map(passageKey)).size!==terms.length||(operator==='both'&&terms.length!==2)))return null;
  if((proximity||unit)&&(joins[0]!=='and'||new Set(terms.map(passageKey)).size<2))return null;
- return {scoped,all:joins[0]==='and',terms:[...new Set(terms)],...(tail?{contentOnly:true,proximity}:{}),...(unit?{unit}:{})};
+ return {scoped,all:joins[0]==='and',terms:[...new Set(terms)],...(tail||textOnly?{contentOnly:true,proximity}:{}),...(unit?{unit}:{})};
 }
 // First find every phrase independently, then look for a compact, source-bound
 // passage. The optional proximity scan must never remove a document match.
@@ -29278,7 +29285,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'connections-coverage-2';
+  const expectedRelease = 'ask-quoted-evidence-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
