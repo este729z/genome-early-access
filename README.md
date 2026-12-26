@@ -77,6 +77,8 @@ These images show the desktop application with fictional engineering data. [Reco
 
 The browser edition searches selected files locally. For connected storage, saved assessments and local AI, use the desktop edition.
 
+**[Investigations](https://este729z.github.io/genome-early-access/#mine-investigations)** opens the checks available for your selection. Review the included files and text coverage in Ask before relying on an answer.
+
 **[Notebook](https://este729z.github.io/genome-early-access/#mine-saved)** groups pinned questions and passages in this tab. **[History](https://este729z.github.io/genome-early-access/#mine-history)** lets you jump to any recorded modification month and open the original files. **[Reports](https://este729z.github.io/genome-early-access/#mine-reports)** shows your Explorer selection’s file sizes and search coverage. These views work locally in this tab.
 
 ## Desktop availability

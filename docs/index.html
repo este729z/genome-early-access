@@ -4741,6 +4741,48 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 #cxPage .nbDesk .nbLinks{display:flex}
 #cxPage .nbDesk button.nbAct{color:#0d4f4b}
 #cxPage .nbDesk .nbMain{overflow-wrap:anywhere;min-width:0}
+.asScope{border:1px solid #d4e7e4;border-radius:10px;background:#f6fbfa;color:#153c42;font:14px/1.45 system-ui,sans-serif;margin:8px 0}
+.asScope summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style-position:inside}
+.asScope summary:focus-visible,.asScope button:focus-visible,.asScope input:focus-visible{outline:2px solid #5b6b8c;outline-offset:2px}
+.asScope .asSumMain{font-weight:600}
+.asScope .asSumSub{color:#77736b;font-size:13px}
+.asScope .asBody{padding:0 14px 12px;border-top:1px solid #efece6}
+.asScope input{width:100%;box-sizing:border-box;margin:10px 0 6px;padding:7px 10px;border:1px solid #dcd8cf;border-radius:7px;background:#fff;font:inherit;color:inherit}
+.asScope #askScopeStatus{margin:4px 0 8px;color:#6f6b63;font-size:13px}
+.asScope .asItems{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+.asScope .asItem{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:7px 8px;border-radius:6px;cursor:pointer}
+.asScope .asItem:hover{background:#f3f1ec}
+.asScope .asName{font-weight:500;overflow-wrap:anywhere}
+.asScope .asPath{grid-column:1;color:#86817a;font-size:12px;overflow-wrap:anywhere}
+.asScope .asCov{grid-column:2;grid-row:1/3;align-self:center;font-size:11px;padding:2px 7px;border-radius:999px;background:#eceae4;color:#5e5a53}
+.asScope .asCov-full{background:#e6efe8;color:#2f5d3c}
+.asScope .asCov-unreadable{background:#f4e8e6;color:#8a3b32}
+.asScope .asNav{display:flex;justify-content:space-between;margin-top:8px}
+.asScope .asNav button{font:inherit;font-size:13px;padding:5px 12px;border:1px solid #dcd8cf;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+.asScope .asNav button:disabled{opacity:.4;cursor:default}
+.invDesk{--t:#0b5d5e;--tl:#e8f3f2;--ln:#d6e6e5;--mu:#4a6463;background:#fff;color:#16302f;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:960px;margin:0 auto;padding:24px 20px;box-sizing:border-box}
+.invDesk *{box-sizing:inherit}
+.invDesk h2{margin:0;color:var(--t);font-size:1.6rem}
+.invDesk h3{margin:0 0 8px;color:var(--t);font-size:1rem}
+.invDesk a{color:var(--t);font-weight:600}
+.invHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;border-bottom:1px solid var(--ln);padding-bottom:12px;margin-bottom:20px}
+.invHead p{margin:0;flex:1;color:var(--mu)}
+.invPrimary{background:var(--tl);border:1px solid #b9d8d6;border-radius:12px;padding:20px;margin-bottom:24px}
+.invPrimary p{margin:0 0 12px}
+.invGo{background:var(--t);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer}
+.invGroup{margin-bottom:20px}
+.invGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.invCard{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;color:inherit;border:1px solid var(--ln);border-radius:10px;padding:12px 14px;font:inherit;cursor:pointer}
+.invCard strong{color:var(--t)}
+.invCard span{font-size:.85rem;color:var(--mu)}
+.invCard:hover,.invGo:hover{box-shadow:0 2px 10px rgba(11,93,94,.2)}
+.invDesk :focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.invNone{color:var(--mu)}
+.invScope{border-top:1px solid var(--ln);padding-top:14px;font-size:.9rem;color:var(--mu)}
+.invScope ul{margin:0;padding-left:18px}
+@media (prefers-reduced-motion:no-preference){.invCard,.invGo{transition:box-shadow .15s}}
+@media (max-width:560px){.invDesk{padding:16px 12px}.invGrid{grid-template-columns:1fr}.invGo{width:100%}}
+#cxPage .invDesk{width:100%;min-width:0}.invDesk .invCard span{display:block;margin-top:.3rem}.invDesk .invCard{white-space:normal}
 .rpDesk{background:#fff;color:#1f2a30;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px;border:1px solid #dde5e7;border-radius:10px;max-width:880px}
 .rpHead h2{margin:0;font-size:1.4rem;font-weight:600}
 .rpSub{margin:2px 0 16px;color:#55656c}
@@ -7872,7 +7914,7 @@ function cxSteps(p){
 function connectionPage(show,id,downloads=false){
  const home=one('cxHome'),page=one('cxPage');
  if(!home||!page)return;
- delete page.reportFiles;
+ delete page.reportFiles;delete page.invScope;
  home.hidden=show||downloads;page.hidden=!home.hidden;
  if(downloads){
   page.innerHTML=download(id);document.title='Get GENOME · Desktop';personalSection('download');setupDownloads();return;
@@ -14451,6 +14493,7 @@ function showPersonalAsk(chosenEndpoints=null){
   mode.innerHTML+='<div class="actions">'+button('gaReturn:0','Back to dashboard','secondary')+
    '<span>From <bdi>'+h(previousScope.dashboard.name)+'</bdi></span></div>';
  }
+ if(locked)mountAskScope(mode);
  const best=locked?null:recommend();
  const choices=locked?[]:[best,...(hasInvoiceData(items,dateIndex)?['invoiceAging']:[]),...(comparableSheets(items,dateIndex).length>1?['reconcile']:[]),...(referenceHits.some(r=>r.kind==='reference'&&r.hits.length===2)?['referenceRank','moveGroups']:[]),...(items.filter(f=>dateIndex?.get(f.id)?.states?.size).length>1?['statuses']:[]),...(items.filter(f=>dateIndex?.get(f.id)?.values?.size).length>1?['amounts']:[]),...(getObserved('deadline')?['deadlines','nextDays']:[]),...(getObserved('reference')?['references']:[]),...(events.length?['timeline']:[]),...([...groups().values()].some(n=>n>1)?['copies']:[]),...(items.length>1?['largest']:[])];
  function getObserved(kind){return observations.some(o=>o.kind===kind)}
@@ -26991,6 +27034,11 @@ async function add(input){
 }
 function resetFilters(){releaseDirectories();clearTimeout(timer);searchOffsets=new WeakMap();kind=folder=query='';dups=false;count=50}
 function click(action){
+ if(/^as(?:File|Page):\d+$/.test(action)){
+  const [kind,id]=action.split(':');
+  return one('dxAskMode')?.querySelector('.asScope')?.scopeAction?.(kind,Number(id));
+ }
+ if(/^invGo:[a-z0-9]+$/.test(action))return openInvestigationTool(action.slice(6));
  if(/^(?:rpFile:\d+|rpDecision|rpWave)$/.test(action))return reportAction(action);
  if(/^(?:histMonth:(?:\d{6}|all|unknown)|histFile:\d+|histPage:\d+)$/.test(action))return inspectHistory(action);
  if(/^(nbEvidence|nbPin):\d+$/.test(action))return inspectNotebook(action);
@@ -27579,6 +27627,103 @@ function inspectNotebook(action){
 
 if(typeof module!=="undefined"&&module.exports)module.exports={notebookView};
 
+const ASCOV={full:'Full text',partial:'Partial text',name:'Name only',unreadable:'Unreadable'};
+function askScopeNorm(s){return String(s==null?'':s).normalize('NFKC').toLowerCase()}
+function askScopeRows(rows){return (Array.isArray(rows)?rows:[]).filter(r=>r&&Number.isSafeInteger(r.id)&&r.id>=0).map(r=>({id:r.id,path:String(r.path==null?'':r.path),name:String(r.name==null?'':r.name),coverage:Object.hasOwn(ASCOV,r.coverage)?r.coverage:'unreadable'}))}
+function askScopeList(rows,term,page,h){const all=askScopeRows(rows),seen=Object.create(null);all.forEach(r=>{seen[r.path]=(seen[r.path]||0)+1});
+ const t=askScopeNorm(term).trim();
+ const m=(t?all.filter(r=>askScopeNorm(r.name).includes(t)||askScopeNorm(r.path).includes(t)):all.slice()).sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:a.id-b.id);
+ const P=20,pages=Math.max(1,Math.ceil(m.length/P));let p=Number.isSafeInteger(page)?page:1;p=Math.min(Math.max(p,1),pages);
+ const s=(p-1)*P,v=m.slice(s,s+P);
+ const li=v.map(r=>`<li><button type='button' class='asItem' data-own='asFile:${r.id}'><span class='asName'>${h(r.name||r.path||'Untitled')}</span><span class='asPath'>${h(r.path)}${seen[r.path]>1?` · ID ${r.id}`:''}</span><span class='asCov asCov-${r.coverage}'>${ASCOV[r.coverage]}</span></button></li>`).join('');
+ const nav=pages>1?`<div class='asNav'><button type='button' data-own='asPage:${Math.max(1,p-1)}'${p===1?' disabled':''}>Previous</button><button type='button' data-own='asPage:${Math.min(pages,p+1)}'${p===pages?' disabled':''}>Next</button></div>`:'';
+ const status=!all.length?'No files are in the current Ask scope.':!m.length?`No files in scope match “${String(term).trim()}”.`:`Showing ${s+1}–${s+v.length} of ${m.length}${t?' matching':''} file${m.length===1?'':'s'}`+(pages>1?` · page ${p} of ${pages}`:'')+'.';return {html:`<ul class='asItems'>${li}</ul>`+nav,status}}
+function askScopeView(rows,total,h,lazy=false){const all=askScopeRows(rows),n=all.length,full=all.filter(r=>r.coverage==='full').length,lim=n-full,T=Number.isSafeInteger(total)&&total>=n?total:n,first=lazy?{html:'',status:''}:askScopeList(all,'',1,h);return `<details class='asScope'><summary><span class='asSumMain'>Asking across ${n} of ${T} file${T===1?'':'s'}</span><span class='asSumSub'>${full} full-text · ${lim} limited search</span></summary><div class='asBody'><input id='askScopeFilter' type='search' autocomplete='off' spellcheck='false' aria-label='Search files in this Ask scope' aria-controls='askScopeList' placeholder='Search by name or path'><p id='askScopeStatus' role='status' aria-live='polite'>${h(first.status)}</p><div id='askScopeList'>${first.html}</div></div></details>`}
+function mountAskScope(mode){
+ if(!mode||focusedFile!=null||!(previousScope?.bound||previousScope?.selected)||!previousScope?.ids)return;
+ const scope=previousScope;
+ const files=items.filter(f=>scope.ids.has(f.id));
+ if(files.length!==scope.ids.size)return;
+ const rows=files.map(f=>({id:f.id,name:f.file.name,path:f.path,coverage:f.coverage}));
+ mode.insertAdjacentHTML('beforeend',askScopeView(rows,items.length,h,true));
+ const box=mode.querySelector('.asScope'),input=one('askScopeFilter'),list=one('askScopeList'),status=one('askScopeStatus');
+ if(!box||!input||!list||!status)return;
+ function current(){
+  if(!active()||session||!box.isConnected||previousScope!==scope||focusedFile!=null||scope.ids.size!==files.length)return false;
+  const byId=new Map(items.map(f=>[f.id,f]));
+  return files.every(f=>byId.get(f.id)===f&&scope.ids.has(f.id));
+ }
+ function update(page){
+  if(!current()){box.remove();return}
+  const view=askScopeList(rows,input.value,page,h);
+  list.innerHTML=view.html;status.textContent=view.status;
+ }
+ box.ontoggle=()=>{if(box.open)update(1)};
+ input.oninput=()=>update(1);
+ box.scopeAction=(action,id)=>{
+  if(!Number.isSafeInteger(id)||!box.open||!current())return;
+  if(action==='asPage'){update(id);input.focus({preventScroll:true});return}
+  const file=files.find(x=>x.id===id);
+  if(file)openFile(file,{pathOnly:true,start:-1,end:-1},undefined,new Set(scope.ids));
+ };
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={askScopeList,askScopeView};
+
+function investigationChoices(root){'use strict';var out=[],seen=new Set(),names=new Set();if(!root||typeof root.querySelector!=='function'||typeof root.querySelectorAll!=='function')return out;
+function attr(e,n){return e&&typeof e.getAttribute==='function'?e.getAttribute(n):null}
+function off(e){return !e||e.disabled===true||e.hidden===true||attr(e,'disabled')!==null||attr(e,'hidden')!==null||attr(e,'aria-disabled')==='true'}
+function txt(e){return String(e&&e.textContent||'').replace(/\s+/g,' ').trim()}
+function add(k,l,d,e){if(seen.has(e))return;seen.add(e);out.push({key:k,label:l,detail:d,element:e})}
+function panel(k,sel,l,d){var e=root.querySelector(sel);if(!off(e)&&txt(e))add(k,l,d,e)}
+var f=root.querySelector('#dxAskSelected'),q=root.querySelector('#dxAskSelected #dxQuestion');if(f&&q&&!off(f)&&!off(q))add('ask','Ask your own question','Type a question in plain English. It is answered only from your selected files.',f);
+panel('preflight','#preflight','Plan a move','Check destination names, copy order and migration risks.');
+var n=0,qs=root.querySelectorAll('[data-own^="dxQuery:"]');for(var i=0;i<qs.length;i++){var b=qs[i],t=txt(b),id=t.toLowerCase();if(off(b)||!t||names.has(id)||seen.has(b))continue;names.add(id);n++;add('q'+n,t.length>72?t.slice(0,69)+'…':t,attr(b,'title')||({timeline:"Review dates mentioned in the files.",deadlines:"Find dates tied to commitments.",sensitive:"Look for possible sensitive information.",copies:"Find files with matching contents.",references:"Inspect document references.",conflicts:"Compare dates for possible disagreements.",ledger:"Check amounts and statuses."})[String(attr(b,"data-own")).slice(8)]||'Run this check on the selected files.',b)}
+panel('decision','#dxDecision','Weigh a decision','Compare options against what your files say.');
+panel('projects','#dxProjects','Explore projects','Inspect connections grouped by project.');
+panel('brief','#bizBrief','Read the project brief','Review project evidence across the selection.');
+panel('routes','#dxStudyRoutes','Trace references','Check which selected files refer to each other.');
+panel('cross','[data-own="dxCross"]','Check outside the selection','Open the option to check links to other loaded files.');
+return out}
+
+function investigationHome(choices,stats,h){var esc=typeof h==='function'?h:s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');var ok=/^(ask|preflight|decision|brief|projects|routes|cross|q[1-9][0-9]*)$/;var list=(Array.isArray(choices)?choices:[]).filter(c=>c&&c.element&&ok.test(String(c.key)));
+var num=v=>{v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0};var s=stats||{},files=num(s.files),full=Math.min(num(s.full),files),bytes=num(s.bytes);var size=bytes<1024?bytes+' B':bytes<1048576?(bytes/1024).toFixed(1)+' KiB':(bytes/1048576).toFixed(1)+' MiB';
+var G=[['Run a check',/^q[0-9]+$/],['Understand the project',/^(brief|projects|routes|cross)$/],['Decide and plan',/^(decision|preflight)$/]];
+var card=c=>'<button type=button class=invCard data-own=invGo:'+esc(c.key)+'><strong>'+esc(c.label)+'</strong>'+(c.detail?'<span>'+esc(c.detail)+'</span>':'')+'</button>';
+var ask=list.filter(c=>c.key==='ask')[0];
+var groups=G.map(g=>{var it=list.filter(c=>g[1].test(c.key));return it.length?'<section class=invGroup><h3>'+g[0]+'</h3><div class=invGrid>'+it.map(card).join('')+'</div></section>':''}).join('');
+return '<section class=invDesk aria-labelledby=invTitle><div class=invHead><h2 id=invTitle>Investigations</h2><p>'+files+' file'+(files===1?'':'s')+' selected · '+full+' read in full · '+size+'</p><a class=invEdit href=#mine-explore>Edit selection</a></div>'+
+(ask?'<div class=invPrimary><h3>Start with a question</h3><p>'+esc(ask.detail)+'</p><button type=button class=invGo data-own=invGo:ask>'+esc(ask.label)+' →</button></div>':'<div class=invPrimary><h3>Start with a question</h3><p>The question box is not available for this selection. <a href=#mine-explore>Choose files</a> to enable it.</p></div>')+
+(groups||'<p class=invNone>No other tools are available for this selection yet.</p>')+
+'<section class=invScope><h3>Scope and limits</h3><ul><li>Uses only the '+files+' selected file'+(files===1?'':'s')+(files-full>0?'; '+(files-full)+' without full text coverage':'')+'.</li><li>Quick checks run when selected. Checking outside this selection requires a separate action.</li><li>Answers can be incomplete or wrong. Check them against your files.</li></ul></section></section>'}
+function showInvestigations(files){
+ const panel=one('dxSelection')?.querySelector('.dx-study'),page=one('cxPage');
+ if(!panel||session||!files.length||files.length!==studyIds.size)return journeyHint('investigations');
+ const choices=investigationChoices(panel);
+ if(!choices.length)return revealPlace(panel);
+ page.invScope={files:files.slice(),panel,choices};
+ page.innerHTML=investigationHome(choices,{files:files.length,full:files.filter(f=>f.coverage==='full').length,bytes:files.reduce((s,f)=>s+f.file.size,0)},h);
+ one('cxHome').hidden=true;page.hidden=false;
+ return revealPlace(page);
+}
+function openInvestigationTool(key){
+ const page=one('cxPage'),saved=page?.invScope;
+ if(!active()||session||location.hash!=='#mine-investigations'||page?.hidden||!saved)return;
+ const choice=saved.choices.find(c=>String(c.key)===key);
+ const files=studyFiles();
+ if(!choice||files.length!==studyIds.size||files.length!==saved.files.length||!files.every((f,i)=>f===saved.files[i])||
+    !saved.panel.isConnected||!saved.panel.contains(choice.element)||
+    !investigationChoices(saved.panel).some(c=>c.element===choice.element&&String(c.key)===key))return visitPersonal('investigations');
+ const node=choice.element;
+ history.pushState(null,'','#mine-explore');
+ connectionPage(false);personalSection('explore');
+ for(let parent=node;parent&&parent!==saved.panel;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+ if(node.matches('[data-own^="dxQuery:"]')){node.click();return}
+ if(node.matches('[data-own="dxCross"]'))return revealPlace(node);
+ return revealPlace(node.id==='dxAskSelected'?one('dxQuestion'):node);
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={investigationHome,investigationChoices};
+
 function reportsHome(rows,available,h){rows=Array.isArray(rows)?rows:[];available=available||{};
  const n=v=>{v=Number(v);return isFinite(v)&&v>0?v:0};
  const fmt=b=>{const u=['B','KiB','MiB','GiB','TiB','PiB'];let i=0;while(b>=1024&&i<u.length-1){b/=1024;i++}return(i?b.toFixed(b<10?1:0):String(b))+' '+u[i]};
@@ -27765,9 +27910,8 @@ function personalDestination(place){
   if(!files.length||files.length!==studyIds.size)return journeyHint(target);
   if(!studyOpen){studyOpen=true;studyControls()}
   if(target==='pilot'){click('dxPilot');return true}
-  const box=one('dxSelection');
   if(target==='reports')return showSelectionReport();
-  return revealPlace((one('bizBrief')||box.querySelector('.dx-study'))||box);
+  return showInvestigations(files);
  }
  if(target==='atlas'){
   directoryAction('dxMode','links');return true;
@@ -29936,7 +30080,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'selection-report-1';
+  const expectedRelease = 'investigation-tools-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
