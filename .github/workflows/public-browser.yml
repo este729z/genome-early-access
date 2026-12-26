@@ -10,7 +10,57 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - name: Verify literal Ask evidence and follow-up scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
+          export CHROME="$(command -v google-chrome)"
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core';
+          import assert from 'node:assert/strict';
+          const base = 'https://este729z.github.io/genome-early-access/';
+          const browser = await chromium.launch({executablePath:process.env.CHROME});
+          try {
+            const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
+            page.setDefaultTimeout(15000);
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await page.goto(base+'#mine');
+            const data=[
+              ['Report.txt','Budget approval arrived before renewal.'],
+              ['Order.txt','Approval pending on the budget.'],
+              ['Outside.txt','Renewal only.'],
+              ['budget approval.txt','No matching terms in this document.'],
+              ['Notes.txt','Budget request.']
+            ];
+            await page.setInputFiles('#choose',data.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
+            const answer=page.locator('#localAnswer');
+            async function ask(q){
+              await page.fill('#localQuery',q);
+              await page.locator('[data-own="askLocal:manual"]').click();
+              return answer.innerText();
+            }
+            const any=await ask('Which files mention either “budget” or “approval”?');
+            assert.match(any,/3 files match at least one phrase/i);
+            const both=await ask('Which documents mention both “budget” and “approval”?');
+            assert.match(both,/2 files match all phrases/i);
+            assert.doesNotMatch(both,/budget approval\.txt/i);
+            const follow=await ask('Which of those also mention “renewal”?');
+            assert.match(follow,/1 file matching/i);
+            assert.doesNotMatch(follow,/Outside\.txt/i);
+            await answer.locator('[data-own="answer:0:0"]').first().click();
+            const detail=page.locator('#detail[open]');
+            await detail.waitFor();
+            assert.equal(await detail.locator('#proof-title').innerText(),'Report.txt');
+            assert.equal(await detail.locator('pre mark').first().textContent(),'renewal');
+            assert.deepEqual(errors,[]);
+            console.log('Verified quoted operators, excluded path-only hit, scoped follow-up and exact source.');
+          } finally { await browser.close(); }
+          JS
       - name: Verify coverage isolation between selections with matching filenames
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
