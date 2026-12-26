@@ -1,0 +1,33 @@
+name: Check deployed desktop releases
+on:
+  push:
+    branches: [codex/genome109-compact-public-smoke-20261226]
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify public GitHub README, live sample and release links without an account
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          export CHROME="$(command -v google-chrome)"
+          url=https://este729z.github.io/genome-early-access/
+          for i in {1..18}; do
+            curl -fsSL --max-time 15 "$url" -o "$RUNNER_TEMP/deployed.html" && grep -q '6257f4e0ef4393009a9ffe08819c2d5c40452b684507550de356650f10f1b247' "$RUNNER_TEMP/deployed.html" && break
+            sleep 6
+          done
+          node .github/desktop-landing.cjs
+      - name: Check the workspace and desktop downloads on desktop and mobile
+        if: always()
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          export CHROME="$(command -v google-chrome)"
+          node .github/check-workspace.cjs https://este729z.github.io/genome-early-access/
