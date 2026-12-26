@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Simulate a move across references and reopen the new boundary
+      - name: Verify evidence after extending a proposed move and undo the change
         shell: bash
         run: |
           set -euo pipefail
@@ -120,6 +120,12 @@ jobs:
             await add.first().click();
             assert.equal(await add.count(),0);
             assert.equal(await panel.locator('.mvb-proof li').count(),3);
+            const between=panel.locator('.mvb-proof').filter({hasText:'Links between files added'});
+            await between.locator('summary').click();
+            await between.locator('li').filter({hasText:'Terms.txt'}).locator('button').click();
+            await source.waitFor();
+            assert.match((await source.locator('mark').allTextContents()).join(''),/Terms\.txt/);
+            await page.keyboard.press('Escape');
             await panel.locator('[data-own="dxOutsideUndo:0"]').click();
             assert.equal(await add.count(),1);
             await panel.locator('[data-own="dxOutsideReset:0"]').click();
