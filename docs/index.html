@@ -3345,6 +3345,53 @@ button.atlas-chip:hover{border-color:var(--ink)}
 @media (forced-colors:active){.rel-step .ars-dup{border-color:CanvasText}.rel-step .ars-dup .rel-record{border-color:ButtonText}}
 .rel-lens .ars-leg .ars-dup{grid-column:2/-1;min-width:0;margin-inline-start:0;background:#122f40!important;color:#e3fbff!important}.rel-lens .ars-dup summary{color:#87f0d8!important;background:transparent!important;white-space:normal}
 
+.agg{container-type:inline-size;box-sizing:border-box;max-width:100%;min-width:0;margin:0;padding:12px;background:#0b1a2e;color:#e6f1f8;border:1px solid #1f3a5c;border-radius:12px;font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.agg *,.agg *::before,.agg *::after{box-sizing:border-box}
+.agg-top{margin:0 0 10px}
+.agg-kicker{margin:0;color:#6ee7b7;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.agg-h{margin:2px 0 4px;font-size:15px;font-weight:650;color:#f2f8fc}
+.agg-lede,.agg-hint{margin:0;color:#9fb3c8;font-size:12px}
+.agg-list,.agg-files{list-style:none;margin:0;padding:0}
+.agg-list{display:grid;gap:6px}
+.agg details{background:#10233d!important;color:#e6f1f8!important;border:1px solid #1f3a5c!important;border-radius:10px;margin:0}
+.agg summary{display:grid;list-style:none!important;background:#10233d!important;color:#e6f1f8!important;cursor:pointer;border-radius:10px;padding:8px 32px 8px 10px;position:relative}
+.agg summary::-webkit-details-marker{display:none}
+.agg summary::marker{content:''}
+.agg summary::after{content:'';position:absolute;right:13px;top:14px;width:7px;height:7px;border-right:2px solid #6ee7b7;border-bottom:2px solid #6ee7b7;transform:rotate(-45deg);transition:transform .15s}
+.agg details[open]>summary::after{transform:rotate(45deg)}
+.agg summary:hover{background:#142c4b!important}
+.agg summary:focus-visible,.agg-file:focus-visible{outline:2px solid #6ee7b7;outline-offset:2px}
+.agg-sum{grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center}
+.agg-rank{grid-row:span 3;align-self:start;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#0b1a2e;color:#6ee7b7;border:1px solid #1f3a5c;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.agg-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
+.agg-title{flex:1 1 140px;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.agg-size{color:#6ee7b7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.agg-tag,.agg-lead{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:600;background:#0f3b3c;color:#6ee7b7;border:1px solid #14b8a6;white-space:nowrap}
+.agg-lead{margin-left:6px;background:transparent;border-color:#1f5c58;color:#99f6e4}
+.agg-facts{color:#9fb3c8;font-size:12px;overflow-wrap:anywhere}
+.agg .agg-current{border-color:#14b8a6!important;box-shadow:inset 3px 0 0 #14b8a6}
+.agg-bar{display:block;height:6px;min-width:0;background:#1a3150;border-radius:3px;overflow:hidden}
+.agg-bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#14b8a6,#6ee7b7);border-radius:inherit}
+.agg-body{display:grid;gap:6px;padding:0 10px 10px}
+.agg-files{display:grid;gap:4px;max-height:min(360px,60vh);overflow:auto;padding:2px;scrollbar-color:#1f5c58 transparent}
+.agg-file{display:grid;grid-template-columns:minmax(0,1fr) minmax(56px,28%);grid-template-areas:'n b' 'd b' 'm b';gap:1px 10px;align-items:center;width:100%;margin:0;padding:6px 8px;text-align:left;font:inherit;color:#e6f1f8;background:#0d1f35;border:1px solid #1c3554;border-radius:8px}
+button.agg-file{cursor:pointer;-webkit-appearance:none;appearance:none}
+button.agg-file:hover{border-color:#14b8a6;background:#11294a}
+.agg-name{grid-area:n;font-weight:600;overflow-wrap:anywhere}
+.agg-detail{grid-area:d;color:#9fb3c8;font-size:11.5px;overflow-wrap:anywhere}
+.agg-meta{grid-area:m;color:#8fd9c4;font-size:11.5px;overflow-wrap:anywhere}
+.agg-bar-file{grid-area:b}
+.agg-more{margin-top:8px}
+.agg .agg-more-sum{font-weight:600;color:#6ee7b7!important}
+.agg-more>.agg-list{padding:0 8px 8px}
+.agg-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.agg-w0>span{width:0}.agg-w1>span{width:5%}.agg-w2>span{width:10%}.agg-w3>span{width:15%}.agg-w4>span{width:20%}.agg-w5>span{width:25%}.agg-w6>span{width:30%}.agg-w7>span{width:35%}.agg-w8>span{width:40%}.agg-w9>span{width:45%}.agg-w10>span{width:50%}.agg-w11>span{width:55%}.agg-w12>span{width:60%}.agg-w13>span{width:65%}.agg-w14>span{width:70%}.agg-w15>span{width:75%}.agg-w16>span{width:80%}.agg-w17>span{width:85%}.agg-w18>span{width:90%}.agg-w19>span{width:95%}.agg-w20>span{width:100%}
+@container (max-width:360px){.agg-file{grid-template-columns:minmax(0,1fr);grid-template-areas:'n' 'd' 'm' 'b'}.agg-bar-file{margin-top:4px}.agg-body{padding:0 6px 8px}.agg summary{padding:8px 28px 8px 8px}}
+@media (max-width:420px){.agg{padding:10px}.agg-file{grid-template-columns:minmax(0,1fr);grid-template-areas:'n' 'd' 'm' 'b'}}
+@media (prefers-reduced-motion:reduce){.agg summary::after{transition:none}}
+@media (forced-colors:active){.agg-bar{border:1px solid CanvasText}.agg-bar>span{background:CanvasText}.agg summary::after{border-color:CanvasText}}
+.rel-lens .agg-panel{background:#0e2e39!important;color:#e4fbf6!important;border:0;padding:0;margin:6px 0;min-width:0}.rel-lens .agg-panel>summary{color:#94ede1!important;background:transparent!important;cursor:pointer;padding:8px;white-space:normal}.rel-lens .agg{max-height:min(55vh,540px);overflow:auto;overscroll-behavior:contain}.rel-lens .agg-name,.rel-lens .agg-detail,.rel-lens .agg-title{overflow-wrap:anywhere;white-space:normal}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -13365,9 +13412,10 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
  if(!terms.length||terms.some(t=>!t.trim()))return {title:'Enter a phrase',rows:[],next:'Choose words to search for.'};
  const makePattern=t=>new RegExp(t.normalize('NFC').replace(/[.*+?^$()|[\]\\]/g,'\\$&'),'giu');
  const literalPatterns=terms.map(makePattern);
+ const pathPatterns=terms.map(t=>new RegExp(makePattern(t).source,'iu'));
  // A literal double quote inside a CSV/TSV cell occupies two source
  // characters. Search that spelling and keep untouched source offsets.
- const cellPatterns=query.unit==='row'&&terms.some(t=>t.includes('"'))?
+ const cellPatterns=(!query.unit||query.unit==='row')&&terms.some(t=>t.includes('"'))?
   terms.map(t=>makePattern(t.replaceAll('"','""'))):literalPatterns;
  const termFiles=terms.length>1&&!query.textOnly?terms.map(()=>new Set()):null;
  // Retain only the first text hit per term for fallback pairs. The
@@ -13377,7 +13425,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
  const unit=query.unit,tableStats={files:0,incomplete:0,workbooks:0};
  for(const f of files){
   const source=f.text||'',text=f.searchText??source,first=[],hits=[];
-  const delimited=unit==='row'&&delimitedRowSource(f);
+  const delimited=(unit==='row'||cellPatterns!==literalPatterns)&&delimitedRowSource(f);
   const patterns=delimited?cellPatterns:literalPatterns;
   if(delimited)tableStats.files++;
   else if(unit==='row'&&/\.xlsx$/i.test(f.file?.name||''))tableStats.workbooks++;
@@ -13430,7 +13478,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
    const re=patterns[i];re.lastIndex=expand?index.seek(occurrenceStart):0;
    const hit=next(i);first.push(hit);
    if(hit)hits.push(hit);
-   else if(!unit&&!query.textOnly&&!query.contentOnly&&!query.proximity&&re.test((f.path||'').normalize('NFC')))hits.push({id:f.id,start:0,end:0,phrase:terms[i],pathOnly:true,path:f.path});
+   else if(!unit&&!query.textOnly&&!query.contentOnly&&!query.proximity&&pathPatterns[i].test((f.path||'').normalize('NFC')))hits.push({id:f.id,start:0,end:0,phrase:terms[i],pathOnly:true,path:f.path});
    else continue;
    counts[i]++;termFiles?.[i].add(f);
   }
@@ -13553,7 +13601,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
    (unit==='row'?rowCoverageNote(tableStats):'Only visible extracted text with recorded '+unit+' numbers was checked.')+' Unread content may contain more matches.'};
  return {title:query.proximity?rows.length+' '+(rows.length===1?'file contains':'files contain')+' all phrases in one passage':terms.length===1?rows.length+' file'+(rows.length===1?'':'s')+' matching “'+terms[0]+'”':rows.length+' '+(rows.length===1?'file matches':'files match')+(query.all?' all phrases':' at least one phrase'),rows,
   passages:{terms,counts,termFiles,...(alternatives?.length?{alternatives}:{}),nearby,proximity:!!query.proximity,contentOnly:!!query.contentOnly,sourceFiles:new Set(files),matched:rows.length,total:files.length,filter:'all',allRows:rows,limited},
-  next:(terms.length===1&&rows.some(r=>r.passage)?'Choose a match to open the source. For repeated text, select a passage to change the highlight. ':'')+(query.contentOnly?'Checked available text only. ':'Checked paths and available text. ')+'Unread content may contain more matches.'+(limited?' Proximity scan limited in '+limited+' files.':'')};
+  next:(terms.length===1&&rows.some(r=>r.passage)?'Choose a match to open the source. For repeated text, select a passage to change the highlight. ':'')+(query.contentOnly?'Checked available text only. ':'Checked paths and available text. ')+(tableStats.files?rowCoverageNote(tableStats)+' ':'')+'Unread content may contain more matches.'+(limited?' Proximity scan limited in '+limited+' files.':'')};
 }
 function rowCoverageNote({files,incomplete,workbooks}){
  if(!files&&!workbooks)return 'Select an XLSX, CSV or TSV file to compare rows.';
@@ -32505,6 +32553,114 @@ function atlasSketch(center,nodes,edges,kind){
   (outs.length?lines(outs.length,false)+files(outs,'av-named'):'')+'</div>';
 }
 
+function atlasGroups(nodes, edges, selected) {
+  const nodeList = Array.isArray(nodes) ? nodes : [];
+  const edgeList = Array.isArray(edges) ? edges : [];
+  const byId = new Map();
+  for (const node of nodeList) {
+    if (node && Number.isInteger(node.id) && !byId.has(node.id)) byId.set(node.id, node);
+  }
+  const pairSet = new Set();
+  const pairs = [];
+  const inCount = new Map();
+  const outCount = new Map();
+  const adj = new Map();
+  const link = (x, y) => {
+    let list = adj.get(x);
+    if (!list) { list = []; adj.set(x, list); }
+    list.push(y);
+  };
+  for (const edge of edgeList) {
+    if (!edge) continue;
+    const a = edge.a;
+    const b = edge.b;
+    if (a === b || !byId.has(a) || !byId.has(b)) continue;
+    const key = a + ':' + b;
+    if (pairSet.has(key)) continue;
+    pairSet.add(key);
+    pairs.push([a, b]);
+    outCount.set(a, (outCount.get(a) || 0) + 1);
+    inCount.set(b, (inCount.get(b) || 0) + 1);
+    link(a, b);
+    link(b, a);
+  }
+  const compOf = new Map();
+  const comps = [];
+  for (const id of byId.keys()) {
+    if (!adj.has(id) || compOf.has(id)) continue;
+    const index = comps.length;
+    const ids = [id];
+    compOf.set(id, index);
+    for (let i = 0; i < ids.length; i++) {
+      for (const next of adj.get(ids[i])) {
+        if (!compOf.has(next)) { compOf.set(next, index); ids.push(next); }
+      }
+    }
+    comps.push({ ids, links: 0, mutual: 0 });
+  }
+  for (const [a, b] of pairs) {
+    const comp = comps[compOf.get(a)];
+    comp.links++;
+    if (a < b && pairSet.has(b + ':' + a)) comp.mutual++;
+  }
+  const text = (v) => (v == null ? '' : String(v));
+  const cmpText = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+  const selectedComp = compOf.has(selected) ? compOf.get(selected) : -1;
+  const groups = comps.map((comp, index) => {
+    const members = comp.ids.map((id) => {
+      const n = byId.get(id);
+      return { id, name: n.name, detail: n.detail, incoming: inCount.get(id) || 0, outgoing: outCount.get(id) || 0 };
+    });
+    members.sort((x, y) =>
+      y.incoming - x.incoming ||
+      y.outgoing - x.outgoing ||
+      cmpText(text(x.name), text(y.name)) ||
+      x.id - y.id);
+    let shared = 0;
+    for (const m of members) if (m.incoming >= 2) shared++;
+    return { current: index === selectedComp, members, links: comp.links, mutual: comp.mutual, shared };
+  });
+  groups.sort((x, y) =>
+    y.members.length - x.members.length ||
+    y.links - x.links ||
+    x.members[0].id - y.members[0].id);
+  return groups;
+}
+
+
+function atlasGroupView(groups,demo,esc){
+if(!Array.isArray(groups)||groups.length<2)return '';
+var e=function(v){return esc(String(v==null?'':v));};
+var n=function(v){v=Number(v);return isFinite(v)&&v>0?Math.round(v):0;};
+var pl=function(c,one,many){return c+' '+(c===1?one:many);};
+var has=function(v){return v!=null&&String(v)!=='';};
+var W=demo?{one:'source',many:'sources',act:'linked',Act:'Linked',link:'link',out:'links to',kind:'Demo sources linking to each other'}:{one:'file',many:'files',act:'mentioned',Act:'Mentioned',link:'link',out:'mentions',kind:'Your files mentioning each other'};
+var step=function(v,peak){if(!v||!peak)return 0;return Math.max(1,Math.min(20,Math.round(v/peak*20)));};
+var bar=function(s,cls){return '<span class="agg-bar '+cls+' agg-w'+s+'" aria-hidden="true"><span></span></span>';};
+var biggest=1;groups.forEach(function(g){var c=g&&Array.isArray(g.members)?g.members.length:0;if(c>biggest)biggest=c;});
+function member(m,j,peak){
+m=m||{};var inc=n(m.incoming),out=n(m.outgoing),id=Number(m.id),btn=Number.isInteger(id);
+var name=has(m.name)?m.name:'Untitled '+W.one;
+var meta=(inc?W.Act+' by '+pl(inc,W.one,W.many):'Not '+W.act+' here')+' · '+(out?W.out+' '+pl(out,W.one,W.many):W.out+' none here');
+var body='<span class="agg-name">'+(btn?'<span class="agg-sr">Focus on </span>':'')+e(name)+(inc===peak&&inc?'<span class="agg-lead">'+e('Most '+W.act)+'</span>':'')+'</span>'+(has(m.detail)?'<span class="agg-detail">'+e(m.detail)+'</span>':'')+'<span class="agg-meta">'+e(meta)+'</span>'+bar(step(inc,peak),'agg-bar-file');
+return btn?'<li><button type="button" class="agg-file" data-shift="'+e(id)+'">'+body+'</button></li>':'<li><div class="agg-file agg-static">'+body+'</div></li>';
+}
+function group(g,i){
+g=g||{};var ms=Array.isArray(g.members)?g.members:[],c=ms.length,links=n(g.links),mutual=n(g.mutual),shared=n(g.shared),peak=0,cur=!!g.current;
+ms.forEach(function(m){var v=n(m&&m.incoming);if(v>peak)peak=v;});
+var lead=ms[0]&&has(ms[0].name)?String(ms[0].name):'';
+var facts=[pl(links,'distinct '+W.link,'distinct '+W.link+'s')];
+if(mutual)facts.push(pl(mutual,'two-way pair','two-way pairs'));
+if(shared)facts.push(pl(shared,W.one,W.many)+' '+W.act+' by 2+ '+W.many);
+var list=c?'<ul class="agg-files" role="list">'+ms.map(function(m,j){return member(m,j,peak);}).join('')+'</ul>':'<p class="agg-hint">'+e('No '+W.many+' listed for this group.')+'</p>';
+return '<li class="agg-item"><details class="agg-group'+(cur?' agg-current':'')+'"'+(cur?' open':'')+'><summary class="agg-sum"><span class="agg-rank" aria-hidden="true">'+e(i+1)+'</span><span class="agg-head"><span class="agg-title"><span class="agg-sr">'+e('Group '+(i+1)+': ')+'</span>'+e(lead?'Around '+lead:'Group '+(i+1))+'</span>'+(cur?'<span class="agg-tag">Current focus</span>':'')+'<span class="agg-size">'+e(pl(c,W.one,W.many))+'</span></span>'+bar(step(c,biggest),'agg-bar-group')+'<span class="agg-facts">'+e(facts.join(' · '))+'</span></summary><div class="agg-body"><p class="agg-hint">'+e('Bars count the different '+W.many+' that '+(demo?'link to':'mention')+' each '+W.one+' within this group. Choose one to focus the map on it.')+'</p>'+list+'</div></details></li>';
+}
+var LIMIT=12,top=[],rest=[];
+groups.forEach(function(g,i){(i<LIMIT||(g&&g.current)?top:rest).push(group(g,i));});
+var html='<section class="agg" aria-label="'+e(W.kind)+'"><header class="agg-top"><p class="agg-kicker">'+e(W.kind)+'</p><p class="agg-lede">'+e('No '+W.link+'s between these groups appear in this map. Longer bars mean more '+W.many+'. Open a group, then pick a '+W.one+' to focus.')+'</p></header><ul class="agg-list" role="list">'+top.join('')+'</ul>';
+if(rest.length)html+='<details class="agg-more"><summary class="agg-more-sum">'+e('Show '+pl(rest.length,'smaller group','smaller groups'))+'</summary><ul class="agg-list" role="list">'+rest.join('')+'</ul></details>';
+return '<details class="agg-panel"><summary>Explore '+e(groups.length)+' separate groups · '+e(groups.reduce((a,g)=>a+g.members.length,0))+' linked '+W.many+'</summary>'+html+'</section></details>';
+}
 function atlasOrientation(model,center,nodes,edges,kind){
  const esc=relationshipEscape,{demo,incoming,outgoing,indirect,mutual}=model;
  const jump=(side,n,title)=>'<button type="button" data-atlas-jump="'+side+'"'+(n?'':' disabled')+'><strong>'+n+'</strong><span>'+title+'</span></button>';
@@ -32516,6 +32672,7 @@ function atlasOrientation(model,center,nodes,edges,kind){
   jump('out',outgoing,demo?'Lead onward':'Files named')+'</div>'+
   '<div class="av-context">'+(indirect?'<button type="button" data-atlas-jump="far">'+indirect+' more '+noun+(indirect===1?'':'s')+' via others'+' ↘</button>':'')+
   (mutual.length?'<span>'+mutual.length+' linked both ways</span>':'')+(group?'<span>'+esc(group.slice(3))+'</span>':'')+'</div>'+
+  (model.connected<model.total?atlasGroupView(atlasGroups(nodes,edges,center.id),demo,esc):'')+
   (model.leaders.length>1?'<details class="av-leaders"><summary>'+(demo?'Which sources have the most incoming links?':'Which files are cited most?')+'</summary>'+atlasOverview(model,esc)+'</details>':'')+
   '</div>';
 }
@@ -33022,7 +33179,7 @@ function navigateNeighborhood(event){
  target?.focus();
  target?.scrollIntoView?.({block:'nearest',inline:'nearest'});
 }
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,atlasContext,matrixRegions,connectionMatrix,atlasRouteReading,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{atlasGroups,atlasGroupView,neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,atlasContext,matrixRegions,connectionMatrix,atlasRouteReading,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
 
 function askPathView(steps,h){const s=Array.isArray(steps)?steps:[];if(!s.length)return'';const n=s.length,e=v=>h(String(v??''));const li=s.map((x,i)=>{const c=Math.max(0,Math.floor(Number(x.count)||0)),f=e(x.from),t=e(x.to);return'<li><button type="button" class="apv-step" data-own="askPathEvidence:'+e(x.index)+'" title="'+f+' mentions '+t+'"><span class="apv-n" aria-hidden="true">'+(i+1)+'</span><span class="apv-sr">Citation '+(i+1)+' of '+n+': </span><span class="apv-rel"><span class="apv-f">'+f+'</span> <span class="apv-v">mentions</span> <span class="apv-f">'+t+'</span></span>'+(x.reverse?'<span class="apv-r"><span aria-hidden="true">\u21a9 </span>viewed in reverse</span>':'')+'<span class="apv-c">'+c+' captured passage'+(c===1?'':'s')+'</span><span class="apv-sr">. Go to supporting answer row.</span></button></li>'}).join('');const head='Evidence path \u00b7 '+n+' citation'+(n===1?'':'s');const body='<p class="apv-note">Select a link to read its supporting passages.</p><ol class="apv-list" role="list">'+li+'</ol>';return'<section class="apv" aria-label="'+head+'">'+(n>4?'<details class="apv-d"><summary class="apv-s">'+head+'</summary>'+body+'</details>':'<p class="apv-h">'+head+'</p>'+body)+'</section>'}
 
@@ -33134,7 +33291,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workspace-96b9d6995d29c3fe';
+  const expectedRelease = 'workspace-atlas-groups-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

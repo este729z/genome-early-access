@@ -160,3 +160,5 @@ In **Trace paths**, follow the arrows to distinguish a chain of references from 
 When several shortest paths connect two items, **Trace paths** counts all of them, including paths beyond the first six examples. Check which links appear on every shortest path, then temporarily exclude one to see whether a longer route exists. This only changes the view.
 
 In **Trace paths**, expand **Same excerpt** to open each occurrence of repeated wording. **Test without** compares the number of links before and after a temporary exclusion. If a file becomes unreachable, expand the list to inspect its original path. A missing route in this view doesn’t establish a business outage.
+
+In **Data Atlas**, open **Explore … separate groups** when the visible map has disconnected sets of files. Compare their sizes and select a file to inspect its links. Back returns to your previous focus. Only references shown on this map count. Ask also finds embedded quotation marks in complete CSV and TSV records. For example, ask `Which documents mention “Project "Mars"”?` and open the original field to inspect the stored wording.
