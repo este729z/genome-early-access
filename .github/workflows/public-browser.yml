@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Verify scoped size questions, chart drill-down and original rows
+      - name: Map a mixed storage report and open its exact records
         shell: bash
         run: |
           set -euo pipefail
@@ -27,34 +27,35 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#mine');
-            const csv='Bucket,Path,Bytes\nOps,Finance/May/Plan.PDF,1073741825\nOps,Finance/May/Copy.pdf,1073741824\nOps,Finance/June/Receipt.pdf,9007199254740993\nElse,Finance/May/Other.pdf,1073741825\nOps,Finance/.hidden,1073741827\nOps,Finance/May/table.csv,1073741826\nOps,finance/Plan.pdf,1073741826\n';
-            await page.setInputFiles('#choose',{name:'inventory.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
-            await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
-            await page.locator('[data-own="invStudyAsk:extensions"]').click();
-            const result=page.locator('#inventoryStudyResult');
-            assert.match(await result.innerText(),/7 accepted records/);
-            await page.fill('#dxQuestion','Storage by file type over 1 GiB under “Finance/” in bucket "Ops"?');
-            await page.locator('#dxAskSelected button[type=submit]').click();
-            await page.waitForFunction(()=>document.querySelector('#inventoryStudyResult').innerText.includes('4 accepted records'));
-            const group=result.locator('.invSuffix [data-own="invStudyGroup:0"]');
-            assert.match(await group.innerText(),/9,007,200,328,482,818 bytes/);
-            await group.click();
-            assert.doesNotMatch(await result.innerText(),/Copy\.pdf|Other\.pdf|table\.csv/);
-            await result.locator('[data-own="invStudyChildren:0"]').click();
-            await result.locator('[data-own="invStudyGroup:1"]').click();
-            await result.locator('[data-own="invStudyRow:1"]').click();
-            const source=await page.locator('#detail[open] #listingSource').innerText();
-            assert.ok(source.includes('Finance/May/Plan.PDF')&&source.includes('1073741825'),source);
+            await page.goto(base+'#connections-powerscale');
+            const contents='Share Name,Absolute Path,Logical Size (Bytes),Entry Kind,Allocated Bytes\nOps,/ifs,800,directory,4096\nOps,/ifs/a,800,file,4096\nTeam,/ifs/a,128,regular,1024\nOps,/ifs/link,800,symlink,0\n';
+            await page.setInputFiles('#cxReport',{name:'report.csv',mimeType:'text/csv',buffer:Buffer.from(contents)});
+            const apply=page.locator('[data-own=cxMapApply]');
+            await apply.click();
+            assert.match(await page.locator('#mapStatus').innerText(),/Confirm/);
+            await page.selectOption('#mapSize','4');
+            await page.check('#mapConfirm');
+            await apply.click();
+            assert.match(await page.locator('#mapStatus').innerText(),/Allocated space/);
+            await page.selectOption('#mapSize','2');
+            assert.equal(await page.isChecked('#mapConfirm'),false);
+            await page.check('#mapConfirm');
+            await apply.click();
+            const review=page.locator('#detail[open] #listingReview');
+            assert.match(await review.innerText(),/928 logical bytes across 2 accepted/);
+            await review.locator('.invx-ex summary').click();
+            assert.match(await review.innerText(),/Folder total excluded/);
+            await review.locator('[data-own="inventoryRow:1"]').click();
+            assert.match(await page.locator('#listingSource').innerText(),/directory/);
+            await page.fill('#inventoryFilter','Team');
+            await page.locator('#inventoryMatches [data-own="inventoryRow:3"]').click();
+            const row=await page.locator('#listingSource').innerText();
+            assert.ok(row.includes('Team')&&row.includes('128')&&row.includes('Allocated Bytes')&&row.includes('1024'),row);
             await page.locator('#detail .close').click();
-            await page.setViewportSize({width:390,height:844});
-            await result.locator('[data-own="invStudyBack:0"]').click();
-            await result.locator('[data-own="invStudyUp:0"]').click();
-            await result.locator('[data-own="invStudyBack:0"]').click();
-            await group.waitFor();
-            assert.ok(await group.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await page.locator('#nextAction [data-own=dxInventoryStart]').click();
+            assert.match(await page.locator('#inventoryStudyResult').innerText(),/928 logical bytes/);
             assert.deepEqual(errors,[]);
-            console.log('Verified file type, exclusive GiB filter, case-sensitive prefix, bucket, source record and mobile chart.');
+            console.log('Verified capacity, units, folder exclusions, separate shares, source fields and Explorer handoff.');
           } finally { await browser.close(); }
           JS
       - name: Verify literal Ask evidence and follow-up scope
