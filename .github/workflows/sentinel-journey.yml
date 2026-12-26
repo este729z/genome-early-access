@@ -1,4 +1,4 @@
-name: Activate conditional controls with folder duplicate and saved answer fixtures
+name: Confirm skip focus selected paths and empty result handling
 on:
   push:
     branches: [codex/genome109-integrated-sentinel-20261226]

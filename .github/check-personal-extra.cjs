@@ -46,6 +46,7 @@ async function main(){
       await q('#choose').waitFor({state:'attached'});
       // No disk access. An in-memory FileList supplies stable old dates, directory
       // paths and byte-identical content unavailable in the first flat selection.
+      if(!files.length){await run({p,q,click,own,nav,show});return}
       await p.evaluate(entries=>{
         const data=new DataTransfer();
         for(const [path,body] of entries){
@@ -64,6 +65,52 @@ async function main(){
     } finally {await p.close();}
   }
   try{
+    for(const files of [[],textFiles])await fixture('Skip navigation',files,async({p,q,nav})=>{
+      if(files.length)await nav('home');
+      const skip=q('button.skip');
+      await skip.focus();
+      assert(await skip.evaluate(e=>e===document.activeElement));
+      await p.keyboard.press('Enter');
+      assert(await q('main').evaluate(e=>e===document.activeElement));
+      pass('Skip navigation',files.length?'Files loaded, focus reached main':'Empty workspace, focus reached main');
+    });
+    await fixture('Ask about filtered files',textFiles,async({p,q})=>{
+      await q('#find').fill('nonmatching-test-query');
+      await q('#find').press('Enter');
+      const ask=q('#dxAsk[data-own="investigateList:ask"]');
+      await q('#dxAsk[data-own="investigateList:ask"]:disabled').waitFor();
+      assert.match(await ask.innerText(),/0 files/);
+      await q('#find').fill('Budget');
+      await q('#find').press('Enter');
+      await q('#dxAsk[data-own="investigateList:ask"]:enabled').waitFor();
+      const label=await ask.innerText();
+      assert.match(label,/Ask about [1-4] files?/);
+      await ask.click();
+      await p.waitForURL(base+'#mine-ask');
+      assert(await q('#localQuery').evaluate(e=>e===document.activeElement));
+      pass('Filtered Ask',label+' focused Ask after an empty search was disabled');
+    });
+    await fixture('Atlas destination',textFiles,async({q,click,nav})=>{
+      await nav('atlas');
+      await click(q('#browse [data-trace]').first());
+      await click(q('#browse [data-direction-choice="out"]').first());
+      const choices=q('#browse [data-reachable]');
+      if(await choices.count())await click(choices.first());
+      const dest=q('#browse select[data-destination]').first();
+      await dest.waitFor();
+      const contract=dest.locator('option').filter({hasText:'Contract.txt'});
+      assert.equal(await contract.count(),1);
+      const value=await contract.getAttribute('value');
+      await dest.selectOption(value);
+      const trail=q('#browse .rel-trail[data-direction="out"][data-target="'+value+'"]');
+      await trail.waitFor();
+      assert.equal(await dest.inputValue(),value);
+      const stop=trail.locator('[data-route-stop]');
+      assert.equal(await stop.count(),2);
+      assert.match(await stop.first().innerText(),/Budget\.txt/);
+      assert.match(await stop.last().innerText(),/Contract\.txt/);
+      pass('Atlas destination','Outgoing path from Budget.txt to Contract.txt in one link');
+    });
     await fixture('Folder navigation',[['Workspace/North/Brief.txt','North'],['Workspace/South/Plan.txt','South']],async({q,click,own})=>{
       const current=q('#dxPath [aria-current="location"]');
       const root=await current.innerText();
