@@ -12,15 +12,15 @@ Find out what you have, who owns it and what depends on it. Follow a finding fro
 
 ## Try your own files in a minute
 
-[Open an empty workspace](https://este729z.github.io/genome-early-access/#mine). Drop a few files. Look for matching copies, possible versions or a date worth checking. Search for a phrase and open the highlighted passage in a PDF, Word document, spreadsheet, slide deck or text file. No account or installation. Your selection stays in this tab, separate from the sample. Clearing it leaves the originals alone. [Formats and desktop connections](GUIDE.md#connect-a-source).
+[Open an empty workspace](https://este729z.github.io/genome-early-access/#mine). Drop a few files. In **Storage explorer**, switch between **File types** and **Folders**. Choose a colored cell to open its files, filter the dashboard or ask a question about just that group. Search for a phrase and open the highlighted passage in a PDF, Word document, spreadsheet, slide deck or text file. No account or installation. Your selection stays in this tab, separate from the sample. Clearing it leaves the originals alone. [Formats and desktop connections](GUIDE.md#connect-a-source).
 
 ## Explore a fictional company
 
-The [interactive tour](https://este729z.github.io/genome-early-access/) uses twelve simulated sources at Northstar Systems. All names, records and storage figures are illustrative. The browser performs local calculations and uses prepared answers. It requires no sign-in, live connections or access to your files.
+The [interactive tour](https://este729z.github.io/genome-early-access/#demo) uses twelve simulated sources at Northstar Systems. Choose a department and compare growth since July or August. Under **Which sources could fill up?**, change the time horizon. Choose **Investigate this estimate in Ask** to see who owns the sources approaching their limits and which recorded connections to review. All names, records and storage figures are illustrative. The browser performs local calculations and uses prepared answers. It requires no sign-in, live connections or access to your files.
 
 | Start with a question | Follow the evidence |
 | --- | --- |
-| [Where did storage grow fastest?](https://este729z.github.io/genome-early-access/#case-9) | Compare departmental usage over three assessments. |
+| [Where did storage grow fastest?](https://este729z.github.io/genome-early-access/#case-9) | Compare source growth over three snapshots. |
 | [What could break during a migration?](https://este729z.github.io/genome-early-access/#case-6) | Trace order snapshots to warehouse dispatch in [Atlas](https://este729z.github.io/genome-early-access/#atlas). |
 | [Which data is ready for AI?](https://este729z.github.io/genome-early-access/#ai) | Separate cases approved for retrieval from records awaiting review. |
 | [Why did net orders fall?](https://este729z.github.io/genome-early-access/#case-7) | Reconcile the sales update with returns in the ledger. |

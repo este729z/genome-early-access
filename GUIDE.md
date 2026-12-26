@@ -2,13 +2,17 @@
 
 [Use my own data](https://este729z.github.io/genome-early-access/#mine) opens an empty workspace. Choose files, drop a folder or use the folder picker where available. Select a file type or **Extra copies** to narrow the list. Clear filters and search for a phrase, then select a match to read the highlighted text. **Clear workspace** forgets your selection without editing the originals.
 
+**Explore a group.** In **Storage explorer**, choose **Data size** to see which groups occupy the most space or **File count** to see which contain the most files. Select a colored cell where a row meets a size range. Open a file by its path, or choose **Filter dashboard** to recalculate the charts for that subset. The filter appears when a group narrows the current view. **Ask about this group** opens a blank question for the selected files. When available, choose a finding such as **File-to-file links** or **Files with possible deadlines** to see the passages. **Back to dashboard** restores the chart and file page. Use the trail above the charts to go back. **Browse files** opens Explorer.
+
+**Trace a connection.** In Ask, enter `What connects "Plan.txt" and "Budget.csv"?` using two actual filenames. If names repeat, quote their paths. A chain shows who mentions whom. Open each source and check the wording before treating a mention as a dependency. Only the checked text in the question’s scope can support an answer.
+
 The browser compares file bytes. If two selections have the same name and contents but their locations are ambiguous, skip the repeat or confirm that they are separate copies. Files with identical bytes in distinct selected folders remain visible. Byte totals describe selections. They do not measure recoverable disk space.
 
 **Search coverage** appears with your results. Text, Markdown, CSV, TSV, JSON and JSON Lines can be fully searched when all their text fits. Word, PDF, Excel and PowerPoint are partial previews. Scans, embedded objects, charts and other non-text content can be missed. PDF previews cover up to 40 pages. Each preview accepts up to 8 MiB and returns at most 131,072 characters. Unsupported files are searchable by name. Unreadable files and exclusions are counted separately. A search miss does not rule out a match elsewhere.
 
 **Worth exploring** opens the files and passages behind a finding. Storage and exact contents are measured. Shared names, dates, references, version clues and possible sensitive information are suggestions to review, not AI decisions. The browser samples up to 32,000 preview characters per distinct file and four million in total for these suggestions.
 
-Select up to 500 files. GENOME does not upload their contents. Reloading or leaving the page clears the selection. Use the workspace switcher to keep it while exploring the demo. **Continue this investigation on desktop** can save a local text reminder with your search and filters. Keep it private. Select the original source again in the desktop application.
+Select up to **1,500 files per browser workspace**. Comparing two folders supports **500 files total** across the pair. GENOME does not upload their contents. Reloading or leaving the page clears the selection. Use the workspace switcher to keep it while exploring the demo. **Continue this investigation on desktop** can save a local text reminder with your search and filters. Keep it private. Select the original source again in the desktop application.
 
 ## Connect a source
 
@@ -26,7 +30,11 @@ Never enter infrastructure credentials on the public demo page. Provider configu
 
 # Start with a finding
 
-**[Open the interactive tour](https://este729z.github.io/genome-early-access/#demo)**. Choose **All 10 investigations**, select a business question, then open a supporting record. In **Atlas**, choose a relationship to see its evidence. In **Ask**, try “Compare NFS and SMB” and then “Who owns them?”
+**[Open the interactive tour](https://este729z.github.io/genome-early-access/#demo)**. Select a department, then compare **Since July** and **Since August**. Under **Which sources could fill up?**, choose a time horizon. The scenario extends the average monthly change from the selected baseline to September, with usage floored at zero. Each source has its own limit. A source exactly at its limit counts as full and contributes zero excess. Space on one system cannot offset another system’s shortfall in this calculation. Open any row to inspect its source.
+
+Choose **Investigate this estimate in Ask**. The answer keeps the same department, baseline and time horizon. Open **Calculation** for the monthly rate or select a source to check its original measurements. **Who owns them?** and **What could be affected?** focus on sources that could reach their limits. Changing the number of months recalculates the full original selection, including systems that still had space in the previous scenario. The estimate assumes unchanged allocations. A documented connection alone cannot establish an outage.
+
+Choose **All 10 investigations**, select a business question, then open a supporting record. In **Atlas**, choose a relationship to see its evidence. In **Ask**, try “Compare NFS and SMB” and then “Who owns them?”
 
 Northstar Systems is a fictional company. Sentinel is an optional fictional engineering project. All sources and figures are simulated. Browser answers use prepared records and local calculations. No account, model download or connection to your files is needed.
 

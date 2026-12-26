@@ -2361,6 +2361,103 @@ button.gsx-src:focus-visible { outline: 2px solid var(--gsx-teal); outline-offse
 @media (max-width:480px){.plx{padding:.5rem}.plx-proj>summary{flex-direction:column;gap:.1rem}}
 
 
+.ga{--a:#5bf1d0;--g:#2a4753;--m:#b3cad4;--fg:#f3fcff;color:var(--fg);background:linear-gradient(122deg,#102e3b,#091c2a 75%);border:1px solid #264454;border-radius:12px;overflow:hidden;min-width:0;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;box-shadow:0 12px 30px -19px #0a263f88}
+.ga[hidden]{display:none}
+.ga button{font:inherit;color:inherit;line-height:inherit;text-align:left;min-width:0;cursor:pointer;background:transparent;border:0;box-shadow:none;border-radius:4px;transition:background .15s ease}
+.ga button:hover:not(:disabled){background:#224958;color:white}
+.ga button:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+.ga button:disabled{cursor:default;opacity:.8}
+.ga .ga-head,.ga-tabs,.ga-mix,.ga h2,.ga-pick{display:flex;align-items:center;gap:10px}
+.ga .ga-head,.ga h2,.ga-pick{justify-content:space-between}
+.ga .ga-head{padding:12px 18px;flex-wrap:wrap}
+.ga h2{margin:0;color:var(--fg);font:600 15px/1.4 var(--sans);letter-spacing:-.015em;flex-wrap:wrap}
+.ga small,.ga-tabs,.ga-label,.ga-ring span,.ga-heat span{font-size:12px;color:var(--m);letter-spacing:0;font-weight:450}
+.ga-tabs{flex-wrap:wrap;gap:3px}
+.ga-tabs button{padding:7px 10px}
+.ga-tabs button[aria-pressed=true]{background:#215054;color:#9fffe9;font-weight:650}
+.ga-kpis,.ga-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--g)}
+.ga-kpis>div,.ga .ga-kpis>button,.ga-grid>div,.ga-matrix,.ga-inspect:not(:empty){padding:16px 20px}
+.ga-kpis>div,.ga .ga-kpis>button{color:var(--m);font-size:12px}
+.ga-kpis strong{display:block;font-size:clamp(21px,2.5vw,32px);letter-spacing:-.04em;color:var(--fg);line-height:1.3;margin:4px 0;overflow-wrap:anywhere}
+.ga-kpis>:first-child strong,.ga-inspect .link{color:var(--a)}
+.ga-kpis>*+*,.ga-grid>div+div{border-left:1px solid var(--g)}
+.ga-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ga-grid>div{display:flex;flex-direction:column;gap:12px}
+.ga-area{margin:auto 0;width:100%;max-height:265px}
+.ga-area text{font:500 12px var(--sans);text-anchor:middle;fill:#daedf3}
+.ga-mix{gap:5%;flex:1}
+.ga-ring{position:relative;width:38%;max-width:180px}
+.ga-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ga-ring b{font-size:clamp(12px,1.2vw,17px);color:var(--fg);max-width:65%;line-height:1.2;text-align:center}
+.ga-bars{flex:1;min-width:0}
+.ga-bars button{display:grid;width:100%;grid-template-columns:1fr auto;gap:4px 10px;padding:5px 3px;font-size:12px}
+.ga-bars button span,.ga-source span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ga-bars i,.ga-util i{display:block;height:100%;border-radius:4px}
+.ga-bars span i{display:inline-block;width:7px;height:7px;margin-right:6px}
+.ga em{display:block;grid-column:1/-1;background:#294654;height:5px;border-radius:4px}
+.ga-list{max-height:310px;overflow:auto;scrollbar-color:#487583 #102a37}
+.ga .ga-source{width:100%;display:grid;grid-template-columns:2fr .85fr 1fr 1.2fr 1fr;align-items:center;gap:14px;padding:8px 20px;border-top:1px solid var(--g);text-align:right}
+.ga-source span:first-child{text-align:left;font-weight:600}
+.ga-source small{display:block}
+.ga-source svg{width:80px;justify-self:end}
+.ga-source b,.ga-util,.ga-bars b{font-weight:550}
+.ga-util em{margin:4px 0}
+.ga .ga-label{position:sticky;top:0;background:#153341;z-index:1}
+.ga-matrix,.ga-inspect:not(:empty){border-top:1px solid var(--g)}
+.ga-scroll{overflow:auto;margin-top:10px}
+.ga-heat{display:grid;grid-template-columns:minmax(110px,1.4fr) repeat(6,minmax(80px,1fr));gap:3px;min-width:650px}
+.ga-heat>*{text-align:center;align-content:center;padding:7px 4px;background:#122f3e;font-size:12px}
+.ga-heat button[style]{background:rgba(28,180,157,var(--weight));text-align:center;font-size:12px;font-weight:600;text-shadow:0 1px 2px #0e3448}
+.ga-heat button[style]:hover{outline:1px solid var(--a);outline-offset:-2px}
+.ga .ga-pick{width:100%;padding:9px 4px;overflow-wrap:anywhere;border-bottom:1px solid var(--g)}
+.ga-pick b{white-space:nowrap}
+@media(max-width:1040px){.ga-grid{grid-template-columns:1fr}.ga-grid>div+div{border:0;border-top:1px solid var(--g)}.ga-ring{max-width:156px}}
+@media(max-width:660px){.ga-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ga-kpis>:nth-child(odd){border-left:0}.ga .ga-source{grid-template-columns:1.5fr .8fr .75fr;gap:7px;font-size:12px}.ga-source>:nth-child(2),.ga-source>:nth-child(5){display:none}.ga-kpis>div,.ga .ga-kpis>button,.ga-grid>div,.ga-matrix,.ga .ga-head,.ga .ga-source{padding:11px}.ga-bars button{gap:4px}.ga-tabs button{padding:6px}.ga-ring b{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ga button{transition:none}}
+
+#fileAnalytics{scroll-margin-top:7rem}.ga-head>button{color:var(--a);padding:5px}.ga .ga-heat button[style]{background:rgba(12,130,119,var(--weight))}
+
+.ga-scenario{border-top:1px solid var(--g);padding:16px 20px}
+.ga-scenario .ga-head{padding:0 0 8px}
+.ga-scenario p{font:400 13px/1.55 var(--sans);color:var(--m);margin:0 0 4px}
+.ga-scenario p strong{color:var(--fg);font-size:16px}
+.ga .ga-key,.ga .ga-breadcrumb{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ga .ga-breadcrumb{padding:12px 18px;background:#193c4a;overflow-wrap:anywhere}
+.ga .ga-breadcrumb button:last-child,.ga .ga-key span:last-child{margin-left:auto}
+.ga .ga-breadcrumb button,.ga-inspect>button.link{color:var(--a);padding:6px}
+.ga .ga-key{color:var(--m);font-size:12px;margin-top:13px}
+.ga .ga-key span:nth-child(3){color:#ffbd71}
+.ga .ga-prow{display:grid;width:100%;padding:8px 0;grid-template-columns:1.2fr 3fr 1fr;align-items:center;gap:16px}
+.ga-prow span:last-child{text-align:right}
+.ga-prow small{display:block}
+.ga-rangebar{position:relative;height:11px;border-radius:2px;background:#284952}
+.ga-rangebar i{position:absolute;top:0;left:0;height:100%;background:#2ab6a0}
+.ga-rangebar i.ga-excess{background:#ffbd71}
+.ga-rangebar i.ga-cap{background:#dceef3;height:19px;width:2px;top:-4px;transform:translateX(-1px)}
+.ga-rangebar i.ga-now{top:50%;height:9px;width:9px;border-radius:50%;transform:translate(-50%,-50%);background:white;box-shadow:0 0 0 2px #183a45}
+.ga .ga-scenario details{padding:0;background:none;border:0;color:inherit}
+.ga .ga-scenario summary{cursor:pointer;color:var(--a);font-size:13px;padding:8px 0}
+@media(max-width:620px){.ga .ga-prow{grid-template-columns:1fr auto;gap:9px}.ga .ga-rangebar{grid-column:1/-1;grid-row:2;margin:0 5px 5px}.ga-scenario{padding:14px}}
+
+.ga-reasons{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ga-reasons:empty{display:none}
+.ga .ga-reasons button{padding:8px 12px;color:var(--fg);background:#193c4a}
+.ga-reasons strong{color:var(--a);font-size:16px;margin-right:5px}
+
+.ga .ga-investigate{color:var(--a);padding:10px 0 2px;font-weight:650}
+.ga-answer{margin:12px 0}
+.ga-answer ul{list-style:none;padding:0;margin:0}
+.ga-answer li{border-top:1px solid var(--line);padding:8px 0}
+.ga-answer li>button{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto;align-items:center;gap:18px;width:100%;padding:6px 0;font-variant-numeric:tabular-nums}
+.ga-answer button span:last-child{text-align:right}
+.ga-answer small{display:block;color:var(--muted)}
+.ga-answer details{background:transparent;padding:0;border:none;font-size:13px}
+.ga-answer summary{cursor:pointer;color:var(--teal)}
+.ga-answer .ga-rule{display:flex;height:9px;background:var(--line);border-radius:4px;overflow:hidden}
+.ga-rule i:first-child{background:var(--teal)}
+.ga-rule i:last-child{background:repeating-linear-gradient(120deg,#b95613 0 3px,#f5b55d 3px 5px)}
+@media(max-width:640px){.ga-answer li>button{grid-template-columns:1fr auto;gap:6px}.ga-answer .ga-rule{grid-column:1/-1;grid-row:2}}
+
 .gd-check{--bg:#f2fbfa;--fg:#0b3b38;--ac:#0f766e;--bd:#99d6cf;
   display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;
   padding:.6rem .8rem;border:1px solid var(--bd);border-radius:6px;
@@ -3803,6 +3900,16 @@ h2 .ldx-n{color:var(--n)}h2 .ldx-z{color:var(--mu)}
 .ls .ldx-f button[aria-pressed=true]{background:var(--ac);color:var(--bg)}
 @media(max-width:36rem){.ls .ls-chart li{grid-template-columns:auto minmax(0,1fr)}.ls .ls-order{grid-row:span 2}.ls .ls-total{grid-column:2;display:flex;text-align:start;align-items:center;gap:1rem}.ls .ls-total button{width:auto}}
 
+.ls-plan{margin-block:1rem;padding-block:.8rem;border-block:1px solid var(--ln)}
+.ls-plan summary{cursor:pointer;font-weight:650}
+.ls-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.7rem;margin-block:.8rem}
+.ls-fields label{display:flex;flex-direction:column;justify-content:space-between;gap:.3rem;min-width:0}
+.ls-fields :is(input,select){width:100%;box-sizing:border-box;min-width:0}
+.ls-plan button[data-own^="listedSeriesRunway"]{display:block;margin-block:.7rem;background:var(--ac);color:var(--bg);padding:.65rem 1rem}
+.ls-plan ul{list-style:none;padding:0}
+.ls-plan li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--ln);padding-block:.65rem}
+.ls-plan strong{display:block;font-variant-numeric:tabular-nums}
+
 .inv-shifts{color:inherit;font:inherit;margin:1em 0}
 .inv-shifts h3{font-size:1.05em;margin:0 0 .25em}
 .inv-shifts-note{margin:0 0 .5em;opacity:.8;font-size:.9em}
@@ -4937,7 +5044,28 @@ if(typeof self!=='undefined'&&typeof document==='undefined'){
 }
 export {runPdfTask};
 </script>
-<script>
+<script>// Read-only visual encodings shared by guided and personal analytics.
+const GenomeCharts=(()=>{
+ const colors=['#46e1bf','#75b7ff','#c1a0ff','#ffbd71','#f489a3','#a8dc78','#77d3df','#acb9c6'];
+ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function ring(parts,label,unit){
+  const sum=parts.reduce((n,x)=>n+x.value,0);
+  let start=0;
+  const arcs=parts.map((part,i)=>{
+   const length=sum?100*part.value/sum:0,offset=start;start+=length;
+   return length?'<circle pathLength="100" cx="70" cy="70" r="57" stroke="'+colors[i%8]+'" stroke-dasharray="'+Math.max(length*.94,length-.7)+' 100" stroke-dashoffset="'+(-offset)+'"/>':'';
+  }).join('');
+  return '<div class="ga-ring"><svg viewBox="0 0 140 140" aria-hidden="true"><g transform="rotate(-90 70 70)" fill="none" stroke-width="15"><circle cx="70" cy="70" r="57" stroke="#244650"/>'+arcs+'</g></svg><span><b>'+esc(label)+'</b>'+esc(unit)+'</span></div>';
+ }
+ function bars(parts,format,action){
+  const max=Math.max(1,...parts.map(x=>x.value));
+  return '<div class="ga-bars">'+parts.map((p,i)=>'<button type="button" '+action(p,i)+'><span><i style="background:'+colors[i%8]+'"></i>'+esc(p.name)+'</span><b>'+esc(format(p.value))+'</b><em><i style="width:'+100*p.value/max+'%;background:'+colors[i%8]+'"></i></em></button>').join('')+'</div>';
+ }
+ return {colors,esc,ring,bars};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=GenomeCharts;
+
+
 /* Local, bounded preview extraction for the synthetic personal workspace.
  * No document code is executed; the returned strings are untrusted display text.
  */
@@ -7728,6 +7856,9 @@ function investigateSelection(selection,question){
  personalQuestion=question;
  one('localQuery').value=personalQuestion;
  showPersonalAsk();
+ if(!question){
+  const field=one('localQuery');field.focus({preventScroll:true});field.scrollIntoView?.({block:'center'});return;
+ }
  const answer=one('localAnswer');answer.tabIndex=-1;answer.focus();answer.scrollIntoView?.({block:'start'})
 }
 function reviewLinkPairs(ids){
@@ -8705,7 +8836,7 @@ document.addEventListener('input',e=>{
 function shell(){
 return '<div class="minehead" id="myHeading"><h1>My workspace</h1><div class="actions">'+button('add','Add data','primary')+button('clear','Clear workspace')+'</div></div>'+
 '<section class="drop" id="drop">'+welcome(controls)+'<input hidden id="choose" type="file" multiple><input hidden id="dirs" type="file" webkitdirectory multiple></section>'+
-setup+'<div id="work" role="status" aria-live="polite"></div>'+directoryShell()+'<section id="nextAction" hidden></section><section id="totals"></section><details id="folderReview" hidden></details><section id="localAsk" hidden>'+button('dxJump:explore','Back to files','dx-link')+'<h2><label id="dxAskLabel" for="localQuery">Ask about all files</label></h2><div id="dxAskMode"></div><div class="actions"><input type="search" id="localQuery" maxlength="200" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Show deadlines or find “budget”">'+button('askLocal:manual','Ask','primary')+'</div><div id="localSuggestions" class="actions"></div><div id="pinnedQuestions"></div><div id="evidenceShelf" tabindex="-1" hidden></div><div id="localAnswer" aria-live="polite"></div></section><section id="findings" hidden></section>'+
+setup+'<div id="work" role="status" aria-live="polite"></div><section class="ga" id="fileAnalytics" aria-label="Personal storage analytics" hidden></section>'+directoryShell()+'<section id="nextAction" hidden></section><section id="totals"></section><details id="folderReview" hidden></details><section id="localAsk" hidden>'+button('dxJump:explore','Back to files','dx-link')+'<h2><label id="dxAskLabel" for="localQuery">Ask about all files</label></h2><div id="dxAskMode"></div><div class="actions"><input type="search" id="localQuery" maxlength="200" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Show deadlines or find “budget”">'+button('askLocal:manual','Ask','primary')+'</div><div id="localSuggestions" class="actions"></div><div id="pinnedQuestions"></div><div id="evidenceShelf" tabindex="-1" hidden></div><div id="localAnswer" aria-live="polite"></div></section><section id="findings" hidden></section>'+
 handoff+
 '<details><summary>What can I search? How are files handled?</summary><p>Text, Markdown, CSV, TSV, JSON, JSON Lines, PDF text, Word (.docx), Excel (.xlsx) and PowerPoint (.pptx) up to 8 MiB. Search covers the extracted preview (up to 131,072 characters per file). Larger, unsupported or unreadable files still count toward storage. PDF previews check the first 40 pages at most. For OCR and deeper analysis use <a href="#download">GENOME desktop</a>.</p><p>Up to 1,500 files per workspace. Text analysis shares the same total budget across all files. Duplicate checks compare actual bytes, even when names differ. Sizes reflect selected file contents, not physical space saved. Folders come from the paths your browser supplies. Empty folders and unselected files are omitted. Repeated selections are not proof of separate disk copies. <a href="./pdfjs/LICENSE" target="_blank" rel="noopener">PDF.js license</a>.</p><p>Selections stay in memory while you switch between My workspace and the demo. No saved browser database, server processing or external AI. Removing a file here never changes the original.</p></details>';
 }
@@ -8955,20 +9086,7 @@ function currentRecordMention(row, file, position) {
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={recordMentionAsk,currentRecordMention};
 
-// Use only complete, uniquely identified tables inside the current Ask selection.
-function comparableSheets(scope,index){
- return scope.filter(f=>!f.cut&&(f.coverage==null||f.coverage==='full')&&(f.searchText==null||f.searchText===f.text)&&index?.get(f.id)?.identities?.size&&/\.(csv|tsv)$/i.test(f.path));
-}
-function reconcileSheets(scope,index,order){
- const sheets=comparableSheets(scope,index);
- const files=sheets.map(f=>({id:f.id,name:f.path}));
- const stop=next=>({files,title:'Choose two comparable tables',next,rows:[],pair:null});
- if(sheets.length!==2)return stop(sheets.length>2?'Choose the original and comparison file.':'Use two complete CSV or TSV files with a unique record ID column. Check for duplicate IDs or limited previews.');
- if(order && (order.length!==2 || order[0]===order[1] || !order.every(id=>sheets.some(f=>f.id===id))))return stop('Choose the original pair again. The selected files have changed.');
- if(order?.[0]===sheets[1].id)sheets.reverse();
- const [a,b]=sheets, left=index.get(a.id),right=index.get(b.id);
- if(left.keyColumn!==right.keyColumn)return stop('Choose files with the same ID column. These use '+left.keyColumn+' and '+right.keyColumn+'.');
- function records(f,table){
+function reconciliationRecords(f,table){
   const rows=new Map();
   const fits=(x,raw)=>Number.isSafeInteger(x.start)&&x.start>=0&&x.end===x.start+raw.length&&f.text?.slice(x.start,x.end)===raw;
   for(const [key,id] of table.identities){
@@ -8987,7 +9105,97 @@ function reconcileSheets(scope,index,order){
   }
   return rows;
  }
- const A=records(a,left),B=records(b,right);
+
+function reconcileAcross(scope,sheets,index,files){
+ const keyColumn=index.get(sheets[0].id).keyColumn;
+ if(!keyColumn||!sheets.every(f=>index.get(f.id).keyColumn===keyColumn))return null;
+ const byKey=new Map(),allRows=[],summary={changed:0,missing:0,uncompared:0,agree:0};
+ const type=keyColumn.replace(/ (?:number|id|no\.?|#)$/,'');
+ for(const [i,f] of sheets.entries()){
+  const rows=reconciliationRecords(f,index.get(f.id));
+  if(!rows)return null;
+  for(const [key,record] of rows){
+   if(!byKey.has(key))byKey.set(key,new Map());
+   byKey.get(key).set(i,record);
+  }
+ }
+ for(const [key,found] of byKey){
+  const fields=new Map(),title=keyColumn+' '+key,record={type,id:key};
+  function add(category,field,hits,absent=[]){
+   allRows.push({kind:'reconcile',category,title,record,field,hits,absent});
+  }
+  const missing=files.flatMap((_,i)=>found.has(i)?[]:[i]);
+  const ids=Array.from(found.values(),r=>r.id);
+  if(missing.length){
+   summary.missing++;
+   add('missing','ID listed in '+found.size+' of '+files.length+' tables',ids,missing);
+  }
+  if(found.size<2)continue;
+  for(const [i,r] of found)for(const [name,hit] of r.fields){
+   const field=JSON.stringify([name,!!hit.status]);
+   if(!fields.has(field))fields.set(field,new Map());
+   fields.get(field).set(i,hit);
+  }
+  let conflict=false,unpaired=false;
+  if(!fields.size){unpaired=true;add('uncompared','No comparable fields indexed',ids)}
+  for(const values of fields.values()){
+   const hits=[...values.values()],name=hits[0].column;
+   const distinct=new Set(hits.map(hit=>comparedCell(hit.raw,hit.status)));
+   if(distinct.size>1){
+    conflict=true;
+    add('changed',name+' · '+distinct.size+' different values',hits);
+   }
+   if(values.size!==found.size){
+    unpaired=true;
+    add('uncompared',name+' · no comparable cell in some rows',
+      [...found].map(([i,r])=>values.get(i)||r.id));
+   }
+  }
+  if(conflict)summary.changed++;
+  if(unpaired)summary.uncompared++;
+  if(!conflict&&!unpaired&&!missing.length){
+   summary.agree++;
+   add('agree','Same indexed fields in all tables',ids);
+  }
+ }
+ const categories=['changed','missing','uncompared','agree'];
+ allRows.sort((a,b)=>categories.indexOf(a.category)-categories.indexOf(b.category));
+ const filter=allRows[0]?.category||'changed';
+ return {files,pair:null,matrix:true,contextIds:scope.map(f=>f.id),
+  hasDocuments:scope.some(f=>!/\.(csv|tsv)$/i.test(f.path)),summary,allRows,filter,
+  tableSources:sheets.map(item=>({item,text:item.text,search:item.searchText,source:item.file,id:item.id,path:item.path})),
+  rows:allRows.filter(row=>row.category===filter),
+  title:summary.changed?summary.changed+' record'+(summary.changed===1?' has':'s have')+' conflicting values':'No conflicts in comparable indexed fields',
+  next:byKey.size+' distinct IDs across '+files.length+' tables. Only exact IDs, indexed statuses and numbers with matching fields and units were compared. Check IDs refer to the same records. Agreement does not establish authority.'};
+}
+// Use only complete, uniquely identified tables inside the current Ask selection.
+function comparableSheets(scope,index){
+ return scope.filter(f=>!f.cut&&(f.coverage==null||f.coverage==='full')&&(f.searchText==null||f.searchText===f.text)&&index?.get(f.id)?.identities?.size&&/\.(csv|tsv)$/i.test(f.path));
+}
+function reconcileSheets(scope,index,order,question=''){
+ const sheets=comparableSheets(scope,index);
+ const files=sheets.map(f=>({id:f.id,name:f.path}));
+ const stop=next=>({files,title:'Choose two comparable tables',next,rows:[],pair:null});
+ const total=scope.filter(f=>/\.(csv|tsv)$/i.test(f.path)).length;
+ if(!order&&total>2&&sheets.length===2)return stop('Only two tables have complete, unique record IDs. Select those two files explicitly to compare them without the others.');
+ if(!order&&!/\bcompare (?:the )?two\b/i.test(question)&&sheets.length>=3&&sheets.length<=12&&new Set(sheets.map(f=>f.id)).size===sheets.length&&
+    total===sheets.length){
+  const matrix=reconcileAcross(scope,sheets,index,files);
+  if(matrix){
+   if(/\bwhich records are missing\b/i.test(question)){
+    const count=matrix.summary.missing;
+    matrix.title=count?count+' '+(count===1?'ID is':'IDs are')+' missing from at least one table':'All tables list the same IDs';
+    if(count)reconciliationSelect(matrix,'missing');
+   }
+   return matrix;
+  }
+ }
+ if(sheets.length!==2)return stop(sheets.length>2?'Choose the original and comparison file.':'Use two complete CSV or TSV files with a unique record ID column. Check for duplicate IDs or limited previews.');
+ if(order && (order.length!==2 || order[0]===order[1] || !order.every(id=>sheets.some(f=>f.id===id))))return stop('Choose the original pair again. The selected files have changed.');
+ if(order?.[0]===sheets[1].id)sheets.reverse();
+ const [a,b]=sheets, left=index.get(a.id),right=index.get(b.id);
+ if(left.keyColumn!==right.keyColumn)return stop('Choose files with the same ID column. These use '+left.keyColumn+' and '+right.keyColumn+'.');
+ const A=reconciliationRecords(a,left),B=reconciliationRecords(b,right);
  if(!A||!B)return stop('These files changed. Select them again to refresh the comparison.');
  const type=left.keyColumn.replace(/ (?:number|id|no\.?|#)$/,'');
  const summary={matched:0,changed:0,leftOnly:0,rightOnly:0,uncompared:0},allRows=[],groups=new Map();
@@ -9043,13 +9251,19 @@ function reconcileSheets(scope,index,order){
 }
 function reconciliationCurrent(answer,items,allowed){
  const tables=answer?.tableSources;
- if(!Array.isArray(tables)||tables.length!==2||!answer.pair)return false;
+ const labels=answer?.matrix?answer.files:answer?.pair;
+ if(!Array.isArray(tables)||!labels||labels.length!==tables.length||(answer.matrix?tables.length<3||tables.length>12:tables.length!==2))return false;
  return tables.every(({item,text,search,source,id,path},i)=>
-  answer.pair[i]?.id===id&&(!allowed||allowed.has(id))&&items.includes(item)&&
+  labels[i]?.id===id&&(!allowed||allowed.has(id))&&items.includes(item)&&
   item.id===id&&item.file===source&&item.path===path&&item.text===text&&item.searchText===search&&
   !item.cut&&(item.coverage==null||item.coverage==='full'));
 }
 function reconciliationSelect(answer,filter){
+ if(answer?.matrix){
+  if(!['changed','missing','uncompared','agree'].includes(filter)||!answer.summary[filter])return false;
+  answer.filter=filter;answer.rows=answer.allRows.filter(row=>row.category===filter);
+  return true;
+ }
  if(!answer?.pair||!Array.isArray(answer.allRows))return false;
  const match=/^movement:(\d+):(up|down|both)$/.exec(filter);
  let rows;
@@ -9199,7 +9413,13 @@ function reconciliationView(answer, esc) {
     if(files.length<=2)return '';
     const opts = files.map((f, i) => `<option value="${esc(String(i))}">${esc(String(f && f.name != null ? f.name : i))}</option>`).join('');
     const sel = (nm, lb) => `<label>${lb}<select name="${nm}" required><option value="" disabled selected>Choose file</option>${opts}</select></label>`;
-    return `<section class="rv" aria-labelledby="rvH"><h2 id="rvH">Compare two files</h2><p>Select file A and file B to reconcile.</p><form id="reconcileForm">${sel('left', 'File A')}${sel('right', 'File B')}<button type="submit">Compare</button></form></section>`;
+    const picker=`<section class="rv" aria-labelledby="rvH"><h2 id="rvH">Compare two files</h2><p>Select file A and file B to reconcile.</p><form id="reconcileForm">${sel('left', 'File A')}${sel('right', 'File B')}<button type="submit">Compare</button></form></section>`;
+    if(!a.matrix)return picker;
+    const labels=[['changed','Conflicting values'],['missing','IDs missing from some tables'],['uncompared','Fields to review'],['agree','Indexed fields agree']];
+    const buttons=labels.filter(([k])=>n(k)).map(([k,label])=>'<button type="button" data-own="reconcileFilter:'+k+'" aria-pressed="'+(a.filter===k)+'">'+label+' ('+fmt(n(k))+')</button>').join('');
+    return '<section class="rv" aria-label="Cross-table comparison"><div class="m">'+buttons+'</div>'+
+      '<small>Counts are distinct IDs. A record may need review in more than one category.</small>'+
+      '<details><summary>Table paths and two-file comparison</summary><ol>'+files.map(f=>'<li><bdi>'+esc(f.name)+'</bdi></li>').join('')+'</ol>'+picker+'</details></section>';
   }
   const [A, B] = a.pair, nm = f => esc(String(f && f.name != null ? f.name : f));
   const ch = n('changed'), uc = n('uncompared'), lo = n('leftOnly'), ro = n('rightOnly');
@@ -9629,7 +9849,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
    return null;
   }
   for(let i=0;i<patterns.length;i++){
-   const re=patterns[i];re.lastIndex=expand&&terms.length===1?occurrenceStart:0;
+   const re=patterns[i];re.lastIndex=expand?occurrenceStart:0;
    const hit=next(i);first.push(hit);
    if(hit)hits.push(hit);
    else if(!query.textOnly&&!query.contentOnly&&!query.proximity&&re.test(f.path||''))hits.push({id:f.id,start:0,end:0,phrase:terms[i],pathOnly:true,path:f.path});
@@ -9668,13 +9888,18 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
       // Preserve the exact original passage when exploring additional occurrences.
       const prior=passages[passages.length-1];
       if(start>=prior.end){
-       if(passages.length===8){capped=true;break}
+       if(passages.length===8){capped=true;nextStart=start;break}
        passages.push(candidate);
       }else if(prior!==passage&&end-start<prior.end-prior.start)passages[passages.length-1]=candidate;
      }
     }
     if(budget--<=0||remaining<=0){limited++;capped=true;break}
     remaining--;
+    // Later matches cannot reduce the right edge. Skip starts that could
+    // never fit in 240 characters or that precede the rightmost source unit.
+    const latestSpan=spans?Math.max(...first.map(hit=>hit.span)):0;
+    const floor=Math.max(end-240,spans?.[latestSpan]?.start??0);
+    if(floor>patterns[low].lastIndex)patterns[low].lastIndex=floor;
     first[low]=next(low);if(!first[low])break;
    }
   }
@@ -9714,9 +9939,9 @@ function expandPassages(row,file,terms){
  const extra=phraseAnswer({terms,all:true},[file],true).rows[0];
  if(!extra?.passage||extra.passage.start!==row.passage.start||extra.passage.end!==row.passage.end)return;
  row.passages=extra.passages;row.activePassage=0;row.limited=extra.limited;
- if(terms.length===1&&extra.nextStart!=null){
+ if(extra.nextStart!=null){
   Object.defineProperty(row,'occurrences',{value:{file,path:file.path,text:file.text,search:file.searchText,spans:file.spans,
-   term:terms[0],starts:[row.passage.start],next:extra.nextStart}});
+   terms:terms.slice(),starts:[row.passage.start],next:extra.nextStart}});
  }
 }
 // Keep only page offsets. Resume at the next verified match (including overlaps)
@@ -9724,13 +9949,13 @@ function expandPassages(row,file,terms){
 function pageOccurrences(row,file,passages,direction){
  const state=row?.occurrences;
  if(!state||!file||state.file!==file||state.path!==file.path||state.text!==file.text||
-    state.search!==file.searchText||state.spans!==file.spans||passages?.terms?.length!==1||
-    passages.terms[0]!==state.term||!currentPhraseEvidence(row,file,passages))return false;
+    state.search!==file.searchText||state.spans!==file.spans||passages?.terms?.length!==state.terms.length||
+    state.terms.some((term,i)=>term!==passages.terms[i])||!currentPhraseEvidence(row,file,passages))return false;
  const back=direction==='prev';
  if(!back&&direction!=='next')return false;
  const start=back?state.starts.at(-2):state.next;
  if(!Number.isSafeInteger(start)||start<0||start>=file.text.length)return false;
- const result=phraseAnswer({terms:[state.term],contentOnly:true,all:true},[file],true,start).rows[0];
+ const result=phraseAnswer({terms:state.terms,contentOnly:true,all:true,proximity:state.terms.length>1},[file],true,start).rows[0];
  if(result?.passage?.start!==start||!result.passages.every(p=>passageStillVisible(p,file)))return false;
  if(back){
   if(result.nextStart!==state.starts.at(-1))return false;
@@ -9872,6 +10097,7 @@ function passageNavigator(row, index, file, esc) {
   const spans = Array.isArray(file && file.spans) ? file.spans : [];
   const id = esc(String(index));
   let a = num(row.activePassage); if (!(a >= 0 && a < n)) a = 0;
+  const offset=row.occurrences?(row.occurrences.starts.length-1)*8:0;
   const items = ps.map((p, i) => {
     const s = Math.max(0, num(p && p.start)), e = Math.min(t.length, num(p && p.end));
     const hits = Array.isArray(p && p.hits) ? p.hits : [];
@@ -9884,16 +10110,20 @@ function passageNavigator(row, index, file, esc) {
     const sp = spans.find(x => x && num(x.start) <= s && e <= num(x.end));
     const cur = i === a ? ' aria-current="true"' : '';
     return `<li><button type="button" class="pn-item" data-own="passageAt:${id}:${i}"${cur}>` +
-      `<span class="pn-meta"><span class="pn-n"><span class="sr">Passage </span>${i + 1}</span>` +
+      `<span class="pn-meta"><span class="pn-n"><span class="sr">Passage </span>${offset + i + 1}</span>` +
       (sp && sp.label != null ? `<span class="pn-page">${esc(String(sp.label))}</span>` : '') +
       `<span>${hits.length} ${hits.length === 1 ? 'hit' : 'hits'}</span></span>` +
       (snip ? `<span class="pn-snip">${esc(snip)}</span>` : '') +
       `</button></li>`;
   }).join('');
-  const more = row.limited ? ' · more may exist' : '';
+  const next = row.occurrences?.next != null;
+  const more = next ? '+' : row.limited ? ' · search limit reached' : '';
+  const controls = (offset || next) ? '<div class="gap-btns" role="group" aria-label="More passages in this file">' +
+    (offset ? '<button type="button" class="gap-btn" data-own="occurrencePage:'+id+':prev">Previous passages</button>' : '') +
+    (next ? '<button type="button" class="gap-btn" data-own="occurrencePage:'+id+':next">Next passages</button>' : '') + '</div>' : '';
   return `<div class="pn" role="group" aria-label="Matching passages"><details open>` +
-    `<summary>Passage ${a + 1} of ${n}${more}</summary>` +
-    `<ol class="pn-rail">${items}</ol>` +
+    `<summary>Passage ${offset + a + 1} of ${offset + n}${more}</summary>` +
+    `<ol class="pn-rail">${items}</ol>${controls}` +
     `</details></div>`;
 }
 
@@ -10992,6 +11222,112 @@ function fileConditionForm(){
 <small role="alert"></small></form><small>Dates include both days. Files without a known modification date are excluded when you filter by date.</small></details>`;
 }
 
+// Only consume an entire relationship question. A phrase search or extra
+// condition must never silently become a different investigation.
+function askRouteQuery(question) {
+ const q=String(question).trim().replace(/[?？]$/u,'').trim();
+ const names=q.match(/^(?:how (?:is|are)|is|are)\s+("[^"]+"|“[^”]+”|.+?)\s+(?:connected|linked|related)\s+to\s+(.+)$/iu) ||
+   q.match(/^(?:what (?:connects|links)|(?:show |trace )?(?:the )?(?:relationship|connection|links?|path) between|how are)\s+("[^"]+"|“[^”]+”|.+?)\s+and\s+(.+?)(?:\s+(?:connected|linked|related))?$/iu);
+ if(!names)return null;
+ const pair=names.slice(1).map(v=>{
+  const quoted=v.trim().match(/^(?:"([^"]+)"|“([^”]+)”)$/u);
+  if(quoted)return quoted[1]||quoted[2];
+  return /^[^"“”]+\.[\p{L}\d]{1,16}$/u.test(v.trim())?v.trim():null;
+ });
+ return pair.every(Boolean)?pair:null;
+}
+
+function routeAnswer(pair,files,links,shortest,valid) {
+ const empty=(title,next)=>({title,next,rows:[]});
+ const normalize=s=>s.normalize('NFC').replace(/\\/g,'/').toLowerCase();
+ const ids=new Map(files.map(f=>[f.id,f]));
+ if(ids.size!==files.length)return empty('Selection changed','Select these files again.');
+ const endpoints=[];
+ for(const name of pair){
+  const key=normalize(name);
+  const found=files.filter(f=>normalize(key.includes('/')?f.path:f.file.name)===key);
+  if(!found.length)return empty('No match for “'+name+'” in this selection','Check the filename, extension and folder.');
+  if(found.length>1)return {title:'Which “'+name+'” do you mean?',next:'Use the full folder path in quotes. If paths repeat, narrow your selection first.',
+   rows:found.map(f=>({kind:'routeChoice',title:f.path,reason:'Selection '+f.id,hits:[{id:f.id,start:0,end:0}]}))};
+  endpoints.push(found[0]);
+ }
+ const [a,b]=endpoints;
+ if(a===b)return empty('Both names point to the same file','Choose two different documents.');
+ const incoming=new Map(),outgoing=new Map();
+ function add(map,id,other,edge){
+  if(!map.has(id))map.set(id,new Map());
+  if(!map.get(id).has(other))map.get(id).set(other,edge);
+ }
+ for(const row of links){
+  if(row.kind!=='reference'||row.hits?.length!==2||row.moreMentions?.length)continue;
+  const [hit,target]=row.hits,from=ids.get(hit.id),to=ids.get(target.id);
+  if(!from||!to||from===to||!valid(from,hit))continue;
+  const edge={from,to,hit};
+  add(incoming,to.id,from.id,edge);
+  add(outgoing,from.id,to.id,edge);
+ }
+ const graph=new Map([...incoming].map(([id,m])=>[id,[...m.values()]]));
+ function chain(start,end){
+  const {next}=shortest(graph,new Map([[end.id,0]])),path=[];
+  for(let f=start;f!==end;){
+   const edge=next.get(f.id)?.[0];
+   if(!edge)return [];
+   path.push(edge);f=edge.to;
+  }
+  return path;
+ }
+ const rows=[];
+ function show({from,to,hit},reason){
+  rows.push({kind:'reference',title:from.file.name+' → '+to.file.name,reason,
+   hits:[{id:from.id,start:hit.start,end:hit.end,raw:from.text.slice(hit.start,hit.end)},{id:to.id,start:0,end:0}]});
+ }
+ const forward=chain(a,b),reverse=chain(b,a);
+ const limit='Based on unambiguous filename mentions in checked text. A mention alone does not prove a dependency.';
+ if(forward.length||reverse.length){
+  for(const path of [forward,reverse])path.forEach((edge,i)=>show(edge,
+   path.length===1?'Direct mention':path[0].from.file.name+' · Step '+(i+1)+' of '+path.length));
+  const path=forward.length?forward:reverse;
+  return {rows,title:forward.length&&reverse.length?'References run in both directions':
+   path[0].from.file.name+(path.length===1?' names ':' links through '+(path.length-1)+' other '+(path.length===2?'file':'files')+' to ')+path.at(-1).to.file.name,
+   next:'Showing a shortest path for each direction found. '+limit};
+ }
+ for(const map of [outgoing,incoming]){
+  const right=map.get(b.id);
+  if(!right)continue;
+  for(const [id,edge] of map.get(a.id)||[]){
+   if(!right.has(id))continue;
+   const reason=map===outgoing?'Both name '+edge.to.file.name:edge.from.file.name+' names both files';
+   show(edge,reason);show(right.get(id),reason);
+  }
+ }
+ const count=rows.length/2;
+ return count?{rows,title:count+(count===1?' shared connection':' shared connections'),next:'No directed path found. '+limit}:
+  empty('No reference path found in the checked text',limit+' Unread files or ambiguous names may hide connections.');
+}
+// Offer a real two-hop investigation before falling back to a direct mention.
+function askRouteSuggestion(files,links,valid){
+ const ids=new Map(files.map(f=>[f.id,f])),names=new Map(),edges=[],out=new Map();
+ const key=name=>name.normalize('NFC').toLowerCase();
+ for(const f of files)names.set(key(f.file.name),(names.get(key(f.file.name))||0)+1);
+ for(const row of links){
+  if(row.kind!=='reference'||row.hits?.length!==2||row.moreMentions?.length)continue;
+  const [hit,target]=row.hits,a=ids.get(hit.id),b=ids.get(target.id);
+  if(!a||!b||a===b||!valid(a,hit))continue;
+  edges.push([a,b]);
+  if(!out.has(a))out.set(a,b);
+ }
+ const label=f=>names.get(key(f.file.name))===1?f.file.name:f.path;
+ function question(a,b){
+  if(!b||a===b||/["“”\r\n]/u.test(label(a)+label(b)))return '';
+  const q='What connects "'+label(a)+'" and "'+label(b)+'"?';
+  return q.length<=200?q:'';
+ }
+ for(const [a,b] of edges){const q=question(a,out.get(b));if(q)return q}
+ for(const [a,b] of edges){const q=question(a,b);if(q)return q}
+ return '';
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={askRouteQuery,routeAnswer,askRouteSuggestion};
+
 function sensitivityAnswer(index,files){
  const rows=[];let full=0,partial=0,flagged=0;
  for(const file of files){
@@ -11147,6 +11483,7 @@ function followIntent(question){
  return '';
 }
 function followScope(answer){
+ if(answer?.kind==='route'&&answer.rows[0]?.kind==='reference')return {ids:new Set(answer.rows.flatMap(row=>row.hits.map(hit=>hit.id))),question:answer.question,route:true};
  if(answer?.kind==='connections'&&answer.file){
   const ids=new Set([answer.file.id]);
   for(const row of answer.rows){
@@ -11867,22 +12204,33 @@ function showPersonalAsk(){
  const heading=one('dxAskLabel'),mode=one('dxAskMode');
  if(heading)heading.textContent=locked?'Ask about '+previousScope.ids.size+(previousScope.ids.size===1?' chosen file':' chosen files'):'Ask about all files';
  if(mode)mode.innerHTML='<span class="quiet">Local checks, without AI</span>'+(locked?' '+button('resetLocal','Switch to all files','link'):'');
+ if(mode&&previousScope?.dashboard&&currentDashboardOrigin(previousScope.dashboard,items)){
+  mode.innerHTML+='<div class="actions">'+button('gaReturn:0','Back to dashboard','secondary')+
+   '<span>From <bdi>'+h(previousScope.dashboard.name)+'</bdi></span></div>';
+ }
  const best=locked?null:recommend();
  const choices=locked?[]:[best,...(hasInvoiceData(items,dateIndex)?['invoiceAging']:[]),...(comparableSheets(items,dateIndex).length>1?['reconcile']:[]),...(referenceHits.some(r=>r.kind==='reference'&&r.hits.length===2)?['referenceRank','moveGroups']:[]),...(items.filter(f=>dateIndex?.get(f.id)?.states?.size).length>1?['statuses']:[]),...(items.filter(f=>dateIndex?.get(f.id)?.values?.size).length>1?['amounts']:[]),...(getObserved('deadline')?['deadlines','nextDays']:[]),...(getObserved('reference')?['references']:[]),...(events.length?['timeline']:[]),...([...groups().values()].some(n=>n>1)?['copies']:[]),...(items.length>1?['largest']:[])];
  function getObserved(kind){return observations.some(o=>o.kind===kind)}
  function lockedChoices(){const ids=previousScope&&previousScope.ids instanceof Set?previousScope.ids:new Set(),inSel=h=>!!h&&ids.has(h.id),asked=typeof personalQuestion==='string'?personalQuestion.trim().toLowerCase():'',sel=items.filter(f=>ids.has(f.id)),selLinks=previousScope.linkMode==='workspace'?referenceHits:selectedReferences(linkReview,sel)??referenceHits,groupCount=new Map();for(const f of sel)if(f.group!=null)groupCount.set(f.group,(groupCount.get(f.group)||0)+1);return [['invoiceAging',()=>hasInvoiceData(sel,dateIndex)],['reconcile',()=>comparableSheets(sel,dateIndex).length>1],['referenceRank',()=>selLinks.some(r=>r.kind==='reference'&&r.hits.length===2&&r.hits.every(inSel))],['moveGroups',()=>selLinks.some(r=>r.kind==='reference'&&r.hits.length===2&&r.hits.every(inSel))],['references',()=>selLinks.some(r=>r.kind==='reference'&&Array.isArray(r.hits)&&r.hits.length>1&&r.hits.every(inSel)&&new Set(r.hits.map(h=>h.id)).size>1)],['deadlines',()=>observations.some(o=>o.kind==='deadline'&&Array.isArray(o.hits)&&o.hits.some(inSel))],['timeline',()=>events.some(e=>Array.isArray(e.hits)&&e.hits.some(inSel))],['copies',()=>[...groupCount.values()].some(n=>n>1)],['largest',()=>sel.length>1]].filter(([key,ok])=>typeof prompts[key]==='string'&&prompts[key].trim().toLowerCase()!==asked&&!(key==='timeline'&&asked==='timeline for these files')&&ok()).map(([key])=>key)}
  one('localSuggestions').innerHTML=(locked?lockedChoices():[...new Set(choices)].filter(key=>personalQuestion||key!==best||!one('nextAction').innerHTML)).slice(0,3).map((key,i)=>button('askLocal:'+key,(i?'':'Suggested · ')+prompts[key],i?'link':'secondary')).join('');
+ if(!personalQuestion&&!inspector&&dateIndex&&referenceHits.length){
+  const chosen=locked?items.filter(f=>previousScope.ids.has(f.id)):items;
+  const links=locked&&previousScope.linkMode!=='workspace'?selectedReferences(linkReview,chosen)??referenceHits:referenceHits;
+  const example=askRouteSuggestion(chosen,links,validMentionRange);
+  if(example)one('localSuggestions').innerHTML+=button('traceExample',h(example),'link');
+ }
  if(!personalQuestion){one('localAnswer').replaceChildren();return}
  
  if(!one('localQuery').value&&!one('localAnswer').hasChildNodes())one('localQuery').value=personalQuestion;
- const impactName=impactTarget(personalQuestion);
- const agingQuery=!impactName&&focusedFile==null&&invoiceQuestion(personalQuestion);
- const recordAsk=!agingQuery&&!impactName&&focusedFile==null&&recordAskQuery(personalQuestion);
- const sizeQuery=!impactName&&focusedFile==null&&!recordAsk&&measuredQuery(personalQuestion);
- const phrases=!impactName&&focusedFile==null&&!recordAsk&&phraseQuery(personalQuestion);
- const range=agingQuery?{label:agingQuery.date}:!impactName&&focusedFile==null&&!sizeQuery&&!phrases&&!recordAsk&&dueWindow(personalQuestion);
- let follow=impactName?'':agingQuery?(agingQuery.scoped?'invoiceAging':''):recordAsk?(recordAsk.scoped?'recordReview':''):phrases?(phrases.scoped?'search':''):sizeQuery?(sizeQuery.scoped?'size':''):range?(range.scoped?(range.invalid?'clarify':'deadlines'):''):focusedFile==null&&followIntent(personalQuestion);
- const intent=impactName?{k:'impact',term:impactName,fileId:focusedFile}:agingQuery?{k:follow&&!previousScope?'unsupported':'invoiceAging'}:recordAsk?{k:follow&&!previousScope?'unsupported':'recordReview',record:recordAsk}:phrases&&!follow?{k:'search'}:sizeQuery&&!follow?{k:'size'}:range&&!follow?{k:range.invalid?'unsupported':'deadlines'}:follow?{k:previousScope&&follow!=='clarify'?follow:'unsupported',term:follow==='search'?followSearch(personalQuestion):follow==='connections'?connectionFollowTarget(personalQuestion):''}:focusedFile!=null?{k:'connections',fileId:focusedFile,term:''}:localIntent(personalQuestion);
+ const routePair=focusedFile==null&&askRouteQuery(personalQuestion);
+ const impactName=!routePair&&impactTarget(personalQuestion);
+ const agingQuery=!routePair&&!impactName&&focusedFile==null&&invoiceQuestion(personalQuestion);
+ const recordAsk=!routePair&&!agingQuery&&!impactName&&focusedFile==null&&recordAskQuery(personalQuestion);
+ const sizeQuery=!routePair&&!impactName&&focusedFile==null&&!recordAsk&&measuredQuery(personalQuestion);
+ const phrases=!routePair&&!impactName&&focusedFile==null&&!recordAsk&&phraseQuery(personalQuestion);
+ const range=agingQuery?{label:agingQuery.date}:!routePair&&!impactName&&focusedFile==null&&!sizeQuery&&!phrases&&!recordAsk&&dueWindow(personalQuestion);
+ let follow=routePair?(locked?'route':''):impactName?'':agingQuery?(agingQuery.scoped?'invoiceAging':''):recordAsk?(recordAsk.scoped?'recordReview':''):phrases?(phrases.scoped?'search':''):sizeQuery?(sizeQuery.scoped?'size':''):range?(range.scoped?(range.invalid?'clarify':'deadlines'):''):focusedFile==null&&followIntent(personalQuestion);
+ const intent=routePair?{k:'route'}:impactName?{k:'impact',term:impactName,fileId:focusedFile}:agingQuery?{k:follow&&!previousScope?'unsupported':'invoiceAging'}:recordAsk?{k:follow&&!previousScope?'unsupported':'recordReview',record:recordAsk}:phrases&&!follow?{k:'search'}:sizeQuery&&!follow?{k:'size'}:range&&!follow?{k:range.invalid?'unsupported':'deadlines'}:follow?{k:previousScope&&follow!=='clarify'?follow:'unsupported',term:follow==='search'?followSearch(personalQuestion):follow==='connections'?connectionFollowTarget(personalQuestion):''}:focusedFile!=null?{k:'connections',fileId:focusedFile,term:''}:localIntent(personalQuestion);
  if(locked&&intent.k==='connections')follow='connections';
  if(locked&&!follow){
   // Only route operations whose inputs can be fully bounded by file identity.
@@ -11910,7 +12258,9 @@ function showPersonalAsk(){
   const evidence=scoped&&['connections','impact'].includes(intent.k)?connectionEvidence(scope,observations,scopeLinks):intent.k==='impact'?scopeLinks:internal?scopeLinks.filter(row=>row.kind==='reference'&&row.hits.length===2&&row.hits.every(hit=>previousScope.ids.has(hit.id))):!scoped&&scopeLinks.length&&(intent.k==='connections'||intent.k==='references')?
    [...observations.filter(row=>row.kind!=='reference'),...scopeLinks]:observations;
 
-  const result=intent.k==='invoiceAging'?invoiceAging(scope,dateIndex,agingQuery):intent.k==='wording'?sharedWordingAnswer(scope,dateIndex):intent.k==="reconcile"?reconcileSheets(scope,dateIndex,scoped?.sheetPair):intent.k==='referenceRank'?referenceRanking(scope,scopeLinks,!!dateIndex&&!inspector,referenceReachQuestion(personalQuestion)?shortestReferences:null):intent.k==='moveGroups'?moveGroupsAnswer(scope,scopeLinks,!!dateIndex&&!inspector):intent.k==='recordReview'?recordMentionAsk(presenceAsk(reviewRecordAsk(recordReviewModel(scope,dateIndex),intent.record),typeof recordPresence==='function'?recordPresence(scope,dateIndex,intent.record):null),scope,intent.record):intent.k==='ledger'?reconcileLedgers(dateIndex,scope):['amounts','statuses'].includes(intent.k)?compareRecords(dateIndex,scope,intent.k==='statuses'):phrases&&intent.k==='search'?(phrases.gap?gapAnswer(phrases,scope,phraseAnswer):phraseAnswer(phrases,scope)):intent.k==='sensitive'&&!intent.term&&dateIndex?sensitivityAnswer(dateIndex,scope):sizeQuery&&intent.k==='size'?sizeAnswer(sizeQuery,scope):range&&intent.k==='deadlines'?{
+  const result=routePair?(inspector||!dateIndex?
+   {title:inspector?'Checking file references…':'Reference check unavailable',next:inspector?'This answer will update when the check finishes.':'Retry with a smaller selection.',rows:[]}:
+   routeAnswer(routePair,scope,scopeLinks,shortestReferences,validMentionRange)):intent.k==='invoiceAging'?invoiceAging(scope,dateIndex,agingQuery):intent.k==='wording'?sharedWordingAnswer(scope,dateIndex):intent.k==="reconcile"?reconcileSheets(scope,dateIndex,scoped?.sheetPair,personalQuestion):intent.k==='referenceRank'?referenceRanking(scope,scopeLinks,!!dateIndex&&!inspector,referenceReachQuestion(personalQuestion)?shortestReferences:null):intent.k==='moveGroups'?moveGroupsAnswer(scope,scopeLinks,!!dateIndex&&!inspector):intent.k==='recordReview'?recordMentionAsk(presenceAsk(reviewRecordAsk(recordReviewModel(scope,dateIndex),intent.record),typeof recordPresence==='function'?recordPresence(scope,dateIndex,intent.record):null),scope,intent.record):intent.k==='ledger'?reconcileLedgers(dateIndex,scope):['amounts','statuses'].includes(intent.k)?compareRecords(dateIndex,scope,intent.k==='statuses'):phrases&&intent.k==='search'?(phrases.gap?gapAnswer(phrases,scope,phraseAnswer):phraseAnswer(phrases,scope)):intent.k==='sensitive'&&!intent.term&&dateIndex?sensitivityAnswer(dateIndex,scope):sizeQuery&&intent.k==='size'?sizeAnswer(sizeQuery,scope):range&&intent.k==='deadlines'?{
     title:'Possible deadlines '+range.label+(range.term?' near “'+range.term+'”':''),
     next:dateIndex?'Only dates in the checked previews are included. Confirm obligations in the original sources.':inspector?'Checking dates…':'Date analysis unavailable. Try a smaller selection.',
     rows:indexed||[]
@@ -11929,7 +12279,7 @@ function showPersonalAsk(){
    result.title='What should I check in those files?';
    result.next='I couldn’t apply all the conditions. Choose a question below or rephrase yours.';
   }
-  const linkAnswer=['references','referenceRank','moveGroups','impact','connections'].includes(intent.k);
+  const linkAnswer=['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k);
   answered={...result,sourceSet:captureAnswerScope(scope),scoped:!!scoped,linkAnswer,focusedLinks:linkAnswer&&!!focusedLinks,kind:intent.k,question:personalQuestion,events,calendarRange:range?.label};
  }
  const {title,next,rows}=answered;
@@ -11937,7 +12287,7 @@ function showPersonalAsk(){
  const evidence=row=>{
   if(row.passage){const f=byFileId.get(row.hits[0].id);return f?passageExcerpt(row,f,h):''}
   if(row.hits[0]?.phrase){const f=byFileId.get(row.hits[0].id);if(f?.searchText!=null&&f.searchText!==f.text)return ''}
-  if(!['timeline','references','deadlines','search','connections','moveGroups','referenceRank'].includes(intent.k))return '';
+  if(!['route','timeline','references','deadlines','search','connections','moveGroups','referenceRank'].includes(intent.k))return '';
   const hit=row.hits[0],f=items.find(file=>file.id===hit.id);if(!f||hit.end<=hit.start)return '';
   if(f.searchText!=null&&f.searchText!==f.text){
    if(f.searchText.slice(hit.start,hit.end)!==f.text?.slice(hit.start,hit.end))return '';
@@ -11978,7 +12328,7 @@ function showPersonalAsk(){
   }
   if(row.kind==='invoiceDue')return invoiceAgingRow(row,first+i,byFileId.get(row.hits[0].id),h,button);
   if(row.kind==='recordMention')return '<li>'+recordMentionView(row,byFileId.get(row.hits[0].id),j=>'answer:'+(first+i)+':'+j,h,button,sourcePosition)+'</li>';
-  if(row.kind==='reconcile')return '<li><strong>'+h(row.title)+'</strong> · '+h(row.field)+(row.difference?' · <strong>'+h(row.difference)+'</strong>':'')+'<div>'+row.hits.map((hit,j)=>button('answer:'+(first+i)+':'+j,h((answered.pair[0].id===hit.id?'A':'B')+' · Row '+hit.row+' · '+(row.review?(hit.column||'Record ID')+' · ':'')+hit.raw))).join(' ')+'</div>'+(answered.hasDocuments?button('traceRecord:'+(first+i),'Find mentions in documents')+'<div id="recordTrace-'+(first+i)+'" aria-live="polite"></div>':'')+'</li>';
+  if(row.kind==='reconcile')return '<li><strong>'+h(row.title)+'</strong> · '+h(row.field)+(row.difference?' · <strong>'+h(row.difference)+'</strong>':'')+'<div>'+row.hits.map((hit,j)=>button('answer:'+(first+i)+':'+j,h((answered.matrix?'#'+(answered.files.findIndex(f=>f.id===hit.id)+1)+' '+(answered.tableSources.find(t=>t.id===hit.id)?.source.name||'Unavailable'):answered.pair[0].id===hit.id?'A':'B')+' · Row '+hit.row+' · '+((row.review||answered.matrix)?(hit.column||'Record ID')+' · ':'')+hit.raw))).join(' ')+'</div>'+(row.absent?.length?'<small>Not listed in '+row.absent.map(i=>'#'+(i+1)+' '+h(answered.files[i].name)).join(', ')+'</small>':'')+(answered.hasDocuments?button('traceRecord:'+(first+i),'Find mentions in documents')+'<div id="recordTrace-'+(first+i)+'" aria-live="polite"></div>':'')+'</li>';
   if(intent.k==='copies'){
    const group=row.hits.map((hit,j)=>{
     const file=byFileId.get(hit.id),parent=directoryModel.parentByFile.get(hit.id);
@@ -12050,9 +12400,9 @@ function showPersonalAsk(){
  const linkedStart=answered.linkedStart||0;
  const linkedPanel=answered.linked?.length?'<details id="answer-linked"'+(linkedStart?' open':'')+'><summary>Check possible deadlines in referenced or referring files ('+answered.linked.length+')</summary>'+answered.linked.slice(linkedStart,linkedStart+12).map((row,offset)=>{const i=linkedStart+offset;return '<p><strong>'+h(row.title)+'</strong> · '+h(row.reason)+'</p>'+changeLinks(row,i,'trace')+'<div class="actions">'+row.hits.map((hit,j)=>button('trace:'+i+':'+j,h(['Date in ','Reference in ','Named file · '][j]+byFileId.get(hit.id).path))).join('')+'</div>'}).join('')+pathPages('linked',linkedStart,answered.linked.length,12)+'</details>':'';
  const finding=!['invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
- const scopeLabel=follow&&previousScope?
+ const scopeLabel=follow&&previousScope&&!previousScope.dashboard?
   '<p>Using only '+scope.length+(scope.length===1?' file':' files')+(previousScope.route?' from <em>':previousScope.comparison?' from the folder comparison, <em>':previousScope.key?' from your filtered list, <em>':' from your previous question, <em>')+h(previousScope.question)+'</em>.</p>':'';
- const canNarrow=(follow==='clarify'&&previousScope)||
+ const canNarrow=(intent.k==='route'&&rows[0]?.kind==='reference')||(follow==='clarify'&&previousScope)||
   (['size','search','copies','largest','references','sensitive','conflicts','amounts','statuses','ledger','invoiceAging'].includes(intent.k)&&rows.length);
  const fileSet=canNarrow&&(follow==='clarify'?previousScope:followScope(answered));
  const combined=fileSet&&['amounts','statuses'].includes(intent.k)&&[...fileSet.ids].filter(id=>{
@@ -12073,7 +12423,7 @@ function showPersonalAsk(){
   '<small>Try <em>Find “payment” and “approval” in the same passage in these files</em>.</small>':'';
  one('localAnswer').innerHTML='<small>'+h(personalQuestion)+'</small>'
   +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
-  +(finding?'<small>'+h(focusedLinks&&['references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
+  +(finding?'<small>'+h(focusedLinks&&['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='route'||intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
   +(['conflicts','deadlines'].includes(intent.k)&&scope.some(x=>/\.(csv|tsv)$/i.test(x.path))?
    '<small>Comparisons use up to 500 complete CSV or TSV rows with one record ID column and one YYYY-MM-DD deadline column. Recognized status fields must indicate an active record. You can still search notes.</small>':'')
   +(answered.gaps?gapSummary(answered.gaps,answered.gaps.active,h):'')
@@ -12085,7 +12435,7 @@ function showPersonalAsk(){
   +(answered.file&&answered.kind==='connections'?button('impactFile:'+answered.file.id,'Check before moving or renaming','secondary'):'')
   +(intent.k==='referenceRank'?referenceOverview(answered.ranks,h,answered.rankPage):'')
   +(intent.k==='moveGroups'?moveOverview(answered.groups,h,fmt):'')
-  +(answered.file&&followScope(answered)?button('askLocal:insideHere','Investigate direct filename links','secondary'):'')+(intent.k==='deadlines'?deadlinePlot(rows,h):'')+trailPanel+linkedPanel+(map|| (preview?'<ol start="'+(first+1)+'">'+preview+'</ol>':['unsupported','impact','referenceRank','moveGroups','invoiceAging'].includes(intent.k)?'':'<p>'+(inspector?'Checking previews…':'No matches in the checked material. This does not rule out other content.')+'</p>'))
+  +(answered.file&&followScope(answered)?button('askLocal:insideHere','Investigate direct filename links','secondary'):'')+(intent.k==='deadlines'?deadlinePlot(rows,h):'')+trailPanel+linkedPanel+(map|| (preview?'<ol start="'+(first+1)+'">'+preview+'</ol>':['route','unsupported','impact','referenceRank','moveGroups','invoiceAging'].includes(intent.k)?'':'<p>'+(inspector?'Checking previews…':'No matches in the checked material. This does not rule out other content.')+'</p>'))
   +(rows.length>8?'<div class="actions">'+(first?button('answerPage:'+(first/8-1),'Previous'):'')+'<span>'+(first+1)+'–'+Math.min(first+8,rows.length)+' of '+rows.length+'</span>'+(first+8<rows.length?button('answerPage:'+(first/8+1),'Next'):'')+'</div>':'')
   +coverage(scope,intent.k==='search'?'Search coverage':'Available text in this scope',coverageAllowed())+narrowActions
   +(rows.length?'<details><summary>Continue this answer on desktop</summary><p>Save the question, filters and a source map for each result on this page, including collapsed groups, to a private text file. Paths, page numbers, slide and sheet labels, and row locations may be sensitive. No excerpts or cell values are added.</p><div class="actions">'+button('saveAnswer','Save with source locations','secondary')+'<span id="answerSaveStatus" role="status"></span><a href="#download">Desktop options</a></div></details>':'')+pinControl()+button('resetLocal','Clear answer');
@@ -12538,6 +12888,201 @@ async function pdfPreview(file){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={runPdfPreview,createPdfProgress,validatePdfFinal};
 
+const fileCharts=typeof module!=='undefined'&&module.exports?require('./analytics.js'):GenomeCharts;
+// The dashboard uses inventory metadata only. No paths go in action attributes.
+function fileAnalytics(files,mode='bytes',dimension='type',formatSize=fmt){
+ const {esc,ring,bars}=fileCharts;
+ const buckets=['<1 KiB','1–64 KiB','64 KiB–1 MiB','1–16 MiB','16–256 MiB','≥256 MiB'];
+ const thresholds=[1024,65536,1048576,16777216,268435456,Infinity];
+ const label=f=>dimension==='type'?String(f.type||'Other'):f.path.includes('/')?f.path.slice(0,f.path.lastIndexOf('/'))+'/':'Loose files';
+ const by=new Map(),copies=new Map(),coverage=new Map();
+ const amount=f=>mode==='bytes'?f.size:1;
+ const total=list=>list.reduce((n,f)=>n+amount(f),0);
+ const add=(map,key,f)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(f)};
+ let bytes=0;
+ for(const f of files){
+  if(!Number.isSafeInteger(f.size)||f.size<0||!Number.isSafeInteger(bytes+=f.size))return null;
+  add(by,label(f),f);
+  if(f.group!=null)add(copies,f.group,f);
+  add(coverage,({full:'Full text',partial:'Preview',name:'Filename only'})[f.coverage]||'Unreadable',f);
+ }
+ const rank=([...map])=>map.map(([name,list])=>({name,list,value:total(list)})).sort((a,b)=>b.value-a.value||b.list.length-a.list.length);
+ const groups=rank(by);
+ if(groups.length>8){
+  const rest=groups.splice(7).flatMap(p=>p.list);
+  groups.push({name:'Remaining groups',list:rest,value:total(rest)});
+ }
+ const actions=[];
+ const act=(name,list)=>{
+  const id=actions.push({name,list})-1;
+  return 'data-own="gaPick:'+id+'"';
+ };
+ const display=n=>mode==='bytes'?formatSize(n):n.toLocaleString();
+ const duplicateFiles=[...copies.values()].filter(list=>list.length>1).flat();
+ const fully=coverage.get('Full text')||[];
+ const cells=groups.map(g=>buckets.map(()=>[]));
+ groups.forEach((g,i)=>g.list.forEach(f=>cells[i][thresholds.findIndex(n=>f.size<n)].push(f)));
+ const max=Math.max(1,...cells.flat().map(total));
+ const heat=groups.map((g,i)=>'<button '+act(g.name,g.list)+'>'+esc(g.name)+'</button>'+cells[i].map((list,j)=>{
+  const v=total(list),name=g.name+' · '+buckets[j];
+  return list.length?'<button '+act(name,list)+' style="--weight:'+(0.13+.79*Math.sqrt(v/max)).toFixed(3)+'" aria-label="'+esc(name+' · '+list.length+' files · '+display(v))+'">'+esc(display(v))+'</button>':'<span>–</span>';
+ }).join('')).join('');
+ const biggest=files.slice().sort((a,b)=>b.size-a.size).slice(0,5);
+ const tabs=(pairs,key)=>'<div class="ga-tabs">'+pairs.map(([id,title])=>'<button data-own="gaMode:'+id+'" aria-pressed="'+(id===key)+'">'+title+'</button>').join('')+'</div>';
+ const kpi=(name,value,caption,list)=>'<button '+act(name,list)+(list.length?'':' disabled')+'>'+name+'<strong>'+esc(value)+'</strong>'+esc(caption)+'</button>';
+ const html='<div class="ga-head"><h2>Storage explorer</h2><button data-own="dxJump:explore">Browse files ↓</button>'+tabs([['type','File types'],['folder','Folders']],dimension)+tabs([['bytes','Data size'],['count','File count']],mode)+'</div>'+
+ '<div class="ga-kpis">'+kpi('Selected',files.length,'Show files',files)+kpi('Logical size',formatSize(bytes),'Largest files first',files.slice().sort((a,b)=>b.size-a.size))+kpi('Matching contents',duplicateFiles.length,'Files in duplicate groups',duplicateFiles)+kpi('Full text checked',fully.length,'Of '+files.length+' files',fully)+'</div>'+
+ '<div class="ga-grid"><div><h2>Composition <small>'+ (mode==='bytes'?'Logical size':'Files')+'</small></h2><div class="ga-mix">'+ring(groups,mode==='bytes'?formatSize(bytes):files.length,mode==='bytes'?'selected':'files')+bars(groups,display,p=>act(p.name,p.list))+'</div></div>'+
+ '<div><h2>Search coverage</h2>'+bars(rank(coverage),display,p=>act(p.name,p.list))+
+ '<h2>Largest files <small>Logical size</small></h2>'+bars(biggest.map(f=>({name:f.file.name,value:f.size,list:[f]})),formatSize,p=>act(p.name,p.list))+'</div></div>'+
+ '<div class="ga-matrix"><h2>Where '+(mode==='bytes'?'storage':'file count')+' concentrates <small>Choose a cell to investigate</small></h2><div class="ga-scroll"><div class="ga-heat"><span>File size →</span>'+buckets.map(name=>'<span>'+esc(name)+'</span>').join('')+heat+'</div></div></div>'+
+ '<div class="ga-inspect" tabindex="-1"></div>';
+ return {html,actions};
+}
+// A dashboard question is scoped to the exact file objects selected by a chart.
+// Keep a tab-local return point, never an instruction to replace the Explorer tray.
+function dashboardOrigin(model,area,group,fromTrail){
+ return {name:group.name,units:area.dataset.units,axis:area.dataset.axis,
+  trail:model.history.slice(),chosen:fromTrail?null:group,offset:fromTrail?0:model.offset,
+  files:group.list.map(item=>({item,id:item.id,file:item.file,path:item.path}))};
+}
+function currentDashboardOrigin(origin,items){
+ if(!origin?.files?.length)return false;
+ const map=new Map(items.map(f=>[f.id,f]));
+ return map.size===items.length&&origin.files.every(x=>map.get(x.id)===x.item&&x.item.file===x.file&&x.item.path===x.path)
+  &&origin.trail.every(g=>g.list.every(f=>map.get(f.id)===f));
+}
+function dashboardQuestions(files,index,links,valid){
+ if(!index||!files.length)return [];
+ const ids=new Map(files.map(f=>[f.id,f])),copies=new Set(),deadlines=new Set(),sensitive=new Set(),pairs=new Set();
+ const seen=new Set();
+ for(const f of files){
+  if(f.group!=null){
+   if(seen.has(f.group))copies.add(f.group);
+   seen.add(f.group);
+  }
+  const entry=index.get(f.id);
+  if(entry?.sensitivity?.signals?.some(s=>s.first&&valid(f,{...s.first,id:f.id})))sensitive.add(f.id);
+  const dates=entry?.records;
+  for(let j=0;j+3<(dates?.length||0);j+=4){
+   if(dates[j+3]&&valid(f,{id:f.id,start:dates[j+1],end:dates[j+2]})){
+    deadlines.add(f.id);break;
+   }
+  }
+ }
+ for(const row of links){
+  if(row.kind!=='reference'||row.hits?.length!==2||row.moreMentions?.length)continue;
+  const [a,b]=row.hits;
+  if(a.id!==b.id&&ids.has(a.id)&&ids.has(b.id)&&valid(ids.get(a.id),a))pairs.add(a.id+':'+b.id);
+ }
+ return [
+  ['sensitive',sensitive.size,'Potentially sensitive files'],
+  ['deadlines',deadlines.size,'Files with possible deadlines'],
+  ['references',pairs.size,'File-to-file links'],
+  ['copies',copies.size,'Duplicate groups']
+ ].filter(([,count])=>count);
+}
+function dashboardShortcuts(group,questions,h,button){
+ return questions(group.list).map(([key,count,label])=>
+  button('gaFinding:'+key,'<strong>'+count+'</strong> '+h(label)+' →','link')).join('');
+}
+function personalAnalytics(action=''){
+ return updateFileDashboard(action,{items,session,one,fmt,h,button,active,investigateSelection,openFile,
+  origin:previousScope?.dashboard,prompts,
+  questions:files=>dashboardQuestions(files,inspector?null:dateIndex,
+   selectedReferences(linkReview,files)??referenceHits,validMentionRange)});
+}
+function updateFileDashboard(action,{items,session,one,fmt,h,button,active,investigateSelection,openFile,origin,prompts,questions=()=>[]}){
+ const area=one('fileAnalytics');
+ if(!area||session||!items.length)return;
+ const [kind,value]=action.split(':');
+ const previous=area.model;
+ const history=action?(previous?.history||[]):[];
+ const inWorkspace=list=>{
+  const current=new Map(items.map(f=>[f.id,f]));
+  return current.size===items.length&&list.every(f=>current.get(f.id)===f);
+ };
+ if(action&&(!previous||!inWorkspace(previous.scope)))return;
+ if(kind==='gaReturn'&&!currentDashboardOrigin(origin,items))return;
+ if(!action||kind==='gaReturn'||kind==='gaMode'||kind==='gaFocus'||kind==='gaBack'){
+  let trail=history;
+  if(kind==='gaReturn'){
+   area.dataset.units=origin.units;area.dataset.axis=origin.axis;
+   trail=origin.trail.slice();
+  }
+  if(kind==='gaFocus'){
+   const group=previous.chosen;
+   if(!group?.list.length||group.list.length>=previous.scope.length||!inWorkspace(group.list))return;
+   trail=history.concat(group);
+  }
+  if(kind==='gaBack'){
+   const depth=Number(value);
+   if(!Number.isInteger(depth)||depth<0||depth>=history.length)return;
+   trail=history.slice(0,depth);
+  }
+  const scope=trail.length?trail[trail.length-1].list:items;
+  if(!inWorkspace(scope))return;
+  const mode=['bytes','count'].includes(value)?value:area.dataset.units||'bytes';
+  const dimension=['type','folder'].includes(value)?value:area.dataset.axis||'type';
+  const model=fileAnalytics(scope,mode,dimension,fmt);
+  if(model){
+   model.history=trail;model.scope=scope.slice();
+   const nav=trail.length?'<nav class="ga-breadcrumb" aria-label="Dashboard filters">'+
+    button('gaBack:0','All '+items.length+' files','link')+trail.map((group,i)=>
+     '<span aria-hidden="true">›</span>'+(i===trail.length-1?'<bdi>'+h(group.name)+'</bdi>':button('gaBack:'+(i+1),h(group.name),'link'))).join('')+
+    button('gaScope:0','Ask about '+scope.length+' files','link')+'</nav>':'';
+   model.html=nav+model.html;
+  }
+  area.hidden=!model;
+  area.model=model;
+  area.dataset.units=mode;area.dataset.axis=dimension;
+  area.innerHTML=model?.html||'';
+  if(kind==='gaReturn'&&model&&origin.chosen){
+   model.chosen=origin.chosen;
+   return updateFileDashboard('gaPage:'+origin.offset,{items,session,one,fmt,h,button,active,investigateSelection,openFile,origin,prompts,questions});
+  }
+  if(kind==='gaBack'||kind==='gaFocus'||kind==='gaReturn'){
+   area.tabIndex=-1;area.focus({preventScroll:true});area.scrollIntoView?.({block:'start'});
+  }else if(action)area.querySelector('button[data-own="gaMode:'+value+'"]')?.focus({preventScroll:true});
+  return;
+ }
+ const model=area.model;
+ if(!model||!active())return;
+ const group=kind==='gaScope'?history[history.length-1]:kind==='gaPick'?model.actions[Number(value)]:model.chosen;
+ if(!group?.list.length)return;
+ const current=new Map(items.map(f=>[f.id,f]));
+ if(group.list.some(f=>current.get(f.id)!==f))return;
+ const ids=new Set(group.list.map(f=>f.id));
+ if(kind==='gaRefresh'){
+  const box=area.querySelector('.ga-reasons');
+  if(box)box.innerHTML=dashboardShortcuts(group,questions,h,button);
+  return;
+ }
+ if(kind==='gaAsk'||kind==='gaScope'||kind==='gaFinding'){
+  const query=kind==='gaFinding'&&questions(group.list).some(([key])=>key===value)?prompts[value]:'';
+  if(kind==='gaFinding'&&!query)return;
+  const dashboard=dashboardOrigin(model,area,group,kind==='gaScope');
+  return investigateSelection({ids,question:group.name,dashboard},query);
+ }
+ if(kind==='gaFile'){
+  const f=group.list[Number(value)];
+  if(f)openFile(f,undefined,undefined,ids,dashboardOrigin(model,area,group,false));
+  return;
+ }
+ const offset=kind==='gaPage'?Number(value):0;
+ if(!Number.isSafeInteger(offset)||offset<0||offset>=group.list.length)return;
+ model.chosen=group;model.offset=offset;
+ const target=area.querySelector('.ga-inspect'),end=Math.min(offset+8,group.list.length);
+ target.innerHTML='<h2>'+h(group.name)+' · '+group.list.length+' files</h2>'+
+ (group.list.length<model.scope.length?button('gaFocus:0','Filter dashboard','link'):'')+
+ button('gaAsk:0','Ask about this group →','link')+
+ '<div class="ga-reasons">'+dashboardShortcuts(group,questions,h,button)+'</div>'+
+ group.list.slice(offset,end).map((f,i)=>button('gaFile:'+(offset+i),'<span>'+h(f.path)+'</span><b>'+h(fmt(f.size))+'</b>','ga-pick')).join('')+
+ (offset?button('gaPage:'+(offset-8),'Previous'):'')+' '+(end<group.list.length?button('gaPage:'+end,'More files'):'');
+ target.focus();
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={fileAnalytics,updateFileDashboard,dashboardQuestions,currentDashboardOrigin};
+
 function discoveryInputs(files){
  // A filename-only or failed copy must never hide a readable one.
  const chosen=new Map(),input=[];let left=4000000,quota=null;
@@ -12600,6 +13145,7 @@ function runLinkCheck(ids,box,owner,stillWanted,complete){
   }
   if(answered!==prior){box.textContent='Your question changed. Run the link check again to view these results.';return}
   linkReview={files:new Set(files),links:payload.summary,coverage:payload.coverage};
+  if(active())personalAnalytics('gaRefresh');
   box.textContent='Checked '+files.length+' files.';
   complete();
  }});
@@ -12648,7 +13194,7 @@ function beginDiscovery(){
  const order=['dateConflict','deadline','reference','sensitive','version','project','organization','person','topic','date'];
  for(const kind of order){const matches=data.filter(x=>x.kind===kind);if(matches.length)observations.push({...matches[0],related:matches.slice(1,21)})}
  for(const o of observations.slice())for(const extra of o.related||[]){extra.secondary=true;observations.push(extra)}
- scanState=discoverySummary(payload.coverage);findings();refreshProjectLens()};
+ scanState=discoverySummary(payload.coverage);findings();refreshProjectLens();if(active())personalAnalytics('gaRefresh')};
  let worker;
  try{worker=workerFor(document.getElementById('discovery-worker').textContent)}
  catch{finish(null,'error');return}
@@ -12673,8 +13219,10 @@ function progress(){
  if(!active())return;
  const el=one('work');
  el.hidden=!status&&!session;
- if(session){if(!one('live'))el.innerHTML='<div class="minehead"><span id="live"></span>'+button('cancel','Cancel')+'</div><progress id="progress"></progress>';
- one('live').textContent=status;const p=one('progress');if(session.max){p.max=session.max;p.value=session.done}}
+ if(session){if(!one('live'))el.innerHTML='<div class="minehead"><span id="live"></span>'+'<button type="button" id="pauseSelection" data-own="pauseSelection" class="secondary" hidden>Pause</button>'+button('cancel','Cancel')+'</div><progress id="progress"></progress>';
+ const flow=session.flow,pause=one('pauseSelection');
+ if(pause){pause.hidden=!flow;pause.textContent=flow?.paused()?'Resume':'Pause'}
+ one('live').textContent=flow?.waiting()?'Paused · '+(session.listed?session.done+' of '+session.max+' checked':status)+' · Resume in this tab.':flow?.paused()?'Pausing after the current read…':status;const p=one('progress');if(session.max){p.max=session.max;p.value=session.done}}
  else el.textContent=status;
 }
 function mark(s,pos,len){return pos<0?h(s):h(s.slice(0,pos))+'<mark>'+h(s.slice(pos,pos+len))+'</mark>'+h(s.slice(pos+len))}
@@ -12715,6 +13263,11 @@ function render(){
  one('drop').classList.toggle('populated',!!items.length);
  if(session||!items.length)one('drop').classList.remove('chooseMore');
  one('totals').hidden=!items.length;
+ const analytics=one('fileAnalytics');
+ if(analytics){
+  if(session||!items.length){analytics.hidden=true;analytics.model=null;analytics.replaceChildren()}
+  else personalAnalytics();
+ }
  one('handoffBox').hidden=!items.length||!!session;
  comparisonSetup();findings();one('browse').hidden=!items.length;
  if(items.length)mountPanels(one('browse'));
@@ -13756,7 +14309,7 @@ function directoryShell(){
  return '<section id="browse" aria-label="File explorer" hidden>'+
  '<div class="dx-nav"><strong>'+directoryIcon('tree')+'File explorer</strong><div>'+
  '<button type="button" id="dxCompact" aria-pressed="false">Compact</button><button type="button" id="dxFocus" aria-pressed="false">Focus</button>'+
- button('dxJump:insights','Insights','dx-jump')+
+ button('dxJump:analytics','Dashboard','dx-jump')+button('dxJump:insights','Insights','dx-jump')+
  '<button type="button" data-own="dxJump:ask" class="dx-jump" id="dxAsk">Ask all files</button>'+
  '<button type="button" data-own="dxJump:compare" class="dx-jump" id="dxCompare">Compare folders</button></div></div>'+
  '<div class="dx-box"><div class="dx-tools">'+
@@ -18630,6 +19183,61 @@ const scheduleForecast=(()=>{
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports={scheduleForecast};
 
+// Repartition the existing copy order. Never move a hold into a window, skip
+// a file, or divide a reference cycle. For this fixed order, the longest
+// fitting prefix minimizes the number of windows under both additive limits.
+function fitCopyWindows(plan,files,capacity,bps,minutes,delay){
+ const baseline=scheduleForecast(plan.waves,bps,minutes,delay);
+ if(!Number.isSafeInteger(capacity)||capacity<=0)throw new TypeError('Invalid window capacity');
+ const sizes=new Map(files.map(f=>[f.id,f.size]));
+ if(sizes.size!==files.length)throw new Error('Duplicate source identity');
+ const held=new Set(plan.excluded.flatMap(group=>group.ids));
+ const cap=BigInt(capacity),limit=BigInt(minutes)*60000n*bps;
+ const setup=BigInt(delay)*bps;
+ const windows=[],blocked=[];
+ let current=null,remaining=0n,total=0n;
+ for(const wave of plan.waves){
+  let index=0,subtotal=0n;
+  for(const group of wave.groups){
+   if(!group.length)throw new Error('Empty reference group');
+   let bytes=0n;
+   for(const id of group){
+    const size=sizes.get(id);
+    if(id!==wave.ids[index++]||held.has(id)||!Number.isSafeInteger(size)||size<0)
+     throw new Error('Source order or selection changed');
+    bytes+=BigInt(size);
+   }
+   subtotal+=bytes;
+   const cost=bytes*8000n+setup*BigInt(group.length);
+   if(bytes>cap)throw new Error('Capacity changed');
+   if(cost>limit){
+    blocked.push({ids:group,minutes:(cost+60000n*bps-1n)/(60000n*bps),cost});
+    continue;
+   }
+   if(!current||cost>remaining||current.total+bytes>cap){
+    current={wave:windows.length+1,groups:[],ids:[],total:0n};
+    windows.push(current);remaining=limit;
+   }
+   remaining-=cost;
+   current.total+=bytes;
+   current.groups.push(group);
+   current.ids.push(...group);
+  }
+  if(index!==wave.ids.length||String(subtotal)!==wave.bytes)throw new Error('Window inventory changed');
+  total+=subtotal;
+ }
+ if(String(total)!==plan.totals.scheduledBytes)throw new Error('Scheduled size changed');
+ if(blocked.length){
+  blocked.sort((a,b)=>a.cost===b.cost?0:a.cost>b.cost?-1:1);
+  return {blocked,baseline,plan:null};
+ }
+ const waves=windows.map(({total,...w})=>({...w,bytes:String(total)}));
+ const forecast=scheduleForecast(waves,bps,minutes,delay);
+ if(forecast.overCount||forecast.totalSeconds!==baseline.totalSeconds)throw new Error('Invalid transfer forecast');
+ return {blocked,baseline,forecast,plan:{...plan,waves,counts:{...plan.counts,waves:waves.length}}};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports.fitCopyWindows=fitCopyWindows;
+
 function scheduleForecastView(result, minutes, esc) {
   const r = result || {}, rows = Array.isArray(r.rows) ? r.rows : [];
   const lim = Math.max(0, Number(minutes) || 0), limS = lim * 60;
@@ -18680,6 +19288,23 @@ function forecastControls(){
  '<button type="submit">Estimate time</button></form>'+
  '<div id="forecastResult" tabindex="-1" aria-live="polite"></div>';
 }
+function copyWindowOption(fit,files,minutes,esc){
+ if(fit.blocked.length){
+  const paths=new Map(files.map(f=>[f.id,f.path]));
+  const worst=fit.blocked[0];
+  return '<section class="wt-plan"><h3>Changing the order won’t fix this</h3>'+
+   '<p>'+fit.blocked.length+' '+(fit.blocked.length===1?'group exceeds':'groups exceed')+' the time limit even in a separate window. Allow at least <strong>'+String(worst.minutes)+' min</strong> per window at this speed, then estimate again.</p>'+
+   '<details><summary>Inspect files that need longer windows</summary><ol>'+fit.blocked.map(g=>
+    '<li>'+String(g.minutes)+' min minimum · '+(g.ids.length>1?'Circular references stay together':'Single file')+
+    '<ul>'+g.ids.map(id=>'<li>'+button('waveFile:'+id,esc(paths.get(id)),'link')+'</li>').join('')+'</ul></li>').join('')+
+   '</ol></details></section>';
+ }
+ const before=fit.baseline.rows.length,after=fit.plan.waves.length;
+ return '<section class="wt-plan"><h3>Fit the same files into '+after+' '+(after===1?'window':'windows')+'</h3>'+
+  '<p>'+before+' → '+after+' windows · '+minutes+' min each at most. Same copy order, byte limit and held files. Circular references stay together.</p>'+
+  button('forecastApply:fit','Use this schedule','secondary')+
+  '<p class="wt-note">Replacing the schedule clears any destination check. No files are copied.</p></section>';
+}
 function forecastAction(snap,files,kind,arg){
  const form=one('forecastForm'),panel=one('forecastResult');
  const {rate,minutes,overhead}=form.elements;
@@ -18690,8 +19315,25 @@ function forecastAction(snap,files,kind,arg){
  }
  const waves=snap.plan.waves;
  if(!waves.length)return;
- const result=scheduleForecast(waves,bps,+duration,+delay);
- panel.innerHTML=scheduleForecastView(result,+duration,h)+'<div id="forecastFiles" tabindex="-1"></div>';
+ const fit=fitCopyWindows(snap.plan,files,snap.windowBytes,bps,+duration,+delay);
+ const result=fit.baseline;
+ if(kind==='forecastApply'){
+  const proposal=panel.proposal;
+  if(!proposal||proposal.plan!==snap.plan||proposal.bps!==bps||proposal.duration!==duration||
+     proposal.delay!==delay||!fit.plan||!result.overCount){
+   panel.textContent='The estimate changed. Estimate time again before applying it.';panel.focus();return;
+  }
+  resetWaveRead();
+  snap.plan=fit.plan;
+  snap.timing={rate:rate.value.trim(),minutes:+duration,delay:+delay};
+  snap.impact=null;snap.checkTicket=null;snap.checkResult=null;
+  one('waveAudit').innerHTML=waveCheckPicker();
+  preflightClick('wavePage:0');
+  return forecastAction(snap,files,'forecastRun');
+ }
+ panel.proposal=result.overCount&&fit.plan?{plan:snap.plan,bps,duration,delay}:null;
+ panel.innerHTML=(result.overCount?copyWindowOption(fit,files,+duration,h):'')+
+  scheduleForecastView(result,+duration,h)+'<div id="forecastFiles" tabindex="-1"></div>';
  if(kind!=='forecastWindow'){panel.focus();return}
  const wave=waves[Number(arg)-1];
  if(!wave)return;
@@ -18702,9 +19344,9 @@ function forecastAction(snap,files,kind,arg){
 }
 document.addEventListener('input',event=>{
  const id=event.target.form?.id;
- if(id!=='forecastForm'&&id!=='waveForm')return;
+ if(id!=='forecastForm')return;
+ one('forecastResult').proposal=null;
  one('forecastResult').replaceChildren();
- if(id==='waveForm'){one('forecastForm').hidden=true;one('waveResult').replaceChildren()}
 });
 document.addEventListener('submit',event=>{
  if(event.target.id!=='forecastForm')return;
@@ -18817,7 +19459,9 @@ function preflightClick(action){
  const box=one('waveResult');
  if(!box)return;
  if(kind==='waveRun'){
-  snap.checkTicket=null;snap.checkResult=null;snap.plan=null;
+  resetWaveRead();
+  snap.checkTicket=null;snap.checkResult=null;snap.plan=null;snap.timing=null;
+  one('forecastResult').proposal=null;
   one('waveAudit').innerHTML='';
   one('forecastForm').hidden=true;one('forecastResult').innerHTML='';
   if(inspector||!dateIndex){box.textContent='Wait for document analysis to finish, then try again.';return}
@@ -18860,7 +19504,11 @@ function preflightClick(action){
   out.innerHTML=renderWaveCheck(snap.checkResult,arg,Number(action.split(':')[2]||0),h);
   out.focus();return;
  }
- if(kind==='forecastRun'||kind==='forecastWindow')return forecastAction(snap,files,kind,arg);
+ if(['forecastRun','forecastWindow','forecastApply'].includes(kind)){
+  if(!waveCheckCurrent(panel,snap,snap.plan))return;
+  return forecastAction(snap,files,kind,arg);
+ }
+ if(kind==='forecastRestore'&&snap.timing&&waveCheckCurrent(panel,snap,snap.plan))return preflightClick('waveRun');
  if(kind==='capacityShow'||kind==='capacityUse'){
   const option=snap.alternatives[Number(arg)];if(!option)return;
   if(kind==='capacityUse'){
@@ -18880,7 +19528,7 @@ function preflightClick(action){
   list.focus();return;
  }
  if(kind.startsWith('hold'))return inspectHold(snap,files,kind,Number(arg),Number(action.split(':')[2]));
- box.innerHTML='<div id="holdDetail" tabindex="-1"></div>'+(referenceScanLimited?'<p>Reference scanning was limited. Other files may also be affected.</p>':'')+capacityView(snap.windowBytes,snap.alternatives,h)+waveView(snap.plan,files,h,kind==='wavePage'?Number(arg):0);
+ box.innerHTML='<div id="holdDetail" tabindex="-1"></div>'+(referenceScanLimited?'<p>Reference scanning was limited. Other files may also be affected.</p>':'')+(snap.timing?'<p>Timed schedule · '+snap.plan.waves.length+' windows at '+h(snap.timing.rate)+' Mbps · '+snap.timing.minutes+' min limit · '+snap.timing.delay+' ms per file. '+button('forecastRestore:base','Restore capacity-only order and clear checks','link')+'</p>':'')+capacityView(snap.windowBytes,snap.alternatives,h)+waveView(snap.plan,files,h,kind==='wavePage'?Number(arg):0);
  box.focus();
 }
 document.addEventListener('submit',event=>{
@@ -19364,6 +20012,9 @@ document.addEventListener('input',event=>{
  if(event.target!==one('waveForm')?.elements.capacity)return;
  const snap=one('preflightResult')?.snapshot;
  if(!snap?.plan)return;
+ resetWaveRead();
+ one('forecastResult').proposal=null;
+ snap.timing=null;
  snap.checkTicket=null;snap.checkResult=null;snap.plan=null;
  one('waveAudit').innerHTML='';
  one('forecastForm').hidden=true;one('forecastResult').innerHTML='';
@@ -20499,6 +21150,7 @@ function listingSeries(inputs) {
 
 function listingSeriesQuestion(text) {
   const q=String(text).trim().replace(/[?.!]$/,'').toLowerCase().replace(/\s+/g,' ');
+  if (/^(?:when (?:will|might|could|would) (?:we|i) (?:run out of (?:storage|space|capacity)|(?:reach|hit|exceed) (?:the |our |my |a )?(?:storage |capacity )?limit)|how (?:long|many days) until (?:we run out of space|(?:the )?(?:storage |capacity )?limit))$/.test(q)) return 'runway';
   if (/^(?:what|which (?:files|paths|objects)) (?:kept growing|grew (?:each time|every time|in every (?:snapshot|listing|export)))$/.test(q)) return 'increasing';
   if (/^(?:what|which (?:files|paths|objects)) (?:kept shrinking|shrank (?:each time|every time|in every (?:snapshot|listing|export)))$/.test(q)) return 'decreasing';
   if (/^(?:what|which (?:files|paths|objects)) (?:changed direction|grew and shrank|shrank and grew)$/.test(q)) return 'reversed';
@@ -20506,6 +21158,84 @@ function listingSeriesQuestion(text) {
   return null;
 }
 if (typeof module !== 'undefined' && module.exports) module.exports={listingSeries,listingSeriesQuestion};
+
+'use strict';
+
+// Dates are user-supplied observation dates. File modification times and
+// position in the selection cannot establish a sampling interval.
+function listingRunway(model, dates, limit, unit, sameScope) {
+  const totals = model?.totals;
+  if (!Array.isArray(totals) || totals.length < 3 || totals.length > 12 ||
+      !Array.isArray(dates) || dates.length !== totals.length ||
+      totals.some(t => typeof t.bytes !== 'bigint' || t.bytes < 0n))
+    return {error:'Compare complete exports before estimating growth.'};
+  if (!sameScope) return {error:'Confirm the exports cover the same storage and filters.'};
+  const days = [];
+  for (const [i,date] of dates.entries()) {
+    const ms = Date.parse(date+'T00:00:00Z');
+    if (!/^[1-9]\d{3}-\d\d-\d\d$/.test(date) || !Number.isFinite(ms) ||
+        new Date(ms).toISOString().slice(0,10) !== date)
+      return {error:'Enter the date of snapshot '+(i+1)+'.'};
+    if (i && ms/86400000 <= days[i-1])
+      return {error:'Each date must be later than the previous one. Use the arrows to reorder exports.'};
+    days.push(ms/86400000);
+  }
+  const scale = {GB:1000000000n,TB:1000000000000n,GiB:1073741824n,TiB:1099511627776n};
+  if (!Object.hasOwn(scale,unit) || typeof limit !== 'string' || !/^\d{1,18}(?:\.\d{1,6})?$/.test(limit))
+    return {error:'Enter a positive limit with up to six decimal places.'};
+  const [whole,fraction=''] = limit.split('.');
+  const cap = (BigInt(whole)*1000000n+BigInt(fraction.padEnd(6,'0')))*scale[unit]/1000000n;
+  if (!cap) return {error:'Enter a positive storage limit.'};
+  const last=days.length-1, current=totals[last].bytes, room=cap-current;
+  function interval(a,b) {
+    const gain=totals[b].bytes-totals[a].bytes, span=BigInt(days[b]-days[a]);
+    const until=room<=0n?0n:gain>0n?(room*span+gain-1n)/gain:null;
+    const date=until!==null && until<=BigInt(Date.UTC(9999,11,31)/86400000-days[last])
+      ? new Date((days[last]+Number(until))*86400000).toISOString().slice(0,10):null;
+    return {a,b,gain,span,until,date};
+  }
+  const observed=interval(0,last), recent=interval(last-1,last);
+  let fastest=recent;
+  for(let i=1;i<last;i++){
+    const next=interval(i-1,i);
+    if(next.gain*fastest.span>fastest.gain*next.span)fastest=next;
+  }
+  return {current,cap,room,observed,recent,fastest};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={listingRunway};
+
+function runwayForm(files,esc,open=false) {
+  return '<details class="ls-plan"'+(open?' open':'')+'><summary>When could we reach a storage limit?</summary>'+
+    '<p>Use the dates these inventories were taken. Compare the same location and filters each time.</p>'+
+    '<div class="ls-fields">'+files.map((f,i)=>'<label><span>'+ (i+1)+' · <bdi>'+esc(f.path||f.file.name)+'</bdi></span>'+
+      '<input type="date" data-ls-date="'+i+'"></label>').join('')+'</div>'+
+    '<div class="ls-fields"><label>Logical storage limit<input type="text" inputmode="decimal" maxlength="25" data-ls-limit></label>'+
+    '<label>Unit<select data-ls-unit><option>GB</option><option>TB</option><option>GiB</option><option>TiB</option></select></label></div>'+
+    '<label><input type="checkbox" data-ls-scope> These exports cover the same storage and filters</label>'+
+    '<button type="button" data-own="listedSeriesRunway:0">Estimate time to limit</button>'+
+    '<div data-ls-answer role="status" tabindex="-1"></div></details>';
+}
+
+function runwayView(plan,esc) {
+  if (plan.error) return esc(plan.error);
+  const {current,cap,room,observed,recent,fastest}=plan;
+  const bytes=n=>n.toLocaleString('en-US')+' B';
+  const edge=room<0n?bytes(-room)+' over the limit':room===0n?'At the limit':bytes(room)+' left';
+  function scenario(label,r) {
+    const when=r.until===null?'No increase over this period':
+      (r.date?r.date+' · ':'')+r.until.toLocaleString('en-US')+(r.until===1n?' day':' days');
+    return '<li><span>'+label+'<strong>'+when+'</strong></span>'+
+      '<button type="button" data-own="listedSeriesPair:'+r.a+':'+r.b+'">'+
+      (r.gain>0n?'+':'')+bytes(r.gain)+' in '+r.span+(r.span===1n?' day':' days')+
+      ' · Compare #'+(r.a+1)+' and #'+(r.b+1)+'</button></li>';
+  }
+  return '<h3>'+edge+'</h3><p>'+bytes(current)+' listed at the last date · '+bytes(cap)+' limit</p>'+
+    (room>0n?'<ul>'+scenario('Full period',observed)+scenario('Most recent interval',recent)+
+      (fastest!==recent && fastest.gain>0n?scenario('Fastest growth',fastest):'')+
+      '</ul><small>Days from the last snapshot, assuming each rate continues. A flat or falling interval cannot rule out future growth.</small>':'')+
+    '<p>Logical file sizes only. Physical space, compression, quotas and unlisted data can change the actual limit.</p>';
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={runwayForm,runwayView};
 
 function isMoveQuestion(q){
  return /^(?:(?:which|what) (?:files|objects|paths) (?:might have |may have |were |have |appear to have )?(?:moved|relocated)|what moved|(?:show|find|list) (?:possible |potential )?(?:moves|relocations))(?: between (?:these |the )?(?:two )?(?:listings|inventories|snapshots))?[?.!]*$/i.test(q.trim().replace(/\s+/g,' '));
@@ -20991,6 +21721,7 @@ function listingComparisonEntry(files){
  if(files.length===1&&hasInventoryHeader(files[0]))return inventoryStudyEntry();
  if(files.length>2&&files.length<=12&&files.every(hasInventoryHeader))return '<section aria-label="Storage history">'+
   button('listedSeriesStart:all','Compare storage over time','secondary')+
+  button('listedSeriesStart:runway','When could we hit a storage limit?','link')+
   button('listedSeriesStart:increasing','Which paths grew every time?','link')+
   '<div tabindex="-1" id="listedResult"></div></section>';
  if(files.length!==2||!files.every(hasInventoryHeader))return '';
@@ -21098,7 +21829,7 @@ function listingAction(action,query=null){
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { listingDeltaView };
 
-function listingSeriesView(model, files, kind, page, esc) {
+function listingSeriesView(model, files, kind, page, esc, planControls='') {
   const fmt=n=>n.toLocaleString('en-US')+' B';
   const signed=n=>(n>0n?'+':'')+fmt(n);
   const {totals,drivers,common,steady}=model;
@@ -21134,6 +21865,7 @@ function listingSeriesView(model, files, kind, page, esc) {
     '<ol class="ls-chart">'+chart+'</ol>'+control('Pair:0:'+(files.length-1),'Compare first and last')+
     '<p role="status">'+(common?'<strong>'+signed(stableChange)+'</strong> across '+common+' paths present in every export. '+signed(change-stableChange)+' from all other paths.':'No paths common to all exports.')+
     ' Differences in coverage can change totals. A missing path does not prove deletion.</p>'+
+    planControls+
     (common?'<div class="ldx-f" role="group" aria-label="Path changes">'+tabs+'</div>'+
     '<p>'+steady+' stayed the same size. Ranked by total bytes of change in either direction. Open a reading for its source record.</p>'+
     (detail?'<ul class="ls-list">'+detail+'</ul>':'<p>No shared paths in this category.</p>')+
@@ -21160,6 +21892,19 @@ function listingSeriesAction(action,files,panel) {
     panel.series=s;
   }
   const index=(v,a)=>/^\d+$/.test(v)&&Number(v)<a.length;
+  const form=panel.querySelector?.('.ls-plan');
+  if(form && !s.pair){
+    const fields=[...form.querySelectorAll('[data-ls-date]')];
+    s.plan={open:form.open,dates:new Map(s.files.map((f,i)=>[f,fields[i].value])),
+      limit:form.querySelector('[data-ls-limit]').value.trim(),unit:form.querySelector('[data-ls-unit]').value,
+      confirmed:form.querySelector('[data-ls-scope]').checked};
+  }
+  if(op==='listedSeriesRunway'){
+    if(!form||s.pair||!s.plan||!s.model||s.model.error)return;
+    const p=s.plan,answer=form.querySelector('[data-ls-answer]');
+    const plan=listingRunway(s.model,s.files.map(f=>p.dates.get(f)),p.limit,p.unit,p.confirmed);
+    answer.innerHTML=runwayView(plan,h);answer.focus();return;
+  }
   if(op==='listedSeriesShift'){
     const a=Number(arg),n=a+Number(other);
     if(!index(arg,files)||!['-1','1'].includes(other)||!s.files[n])return;
@@ -21200,7 +21945,19 @@ function listingSeriesAction(action,files,panel) {
     return;
   }
   s.pair=null;panel.comparison=null;
-  panel.innerHTML=listingSeriesView(model,s.files,s.kind,s.page,h);
+  panel.innerHTML=listingSeriesView(model,s.files,s.kind,s.page,h,runwayForm(s.files,h,arg==='runway'||!!s.plan?.open));
+  const next=panel.querySelector?.('.ls-plan');
+  if(next){
+    if(s.plan){
+      next.querySelectorAll('[data-ls-date]').forEach((field,i)=>field.value=s.plan.dates.get(s.files[i])||'');
+      next.querySelector('[data-ls-limit]').value=s.plan.limit;
+      next.querySelector('[data-ls-unit]').value=s.plan.unit;
+      next.querySelector('[data-ls-scope]').checked=s.plan.confirmed;
+    }
+    const invalidate=()=>next.querySelector('[data-ls-answer]').replaceChildren();
+    next.addEventListener('input',invalidate);next.addEventListener('change',invalidate);
+    if(op==='listedSeriesStart'&&arg==='runway'){next.querySelector('input').focus();return}
+  }
   panel.focus();
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={listingSeriesView};
@@ -21586,6 +22343,90 @@ function listingCounts(rows){
 }
 
 
+'use strict';
+
+// A single tab owns both the pause and any outstanding entry callback.
+// Pausing lets an in-flight read settle. Clearing the workspace wakes waiters.
+function selectionFlow(refresh, arm=setTimeout, disarm=clearTimeout) {
+  let requested=false, stopped=false, gate=null, resume=null, waiting=false;
+  const calls=new Set();
+  function release(){
+    requested=false;
+    waiting=false;
+    const wake=resume;
+    gate=resume=null;
+    wake?.();
+  }
+  function toggle(){
+    if(stopped)return;
+    if(requested)release();
+    else {
+      requested=true;
+      gate=new Promise(resolve=>{resume=resolve});
+    }
+    refresh();
+  }
+  function check(){
+    if(stopped)throw new Error('Selection canceled');
+  }
+  async function ready(){
+    check();
+    while(requested){
+      const current=gate;
+      if(!waiting){waiting=true;refresh()}
+      await current;
+      check();
+    }
+  }
+  function stop(){
+    stopped=true;
+    release();
+    for(const cancel of [...calls])cancel();
+  }
+  async function readEntry(target,method){
+    if(requested)await ready();
+    check();
+    return new Promise((resolve,reject)=>{
+      let timer;
+      const settle=(ok,value)=>{
+        if(!calls.delete(cancel))return;
+        disarm(timer);
+        if(ok)resolve(value);else reject(value);
+      };
+      const cancel=()=>settle(false,new Error('Selection canceled'));
+      calls.add(cancel);
+      timer=arm(()=>settle(false,new Error('Folder entry timed out')),30000);
+      try{
+        target[method](value=>settle(true,value),error=>settle(false,error||new Error('Unreadable folder entry')));
+      }catch(error){settle(false,error)}
+    });
+  }
+  return {toggle,ready,stop,readEntry,paused:()=>requested,waiting:()=>waiting,busy:()=>calls.size};
+}
+function folderScan(input,room,pending,o){
+ const flow=o.flow||selectionFlow(()=>{}),every=o.every||64;let missing=0,full=false,dirs=0,steps=0,off=false,started=false;
+ const guard=()=>{o.check();if(off)throw new Error('Folder listing cancelled')};
+ const step=async()=>{if(++steps%every)return;o.tick(dirs,pending.length);await o.rest();guard()};
+ const call=(target,name)=>{guard();return flow.readEntry(target,name)};
+ async function collect(entry,base,depth){
+ guard();if(pending.length>=room){full=true;return}
+ if(depth>40){missing++;return}
+ await step();if(flow.paused())await flow.ready();guard();
+ try{if(entry.isDirectory){
+ const reader=entry.createReader();dirs++;
+ while(!full){const batch=await call(reader,'readEntries');guard();if(!Array.isArray(batch))throw new Error('Folder batch invalid');if(!batch.length)break;
+ for(const e of batch){await collect(e,base+entry.name+'/',depth+1);if(full)break}}
+ }else{const f=entry.isFile?await call(entry,'file'):entry;guard();pending.push([f,f.webkitRelativePath||base+f.name])}
+ }catch(e){guard();missing++}
+ }
+ return{
+ async run(){if(started)throw new Error('Folder listing already started');started=true;for(const entry of input){await collect(entry,'',0);if(full)break}guard();return{missing,full,dirs}},
+ stop(){off=true;flow.stop()},
+ busy:flow.busy
+ };
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={selectionFlow,folderScan};
+
 function retryablePreview(e) {
   return !!e && typeof e === 'object' &&
     e.coverage === 'unreadable' &&
@@ -21907,7 +22748,7 @@ function directoryAction(what,key,x,action=''){
   count=50;results();directoryFocus(one('dxHeading'));return
  }
  if(what==='dxJump'){
-  const el=one(({insights:'totals',ask:'localAsk',compare:'folderReview',explore:'browse'})[key]);
+  const el=one(({analytics:'fileAnalytics',insights:'totals',ask:'localAsk',compare:'folderReview',explore:'browse'})[key]);
   if(!el||el.hidden)return;
   if(key==='ask'&&(previousScope?.bound||previousScope?.selected))return click('resetLocal');
   if(key==='compare')el.open=true;
@@ -21916,9 +22757,12 @@ function directoryAction(what,key,x,action=''){
 }
 
 let evidenceScope=null;
-function openFile(x,hit,comparison,scope){
+function openFile(x,hit,comparison,scope,dashboard){
  if(scope&&!scope.has(x.id))return;
- evidenceScope=scope?{ids:new Set(scope),file:x}:null;
+ const origin=dashboard??previousScope?.dashboard;
+ const fromDashboard=scope&&origin&&currentDashboardOrigin(origin,items)?new Set(origin.files.map(saved=>saved.id)):null;
+ const shared=fromDashboard&&[...scope].every(id=>fromDashboard.has(id));
+ evidenceScope=scope?{ids:new Set(scope),file:x,dashboard:shared?origin:undefined}:null;
  const idx=hit?(hit.end>hit.start?hit.start:-1):textPosition(x),twins=items.filter(t=>x.group!=null&&t.group===x.group&&t!==x&&(!scope||scope.has(t.id)));
  const place=sourcePosition(x,idx,hit?hit.end:idx+query.length);
  detail.innerHTML='<div class="sticky"><h2 id="proof-title">'+h(x.file.name)+(place?' · <bdi>'+h(place)+'</bdi>':'')+'</h2><button class="close secondary">Close</button></div><p>'+(hit?.pathOnly&&hit.phrase?mark(x.path,locate(x.path,hit.phrase),hit.phrase.length):h(x.path))+' · '+x.size.toLocaleString()+' bytes'+(modifiedStamp(x)?' · Modified '+modifiedStamp(x).replace('T',' ').replace('Z',' UTC'):'')+'</p>'+
@@ -21935,6 +22779,7 @@ function openFile(x,hit,comparison,scope){
 }
 function preservePartial(job){
  if(!job||session!==job)return;
+ job.flow?.stop();
  excluded+=(job.omitted||0)+Math.max(0,job.max-job.done);
  if(!job.listed)interruptedListing=true;
  overflow||=!!job.full;
@@ -21955,6 +22800,7 @@ function check(job){if(session!==job)throw new Error('Canceled')}
 function selectionReads(job){
  let small=new WeakMap(),cached=0;
  async function read(file,from=0,to=file.size){
+  if(job.flow?.paused())await job.flow.ready();
   check(job);to=Math.min(to,file.size);
   if(file.size>12288||(!small.has(file)&&cached+file.size>6291456)){
    const bytes=await file.slice(from,to).arrayBuffer();check(job);
@@ -22053,33 +22899,6 @@ function comparisonIndex(existing,job,readSignature=signature,compareBytes=equal
  }
  return {remember,identify,repeated,peers:group=>groups.get(group)||[]}
 }
-function folderScan(input,room,pending,o){
- const waits=new Set(),every=o.every||64;let missing=0,full=false,dirs=0,steps=0,off=false,started=false;
- const guard=()=>{o.check();if(off)throw new Error('Folder listing cancelled')};
- const step=async()=>{if(++steps%every)return;o.tick(dirs,pending.length);await o.rest();guard()};
- const call=(target,name)=>new Promise((yes,no)=>{
- guard();let ok=yes,ko=no;
- const settle=(pass,v)=>{if(!ok)return;const f=pass?ok:ko;ok=ko=null;waits.delete(abort);f(v)},abort=()=>settle(false,new Error('Folder listing cancelled'));
- waits.add(abort);
- try{target[name](v=>settle(true,v),e=>settle(false,e||new Error('Folder entry unreadable')))}catch(e){settle(false,e)}
- });
- async function collect(entry,base,depth){
- guard();if(pending.length>=room){full=true;return}
- if(depth>40){missing++;return}
- await step();guard();
- try{if(entry.isDirectory){
- const reader=entry.createReader();dirs++;
- while(!full){const batch=await call(reader,'readEntries');guard();if(!Array.isArray(batch))throw new Error('Folder batch invalid');if(!batch.length)break;
- for(const e of batch){await collect(e,base+entry.name+'/',depth+1);if(full)break}}
- }else{const f=entry.isFile?await call(entry,'file'):entry;guard();pending.push([f,f.webkitRelativePath||base+f.name])}
- }catch(e){guard();missing++}
- }
- return{
- async run(){if(started)throw new Error('Folder listing already started');started=true;for(const entry of input){await collect(entry,'',0);if(full)break}guard();return{missing,full,dirs}},
- stop(){off=true;for(const w of[...waits])w()},
- busy:()=>waits.size
- };
-}
 async function retrySelectedPreviews(){
  if(session||!active())return;
  const files=items.filter(retryablePreview);
@@ -22124,14 +22943,16 @@ async function add(input){
  if(session||!input.length)return;
  const selection={},job=session={done:0,max:0,omitted:0,listed:false,full:false},pending=[],room=1500-items.length;let missing=0,full=false,skipped=0,lastPaint=0;cancelTasks();
  const reads=selectionReads(job);
+ job.flow=selectionFlow(progress);
  status='Reading selected folder entries…';render();
- const listing=folderScan(input,room,pending,{check:()=>check(job),rest:()=>new Promise(r=>setTimeout(r,0)),tick:(d,n)=>{status='Reading selected folder entries… '+d+' folder'+(d===1?'':'s')+' scanned, '+n+' file'+(n===1?'':'s')+' found';progress()}}),stopScan=()=>{listing.stop()};
+ const listing=folderScan(input,room,pending,{flow:job.flow,check:()=>check(job),rest:()=>new Promise(r=>setTimeout(r,0)),tick:(d,n)=>{status='Reading selected folder entries… '+d+' folder'+(d===1?'':'s')+' scanned, '+n+' file'+(n===1?'':'s')+' found';progress()}}),stopScan=()=>{listing.stop()};
  cancelRead=stopScan;
  try{
  try{({missing,full}=await listing.run())}finally{if(cancelRead===stopScan)cancelRead=null}
  job.max=pending.length;job.listed=true;job.full=full;job.omitted=missing+(full?1:0);
  const comparison=comparisonIndex(items,job,(file,current)=>signature(file,current,reads),(a,b,current)=>equal(a,b,current,reads));
  for(const [file,path] of pending){
+ if(job.flow.paused())await job.flow.ready();
  check(job);status='Checking '+(job.done+1)+' of '+job.max+' · '+file.name;progress();
  const id=++serial,size=file.size,dir=path.slice(0,Math.max(0,path.lastIndexOf('/'))),type=file.name.match(/\.([\p{L}\p{N}_+-]{1,24})$/u)?.[1].toUpperCase()||'Other';
  let text='',searchText,spans,rows=[],note='',group=id,coverage='unreadable';
@@ -22139,8 +22960,10 @@ async function add(input){
  group=await comparison.identify(file,id);
  }catch(e){check(job);group=null;note='Could not compare contents. Select the files again.'}
  check(job);
+ if(job.flow.paused())await job.flow.ready();check(job);
  const earlier=comparison.repeated(file,group,dir,selection);
  if(earlier&&(earlier.file===file||!await decide(earlier,path))){check(job);skipped++;job.omitted++;job.done++;continue}
+ if(job.flow.paused())await job.flow.ready();
  try{check(job);const r=reusablePreview(comparison.peers(group),group,file)??await (type==='PDF'?pdfPreview(file):window.GenomeExtract(reads.preview(file)));coverage=r.coverage||'partial';text=r.text;searchText=r.searchText;spans=r.spans;rows=r.rows;note=[note,r.note].filter(Boolean).join(' ')}
  catch(e){check(job);note+=' Text preview unavailable.'}
  check(job);items.push({selection,file,path,dir,type,id,size,text,searchText,spans,rows,note,group,coverage});comparison.remember(items.at(-1));job.done++;
@@ -22157,16 +22980,17 @@ async function add(input){
  }
  scan();render()
  }catch(e){if(session===job){preservePartial(job);status='Reading stopped. You can explore the completed files or try adding a smaller selection.';render()}}
- finally{reads.clear()}
+ finally{job.flow.stop();reads.clear()}
 }
 function resetFilters(){releaseDirectories();clearTimeout(timer);searchOffsets=new WeakMap();kind=folder=query='';dups=false;count=50}
 function click(action){
+ if(/^ga(?:Mode|Ask|File|Page|Pick|Focus|Back|Scope|Finding|Return):/.test(action))return personalAnalytics(action);
  if(/^changes(?:Filter|Page|File|Hit):/.test(action))return changeAction(action);
  if(action==='wavePause:0')return one('preflightResult')?.snapshot?.checkTicket?.toggle?.();
  if(action==='waveStop:0')return resetWaveRead('Folder check canceled. No results retained.');
  if(action==='retryPreviews')return retrySelectedPreviews();
  if(action==='retryDiscovery'||action==='stopDiscovery')return discoveryCommand(action);
- if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close)|waveCheckSave|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|capacityShow|capacityUse):/.test(action))return preflightClick(action);
+ if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close)|waveCheckSave|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse):/.test(action))return preflightClick(action);
  if(typeof action==='string'&&action.startsWith('aiStudio:'))return aiStudioClick(action);
  if(typeof action==='string'&&action.startsWith('bizImpact:'))return bizImpactClick(action);
  if(typeof action==='string'&&action.startsWith('bizBrief:'))return businessBriefClick(action);
@@ -22219,7 +23043,7 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
    }
    if(what==='scopedConnections'){
     if(!detail.open||evidenceScope?.file!==x||!evidenceScope.ids.has(x.id))return;
-    next={ids:new Set(evidenceScope.ids),question:'Evidence selection',bound:true,route:true};
+    next={ids:new Set(evidenceScope.ids),question:'Evidence selection',bound:true,route:true,dashboard:evidenceScope.dashboard};
    }
    if(detail.open)detail.close();previousScope=next;focusedFile=x.id;personalQuestion='Connections for “'+x.path+'”';answerPage=0;answered=null;one('localQuery').value=personalQuestion;showPersonalAsk();const result=one('localAnswer');result.tabIndex=-1;result.focus();return
  }
@@ -22401,7 +23225,7 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
    !liveAnswerScope(answered,items,previousScope)||!invoiceScopeCurrent(answered.aging,items)||!invoiceSelection(answered,n))return;
   answerPage=0;showPersonalAsk();one('localAnswer').querySelector('.invoice-review [aria-pressed=true]')?.focus({preventScroll:true});return;
  }
- if(what==='reconcileFilter'&&answered?.kind==='reconcile'&&answered.pair){
+ if(what==='reconcileFilter'&&answered?.kind==='reconcile'&&(answered.pair||answered.matrix)){
   if(session||answered.events!==events||answered.question!==personalQuestion||
      !liveAnswerScope(answered,items,previousScope)||!reconciliationCurrent(answered,items,previousScope?.ids)||!reconciliationSelect(answered,action.slice('reconcileFilter:'.length)))return;
   answerPage=0;showPersonalAsk();one('localAnswer').querySelector('.rv [aria-pressed=true]')?.focus({preventScroll:true});return;
@@ -22430,6 +23254,15 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='answer'){
   const pos=Number(action.split(':')[2]),row=answered?.rows[Number(n)],hit=row?.hits[pos],lock=(previousScope?.bound||previousScope?.selected)?(previousScope.ids instanceof Set?previousScope.ids:new Set()):null;if(lock&&!lock.has(hit?.id))return;
   const f=items.find(t=>t.id===hit?.id);if(!f)return;
+  if(answered.kind==='route'){
+   const current=liveAnswerScope(answered,items,previousScope);
+   if(!current||session||inspector||!dateIndex||answered.events!==events||answered.question!==personalQuestion)return;
+   if(row.kind==='reference'){
+    const proof=row.hits[0],source=items.find(item=>item.id===proof.id);
+    if(!validMentionRange(source,proof)||source.text.slice(proof.start,proof.end)!==proof.raw)return;
+   }
+   return openFile(f,hit.end>hit.start?hit:undefined,undefined,current.ids||undefined);
+  }
   if(row.kind==='invoiceDue'){
    if(session||answered.events!==events||answered.question!==personalQuestion||!answered.aging||
       !liveAnswerScope(answered,items,previousScope)||!invoiceScopeCurrent(answered.aging,items)||
@@ -22464,7 +23297,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   if(answered.passages&&previousScope)return openFile(f,hit,undefined,previousScope.ids);
   if(row.kind==='reconcile'){
    if(session||answered.events!==events||answered.question!==personalQuestion||!liveAnswerScope(answered,items,previousScope)||!reconciliationCurrent(answered,items,lock))return;
-   const pair=answered.pair.map(t=>t.id);
+   const pair=(answered.matrix?answered.files:answered.pair).map(t=>t.id);
    if(!pair.includes(f.id)||!pair.every(id=>(!lock||lock.has(id))&&items.some(t=>t.id===id))||
      !row.hits.every(p=>pair.includes(p.id)&&items.find(t=>t.id===p.id)?.text?.slice(p.start,p.end)===p.raw))return;
    return openFile(f,hit,undefined,new Set(pair));
@@ -22479,16 +23312,24 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   }
   return openFile(f,hit)
  }
+ if(what==='traceExample'){
+  if(session||personalQuestion||inspector||!dateIndex||!items.length)return;
+  const field=one('localQuery'),example=one('localSuggestions')?.querySelector('[data-own="traceExample"]')?.textContent;
+  if(!field||!example||!askRouteQuery(example))return;
+  if(field.value.trim()&&field.value!==example){field.focus();return}
+  field.value=example;
+  return click('askLocal:manual');
+ }
  if(what==='askLocal'||what==='resetLocal'){
  const field=one('localQuery');if(session||!items.length||!field)return;
  if(n==='manual'&&offerConnectionHelp(field.value.trim().slice(0,200)))return;
  focusedFile=null;answerPage=0;personalQuestion=what==='resetLocal'?'':n==='wordingHere'?'Compare shared wording in these files':n==='moveHere'?'Show move groups in these files':n==='insideHere'?'Show references between these files':n==='sizeHere'?'How big are those files?':n==='ledgerHere'?'Compare amounts and statuses in these files':n==='statusesHere'?'Compare statuses in these files':n==='conflictsHere'?'Compare conflicting dates in these files':n==='dueHere'?'Check deadlines in these files':n==='datesHere'?'Timeline for these files':(Object.prototype.hasOwnProperty.call(prompts,n)?prompts[n]:field.value.trim().slice(0,200));
  const retry=answered?.kind==='unsupported'&&previousScope;
- const explicitSubset=impactTarget(personalQuestion)?false:invoiceQuestion(personalQuestion)?invoiceQuestion(personalQuestion).scoped:recordAskQuery(personalQuestion)?recordAskQuery(personalQuestion).scoped:phraseQuery(personalQuestion)?.scoped??(measuredQuery(personalQuestion)?.scoped||dueWindow(personalQuestion)?.scoped||followIntent(personalQuestion));
+ const explicitSubset=askRouteQuery(personalQuestion)||impactTarget(personalQuestion)?false:invoiceQuestion(personalQuestion)?invoiceQuestion(personalQuestion).scoped:recordAskQuery(personalQuestion)?recordAskQuery(personalQuestion).scoped:phraseQuery(personalQuestion)?.scoped??(measuredQuery(personalQuestion)?.scoped||dueWindow(personalQuestion)?.scoped||followIntent(personalQuestion));
  const locked=(previousScope?.bound||previousScope?.selected)?previousScope:null;
  const subset=explicitSubset&&(retry||followScope(answered));
  const narrow=subset&&explicitSubset==='connections'?{...subset,bound:true}:subset;
- previousScope=what==='resetLocal'?null:locked?(narrow?{...narrow,bound:true,selected:!!locked.selected}:locked):narrow||null;answered=null;field.value=personalQuestion;showPersonalAsk();if(!personalQuestion)field.focus();else{const result=one('localAnswer');result.tabIndex=-1;result.focus();result.scrollIntoView?.({block:'start'})}return
+ previousScope=what==='resetLocal'?null:locked?(narrow?{...narrow,bound:true,selected:!!locked.selected,dashboard:locked.dashboard}:locked):narrow||null;answered=null;field.value=personalQuestion;showPersonalAsk();if(!personalQuestion)field.focus();else{const result=one('localAnswer');result.tabIndex=-1;result.focus();result.scrollIntoView?.({block:'start'})}return
  }
  if(what==='topicAsk'||(what==='hit'&&observations[n]?.kind==='topic')){
   if(session||!active())return;
@@ -22508,7 +23349,8 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='clear'){
  detail.innerHTML='<h2 id="proof-title">Clear my workspace?</h2><p>Forget the files and results in this tab. Original files stay untouched.</p><div class="actions">'+button('erase','Clear workspace','primary')+'<button class="secondary close">Keep files</button></div>';detail.showModal();return
  }
- if(what==='erase'){clearPins();folderReview=null;session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();sort='name';status='Workspace cleared. Your original files are unchanged.';detail.close();detail.replaceChildren();return render()}
+ if(what==='erase'){clearPins();folderReview=null;session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();sort='name';status='Workspace cleared. Your original files are unchanged.';detail.close();detail.replaceChildren();return render()}
+ if(what==='pauseSelection')return session?.flow?.toggle();
  if(what==='cancel')return stop();
  if(what==='files'||what==='folder')return one(what==='files'?'choose':'dirs').click();
  if(what==='sourceGuide'){const panel=one('connect');panel.open=true;one('sourceKind').focus();return}
@@ -22533,7 +23375,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='cpFolder')ret
 window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect=active()&&!session?'copy':'none';one('drop')?.classList.add('over')}});
 window.addEventListener('dragleave',e=>{if(!e.relatedTarget)one('drop')?.classList.remove('over')});
 window.addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();if(active()){one('drop').classList.remove('over');add(dragEntries(e.dataTransfer))}});
-window.addEventListener('pagehide',()=>{clearPins();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();status='';detail.close();detail.replaceChildren();if(active())render()});
+window.addEventListener('pagehide',()=>{clearPins();session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();status='';detail.close();detail.replaceChildren();if(active())render()});
 
 
 document.addEventListener('submit',event=>{
@@ -22847,7 +23689,62 @@ function helpLinks(a){
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { productHelp, connectionAdvice, connectionSymptom };
 
-function inventoryAnswers({ rows, dates, ids, sum, fmt, pct, facts, cases, links, priorities }, productHelp) {
+// Forecasts are conditional calculations. Carry the evaluated scope separately
+// from the subset that reaches its limit, so "six months instead" can add sources.
+function capacityQuestion(q,previous,data,dates,estimate,aliases){
+ const text=String(q).trim().toLowerCase().replace(/[?.!]$/,'').replace(/\s+/g,' ');
+ const earlier=previous?.scenario;
+ const allowed=ids=>Array.isArray(ids)&&ids.length&&new Set(ids).size===ids.length&&
+  ids.every(i=>Number.isSafeInteger(i)&&i>=0&&i<data.length);
+ const retry=()=>({title:'Choose a capacity scenario',text:'Try “Which sources could fill up in 3 months?” or “Will S3 reach capacity in 6 months?” Use 1, 3, 6 or 12 months and growth since July or August. The demo has no future measurements.',scope:[],refs:[]});
+ const horizon=text.match(/^(?:and |what about |how about |what if (?:we use )?)?(?:in |after |over )?(\d+) months?(?: instead)?$/);
+ const baseline=text.match(/^(?:what if we use |use |using |what about )(?:growth )?since (july|august)(?: instead)?$/);
+ const focus=/^(?:who (?:owns|is responsible for) (?:them|these|those|those sources|these sources|the affected sources)|who should i contact|show owners)$/.test(text)?'owners':
+  /^(?:what (?:could be affected|depends on (?:them|these sources))|show (?:the )?(?:relationships|affected systems)|check connections)$/.test(text)?'links':null;
+ let period=0,months,scope,view='estimate';
+ if(earlier&&(horizon||baseline||focus)){
+  if(!allowed(earlier.ids))return retry();
+  period=baseline?Number(baseline[1]==='august'):earlier.period;
+  months=horizon?Number(horizon[1]):earlier.months;
+  scope=earlier.ids.slice();view=focus||view;
+ }else{
+  const ask=text.match(/^(?:which (.+?) (?:could|will|would)|(?:could|will|would) (.+?)) (?:fill up|fill|run out of (?:space|storage)|reach (?:their |its )?(?:limit|limits|capacity|quota)|hit (?:their |its )?(?:limits?|quota|capacity)) (?:in|within|over) (?:the next )?(\d+) months?(?: (?:using |based on )?(?:growth )?since (july|august))?$/);
+  if(!ask){
+   if(/\b(?:fill up|run out of (?:space|storage)|reach (?:its |their )?(?:quota|capacity)|hit (?:its |their )?(?:quota|capacity))\b/.test(text))return retry();
+   return null;
+  }
+  months=Number(ask[3]);period=Number(ask[4]==='august');
+  const target=(ask[1]||ask[2]).replace(/^(?:the )?/,'');
+  const all=data.map((_,i)=>i);
+  if(/^(?:all )?(?:sources|systems)$/.test(target))scope=all;
+  else if(/^(?:these sources|these systems|they|it|them)$/.test(target)){
+   if(!allowed(previous?.scope))return retry();
+   scope=previous.scope.slice();
+  }else{
+   const department=target.replace(/ (?:sources|systems)$/,'');
+   scope=all.filter(i=>data[i][2].toLowerCase()===department);
+   if(!scope.length){
+    scope=all.filter(i=>[data[i][0],data[i][1]].some(s=>s.toLowerCase()===target)||
+     aliases[i]?.some(pattern=>new RegExp('^(?:'+pattern+')$','i').test(target)));
+    if(scope.length!==1)return retry();
+   }
+  }
+ }
+ if(!allowed(scope))return retry();
+ const result=estimate(data,scope,period,months);
+ if(!result)return retry();
+ const affected=result.due.map(r=>r.id),count=affected.length;
+ const scenario={period,months,ids:scope,view,rows:result.rows};
+ const span=months+(months===1?' month':' months');
+ const method='From '+dates[period]+' to '+dates[2]+' 2026, extend each monthly change for '+span+' after September. Assume unchanged limits. Spare space elsewhere is excluded.';
+ const title=count+' of '+scope.length+' at or above capacity within '+span+' · '+result.gap+' TB above limits';
+ return {scenario,scope:affected,refs:scope.map(i=>'s'+i),title:count&&focus?
+  (focus==='owners'?'Owners of sources approaching capacity':'Connections to review before capacity runs out'):title,
+  text:(focus?title+'. ':'')+'What-if estimate. '+method+(view==='links'?' The records show connections. They do not establish that reaching capacity will interrupt a service.':'')};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={capacityQuestion};
+
+function inventoryAnswers({ rows, dates, ids, sum, fmt, pct, facts, cases, links, priorities }, productHelp, forecast=capacityQuestion, estimate=capacityScenario) {
 function compareInventory(scope, months, { growth, quota }) {
   const empty = (title, text) => ({ title, text, scope, refs: [], topic: null });
   if (scope.length < 2 && months.length !== 2) return empty('Name a second source',
@@ -22905,8 +23802,10 @@ function withAtlas(answer) {
   return { ...answer, related, refs: [...new Set([...answer.refs, ...proofs])] };
 }
 
+const AL=[['powerscale','onefs','dell','design archive'],['smb','operations share'],['nfs','engineering vault'],['s3','order history','snapshot bucket'],['azure','blob','archive library'],['gcs','google cloud( storage)?','support corpus'],['sharepoint','project workspace'],['onedrive','people exports'],['google drive','gdrive','service playbooks?'],['local folders?','field notebooks?'],['postgres(ql)?','orders? (database|db)'],['https','records api','api','service registry']];
 function answer(q,ctx){const guideAnswer=productHelp(q);if(guideAnswer)return guideAnswer;
 const s=' '+String(q==null?'':q).toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9$%. -]+/g,' ').replace(/\s+/g,' ').trim()+' ',has=r=>r.test(s),wc=s.trim().split(' ').length;
+const originalContext=ctx;
 const previousComparison = !!ctx?.comparison;
 if(!(ctx&&Array.isArray(ctx.scope)&&Array.isArray(ctx.refs)))ctx=null;
 else ctx={title:String(ctx.title||''),refs:ctx.refs.filter(r=>Number.isInteger(r)?!!facts[r]:/^s\d+$/.test(r)&&!!rows[+String(r).slice(1)]),scope:ctx.scope.filter(i=>Number.isInteger(i)&&rows[i]),topic:Number.isInteger(ctx.topic)&&cases[ctx.topic]?ctx.topic:null};
@@ -22921,7 +23820,9 @@ const CF=[[3,[4,6,5],'Approval expired on 12 September. The 15 September decisio
 const F=()=>{const g=[1200000,1260000],r=[90000,165000],n=[g[0]-r[0],g[1]-r[1]];return R(cases[7][2],'Gross: '+$(g[0])+' → '+$(g[1])+' ('+$(g[1]-g[0])+', '+pct(g[1]-g[0],g[0])+'). Returns: '+$(r[0])+' → '+$(r[1])+' ('+$(r[1]-r[0])+', '+pct(r[1]-r[0],r[0])+'). Net: '+$(n[0])+' → '+$(n[1])+' ('+$(n[1]-n[0])+', '+pct(n[1]-n[0],n[0])+'). Return rate: '+pct(r[0],g[0])+' → '+pct(r[1],g[1])+' of gross. Both months are USD in the same reporting scope. The +5% sales headline excludes returns.',cases[7][5],cases[7][4],7)};
 if(has(/\b(train\w*|fine.?tun\w*)\b.*\b(model|llm|ai)\b|\b(model|llm) training\b/))return R('No training permission','The support cohort approval covers internal retrieval evaluation of 8,400 redacted cases only. The records give no training permission.',[2],[5],2);
 if(has(/^ (please )?(delete|remove|purge|move|migrate|approve|revoke|share|send|email|grant|disable|deploy|run|execute|restore|retry|backfill|cut ?over|fix|change|update|lock|unshare)\b/))return R('Action not supported','This demo only explains recorded evidence. It cannot delete, move, share, approve or change anything, and no action has been taken. Ask what the records show, e.g. what a change would affect.');
-if(has(/\b(jan(uary)?|feb(ruary)?|march|apr(il)?|june?|oct(ober)?|nov(ember)?|dec(ember)?|q[1-4]|last year|next (week|month|quarter|year)|forecast\w*|predict\w*|projected|projection|year end)\b/)||has(/\b20(1\d|2[0-57-9]|3\d)\b/)||(has(/\b(today|now|currently|this (week|month)|yesterday)\b/)&&has(/\b(used|usage|tb|free|space|grow|grew|growth|size)\b/)))return R('Date not covered','Storage usage is recorded only for 15 Jul, 15 Aug and 15 Sep 2026; quota is current. No other dates or forecasts are estimated. Ask about one of those dates or an interval between them.');
+const scenario=forecast(q,originalContext,rows,dates,estimate,AL);
+if(scenario)return scenario.scenario?.view==='links'&&scenario.scope.length?withAtlas(scenario):scenario;
+if(has(/\b(jan(uary)?|feb(ruary)?|march|apr(il)?|june?|oct(ober)?|nov(ember)?|dec(ember)?|q[1-4]|last year|next (week|month|quarter|year)|forecast\w*|predict\w*|projected|projection|year end)\b/)||has(/\b20(1\d|2[0-57-9]|3\d)\b/)||(has(/\b(today|now|currently|this (week|month)|yesterday)\b/)&&has(/\b(used|usage|tb|free|space|grow|grew|growth|size)\b/)))return R('Date not covered','Storage usage is recorded only for 15 Jul, 15 Aug and 15 Sep 2026; quota is current. For an estimate, ask which sources could fill up in 3 months. Ask about one of those dates or an interval between them.');
 // Match the actual snapshot date or decline. A nearby date is not equivalent.
 const monthName = '(?:jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?)';
 const dayName = '(\\d{1,2})(?:st|nd|rd|th)?';
@@ -22942,7 +23843,7 @@ const mon=U(isoMonths.concat([/\bjul(y)?\b/,/\baug(ust)?\b/,/\bsep(t|tember)?\b/
 if (/\bfrom (?:sep(?:t|tember)?|aug(?:ust)?) (?:to|through|until) jul(?:y)?\b|\bfrom sep(?:t|tember)? (?:to|through|until) aug(?:ust)?\b/.test(s)) {
   return R('Check the date order', 'Choose an earlier starting snapshot and a later ending snapshot.');
 }
-const AL=[['powerscale','onefs','dell','design archive'],['smb','operations share'],['nfs','engineering vault'],['s3','order history','snapshot bucket'],['azure','blob','archive library'],['gcs','google cloud( storage)?','support corpus'],['sharepoint','project workspace'],['onedrive','people exports'],['google drive','gdrive','service playbooks?'],['local folders?','field notebooks?'],['postgres(ql)?','orders? (database|db)'],['https','records api','api','service registry']];
+
 let t=s,src=[];AL.forEach((a,i)=>a.forEach(p=>{const r=new RegExp('\\b'+p+'\\b','g');if(r.test(t)){src.push(i);t=t.replace(r,' ')}}));
 if(has(/\bgoogle\b/)&&!src.some(i=>i===5||i===8))return R('Which Google source?','Do you mean Google Cloud Storage (support corpus) or Google Drive (service playbooks)?');
 t=t.replace(/\bpeople (operations|ops)\b/g,'people');
@@ -23002,7 +23903,7 @@ return R(ctx?'I can’t answer that follow-up from the records':'I can’t answe
   return { answer, compareInventory };
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = inventoryAnswers(require('./data.js'), require('./help.js').productHelp);
+  module.exports = inventoryAnswers(require('./data.js'), require('./help.js').productHelp,require('./capacity-ask.js').capacityQuestion,require('./analytics.js').capacityScenario);
 }
 
 const { answer } = inventoryAnswers({ rows, dates, ids, sum, fmt, pct, facts, cases, links, priorities }, productHelp);
@@ -23115,6 +24016,85 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = { growthBySource, growthPanel };
 }
 
+const demoCharts=typeof module!=='undefined'&&module.exports?require('../views/analytics.js'):GenomeCharts;
+// Compare each source with its own allocation. Work in scaled units so
+// threshold tests don't depend on rounded, displayed monthly rates.
+function capacityScenario(data,ids,period,months){
+ if(![0,1].includes(period)||![1,3,6,12].includes(months))return null;
+ const intervals=2-period,rows=[];
+ let gap=0;
+ for(const id of ids){
+  const record=data[id];
+  if(!record||![record[4+period],record[6],record[7]].every(v=>Number.isSafeInteger(v)&&v>=0)||!record[7])return null;
+  const used=record[6],cap=record[7],change=used-record[4+period];
+  const predicted=Math.max(0,used*intervals+change*months);
+  const deficit=Math.max(0,predicted-cap*intervals);
+  if(!Number.isSafeInteger(predicted)||!Number.isSafeInteger(cap*intervals)||!Number.isSafeInteger(gap+deficit))return null;
+  gap+=deficit;
+  const first=used>=cap?0:change>0?Math.ceil((cap-used)*intervals/change):null;
+  rows.push({id,name:record[1],used,cap,rate:change/intervals,predicted:predicted/intervals,deficit:deficit/intervals,first});
+ }
+ rows.sort((a,b)=>(a.first??Infinity)-(b.first??Infinity)||b.deficit-a.deficit||a.id-b.id);
+ return {rows,gap:gap/intervals,due:rows.filter(r=>r.first!=null&&r.first<=months)};
+}
+function capacityChart(result,period,months,dates,department=''){
+ if(!result)return '';
+ const {esc}=demoCharts;
+ const ticks=[1,3,6,12].map(m=>'<button data-ga-horizon="'+m+'" aria-pressed="'+(months===m)+'">'+m+' mo</button>').join('');
+ const count=result.due.length;
+ const ask='Which '+(department?department+' ':'')+'sources could fill up in '+months+' '+(months===1?'month':'months')+' using growth since '+(period?'August':'July')+'?';
+ const line=r=>{
+  const scale=Math.max(r.cap,r.predicted,r.used);
+  const w=v=>100*v/scale+'%';
+  const first=r.first===0?'At limit now':r.first!=null&&r.first<=months?'Month '+r.first:'Within limit';
+  return '<button class="ga-prow" data-to="source-'+r.id+'"><span>'+esc(r.name)+'<small>'+(r.rate>0?'+':'')+r.rate+' TB/mo</small></span>'+
+   '<span class="ga-rangebar" aria-hidden="true"><i style="width:'+w(Math.min(r.predicted,r.cap))+'"></i>'+
+   '<i class="ga-excess" style="left:'+w(r.cap)+';width:'+w(r.deficit)+'"></i>'+
+   '<i class="ga-cap" style="left:'+w(r.cap)+'"></i><i class="ga-now" style="left:'+w(r.used)+'"></i></span>'+
+   '<span>'+r.predicted+' / '+r.cap+' TB<small>'+first+'</small></span></button>';
+ };
+ return '<section class="ga-scenario"><div class="ga-head"><h2>Which sources could fill up?</h2><div class="ga-tabs" role="group" aria-label="Months ahead">'+ticks+'</div></div>'+
+  '<p aria-live="polite"><strong>'+count+' of '+result.rows.length+'</strong> at the limit or above within '+months+' months · <strong>'+result.gap+' TB</strong> above individual limits at month '+months+'</p>'+
+  '<p>What if the monthly change from '+esc(dates[period])+' to '+esc(dates[2])+' continued? Each bar uses its own scale. Spare space on other systems is excluded.</p>'+
+  '<div class="ga-key"><span>● Current</span><span>▏Limit</span><span>■ Above limit</span><span>Projected / limit</span></div>'+
+  result.rows.slice(0,3).map(line).join('')+(result.rows.length>3?'<details><summary>All other sources ('+(result.rows.length-3)+')</summary>'+result.rows.slice(3).map(line).join('')+'</details>':'')+'<button type="button" data-question="'+esc(ask)+'" class="ga-investigate">Investigate this estimate in Ask →</button></section>';
+}
+function demoAnalytics(data,dates,department=-1,period=0,months=3){
+ const {colors,esc,ring,bars}=demoCharts;
+ const names=[...new Set(data.map(r=>r[2]))],all=data.map((r,i)=>i);
+ const ids=all.filter(i=>department<0||data[i][2]===names[department]);
+ const totals=dates.map((_,j)=>ids.reduce((n,i)=>n+data[i][4+j],0));
+ const used=totals[2],limit=ids.reduce((n,i)=>n+data[i][7],0),delta=used-totals[period];
+ const sign=n=>n>0?'+'+n:String(n),pc=(v,t)=>t?Math.round(v/t*100)+'%':'—';
+ const series=(department<0?names:ids).map((key,i)=>{
+  const slice=department<0?ids.filter(j=>data[j][2]===key):[key];
+  const values=dates.map((_,k)=>slice.reduce((n,j)=>n+data[j][4+k],0));
+  return {name:department<0?key:data[key][1],values,value:values[2],id:department<0?i:key};
+ });
+ const sorted=ids.slice().sort((a,b)=>data[b][6]/data[b][7]-data[a][6]/data[a][7]);
+ const top=data[sorted[0]],max=Math.max(1,...totals)*1.14;
+ const y=n=>+(158-142*n/max).toFixed(2),x=i=>44+i*173;
+ const stack=[0,0,0];
+ const layers=series.map((p,j)=>{
+  const points=stack.map((n,i)=>x(i)+','+y(n));
+  const ceiling=p.values.map((v,i)=>{stack[i]+=v;return x(i)+','+y(stack[i])});
+  return '<polygon points="'+points.concat(ceiling.reverse()).join(' ')+'" fill="'+colors[j%8]+'" fill-opacity=".73" stroke="#0d2633" stroke-width="1"><title>'+esc(p.name)+' · '+p.values.join(' / ')+' TB</title></polygon>';
+ }).join('');
+ const trend='<svg class="ga-area" viewBox="0 0 432 191" aria-label="Storage in TB by snapshot" role="img">'+[0,.25,.5,.75,1].map(n=>'<path d="M44 '+y(n*max)+'h346" stroke="#35525d" stroke-dasharray="3 4"/>').join('')+layers+
+ totals.map((v,i)=>'<g><path d="M'+x(i)+' 14V158" stroke="#c2ede7" opacity=".32"/><circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="#effffc"/><text x="'+x(i)+'" y="'+(y(v)-10)+'">'+v+' TB</text><text x="'+x(i)+'" y="180">'+esc(dates[i])+'</text></g>').join('')+'</svg>';
+ const table=sorted.map(i=>{
+  const [provider,name,dept,owner,a,b,c,cap]=data[i],change=c-data[i][4+period],pct=100*c/cap;
+  const points=[a,b,c].map((v,j)=>j*39+','+(28-26*v/cap)).join(' ');
+  return '<button class="ga-source" data-to="source-'+i+'"><span>'+esc(name)+'<small>'+esc(provider)+'</small></span><svg viewBox="-2 0 82 30" aria-hidden="true"><polyline points="'+points+'" fill="none" stroke="#6ce7ce" stroke-width="2"/><circle cx="78" cy="'+(28-26*c/cap)+'" r="2" fill="#6ce7ce"/></svg><b>'+sign(change)+' TB</b><span class="ga-util">'+pc(c,cap)+'<em><i style="width:'+Math.min(100,pct)+'%;background:'+(pct>=80?'#ffbd71':'#46e1bf')+'"></i></em></span><b>'+(cap-c)+' TB</b></button>';
+ }).join('');
+ const toggles=(key,labels,selected,first=0)=>'<div class="ga-tabs">'+labels.map((n,i)=>'<button data-ga-'+key+'="'+(i+first)+'" aria-pressed="'+(i+first===selected)+'">'+esc(n)+'</button>').join('')+'</div>';
+ return '<section class="ga" data-ga-scope="'+department+'" data-ga-period="'+period+'" data-ga-months="'+months+'" aria-label="Demo storage analytics"><div class="ga-head">'+toggles('dept',['All departments',...names],department,-1)+toggles('range',['Since July','Since August'],period)+'</div>'+
+ '<div class="ga-kpis"><div>Used<strong>'+used+' TB</strong>'+pc(used,limit)+' of '+limit+' TB</div><div>Net growth<strong>'+sign(delta)+' TB</strong>'+pc(delta,totals[period])+' since '+esc(dates[period])+'</div><div>Free capacity<strong>'+(limit-used)+' TB</strong>Across '+ids.length+' sources</div><button data-to="source-'+sorted[0]+'">Fullest source<strong>'+pc(top[6],top[7])+'</strong>'+esc(top[1])+' ↗</button></div>'+
+ '<div class="ga-grid"><div><h2>Storage over time <small>TB · 2026</small></h2>'+trend+'</div><div><h2>Storage by '+(department<0?'department':'source')+' <small>15 Sep</small></h2><div class="ga-mix">'+ring(series,used,'TB')+bars(series,n=>n+' TB',p=>department<0?'data-ga-dept="'+p.id+'"':'data-to="source-'+p.id+'"')+'</div></div></div>'+
+ '<div class="ga-list"><div class="ga-source ga-label"><span>Source · fullest first</span><span>Jul–Sep</span><span>Change</span><span>Used</span><span>Free</span></div>'+table+'</div>'+capacityChart(capacityScenario(data,ids,period,months),period,months,dates,names[department])+'</section>';
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={demoAnalytics,capacityScenario,capacityChart};
+
 const dist=()=>panel('Storage by department','<div class="barlist">'+departments.map((d,i)=>[d,sum(byDept(d),6),i]).sort((a,b)=>b[1]-a[1]).map(([d,n,i])=>bar(d,n,total,n+' TB','sources-'+i,colors[i])).join('')+'</div>',btn('12 sources','sources'));
 function trend(a=ids){
  const vals=dates.map((d,i)=>sum(a,i+4)),top=Math.max(...vals)*1.25;
@@ -23160,10 +24140,9 @@ function gnIssue([i,status,level],j){const t=gnTone[status],[n,cap]=gnKey[i],[wh
 const radar=n=>'<ol class="gn-issues">'+priorities.slice(0,n).map(gnIssue).join('')+'</ol>';
 const cards=a=>'<div class="cards">'+a.map(i=>btn(`<small>${cases[i][0]}</small><h3>${cases[i][1]}</h3><p>${cases[i][2]}</p><span class="link">Investigate →</span>`,'case-'+i,'card')).join('')+'</div>';
 
-function home(){const full=[...ids].sort((x,y)=>rows[y][6]/rows[y][7]-rows[x][6]/rows[x][7]).slice(0,4);return hero('GENOME · Guided example','Storage, risks and recent changes','Select any figure to see the files, systems and people involved.',btn('Explore investigations','cases','primary')+btn('Download GENOME','download','secondary')+btn('How it works','how'))+gnSample()+
-'<div class="stats">'+stat('Storage in use',total+' TB',pct(total,limit)+' of '+limit+' TB','sources')+stat('Since July','+'+(total-start)+' TB',pct(total-start,start)+' growth','history-2')+stat('Shared too widely','36 reports','Benefits reports, all employees','case-4')+stat('Ready for AI testing','84%','8,400 of 10,000 support cases','ai')+'</div>'+
-'<div class="gn-home">'+panel('Start with these three findings','<p class="gn-lede">From the demo data. Each issue names the consequence, a sensible next step and the record behind it.</p>'+radar(3),btn('All '+priorities.length+' issues','radar'))+panel('Closest to full','<div class="barlist">'+full.map(j=>bar(rows[j][1]+' · '+rows[j][0]+' <small class="gn-dept">'+rows[j][2]+'</small>',rows[j][6],rows[j][7],pct(rows[j][6],rows[j][7])+' · '+rows[j][6]+' of '+rows[j][7]+' TB','source-'+j,colors[departments.indexOf(rows[j][2])])).join('')+'</div><small class="gn-muted">Share of each system’s assigned capacity in use on 15 Sep. Bar colour shows the department, as in Storage by department.</small>',btn('All sources','sources'))+'</div>'+
-growthPanel(rows,dates)+'<div class="split">'+panel('Storage growth',trend()+'<small class="gn-muted">Monthly snapshots, July to September 2026. Select a month to compare sources.</small>',btn('Compare','history-2'))+dist()+'</div>'+
+function home(){return hero('GENOME · Guided example','Storage, risks and recent changes','Simulated inventory · 15 September 2026. Choose a department or open any source.',btn('Explore investigations','cases','primary')+btn('Download GENOME','download','secondary')+btn('How it works','how'))+
+currentDemoDashboard()+'<div class="actions">'+btn('Compare snapshots','history-2')+btn('All sources','sources')+btn('AI readiness','ai')+'</div>'+panel('Priority investigations',radar(3),btn('All '+priorities.length+' issues','radar'))+
+growthPanel(rows,dates)+
 '<section class="gn-section" aria-labelledby="gn-explore"><div class="heading"><h2 id="gn-explore">Questions you can explore</h2>'+btn('All '+cases.length+' investigations','cases')+'</div>'+cards([7,5,8])+'</section>'}
 function gnRadarPage(s){s=priorities[s]?+s:0;const [i,status,level]=priorities[s],t=gnTone[status],[vt,vb]=gnVisual(i),c=cases[i];return hero('Discovery Radar · Guided example','Risks and opportunities','Choose a finding to see who is affected, what to do next and the original records.')+gnSample()+'<div class="gn-tally" role="group" aria-label="Issues by urgency">'+['high','medium','low','good'].map(x=>{const m=priorities.filter(p=>gnTone[p[1]]===x).length;return m?`<button type="button" class="gn-${x}" data-to="radar-${priorities.findIndex(p=>gnTone[p[1]]===x)}"><b>${m}</b>${gnToneLabel[x]}</button>`:''}).join('')+'</div><div class="gn-radar"><ol class="gn-queue" aria-label="Review queue" id="gnQueue">'+priorities.map(([k,st,l],j)=>`<li><button type="button" class="gn-q gn-${gnTone[st]}" data-to="radar-${j}"${j===s?' aria-current="true"':''}><span class="gn-rank" aria-hidden="true">${j+1}</span><strong>${cases[k][2]}</strong><small>${st} · ${l}</small></button></li>`).join('')+`</ol><section class="panel gn-detail" aria-labelledby="gn-detail-title"><div class="gn-issue-head gn-${t}"><span class="gn-rank" aria-hidden="true">${s+1}</span><span class="gn-badge">${gnToneLabel[t]} · ${status}</span><span class="gn-state">${level} · ${c[0]}</span></div><button type="button" class="link gn-return" data-to="radar">← All findings</button><h2 id="gn-detail-title" tabindex="-1">${c[2]}</h2><p class="gn-lede">${c[3]}</p>${gnBrief(i,'h3')}<h3 class="gn-sub">${vt}</h3>${vb}<h3 class="gn-sub">Evidence</h3>${gnEvidence(c[5])}<div class="actions">${btn('Open full investigation','case-'+i,'primary')}${btn('Ask about this','ask-'+i,'secondary')}${btn('View in Atlas','atlas-'+c[4][0])}</div><div class="gn-pager">${s?btn('← Previous issue','radar-'+(s-1)):'<span></span>'}${s<priorities.length-1?btn('Next issue →','radar-'+(s+1)):''}</div></section></div>`;}
 function sources(d){
@@ -23327,6 +24306,35 @@ function comparisonView(model) {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { comparisonView };
 
+function capacityAnswerView(answer,data,dates,latest){
+ const esc=typeof module!=='undefined'&&module.exports?require('./analytics.js').esc:GenomeCharts.esc;
+ const {rows,period,months,view}=answer.scenario;
+ const involved=new Set(answer.scope);
+ const first=rows.filter(r=>involved.has(r.id)),rest=rows.filter(r=>!involved.has(r.id));
+ const row=r=>{
+  const [provider,name,dept,owner]=data[r.id];
+  const scale=Math.max(r.predicted,r.cap),ratio=n=>100*n/scale+'%';
+  const time=r.first===0?'Already full':involved.has(r.id)?'Limit in month '+r.first:'Within limit';
+  const before=data[r.id][4+period];
+  return '<li><button type="button" data-to="proof-s'+r.id+'">'+
+   '<span><strong>'+esc(view==='owners'?owner:name)+'</strong><small>'+esc(view==='owners'?name:owner)+' · '+esc(dept)+'</small></span>'+
+   '<span class="ga-rule" aria-hidden="true"><i style="width:'+ratio(Math.min(r.predicted,r.cap))+'"></i><i style="width:'+ratio(r.deficit)+'"></i></span>'+
+   '<span>'+r.predicted+' / '+r.cap+' TB<small>'+time+'</small></span></button>'+
+   '<details><summary>Calculation · '+esc(provider)+'</summary>'+
+   '<p>'+esc(dates[period])+' to '+esc(dates[2])+': ('+r.used+' − '+before+') ÷ '+(2-period)+' = '+r.rate+' TB/month.</p>'+
+   '<p>After '+months+(months===1?' month':' months')+': '+r.used+' + ('+r.rate+' × '+months+')'+(r.used+r.rate*months<0?' floored at zero':'')+' = '+r.predicted+' TB. Excess: '+r.deficit+' TB.</p></details></li>';
+ };
+ const list=values=>'<ul>'+values.map(row).join('')+'</ul>';
+ const follow=q=>'<button type="button" class="link" data-question="'+esc(q)+'">'+esc(q)+'</button>';
+ const next=latest?'<div class="actions">'+(first.length&&view!=='owners'?follow('Who owns them?'):'')+
+  (first.length&&view!=='links'?follow('What could be affected?'):'')+
+  follow('What about '+(months===6?'12':'6')+' months?')+
+  follow('Use growth since '+(period?'July':'August'))+'</div>':'';
+ return '<div class="ga-answer"><p>Projected use / current limit · select a source to check its inventory</p>'+
+  list(first.length?first:rest)+(rest.length&&first.length?'<details><summary>'+rest.length+' within limit</summary>'+list(rest)+'</details>':'')+next+'</div>';
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={capacityAnswerView};
+
 
 function relationshipEvidence(groups){
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';';});}
@@ -23356,9 +24364,9 @@ const conversations=[];
 function askView(){
  return hero('Ask GENOME','Ask about the sample','Local calculations and prepared findings from fictional records. No live AI or uploads. Questions stay in this tab.')+
  '<form class="askform"><label class="visually-hidden" for="question">Your question</label><input id="question" placeholder="Compare NFS and SMB" maxlength="360" autocomplete="off" required><button class="primary">Ask →</button></form>'+
- '<div class="pills">'+['What grew fastest?','Which data is AI ready?','Who owns OneDrive?','Why did net orders fall?','Compare S3 and Azure from July to August'].map((q,j)=>`<button data-question="${q}">${q}</button>`).join('')+'</div>'+
+ '<div class="pills">'+['Which sources could fill up in 3 months?','What grew fastest?','Which data is AI ready?','Who owns OneDrive?','Why did net orders fall?','Compare S3 and Azure from July to August'].map((q,j)=>`<button data-question="${q}">${q}</button>`).join('')+'</div>'+
  (conversations.length?'<div class="heading"><h2>Latest answer first</h2>'+btn('Clear conversation','clear')+'</div>':'')+
- conversations.slice().reverse().map(({q,a},position)=>`<section class="turn"><small>${esc(q)}</small><h3>${esc(a.title)}</h3>${a.comparison ? comparisonView(a.comparison) : ''}${a.comparison || a.text.length>325?'<details><summary>Show calculation and source breakdown</summary><p>'+esc(a.text)+'</p></details>':'<p>'+esc(a.text)+'</p>'}${a.related ? relationshipEvidence(a.related) : a.comparison ? '' : citations(a.refs)}<div class="actions">${a.help?helpLinks(a):""}${a.topic!=null?btn('Open investigation','case-'+a.topic):''}${a.related ? '' : a.comparison && position === 0 ? '<button type="button" class="link" data-question="What relationships do these sources have?">Check connections</button>' : a.scope.length?btn('View related sources','atlas-'+a.scope[0]):''}</div></section>`).join('')+
+ conversations.slice().reverse().map(({q,a},position)=>`<section class="turn"><small>${esc(q)}</small><h3>${esc(a.title)}</h3>${a.scenario ? capacityAnswerView(a,rows,dates,position===0) : a.comparison ? comparisonView(a.comparison) : ''}${a.comparison || a.text.length>325?'<details><summary>Show calculation and source breakdown</summary><p>'+esc(a.text)+'</p></details>':'<p>'+esc(a.text)+'</p>'}${a.related ? relationshipEvidence(a.related) : a.scenario||a.comparison ? '' : citations(a.refs)}<div class="actions">${a.help?helpLinks(a):""}${a.topic!=null?btn('Open investigation','case-'+a.topic):''}${a.related||a.scenario ? '' : a.comparison && position === 0 ? '<button type="button" class="link" data-question="What relationships do these sources have?">Check connections</button>' : a.scope.length?btn('View related sources','atlas-'+a.scope[0]):''}</div></section>`).join('')+
  (conversations.length?'':cases.map((c,i)=>list(c[1],c[0],'ask-'+i)).join(''))}
 function addQuestion(q,idx){
  let a=idx==null?answer(q,conversations.at(-1)?.a||null):{title:cases[idx][2],text:cases[idx][3],refs:cases[idx][5],scope:cases[idx][4],topic:idx};
@@ -23460,7 +24468,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'folder-difference-map-1';
+  const expectedRelease = 'trace-capacity-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -23684,6 +24692,12 @@ function gnRestore(){
  el.focus({preventScroll:true});el.scrollIntoView({block:'center'});
  return true;
 }
+// Keep each demo dashboard's filters through a source drill-down in this tab.
+const demoDashboardFilters=new Map();
+function currentDemoDashboard(){
+ const [department,period,months]=demoDashboardFilters.get(location.hash)||[-1,0,3];
+ return demoAnalytics(rows,dates,department,period,months);
+}
 function show(){
  if(dialog.open)dialog.close();
  let [key,v]=location.hash.slice(1).split('-'),i=Number(v);let content;
@@ -23694,7 +24708,7 @@ function show(){
  switch(key){
  case '':case 'start':content=Personal.start;break;
  case 'mine':content=Personal.shell();break;
- case 'demo':content=hero('Guided demo · Simulated data','What would you like to find out?','Follow a question to the records behind it. All the people, systems and figures belong to a fictional company.',btn('View the dashboard','home')+btn('All 10 investigations','cases'))+'<div class="paths">'+[[1,'Where am I wasting storage?'],[4,'Who has access to sensitive information?'],[6,'What would break if I moved this dataset?'],[7,'Why did net orders fall?']].map(([j,label])=>'<a class="path" href="#case-'+j+'"><small>'+cases[j][0]+'</small><strong>'+label+'</strong><b>Show finding →</b></a>').join('')+'</div>';break;
+ case 'demo':content=hero('Guided demo · Simulated data','What would you like to find out?','Follow a question to the records behind it. All the people, systems and figures belong to a fictional company.',btn('View the dashboard','home')+btn('All 10 investigations','cases'))+currentDemoDashboard()+'<div class="paths">'+[[1,'Where am I wasting storage?'],[4,'Who has access to sensitive information?'],[6,'What would break if I moved this dataset?'],[7,'Why did net orders fall?']].map(([j,label])=>'<a class="path" href="#case-'+j+'"><small>'+cases[j][0]+'</small><strong>'+label+'</strong><b>Show finding →</b></a>').join('')+'</div>';break;
  case 'cases':content=hero('Ten investigations','Start with a business question','Explore the simulated estate. Every finding opens its supporting records.')+cards(cases.map((_,k)=>k));break;
  case 'case':content=investigation(cases[i]?i:0);break;
  case 'sources':content=sources(i);break;
@@ -23747,6 +24761,21 @@ document.addEventListener('click', event => {
   if (expanded && more) more.open = true;
   panel.replaceWith(next);
   next.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+});
+document.addEventListener('click',event=>{
+ const target=event.target.closest('[data-ga-dept],[data-ga-range],[data-ga-horizon]'),box=target?.closest('[data-ga-scope]');
+ if(!box)return;
+ const department=Number(target.dataset.gaDept??box.dataset.gaScope),period=Number(target.dataset.gaRange??box.dataset.gaPeriod);
+ const months=Number(target.dataset.gaHorizon??box.dataset.gaMonths);
+ if(![1,3,6,12].includes(months))return;
+ if(!Number.isInteger(department)||department< -1||department>=departments.length||![0,1].includes(period))return;
+ const template=document.createElement('template');
+ template.innerHTML=demoAnalytics(rows,dates,department,period,months);
+ if(location.hash==='#demo'||location.hash==='#home')demoDashboardFilters.set(location.hash,[department,period,months]);
+ const next=template.content.firstElementChild;
+ if(box.querySelector('.ga-scenario details')?.open&&next.querySelector('.ga-scenario details'))next.querySelector('.ga-scenario details').open=true;
+ box.replaceWith(next);
+ next.querySelector((target.dataset.gaHorizon!=null?'[data-ga-horizon]':target.dataset.gaDept!=null?'[data-ga-dept]':'[data-ga-range]')+'[aria-pressed="true"]').focus({preventScroll:true});
 });
 window.addEventListener('hashchange',show);
 gnavInit();
