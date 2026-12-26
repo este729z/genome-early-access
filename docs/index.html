@@ -4741,7 +4741,33 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 #cxPage .nbDesk .nbLinks{display:flex}
 #cxPage .nbDesk button.nbAct{color:#0d4f4b}
 #cxPage .nbDesk .nbMain{overflow-wrap:anywhere;min-width:0}
-.gh-hist{--t:#0f5257;--t2:#e6f0f0;--m:#5b6b6d;background:#fff;color:#1c2526;font:13px/1.45 system-ui,-apple-system,sans-serif;padding:16px;border-radius:10px;box-shadow:0 1px 3px rgba(15,82,87,.08)}
+.rpDesk{background:#fff;color:#1f2a30;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px;border:1px solid #dde5e7;border-radius:10px;max-width:880px}
+.rpHead h2{margin:0;font-size:1.4rem;font-weight:600}
+.rpSub{margin:2px 0 16px;color:#55656c}
+.rpStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0 0 12px}
+.rpStats div{border:1px solid #dde5e7;border-radius:8px;padding:10px 12px}
+.rpStats dt{font-size:.8rem;color:#55656c}
+.rpStats dd{margin:0;font-size:1.15rem;font-weight:600;color:#0b6e6e}
+.rpNote{margin:6px 0;font-size:.875rem;color:#4a5a60}
+.rpH3{font-size:1rem;margin:18px 0 8px}
+.rpList{list-style:none;margin:0;padding:0}
+.rpTop{display:grid;grid-template-columns:minmax(0,1fr) auto 120px 48px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #eef2f3}
+.rpLink{all:unset;cursor:pointer;min-width:0;display:flex;flex-direction:column}
+.rpLink:focus-visible,.rpBtn:focus-visible{outline:3px solid #0b6e6e;outline-offset:2px;border-radius:4px}
+.rpName{color:#0b6e6e;font-weight:600;text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpPath{font-size:.78rem;color:#5d6d73;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpSize,.rpPct{font-variant-numeric:tabular-nums;font-size:.875rem;text-align:right}
+.rpBar{height:8px;background:#e3eef0;border-radius:4px;overflow:hidden}
+.rpBar span{display:block;height:100%;background:#0b8a8a}
+.rpEmpty{color:#55656c;padding:12px 0}
+.rpActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.rpBtn{font:inherit;font-weight:600;padding:8px 14px;border-radius:6px;border:1px solid #0b6e6e;background:#0b6e6e;color:#fff;cursor:pointer;text-decoration:none}
+.rpGhost{background:#fff;color:#0b6e6e}
+@media(max-width:600px){.rpTop{grid-template-columns:minmax(0,1fr) auto}
+.rpBar,.rpPct{grid-column:1/-1}
+}
+
+#cxPage .rpDesk{min-width:0;width:100%;margin:auto;overflow-wrap:anywhere}#cxPage .rpLink{min-width:0}.gh-hist{--t:#0f5257;--t2:#e6f0f0;--m:#5b6b6d;background:#fff;color:#1c2526;font:13px/1.45 system-ui,-apple-system,sans-serif;padding:16px;border-radius:10px;box-shadow:0 1px 3px rgba(15,82,87,.08)}
 .gh-hist h2{margin:0 0 4px;font-size:16px;font-weight:600;color:var(--t)}
 .gh-hist .gh-note,.gh-hist .gh-more,.gh-hist .gh-empty{margin:0 0 12px;color:var(--m);font-size:12px}
 .gh-hist ul,.gh-hist ol{list-style:none;margin:0;padding:0}
@@ -7846,6 +7872,7 @@ function cxSteps(p){
 function connectionPage(show,id,downloads=false){
  const home=one('cxHome'),page=one('cxPage');
  if(!home||!page)return;
+ delete page.reportFiles;
  home.hidden=show||downloads;page.hidden=!home.hidden;
  if(downloads){
   page.innerHTML=download(id);document.title='Get GENOME · Desktop';personalSection('download');setupDownloads();return;
@@ -26964,6 +26991,7 @@ async function add(input){
 }
 function resetFilters(){releaseDirectories();clearTimeout(timer);searchOffsets=new WeakMap();kind=folder=query='';dups=false;count=50}
 function click(action){
+ if(/^(?:rpFile:\d+|rpDecision|rpWave)$/.test(action))return reportAction(action);
  if(/^(?:histMonth:(?:\d{6}|all|unknown)|histFile:\d+|histPage:\d+)$/.test(action))return inspectHistory(action);
  if(/^(nbEvidence|nbPin):\d+$/.test(action))return inspectNotebook(action);
  if(/^ga(?:Mode|Lens|Rest|Clear|Ask|File|Page|Pick|Pin|Unpin|Slice|Cross|Cite|Focus|Back|Scope|Finding|Return):/.test(action))return personalAnalytics(action);
@@ -27551,6 +27579,46 @@ function inspectNotebook(action){
 
 if(typeof module!=="undefined"&&module.exports)module.exports={notebookView};
 
+function reportsHome(rows,available,h){rows=Array.isArray(rows)?rows:[];available=available||{};
+ const n=v=>{v=Number(v);return isFinite(v)&&v>0?v:0};
+ const fmt=b=>{const u=['B','KiB','MiB','GiB','TiB','PiB'];let i=0;while(b>=1024&&i<u.length-1){b/=1024;i++}return(i?b.toFixed(b<10?1:0):String(b))+' '+u[i]};
+ const s=v=>h(v==null?'':String(v));let total=0;
+ const c={full:0,partial:0,other:0};rows.forEach(r=>{total+=n(r&&r.bytes);
+ const k=r&&(r.coverage==='full'||r.coverage==='partial')?r.coverage:'other';c[k]++});
+ const top=rows.filter(r=>r&&Number.isSafeInteger(r.id)&&r.name!=null&&String(r.name).trim()).sort((a,b)=>n(b.bytes)-n(a.bytes)).slice(0,5);
+ const lim=c.partial+c.other;
+ const li=top.map(r=>{const b=n(r.bytes),p=total?Math.round(b/total*1000)/10:0;return `<li class="rpTop"><button type="button" class="rpLink" data-own="rpFile:${s(r.id)}"><span class="rpName">${s(r.name)}</span><span class="rpPath">${s(r.path)}</span></button><span class="rpSize">${s(fmt(b))}</span><span class="rpBar" role="img" aria-label="${s(p+'% of selected logical size')}"><span style="width:${p}%"></span></span><span class="rpPct" aria-hidden="true">${s(p+'%')}</span></li>`}).join('');
+ const btn=[];if(available.decision===true)btn.push('<button type="button" class="rpBtn" data-own="rpDecision">Review insights by role</button>');if(available.wave===true)btn.push('<button type="button" class="rpBtn" data-own="rpWave">Open migration wave report</button>');
+ const body=rows.length?`<dl class="rpStats"><div><dt>Selected items</dt><dd>${s(rows.length)}</dd></div><div><dt>Logical size</dt><dd>${s(fmt(total))}</dd></div><div><dt>Full text</dt><dd>${s(c.full)}</dd></div><div><dt>Partial text</dt><dd>${s(c.partial)}</dd></div><div><dt>No text search</dt><dd>${s(c.other)}</dd></div></dl>${lim?`<p class="rpNote" role="note">${s(lim)} of ${s(rows.length)} files could not be searched in full. File sizes still count.</p>`:''}<p class="rpNote">File size totals do not measure physical space or savings.</p><h3 class="rpH3">Largest named files</h3>${li?`<ol class="rpList">${li}</ol>`:'<p class="rpEmpty">No named files in this selection.</p>'}`:'<p class="rpEmpty">No items selected. Choose files in Explorer to preview a report.</p>';return `<section class="rpDesk" aria-labelledby="rpTitle"><div class="rpHead"><h2 id="rpTitle">Reports</h2><p class="rpSub">Live preview of your current Explorer selection</p></div>${body}<div class="rpActions" aria-label="Report actions"><a class="rpBtn rpGhost" href="#mine-explore">Edit selection in Explorer</a><a class="rpBtn rpGhost" href="#download-reports">Desktop reports</a>${btn.join('')}</div></section>`}
+function reportTargets(){
+ const panel=one('preflightResult'),snap=panel?.snapshot;
+ return {decision:!!decisionFiles(decisionSession),wave:!!(snap?.checkResult&&snap.plan&&waveCheckCurrent(panel,snap,snap.plan)&&one('waveCheckResults')?.querySelector('[data-own="waveCheckSave:summary"]'))};
+}
+function showSelectionReport(){
+ const page=one('cxPage'),files=studyFiles();
+ if(session||!files.length||files.length!==studyIds.size)return journeyHint('reports');
+ page.innerHTML=reportsHome(files.map(f=>({name:f.file.name,path:f.path,id:f.id,coverage:f.coverage,bytes:f.file.size})),reportTargets(),h);
+ page.reportFiles=files.slice();
+ one('cxHome').hidden=true;page.hidden=false;
+ return revealPlace(page);
+}
+function reportAction(action){
+ const page=one('cxPage');
+ if(!active()||session||!page||page.hidden||location.hash!=='#mine-reports')return;
+ const files=studyFiles();
+ if(files.length!==studyIds.size||page.reportFiles?.length!==files.length||!files.every((f,i)=>page.reportFiles[i]===f))return showSelectionReport();
+ if(action.startsWith('rpFile:')){
+  const file=files.find(f=>f.id===Number(action.split(':')[1]));
+  if(file&&items.includes(file))openFile(file,{pathOnly:true,start:-1,end:-1});
+  return;
+ }
+ const wave=action==='rpWave';
+ if(!reportTargets()[wave?'wave':'decision'])return showSelectionReport();
+ visitPersonal('explore');
+ revealPlace(one(wave?'waveCheckResults':'dxDecision'));
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={reportsHome};
+
 function historyViewPersonal(rows,h,sel,pageIndex=0){sel=sel==null?'all':String(sel);if(!/^(\d{6}|unknown|all)$/.test(sel))sel='all';
  const E=s=>String(s==null?'':s).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';'),T=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s},V=r=>{const m=r.modified;if(typeof m!=='number'||!Number.isInteger(m))return null;
  const d=new Date(m);if(isNaN(d))return null;
@@ -27698,11 +27766,7 @@ function personalDestination(place){
   if(!studyOpen){studyOpen=true;studyControls()}
   if(target==='pilot'){click('dxPilot');return true}
   const box=one('dxSelection');
-  if(target==='reports'){
-   const check=one('waveCheckResults');
-   if(check?.querySelector('[data-own="waveCheckSave:summary"]'))return revealPlace(check);
-   if(one('dxDecision'))return revealPlace(one('dxDecision'));
-  }
+  if(target==='reports')return showSelectionReport();
   return revealPlace((one('bizBrief')||box.querySelector('.dx-study'))||box);
  }
  if(target==='atlas'){
@@ -29872,7 +29936,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'personal-investigations-2';
+  const expectedRelease = 'selection-report-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
