@@ -8583,6 +8583,66 @@ if(typeof module!=='undefined'&&module.exports)module.exports.pilotAnswerRow=pil
 })();
 
 </script><script>
+// Find articulation points across observed references. Keep direction on evidence only.
+// Iterative depth-first search keeps long chains off the JS call stack.
+function referenceBridges(links) {
+  const nodes = new Map(), results = [];
+  function node(file) {
+    if (!nodes.has(file.id)) nodes.set(file.id, {file, neighbors:new Map(), parts:[]});
+    return nodes.get(file.id);
+  }
+  for (const edge of links) {
+    if (!Number.isSafeInteger(edge?.from?.id) || !Number.isSafeInteger(edge.to?.id) ||
+        edge.from.id === edge.to.id || !Number.isSafeInteger(edge.index) || edge.index < 0) continue;
+    const a = node(edge.from), b = node(edge.to);
+    if (a.neighbors.has(b)) continue;
+    a.neighbors.set(b, edge);
+    b.neighbors.set(a, edge);
+  }
+  let clock = 0;
+  function enter(v, parent, via) {
+    v.start = v.low = ++clock;
+    v.parent = parent;
+    v.via = via;
+    v.next = v.neighbors.entries();
+    v.size = 1;
+    return v;
+  }
+  for (const root of nodes.values()) {
+    if (root.start) continue;
+    const component = [], stack = [enter(root)];
+    while (stack.length) {
+      const v = stack[stack.length - 1], step = v.next.next();
+      if (!step.done) {
+        const [other, edge] = step.value;
+        if (!other.start) stack.push(enter(other, v, edge));
+        else if (other !== v.parent) v.low = Math.min(v.low, other.start);
+        continue;
+      }
+      component.push(stack.pop());
+      const p = v.parent;
+      if (!p) continue;
+      p.size += v.size;
+      p.low = Math.min(p.low, v.low);
+      if (v.low >= p.start) p.parts.push({size:v.size, edge:v.via});
+    }
+    for (const v of component) {
+      if (!v.parts.length) continue;
+      const remainder = root.size - 1 - v.parts.reduce((n, part) => n + part.size, 0);
+      if (remainder) v.parts.push({size:remainder, edge:v.via});
+      if (v.parts.length < 2) continue;
+      let pairs = 0, seen = 0;
+      for (const part of v.parts) {
+        pairs += seen * part.size;
+        seen += part.size;
+      }
+      results.push({file:v.file, parts:v.parts.sort((a,b) => b.size - a.size), pairs, others:seen});
+    }
+  }
+  return results.sort((a,b) => b.pairs - a.pairs || a.file.id - b.file.id);
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = {referenceBridges};
+
 function relationshipRoutes(nodes,edges,origin,direction,target,via){
  const adj=new Map(nodes.map(n=>[n.id,new Map()]));
  if(!adj.has(origin)||!['out','in','both'].includes(direction))return null;
@@ -24372,66 +24432,6 @@ function linkedGroups(links){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={referenceLoops};
 
-// Find articulation points across observed references. Keep direction on evidence only.
-// Iterative depth-first search keeps long chains off the JS call stack.
-function referenceBridges(links) {
-  const nodes = new Map(), results = [];
-  function node(file) {
-    if (!nodes.has(file.id)) nodes.set(file.id, {file, neighbors:new Map(), parts:[]});
-    return nodes.get(file.id);
-  }
-  for (const edge of links) {
-    if (!Number.isSafeInteger(edge?.from?.id) || !Number.isSafeInteger(edge.to?.id) ||
-        edge.from.id === edge.to.id || !Number.isSafeInteger(edge.index) || edge.index < 0) continue;
-    const a = node(edge.from), b = node(edge.to);
-    if (a.neighbors.has(b)) continue;
-    a.neighbors.set(b, edge);
-    b.neighbors.set(a, edge);
-  }
-  let clock = 0;
-  function enter(v, parent, via) {
-    v.start = v.low = ++clock;
-    v.parent = parent;
-    v.via = via;
-    v.next = v.neighbors.entries();
-    v.size = 1;
-    return v;
-  }
-  for (const root of nodes.values()) {
-    if (root.start) continue;
-    const component = [], stack = [enter(root)];
-    while (stack.length) {
-      const v = stack[stack.length - 1], step = v.next.next();
-      if (!step.done) {
-        const [other, edge] = step.value;
-        if (!other.start) stack.push(enter(other, v, edge));
-        else if (other !== v.parent) v.low = Math.min(v.low, other.start);
-        continue;
-      }
-      component.push(stack.pop());
-      const p = v.parent;
-      if (!p) continue;
-      p.size += v.size;
-      p.low = Math.min(p.low, v.low);
-      if (v.low >= p.start) p.parts.push({size:v.size, edge:v.via});
-    }
-    for (const v of component) {
-      if (!v.parts.length) continue;
-      const remainder = root.size - 1 - v.parts.reduce((n, part) => n + part.size, 0);
-      if (remainder) v.parts.push({size:remainder, edge:v.via});
-      if (v.parts.length < 2) continue;
-      let pairs = 0, seen = 0;
-      for (const part of v.parts) {
-        pairs += seen * part.size;
-        seen += part.size;
-      }
-      results.push({file:v.file, parts:v.parts.sort((a,b) => b.size - a.size), pairs, others:seen});
-    }
-  }
-  return results.sort((a,b) => b.pairs - a.pairs || a.file.id - b.file.id);
-}
-if (typeof module !== 'undefined' && module.exports) module.exports = {referenceBridges};
-
 function bridgeFindings(rows, esc) {
   if (!rows.length) return '';
   const name = f => esc(f.name) + (f.path ? ' <small>· ' + esc(f.path) + '</small>' : '');
@@ -34844,7 +34844,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'compact-desktop-2-aa9ba26010';
+  const expectedRelease = 'atlas-shared-b1574a742ea8';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
