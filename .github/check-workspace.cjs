@@ -50,7 +50,20 @@ async function run() {
     if (key === 'atlas') await $('#browse [data-own="dxMode:links"][aria-pressed="true"]').waitFor();
     if (key === 'download') {
       const mac = $('#cxPage [data-os="mac"]');
-      assert.match(await mac.textContent(), /28\.19 GiB free/);
+      const releases = [
+        ['early-access-macos-arm64-2', 'GENOME-macOS-AppleSilicon.dmg', '17.46'],
+        ['early-access-windows-x64-2', 'GENOME-Windows-x64.exe', '12.89'],
+        ['early-access-windows-arm64-2', 'GENOME-Windows-ARM64.exe', '12.97']
+      ];
+      for (const [tag, file, space] of releases) {
+        const url = 'https://github.com/este729z/genome-early-access/releases/download/' + tag + '/';
+        const card = $('#cxPage .dlBuild').filter({has: page.locator('a.dlGet[href="' + url + file + '"]')});
+        assert.equal(await card.count(), 1, file);
+        assert.ok((await card.textContent()).includes(space + ' GiB free'), file + ' preparation space');
+        assert.equal(await card.locator('a[href="' + url + 'SHA256SUMS.txt"]').count(), 1);
+        assert.match(await card.locator('code').textContent(), /^[a-f0-9]{64}$/);
+      }
+      assert.match(await mac.textContent(), /22\.86 GiB/);
       assert.equal(await mac.locator('a[href="#mine"]').filter({hasText:'open the browser workspace'}).count(),1);
     }
     await fit(key);
