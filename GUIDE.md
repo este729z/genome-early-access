@@ -247,3 +247,5 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 **Ask about the same record.** Try “Which rows contain both «Project North» and «Hold»?” or “Which pages mention «contract» and «renewal»?” Select a matching value to inspect its source. CSV and TSV row matching recognizes quoted text inside cells and preserves the original export spelling in evidence.
 
 **Narrow matching locations.** After a same-row, same-page or same-slide question, add a phrase under **Also in the same** or ask “Which of those rows also mention «Renewal»?” GENOME keeps the original terms and limits the search to matching files. Up to six phrases fit in one 200-character question.
+
+**Explore larger relationship maps.** In Data Atlas, open **Connection matrix** and use **Find a connection** to jump to any pair in the current map. The matrix skips empty areas and displays up to 16 rows and 16 columns at once. Select a count to inspect its evidence. Counts reflect captured mentions within the preview limits, not verified dependencies.

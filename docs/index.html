@@ -3093,6 +3093,32 @@ button.atlas-chip:hover{border-color:var(--ink)}
 .rel-bank :is(.rel-branches,.rel-peer):before,.rel-bank .rel-peer:after{display:none}
 }
 
+.rel-lens .rel-matrix .rm-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding:.5rem .75rem;background:#102d3d;color:#e6f4f1;border:1px solid #1f4a5c;border-radius:8px;font:500 .8125rem/1.4 system-ui,sans-serif}
+.rel-lens .rel-matrix .rm-controls button{min-width:2rem;min-height:2rem;padding:0 .5rem;background:#16394b;color:#e6f4f1;border:1px solid #2c5a6d;border-radius:6px;font:inherit;font-size:1rem;cursor:pointer}
+.rel-lens .rel-matrix .rm-controls button:hover:not(:disabled){border-color:#7fe0c3;color:#7fe0c3}
+.rel-lens .rel-matrix .rm-controls button:disabled{opacity:.45;cursor:not-allowed}
+.rel-lens .rel-matrix .rm-controls :is(button,select):focus-visible{outline:2px solid #7fe0c3;outline-offset:2px}
+.rel-lens .rel-matrix .rm-controls .rm-pick{display:flex;align-items:center;gap:.4rem;min-width:0;color:#a9c7c4}
+.rel-lens .rel-matrix .rm-controls select{min-height:2rem;max-width:100%;min-width:0;padding:0 .5rem;background:#0b2230;color:#e6f4f1;border:1px solid #2c5a6d;border-radius:6px;font:inherit}
+.rel-lens .rel-matrix .rm-controls .rm-summary{margin:0;flex:1 1 14rem}
+.rel-lens .rel-matrix .rm-controls .rm-summary strong{color:#7fe0c3;margin-right:.25rem}
+.rel-lens .rel-matrix .rm-controls .rm-note{margin:0;flex-basis:100%;color:#a9c7c4;font-size:.75rem}
+.rel-lens .rel-scroll button[data-cell][data-weight]{color:#fff;border:0;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.rel-lens .rel-scroll button[data-cell][data-weight="1"]{background:linear-gradient(135deg,#2a4c60,#1d3b4d)}
+.rel-lens .rel-scroll button[data-cell][data-weight="2"]{background:linear-gradient(135deg,#1f5f6a,#164b55)}
+.rel-lens .rel-scroll button[data-cell][data-weight="3"]{background:linear-gradient(135deg,#167167,#0f5a54)}
+.rel-lens .rel-scroll button[data-cell][data-weight="4"]{background:linear-gradient(135deg,#0f7c69,#0a5f53);font-weight:700}
+.rel-lens .rel-scroll button[data-cell][data-weight]:focus-visible{outline:2px solid #7fe0c3;outline-offset:1px}
+.rel-lens .rel-scroll button[data-cell][data-weight][aria-pressed="true"]{outline:2px solid #b8f5e2;outline-offset:-2px;box-shadow:0 0 0 3px #102d3d,0 0 0 5px #7fe0c3;font-weight:700}
+@container relmap (max-width:32rem){.rel-lens .rel-matrix .rm-controls{padding:.5rem;gap:.4rem}.rel-lens .rel-matrix .rm-controls .rm-pick{flex:1 1 0}.rel-lens .rel-matrix .rm-controls .rm-pick span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.rel-lens .rel-matrix .rm-controls select{flex:1 1 auto;width:100%}.rel-lens .rel-matrix .rm-controls .rm-summary{flex-basis:100%}}
+.rel-lens .rm-jump{margin:10px 0;gap:.3rem}
+.rel-lens .rm-jump select{width:100%;max-width:100%;text-overflow:ellipsis}
+.rel-lens .rel-proof:not(:empty){max-height:30vh;overflow:auto;padding:8px}
+.rel-lens .rm-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;font-weight:600}
+.rel-lens .rel-stage:has(>.rel-matrix){display:block;max-height:none;overflow:visible}
+.rel-lens .rel-scroll{max-width:100%}
+@container relmap (max-width:470px){.rel-lens .rel-scroll th:first-child button{max-width:104px}.rel-lens .rm-pair{font-size:.85rem}}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -31707,7 +31733,9 @@ function rememberLens(box){
  const pressed=k=>box.querySelector(k)?.getAttribute('aria-pressed')==='true';
  const center=records.get(box.currentCenter??Number(box.dataset.origin));
  if(!center)return;
- relationshipMemory.set(kind,{center,history:(box.lensHistory||relationshipHistory(box)).map(id=>records.get(id)).filter(Boolean),
+ const matrix=box.querySelector('.rel-matrix');
+ const endpoints=key=>key?key.split(':').map(id=>records.get(Number(id))):null;
+ relationshipMemory.set(kind,{center,anchor:endpoints(matrix?.dataset.region),pair:endpoints(matrix?.querySelector('[data-matrix-pair]')?.value),history:(box.lensHistory||relationshipHistory(box)).map(id=>records.get(id)).filter(Boolean),
   mode:pressed('[data-trace]')?'trace':pressed('[data-layout]')?'matrix':'map',
   direction:trail?.dataset?.direction,target:trail?.dataset?.target==null?null:records.get(Number(trail.dataset.target))||null});
 }
@@ -31737,7 +31765,10 @@ function neighborhoodGraph(nodes,edges,focus,kind){
  let mode=restored?saved.mode:'map',view='';
  if(mode==='trace')view=relationshipTrail(nodes,edges,id,kind,['out','in','both'].includes(saved.direction)?saved.direction:'both',
   relationshipKnown(nodes,saved.target)?saved.target.id:undefined);
- else if(mode==='matrix')view=connectionMatrix(nodes,edges,id,kind);
+ else if(mode==='matrix'){
+  const key=pair=>pair?.length===2&&pair.every(n=>relationshipKnown(nodes,n))?pair.map(n=>n.id).join(':'):'';
+  view=connectionMatrix(nodes,edges,id,kind,0,key(saved.pair),key(saved.anchor));
+ }
  if(!view){mode='map';view=neighborhoodView(nodes,edges,id,kind)}
  return '<section class="rel-lens" data-lens="'+kind+'" data-origin="'+id+'"'+(history.length?' data-history="'+history.join(',')+'"':'')+'><header><label>Explore connections <select data-center>'+
  ranked.map(n=>'<option value="'+n.id+'" data-label="'+esc(n.name)+'" data-detail="'+esc(n.detail)+'" '+(n.id===id?'selected':'')+'>'+esc(n.name+' · '+n.detail+' ('+degree.get(n.id)+')')+'</option>').join('')+
@@ -31797,25 +31828,60 @@ function relationshipReach(nodes,edges,id,kind){
     via(t).map(v=>'<bdi>'+esc(by.get(v).name)+'</bdi>').join(' → ')+(routes>1?' · '+(routes>=1e6?'many':routes)+' shortest routes':'')+'</small></button></li>';
   }).join('')+'</ul></li>':'').join('')+'</ol>'+(far.length>12?'<small>'+(far.length-12)+' more in Trace paths.</small>':'')+'</div>';
 }
-function connectionMatrix(nodes,edges,focus){
- const esc=relationshipEscape,linked=new Set([focus]),cells=new Map();
- for(const x of edges){
-  if(x.a===focus)linked.add(x.b);
-  if(x.b===focus)linked.add(x.a);
-  const key=x.a+':'+x.b;
-  cells.set(key,(cells.get(key)||0)+1);
+function matrixControls(blocks,index,esc){var n=blocks.length,i=Math.min(n-1,Math.max(0,Number(index)||0)),b=blocks[i];function span(s,l){return l>1?s+'–'+(s+l-1):String(s);}function plural(c,w){return c+' '+w+(c===1?'':'s');}function rng(x){return 'rows '+span(x.from,x.rows.length)+' → columns '+span(x.to,x.cols.length);}var sum='<p class="rm-summary" aria-live="polite"><strong>'+(n>1?'Area '+(i+1)+' of '+n:'1 area')+'</strong> '+esc(String(rng(b)))+' · '+esc(String(plural(b.pairs,'link')))+', '+esc(String(plural(b.proofs,'citation')))+'</p>';var note='<p class="rm-note">Empty parts of the matrix are skipped, so you only see areas that contain links.</p>';if(n<2)return '<div class="rm-controls" role="group" aria-label="Matrix area">'+sum+note+'</div>';var opts=blocks.map(function(x,k){return '<option value="'+k+'"'+(k===i?' selected':'')+'>'+esc(String('Area '+(k+1)+': '+rng(x)+' ('+plural(x.pairs,'link')+')'))+'</option>';}).join('');return '<div class="rm-controls" role="group" aria-label="Matrix areas"><button type="button" data-matrix-step="-1" aria-label="Previous area"'+(i===0?' disabled':'')+'>‹</button><label class="rm-pick"><span>Jump to</span><select data-matrix-block>'+opts+'</select></label><button type="button" data-matrix-step="1" aria-label="Next area"'+(i===n-1?' disabled':'')+'>›</button>'+sum+note+'</div>';}
+function matrixRegions(nodes,edges,focus){
+ const linked=new Set([focus]),pairs=new Map(),labels=new Map(),by=new Map();
+ for(const n of nodes){
+  by.set(n.id,n);
+  labels.set(n.name,(labels.get(n.name)||0)+1);
  }
- const shown=nodes.slice().sort((a,b)=>Number(b.id===focus)-Number(a.id===focus)||Number(linked.has(b.id))-Number(linked.has(a.id))).slice(0,16);
- const label=n=>'<button type="button" data-shift="'+n.id+'" title="'+esc(n.name+' · '+n.detail)+'">'+esc(n.name)+'</button>';
- const body=shown.map(a=>'<tr><th scope="row">'+label(a)+'</th>'+shown.map(b=>{
-  const key=a.id+':'+b.id,hits=cells.get(key);
-  if(!hits)return '<td aria-label="No direct link shown">·</td>';
-  const title=esc(a.name+' → '+b.name+' · '+hits+' evidence locations');
-  return '<td><button type="button" data-cell="'+key+'" title="'+title+'" aria-label="'+title+'">'+hits+'</button></td>';
+ for(const edge of edges){
+  if(!by.has(edge.a)||!by.has(edge.b))continue;
+  if(edge.a===focus)linked.add(edge.b);
+  if(edge.b===focus)linked.add(edge.a);
+  const key=edge.a+':'+edge.b;
+  if(!pairs.has(key))pairs.set(key,{key,a:edge.a,b:edge.b,proofs:[]});
+  pairs.get(key).proofs.push(edge);
+ }
+ const label=n=>n.name+(labels.get(n.name)>1?' · '+n.detail+' (#'+n.id+')':'');
+ const rank=n=>n.id===focus?0:linked.has(n.id)?1:2;
+ const sorted=nodes.slice().sort((a,b)=>rank(a)-rank(b)||a.id-b.id);
+ const pos=new Map(sorted.map((n,i)=>[n.id,i])),regions=new Map();
+ for(const pair of pairs.values()){
+  const i=Math.floor(pos.get(pair.a)/16)*16,j=Math.floor(pos.get(pair.b)/16)*16;
+  const region=i+':'+j;
+  if(!regions.has(region))regions.set(region,{rows:sorted.slice(i,i+16),cols:sorted.slice(j,j+16),from:i+1,to:j+1,pairs:0,proofs:0,first:pair.key});
+  const block=regions.get(region);
+  pair.block=block;
+  block.pairs++;block.proofs+=pair.proofs.length;
+ }
+ const blocks=[...regions.values()].sort((a,b)=>a.from-b.from||a.to-b.to);
+ return {by,label,pairs,blocks};
+}
+function matrixProof(pair,by,kind){
+ if(!pair)return '';
+ const source=by.get(pair.a),target=by.get(pair.b),esc=relationshipEscape;
+ const identify=n=>'<bdi>'+esc(n.name)+'</bdi>'+(n.detail?' <small>'+esc(n.detail)+'</small>':'');
+ return '<div class="rm-pair"><div>'+identify(source)+'</div><span>→</span><div>'+identify(target)+'</div></div>'+
+  pair.proofs.map((x,i)=>relProofButton(x,kind,' '+(i+1))).join('');
+}
+function connectionMatrix(nodes,edges,focus,kind='files',index=0,chosen='',anchor=''){
+ const esc=relationshipEscape,{by,label,pairs,blocks}=matrixRegions(nodes,edges,focus);
+ if(!blocks.length)return '<div class="rel-matrix">No direct links in this view.</div>';
+ const selected=pairs.get(chosen);
+ const block=selected?.block||pairs.get(anchor)?.block||blocks[index]||blocks[0];
+ const heading=n=>'<button type="button" data-shift="'+n.id+'" title="'+esc(n.name+' · '+n.detail)+'">'+esc(label(n))+'</button>';
+ const body=block.rows.map(a=>'<tr><th scope="row">'+heading(a)+'</th>'+block.cols.map(b=>{
+  const pair=pairs.get(a.id+':'+b.id);
+  if(!pair)return '<td aria-label="No direct link shown">·</td>';
+  const hits=pair.proofs.length,title=esc(label(a)+' → '+label(b)+' · '+hits+(hits===1?' evidence location':' evidence locations'));
+  return '<td><button type="button" data-cell="'+pair.key+'" data-weight="'+Math.min(4,hits)+'" aria-pressed="'+(pair===selected)+'" title="'+title+'" aria-label="'+title+'">'+hits+'</button></td>';
  }).join('')+'</tr>').join('');
- return '<div class="rel-matrix"><div>Rows point to columns. Select a count for evidence or a name to explore.'+
- (nodes.length>shown.length?' Showing 16 of '+nodes.length+' items, prioritizing the focus and its neighbors.':'')+
- '</div><div class="rel-proof" aria-live="polite"></div><div class="rel-scroll"><table><thead><tr><th>From ↓ To →</th>'+shown.map(n=>'<th scope="col">'+label(n)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div></div>';
+ const jump='<label class="rm-jump">Find a connection <select data-matrix-pair><option value="">Choose from '+pairs.size+' direct links</option>'+
+  [...pairs.values()].map(p=>'<option value="'+p.key+'"'+(p===selected?' selected':'')+'>'+esc(label(by.get(p.a))+' → '+label(by.get(p.b)))+'</option>').join('')+'</select></label>';
+ return '<div class="rel-matrix" data-region="'+block.first+'" data-index="'+blocks.indexOf(block)+'">'+matrixControls(blocks,blocks.indexOf(block),esc)+jump+
+  '<div>Rows point to columns. Select a count for evidence or a name to explore.</div>'+
+  '<div class="rel-proof" tabindex="-1" aria-live="polite">'+matrixProof(selected,by,kind)+'</div><div class="rel-scroll"><table><thead><tr><th>From ↓ To →</th>'+block.cols.map(n=>'<th scope="col">'+heading(n)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div></div>';
 }
 // Breadth-first discovery groups repeated citations without losing their original offsets.
 function relationshipRoutes(nodes,edges,origin,direction,target,via){
@@ -31999,8 +32065,8 @@ function relationshipTrail(nodes,edges,origin,kind,direction='both',target,index
  return bar+selection+overview+options+'<div class="rel-route" aria-live="polite">'+steps+'</div><small>Shortest paths in the links shown. Arrows follow the original records. A shared link does not establish dependency.</small>'+alternatives+ask+'</div>';
 }
 function changeNeighborhood(event){
- const ctl=event.target.closest('[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
- if(!box||((event.type==='change')!==(ctl.hasAttribute('data-center')||ctl.hasAttribute('data-destination')||ctl.hasAttribute('data-omit'))))return;
+ const ctl=event.target.closest('[data-matrix-block],[data-matrix-step],[data-matrix-pair],[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
+ if(!box||((event.type==='change')!==(ctl.hasAttribute('data-matrix-pair')||ctl.hasAttribute('data-matrix-block')||ctl.hasAttribute('data-center')||ctl.hasAttribute('data-destination')||ctl.hasAttribute('data-omit'))))return;
  updateNeighborhood(ctl,box);
  rememberLens(box);
 }
@@ -32071,13 +32137,25 @@ function updateNeighborhood(ctl,box){
   stage.scrollTop=0;
   return;
  }
- if(ctl.hasAttribute('data-cell')){
-  const matches=edges.filter(e=>e.a+':'+e.b===ctl.dataset.cell);
-  if(!matches.length)return;
-  const {a,b}=matches[0],esc=relationshipEscape;
-  stage.querySelector('.rel-proof').innerHTML=esc(nodes.find(n=>n.id===a).name+' → '+nodes.find(n=>n.id===b).name)+' '+
-   matches.map((x,i)=>relProofButton(x,kind,' '+(i+1))).join('');
-  for(const cell of stage.querySelectorAll('[data-cell]'))cell.setAttribute('aria-pressed',String(cell===ctl));
+ const matrix=stage.querySelector('.rel-matrix');
+ if(matrix&&(ctl.hasAttribute('data-matrix-step')||ctl.hasAttribute('data-matrix-block')||ctl.hasAttribute('data-matrix-pair'))){
+  const jump=ctl.hasAttribute('data-matrix-pair'),step=Number(ctl.dataset.matrixStep||0);
+  const index=ctl.hasAttribute('data-matrix-block')?Number(ctl.value):Number(matrix.dataset.index)+step;
+  stage.innerHTML=connectionMatrix(nodes,edges,center,kind,index,jump?ctl.value:'');
+  const next=stage.querySelector(step?'[data-matrix-step="'+step+'"]:not(:disabled)':jump?'[data-matrix-pair]':'[data-matrix-block]');
+  (next||stage.querySelector('[data-matrix-block]'))?.focus({preventScroll:true});
+  if(jump&&ctl.value)stage.querySelector('.rel-proof')?.scrollIntoView({block:'nearest'});
+  return;
+ }
+ if(matrix&&ctl.hasAttribute('data-cell')){
+  const {pairs,by}=matrixRegions(nodes,edges,center);
+  const pair=pairs.get(ctl.dataset.cell);
+  if(!pair)return;
+  const proof=matrix.querySelector('.rel-proof');
+  proof.innerHTML=matrixProof(pair,by,kind);
+  matrix.querySelector('[data-matrix-pair]').value=pair.key;
+  for(const cell of matrix.querySelectorAll('[data-cell]'))cell.setAttribute('aria-pressed',String(cell===ctl));
+  proof.focus({preventScroll:true});proof.scrollIntoView({block:'nearest'});
   return;
  }
  const back=ctl.hasAttribute('data-prev'),id=back?history.pop():Number(ctl.dataset.shift??pick.value);
@@ -32121,7 +32199,7 @@ function navigateNeighborhood(event){
  target?.focus();
  target?.scrollIntoView?.({block:'nearest',inline:'nearest'});
 }
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,connectionMatrix,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,matrixRegions,connectionMatrix,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
 
 const conversations=[];
 function askView(){
@@ -32231,7 +32309,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'narrow-matching-locations-1';
+  const expectedRelease = 'atlas-matrix-regions-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
