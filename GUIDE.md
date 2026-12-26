@@ -255,3 +255,5 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 In **Trace paths**, follow the arrows to distinguish a chain of references from two files mentioning the same source. Select a step to jump to the supporting records. Repeated mentions expand separately for each direction.
 
 **Ask about a path.** Ask “What connects "A.txt" and "B.txt"?” using your filenames, or choose **Ask about these files** in Trace paths. If there is no directed chain or immediate shared reference, Ask can follow a longer path in either direction using the same links as Atlas. Select a link to check who mentions whom. Mentions alone do not prove dependency.
+
+When several shortest paths connect two items, **Trace paths** counts all of them, including paths beyond the first six examples. Check which links appear on every shortest path, then temporarily exclude one to see whether a longer route exists. This only changes the view.
