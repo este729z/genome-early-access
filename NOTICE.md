@@ -1,8 +1,10 @@
-# GENOME early access
+# GENOME usage rights and privacy
 
 Copyright © 2026 Estifanos Zerai-Misgun. All rights reserved.
 
-[GENOME Early Access Evaluation License](EVALUATION-LICENSE.md) · Free personal and internal evaluation, including non-production proofs of concept, reviews and investor demonstrations. Share the official link. Do not redistribute the software or use it for commercial production.
+**Browser edition** · Free for personal use and internal evaluation. Business production use requires a separate agreement. [Read the license](GENOME-LICENSE.md).
+
+**Ubuntu x64 and ARM64 release 1** · These installers retain the [Early Access Evaluation License](EVALUATION-LICENSE.md). They are for evaluation only. Share the official links rather than redistributing the software.
 
 ## Browser workspaces
 
@@ -10,7 +12,7 @@ The guided demo uses fictional records, prepared responses and local calculation
 
 Reload or clear the workspace to discard the selection. An optional reminder saved to your device includes the search and filters you chose. Keep it private. GitHub hosts the site and the reader modules and receives ordinary web requests. Feedback submitted to GitHub Issues is public.
 
-## Desktop preview
+## Desktop application
 
 Desktop screenshots show a separate bundled sample. Desktop packages and runtime components are distributed through the linked releases. Check each release for supported hardware, package sizes, integrity values and third-party notices. Third-party licenses continue to govern their respective components.
 
@@ -19,3 +21,4 @@ Installed GENOME stores assessment results and workspace information locally, in
 ## Browser PDF reader
 
 The personal workspace includes unmodified PDF.js 6.5.438 distribution modules (copyright 2024 Mozilla Foundation), distributed under the [Apache License, Version 2.0](docs/pdfjs/LICENSE). [Upstream package](https://www.npmjs.com/package/pdfjs-dist/v/6.5.438). The reader runs in the browser. No third-party document service is used.
+

@@ -4631,7 +4631,7 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
   </div>
 </section>
 </main>
-<footer>Illustrative workflows · No live connections or AI · <a href="https://github.com/este729z/genome-early-access">GENOME on GitHub</a> · <a href="engineering.html" target="_blank" rel="noopener noreferrer">Fictional engineering project</a></footer></div></div>
+<footer>Illustrative workflows · No live connections or AI · <a href="https://github.com/este729z/genome-early-access">GENOME on GitHub</a> · <a href="https://github.com/este729z/genome-early-access/blob/main/NOTICE.md" target="_blank" rel="noopener noreferrer">Usage and privacy</a> · <a href="engineering.html" target="_blank" rel="noopener noreferrer">Fictional engineering project</a></footer></div></div>
 <dialog id="spacePalette" aria-labelledby="spaceTitle"><div class="space-heading"><h2 id="spaceTitle">Search</h2><button type="button" id="spaceDismiss">Close</button></div><input id="spaceTerm" type="search" maxlength="160" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Search workspace" aria-controls="spaceMatches"><p id="spaceStatus" role="status"></p><div id="spaceMatches"></div></dialog>
 <dialog id="detail" aria-labelledby="proof-title"></dialog>
 <template id="downloads"><div class="actions"><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb">Ubuntu x64 · 3.9 MB <span aria-hidden="true">↓</span></a><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb">Ubuntu ARM64 · 3.6 MB <span aria-hidden="true">↓</span></a></div></template>
@@ -28864,7 +28864,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'dashboard-review-matrix-1';
+  const expectedRelease = 'public-personal-use-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -29088,14 +29088,14 @@ function setupDownloads(){
 }
 function download(){
  return '<section class="access"><div class="intro"><h1>Get GENOME</h1><p id="platformHint" aria-live="polite">Start in your browser or choose a desktop installer.</p></div>'+
- '<section class="edition"><h2>Browser edition</h2><p>Ask about your files, compare copies and check dates against highlighted passages. Files stay on this device. Select them again after closing the app.</p>'+
+ '<section class="edition"><h2>Browser edition</h2><p>Free for personal use and internal evaluation. Business production use requires a separate agreement. <a href="https://github.com/este729z/genome-early-access/blob/main/GENOME-LICENSE.md">Browser license</a></p><p>Ask about your files, compare copies and check dates against highlighted passages. Files stay on this device. Select them again after closing the app.</p>'+
  '<div class="actions"><a class="primary" href="#mine">Open my workspace →</a><a class="secondary" href="#demo">Try the demo</a><button hidden type="button" class="secondary" id="installBrowser">Install browser app</button></div>'+
  '<small id="installState" role="status"></small><button type="button" class="secondary" id="repairCopy" hidden>Prepare offline access</button><details id="installHelp"><summary>Add GENOME to this device</summary><p id="installGuide">'+helpText.other+'</p></details></section>'+
  '<section class="edition"><h2>Desktop edition</h2><p>Connect storage, keep assessments and ask the local AI questions across documents.</p>'+
  '<label for="platformChoice">Operating system</label> <select id="platformChoice"><option value="choose">Choose your system</option><option value="ubuntu">Ubuntu 24.04 Desktop</option><option value="win">Windows</option><option value="mac">macOS</option><option value="other">Other Linux, Chromebook or mobile</option></select>'+
  '<p id="platformInfo" aria-live="polite"></p><div id="ubuntuLinks" hidden>'+document.querySelector('#downloads').innerHTML+
- '<p>Open the .deb in App Center. Start GENOME from Applications and stay online while it retrieves and verifies about 4.9 GB of components. Choose the sample or a folder you can access.</p></div>'+
- '<details><summary>Security warnings and installation help</summary><p>Early Access installers are unsigned by a verified publisher. Use only official downloads. If macOS cannot verify the developer, Windows SmartScreen blocks setup or your organization restricts installation, keep protections on. Use the browser edition or contact your administrator.</p></details>'+
+ '<p>These Ubuntu packages are for <a href="https://github.com/este729z/genome-early-access/blob/main/EVALUATION-LICENSE.md">evaluation only</a>. Open the .deb in App Center. Start GENOME from Applications and stay online while it retrieves and verifies about 4.9 GB of components. Choose the sample or a folder you can access.</p></div>'+
+ '<details><summary>Security warnings and installation help</summary><p>The Ubuntu installers are unsigned. Use only official downloads. If macOS cannot verify the developer, Windows SmartScreen blocks setup or your organization restricts installation, keep protections on. Use the browser edition or contact your administrator.</p></details>'+
  '<p><a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md">Installation and connection guide</a> · <a href="https://github.com/este729z/genome-early-access#desktop-availability">All releases and notices</a></p></section></section>'
 }
 // Returning from a drill-down puts focus back on the control that opened it, not the top of the page.

@@ -6,6 +6,8 @@
 
 <p align="center">No installation or sign-in needed for the browser edition. Your files stay in your browser.</p>
 
+**Browser license** · Free for personal use and internal evaluation. Business production use requires a separate agreement. [Read the terms](GENOME-LICENSE.md).
+
 **Start with your files.** Choose a few related documents. Search for a project name, then open a match to see the original passage. Check search coverage to see which files were read in full.
 
 **Prefer a tour?** [Open the dashboard](https://este729z.github.io/genome-early-access/#home), select **Engineering** and switch **Storage over time** to **Heatmap**. Choose a month in the Design archive row to see what changed and open the evidence. This sample uses fictional data.
@@ -84,7 +86,7 @@ The desktop app adds direct storage connections, saved assessments and local AI 
 
 Intel Macs, other Linux distributions, Chromebooks and mobile devices use the browser edition. Adding the browser app to your device does not install the desktop runtime.
 
-**Ubuntu Early Access** · Open the downloaded package with Ubuntu App Center, install it, then open **GENOME** from Applications. First launch retrieves about 4.9 GB of checked components. Keep your internet connection active. Start with the sample or choose a small folder you’re authorized to inspect.
+**Ubuntu installation** · Open the downloaded package with Ubuntu App Center, install it, then open **GENOME** from Applications. First launch retrieves about 4.9 GB of checked components. Keep your internet connection active. Start with the sample or choose a small folder you’re authorized to inspect.
 
 These evaluation packages have no verified publisher signature. If a security warning prevents installation, keep your protections enabled and [open the browser workspace](https://este729z.github.io/genome-early-access/#mine) instead. Follow [the installation guide](GUIDE.md) and respect your device’s security policies. GitHub’s **Code → Download ZIP** contains only the showcase.
 
@@ -94,6 +96,6 @@ The desktop app can assess a local folder, network storage or supported cloud so
 
 **Privacy.** The browser workspace reads selected files locally without uploading them. The guided demo uses simulated data and prepared answers. Neither browser path runs live AI. GitHub hosts the site and receives ordinary web requests. The desktop application runs local analysis and AI. Connecting remote sources requires network access to those services. Treat local indexes, reports and exported evidence as sensitive.
 
-[Installation and recovery](GUIDE.md) · [Early Access evaluation rights and notices](NOTICE.md)
+[Installation and recovery](GUIDE.md) · [Usage rights, privacy and notices](NOTICE.md)
 
 Please keep feedback public-safe. Never attach private documents, access tokens, customer names or unredacted logs.

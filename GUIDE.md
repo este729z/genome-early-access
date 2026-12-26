@@ -1,5 +1,7 @@
 # Choose how to start
 
+**Browser edition** · Free for personal use and internal evaluation. Business production use requires a separate agreement. [License](GENOME-LICENSE.md) · [Privacy and notices](NOTICE.md)
+
 [Use my own data](https://este729z.github.io/genome-early-access/#mine) opens an empty workspace. Choose files, drop a folder or use the folder picker where available. Select a file type or **Extra copies** to narrow the list. Clear filters and search for a phrase, then select a match to read the highlighted text. **Clear workspace** forgets your selection without editing the originals.
 
 Use **/** or the search button to jump to a file, folder or connection in **My workspace**. Matching names stay separate by location. If two chosen folders have the same top-level name, the storage charts use Explorer’s selection numbers to keep their totals and drill-downs separate. A selection number identifies a browser import, not an independent physical copy. Use **Explore** to search inside files, switch to **Data Atlas** for relationships in the same view, or open **Ask GENOME** to return to your current question. Comparing folders appears when suitable paths are available. Select files to reach **AI Studio** or pin a question to see **Saved questions**. Selections and pins last for this tab only.
@@ -149,7 +151,7 @@ Use **Settings → System → About** to check the processor. Choose [x64 for In
 2. Choose **Install**. Review Ubuntu’s prompt. A managed computer may require administrator approval.
 3. Open **GENOME** from Applications. Leave your connection active for the first launch. GENOME downloads and verifies about 4.9 GB of runtime and model files automatically. You do not need to assemble the .bin files.
 
-These Early Access packages are unsigned. If you want to verify the installer separately, compare its SHA-256 with the [x64 release](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) or [ARM64 release](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1). A matching checksum confirms file integrity, not publisher identity. The releases also include the evaluation license, third-party notices and corresponding sources.
+These Ubuntu packages are unsigned and remain [evaluation only](EVALUATION-LICENSE.md). If you want to verify the installer separately, compare its SHA-256 with the [x64 release](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) or [ARM64 release](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1). A matching checksum confirms file integrity, not publisher identity. The releases also include the evaluation license, third-party notices and corresponding sources.
 
 ### macOS and Windows
 
