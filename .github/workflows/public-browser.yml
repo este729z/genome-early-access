@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Inspect separate Atlas groups and quoted CSV evidence
+      - name: Ask only within a selected relationship group and reopen its evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -94,35 +94,43 @@ jobs:
             page.on('pageerror', error => errors.push(error.message));
             {
             await page.goto(base+'#mine');
-            const file=(name,text)=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('North.txt','Read Finance.txt.'),file('Finance.txt','A.'),file('South.txt','Read Notes.txt.'),file('Notes.txt','B.'),file('team.csv','team,subject\r\nOps,"Project ""Mars"""\r\nSales,"Project ""Mars"""')]);
-            await page.locator('#gnav [data-nav="atlas"]').first().click();
-            const lens=page.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
-            await center.selectOption(await center.locator('option').filter({hasText:'North.txt'}).getAttribute('value'));
-            await lens.locator('.agg-panel>summary').click();
-            const group=lens.locator('.agg-group:not(.agg-current)').first();
-            await group.locator('summary').click();
+            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
+            await page.setInputFiles('#choose',[file('North.txt','Review Finance.txt. shared phrase.'),file('Finance.txt','Balance.'),file('South.txt','Read Notes.txt. shared phrase.'),file('Notes.txt','Shipping.'),file('Loose.txt','shared phrase')]);
+            await page.locator('#gnav [data-nav="atlas"]').click();
+            const lens=page.locator('#browse .rel-lens').first(),panel=lens.locator('.agg-panel');
+            await panel.locator(':scope > summary').click();
+            const group=panel.locator('.agg-group').filter({hasText:'South.txt'});
+            if(!await group.evaluate(el=>el.open))await group.locator(':scope > summary').click();
             await page.setViewportSize({width:390,height:844});
+            const ask=group.locator('[data-own*=":ask:"]');
             assert.ok(await group.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await group.locator('.agg-file').filter({hasText:'Notes.txt'}).click();
-            await page.setViewportSize({width:1380,height:1020});
-            assert.match(await center.locator('option:checked').innerText(),/Notes\.txt/);
-            await lens.locator('[data-prev]').click();
-            assert.match(await center.locator('option:checked').innerText(),/North\.txt/);
-            await lens.locator('[data-trace]').click();
-            await lens.locator('[data-own^="dxAskPath:"]').click();
+            await ask.click();
             const field=page.locator('#localQuery'),answer=page.locator('#localAnswer');
-            await page.locator('[data-own="resetLocal"]').first().click();
-            await field.fill('Which documents mention “Project "Mars"”?');
+            await field.fill('Find "shared phrase"');
             await field.press('Enter');
-            console.log(errors,await answer.innerText());
+            await answer.locator('[data-own="answer:0:0"]').first().waitFor();
+            const result=await answer.innerText();
+            assert.match(result,/South\.txt/);
+            assert.doesNotMatch(result,/North\.txt|Loose\.txt/);
+            assert.match(await page.locator('#dxAskLabel').innerText(),/2 chosen files/);
             await answer.locator('[data-own="answer:0:0"]').first().click();
             const source=page.locator('#detail[open]');
             await source.waitFor();
-            assert.match(await source.locator('#proof-title').innerText(),/team\.csv/);
-            assert.match((await source.locator('mark').allTextContents()).join(''),/Project ""Mars""/);
+            assert.match(await source.locator('#proof-title').innerText(),/South\.txt/);
+            assert.match((await source.locator('mark').allTextContents()).join(''),/shared phrase/);
+            await page.keyboard.press('Escape');
+            await page.locator('[data-own="returnView"]').first().click();
+            await panel.waitFor();
+            await panel.locator(':scope > summary').click();
+            if(!await group.evaluate(el=>el.open))await group.locator(':scope > summary').click();
+            await group.locator('details').first().locator(':scope > summary').click();
+            await group.locator('[data-own*=":references:"]').click();
+            await answer.locator('[data-own="answer:0:0"]').first().waitFor();
+            const links=await answer.innerText();
+            assert.match(links,/Notes\.txt/);
+            assert.doesNotMatch(links,/North\.txt|Finance\.txt/);
             assert.deepEqual(errors,[]);
-            console.log('Separate groups, file focus, Back and original CSV quotation verified.');
+            console.log('Scoped search, source highlight, Atlas return and within-group references passed.');
             }
           } finally { await browser.close(); }
           JS
