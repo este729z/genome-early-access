@@ -279,3 +279,5 @@ Move previews keep links between added files available for review, even when no 
 In **Data Atlas**, choose a file to see which files mention it and which files it mentions. Long names are shortened for display. Select **File details** for the full name and location. Amber arrows point into the selected file and turquoise arrows point out. Open a mention to check the original passage before treating a reference as a dependency.
 
 For busy maps, Atlas shows up to five files on each side first, ranked by mentions in the displayed evidence. Expand either side to see the remaining connections and open their source passages.
+
+In **Ask GENOME**, try `Find "renewal" and "budget"`. When a file or folder name contributes to the answer, filter by where the phrases were found. A path match alone does not establish what the document says. Open each highlighted passage to verify it.

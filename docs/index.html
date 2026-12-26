@@ -4301,6 +4301,8 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 .ur-narrow .ur-error:empty,.ur-narrow .ur-error[hidden]{display:none}
 @media (max-width:30rem){.ur-narrow .ur-row{flex-direction:column}.ur-narrow button{width:100%}}
 @media (forced-colors:active){.ur-narrow button,.ur-narrow input,.ur-narrow .ur-terms li{border:1px solid CanvasText}}
+
+.pev{--teal:#0b5c5a;--mint:#c9efe3;--line:color-mix(in srgb,currentColor 18%,transparent);color:inherit;font:inherit;display:grid;gap:.6rem;padding:.75rem 1rem;max-width:42rem;border-top:3px solid var(--teal)}@media (prefers-color-scheme:dark){.pev{--teal:#7fdcc4;--mint:#123d3a}}.pev-head{margin:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8}.pev-bar{display:flex;gap:2px;height:.7rem;border-radius:2px;overflow:hidden;background:var(--line)}.pev-seg{flex-shrink:1;flex-basis:0;min-width:.3rem}.pev-seg.pev-text,.pev-text .pev-sw{background:var(--teal)}.pev-seg.pev-mixed,.pev-mixed .pev-sw{background:repeating-linear-gradient(135deg,var(--teal) 0 3px,var(--mint) 3px 6px)}.pev-seg.pev-path,.pev-path .pev-sw{background:radial-gradient(var(--teal) 1px,transparent 1.5px) 0 0/4px 4px,var(--mint);box-shadow:inset 0 0 0 1px var(--teal)}.pev-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.4rem}.pev-btn{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:.15rem .5rem;align-items:center;min-height:2.75rem;padding:.45rem .6rem;background:transparent;border:1px solid var(--line);border-radius:4px}.pev-btn small{grid-column:2;font-size:.75rem;line-height:1.3;opacity:.75}.pev-btn strong{font-variant-numeric:tabular-nums}.pev-sw{width:.9rem;height:.9rem;border-radius:2px}.pev-btn:hover:not(:disabled){border-color:var(--teal)}.pev-btn[aria-pressed=true]{border:2px solid var(--teal);padding:calc(.45rem - 1px) calc(.6rem - 1px);background:color-mix(in srgb,var(--mint) 55%,transparent)}.pev-btn[aria-pressed=true] .pev-l{text-decoration:underline;text-underline-offset:.2em}.pev-btn:disabled{cursor:default;opacity:.5}.pev button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}.pev-note{margin:0;font-size:.85rem;opacity:.85}.pev-foot{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center}.pev-foot p{margin:0}.pev-all{font:inherit;cursor:pointer;color:var(--teal);background:transparent;border:2px solid var(--teal);border-radius:4px;padding:.3rem .8rem;min-height:2.5rem}.pev-all:hover{background:color-mix(in srgb,var(--mint) 55%,transparent)}@media (prefers-reduced-motion:no-preference){.pev-btn,.pev-all{transition:border-color .15s,background-color .15s}}@media (forced-colors:active){.pev-seg,.pev-sw{forced-color-adjust:none;border:1px solid CanvasText}.pev-btn[aria-pressed=true]{outline:2px solid Highlight;outline-offset:1px}}
 .phraseGroups{--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569;background:white;color:var(--tx);padding:12px;font:14px/1.45 system-ui,sans-serif}@media(prefers-color-scheme:dark){.phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}}[data-theme=dark] .phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}[data-theme=light] .phraseGroups{background:white;--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569}.phraseGroups ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phraseGroups li,.phraseGroups .pgAll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}.phraseGroups .pgT{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}.phraseGroups .pgK{color:var(--mu);font-size:.85em}.phraseGroups .pgBar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--tr);overflow:hidden}.phraseGroups .pgBar i{display:block;height:100%;background:var(--a);border-radius:inherit}.phraseGroups .pgN{color:var(--mu);font-variant-numeric:tabular-nums}.phraseGroups .pgLow .pgN{color:var(--a);font-weight:600}.phraseGroups .pgAll{margin-top:10px;padding-top:8px;border-top:1px solid var(--tr)}@media(max-width:480px){.phraseGroups .pgBar{flex-basis:100%}}.ev-tray {
   color: inherit;
   font: inherit;
@@ -13795,7 +13797,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
   next:locations+' matching '+unit+(locations===1?'':'s')+' across the results. Open each phrase to check its source. '+
    (unit==='row'?rowCoverageNote(tableStats):'Only visible extracted text with recorded '+unit+' numbers was checked.')+' Unread content may contain more matches.'};
  return {title:query.proximity?rows.length+' '+(rows.length===1?'file contains':'files contain')+' all phrases in one passage':terms.length===1?rows.length+' file'+(rows.length===1?'':'s')+' matching “'+terms[0]+'”':rows.length+' '+(rows.length===1?'file matches':'files match')+(query.all?' all phrases':' at least one phrase'),rows,
-  passages:{terms,counts,termFiles,...(alternatives?.length?{alternatives}:{}),nearby,proximity:!!query.proximity,contentOnly:!!query.contentOnly,sourceFiles:new Set(files),matched:rows.length,total:files.length,filter:'all',allRows:rows,limited},
+  passages:{terms,counts,termFiles,evidenceCounts:phraseEvidenceCounts(rows),...(alternatives?.length?{alternatives}:{}),nearby,proximity:!!query.proximity,contentOnly:!!query.contentOnly,sourceFiles:new Set(files),matched:rows.length,total:files.length,filter:'all',allRows:rows,limited},
   next:(terms.length===1&&rows.some(r=>r.passage)?'Choose a match to open the source. For repeated text, select a passage to change the highlight. ':'')+(query.contentOnly?'Checked available text only. ':'Checked paths and available text. ')+(tableStats.files?rowCoverageNote(tableStats)+' ':'')+'Unread content may contain more matches.'+(limited?' Proximity scan limited in '+limited+' files.':'')};
 }
 function rowCoverageNote({files,incomplete,workbooks}){
@@ -13997,10 +13999,31 @@ function selectPassage(row,file,i){
  if(!Number.isSafeInteger(i)||!passageStillVisible(p,file))return false;
  row.activePassage=i;row.hits=p.hits;row.passage=p;return true;
 }
+function phraseEvidenceKind(row){
+ const n=row.hits.reduce((sum,h)=>sum+Number(!!h.pathOnly),0);
+ return !n?'text':n===row.hits.length?'path':'mixed';
+}
+function phraseEvidenceCounts(rows){
+ const counts={text:0,mixed:0,path:0};
+ for(const row of rows)counts[phraseEvidenceKind(row)]++;
+ return counts;
+}
+function distinctEvidence(row,file,passages,esc){
+ if(!currentPhraseEvidence(row,file,passages))return '';
+ const safe=row.hits.filter(h=>!h.pathOnly);
+ if(!safe.length)return '';
+ const pieces=safe.map(hit=>passageExcerpt({passage:{...hit,hits:[hit]},hits:[hit]},file,esc)).filter(Boolean);
+ if(pieces.length<2)return pieces.join('');
+ return pieces[0]+'<details class="pv-excerpts"><summary>Show '+(pieces.length-1)+' more text '+(pieces.length===2?'match':'matches')+'</summary>'+pieces.slice(1).join('')+'</details>';
+}
 function filterPassages(answer,filter){
- const p=answer.passages;
+ const p=answer?.passages;
+ if(!p||!Array.isArray(p.allRows)||p.unit||answer.grouped||answer.gaps)return false;
+ if(!['text','mixed','path','nearby','all'].includes(filter))return false;
+ if(filter!=='nearby'&&filter!=='all'&&!p.evidenceCounts)return false;
  p.filter=filter;
- answer.rows=filter==='nearby'?p.allRows.filter(row=>row.passage):p.allRows;
+ answer.rows=filter==='all'?p.allRows:p.allRows.filter(row=>filter==='nearby'?!!row.passage:phraseEvidenceKind(row)===filter);
+ return true;
 }
 function passageExcerpt(row,file,escape){
  if(!passageStillVisible(row.passage,file))return '';
@@ -14023,7 +14046,7 @@ function passageExcerpt(row,file,escape){
  }
  return '<div class="snippet" dir="auto">'+(lo?'…':'')+out+escape(source.slice(at,hi))+(hi<source.length?'…':'')+'</div>';
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={locationFollowup,narrowLocation,groupedPhraseQuery,passageStillVisible,matchedRecordSource,matchingRecordWindow,unitPosition,moveUnitMatch,unitFollowup,pageOccurrences,gapQuery,gapAnswer,selectGapView,scanLiterals,quoteSearchTerm,searchClarification,expandPassages,selectPassage,phraseQuery,phraseAnswer,passageExcerpt,currentPhraseEvidence,phraseSelection};
+if(typeof module!=='undefined'&&module.exports)module.exports={distinctEvidence,filterPassages,locationFollowup,narrowLocation,groupedPhraseQuery,passageStillVisible,matchedRecordSource,matchingRecordWindow,unitPosition,moveUnitMatch,unitFollowup,pageOccurrences,gapQuery,gapAnswer,selectGapView,scanLiterals,quoteSearchTerm,searchClarification,expandPassages,selectPassage,phraseQuery,phraseAnswer,passageExcerpt,currentPhraseEvidence,phraseSelection};
 
 // A pair is a drill-down, not a new permanent selection. Keep a single
 // return path in memory only. A newly added file must never enter the
@@ -14342,6 +14365,8 @@ function locationRefineView(unit, terms, h) {
     '<p id="unitExtraError" class="ur-error" role="alert" hidden></p>' +
   '</div>';
 }
+
+function phraseEvidenceView(p,esc){const c=p&&p.evidenceCounts;if(!c||typeof c!=='object')return '';const n=v=>Number.isFinite(+v)&&+v>0?Math.floor(+v):0;const k={text:n(c.text),mixed:n(c.mixed),path:n(c.path)};const total=k.text+k.mixed+k.path;if(!total||!(k.mixed||k.path))return '';const s=v=>esc(String(v));const fl=v=>v===1?'file':'files';const f=p.filter;const on=f==='text'||f==='mixed'||f==='path';const D=[['text','In the text','All matching phrases appear in the searched text'],['mixed','Text and name','Some phrases match only the file name or folder'],['path','Name or folder only','No match in the text checked']];const L={text:'in the text',mixed:'text and name',path:'name or folder only'};const seg=D.filter(d=>k[d[0]]).map(d=>`<span class="pev-seg pev-${d[0]}" style="flex-grow:${s(k[d[0]])}"></span>`).join('');const btns=D.filter(([key])=>k[key]||key===f).map(([key,label,desc])=>{const v=k[key],cur=f===key;return `<button type="button" class="pev-btn pev-${key}" data-own="passages:${key}" aria-pressed="${cur?'true':'false'}"${v||cur?'':' disabled'}><span class="pev-sw" aria-hidden="true"></span><span class="pev-l"><strong>${s(v)}</strong> ${s(label)}</span><small>${s(desc)}</small></button>`}).join('');const sum=`Where the words were found, out of ${total} ${fl(total)}: ${k.text} ${L.text}, ${k.mixed} ${L.mixed}, ${k.path} ${L.path}`;const foot=on?`<div class="pev-foot"><p>Showing <strong>${s(k[f])}</strong> ${fl(k[f])}: ${s(L[f])}</p><button type="button" class="pev-all" data-own="passages:all">Show all matches</button></div>`:'';return `<section class="pev" aria-label="Where the words were found"><p class="pev-head"><span>Where the words were found</span><span>${s(total)} ${fl(total)}</span></p><div class="pev-bar" role="img" aria-label="${s(sum)}">${seg}</div><div class="pev-btns" role="group" aria-label="Show files by where the words were found">${btns}</div><p class="pev-note">Only a text match confirms the phrase appeared in the searched content.</p>${foot}</section>`}
 
 function groupedPhraseView(data,esc){var g=data.groups||[],t=+data.total||0,m=+data.matched||0,p=function(n){return t?Math.min(100,n/t*100):0},s=function(v){return esc(String(v))},min=Math.min.apply(null,g.map(function(x){return +x.count||0})),bar=function(n){return '<span class="pgBar" aria-hidden="true"><i style="width:'+p(n)+'%"></i></span>'};var r=g.map(function(x,i){var c=+x.count||0,b=c===min&&g.some(y=>y.count>min);return '<li'+(b?' class="pgLow"':'')+'><span class="pgT"><span class="pgK">Condition '+(i+1)+'</span> '+(x.terms||[]).map(function(w){return '<q><bdi>'+s(w)+'</bdi></q>'}).join(' or ')+'</span>'+bar(c)+'<span class="pgN">'+s(c)+' of '+s(t)+' files'+(b?' · narrowest':'')+'</span></li>'}).join('');return '<section class="phraseGroups" aria-label="Coverage by condition"><ol>'+r+'</ol><p class="pgAll"><span class="pgT">All conditions together</span>'+bar(m)+'<span class="pgN"><b>'+s(m)+' of '+s(t)+'</b> files in scope</span></p></section>'}
 // Compare only matching cells. Row buttons change the active hit for saved
@@ -16190,13 +16215,13 @@ function pinSpec(){
  const gap=answered.gaps?.active;
  const focused=!!answered.focusedLinks;
  if(prior&&answered.linkAnswer)prior.linkMode=focused?'focused':'workspace';
- const nearby=answered.passages?.filter==='nearby';return {focused,gap,key:focused?key+'#focused':gap?key+'#'+gap:nearby?key+'#nearby':key,question:personalQuestion,focus,ids,prior,nearby,routeIds};
+ const nearby=answered.passages?.filter==='nearby',proof=['text','mixed','path'].includes(answered.passages?.filter)?answered.passages.filter:null;return {focused,gap,proof,key:focused?key+'#focused':gap?key+'#'+gap:nearby?key+'#nearby':proof?key+'#'+proof:key,question:personalQuestion,focus,ids,prior,nearby,routeIds};
 }
 function pinList(){
  const activeIds=new Set(items.map(f=>f.id));
  return [...pinnedQuestions.values()].map(entry=>({...entry,
   missing:[...new Set(entry.ids.concat(entry.routeIds||[]))].filter(id=>!activeIds.has(id)).length,
-  scopeLabel:(entry.routeIds?'Selections '+entry.routeIds.join(' ↔ ')+' · ':'')+(entry.focused?'Focused link check · ':'')+(entry.gap?({gaps:'Missing phrase',both:'Both found',review:'Incomplete text'})[entry.gap]+' · ':'')+(entry.nearby?'Together in one passage · ':'')+(entry.focus!=null?'Original file · '+(items.find(f=>f.id===entry.focus)?.path||'removed'):
+  scopeLabel:(entry.routeIds?'Selections '+entry.routeIds.join(' ↔ ')+' · ':'')+(entry.focused?'Focused link check · ':'')+(entry.gap?({gaps:'Missing phrase',both:'Both found',review:'Incomplete text'})[entry.gap]+' · ':'')+(entry.nearby?'Together in one passage · ':entry.proof?({text:'Text matches',mixed:'Text and path',path:'Path only'})[entry.proof]+' · ':'')+(entry.focus!=null?'Original file · '+(items.find(f=>f.id===entry.focus)?.path||'removed'):
    entry.prior?entry.ids.length+' original locations'+(entry.prior.question?' · '+entry.prior.question:''):'All files in this workspace, including later additions')
  }));
 }
@@ -16247,7 +16272,7 @@ function pinAction(what,id){
   focusedFile=saved.focus??null;personalQuestion=saved.question;
   answerPage=0;answered=null;one('localQuery').value=personalQuestion;
   if(saved.gap){showPersonalAsk();selectGapView(answered,saved.gap)}
-  if(saved.nearby){showPersonalAsk();if(answered?.passages)filterPassages(answered,'nearby')}
+  if(saved.nearby||saved.proof){showPersonalAsk();if(answered?.passages)filterPassages(answered,saved.proof||'nearby')}
  }
  showPersonalAsk(endpoints);
  const target=one(what==='runQuestion'?'localAnswer':'pinnedQuestions');
@@ -16630,6 +16655,7 @@ function showPersonalAsk(chosenEndpoints=null){
    return row.hits.map(hit=>passageExcerpt({passage:{...hit,hits:[hit]},hits:[hit]},f,h)).join('');
   }
   if(row.passage){const f=byFileId.get(row.hits[0].id);return f?passageExcerpt(row,f,h):''}
+  if(row.hits[0]?.phrase&&answered.passages)return distinctEvidence(row,byFileId.get(row.hits[0].id),answered.passages,h);
   if(row.hits[0]?.phrase){const f=byFileId.get(row.hits[0].id);if(f?.searchText!=null&&f.searchText!==f.text)return ''}
   if(!['route','timeline','references','deadlines','search','connections','moveGroups','referenceRank'].includes(intent.k))return '';
   const hit=row.hits[0],f=items.find(file=>file.id===hit.id);if(!f||hit.end<=hit.start)return '';
@@ -16803,6 +16829,7 @@ function showPersonalAsk(chosenEndpoints=null){
   +(answered.passages?.unit&&answered.rows.length?locationRefineView(answered.passages.unit,answered.passages.terms,h):'')
   +(answered.gaps?gapSummary(answered.gaps,answered.gaps.active,h):'')
   +(answered.passages?.terms.length===2?'<div class="actions">'+[0,1].map(i=>button('gapStart:'+i,h('Find “'+answered.passages.terms[i]+'” without “'+answered.passages.terms[1-i]+'”'),'secondary')).join('')+'</div>':'')
+  +(answered.passages&&!answered.grouped&&!answered.gaps?phraseEvidenceView(answered.passages,h):'')
   +(answered.grouped?groupedPhraseView(answered.grouped,h):answered.passages&&answered.passages.terms.length>1?passageView(answered.passages,h)+(!answered.passages.unit?['page','slide','row'].map(k=>{
    const followup=unitFollowup(answered,k,items,previousScope?.ids);
    if(!followup)return '';
@@ -30691,11 +30718,12 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
  }
  if(action==='phraseReturn')return returnToPhraseSearch();
  if(what==='phrasePair')return investigatePhrasePair(action);
- if(what==='passages'&&answered?.passages&&['all','nearby'].includes(n)){
+ if(what==='passages'&&answered?.passages&&['all','nearby','text','mixed','path'].includes(n)){
   const p=answered.passages;if(!p.nearby&&n==='nearby')return;
   if((previousScope?.bound||previousScope?.selected)&&!p.allRows.every(row=>previousScope.ids.has(row.hits[0].id)))return;
-  filterPassages(answered,n);
-  answerPage=0;showPersonalAsk();one('localAnswer').querySelector('.pv button')?.focus({preventScroll:true});return;
+  if(session||answered.events!==events||answered.question!==personalQuestion||!liveAnswerScope(answered,items,previousScope))return;
+  if(!filterPassages(answered,n))return;
+  answerPage=0;showPersonalAsk();(one('localAnswer').querySelector('[data-own="passages:'+n+'"]')||one('localAnswer').querySelector('.pv button'))?.focus({preventScroll:true});return;
  }
  if(what==='invoiceCompare'){
   if(session||answered?.kind!=='invoiceAging'||!answered.aging||answered.events!==events||answered.question!==personalQuestion||
@@ -34105,7 +34133,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-branch-focus-1';
+  const expectedRelease = 'ask-evidence-scope-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
