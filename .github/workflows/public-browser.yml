@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check compact Atlas maps and exact source passages
+      - name: Check high-volume Atlas map and keyboard navigation
         shell: bash
         run: |
           set -euo pipefail
@@ -95,22 +95,30 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            const long='FINAL_PUSH_CRITERION_SCORECARD_Review_20261030.md';
-            await page.setInputFiles('#choose',[file(long,'See Budget.txt for totals.'),file('Minutes.txt','Review '+long+' for details.'),file('Proposal.txt','Read '+long+' before signing.'),file('Budget.txt','Cost.')]);
+            const inputs=[file('Budget.txt','Annual costs.'),...Array.from({length:14},(_,i)=>file('Report-'+i+'.txt','Review Budget.txt for costs.'))];
+            await page.setInputFiles('#choose',inputs);
             await page.locator('#gnav [data-nav="atlas"]').click();
             const lens=page.locator('#browse .rel-lens').first(), center=lens.locator('[data-center]');
-            await center.selectOption(await center.locator('option[data-label="'+long+'"]').getAttribute('value'));
-            for (const width of [1360,390]) {
-              await page.setViewportSize({width,height:900});
-              const button=lens.locator('.rel-hub .ax-id-short');
-              await button.waitFor();
-              const fg=await button.evaluate(el=>getComputedStyle(el).color);
-              assert.equal(fg,'rgb(217, 244, 239)');
-              console.log(width,fg);
-              const bounds=await lens.locator('.rel-hub').boundingBox();
-              assert.ok(bounds.width>100 && bounds.x>=0 && bounds.x+bounds.width<=width+1);
-            }
+            await center.selectOption(await center.locator('option[data-label="Budget.txt"]').getAttribute('value'));
+            const bank=lens.locator('.rel-in'), summary=bank.locator('.ax-rest>summary');
+            await summary.waitFor();
+            assert.match(await summary.innerText(),/9 more files/);
+            const visible=bank.locator('[data-shift]:visible');
+            assert.equal(await visible.count(),5);
+            await visible.first().focus();
+            await page.keyboard.press('End');
+            assert.ok(await summary.evaluate(el=>document.activeElement===el));
+            await page.keyboard.press('Enter');
+            assert.equal(await visible.count(),14);
+            await page.setViewportSize({width:390,height:850});
+            const last=bank.locator('.ax-rest .ax-peer').last();
+            const name=await last.locator('bdi').first().innerText();
+            await last.locator('.ax-proof summary').click();
+            await last.locator('.rel-record').first().click();
+            await page.locator('#detail[open]').waitFor();
+            assert.ok((await page.locator('#detail[open] #proof-title').innerText()).includes(name));
             assert.deepEqual(errors,[]);
+            console.log('Verified 14 incoming links, keyboard expansion and mobile opening of the last cited report.');
             }
           } finally { await browser.close(); }
           JS
