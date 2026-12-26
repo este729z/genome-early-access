@@ -1,4 +1,4 @@
-name: Check the install prompt update and offline repair controls
+name: Verify public Sentinel demo transitions offline and on phones
 on:
   push:
     branches: [codex/genome109-integrated-sentinel-20261226]
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [check-installed]
+        scenario: [audit-demo, demo-phone, demo-offline, check-sentinel, sentinel-offline, check-offline]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -27,11 +27,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/check/node_modules"
           export CHROME="$(command -v google-chrome)"
           export AUDIT_OUT="$RUNNER_TEMP/$SCENARIO.json"
-          python3 -m http.server 8047 --bind 127.0.0.1 --directory docs >/dev/null 2>&1 &
-          srv=$!
-          trap 'kill "$srv"' EXIT
-          base=http://127.0.0.1:8047/
-          curl -fsS --retry 5 --retry-connrefused "$base" -o "$RUNNER_TEMP/index.html"
+          base=https://este729z.github.io/genome-early-access/
           node ".github/$SCENARIO.cjs" "$base"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

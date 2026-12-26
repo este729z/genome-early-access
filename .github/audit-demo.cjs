@@ -12,6 +12,10 @@ async function main(){
  function add(hash){if(demo.test(hash)&&!seen.has(hash)){seen.add(hash);queue.push(hash)}}
  const range=(p,n)=>Array.from({length:n},(_,i)=>p+'-'+i);
  for(const hash of ['start','demo','home','cases','sources','how','ask','ai','atlas','radar',...range('source',12),...range('case',10),...range('history',3),...range('atlas',12)])add('#'+hash);
+ for(const i of [...Array(10).keys()])queue.push('#ask|case'+i);
+ for(const i of [...Array(7).keys()])queue.push('#ask|prompt'+i);
+ for(const hash of ['#demo','#home'])queue.push(hash+'|bars',hash+'|matrix');
+ for(const i of [...Array(5).keys()])queue.push('#home|dept'+i);
  const summary=()=>Object.fromEntries(['passed','review','blocked','error','inactive','linked'].map(state=>[state,records.filter(x=>x.state===state).length]));
  const save=()=>fs.writeFileSync(out,JSON.stringify({summary:summary(),coverage,records,errors,external:[...external]}));
  async function work(id){
@@ -47,13 +51,25 @@ async function main(){
    const openAncestors=e=>{for(let host=e.parentElement;host;host=host.parentElement)if(host.tagName==='DETAILS'&&(!e.matches('summary')||host!==e.parentElement))host.open=true};
    const clickErrors=[];
    window.addEventListener('error',e=>clickErrors.push(e.message));
-   window.demoCheck=async route=>{
+   window.demoCheck=async seed=>{
+    const [route,variant='']=seed.split('|');
     const rows=[],routes=new Set();
     const reset=()=>{
       if(q('#detail')?.open)q('#detail').close();
       if(route==='#home'||route==='#demo')demoDashboardFilters.delete(route);
+      conversations.length=0;
+      if(variant.startsWith('case')){
+        const i=Number(variant.slice(4));addQuestion(cases[i][1],i);
+      }
+      if(variant.startsWith('dept'))demoDashboardFilters.set(route,[Number(variant.slice(4)),0,3]);
       history.replaceState(null,'',route);
       window.dispatchEvent(new HashChangeEvent('hashchange'));
+      if(variant.startsWith('prompt'))click(document.querySelectorAll('main .pills [data-question]')[Number(variant.slice(6))]);
+      if(route==='#home'||route==='#demo'){
+       const matrix=variant==='matrix'||variant.startsWith('dept');
+       q('[data-widget="demo-trend"] [data-chart="'+(matrix?'matrix':'area')+'"]')?.click();
+       q('[data-widget="demo-mix"] [data-chart="'+(matrix?'tiles':variant==='bars'?'bars':'ring')+'"]')?.click();
+      }
       for(const d of document.querySelectorAll('main details'))d.open=true;
     };
     reset();
@@ -64,7 +80,7 @@ async function main(){
       reset();outbound='';clickErrors.length=0;
       const list=controls();let x=list[i];
       const [tag,id,href,attrs,label,t]=initial[i];
-      const row={route,slot:i,id,tag,attrs,label:label||t};
+      const row={route:seed,slot:i,id,tag,attrs,label:label||t};
       const result=(state,detail)=>rows.push({...row,state,detail});
       try{
        if(!x||JSON.stringify(key(x))!==JSON.stringify(initial[i])){
@@ -111,7 +127,7 @@ async function main(){
          const title=d.querySelector('h2')?.textContent;
          const more=d.querySelector('[data-to]');
          if(more){const z=more.dataset.to;click(more);routes.add(location.hash);
-           rows.push({route,slot:i,id:'open-related-source',clicked:true,state:location.hash==='#'+z?'passed':'error',detail:z})}
+           rows.push({route:seed,slot:i,id:'open-related-source',clicked:true,state:location.hash==='#'+z?'passed':'error',detail:z})}
          reset();const same=controls().find(el=>JSON.stringify(key(el))===JSON.stringify(initial[i]));
          if(!same)throw Error('Evidence origin missing on return');
          click(same);const close=q('#detail .close');
@@ -133,6 +149,27 @@ async function main(){
        }
        if(dest!==route){routes.add(dest);result('passed',dest);continue}
        if(tag==='SUMMARY'&&x.parentElement.open!==prevOpen){result('passed','Disclosure toggled');continue}
+       if(x.dataset.snapshot!=null){
+        const panel=q('.ga-snapshot');
+        const month=Number(x.dataset.snapshot);
+        if(panel.hidden||!panel.textContent.includes(dates[month])||!panel.querySelector('[data-proof-month="'+month+'"]')){result('error','Snapshot failed');continue}
+        const proofs=[...panel.querySelectorAll('[data-proof-month]')];
+        for(const proof of proofs){
+         click(proof);
+         const d=q('#detail');
+         const correct=d.open&&d.querySelector('mark')?.textContent.startsWith(dates[month]);
+         rows.push({route:seed,slot:i,id:'month-evidence',clicked:true,state:correct?'passed':'error',detail:proof.dataset.to+' '+month});
+         click(d.querySelector('.close'));
+        }
+        click(panel.querySelector('[data-snapshot-close]'));
+        result(panel.hidden?'passed':'error','Snapshot '+month+' and close');continue
+       }
+       if(x.dataset.gaDept!=null){
+         result(q('[data-ga-scope]')?.dataset.gaScope===x.dataset.gaDept?'passed':'error','Department '+x.dataset.gaDept);continue
+       }
+       if(x.dataset.chart!=null){
+         result(x.getAttribute('aria-pressed')==='true'?'passed':'error','Chart '+x.dataset.chart);continue
+       }
        if(x.hasAttribute('data-atlas-jump')){
         const dest=({in:'.rel-in',out:'.rel-out',far:'.rel-ring'})[x.dataset.atlasJump];
         result(document.activeElement.matches(dest)?'passed':'error','Atlas focus '+dest);continue
