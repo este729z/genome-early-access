@@ -6428,6 +6428,19 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
  #sentinelWorkspace .sn-ask-form button{flex:none}
  #sentinelWorkspace .sn-ai-row{flex-wrap:wrap}
 }
+#sentinelWorkspace .network{display:block;min-width:0;width:100%}
+#sentinelWorkspace .sn-toast{pointer-events:none}
+#sentinelWorkspace .sn-value.warning{border:none;background:transparent;padding:0}
+#sentinelWorkspace .sn-metric .sn-value.sn-warning{color:var(--red)}
+#sentinelWorkspace #network .sn-node{scroll-margin-block:92px}
+#sentinelWorkspace .sn-hero .hero-side>.cite{justify-self:start}
+#sentinelWorkspace .source-card{display:flex;flex-direction:column;align-items:flex-start}
+@media(max-width:600px){
+ #sentinelWorkspace .network{display:block!important}
+ #sentinelWorkspace #network .sn-node{min-height:112px;line-height:1.25}
+ #sentinelWorkspace #network .sn-node .status-pill{font-size:9px;padding:4px;white-space:normal}
+ #sentinelWorkspace .ai-row{flex-wrap:wrap}
+}
 
 </style></head>
 <body class="starting simple"><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#start" aria-label="GENOME home"><img src="genome.svg" alt=""><span>GENOME</span></a><button type="button" class="gnav-toggle" id="gnavToggle" aria-expanded="false" aria-controls="gnav"><span class="gnav-burger" aria-hidden="true"></span><span class="gnav-toggle-label">Menu</span><span class="gnav-current" id="gnavCurrent"></span></button><nav id="gnav" class="gnav" aria-label="Explore GENOME"></nav><div class="asidefoot" id="activeSpace"></div></aside>
@@ -35297,7 +35310,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'sentinel-9237527f4e3c';
+  const expectedRelease = 'sentinel-2e6034e8e6c5';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -35746,7 +35759,7 @@ window.addEventListener('popstate',event=>{
  window.scrollTo(0,Number.isFinite(s.y)?s.y:0);
  if(!focusTarget(s.focus))main.focus({preventScroll:true});
 });
-function metric(label,value,note,warning=false){return '<div class="sn-metric"><div class="sn-label">'+esc(label)+'</div><div class="sn-value'+(warning?' warning':'')+'">'+esc(value)+'</div><div class="note">'+esc(note)+'</div></div>'}
+function metric(label,value,note,warning=false){return '<div class="sn-metric"><div class="sn-label">'+esc(label)+'</div><div class="sn-value'+(warning?' sn-warning':'')+'">'+esc(value)+'</div><div class="note">'+esc(note)+'</div></div>'}
 function findingRow(finding){return '<div class="list-row"><div class="list-mark '+(finding.severity==='teal'?'':finding.severity)+'" aria-hidden="true">'+(finding.severity==='red'?'!':finding.severity==='amber'?'◷':'◇')+'</div><div class="sn-grow"><strong>'+esc(finding.title)+'</strong><p>'+esc(finding.summary)+'</p>'+askButton('Investigate →',finding.ask,'text-action')+'</div>'+pill(finding.kind,finding.severity)+'</div>'}
 function projectSteps(){
   const steps=[['Requirement','R04 closure limit: 200 ms','Recorded','green','R04',''],['Validation','Trial 3: 211 ms','Failed','red','R05','danger'],['Safety approval','Renewal request pending','Review','amber','R03','danger'],['Release decision','Pilot release HOLD','Blocked','red','R02','danger'],['Operations handover','Requires GO decision','Waiting','gray','R10','wait']];
@@ -35839,18 +35852,18 @@ function openEvidence(id){
  const r=byId(id);if(!r)return;
  const reference='demo:'+r.id+':'+r.revision+':'+r.locator.replaceAll(' ','-');
  lastFocused=document.activeElement;
- drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">Source evidence · '+r.id+'</span><button class="sn-close" data-action="close" aria-label="Close evidence">×</button></div><div><h2>'+esc(r.name)+'</h2><p>'+esc(sourceOf(r).name)+' · '+esc(r.type)+'</p></div><dl><dt>Source</dt><dd>'+esc(sourceOf(r).kind)+'</dd><dt>Original path</dt><dd>'+esc(r.path)+'</dd><dt>Owner</dt><dd>'+esc(r.owner)+'</dd><dt>Revision</dt><dd>'+esc(r.revision)+'</dd><dt>Recorded date</dt><dd>'+esc(r.date)+'</dd><dt>Location</dt><dd>'+esc(r.locator)+'</dd></dl><div><div class="eyebrow">Recorded excerpt</div><blockquote class="quoted">'+esc(r.text)+'</blockquote></div>'+(r.rows?'<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>Trial</th><th>Measured</th><th>Limit</th><th>Result</th></tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+'<div class="verified-ref"><p class="eyebrow" style="margin-bottom:5px">Exact demo reference</p><code>'+esc(reference)+'</code><p style="margin-top:7px">The reference identifies the sample revision and location shown above. This demo uses local identifiers.</p></div><div class="sn-actions"><button class="sn-primary" data-copy="'+esc(reference)+'">Copy reference</button><button class="sn-secondary" data-source="'+r.source+'">Inspect source records</button></div><div class="muted-note">Synthetic source evidence · recorded snapshot of 15 September 2026.</div>';
+ drawer.querySelector('#toast')?.classList.remove('visible');drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">Source evidence · '+r.id+'</span><button class="sn-close" data-action="close" aria-label="Close evidence">×</button></div><div><h2>'+esc(r.name)+'</h2><p>'+esc(sourceOf(r).name)+' · '+esc(r.type)+'</p></div><dl><dt>Source</dt><dd>'+esc(sourceOf(r).kind)+'</dd><dt>Original path</dt><dd>'+esc(r.path)+'</dd><dt>Owner</dt><dd>'+esc(r.owner)+'</dd><dt>Revision</dt><dd>'+esc(r.revision)+'</dd><dt>Recorded date</dt><dd>'+esc(r.date)+'</dd><dt>Location</dt><dd>'+esc(r.locator)+'</dd></dl><div><div class="eyebrow">Recorded excerpt</div><blockquote class="quoted">'+esc(r.text)+'</blockquote></div>'+(r.rows?'<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>Trial</th><th>Measured</th><th>Limit</th><th>Result</th></tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+'<div class="verified-ref"><p class="eyebrow" style="margin-bottom:5px">Exact demo reference</p><code>'+esc(reference)+'</code><p style="margin-top:7px">The reference identifies the sample revision and location shown above. This demo uses local identifiers.</p></div><div class="sn-actions"><button class="sn-primary" data-copy="'+esc(reference)+'">Copy reference</button><button class="sn-secondary" data-source="'+r.source+'">Inspect source records</button></div><div class="muted-note">Synthetic source evidence · recorded snapshot of 15 September 2026.</div>';
  if(!drawer.open)drawer.showModal();
  drawer.querySelector('.sn-close').focus();
 }
 function openAbout(){
  lastFocused=document.activeElement;
- drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">About demo</span><button class="sn-close" data-action="close" aria-label="Close demo information">×</button></div><h2>GENOME enterprise intelligence</h2><p>Sentinel is a simulated engineering investigation at Northstar Systems. All records in this project are fictional.</p><div class="sn-box"><h3>Included capabilities</h3><p style="margin-top:8px">Browse a curated 12-record dataset across four synthetic source types, explore documented dependencies, investigate precomputed answers, inspect exact source locations and download selected demonstration metadata.</p></div><div class="sn-box"><h3>Demo scope</h3><p style="margin-top:8px">All findings are precomputed and all data is fictional. The HTML opens directly in a browser and stores its sample data locally. Live connector access, model execution and cryptographic signing require the installed product.</p></div><button class="sn-primary" data-action="close">Return to workspace</button>';
+ drawer.querySelector('#toast')?.classList.remove('visible');drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">About demo</span><button class="sn-close" data-action="close" aria-label="Close demo information">×</button></div><h2>GENOME enterprise intelligence</h2><p>Sentinel is a simulated engineering investigation at Northstar Systems. All records in this project are fictional.</p><div class="sn-box"><h3>Included capabilities</h3><p style="margin-top:8px">Browse a curated 12-record dataset across four synthetic source types, explore documented dependencies, investigate precomputed answers, inspect exact source locations and download selected demonstration metadata.</p></div><div class="sn-box"><h3>Demo scope</h3><p style="margin-top:8px">All findings are precomputed and all data is fictional. The HTML opens directly in a browser and stores its sample data locally. Live connector access, model execution and cryptographic signing require the installed product.</p></div><button class="sn-primary" data-action="close">Return to workspace</button>';
  if(!drawer.open)drawer.showModal();
  drawer.querySelector('.sn-close').focus();
 }
 function toast(textValue){
- const item=root?.querySelector('#toast');if(!item)return;item.textContent=textValue;item.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>item.classList.remove('visible'),2700);
+ const item=root?.querySelector('#toast');if(!item)return;(drawer.open?drawer:root).append(item);item.textContent=textValue;item.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>item.classList.remove('visible'),2700);
 }
 function download(){
  if(!aiSelected.size)return;

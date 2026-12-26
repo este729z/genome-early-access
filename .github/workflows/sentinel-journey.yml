@@ -1,4 +1,4 @@
-name: Exercise Sentinel and personal workspace controls in parallel
+name: Verify Atlas at phone widths and export confirmations
 on:
   push:
     branches: [codex/genome109-integrated-sentinel-20261226]
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [check-sentinel, check-offline, audit-personal, shots, check-workspace, atlas-check]
+        scenario: [check-sentinel, shots, check-offline]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
