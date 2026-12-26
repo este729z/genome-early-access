@@ -8761,6 +8761,66 @@ function shortestCorridor(layers, links, path) {
 
 if(typeof module!=='undefined'&&module.exports)module.exports={relationshipRoutes,routeConclusion,shortestCorridor};
 
+// Find articulation points across observed references. Keep direction on evidence only.
+// Iterative depth-first search keeps long chains off the JS call stack.
+function referenceBridges(links) {
+  const nodes = new Map(), results = [];
+  function node(file) {
+    if (!nodes.has(file.id)) nodes.set(file.id, {file, neighbors:new Map(), parts:[]});
+    return nodes.get(file.id);
+  }
+  for (const edge of links) {
+    if (!Number.isSafeInteger(edge?.from?.id) || !Number.isSafeInteger(edge.to?.id) ||
+        edge.from.id === edge.to.id || !Number.isSafeInteger(edge.index) || edge.index < 0) continue;
+    const a = node(edge.from), b = node(edge.to);
+    if (a.neighbors.has(b)) continue;
+    a.neighbors.set(b, edge);
+    b.neighbors.set(a, edge);
+  }
+  let clock = 0;
+  function enter(v, parent, via) {
+    v.start = v.low = ++clock;
+    v.parent = parent;
+    v.via = via;
+    v.next = v.neighbors.entries();
+    v.size = 1;
+    return v;
+  }
+  for (const root of nodes.values()) {
+    if (root.start) continue;
+    const component = [], stack = [enter(root)];
+    while (stack.length) {
+      const v = stack[stack.length - 1], step = v.next.next();
+      if (!step.done) {
+        const [other, edge] = step.value;
+        if (!other.start) stack.push(enter(other, v, edge));
+        else if (other !== v.parent) v.low = Math.min(v.low, other.start);
+        continue;
+      }
+      component.push(stack.pop());
+      const p = v.parent;
+      if (!p) continue;
+      p.size += v.size;
+      p.low = Math.min(p.low, v.low);
+      if (v.low >= p.start) p.parts.push({size:v.size, edge:v.via});
+    }
+    for (const v of component) {
+      if (!v.parts.length) continue;
+      const remainder = root.size - 1 - v.parts.reduce((n, part) => n + part.size, 0);
+      if (remainder) v.parts.push({size:remainder, edge:v.via});
+      if (v.parts.length < 2) continue;
+      let pairs = 0, seen = 0;
+      for (const part of v.parts) {
+        pairs += seen * part.size;
+        seen += part.size;
+      }
+      results.push({file:v.file, parts:v.parts.sort((a,b) => b.size - a.size), pairs, others:seen});
+    }
+  }
+  return results.sort((a,b) => b.pairs - a.pairs || a.file.id - b.file.id);
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = {referenceBridges};
+
 const Personal=(()=>{
 function connectionTroubleshooter(provider) {
   var symptoms = [
@@ -13263,6 +13323,37 @@ function* delimitedCellSpans(file,stats){
  }
  if(stats&&(!step.value||file.coverage!=='full'))stats.incomplete++;
 }
+
+function jsonLineSource(file){
+ return /\.(?:jsonl|ndjson)$/i.test(file.file?.name||'')&&!file.spans?.length&&
+  typeof file.text==='string'&&(file.coverage==='full'||file.coverage==='partial');
+}
+// Only original, visible object records. Search literal JSON text, never a
+// reserialized value. Keep physical line numbers even across skipped records.
+function* jsonRecordSpans(file,stats){
+ const text=file.text,visible=file.searchText??text;
+ let start=0,row=0;
+ if(stats)stats.jsonFiles++;
+ while(start<text.length&&row<501){
+  row++;
+  const nl=text.indexOf('\n',start);
+  if(nl<0&&file.coverage!=='full')break;
+  let end=nl<0?text.length:nl;
+  if(end>start&&text[end-1]==='\r')end--;
+  const raw=text.slice(start,end);
+  if(raw.trim()){
+   let valid=false;
+   if(raw===visible.slice(start,end)&&raw.trimStart().startsWith('{')){
+    try{const obj=JSON.parse(raw);valid=obj!==null&&typeof obj==='object'&&!Array.isArray(obj)}catch{}
+   }
+   if(valid)yield {start,end,row,jsonLine:true,label:'Line '+row+' · JSON record'};
+   else if(stats)stats.skippedLines++;
+  }
+  start=nl<0?text.length:nl+1;
+ }
+ if(stats&&(start<text.length||file.coverage!=='full'))stats.partialLines++;
+}
+
 function gapQuery(question) {
   if (typeof question !== 'string') return null;
   const q = question.trim(), lits = scanLiterals(q);
@@ -13611,6 +13702,7 @@ const unitBindings=new WeakMap();
 function quotedUnit(file,span,kind){
  if(!eligiblePassageSpan(span))return null;
  const name=file.file?.name||'';
+ if(kind==='row'&&span.jsonLine&&jsonLineSource(file))return 'Line '+span.row;
  if(kind==='row'&&delimitedRowSource(file)&&Number.isInteger(span.row)&&Number.isInteger(span.column))return 'Row '+span.row;
  if(kind==='row'&&/\.xlsx$/i.test(name)){
   // Worksheet names in the extractor use Excel's doubled apostrophes.
@@ -13667,14 +13759,15 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
  // original AND result, counts and follow-up scope stay exact.
  let alternatives=query.all&&terms.length>=3&&!query.proximity&&!query.textOnly&&!query.unit?[]:null;
  let limited=0,nearby=0,remaining=60000,located=0,locations=0;
- const unit=query.unit,tableStats={files:0,incomplete:0,workbooks:0};
+ const unit=query.unit,tableStats={files:0,incomplete:0,workbooks:0,jsonFiles:0,partialLines:0,skippedLines:0};
  for(const f of files){
   const source=f.text||'',text=f.searchText??source,first=[],hits=[];
   const delimited=(unit==='row'||cellPatterns!==literalPatterns)&&delimitedRowSource(f);
   const patterns=delimited?cellPatterns:literalPatterns;
   if(delimited)tableStats.files++;
   else if(unit==='row'&&/\.xlsx$/i.test(f.file?.name||''))tableStats.workbooks++;
-  const spans=delimited?Array.from(delimitedCellSpans(f,tableStats)):f.spans?.length?f.spans:null;
+  const jsonLine=unit==='row'&&jsonLineSource(f);
+  const spans=jsonLine?Array.from(jsonRecordSpans(f,tableStats)):delimited?Array.from(delimitedCellSpans(f,tableStats)):f.spans?.length?f.spans:null;
   const starts=unit?new Map():null,ends=unit?new Map():null;
   if(unit){
    if(!query.all||terms.length<2||!spans)continue;
@@ -13707,6 +13800,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
     }
     if(unit&&!quotedUnit(f,spans[lo],unit))continue;
     const hit={id:f.id,start,end,phrase:terms[i],raw,span:lo};
+    if(jsonLine){hit.row=spans[lo].row;hit.column='JSON record'}
     if(delimited){
      const cell=spans[lo];
      hit.row=cell.row;hit.column='Column '+cell.column;
@@ -13781,7 +13875,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
     // Preserve the checked match arrays even if a caller replaces row.hits.
     if(unit==='row')for(const match of matches)Object.freeze(match.hits);
     const state={file:f,original:f.file,path:f.path,text:f.text,search:f.searchText,spans:f.spans,matches,index:0,
-     delimited,coverage:f.coverage,name:f.file.name};
+     delimited,jsonLine,coverage:f.coverage,name:f.file.name};
     unitBindings.set(row,state);
     applyUnitMatch(row,state,0);
     rows.push(row);locations+=matches.length;
@@ -13848,11 +13942,14 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
   passages:{terms,counts,termFiles,evidenceCounts:phraseEvidenceCounts(rows),...(alternatives?.length?{alternatives}:{}),nearby,proximity:!!query.proximity,contentOnly:!!query.contentOnly,sourceFiles:new Set(files),matched:rows.length,total:files.length,filter:'all',allRows:rows,limited},
   next:(terms.length===1&&rows.some(r=>r.passage)?'Choose a match to open the source. For repeated text, select a passage to change the highlight. ':'')+(query.contentOnly?'Checked available text only. ':'Checked paths and available text. ')+(tableStats.files?rowCoverageNote(tableStats)+' ':'')+'Unread content may contain more matches.'+(limited?' Proximity scan limited in '+limited+' files.':'')};
 }
-function rowCoverageNote({files,incomplete,workbooks}){
- if(!files&&!workbooks)return 'Select an XLSX, CSV or TSV file to compare rows.';
+function rowCoverageNote({files,incomplete,workbooks,jsonFiles,partialLines,skippedLines}){
+ if(!files&&!workbooks&&!jsonFiles)return 'Select an XLSX, CSV, TSV, JSONL or NDJSON file to compare records.';
  const notes=[];
  if(files)notes.push('CSV and TSV searches cover complete records in the preview, counting the first row as 1.');
  if(incomplete)notes.push('Only part of '+incomplete+' delimited '+(incomplete===1?'file was':'files were')+' checked.');
+ if(jsonFiles)notes.push('JSON Lines checks literal keys and values together on each complete object line, up to 501 lines per preview.');
+ if(skippedLines)notes.push('Skipped invalid, masked or non-object lines: '+skippedLines+'.');
+ if(partialLines)notes.push('JSON Lines files checked in part: '+partialLines+'.');
  if(workbooks)notes.push('Excel matches use values on one sheet, excluding formulas, clipped cells and hidden sheets.');
  return notes.join(' ');
 }
@@ -13867,6 +13964,7 @@ function unitPosition(row){
 }
 function boundUnitHit(state,match,i,kind){
  const hit=match.hits[i],file=state.file;
+ if(state.jsonLine)return kind==='row'&&jsonLineSource(file)&&file.coverage===state.coverage&&file.file.name===state.name&&'Line '+hit.row===match.number&&match.labels[i]===match.number+' · JSON record';
  if(state.delimited)return kind==='row'&&delimitedRowSource(file)&&file.coverage===state.coverage&&
   file.file.name===state.name&&'Row '+hit.row===match.number&&match.labels[i]===match.number+' · '+hit.column;
  const span=file.spans?.[hit.span];
@@ -13995,7 +14093,7 @@ function unitFollowup(answer,kind,files,scope){
  for(const row of answer.rows){
   const file=by.get(row.hits[0]?.id);
   if(!file||scope&&!scope.has(file.id)||!currentPhraseEvidence(row,file,p))return null;
-  if(kind==='row'&&delimitedRowSource(file)?!delimitedCellSpans(file).next().done:file.spans?.some(span=>quotedUnit(file,span,kind)))ids.add(file.id);
+  if(kind==='row'&&jsonLineSource(file)?!jsonRecordSpans(file).next().done:kind==='row'&&delimitedRowSource(file)?!delimitedCellSpans(file).next().done:file.spans?.some(span=>quotedUnit(file,span,kind)))ids.add(file.id);
  }
  return ids.size?{ids,query}:null;
 }
@@ -24371,66 +24469,6 @@ function linkedGroups(links){
   return referenceLoops(groups,links);
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={referenceLoops};
-
-// Find articulation points across observed references. Keep direction on evidence only.
-// Iterative depth-first search keeps long chains off the JS call stack.
-function referenceBridges(links) {
-  const nodes = new Map(), results = [];
-  function node(file) {
-    if (!nodes.has(file.id)) nodes.set(file.id, {file, neighbors:new Map(), parts:[]});
-    return nodes.get(file.id);
-  }
-  for (const edge of links) {
-    if (!Number.isSafeInteger(edge?.from?.id) || !Number.isSafeInteger(edge.to?.id) ||
-        edge.from.id === edge.to.id || !Number.isSafeInteger(edge.index) || edge.index < 0) continue;
-    const a = node(edge.from), b = node(edge.to);
-    if (a.neighbors.has(b)) continue;
-    a.neighbors.set(b, edge);
-    b.neighbors.set(a, edge);
-  }
-  let clock = 0;
-  function enter(v, parent, via) {
-    v.start = v.low = ++clock;
-    v.parent = parent;
-    v.via = via;
-    v.next = v.neighbors.entries();
-    v.size = 1;
-    return v;
-  }
-  for (const root of nodes.values()) {
-    if (root.start) continue;
-    const component = [], stack = [enter(root)];
-    while (stack.length) {
-      const v = stack[stack.length - 1], step = v.next.next();
-      if (!step.done) {
-        const [other, edge] = step.value;
-        if (!other.start) stack.push(enter(other, v, edge));
-        else if (other !== v.parent) v.low = Math.min(v.low, other.start);
-        continue;
-      }
-      component.push(stack.pop());
-      const p = v.parent;
-      if (!p) continue;
-      p.size += v.size;
-      p.low = Math.min(p.low, v.low);
-      if (v.low >= p.start) p.parts.push({size:v.size, edge:v.via});
-    }
-    for (const v of component) {
-      if (!v.parts.length) continue;
-      const remainder = root.size - 1 - v.parts.reduce((n, part) => n + part.size, 0);
-      if (remainder) v.parts.push({size:remainder, edge:v.via});
-      if (v.parts.length < 2) continue;
-      let pairs = 0, seen = 0;
-      for (const part of v.parts) {
-        pairs += seen * part.size;
-        seen += part.size;
-      }
-      results.push({file:v.file, parts:v.parts.sort((a,b) => b.size - a.size), pairs, others:seen});
-    }
-  }
-  return results.sort((a,b) => b.pairs - a.pairs || a.file.id - b.file.id);
-}
-if (typeof module !== 'undefined' && module.exports) module.exports = {referenceBridges};
 
 function bridgeFindings(rows, esc) {
   if (!rows.length) return '';
@@ -34844,7 +34882,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'compact-desktop-2-aa9ba26010';
+  const expectedRelease = 'compact-desktop-2-json-records-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
