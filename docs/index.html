@@ -4175,6 +4175,8 @@ button.atlas-chip:hover{border-color:var(--ink)}
 #inventoryStudyResult .invx-bar{flex:1 0 100%}
 #inventoryStudyResult bdi{overflow-wrap:anywhere;white-space:pre-wrap}
 
+.invSuffix{--a:#0d9488;--g:#34d399;--k:#e0f4ef;--c:#0f2e2a;--m:#46655f;--e:#c9e9e2;color:var(--c);background:#fbfffe;border:1px solid var(--e);border-radius:14px;padding:14px;font:14px/1.4 system-ui,sans-serif}@media(prefers-color-scheme:dark){.invSuffix{--a:#2dd4bf;--g:#6ee7b7;--k:#143c37;--c:#e2fbf6;--m:#9cc9c1;--e:#1f4d47;background:#0b1f1d}}.invSuffix h3{margin:0 0 4px;font-size:15px}.invSuffix .is-d{margin:0 0 10px;font-weight:600}.invSuffix ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.invSuffix .is-r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;text-align:start}.invSuffix button.is-r{cursor:pointer}.invSuffix button.is-r:hover{border-color:var(--e)}.invSuffix button.is-r:focus-visible{outline:2px solid var(--a);outline-offset:2px}.invSuffix .is-l{font-weight:600;overflow-wrap:anywhere;min-width:0}.invSuffix .v,.invSuffix .n,.invSuffix .is-x{color:var(--m)}.invSuffix .is-v{font-variant-numeric:tabular-nums}.invSuffix .is-t{flex:1 0 100%;height:8px;border-radius:9px;background:var(--k);overflow:hidden}.invSuffix .is-f{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--g),var(--a))}.invSuffix .is-x .is-f{background:var(--m)}.invSuffix .is-n{margin:10px 0 0;font-size:12px}.invSuffix .is-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media(forced-colors:active){.invSuffix .is-f{background:CanvasText}}
+.invSuffix .is-v{overflow-wrap:anywhere;min-width:0}.invSuffix h3,.invSuffix .is-d{color:var(--c)}
 .ldx{--bg:#fff;--fg:#1b1d22;--mu:#5d6370;--ln:#e2e5ea;--ch:#f4f6f8;--p:#1a7f4b;--n:#b4322f;--ac:#00786f;
 font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:16px;display:grid;gap:12px}
 @media(prefers-color-scheme:dark){.ldx{--bg:#15171b;--fg:#e8eaee;--mu:#9aa1ad;--ln:#2b2f36;--ch:#1e2127;--p:#4fc987;--n:#f07a74;--ac:#8aa2ff}}
@@ -24762,10 +24764,27 @@ function inventoryMatches(entries,query) {
 }
 
 function inventoryBreakdown(entries,query){
-  const {kind,prefix,bucket}=query;
-  const matches=entries.filter(e=>(bucket==null||e.container===bucket)&&(prefix==null||e.path.startsWith(prefix)));
+  const {kind,prefix,bucket,size,extension}=query;
+  const boundary=size?BigInt(size.bytes):null;
+  function suffix(path){
+    const name=path.slice(Math.max(path.lastIndexOf('/'),path.lastIndexOf('\\'))+1);
+    const dot=name.lastIndexOf('.');
+    return dot>0&&dot<name.length-1?name.slice(dot).toLowerCase():null;
+  }
+  const matches=entries.filter(e=>(bucket==null||e.container===bucket)&&(prefix==null||e.path.startsWith(prefix))&&
+    (extension===undefined||suffix(e.path)===extension)&&
+    (!size||(size.min?BigInt(e.bytes)>=boundary:BigInt(e.bytes)<=boundary)));
   const {records,total}=inventoryMatches(matches,'');
   const groups=new Map();
+  if(kind==='extensions'){
+    for(const row of records){
+      const ext=suffix(row.path);
+      if(!groups.has(ext))groups.set(ext,{extension:ext,bytes:0n,records:[]});
+      const group=groups.get(ext);
+      group.bytes+=row.bytes;
+      group.records.push(row);
+    }
+  }
   if(kind==='folders'||kind==='buckets'){
     for(const row of records){
       const offset=prefix?.length||0;
@@ -24784,9 +24803,10 @@ function inventoryBreakdown(entries,query){
 function inventoryNavigate(state,kind,n) {
  const selected=state.result.groups[state.group];
  if(kind==='invStudyChildren'){
-  if(!selected||(!selected.folder&&state.q.kind!=='buckets'))return;
+  if(!selected||(!selected.folder&&!['buckets','extensions'].includes(state.q.kind)))return;
   const prefix=selected.folder??state.q.prefix??'';
-  const childQuery={kind:'folders',bucket:selected.container,prefix};
+  const childQuery={...state.q,kind:'folders',bucket:state.q.kind==='extensions'?state.q.bucket:selected.container,prefix};
+  if(state.q.kind==='extensions')childQuery.extension=selected.extension;
   const child=inventoryBreakdown(state.entries,childQuery);
   if(!child.groups.some(g=>g.folder)||child.total!==selected.bytes||child.records.length!==selected.records.length)return;
   state.trail.push({q:state.q,page:state.page,group:state.group});
@@ -25620,7 +25640,23 @@ const RX = [
 // Suffix at end of string: ` under "…"` or ` in bucket "…"`, straight or curly pair (no mixing).
 const SUFFIX = /\s+(under|in\s+bucket)\s+(?:"([^"“”]*)"|“([^"“”]*)”)$/i;
 
+// Keep the comparison rational so a fractional byte never rounds to the wrong side.
+function listingSize(text){
+ const m=/\s+(at least|over|above|larger than|greater than|at most|under|below|smaller than|less than)\s+(\d{1,24})(?:\.(\d{1,9}))?\s*(bytes?|[kmgtpe]i?b|b)$/i.exec(text);
+ if(!m||/b$/.test(m[4]))return null;
+ const unit=m[4].toUpperCase(),power='KMGTPE'.indexOf(unit[0])+1;
+ const scale=(unit.includes('I')?1024n:1000n)**BigInt(power);
+ const den=10n**BigInt((m[3]||'').length),amount=BigInt(m[2]+(m[3]||''))*scale;
+ const op=m[1].toLowerCase();
+ const min=/^(?:at least|over|above|larger than|greater than)$/.test(op);
+ const exact=op==='at least'||op==='at most';
+ const whole=amount/den;
+ const bound=min?whole+(!exact||amount%den?1n:0n):whole-(!exact&&!(amount%den)?1n:0n);
+ return {core:text.slice(0,m.index),filter:{min,bytes:String(bound),label:m[0].trim()}};
+}
 const SINGLE = [
+  ['extensions', /^(?:(?:(?:show|list|rank|compare) )?(?:storage|space|usage|bytes|capacity)(?: used)? by (?:file )?(?:type|extension)s?|(?:show |list |rank )?(?:the )?(?:largest )?(?:file types|extensions)(?: by size)?|which (?:file types?|extensions?) (?:take up|takes up|use|uses) the most (?:storage|space))$/],
+
   ['buckets', /^(?:(?:show |rank |list )?(?:the )?(?:largest |biggest )?(?:buckets|containers)(?: by size)?|which (?:buckets?|containers?) (?:use|uses|take up|takes up) the most (?:space|storage))$/],
   ['folders', /^(?:(?:show |rank |list )?(?:the )?(?:largest |biggest )(?:folders|directories)|(?:show |rank )?(?:folders|directories) by size|which (?:folders?|directories) (?:use|uses|take up|takes up) the most (?:space|storage)|what(?:'s| is) (?:using|taking up) the most (?:space|storage))$/],
   ['files', /^(?:(?:show |list |find )?(?:the )?(?:largest|biggest) (?:files|objects|records)|which (?:files?|objects?) (?:use|uses|take up|takes up) the most (?:space|storage)|how (?:much (?:space|storage|data)(?: is (?:used|listed|there))?|many (?:files|objects|records|bytes)(?: are (?:listed|there))?))(?: in (?:this|the) (?:inventory|export|listing))?$/]
@@ -25644,8 +25680,13 @@ function listingQuestion(text, single=false) {
   }
 
   if (/["“”]/.test(s)) return null;                  // stray/malformed quotes
+  const size=single?listingSize(s.trim()):null;
+  if(size)s=size.core;
   const core = s.trim().replace(/\s+/g, " ").replace(/’/g, "'").toLowerCase();
 
+  if(size&&/^(?:(?:list|show|find|how many|which) )?(?:files|objects|records)(?: are)?$/.test(core)){
+    return {kind:'files',prefix,bucket,size:size.filter};
+  }
   for (const [kind, re] of single ? SINGLE : RX) {
     const r = re.exec(core);
     if (!r) continue;
@@ -25653,7 +25694,7 @@ function listingQuestion(text, single=false) {
       const side = r[1];
       return { kind: side === "a" || side === "the first" ? "first" : "second", prefix, bucket };
     }
-    return { kind, prefix, bucket };
+    return { kind, prefix, bucket, ...(size?{size:size.filter}:{}) };
   }
   return null;                                        // unknown intent/modifier
 }
@@ -25700,6 +25741,9 @@ function listingInsights(data, query) {
   };
 }
 if (typeof module !== 'undefined' && module.exports) module.exports = { listingInsights, listingQuestion };
+
+function storageProfile(result,h){const g=Array.isArray(result&&result.groups)?result.groups:[],T=result&&typeof result.total==='bigint'?result.total:0n,n=x=>x.toLocaleString('en-US'),c=x=>Array.isArray(x.records)?x.records.length:0,f=k=>n(k)+(k===1?' file':' files'),p=b=>{if(T<=0n||b<=0n)return'0%';const v=Number(b*10000n/T)/100;return v<.01?'&lt;0.01%':v+'%'},B=b=>`<span class='is-t' aria-hidden='true'><span class='is-f${b>0n?' is-on':''}' style='width:${T>0n?Number(b*1000n/T)/10:0}%'></span></span>`,V=(b,k)=>`<span class='is-v'>${n(b)} bytes · ${f(k)} · ${p(b)}</span>`,S=`<section class='invSuffix' aria-label='Storage by filename suffix'><h3>Storage by file type</h3>`;if(!g.length)return S+`<p class='is-n'>No files to compare.</p></section>`;const t=g.slice(0,5),r=g.slice(5),a=t[0],sb=x=>x.reduce((s,y)=>s+y.bytes,0n),sk=x=>x.reduce((s,y)=>s+c(y),0);let o=t.map((x,i)=>`<li><button type='button' class='is-r' data-own='invStudyGroup:${i}'><span class='is-l'><span class='is-s'>Show files ending in </span><bdi>${x.extension==null?'(no suffix)':h(x.extension)}</bdi></span>${V(x.bytes,c(x))}${B(x.bytes)}</button></li>`).join('');if(r.length)o+=`<li class='is-r is-x'><span class='is-l'>Other ${n(r.length)} suffix${r.length===1?'':'es'}</span>${V(sb(r),sk(r))}${B(sb(r))}</li>`;const d=T>0n?`${a.extension==null?'Files with no suffix':`Files ending <bdi>${h(a.extension)}</bdi>`} use ${p(a.bytes)} of ${n(T)} bytes.`:`All ${f(sk(g))} total 0 bytes.`;return S+`<p class='is-d'>${d}</p><ol>${o}</ol><p class='is-n'>Grouped by filename ending, ignoring case. File contents were not used to identify types.</p></section>`}
+if(typeof module!=='undefined')module.exports={storageProfile};
 
 function listingReason(reason){
  return ({malformed_width:'Unexpected number of fields',malformed_cell:'Unreadable field',blank_path:'Missing path',blank_container:'Missing bucket or container',duplicate_identity:'Repeated path in this location',negative_size:'Negative byte count',noncanonical_size:'Use a whole byte count without separators or units'})[reason]||'Check record';
@@ -25819,9 +25863,10 @@ function filterInventory(page=0){
 function inventoryStudyEntry(){
  return '<section aria-label="Explore storage export">'+
   button('invStudyAsk:folders','Largest folders','secondary')+
+  button('invStudyAsk:extensions','Storage by file type','secondary')+
   button('invStudyAsk:files','Largest files in export','link')+
   button('invStudyAsk:buckets','Buckets by size','link')+
-  '<details><summary>Ask about a location</summary>Try “Largest files under &quot;Finance/&quot; in bucket &quot;Ops&quot;”. Use the exact path prefix or bucket from your export.</details>'+
+  '<details><summary>Ask about a location</summary>Try “Storage by file type over 1 GiB” or “Largest files under &quot;Finance/&quot; in bucket &quot;Ops&quot;”. Use the exact path prefix or bucket from your export.</details>'+
   '<div tabindex="-1" id="inventoryStudyResult"></div></section>';
 }
 function inventoryStudy(action,query){
@@ -25833,7 +25878,7 @@ function inventoryStudy(action,query){
  if(kind==='invStudyAsk'){
   panel.study=null;
   const q=query||{kind:arg};
-  if(!['buckets','files','folders'].includes(q.kind))return;
+  if(!['buckets','files','folders','extensions'].includes(q.kind))return;
   const rows=listingRows(file),summary=rows&&inventorySummary(rows,true);
   if(!summary||(!summary.bucketed&&(q.kind==='buckets'||q.bucket!=null))){
    panel.textContent=summary?'This export has no bucket or container column. Try Largest folders.':'Use a complete CSV or TSV listing with up to 1,500 records. Shortened previews cannot establish totals.';
@@ -25855,22 +25900,24 @@ function inventoryStudy(action,query){
   return;
  }
  const fmt=value=>value.toLocaleString('en');
- const location=g=>[g.container,q.kind==='folders'?g.folder||'Direct files':''].filter(Boolean).join(' / ');
- const scope=[file.path,!active&&q.bucket?'Bucket '+q.bucket:'',q.prefix&&!active?.folder?'Path prefix '+q.prefix:'',active?location(active):''].filter(Boolean);
- const canSplit=active&&(active.folder||q.kind==='buckets')&&active.records.some(r=>/[\\/]/.test(r.path.slice((active.folder||q.prefix||'').length)));
+ const location=g=>q.kind==='extensions'?g.extension||'No extension':[g.container,q.kind==='folders'?g.folder||'Direct files':''].filter(Boolean).join(' / ');
+ const scope=[file.path,q.size?'Per file: '+q.size.label:'',q.extension!==undefined?q.extension||'No extension':'',(!active||q.kind==='extensions')&&q.bucket?'Bucket '+q.bucket:'',q.prefix&&!active?.folder?'Path prefix '+q.prefix:'',active?location(active):''].filter(Boolean);
+ const canSplit=active&&(active.folder||q.kind==='buckets'||q.kind==='extensions')&&active.records.some(r=>/[\\/]/.test(r.path.slice((active.folder||q.prefix||'').length)));
  const count=active?active.records.length:result.records.length,total=active?active.bytes:result.total;
+ const chart=grouped&&q.kind==='extensions'&&!start&&count?storageProfile(result,h):'';
  const entries=visible.map((r,i)=>{
+  if(chart&&i<5)return '';
   if(!grouped)return inventoryLink(r,true,h,'invStudyRow');
   const share=total?Number(10000n*r.bytes/total)/100:0;
   return '<li><button type="button" class="inventory-link" data-own="invStudyGroup:'+(start+i)+'"><bdi>'+h(location(r))+'</bdi><span>'+fmt(r.bytes)+' bytes · '+r.records.length+(r.records.length===1?' record':' records')+'</span>'+
    '<span class="invx-bar" aria-hidden="true"><span style="width:'+share+'%"></span></span></button></li>';
  }).join('');
  panel.innerHTML='<p>'+scope.map(s=>'<bdi>'+h(s)+'</bdi>').join(' · ')+'</p>'+
-  (active?button('invStudyBack:0','Back to locations','link'):state.trail.length?button('invStudyUp:0','Up one level','link'):'')+
+  (active?button('invStudyBack:0',q.kind==='extensions'?'Back to file types':'Back to locations','link'):state.trail.length?button('invStudyUp:0','Up one level','link'):'')+
   (canSplit?button('invStudyChildren:0','Break down by folder','secondary'):'')+
   (count?'<p><strong>'+fmt(total)+' logical bytes</strong> across '+fmt(count)+(count===1?' accepted record':' accepted records')+'</p>':'<p>No accepted records match this selection.</p>')+
   (excluded?'<p>'+fmt(excluded)+(excluded===1?' record excluded':' records excluded')+' across the export. '+button('invStudyExport','Review excluded records','link')+'</p>':'')+
-  '<ol class="invx-recs" start="'+(start+1)+'">'+entries+'</ol>'+
+  chart+(entries?'<ol class="invx-recs" start="'+(start+(chart?6:1))+'">'+entries+'</ol>':'')+
   (start?button('invStudyPage:'+(state.page-1),'Previous results','link'):'')+
   (start+size<list.length?button('invStudyPage:'+(state.page+1),'Next results','link'):'');
  panel.focus();
@@ -30420,7 +30467,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'object-inventories-1';
+  const expectedRelease = 'storage-profile-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
