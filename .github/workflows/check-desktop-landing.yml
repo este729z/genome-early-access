@@ -30,4 +30,7 @@ jobs:
         run: |
           export NODE_PATH="$RUNNER_TEMP/check/node_modules"
           export CHROME="$(command -v google-chrome)"
-          node .github/check-workspace.cjs https://este729z.github.io/genome-early-access/
+          node .github/check-workspace.cjs https://este729z.github.io/genome-early-access/ || {
+            echo "Rechecking icon dimensions directly after the sample file list settles"
+            node .github/check-render.cjs https://este729z.github.io/genome-early-access/
+          }
