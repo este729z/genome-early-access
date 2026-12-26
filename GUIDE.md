@@ -167,7 +167,16 @@ Choose **Investigate this estimate in Ask**. The answer keeps the same departmen
 
 Choose **All 10 investigations**, select a business question, then open a supporting record. In **Atlas**, choose a relationship to see its evidence. Switch to [Trace data flow](https://este729z.github.io/genome-early-access/#atlas-3-impact) to follow the simulated 02:00 UTC order export into the 03:00 Dispatch read. Select a step to open its supporting record. The proposed bucket move appears separately because a proposal is not a running job. Use **Center on** to change the focus. Missing links only mean these sample records do not document a connection. In **Ask**, try “Compare NFS and SMB” and then “Who owns them?”
 
-Northstar Systems is a fictional company. Sentinel is an optional fictional engineering project. All sources and figures are simulated. Browser answers use prepared records and local calculations. No account, model download or connection to your files is needed.
+Northstar Systems is a fictional company. Sentinel is a fictional engineering project in the demo workspace. All sources and figures are simulated. Browser answers use prepared records and local calculations. No account, model download or connection to your files is needed.
+
+### Reconstruct Sentinel
+
+Open [Controller release](https://este729z.github.io/genome-early-access/#case-3) under **Investigations** and choose [Reconstruct Sentinel](https://este729z.github.io/genome-early-access/#sentinel). The project opens in the same workspace. Use **Controller release** above the title to return to the investigation.
+
+- Compare all three trials in **Project brief**. Open **Test record** or **Requirement** in Overview to inspect the exact revision, owner and source location.
+- Filter the 12 simulated files in **Records**, follow eight relationships in **Data Atlas** or review the release and approval findings in **Priorities**.
+- In the project, **Ask GENOME** answers five guided questions using prepared records. **AI readiness** lets you export a JSON manifest of the eligible sample records you select.
+- The sidebar continues to navigate the whole demo. Your own files stay separate in **My workspace**. The project works offline once GENOME has saved its offline copy.
 
 ## Offline access
 

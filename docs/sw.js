@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'atlas-route-impact-1';
+const RELEASE = 'sentinel-f71f4eb26a10';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
