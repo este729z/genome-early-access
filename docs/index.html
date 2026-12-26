@@ -4670,6 +4670,218 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 }
 
 .cxStart{background:transparent}.cxStart .cxRow .cxTitle{color:#10463f;font-weight:680}.cxStart .cxHandoff{color:#284b48}.cxGrid .cx-copy{overflow-wrap:anywhere}
+
+.cx .cxModes {
+  --cxm-gap: 0.375rem;
+  --cxm-radius: 0.5rem;
+  --cxm-line: color-mix(in srgb, var(--ink) 18%, transparent);
+  --cxm-line-strong: color-mix(in srgb, var(--ink) 34%, transparent);
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cxm-gap);
+  margin: 0;
+  padding: 0;
+  font-family: var(--sans);
+}
+
+/* Five items in two columns: let the last one span the row */
+.cx .cxModes > button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.cx .cxModes > button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cxm-line);
+  border-radius: var(--cxm-radius);
+  background: var(--cx-bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  text-align: start;
+  cursor: pointer;
+  transition: none;
+  animation: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cx .cxModes > button strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.cx .cxModes > button small {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Hover (pointer devices only) */
+@media (hover: hover) {
+  .cx .cxModes > button:hover {
+    border-color: var(--cxm-line-strong);
+    background: color-mix(in srgb, var(--cx-wash) 50%, var(--cx-bg));
+  }
+}
+
+/* Active / pressed */
+.cx .cxModes > button[aria-pressed="true"] {
+  border-color: var(--cx-accent);
+  background: var(--cx-wash);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--cx-accent);
+}
+
+.cx .cxModes > button[aria-pressed="true"] strong {
+  font-weight: 700;
+}
+
+.cx .cxModes > button[aria-pressed="true"] small {
+  color: var(--ink);
+  opacity: 0.8;
+}
+
+/* Keyboard focus: double ring stays visible on light and dark surfaces */
+.cx .cxModes > button:focus {
+  outline: none;
+}
+
+.cx .cxModes > button:focus-visible {
+  outline: 2px solid var(--cx-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--cx-bg), 0 0 0 4px var(--cx-accent);
+}
+
+.cx .cxModes > button[aria-pressed="true"]:focus-visible {
+  box-shadow:
+    inset 0 0 0 1px var(--cx-accent),
+    0 0 0 2px var(--cx-bg),
+    0 0 0 4px var(--cx-accent);
+}
+
+/* Disabled */
+.cx .cxModes > button:disabled,
+.cx .cxModes > button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Very narrow: single column */
+@container (max-width: 19.99rem) {
+  .cx .cxModes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx .cxModes > button:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+/* Medium: 3 over 2, no orphan */
+@container (min-width: 28rem) and (max-width: 43.99rem) {
+  .cx .cxModes {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .cx .cxModes > button {
+    grid-column: span 2;
+  }
+
+  .cx .cxModes > button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .cx .cxModes > button:last-child:nth-child(odd) {
+    grid-column: span 3;
+  }
+}
+
+/* Wide: single row of five */
+@container (min-width: 44rem) {
+  .cx .cxModes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .cx .cxModes > button:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+/* Dark: strengthen borders and pressed contrast */
+@media (prefers-color-scheme: dark) {
+  .cx .cxModes {
+    --cxm-line: color-mix(in srgb, var(--ink) 24%, transparent);
+    --cxm-line-strong: color-mix(in srgb, var(--ink) 44%, transparent);
+  }
+
+  .cx .cxModes > button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--cx-accent) 22%, var(--cx-bg));
+  }
+
+  .cx .cxModes > button[aria-pressed="true"] small {
+    opacity: 0.88;
+  }
+}
+
+/* Windows High Contrast / forced colors */
+@media (forced-colors: active) {
+  .cx .cxModes > button {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .cx .cxModes > button small {
+    color: ButtonText;
+  }
+
+  .cx .cxModes > button[aria-pressed="true"] {
+    border: 2px solid Highlight;
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
+
+  .cx .cxModes > button[aria-pressed="true"] small {
+    color: HighlightText;
+    opacity: 1;
+  }
+
+  .cx .cxModes > button:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  .cx .cxModes > button:disabled,
+  .cx .cxModes > button[aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx .cxModes > button {
+    transition: none;
+    animation: none;
+  }
+}
+.cx .cxModes{margin-block:.8rem}
 .cxObjectReview{box-sizing:border-box;max-width:640px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;padding:16px;font:14px/1.45 system-ui,sans-serif}.cxObjectReview h3{margin:0 0 4px;font-size:16px;color:#0f172a}.cxObjectReview code{font:12px ui-monospace,monospace;color:#0f766e;word-break:break-all}.cxObjectReview .cxFile{margin:0;color:#475569}.cxObjectReview dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0}.cxObjectReview dt{color:#64748b;font-weight:600}.cxObjectReview dd{margin:0}.cxObjectReview .cxSub{margin:8px 0 4px;font-weight:600;color:#475569}.cxObjectReview .cxEx{list-style:none;margin:0;padding:0;border-top:1px solid #e2e8f0}.cxObjectReview .cxEx li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #e2e8f0}.cxObjectReview .cxEx span{color:#64748b;white-space:nowrap}.cxObjectReview .cxNote{margin:12px 0;padding:8px 10px;background:#f0fdfa;border-left:3px solid #0d9488;color:#134e4a}.cxObjectReview .cxBusy{margin:0 0 8px;color:#0f766e}.cxObjectReview.cxErr{border-color:#fca5a5}.cxObjectReview .cxActs{display:flex;flex-wrap:wrap;gap:8px}.cxObjectReview button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #0d9488;background:#0d9488;color:#fff;cursor:pointer}.cxObjectReview button:hover{background:#0f766e}.cxObjectReview button.cxSecondary{background:#fff;color:#334155;border-color:#cbd5e1}.cxObjectReview button.cxSecondary:hover{background:#f1f5f9}.cxObjectReview button:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.cxObjectReview button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:480px){.cxObjectReview{padding:12px}.cxObjectReview dl{grid-template-columns:1fr;gap:2px}.cxObjectReview dd{margin-bottom:6px}.cxObjectReview .cxEx li{flex-direction:column;gap:0}.cxObjectReview .cxActs button{flex:1 1 100%}}
 #cxPage .cxObjectReview :is(p,h3,dt,dd,li){color:#153c42}
 #cxPage .cxObjectReview dd,.cxObjectReview .cxEx code{min-width:0;overflow-wrap:anywhere}
@@ -5968,10 +6180,23 @@ function cxAccess(id){
  if(['postgres','https'].includes(id))return ['Exported records','Choose a local CSV or JSON export. Queries and endpoint access require desktop.'];
  return ['Local export','Choose downloaded objects or an inventory. Browsing remote storage requires desktop.'];
 }
-function cxMatches(value,group=''){
+function cxListing(p){
+ return p.kind==='universal'?'s3':['azure','gcs'].includes(p.id)?p.id:'';
+}
+function cxMethod(p,mode){
+ switch(mode){
+  case '':return true;
+  case 'mount':return ['nas','mount','smb','nfs','powerscale','sftp'].includes(p.id);
+  case 'sync':return ['drive','onedrive','sharepoint'].includes(p.id);
+  case 'json':return !!cxListing(p);
+  case 'desktop':return !!p.kind&&!['inventory','local','mount'].includes(p.id);
+  default:return false;
+ }
+}
+function cxMatches(value,group='',mode=''){
  const query=cxWords(value);
  return cxCatalog.filter(p=>{
-  if(group&&p.group!==group)return false;
+  if(!cxMethod(p,mode)||group&&p.group!==group)return false;
   const hay=' '+cxWords([p.name,p.group,p.aliases].join(' '))+' ';
   return !query||query.split(' ').every(t=>hay.includes(' '+t));
  });
@@ -5983,7 +6208,7 @@ function cxProvider(query){
  const id=tests.find(([,pattern])=>new RegExp(' (?:'+pattern+') ').test(words))?.[0];
  return cxCatalog.find(x=>x.id===id);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={cxAccess,cxCatalog,cxMatches,cxProvider};
+if(typeof module!=='undefined'&&module.exports)module.exports={cxMethod,cxListing,cxAccess,cxCatalog,cxMatches,cxProvider};
 
 // Read-only visual encodings shared by guided and personal analytics.
 const GenomeCharts=(()=>{
@@ -8169,7 +8394,7 @@ async function objectAction(what){
 }
 
 function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. <a href="#connections-inventory">Match other column names</a>. For JSON object listings choose your storage provider below. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Remote sign-in, live discovery and server scans are not available in the browser. <a href="#download">Get the desktop app</a></p></div>'}
-let cxTip=null,cxFilter='',cxGroup='';
+let cxTip=null,cxFilter='',cxGroup='',cxMode='';
 function cxIcon(kind){
  const paths={
   storage:'M3 4h18v7H3zM3 13h18v7H3zM6 7.5h2m-2 9h2',
@@ -8204,16 +8429,26 @@ function cxCurrent(){
  });
  return '<p>Local snapshots in this tab. Select data again for a new reading. Check live permissions and test or renew access on desktop.</p><small>Whole workspace</small><div class="cx-actions">'+button('cxJump:explore','Explorer','secondary')+button('cxJump:atlas','Data Atlas','secondary')+button('cxJump:ask','Ask GENOME','secondary')+button('cxJump:totals','Storage totals','secondary')+'</div><div class="cx-paths">'+cards.slice(0,4).join('')+'</div>'+(cards.length>4?'<details><summary>More selections ('+(cards.length-4)+')</summary>'+cards.slice(4).join('')+'</details>':'');
 }
+function cxModes(){
+ return '<div class="cxModes" role="group" aria-label="How do you want to access data?">'+
+ [['','All guides','Browse sources'],['mount','Mounted folder','Already connected'],['sync','Synced files','On this device'],['json','Object listing','Saved JSON'],['desktop','Live setup','Desktop required']].map(([id,label,hint])=>'<button type="button" data-own="cxMode:'+id+'" aria-pressed="'+(cxMode===id)+'"><strong>'+label+'</strong><small>'+hint+'</small></button>').join('')+'</div>';
+}
+function cxCardCopy(p){
+ if(cxMode==='desktop')return ['Desktop setup guide','Open the installed app to configure access and choose a scope.'];
+ if(cxMode==='mount'&&p.id==='sftp')return ['Existing SSHFS mount','Choose a folder already mounted on this device.'];
+ if(cxListing(p))return ['Import saved JSON',({s3:'S3 ListObjectsV2',azure:'Azure CLI blob list',gcs:'Google Cloud Storage objects.list'})[cxListing(p)]+' · Metadata only. No bucket connection.'];
+ return cxAccess(p.id);
+}
 function cxCards(){
- const result=cxMatches(cxFilter,cxGroup);
- return '<p class="cx-count" role="status">'+(result.length?result.length+' '+(result.length===1?'source guide':'source guides'):'No matches. Try a protocol such as SMB, NFS or S3.')+'</p>'+
-  (result.length?'<div class="cx-grid">'+result.map(p=>'<button type="button" class="cx-card" data-own="cxPick:'+p.id+'">'+cxIcon(p.icon)+'<span class="cx-copy"><small>'+h(cxAccess(p.id)[0])+'</small><strong>'+h(p.name)+'</strong><span>'+h(cxAccess(p.id)[1])+'</span></span><span class="cx-chevron" aria-hidden="true">›</span></button>').join('')+'</div>':button('cxReset','Show all sources','secondary'));
+ const result=cxMatches(cxFilter,cxGroup,cxMode);
+ return '<p class="cx-count" role="status">'+(result.length?result.length+' '+(result.length===1?'source guide':'source guides'):'No guides match these filters. Clear filters or use the desktop app for live access.')+'</p>'+
+  (result.length?'<div class="cx-grid">'+result.map(p=>'<button type="button" class="cx-card" data-own="cxPick:'+p.id+'">'+cxIcon(p.icon)+'<span class="cx-copy"><small>'+h(cxCardCopy(p)[0])+'</small><strong>'+h(p.name)+'</strong><span>'+h(cxCardCopy(p)[1])+'</span></span><span class="cx-chevron" aria-hidden="true">›</span></button>').join('')+'</div>':button('cxReset','Show all sources','secondary'));
 }
 function cxGallery(){
  return '<div class="cx-head"><div><h1>Connections</h1><p>Use files available on this device or find the desktop setup for a remote source.</p></div></div>'+
  cxStartPanel(button,controls)+linkPanel()+
  (items.length||session?'<section aria-labelledby="cx-current"><h2 id="cx-current">Selections in this tab</h2><div id="cxLocal">'+cxCurrent()+'</div></section>':'')+
- '<section class="cx-section"><h2>Find a source guide</h2><div class="cx-tools"><input type="search" id="cxFind" autocomplete="off" spellcheck="false" aria-label="Search providers and protocols" placeholder="Search PowerScale, AWS, MinIO, NAS…" maxlength="90" value="'+h(cxFilter)+'">'+
+ '<section class="cx-section"><h2>Find a source guide</h2>'+cxModes()+'<div class="cx-tools"><input type="search" id="cxFind" autocomplete="off" spellcheck="false" aria-label="Search providers and protocols" placeholder="Search PowerScale, AWS, MinIO, NAS…" maxlength="90" value="'+h(cxFilter)+'">'+
  ['',...new Set(cxCatalog.map(p=>p.group))].map(group=>'<button type="button" aria-pressed="'+(group===cxGroup)+'" data-own="cxGroup:'+h(group)+'">'+h(group||'All')+'</button>').join('')+'</div><div id="cxCards">'+cxCards()+'</div></section>'+
  '<details><summary>Connection health and troubleshooting</summary><p>Use the installed app for sign-in, permissions and network checks. This browser reads selected files and cannot probe servers or check desktop credentials. If a folder is missing, reconnect the drive or sync the files before selecting them.</p></details>';
 }
@@ -8223,14 +8458,16 @@ function cxSteps(p){
  const routes=p.id==='nas'?['smb','nfs','mount','sftp']:power?['smb','nfs']:p.kind==='graph'?['sharepoint','onedrive']:s3?['s3','objectscale','ecs','minio','compatible']:[];
  const local=access[1];
  const path=p.kind?'/genome/connections?create='+p.kind:'';
- const note=access[0];
+ const note=access[0],live=cxMode==='desktop'&&cxMethod(p,'desktop');
+ const setup='<section class="cx-path"><h2>'+(p.kind?'Set up in GENOME Desktop':'Choose the share protocol')+'</h2><p>'+h(p.summary)+'</p><p>'+h(p.setup)+'</p>'+
+ (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get desktop</a><a href="http://127.0.0.1:8080'+h(path)+'" target="_blank" rel="noopener noreferrer">Open setup in running GENOME ↗</a></div><small>Start your installed app and sign in first. Only use this shortcut if your GENOME runs at 127.0.0.1:8080. Only the connector type is passed.</small><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>';
  return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>Browser · '+h(note)+' · No remote sign-in</p></div></div>'+
+ (live?setup+'<h2>Browser alternatives</h2>':'')+
  (power?'<p class="cx-status"><a href="#folders-top-0-2">Explore a simulated PowerScale investigation →</a> · Follow a design archive from storage growth to the files used by a test runner.</p>':'')+
  ((inventory||power||['nas','smb','nfs','sftp','mount','postgres','https'].includes(p.id)||s3||p.id==='azure'||p.id==='gcs')?exportPicker():'')+
- objectImport(s3?'s3':p.id)+
+ objectImport(cxListing(p))+
  '<div class="cx-paths"><section class="cx-path"><h2>'+note+'</h2><p>'+local+'</p><div class="cx-actions">'+controls()+'</div></section>'+
- '<section class="cx-path"><h2>'+(p.kind?'Set up in GENOME Desktop':'Choose the share protocol')+'</h2><p>'+h(p.summary)+'</p><p>'+h(p.setup)+'</p>'+
- (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get desktop</a><a href="http://127.0.0.1:8080'+h(path)+'" target="_blank" rel="noopener noreferrer">Open setup in running GENOME ↗</a></div><small>Start your installed app and sign in first. Only use this shortcut if your GENOME runs at 127.0.0.1:8080. Only the connector type is passed.</small><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>'+
+ (live?'':setup)+
  '<section class="cx-path"><h2>Import an inventory</h2><p>Use CSV or TSV with Path and Bytes. Include Bucket for multiple buckets. Compare up to 12 complete exports. Listings describe metadata, not file contents.</p><div class="cx-actions">'+button('files','Choose inventory files','secondary')+(!inventory?button('cxPick:inventory','Collector options','link'):'')+'</div></section>'+
  '<section class="cx-path"><h2>Scope and connection health</h2><p>In the desktop app, preview the smallest authorized scope. Test access where offered, review coverage and exclusions, then start an assessment.</p><details><summary>Advanced configuration</summary><p>'+h(p.advanced)+'</p></details>'+connectionTroubleshooter(p.help)+'</section></div>'+
  (routes.length?'<div class="cx-actions cx-section">'+routes.filter(id=>id!==p.id).map(id=>button('cxPick:'+id,h(cxCatalog.find(q=>q.id===id).name),'secondary')).join('')+'</div>':'')+
@@ -8247,7 +8484,7 @@ function connectionPage(show,id,downloads=false){
   page.innerHTML=download(id);document.title='Get GENOME · Desktop';personalSection('download');setupDownloads();return;
  }
  if(!show){
-  cxTip=null;cxFilter=cxGroup='';page.replaceChildren();
+  cxTip=null;cxFilter=cxGroup=cxMode='';page.replaceChildren();
   document.title='GENOME · My workspace';personalSection('home');return;
  }
  const p=cxCatalog.find(q=>q.id===id);
@@ -8287,9 +8524,13 @@ async function cxAction(what,key){
   return;
  }
  if(what==='cxFind'){one('cxFind').scrollIntoView({block:'center'});one('cxFind').focus();one('cxFind').select();return}
- if(what==='cxGroup'||what==='cxReset'){
+ if(what==='cxMode'||what==='cxGroup'||what==='cxReset'){
+  if(what==='cxMode'||what==='cxReset'){
+   cxMode=what==='cxReset'?'':key||'';
+   for(const el of one('cxPage').querySelectorAll('[data-own^="cxMode:"]'))el.setAttribute('aria-pressed',String(el.dataset.own==='cxMode:'+cxMode));
+  }
   if(what==='cxReset'){cxFilter='';one('cxFind').value='';one('cxFind').focus()}
-  cxGroup=key||'';
+  if(what!=='cxMode')cxGroup=key||'';
   for(const el of one('cxPage').querySelectorAll('[data-own^="cxGroup:"]'))el.setAttribute('aria-pressed',String(el.dataset.own==='cxGroup:'+cxGroup));
   one('cxCards').innerHTML=cxCards();return;
  }
@@ -30847,7 +31088,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'access-ownership-1';
+  const expectedRelease = 'connection-methods-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
