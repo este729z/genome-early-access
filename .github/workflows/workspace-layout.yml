@@ -8,6 +8,7 @@ on:
       - docs/sw.js
       - .github/workflows/workspace-layout.yml
       - .github/check-workspace.cjs
+      - .github/atlas-check.cjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,4 +30,5 @@ jobs:
           python3 -m http.server 8333 --bind 127.0.0.1 --directory docs > "$RUNNER_TEMP/preview.log" 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
+          node .github/atlas-check.cjs http://127.0.0.1:8333/
           node .github/check-workspace.cjs http://127.0.0.1:8333/
