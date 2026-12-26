@@ -2575,6 +2575,27 @@ button.gsx-src:focus-visible { outline: 2px solid var(--gsx-teal); outline-offse
 .ga-stack span{display:block;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:660px){.ga .ga-branch{grid-template-columns:1fr}.ga-tree{padding:11px}}
 
+.ga-timeheat button[data-selected]{outline:2px solid var(--a);outline-offset:-2px}
+.ga-area circle[data-selected]{stroke:white;stroke-width:3}
+.ga-snapshot{padding:10px 0;border-block:1px solid var(--g)}
+.ga-snapshot b{color:var(--a);font-size:20px}
+.ga-snapshot button{padding:7px 4px}
+.ga-snapshot>button[data-to^="proof-"]{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}
+.ga-snapshot span:first-child{overflow-wrap:anywhere}
+.ga-snapshot span+span{text-align:right;white-space:nowrap}
+.ga-snapshot small{display:block}
+
+.ga-matrix>.ga-pick{flex-wrap:wrap;border-bottom:0;padding:0 0 8px}
+.ga-matrix [hidden]{display:none!important}
+.ga-review p{margin:4px 0}
+.ga-review table{border-spacing:3px;border-collapse:separate;width:100%;min-width:610px;table-layout:fixed;color:inherit;font:inherit}
+.ga-review th,.ga-review td{color:inherit;text-align:center;background:#122f3e;border:0;white-space:normal;padding:0}
+.ga-review th{padding:8px 5px;overflow-wrap:anywhere;font-size:12px;font-weight:550}
+.ga-review th:first-child{width:21%;text-align:left;position:sticky;left:0;background:#173947}
+.ga .ga-review button{padding:10px 2px;text-align:center;width:100%;background:rgba(28,180,157,var(--weight));font-variant-numeric:tabular-nums}
+.ga .ga-review button:hover{outline:1px solid var(--a);outline-offset:-2px}
+.ga-review button[data-overlap=none]:not(:hover){opacity:.55}
+
 .pilot{color:var(--ink);background:var(--surface);padding:18px;min-width:0;border:1px solid var(--line);border-radius:10px}
 .pilot>details{border:0;border-top:1px solid var(--line);padding:12px 0;background:transparent}
 .pilot summary{cursor:pointer;font-weight:650;color:var(--ink);padding:5px 0}
@@ -10899,7 +10920,7 @@ function scanLiterals(text) {
   };
   // Unambiguous closers that are malformed when they appear outside a literal.
   // ’ is excluded because it doubles as an apostrophe.
-  const STRAY_CLOSERS = new Set(['\u201D', '\u00BB', '\u300D']);
+  const STRAY_CLOSERS = new Set(['\u201D', '\u00BB', '\u300D', '』']);
   const WORD = /[\p{L}\p{N}\p{M}]/u;
 
   function prevCP(t, i) {
@@ -10928,7 +10949,13 @@ function scanLiterals(text) {
     const c = text[i];
     if (isInternalApostrophe(text, i)) continue;
 
-    const close = PAIRS[c];
+    let close = PAIRS[c];
+    if (c === '„') {
+      // German low-high quotes and the existing low-right convention.
+      const ending = /[“”]/g;
+      ending.lastIndex = i + 1;
+      close = ending.exec(text)?.[0] ?? close;
+    }
     if (close === undefined) {
       if (STRAY_CLOSERS.has(c) || (c==='’'&&!isWord(prevCP(text,i)))) return null;
       continue;
@@ -11022,6 +11049,13 @@ function phraseQuery(question){
   return {scoped,all:true,terms:[first.value],...(tail?{contentOnly:true}:{})};
  }
  const joins=quoted.slice(1).map((match,i)=>text.slice(quoted[i].end,match.index).trim().toLowerCase());
+ // A list needs an explicit final operator. Never infer AND from commas
+ // alone, resolve mixed logic, or swallow text between quoted terms.
+ if(joins.length>1&&joins.slice(0,-1).every(j=>j===',')){
+  const operator=/^(?:,\s*)?(and|or)$/.exec(joins.at(-1));
+  if(!operator)return null;
+  joins.fill(operator[1]);
+ }
  const terms=quoted.map(match=>match.value);
  if(!['and','or'].includes(joins[0])||joins.some(x=>x!==joins[0])||terms.some(t=>!t.trim()))return null;
  if((proximity||unit)&&(joins[0]!=='and'||new Set(terms.map(passageKey)).size<2))return null;
@@ -11093,6 +11127,9 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
  if(!terms.length||terms.some(t=>!t.trim()))return {title:'Enter a phrase',rows:[],next:'Choose words to search for.'};
  const patterns=terms.map(t=>new RegExp(t.normalize('NFC').replace(/[.*+?^$()|[\]\\]/g,'\\$&'),'giu'));
  const termFiles=terms.length>1&&!query.textOnly?terms.map(()=>new Set()):null;
+ // Retain only the first text hit per term for fallback pairs. The
+ // original AND result, counts and follow-up scope stay exact.
+ let alternatives=query.all&&terms.length>=3&&!query.proximity&&!query.textOnly&&!query.unit?[]:null;
  let limited=0,nearby=0,remaining=60000,located=0,locations=0;
  const unit=query.unit,tableStats={files:0,incomplete:0,workbooks:0};
  for(const f of files){
@@ -11153,7 +11190,14 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
    else continue;
    counts[i]++;termFiles?.[i].add(f);
   }
-  if(!hits.length||query.all&&hits.length!==terms.length)continue;
+  if(!hits.length||query.all&&hits.length!==terms.length){
+   if(alternatives&&hits.length>1){
+    const textHits=hits.filter(hit=>!hit.pathOnly);
+    if(textHits.length>=2)alternatives.push({hits:textHits});
+   }
+   continue;
+  }
+  alternatives=null;
   if(unit){
    // Extraction order is the page/slide order. Skip a whole earlier unit
    // if any other term already starts on a later one.
@@ -11264,7 +11308,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
   next:locations+' matching '+unit+(locations===1?'':'s')+' across the results. Open each phrase to check its source. '+
    (unit==='row'?rowCoverageNote(tableStats):'Only visible extracted text with recorded '+unit+' numbers was checked.')+' Unread content may contain more matches.'};
  return {title:query.proximity?rows.length+' '+(rows.length===1?'file contains':'files contain')+' all phrases in one passage':terms.length===1?rows.length+' file'+(rows.length===1?'':'s')+' matching “'+terms[0]+'”':rows.length+' '+(rows.length===1?'file matches':'files match')+(query.all?' all phrases':' at least one phrase'),rows,
-  passages:{terms,counts,termFiles,nearby,proximity:!!query.proximity,contentOnly:!!query.contentOnly,sourceFiles:new Set(files),matched:rows.length,total:files.length,filter:'all',allRows:rows,limited},
+  passages:{terms,counts,termFiles,...(alternatives?.length?{alternatives}:{}),nearby,proximity:!!query.proximity,contentOnly:!!query.contentOnly,sourceFiles:new Set(files),matched:rows.length,total:files.length,filter:'all',allRows:rows,limited},
   next:(terms.length===1&&rows.some(r=>r.passage)?'Choose a match to open the source. For repeated text, select a passage to change the highlight. ':'')+(query.contentOnly?'Checked available text only. ':'Checked paths and available text. ')+'Unread content may contain more matches.'+(limited?' Proximity scan limited in '+limited+' files.':'')};
 }
 function rowCoverageNote({files,incomplete,workbooks}){
@@ -11452,14 +11496,37 @@ function passageExcerpt(row,file,escape){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={passageStillVisible,matchedRecordSource,matchingRecordWindow,unitPosition,moveUnitMatch,unitFollowup,pageOccurrences,gapQuery,gapAnswer,selectGapView,scanLiterals,quoteSearchTerm,searchClarification,expandPassages,selectPassage,phraseQuery,phraseAnswer,passageExcerpt,currentPhraseEvidence,phraseSelection};
 
+// A pair is a drill-down, not a new permanent selection. Keep a single
+// return path in memory only. A newly added file must never enter the
+// original search and a replaced file invalidates the return entirely.
+const pairOrigins=new WeakMap();
+function currentPairOrigin(){
+ const origin=pairOrigins.get(previousScope?.ids);
+ if(!origin||session||origin.child!==personalQuestion||origin.events!==events||
+    answered?.question!==personalQuestion||answered.events!==events)return null;
+ const files=origin.prior?items.filter(f=>origin.prior.ids.has(f.id)):items;
+ if(files.length!==origin.files.size||!files.every(f=>origin.files.has(f)))return null;
+ return origin;
+}
+function returnToPhraseSearch(){
+ const origin=currentPairOrigin();
+ if(!origin)return;
+ previousScope=origin.prior;
+ focusedFile=null;personalQuestion=origin.question;answered=null;answerPage=0;
+ one('localQuery').value=personalQuestion;
+ showPersonalAsk();
+ const result=one('localAnswer');result.tabIndex=-1;result.focus();
+}
 function investigatePhrasePair(action){
  const p=answered?.passages;
  if(session||!p||p.filter!=='all'||p.terms.length<3||answered.events!==events||answered.question!==personalQuestion||!/^phrasePair:[0-5]:[0-5]$/.test(action))return;
  const [,i,j]=action.split(':').map(Number);
- const pair=phrasePairs(p.terms,p.allRows).find(x=>x.i===i&&x.j===j);
+ if(p.alternatives&&(p.allRows.length||p.matched||p.unit||p.proximity))return;
+ const candidates=p.alternatives||p.allRows;
+ const pair=phrasePairs(p.terms,candidates).find(x=>x.i===i&&x.j===j);
  if(!pair)return;
  const terms=[p.terms[i],p.terms[j]],files=new Map(items.map(f=>[f.id,f])),ids=new Set();
- for(const row of p.allRows){
+ for(const row of candidates){
   const id=row.hits[0]?.id,f=files.get(id);
   if(!f||!p.sourceFiles?.has(f)||previousScope&&!previousScope.ids.has(id))continue;
   if(terms.every(t=>row.hits.some(hit=>hit.id===id&&!hit.pathOnly&&hit.phrase===t&&
@@ -11467,12 +11534,13 @@ function investigatePhrasePair(action){
  }
  if(ids.size!==pair.count)return;
  const quoted=terms.map(quoteSearchTerm);
- const q='Find '+quoted.join(' and ')+(p.proximity?' in one passage':p.contentOnly?' in the text':''),parsed=phraseQuery(q);
+ const q='Find '+quoted.join(' and ')+(p.proximity?' in one passage':p.contentOnly||p.alternatives?' in the text':''),parsed=phraseQuery(q);
  if(!parsed?.all||parsed.terms.some((t,i)=>t!==terms[i])||parsed.terms.length!==2)return;
+ pairOrigins.set(ids,{child:q,question:personalQuestion,prior:previousScope,files:p.sourceFiles,events});
  investigateSelection({ids,selected:true,question:personalQuestion},q);
 }
 
-function phrasePairsView(pairs, terms, esc) {
+function phrasePairsView(pairs, terms, esc, alternatives=false) {
   if (!Array.isArray(pairs) || !Array.isArray(terms)) return '';
   const valid = pairs.filter(p => p && Number.isInteger(p.i) && Number.isInteger(p.j) &&
     p.i >= 0 && p.i < p.j && p.j < terms.length && p.count > 0);
@@ -11493,8 +11561,8 @@ function phrasePairsView(pairs, terms, esc) {
   const more = rest.length
     ? `<details class="pp-more"><summary>Show ${rest.length} more</summary><ul class="pp-list">${rest.map(item).join('')}</ul></details>`
     : '';
-  return `<details class="phrase-pairs" open><summary>Which phrases appear together? <span class="pp-n">(${valid.length})</span></summary>` +
-    `<p class="pp-note">Choose a pair to see matching passages. Counts include files with both phrases in the text, even if they appear far apart.</p>` +
+  return `<details class="phrase-pairs" open><summary>${alternatives?'Explore two phrases instead':'Which phrases appear together?'} <span class="pp-n">(${valid.length})</span></summary>` +
+    `<p class="pp-note">${alternatives?'No file matched every phrase. Select a pair to start a separate search.':'Choose a pair to see matching passages.'} Counts include files with both phrases in the text, even if they appear far apart.</p>` +
     `<ul class="pp-list">${top}</ul>${more}</details>`;
 }
 
@@ -11538,7 +11606,7 @@ function passageView(data, esc) {
     </div>
     ${d.termFiles&&counts.some(Boolean)?'<small>Choose a phrase to see its matches across the searched files.</small>':''}
     ${terms.length ? `<ol class="pv-list">${rows}</ol>` : ''}
-    ${!isNearby&&terms.length>2&&typeof phrasePairsView==='function'?phrasePairsView(phrasePairs(terms,d.allRows),terms,esc):''}
+    ${!isNearby&&terms.length>2&&typeof phrasePairsView==='function'?phrasePairsView(phrasePairs(terms,d.alternatives||d.allRows),terms,esc,!!d.alternatives):''}
     <div class="pv-foot">
       ${isNearby ? `<p class="pv-state"><strong>${esc(String(nearby))}</strong> together in one passage</p>` : ''}
       ${action}
@@ -14139,6 +14207,7 @@ function showPersonalAsk(chosenEndpoints=null){
   '<div class="actions"><span>'+answered.routeLocations.map(loc=>'<bdi>'+h(loc)+'</bdi>').join(' ↔ ')+'</span>'+(answered.canReselect===false?'':button('resetRouteChoice','Choose different files'))+'</div>':
   answered.chooseSide===1&&answered.routeIds?.[0]!=null?'<div class="actions">'+button('resetRouteChoice','Start with the first file again')+'</div>':'';
  one('localAnswer').innerHTML='<small>'+h(personalQuestion)+'</small>'+routeSelection
+  +(currentPairOrigin()?'<button type="button" class="secondary" data-own="phraseReturn">← Back to original search</button>':'')
   +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
   +(finding?'<small>'+h(focusedLinks&&['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='route'||intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
   +(['conflicts','deadlines'].includes(intent.k)&&scope.some(x=>/\.(csv|tsv)$/i.test(x.path))?
@@ -14795,9 +14864,12 @@ function fileAnalytics(files,mode='bytes',dimension='type',formatSize=fmt,direct
  '<div class="ga-grid"><div><h2>Composition <small>'+(mode==='bytes'?'Logical size':'Files')+(dimension==='folder'?' · folders include subfolders · within <bdi>'+esc(base||'top level')+'</bdi>':dimension==='age'?' · by year last modified, UTC · newest first':'')+'</small></h2>'+fileCharts.composition('personal-mix',groups,display,p=>act(p.name,p.list),mode==='bytes'?formatSize(bytes):files.length,mode==='bytes'?'selected':'files')+'</div>'+
  '<div><h2>Search coverage</h2>'+fileCharts.composition('personal-coverage',rank(coverage),display,p=>act(p.name,p.list),mode==='bytes'?formatSize(bytes):files.length,mode==='bytes'?'selected':'files',true)+
  '<h2>Largest files <small>Logical size · share of all '+files.length+' selected</small></h2>'+fileCharts.composition('personal-largest',largest,formatSize,p=>act(p.name,p.list),formatSize(bytes),'selected',true)+'</div></div>'+
- tree+'<div class="ga-matrix"><h2>Where '+(mode==='bytes'?'storage':'file count')+' concentrates <small>Choose a cell to investigate</small></h2><div class="ga-scroll"><div class="ga-heat"><span>File size →</span>'+buckets.map(name=>'<span>'+esc(name)+'</span>').join('')+heat+'</div></div></div>'+
+ tree+'<div class="ga-matrix"><div class="ga-pick"><h2>Explore by group</h2><div class="ga-tabs" role="group" aria-label="Breakdown">'+
+ '<button data-own="gaLens:size" aria-pressed="true">File size</button><button data-own="gaLens:review" aria-pressed="false">Review findings</button></div></div>'+
+ '<div class="ga-size-grid"><small>Choose a file size to investigate</small><div class="ga-scroll"><div class="ga-heat"><span>File size →</span>'+buckets.map(name=>'<span>'+esc(name)+'</span>').join('')+heat+'</div></div></div>'+
+ '<div class="ga-review" hidden></div></div>'+
  '<div class="ga-inspect" tabindex="-1"></div>';
- return {html,actions,folders,base,identify};
+ return {html,actions,folders,base,identify,groups,baseActions:actions.length};
 }
 function modifiedDay(f){
  const ms=f.file?.lastModified;
@@ -14864,7 +14936,7 @@ function folderBreakdown(groups,base,amount,display,act,esc,whole,folders,mode,h
 // Compare two chart selections by item identity first. A file selected twice
 // is never evidence of a second copy, even when its contents were checked.
 function chartSelection(group){
- return {name:group.name,list:group.list.slice(),snapshot:group.list.map(f=>[f.id,f.file,f.path,f.size,f.group,f.type,f.coverage,f.text,f.searchText,f.spans,f.selection])};
+ return {name:group.name,...(group.evidence?{evidence:group.evidence}:{}),list:group.list.slice(),snapshot:group.list.map(f=>[f.id,f.file,f.path,f.size,f.group,f.type,f.coverage,f.text,f.searchText,f.spans,f.selection])};
 }
 function chartSelectionLive(group,scope){
  if(!group?.list?.length||group.snapshot?.length!==group.list.length)return false;
@@ -14916,7 +14988,8 @@ function chartComparison(model,fmt,h,button,crossings){
  model.slices=[];model.crossings=[];model.crossOffset=0;
  if(!chartSelectionLive(anchor,scope))return '';
  const end=button('gaUnpin:0','End comparison','link');
- if(!chartSelectionLive(other,scope))return '<div class="ga-pair"><strong>A · '+h(anchor.name)+'</strong> · Choose another chart segment to compare. '+end+'</div>';
+ if(!chartSelectionLive(other,scope))return '<div class="ga-pair"><strong>A · '+h(anchor.name)+'</strong> · Choose another chart segment to compare. '+
+  (anchor.list.length<scope.length?button('gaRest:0','Compare with the remaining '+(scope.length-anchor.list.length)+(scope.length-anchor.list.length===1?' file':' files'),'link'):'')+end+'</div>';
  const diff=chartOverlap(anchor,other);
  const {onlyA,onlyB,shared,union,twins,groups,unchecked}=diff;
  model.crossings=crossings(diff);
@@ -14943,7 +15016,7 @@ function chartComparison(model,fmt,h,button,crossings){
   '<small>In both counts the same selected file. Copy checks compare separate files outside that overlap. Sizes are logical, not recoverable storage.</small></div>';
 }
 function dashboardOrigin(model,area,group,fromTrail){
- return {name:group.name,units:area.dataset.units,axis:area.dataset.axis,
+ return {name:group.name,units:area.dataset.units,axis:area.dataset.axis,lens:area.dataset.lens,
   trail:model.history.slice(),anchor:model.anchor,other:model.other,chosen:fromTrail?null:group,offset:fromTrail?0:model.offset,
   files:group.list.map(item=>({item,id:item.id,file:item.file,path:item.path,selection:item.selection}))};
 }
@@ -14953,9 +15026,10 @@ function currentDashboardOrigin(origin,items){
  return (!origin.anchor||chartSelectionLive(origin.anchor,items))&&(!origin.other||chartSelectionLive(origin.other,items))&&map.size===items.length&&origin.files.every(x=>map.get(x.id)===x.item&&x.item.file===x.file&&x.item.path===x.path&&x.item.selection===x.selection)
   &&origin.trail.every(g=>g.list.every(f=>map.get(f.id)===f));
 }
-function dashboardQuestions(files,index,links,valid){
- if(!index||!files.length)return [];
- const ids=new Map(files.map(f=>[f.id,f])),copies=new Set(),deadlines=new Set(),sensitive=new Set(),pairs=new Set();
+function dashboardSignals(files,index,links,valid){
+ if(!index||!files.length||new Set(files.map(f=>f.id)).size!==files.length)return null;
+ const linked=new Set();
+ const ids=new Map(files.map(f=>[f.id,f])),copies=new Set(),deadlines=new Map(),sensitive=new Map(),pairs=new Set();
  const validatePair=typeof module!=='undefined'&&module.exports?require('../models/ask-route.js').referencePassages:referencePassages;
  const seen=new Set();
  for(const f of files){
@@ -14964,24 +15038,77 @@ function dashboardQuestions(files,index,links,valid){
    seen.add(f.group);
   }
   const entry=index.get(f.id);
-  if(entry?.sensitivity?.signals?.some(s=>s.first&&valid(f,{...s.first,id:f.id})))sensitive.add(f.id);
+  const signal=entry?.sensitivity?.signals?.find(s=>s.first&&valid(f,{...s.first,id:f.id}));
+  if(signal)sensitive.set(f.id,{id:f.id,start:signal.first.start,end:signal.first.end});
   const dates=entry?.records;
   for(let j=0;j+3<(dates?.length||0);j+=4){
    if(dates[j+3]&&valid(f,{id:f.id,start:dates[j+1],end:dates[j+2]})){
-    deadlines.add(f.id);break;
+    deadlines.set(f.id,{id:f.id,start:dates[j+1],end:dates[j+2]});break;
    }
   }
  }
  for(const row of links){
   const edge=validatePair(row,ids,valid);
-  if(edge)pairs.add(edge.from.id+':'+edge.to.id);
+  if(edge){
+   pairs.add(edge.from.id+':'+edge.to.id);
+   linked.add(edge.from.id);linked.add(edge.to.id);
+  }
  }
+ return {copies,deadlines,sensitive,pairs,linked};
+}
+function dashboardQuestions(files,index,links,valid){
+ const signals=dashboardSignals(files,index,links,valid);
+ if(!signals)return [];
+ const {copies,deadlines,sensitive,pairs}=signals;
  return [
   ['sensitive',sensitive.size,'Potentially sensitive files'],
   ['deadlines',deadlines.size,'Files with possible deadlines'],
   ['references',pairs.size,'File-to-file links'],
   ['copies',copies.size,'Duplicate groups']
  ].filter(([,count])=>count);
+}
+function reviewMatrix(model,signals,mode,fmt,h){
+ model.actions.length=model.baseActions;
+ if(!signals)return '<p role="status">Findings need a completed scan. Check discovery progress or try again after the scan finishes.</p>';
+ const {sensitive,copies,linked,deadlines}=signals;
+ const columns=[
+  ['Potentially sensitive',f=>sensitive.has(f.id),'sensitive'],
+  ['Sensitive matches with copies',f=>sensitive.has(f.id)&&copies.has(f.group),'sensitive'],
+  ['Possible deadlines',f=>deadlines.has(f.id),'deadlines'],
+  ['Linked files',f=>linked.has(f.id)],
+  ['Limited text access',f=>f.coverage!=='full']
+ ];
+ const count=mode==='count';
+ const cells=model.groups.map(group=>columns.map(([label,match,evidence])=>{
+  const list=group.list.filter(match);
+  const bytes=list.reduce((n,f)=>n+f.size,0);
+  return {list,bytes,label,evidence,value:count?list.length:bytes};
+ }));
+ const peak=Math.max(1,...cells.flat().map(c=>c.value));
+ const rows=cells.map((row,i)=>{
+  const group=model.groups[i];
+  return '<tr><th scope="row"><bdi>'+h(group.name)+'</bdi></th>'+row.map(cell=>{
+   if(!cell.list.length)return '<td>—</td>';
+   const name=group.name+' · '+cell.label;
+   const id=model.actions.push({name,list:cell.list,evidence:cell.evidence})-1;
+   const label=name+' · '+cell.list.length+(cell.list.length===1?' file':' files')+' · '+fmt(cell.bytes);
+   return '<td><button type="button" data-own="gaPick:'+id+'" aria-label="'+h(label)+'" style="--weight:'+
+    (.12+.7*Math.sqrt(cell.value/peak)).toFixed(3)+'">'+h(count?cell.value.toLocaleString():fmt(cell.value))+'</button></td>';
+  }).join('')+'</tr>';
+ }).join('');
+ return '<p><small>Choose a value to inspect files. Columns overlap. Copies and links are checked within this dashboard scope.</small></p>'+
+  '<div class="ga-scroll"><table aria-label="Review findings by group"><thead><tr><th scope="col">'+(count?'Files':'Logical size')+'</th>'+
+  columns.map(([name])=>'<th scope="col">'+h(name)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+  '<small>— No match observed. Limited text access includes previews, filename-only and unreadable files. A match is a reason to review, not proof of risk.</small>';
+}
+function showReviewLens(area,model,review,fmt,h){
+ const box=area.querySelector('.ga-review'),size=area.querySelector('.ga-size-grid');
+ if(!box||!size)return;
+ const open=area.dataset.lens==='review';
+ for(const tab of area.querySelectorAll('[data-own^="gaLens:"]'))tab.setAttribute('aria-pressed',String(tab.dataset.own===(open?'gaLens:review':'gaLens:size')));
+ box.hidden=!open;size.hidden=open;
+ if(open)box.innerHTML=reviewMatrix(model,review(model.scope),area.dataset.units,fmt,h);
+ else{box.innerHTML='';model.actions.length=model.baseActions}
 }
 function dashboardShortcuts(group,questions,h,button){
  return questions(group.list).map(([key,count,label])=>
@@ -15045,7 +15172,7 @@ function rememberDashboard(area,items,prior){
  const model=area?.model;
  if(!model||!items.length)return null;
  const collection=prior?.collection??chartSelection({list:items});
- return {collection,units:area.dataset.units,axis:area.dataset.axis,trail:model.history.slice(),
+ return {collection,units:area.dataset.units,axis:area.dataset.axis,lens:area.dataset.lens,trail:model.history.slice(),
   chosen:model.chosen,offset:model.offset||0,anchor:model.anchor,other:model.other};
 }
 function canResumeDashboard(saved,items){
@@ -15058,12 +15185,14 @@ function personalAnalytics(action=''){
   resume:action?null:dashboardResume,
   origin:previousScope?.dashboard,prompts,
   crossings:diff=>inspector||!dateIndex?[]:crossingReferences(diff,selectedReferences(linkReview,diff.union)??referenceHits,validMentionRange),
+  review:files=>dashboardSignals(files,inspector?null:dateIndex,
+   selectedReferences(linkReview,files)??referenceHits,validMentionRange),
   questions:files=>dashboardQuestions(files,inspector?null:dateIndex,
    selectedReferences(linkReview,files)??referenceHits,validMentionRange)});
  if(!session&&active()&&action!=='gaRefresh')dashboardResume=rememberDashboard(one('fileAnalytics'),items,dashboardResume);
  return result;
 }
-function updateFileDashboard(action,{items,session,one,fmt,h,button,active,investigateSelection,openFile,origin,prompts,resume,crossings=()=>[],questions=()=>[]}){
+function updateFileDashboard(action,{items,session,one,fmt,h,button,active,investigateSelection,openFile,origin,prompts,resume,crossings=()=>[],questions=()=>[],review=()=>null}){
  const area=one('fileAnalytics');
  if(!area||session||!items.length)return;
  const [kind,value]=action.split(':');
@@ -15081,7 +15210,7 @@ function updateFileDashboard(action,{items,session,one,fmt,h,button,active,inves
   let trail=history;
   const restored=kind==='gaReturn'?origin:!action?resume:null;
   if(restored){
-   area.dataset.units=restored.units;area.dataset.axis=restored.axis;
+   area.dataset.units=restored.units;area.dataset.axis=restored.axis;area.dataset.lens=restored.lens||'size';
    trail=restored.trail.slice();
   }
   if(kind==='gaFocus'){
@@ -15117,13 +15246,14 @@ function updateFileDashboard(action,{items,session,one,fmt,h,button,active,inves
   area.model=model;
   area.dataset.units=mode;area.dataset.axis=dimension;
   area.innerHTML=model?.html||'';
+  if(model&&area.dataset.lens==='review')showReviewLens(area,model,review,fmt,h);
   if(kind==='gaMode'&&model&&previous.chosen&&chartSelectionLive(previous.chosen,scope)){
    model.chosen=previous.chosen;
-   updateFileDashboard('gaKeep:'+previous.offset,{items,session,one,fmt,h,button,active,investigateSelection,openFile,origin,prompts,crossings,questions});
+   updateFileDashboard('gaKeep:'+previous.offset,{items,session,one,fmt,h,button,active,investigateSelection,openFile,origin,prompts,crossings,questions,review});
   }
   if(restored?.chosen&&model){
    model.chosen=restored.chosen.snapshot?restored.chosen:chartSelection(restored.chosen);
-   return updateFileDashboard((resume?'gaKeep:':'gaPage:')+restored.offset,{items,session,one,fmt,h,button,active,investigateSelection,openFile,origin,prompts,crossings,questions});
+   return updateFileDashboard((resume?'gaKeep:':'gaPage:')+restored.offset,{items,session,one,fmt,h,button,active,investigateSelection,openFile,origin,prompts,crossings,questions,review});
   }
   if(kind==='gaBack'||kind==='gaFocus'||kind==='gaReturn'){
    area.tabIndex=-1;area.focus({preventScroll:true});area.scrollIntoView?.({block:'start'});
@@ -15132,12 +15262,31 @@ function updateFileDashboard(action,{items,session,one,fmt,h,button,active,inves
  }
  const model=area.model;
  if(!model||!active())return;
+ if(kind==='gaLens'||kind==='gaRefresh'&&area.dataset.lens==='review'){
+  if(kind==='gaLens'){
+   if(value!=='review'&&value!=='size')return;
+   area.dataset.lens=value;
+  }
+  showReviewLens(area,model,review,fmt,h);
+  if(model.chosen&&chartSelectionLive(model.chosen,model.scope))linkDashboard(area,model,model.chosen,h,fmt,button);
+  if(kind==='gaLens')return;
+ }
  if(kind==='gaClear'){
   model.chosen=null;model.offset=0;
   linkDashboard(area,model,null,h,fmt,button);
   area.querySelector('.ga-inspect').innerHTML='';
   area.querySelector('.ga-head button')?.focus({preventScroll:true});
   return;
+ }
+ if(kind==='gaRest'){
+  if(!model.anchor||model.other||model.anchor.list.length>=model.scope.length)return;
+  const selected=new Set(model.anchor.list);
+  model.other=chartSelection({name:'Rest of dashboard',list:model.scope.filter(f=>!selected.has(f))});
+  const banner=area.querySelector('.ga-compare');
+  banner.innerHTML=chartComparison(model,fmt,h,button,crossings);
+  const links=banner.querySelector('.ga-cross');
+  if(links)links.open=true;
+  banner.tabIndex=-1;banner.focus();banner.scrollIntoView?.({block:'nearest'});return;
  }
  if(kind==='gaCross'||kind==='gaCite'){
   const i=Number(value);
@@ -15181,7 +15330,10 @@ function updateFileDashboard(action,{items,session,one,fmt,h,button,active,inves
  }
  if(kind==='gaFile'){
   const f=group.list[Number(value)];
-  if(f)openFile(f,undefined,undefined,ids,dashboardOrigin(model,area,group,false));
+  if(f){
+   const hit=group.evidence?review([f])?.[group.evidence]?.get(f.id):undefined;
+   openFile(f,hit,undefined,ids,dashboardOrigin(model,area,group,false));
+  }
   return;
  }
  if(kind==='gaPin'||kind==='gaPick'&&model.anchor){
@@ -15214,7 +15366,7 @@ function updateFileDashboard(action,{items,session,one,fmt,h,button,active,inves
  }
  target.focus();
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={rememberDashboard,canResumeDashboard,chartInvestigation,dashboardMatches,linkDashboard,crossingReferences,chartOverlap,chartSelection,chartSelectionLive,fileAnalytics,updateFileDashboard,dashboardQuestions,currentDashboardOrigin};
+if(typeof module!=='undefined'&&module.exports)module.exports={dashboardSignals,reviewMatrix,rememberDashboard,canResumeDashboard,chartInvestigation,dashboardMatches,linkDashboard,crossingReferences,chartOverlap,chartSelection,chartSelectionLive,fileAnalytics,updateFileDashboard,dashboardQuestions,currentDashboardOrigin};
 
 function discoveryInputs(files){
  // A filename-only or failed copy must never hide a readable one.
@@ -26044,7 +26196,7 @@ async function add(input){
 }
 function resetFilters(){releaseDirectories();clearTimeout(timer);searchOffsets=new WeakMap();kind=folder=query='';dups=false;count=50}
 function click(action){
- if(/^ga(?:Mode|Clear|Ask|File|Page|Pick|Pin|Unpin|Slice|Cross|Cite|Focus|Back|Scope|Finding|Return):/.test(action))return personalAnalytics(action);
+ if(/^ga(?:Mode|Lens|Rest|Clear|Ask|File|Page|Pick|Pin|Unpin|Slice|Cross|Cite|Focus|Back|Scope|Finding|Return):/.test(action))return personalAnalytics(action);
  if(/^changes(?:Filter|Page|File|Hit):/.test(action))return changeAction(action);
  if(action==='wavePause:0')return one('preflightResult')?.snapshot?.checkTicket?.toggle?.();
  if(action==='waveStop:0')return resetWaveRead('Folder check canceled. No results retained.');
@@ -26318,6 +26470,7 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
   if(next)return investigateSelection({ids:next.ids,selected:true,question:personalQuestion},next.question);
   return;
  }
+ if(action==='phraseReturn')return returnToPhraseSearch();
  if(what==='phrasePair')return investigatePhrasePair(action);
  if(what==='passages'&&answered?.passages&&['all','nearby'].includes(n)){
   const p=answered.passages;if(!p.nearby&&n==='nearby')return;
@@ -27696,6 +27849,51 @@ function selectPressure(box,id){
   }
  }
 }
+function trendSeries(data,dates,department,names,ids){
+ return (department<0?names:ids).map((key,i)=>{
+  const slice=department<0?ids.filter(j=>data[j][2]===key):[key];
+  const values=dates.map((_,k)=>slice.reduce((n,j)=>n+data[j][4+k],0));
+  return {members:slice,name:department<0?key:data[key][1],values,value:values[2],id:department<0?i:key};
+ });
+}
+function trendBreakdown(data,dates,department,index,month){
+ const {esc}=demoCharts;
+ const names=[...new Set(data.map(r=>r[2]))];
+ if(!Number.isInteger(department)||department< -1||department>=names.length||
+    !Number.isInteger(index)||index<0||!Number.isInteger(month)||month<0||month>=dates.length)return '';
+ const ids=data.map((_,i)=>i).filter(i=>department<0||data[i][2]===names[department]);
+ const selected=trendSeries(data,dates,department,names,ids)[index];
+ if(!selected)return '';
+ const from=Math.max(0,month-1),to=from+1;
+ const diff=i=>data[i][4+to]-data[i][4+from];
+ const signed=n=>(n>0?'+':'')+n+' TB';
+ const contributors=selected.members.slice().sort((a,b)=>Math.abs(diff(b))-Math.abs(diff(a))||data[b][4+month]-data[a][4+month]);
+ const caption=month?'since '+esc(dates[from]):'by '+esc(dates[to]);
+ return '<div class="ga-pick"><strong>'+esc(selected.name)+' · '+esc(dates[month])+'</strong><button type="button" data-snapshot-close>Close</button></div>'+
+  '<div><b>'+selected.values[month]+' TB</b> used · '+signed(selected.values[to]-selected.values[from])+' '+caption+'</div>'+
+  contributors.map(i=>'<button type="button" data-to="proof-s'+i+'" data-proof-month="'+month+'"><span>'+esc(data[i][1])+'<small>'+esc(data[i][3])+' · View evidence ↗</small></span><span>'+data[i][4+month]+' TB<small>'+signed(diff(i))+'</small></span></button>').join('')+
+  (department<0?'<button type="button" data-ga-dept="'+index+'">Explore '+esc(selected.name)+' →</button>':'<button type="button" data-to="source-'+selected.id+'">Explore source →</button>');
+}
+function inspectTrend(event,data,dates){
+ const trigger=event.target.closest('[data-snapshot],[data-snapshot-close]');
+ const panel=trigger?.closest('[data-widget="demo-trend"]');
+ if(!panel)return false;
+ const out=panel.querySelector('.ga-snapshot');
+ const open=trigger.hasAttribute('data-snapshot');
+ const index=Number(trigger.closest('[data-mark]')?.dataset.mark),month=Number(trigger.dataset.snapshot);
+ const html=open?trendBreakdown(data,dates,Number(panel.closest('[data-ga-scope]').dataset.gaScope),index,month):'';
+ if(open&&!html)return true;
+ const previous=panel.querySelector('button[data-snapshot][aria-pressed="true"]');
+ for(const point of panel.querySelectorAll('[data-snapshot]')){
+  const active=open&&Number(point.dataset.snapshot)===month&&Number(point.closest('[data-mark]').dataset.mark)===index;
+  point.toggleAttribute('data-selected',active);
+  if(point.tagName==='BUTTON')point.setAttribute('aria-pressed',String(active));
+ }
+ out.innerHTML=html;
+ out.hidden=!open;
+ if(!open)(previous?.closest('[hidden]')?panel.querySelector('[data-chart][aria-pressed="true"]'):previous)?.focus();
+ return true;
+}
 function demoAnalytics(data,dates,department=-1,period=0,months=3){
  const {colors,esc,ring,bars}=demoCharts;
  const names=[...new Set(data.map(r=>r[2]))],all=data.map((r,i)=>i);
@@ -27703,11 +27901,7 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3){
  const totals=dates.map((_,j)=>ids.reduce((n,i)=>n+data[i][4+j],0));
  const used=totals[2],limit=ids.reduce((n,i)=>n+data[i][7],0),delta=used-totals[period];
  const sign=n=>n>0?'+'+n:String(n),pc=(v,t)=>t?Math.round(v/t*100)+'%':'—';
- const series=(department<0?names:ids).map((key,i)=>{
-  const slice=department<0?ids.filter(j=>data[j][2]===key):[key];
-  const values=dates.map((_,k)=>slice.reduce((n,j)=>n+data[j][4+k],0));
-  return {name:department<0?key:data[key][1],values,value:values[2],id:department<0?i:key};
- });
+ const series=trendSeries(data,dates,department,names,ids);
  const sorted=ids.slice().sort((a,b)=>data[b][6]/data[b][7]-data[a][6]/data[a][7]);
  const top=data[sorted[0]],max=Math.max(1,...totals)*1.14;
  const y=n=>+(158-142*n/max).toFixed(2),x=i=>44+i*173;
@@ -27726,10 +27920,10 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3){
   dates.map((d,i)=>'<text x="'+x(i)+'" y="180">'+esc(d)+'</text>').join('')+
   [0,.5,1].map(t=>'<path d="M44 '+lineY(peak*t)+'h346" stroke="#35525d"/><text x="20" y="'+(lineY(peak*t)+4)+'">'+(peak*t)+'</text>').join('')+
   series.map((p,j)=>'<g data-mark="'+j+'" fill="'+colors[j%8]+'"><title>'+esc(p.name)+' · '+p.values.join(' / ')+' TB</title><polyline fill="none" stroke="'+colors[j%8]+'" stroke-width="3" points="'+p.values.map((v,i)=>x(i)+','+lineY(v)).join(' ')+'"/>'+
-   p.values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+lineY(v)+'" r="5"><title>'+esc(p.name+' · '+dates[i]+' · '+v+' TB')+'</title></circle>').join('')+'</g>').join('')+'</svg>';
+   p.values.map((v,i)=>'<circle data-snapshot="'+i+'" cx="'+x(i)+'" cy="'+lineY(v)+'" r="5"><title>'+esc(p.name+' · '+dates[i]+' · '+v+' TB')+'</title></circle>').join('')+'</g>').join('')+'</svg>';
  const heat='<div class="ga-timeheat"><span>TB</span>'+dates.map(d=>'<span>'+esc(d)+'</span>').join('')+
-  series.map((p,i)=>'<strong>'+esc(p.name)+'</strong>'+p.values.map((v,k)=>'<button type="button" data-mark="'+i+'" aria-label="'+esc(p.name+' · '+dates[k]+' · '+v+' TB')+'" style="--intensity:'+(0.08+.76*Math.sqrt(v/peak)).toFixed(3)+'">'+v+'</button>').join('')).join('')+'</div>';
- const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat]],bars(series,p=>p+' TB',select));
+  series.map((p,i)=>'<strong>'+esc(p.name)+'</strong>'+p.values.map((v,k)=>'<button type="button" data-mark="'+i+'" data-snapshot="'+k+'" aria-pressed="false" aria-label="'+esc(p.name+' · '+dates[k]+' · '+v+' TB')+'" style="--intensity:'+(0.08+.76*Math.sqrt(v/peak)).toFixed(3)+'">'+v+'</button>').join('')).join('')+'</div>';
+ const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat]],'<div class="ga-snapshot" aria-live="polite" hidden></div>'+bars(series,p=>p+' TB',select));
  const scenario=capacityScenario(data,ids,period,months);
  const table=sorted.map(i=>{
   const [provider,name,dept,owner,a,b,c,cap]=data[i],change=c-data[i][4+period],pct=100*c/cap;
@@ -27744,7 +27938,7 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3){
  pressureView(scenario,months,dates,period)+
  '<div class="ga-list"><div class="ga-source ga-label"><span>Source · fullest first</span><span>Jul–Sep</span><span>Change</span><span>Used</span><span>Free</span></div>'+table+'</div>'+capacityChart(scenario,period,months,dates,names[department],capacityContrast(data,ids,months))+'</section>';
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={pressurePlot,pressureView,selectPressure,demoAnalytics,capacityScenario,capacityChart,capacityContrast,contrastView};
+if(typeof module!=='undefined'&&module.exports)module.exports={inspectTrend,trendBreakdown,pressurePlot,pressureView,selectPressure,demoAnalytics,capacityScenario,capacityChart,capacityContrast,contrastView};
 
 // Attribute change only inside the measured source and comparison window.
 function growthDriver(data,scope,first,last){
@@ -27882,9 +28076,12 @@ function source(i){
 function historyView(d){
  let first=d===0?4:d+3,last=d===0?4:d+4;
  return hero('Historical comparison · 2026',dates[d]+' · '+sum(ids,last)+' TB',d?'Change from '+dates[d-1]+': +'+(sum(ids,last)-sum(ids,first))+' TB across the same 12 sources.':'July is the first recorded snapshot. No earlier baseline is available.')+'<div class="pills">'+dates.map((t,i)=>`<button aria-pressed="${i===d}" data-to="history-${i}">${t}</button>`).join('')+'</div>'+panel('Usage by source','<div class="barlist">'+[...ids].sort((a,b)=>rows[b][last]-rows[a][last]).map(i=>bar(rows[i][0],rows[i][last],sum(ids,last),rows[i][last]+' TB'+(d?' · +'+(rows[i][last]-rows[i][first]):''),'proof-s'+i,colors[departments.indexOf(rows[i][2])])).join('')+'</div>',btn('July to September','case-9'))}
-function evidence(ref){
+function evidence(ref,proofMonth){
  const inventory=ref.startsWith('s'),n=Number(ref.slice(inventory?1:0)),r=inventory?rows[n]:facts[n],i=inventory?n:r[0],src=rows[i];
- const text=inventory?dates.map((d,k)=>d+': '+r[k+4]+' TB').join(' · ')+' · Allocated: '+r[7]+' TB. '+r[8]+'.':r[3];
+ const text=inventory?dates.map((d,k)=>{
+  const value=d+': '+r[k+4]+' TB';
+  return k===proofMonth?'<mark>'+value+'</mark>':value;
+ }).join(' · ')+' · Allocated: '+r[7]+' TB. '+r[8]+'.':r[3];
  dialog.innerHTML=`<div class="heading"><span class="eyebrow">Fictional source record</span><button class="close" aria-label="Close evidence" autofocus>×</button></div><h2 id="proof-title">${inventory?'Storage inventory':r[1]}</h2><p>${src[0]} · ${inventory?'Inventory row '+(n+1):r[2]}</p><blockquote>${text}</blockquote><dl><dt>Workspace</dt><dd>${src[1]}</dd><dt>Source owner</dt><dd>${src[3]}</dd><dt>Assessment</dt><dd>15 Sep 2026 · simulated</dd></dl><div class="actions">${btn('Explore source','source-'+i,'primary')}${btn('Open Atlas','atlas-'+i)}</div>`;dialog.showModal()
 }
 function investigation(i){
@@ -28667,7 +28864,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'scoped-explorer-and-pilots-1';
+  const expectedRelease = 'dashboard-review-matrix-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -28904,7 +29101,7 @@ function download(){
 // Returning from a drill-down puts focus back on the control that opened it, not the top of the page.
 const {gnReturn,gnNth,gnRestore,setLast:rememberPage}=createReturnFocus(main,location);
 // Keep each demo dashboard's filters through a source drill-down in this tab.
-document.addEventListener('click',GenomeCharts.interact);
+document.addEventListener('click',event=>{if(!inspectTrend(event,rows,dates))GenomeCharts.interact(event)});
 for(const type of ['pointerover','pointerout','focusin','focusout'])document.addEventListener(type,GenomeCharts.highlight);
 document.addEventListener('click',changeNeighborhood);
 document.addEventListener('change',changeNeighborhood);
@@ -28957,14 +29154,14 @@ function show(){
  if(mine&&connectAfterSwitch)visitPersonal('connect');
  connectAfterSwitch=false;
 }
-function go(to,nth=0){
- if(to.startsWith('proof-'))return evidence(to.slice(6));
+function go(to,nth=0,proofMonth){
+ if(to.startsWith('proof-'))return evidence(to.slice(6),proofMonth);
  gnReturn.set(location.hash,{to,nth});
  if(to==='clear'){conversations.length=0;to='ask'}
  if(to.startsWith('ask-')){const i=Number(to.slice(4));addQuestion(cases[i][1],i);to='ask'}
  if(location.hash==='#'+to)show();else location.hash=to
 }
-document.addEventListener('click',e=>{if(e.target.closest('.close'))return dialog.close();const target=e.target.closest('[data-to],[data-question]');if(!target)return;if(target.dataset.question){addQuestion(target.dataset.question);go('ask')}else go(target.dataset.to,gnNth(target))});
+document.addEventListener('click',e=>{if(e.target.closest('.close'))return dialog.close();const target=e.target.closest('[data-to],[data-question]');if(!target)return;if(target.dataset.question){addQuestion(target.dataset.question);go('ask')}else go(target.dataset.to,gnNth(target),Number(target.dataset.proofMonth))});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[role=button]')){e.preventDefault();go(e.target.dataset.to,gnNth(e.target))}});
 document.addEventListener('change',e=>{if(e.target.id==='focus')go('atlas-'+e.target.value)});
 document.addEventListener('submit',e=>{

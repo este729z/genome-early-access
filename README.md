@@ -1,12 +1,14 @@
 <p align="center"><img src="images/genome.svg" width="64" alt=""></p>
 <h1 align="center">GENOME</h1>
-<p align="center"><strong>See what changed, which files are connected and where the evidence is.</strong></p>
+<p align="center"><strong>Find duplicate files, trace changes and see how your documents connect.</strong></p>
 
-<p align="center"><a href="https://este729z.github.io/genome-early-access/#home"><strong>Open the interactive demo</strong></a> · <a href="https://este729z.github.io/genome-early-access/#mine">Explore your own files</a> · <a href="#desktop-availability">Desktop downloads</a></p>
+<p align="center"><a href="https://este729z.github.io/genome-early-access/#mine"><strong>Open GENOME</strong></a> · <a href="https://este729z.github.io/genome-early-access/#home">Try sample data</a> · <a href="#desktop-availability">Get the desktop app</a></p>
 
-<p align="center">Early Access · No installation or sign-in needed for the browser edition. Your files stay in your browser.</p>
+<p align="center">No installation or sign-in needed for the browser edition. Your files stay in your browser.</p>
 
-**First visit?** [Open the dashboard](https://este729z.github.io/genome-early-access/#home), select **Engineering** and switch **Storage over time** to **Heatmap**. Explore the fictional company before choosing any files of your own.
+**Start with your files.** Choose a few related documents. Search for a project name, then open a match to see the original passage. Check search coverage to see which files were read in full.
+
+**Prefer a tour?** [Open the dashboard](https://este729z.github.io/genome-early-access/#home), select **Engineering** and switch **Storage over time** to **Heatmap**. Choose a month in the Design archive row to see what changed and open the evidence. This sample uses fictional data.
 
 [Trace PowerScale growth](https://este729z.github.io/genome-early-access/#folders-top-0-2) · [Explore AI use cases](https://este729z.github.io/genome-early-access/#ai) · [Read the guide](GUIDE.md)
 
@@ -69,18 +71,18 @@ The browser edition searches selected files locally. For connected storage, save
 
 ## Desktop availability
 
-**[Open GENOME now](https://este729z.github.io/genome-early-access/#mine)** in a current browser. Select **Choose files** to start, or use **Choose folder** if your browser supports it. You can also [add the browser app to your device](https://este729z.github.io/genome-early-access/#download) where supported.
+**[Open GENOME in your browser](https://este729z.github.io/genome-early-access/#mine)** on Mac, Windows, Linux, ChromeOS, iPhone, iPad or Android. Choose files or select a folder where supported. [Add GENOME to your device](https://este729z.github.io/genome-early-access/#download) for quicker access.
 
-| Platform | Use now | Native desktop installer |
-| --- | --- | --- |
-| macOS · Apple Silicon | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Mac disk image pending |
-| macOS · Intel | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Browser edition only |
-| Windows · x64 | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Windows installer pending |
-| Windows · ARM64 | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Windows installer pending |
-| Ubuntu 24.04 Desktop · x64 | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | **[Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb)** · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) |
-| Ubuntu 24.04 Desktop · ARM64 | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | **[Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb)** · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1) |
-| Other Linux distributions · ChromeOS | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Browser edition only |
-| iPhone · iPad · Android | [Open GENOME](https://este729z.github.io/genome-early-access/#mine) | Browser edition only |
+The desktop app adds direct storage connections, saved assessments and local AI across documents.
+
+| Native installer | Availability |
+| --- | --- |
+| Ubuntu 24.04 Desktop · Intel or AMD (x64) | **[Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb)** · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) |
+| Ubuntu 24.04 Desktop · Arm (ARM64) | **[Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb)** · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1) |
+| macOS · Apple Silicon | In preparation · No public disk image yet |
+| Windows · x64 and ARM64 | In preparation · No public installers yet |
+
+Intel Macs, other Linux distributions, Chromebooks and mobile devices use the browser edition. Adding the browser app to your device does not install the desktop runtime.
 
 **Ubuntu Early Access** · Open the downloaded package with Ubuntu App Center, install it, then open **GENOME** from Applications. First launch retrieves about 4.9 GB of checked components. Keep your internet connection active. Start with the sample or choose a small folder you’re authorized to inspect.
 
@@ -92,6 +94,6 @@ The desktop app can assess a local folder, network storage or supported cloud so
 
 **Privacy.** The browser workspace reads selected files locally without uploading them. The guided demo uses simulated data and prepared answers. Neither browser path runs live AI. GitHub hosts the site and receives ordinary web requests. The desktop application runs local analysis and AI. Connecting remote sources requires network access to those services. Treat local indexes, reports and exported evidence as sensitive.
 
-[Installation and recovery](GUIDE.md) · [Preview notes and rights](NOTICE.md)
+[Installation and recovery](GUIDE.md) · [Early Access evaluation rights and notices](NOTICE.md)
 
 Please keep feedback public-safe. Never attach private documents, access tokens, customer names or unredacted logs.
