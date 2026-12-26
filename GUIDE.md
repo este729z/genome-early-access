@@ -135,7 +135,7 @@ Never enter infrastructure credentials on the public demo page. Provider configu
 
 Choose **Investigate this estimate in Ask**. The answer keeps the same department, baseline and time horizon. Open **Calculation** for the monthly rate or select a source to check its original measurements. **Who owns them?** and **What could be affected?** focus on sources that could reach their limits. Changing the number of months recalculates the full original selection, including systems that still had space in the previous scenario. The estimate assumes unchanged allocations. A documented connection alone cannot establish an outage.
 
-Choose **All 10 investigations**, select a business question, then open a supporting record. In **Atlas**, choose a relationship to see its evidence. In **Ask**, try “Compare NFS and SMB” and then “Who owns them?”
+Choose **All 10 investigations**, select a business question, then open a supporting record. In **Atlas**, choose a relationship to see its evidence. Switch to [Trace data flow](https://este729z.github.io/genome-early-access/#atlas-3-impact) to follow the simulated 02:00 UTC order export into the 03:00 Dispatch read. Select a step to open its supporting record. The proposed bucket move appears separately because a proposal is not a running job. Use **Center on** to change the focus. Missing links only mean these sample records do not document a connection. In **Ask**, try “Compare NFS and SMB” and then “Who owns them?”
 
 Northstar Systems is a fictional company. Sentinel is an optional fictional engineering project. All sources and figures are simulated. Browser answers use prepared records and local calculations. No account, model download or connection to your files is needed.
 

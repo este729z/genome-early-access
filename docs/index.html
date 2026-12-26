@@ -2999,6 +2999,33 @@ button.atlas-chip:hover{border-color:var(--ink)}
 .archive-decision button{margin:.15rem .3rem .15rem 0}
 @media(max-width:720px){.archive-row{grid-template-columns:1fr;gap:.45rem;white-space:normal}.archive-row b{float:right}}
 
+.at-tools,.at-metrics{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.at-tools{margin:1rem 0}.at-tools .pills,.at-tools .atlas-pick{margin:0}.at-tools label,.at-tools select{min-width:0;max-width:100%}
+.at-impact{container-type:inline-size}
+.at-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:#102833;color:#c4f4ee;padding:1.15rem 1.5rem;border-radius:12px;align-items:start}
+.at-metrics strong{display:block;font-size:2rem;font-variant-numeric:tabular-nums;line-height:1.2;color:#fff}
+.at-metrics span{font-size:.86rem}
+.at-routes,.at-context{list-style:none;padding:0}
+.at-routes li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);align-items:stretch;gap:1.2rem;margin:1rem 0}
+.at-routes button{display:flex;position:relative;justify-content:center;flex-direction:column;align-items:flex-start;text-align:left;gap:.25rem;padding:1rem;min-width:0;white-space:normal;overflow-wrap:anywhere;color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+.at-routes .at-selected{border:2px solid var(--teal);background:var(--surface)}
+.at-routes span,.at-routes small,.at-context b{font-size:.82rem;color:var(--muted)}
+.at-routes .at-record{align-items:center;text-align:center;background:transparent;border:0}
+.at-record time{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:700}
+.at-routes button:hover,.at-routes button:focus-visible{box-shadow:inset 0 0 0 2px var(--teal)}
+.at-record::before,.at-record::after{position:absolute;content:'→';font-size:1.5rem;color:var(--teal);top:calc(50% - 1.2rem)}
+.at-record::before{left:-1.2rem}.at-record::after{right:-1.2rem}
+.at-impact h2{font-size:1.12rem;margin:1.5rem 0 .45rem}
+.at-quotes details,.at-context li{padding:.55rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.at-context li{display:flex;gap:1rem;align-items:baseline}.at-context b{min-width:6rem}.at-context .link{text-align:left;white-space:normal}
+@container(max-width:640px){
+ .at-routes li{grid-template-columns:1fr;margin:1.4rem 0}
+ .at-record::before,.at-record::after{content:'↓';left:50%;right:auto;transform:translateX(-50%)}
+ .at-record::before{top:-1.65rem}.at-record::after{top:auto;bottom:-1.65rem}
+ .at-metrics{padding:.8rem}.at-metrics span{font-size:.76rem;overflow-wrap:anywhere}
+ .at-context li{display:grid;gap:.25rem}
+}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -27050,7 +27077,21 @@ const cases=[
 ['Knowledge','How do we recover missing pick lists?','Check the 02:00 snapshot before retrying Dispatch','Luis Vega’s field note explains the failure. The newer guide also requires a validated snapshot and warehouse approval before any retry, and no re-sending of old data while the exporter runs.',[9,8,11],[14,15,10],'Trace dependencies',5],
 ['History','Where did storage grow fastest?','The design archive added the most data: 10 TB since July','The design archive grew from 38 to 48 TB. People exports had the fastest growth rate, from 2 to 3 TB (+50%). Review both before planning capacity.',[0,7],ids.map(i=>'s'+i),'Review capacity',1]
 ];
-const links=[[archiveStudy.source,archiveStudy.target,'Sentinel reads trial captures to produce test results',archiveStudy.job],[10,3,'Writes order snapshots',9],[3,11,'Dispatch reads snapshots',10],[1,3,'Proposes moving snapshots',11],[9,11,'Restores pick lists',14],[8,9,'Qualifies recovery steps',15],[5,8,'Governed by service policy',3],[7,11,'Access policy in registry',8],[2,6,'Failed trial blocks release',5],[4,6,'Earlier approval expired',6],[10,1,'Reconciles gross orders',12]];
+// The relationship class is part of the curated example. A policy or a
+// proposal can explain a decision without being a live data transfer.
+const links=[
+ [archiveStudy.source,archiveStudy.target,'Sentinel reads trial captures to produce test results',archiveStudy.job,'process'],
+ [10,3,'Writes order snapshots',9,'process','02:00 UTC'],
+ [3,11,'Dispatch reads snapshots',10,'process','03:00 UTC','Dispatch'],
+ [1,3,'Proposes moving snapshots',11,'proposal'],
+ [9,11,'Check the snapshot before retrying Dispatch',14,'recovery'],
+ [8,9,'Sets conditions for a retry',15,'recovery'],
+ [5,8,'Use approved cases with the service team only',3,'policy'],
+ [7,11,'Access policy in registry',8,'policy'],
+ [2,6,'Retest required before release',5,'decision'],
+ [4,6,'Earlier approval expired',6,'decision'],
+ [10,1,'Compares gross and net orders',12,'report']
+];
 const priorities=[[4,'Access','Review first'],[3,'Release','On hold'],[6,'Continuity','Before cutover'],[7,'Finance','Reconcile'],[1,'Capacity','Review copies'],[2,'Opportunity','Pilot eligible']];
 
 
@@ -28195,6 +28236,47 @@ function investigation(i){
 }
 
 
+// Follow recorded reads and writes only. Keep policy, proposals and recovery
+// instructions out of reachability, even when they join the same endpoints.
+function atlasTrace(root, sources, relationships, records){
+ const valid=id=>Number.isSafeInteger(id)&&id>=0&&!!sources[id];
+ if(!valid(root))return null;
+ const edges=[],context=[],incoming=new Map(),outgoing=new Map();
+ function append(index,id,edge){
+  if(!index.has(id))index.set(id,[]);
+  index.get(id).push(edge);
+ }
+ for(const [from,to,label,proof,kind,time,reader] of relationships){
+  const record=Number.isSafeInteger(proof)&&records[proof];
+  if(!valid(from)||!valid(to)||from===to||!record||!record[1]||!record[3]||!label)continue;
+  const edge={from,to,label,proof,kind,time:time&&record[3].includes(time)?time:null,
+   reader:reader&&record[0]===to&&record[3].includes(reader)?reader:null};
+  if(kind!=='process'){context.push(edge);continue}
+  edges.push(edge);
+  append(incoming,to,edge);append(outgoing,from,edge);
+ }
+ function walk(index,key){
+  const queue=[root],distance=new Map([[root,0]]);
+  for(let i=0;i<queue.length;i++){
+   const node=queue[i];
+   for(const edge of index.get(node)||[]){
+    const next=edge[key];
+    if(distance.has(next))continue;
+    distance.set(next,distance.get(node)+1);queue.push(next);
+   }
+  }
+  distance.delete(root);
+  return distance;
+ }
+ const before=walk(incoming,'from'),after=walk(outgoing,'to');
+ const nodes=new Set([root,...before.keys(),...after.keys()]);
+ const trace=edges.filter(x=>x.from===root||x.to===root||before.has(x.to)||after.has(x.from));
+ const rank=x=>x.to===root?-1:before.has(x.to)?-1-before.get(x.to):after.get(x.from)||0;
+ trace.sort((a,b)=>rank(a)-rank(b));
+ return {before,after,nodes,trace,context:context.filter(x=>nodes.has(x.from)||nodes.has(x.to))};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={atlasTrace};
+
 const atlasEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const atlasColor=k=>colors[departments.indexOf(rows[k][2])%colors.length];
 const atlasPlural=(n,w)=>n+' '+w+(n===1?'':'s');
@@ -28246,9 +28328,38 @@ function atlasGraph(){
  });
  return{W,H,NW,NH,cols,pos,bands,edges,ins,outs};
 }
-function atlas(i=3){
+function atlasTracePanel(i,trace){
+ const e=atlasEsc,root=rows[i];
+ const source=(k,reader)=>btn('<span>'+e(reader?'Recorded in '+rows[k][1]:rows[k][2]+' · '+rows[k][0])+'</span><strong>'+e(reader||rows[k][1])+'</strong><small>'+e(rows[k][3])+'</small>',
+    k===i?'source-'+k:'atlas-'+k+'-impact','at-source'+(k===i?' at-selected':''));
+ const link=x=>btn((x.time?'<time>'+e(x.time)+'</time>':'')+'<strong>'+e(x.label)+'</strong><span>'+e(facts[x.proof][1])+' ↗</span>','proof-'+x.proof,'at-record');
+ const downstream=[...trace.after.keys()],direct=downstream.filter(k=>trace.after.get(k)===1);
+ const count=(n,word)=>'<div><strong>'+n+'</strong><span>'+word+'</span></div>';
+ const contexts={recovery:'Recovery',policy:'Policy',decision:'Decision',report:'Reporting',proposal:'Proposal'};
+ const extra=trace.context.map(x=>'<li><b>'+e(contexts[x.kind]||'Related record')+'</b>'+
+   btn(e(x.label)+' · '+e(facts[x.proof][1])+' ↗','proof-'+x.proof,'link')+'</li>').join('');
+ const linksView=trace.trace.map(x=>'<li>'+source(x.from)+link(x)+source(x.to,x.reader)+'</li>').join('');
+ const owners=[...new Set(downstream.map(k=>rows[k][3]).filter(Boolean))];
+ const selected=trace.trace.filter(x=>x.from===i||x.to===i);
+ const records=(selected.length?selected:trace.trace).map(x=>'<details><summary>'+e(facts[x.proof][1])+' · '+e(facts[x.proof][2])+'</summary><blockquote>'+e(facts[x.proof][3])+'</blockquote>'+
+    btn('Open source record','proof-'+x.proof,'link')+'</details>').join('');
+ return '<section class="at-impact" aria-label="Documented data flow">'+
+  '<div class="at-metrics">'+count(trace.before.size,'Upstream sources')+count(direct.length,'Direct links out')+
+  count(downstream.length-direct.length,'Further downstream')+'</div>'+
+  (linksView?'<ol class="at-routes">'+linksView+'</ol>':'<p>No read or write is documented for '+e(root[1])+'. Check the related records before ruling out a dependency.</p>')+
+  (owners.length?'<p><strong>Before changing '+e(root[1])+'</strong> · Review downstream use with '+e(owners.join(', '))+'. Confirm that each reader still gets its input.</p>':'')+
+  (records?'<div class="at-quotes"><h2>Records for '+e(root[1])+'</h2>'+records+'</div>':'')+
+  (extra?'<h2>Related decisions and guidance</h2><p>These records give context. They do not establish additional data flows.</p><ul class="at-context">'+extra+'</ul>':'')+'</section>';
+}
+function atlas(i=3,impact=false){
  if(!rows[i])i=3;
- const e=atlasEsc,g=atlasGraph(),r=rows[i],U=atlasReach(i,'up'),D=atlasReach(i,'down'),inc=g.ins[i],out=g.outs[i],linked=inc.length+out.length>0;
+ const e=atlasEsc,r=rows[i],trace=atlasTrace(i,rows,links,facts);
+ const pick='<label class="atlas-pick">Center on <select id="focus" data-view="'+(impact?'impact':'map')+'">'+rows.map((q,k)=>`<option value="${k}"${k===i?' selected':''}>${e(q[0])} · ${e(q[1])}</option>`).join('')+'</select></label>';
+ const modes='<div class="at-tools">'+pick+'<div class="pills" role="group" aria-label="Atlas view">'+
+  '<button data-to="atlas-'+i+'" aria-pressed="'+!impact+'">Relationship map</button>'+
+  '<button data-to="atlas-'+i+'-impact" aria-pressed="'+impact+'">Trace data flow</button></div></div>';
+ if(impact)return hero('Semantic Atlas · simulated data flow',e(r[1]),'Follow recorded reads and writes. Select a step to see its evidence or choose another source to trace.')+modes+atlasTracePanel(i,trace);
+ const g=atlasGraph(),U=atlasReach(i,'up'),D=atlasReach(i,'down'),inc=g.ins[i],out=g.outs[i],linked=inc.length+out.length>0;
  const tone={dim:'#b9c2be',up:'#b86e00',down:'#0b5f58'},state=k=>k===i?'focus':U.has(k)?'up':D.has(k)?'down':'dim',flow=x=>x.a===i||D.has(x.a)?'down':x.b===i||U.has(x.b)?'up':'dim';
  const used=k=>fmt(rows[k][6])+' of '+fmt(rows[k][7])+' TB',share=k=>rows[k][7]?Math.min(1,rows[k][6]/rows[k][7]):0,band=k=>g.bands.findIndex(b=>b.dep===rows[k][2]);
  const dot=k=>`<span class="atlas-dot" style="background:${atlasColor(k)}" aria-hidden="true"></span>`;
@@ -28273,12 +28384,12 @@ function atlas(i=3){
  const ups=atlasPaths(i,'up').filter(p=>p.hops.length>1),downs=atlasPaths(i,'down').filter(p=>p.hops.length>1);
  const chains=linked?`<div class="atlas-chains-wrap"><h3>Follow the chain</h3><p class="atlas-meta">Each arrow is its own documented relationship with its own record. A chain shows how records connect; it is not a separately recorded dependency.</p>${ups.length?`<h4>Leading into ${e(r[1])}</h4><ul class="atlas-chains">${ups.map(chain).join('')}</ul>`:''}${downs.length?`<h4>Leading on from ${e(r[1])}</h4><ul class="atlas-chains">${downs.map(chain).join('')}</ul>`:''}${ups.length||downs.length?'':'<p class="atlas-none">Each relationship here is a single step; no longer chains are documented.</p>'}</div>`:'';
  const mine=facts.flatMap((x,k)=>x[0]===i?[k]:[]),inv=cases.flatMap((x,j)=>x[4].includes(i)?[j]:[]);
- const pick='<label class="atlas-pick">Center on <select id="focus">'+rows.map((q,k)=>`<option value="${k}"${k===i?' selected':''}>${e(q[0])} · ${e(q[1])}</option>`).join('')+'</select></label>';
+
  const neighborhood=neighborhoodGraph(ids.map(k=>({id:k,name:rows[k][1],detail:rows[k][2]+' · '+rows[k][3]})),
   links.map(([a,b,label,proof])=>({a,b,label,proof})),i,'demo');
- const lead=linked?`${e(r[2])} · owned by ${e(r[3])}. ${atlasPlural(inc.length,'relationship')} in, ${out.length} out; following the arrows reaches ${atlasPlural(U.size+D.size,'other source')}. Select a relationship to read the record behind it.`:'No documented relationships for this source. Explore the inventory or choose another system.';
- return hero('Semantic Atlas · simulated relationships',e(r[1]),lead)+pick+archiveInvestigation(i)+
-  panel('Relationship map',`<p class="atlas-meta">All ${links.length} documented relationships are drawn. Arrows run from where a relationship starts to the system it affects; rows group sources by department and bars show used capacity. Choose a box to recenter.</p>${legend}${svg}<p class="atlas-hint">Swipe sideways to see the whole map.</p>${ledger}${neighborhood}`,btn('Inspect '+e(r[1]),'source-'+i))+
+ const lead=linked?`${e(r[2])} · owned by ${e(r[3])}. ${atlasPlural(inc.length,'relationship')} in, ${out.length} out; connected to ${atlasPlural(new Set([...U,...D]).size,'other source')}, including indirect links. Trace data flow to isolate reads and writes.`:'No documented relationships for this source. Explore the inventory or choose another system.';
+ return hero('Semantic Atlas · simulated relationships',e(r[1]),lead)+modes+archiveInvestigation(i)+
+  panel('Relationship map',`<p class="atlas-meta">The ${links.length} links include plans, policies and decisions. Select an arrow for its record or a source to recenter. Bars show storage use.</p>${legend}${svg}<p class="atlas-hint">Swipe sideways to see the whole map.</p>${ledger}${neighborhood}`,btn('Inspect '+e(r[1]),'source-'+i))+
   panel('Around '+e(r[1]),`<div class="atlas-ego">${side('atlas-in','Comes from',inc.map(x=>hop(x,'in')),'No documented relationship leads into this source.')}${card}${side('atlas-out','Leads to',out.map(x=>hop(x,'out')),'No documented relationship leads out of this source.')}</div>${chains}`)+
   panel('Records kept in '+e(r[1]),mine.length?'<div class="atlas-records">'+mine.map(k=>rec(k)).join('')+'</div>':'<p class="atlas-none">No sample records are kept in this source.</p>'+citations(['s'+i]))+
   panel('Investigations involving '+e(r[1]),inv.length?cards(inv):'<p class="atlas-none">No investigation involves this source yet.</p>',btn('All investigations','cases'));
@@ -28397,7 +28508,7 @@ function relationshipEvidence(groups){
   for(var i=0;i<(groups||[]).length;i++){
     var g=groups[i]||{},L=g.links||[];
     h+='<article><h3>'+e(g.name)+'</h3>';
-    h+=ok(g.id)?'<p><button type="button" class="link" data-to="atlas-'+g.id+'">Explore in Atlas</button></p>':'<p>Source unavailable.</p>';
+    h+=ok(g.id)?'<p><button type="button" class="link" data-to="atlas-'+g.id+'">Explore in Atlas</button> · <button type="button" class="link" data-to="atlas-'+g.id+'-impact">Trace data flow</button></p>':'<p>Source unavailable.</p>';
     if(!L.length){h+='<p>No direct connections found in these records.</p>';}
     else{
       h+='<ul>';
@@ -28968,7 +29079,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-start-1';
+  const expectedRelease = 'atlas-data-flow-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -29232,7 +29343,7 @@ function show(){
  case 'flow':case 'folders':content=folderInvestigation(location.hash);break;
  case 'sources':content=sources(i);break;
  case 'source':content=source(rows[i]?i:0);break;
- case 'atlas':content=atlas(rows[i]?i:3);break;
+ case 'atlas':content=atlas(rows[i]?i:3,/^#atlas-\d+-impact$/.test(location.hash));break;
  case 'history':content=historyView(i<=2?i:2);break;
  case 'radar':content=gnRadarPage(i);break;
  case 'ai':content=hero('GENOME · Guided example','AI adoption','Choose a business problem, review the permitted data and compare the pilot with today’s process.',btn('Review case permissions','case-2','secondary')+btn('Explore my files','mine'))+
@@ -29267,7 +29378,7 @@ function go(to,nth=0,proofMonth){
 }
 document.addEventListener('click',e=>{if(e.target.closest('.close'))return dialog.close();const target=e.target.closest('[data-to],[data-question]');if(!target)return;if(target.dataset.question){addQuestion(target.dataset.question);go('ask')}else go(target.dataset.to,gnNth(target),Number(target.dataset.proofMonth))});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[role=button]')){e.preventDefault();go(e.target.dataset.to,gnNth(e.target))}});
-document.addEventListener('change',e=>{if(e.target.id==='focus')go('atlas-'+e.target.value)});
+document.addEventListener('change',e=>{if(e.target.id==='focus')go('atlas-'+e.target.value+(e.target.dataset.view==='impact'?'-impact':''))});
 document.addEventListener('submit',e=>{
  const field=document.getElementById('question');
  if(!field||field.form!==e.target)return;

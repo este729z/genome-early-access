@@ -12,7 +12,7 @@
 
 **Prefer a tour?** [Open the dashboard](https://este729z.github.io/genome-early-access/#home), select **Engineering** and switch **Storage over time** to **Heatmap**. Choose a month in the Design archive row to see what changed and open the evidence. This sample uses fictional data.
 
-[Trace PowerScale growth](https://este729z.github.io/genome-early-access/#folders-top-0-2) · [Explore AI use cases](https://este729z.github.io/genome-early-access/#ai) · [Read the guide](GUIDE.md)
+[Trace the order export](https://este729z.github.io/genome-early-access/#atlas-3-impact) · [Trace PowerScale growth](https://este729z.github.io/genome-early-access/#folders-top-0-2) · [Explore AI use cases](https://este729z.github.io/genome-early-access/#ai) · [Read the guide](GUIDE.md)
 
 [![GENOME sample dashboard showing 164 TB across twelve simulated sources, monthly growth and storage by department](images/genome-dashboard.png)](https://este729z.github.io/genome-early-access/#home)
 
