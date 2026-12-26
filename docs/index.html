@@ -3519,6 +3519,8 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 
 .ax-shared{background:#102b35;color:#eafff7;border:1px solid #1f5560;border-radius:8px;padding:.5rem .75rem;font-size:.9rem;max-width:100%;box-sizing:border-box}.ax-shared summary{cursor:pointer;padding:.35rem 0;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem}.ax-shared summary:focus-visible,.ax-shared button:focus-visible{outline:2px solid #3ee0d0;outline-offset:2px}.ax-sh-c{background:#3ee0d0;color:#102b35;border-radius:999px;padding:0 .5rem;font-weight:700}.ax-sh-note,.ax-sh-meta{color:#b9e8dc;margin:.4rem 0;font-size:.82rem}.ax-sh-peer,.ax-sh-more{border-top:1px solid #1f5560;padding:.25rem 0}.ax-sh-name{font-weight:600;overflow-wrap:anywhere;flex:1 1 10rem}.ax-sh-n{color:#3ee0d0;font-size:.82rem}.ax-shared meter{width:6rem;height:.6rem}.ax-sh-body{padding:.25rem 0 .5rem .5rem;border-left:2px solid #3ee0d0}.ax-sh-ph,.ax-sh-th{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;justify-content:space-between}.ax-sh-list{list-style:none;margin:0;padding:0}.ax-sh-t{padding:.5rem 0;border-top:1px dashed #1f5560}.ax-sh-th strong{overflow-wrap:anywhere}.ax-sh-cmp{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem}.ax-sh-cmp>div{background:#0b1f27;border-radius:6px;padding:.4rem;min-width:0}.ax-sh-f{display:block;font-size:.75rem;color:#3ee0d0;overflow-wrap:anywhere;margin-bottom:.25rem}.ax-sh-go{background:transparent;color:#eafff7;border:1px solid #3ee0d0;border-radius:6px;padding:.35rem .6rem;min-height:36px;cursor:pointer;font:inherit;font-size:.8rem}.ax-sh-go:hover{background:#3ee0d0;color:#102b35}.ax-sh-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media(max-width:30rem){.ax-sh-cmp{grid-template-columns:1fr}.ax-shared meter{width:100%}}.ax-shared summary:before{content:"+"}.ax-shared details[open]>summary:before,.ax-shared[open]>summary:before{content:"−"}.ax-shared .rel-record{max-width:100%;overflow-wrap:anywhere;white-space:normal}.ax-shared{container-type:inline-size}@container(max-width:28rem){.ax-sh-cmp{grid-template-columns:1fr}}
 
+.ax-sc{background:#fbf8f1;color:#1b2a4a;border:1px solid #d9d2c3;border-radius:8px;padding:.6rem;font:14px/1.4 system-ui,sans-serif;max-width:100%;box-sizing:border-box}.ax-sc-sum{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 .5rem;padding:0;list-style:none}.ax-sc-sum li{background:#e6f3f1;border:1px solid #9fd0c8;border-radius:999px;padding:.1rem .6rem;overflow-wrap:anywhere}.ax-sc-sum b{color:#0f766e}.ax-sc-wrap{max-height:60vh;overflow:auto;border:1px solid #d9d2c3;border-radius:6px;background:#fffdf8}.ax-sc table{width:100%;border-collapse:collapse}.ax-sc caption{text-align:left;font-weight:600;padding:.4rem .5rem}.ax-sc th,.ax-sc td{padding:.35rem .5rem;border-bottom:1px solid #e7e1d4;text-align:center;vertical-align:top}.ax-sc thead th{position:sticky;top:0;z-index:1;background:#f1ece0;overflow-wrap:anywhere;font-weight:600}.ax-sc thead th:first-child,.ax-sc tbody th{text-align:left}.ax-sc tbody th{font-weight:400;overflow-wrap:anywhere;word-break:break-word;width:60%}.ax-sc tbody tr:hover{background:#f3f9f8}.ax-sc-btn{min-width:2.2rem;min-height:2rem;border:1px solid #0f766e;background:#fff;color:#0f766e;border-radius:6px;cursor:pointer;font:inherit}.ax-sc-btn:hover{background:#0f766e;color:#fff}.ax-sc-btn:focus-visible{outline:2px solid #1b2a4a;outline-offset:2px}.ax-sc-no{color:#8a8778}.ax-sc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.ax-sc-note{margin:.4rem 0 0;font-size:.85em;color:#4a5670}@media(max-width:520px){.ax-sc{font-size:13px;padding:.4rem}.ax-sc th,.ax-sc td{padding:.3rem}.ax-sc tbody th{width:auto}}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -15996,7 +15998,11 @@ function askRouteQuery(question) {
   offset=span.end;
  }
  q+=text.slice(offset);
- const names=q.match(/^(?:how (?:is|are)|is|are)\s+(.+?)\s+(?:connected|linked|related)\s+to\s+(.+)$/iu) ||
+ const compare=q.match(/^(?:please )?compare (?:the )?(?:sources|references) (?:of|for|in) (\0\d) and (\0\d)$/iu)||
+   q.match(/^(?:what|which) (?:sources|references|files) do (\0\d) and (\0\d) (?:both (?:cite|mention)|share)$/iu);
+ const cited=q.match(/^(?:which|what) (?:files|documents) (?:cite|mention) both (\0\d) and (\0\d)$/iu);
+ const comparison=compare||cited;
+ const names=comparison||q.match(/^(?:how (?:is|are)|is|are)\s+(.+?)\s+(?:connected|linked|related)\s+to\s+(.+)$/iu) ||
    q.match(/^(?:what (?:connects|links)|(?:show |trace )?(?:the )?(?:relationship|connection|links?|path) between|how are)\s+(.+?)\s+and\s+(.+?)(?:\s+(?:connected|linked|related))?$/iu);
  if(!names)return null;
  const pair=names.slice(1).map(v=>{
@@ -16005,6 +16011,7 @@ function askRouteQuery(question) {
   if(/\s+(?:and|or)\s+/iu.test(value)&&/\.[\p{L}\d]{1,16}\s+(?:and|or)\s+/iu.test(value))return null;
   return /^[^\0"“”]+\.[\p{L}\d]{1,16}$/u.test(value)?value:null;
  });
+ if(comparison)pair.comparison=cited?"incoming":"outgoing";
  return pair.every(v=>v&&v.trim())?pair:null;
 }
 
@@ -16084,6 +16091,29 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null,compact=null
   rows.push({kind:'reference',title:compact?display(from)+' → '+display(to):from.file.name+' → '+to.file.name,
    reason:reason+(proof.length>1?' · '+proof.length+' cited passages':''),
    hits:[...proof,{id:to.id,start:0,end:0}]});
+ }
+ if(pair.comparison){
+  const cited=pair.comparison==='incoming',map=cited?incoming:outgoing;
+  const left=map.get(a.id)||new Map(),right=map.get(b.id)||new Map();
+  const keys=[...new Set([...left.keys(),...right.keys()])];
+  const entries=[];
+  const shared=keys.filter(id=>left.has(id)&&right.has(id));
+  const ordered=[...shared,...keys.filter(id=>!left.has(id)||!right.has(id))];
+  for(const id of ordered){
+   const label=display(ids.get(id));
+   const record=edge=>{
+    if(!edge)return null;
+    const index=rows.length;
+    show(edge,cited?label+' mentions '+display(edge.to):display(edge.from)+' mentions '+label);
+    return index;
+   };
+   entries.push({label,left:record(left.get(id)),right:record(right.get(id))});
+  }
+  const n=shared.length;
+  const title=cited?(n?n+' '+(n===1?'file mentions':'files mention')+' both documents':'No file found mentioning both documents'):
+    (n?'Both documents mention '+n+' shared '+(n===1?'file':'files'):'No shared file mentions found');
+  return {...identity,title,rows,pathSteps,sourceComparison:{left:display(a),right:display(b),incoming:cited,entries},
+   next:'Only unambiguous filename mentions in checked text are compared.'};
  }
  const forward=chain(a,b),reverse=chain(b,a);
  const limit='Based on unambiguous filename mentions in checked text. A mention alone does not prove a dependency.';
@@ -16171,7 +16201,7 @@ function atlasRouteAnswer(route,files,links,valid,compact=null){
   next:bytes.toLocaleString('en')+' logical bytes along this route. Arrows show who mentions whom. Mentions alone do not prove a dependency. Follow-ups use these files.',rows};
 }
 // Offer a real two-hop investigation before falling back to a direct mention.
-function askRouteSuggestion(files,links,valid){
+function askRouteSuggestion(files,links,valid,suggestions=null){
  const ids=new Map(files.map(f=>[f.id,f])),names=new Map(),edges=[],out=new Map();
  const key=name=>name.normalize('NFC').toLowerCase();
  for(const f of files)names.set(key(f.file.name),(names.get(key(f.file.name))||0)+1);
@@ -16183,13 +16213,23 @@ function askRouteSuggestion(files,links,valid){
   if(!out.has(a))out.set(a,b);
  }
  const label=f=>names.get(key(f.file.name))===1?f.file.name:f.path;
- function question(a,b){
+ function question(a,b,compare=false){
   if(!b||a===b)return '';
   const quote=typeof module!=='undefined'&&module.exports?require('../intelligence/passages.js').quoteSearchTerm:quoteSearchTerm;
-  const q='What connects '+quote(label(a))+' and '+quote(label(b))+'?';
+  const q=(compare?'Compare references in ':'What connects ')+quote(label(a))+' and '+quote(label(b))+'?';
   if(q.length>200)return '';
   const pair=askRouteQuery(q);
   return pair&&pair[0]===label(a)&&pair[1]===label(b)?q:'';
+ }
+ if(suggestions){
+  const first=new Map();
+  for(const [from,to] of edges){
+   if(!first.has(to))first.set(to,from);
+   else {
+    const q=question(first.get(to),from,true);
+    if(q){suggestions.compare=q;break}
+   }
+  }
  }
  for(const [a,b] of edges){const q=question(a,out.get(b));if(q)return q}
  for(const [a,b] of edges){const q=question(a,b);if(q)return q}
@@ -17165,7 +17205,8 @@ function showPersonalAsk(chosenEndpoints=null){
  if(!personalQuestion&&!inspector&&(dateIndex&&referenceHits.length||locked&&linkReview?.links?.length)){
   const chosen=locked?items.filter(f=>previousScope.ids.has(f.id)):items;
   const links=locked&&previousScope.linkMode!=='workspace'?selectedReferences(linkReview,chosen)??referenceHits:referenceHits;
-  const example=askRouteSuggestion(chosen,links,validMentionRange);
+  const suggestions={},example=askRouteSuggestion(chosen,links,validMentionRange,suggestions);
+  if(suggestions.compare)one('localSuggestions').innerHTML+=button('compareExample',h(suggestions.compare),'link');
   if(example)one('localSuggestions').innerHTML+=button('traceExample',h(example),'link');
  }
  if(!personalQuestion){one('localAnswer').study=null;one('localAnswer').replaceChildren();return}
@@ -17444,7 +17485,7 @@ function showPersonalAsk(chosenEndpoints=null){
  one('localAnswer').innerHTML='<small>'+h(personalQuestion)+'</small>'+routeSelection
   +(currentPairOrigin()?'<button type="button" class="secondary" data-own="phraseReturn">← Back to original search</button>':'')
   +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
-  +(intent.k==='route'&&answered.pathSteps?askPathView(answered.pathSteps,h)+askRouteFiles(rows,byFileId,mapName,h):'')
+  +(intent.k==='route'&&answered.pathSteps?(answered.sourceComparison?axSourceComparison(answered.sourceComparison,h):askPathView(answered.pathSteps,h))+askRouteFiles(rows,byFileId,mapName,h):'')
   +(finding?'<small>'+h(focusedLinks&&['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='route'||intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
   +(['conflicts','deadlines'].includes(intent.k)&&scope.some(x=>/\.(csv|tsv)$/i.test(x.path))?
    '<small>Comparisons use up to 500 complete CSV or TSV rows with one record ID column and one YYYY-MM-DD deadline column. Recognized status fields must indicate an active record. You can still search notes.</small>':'')
@@ -31979,11 +32020,11 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   }
   return openFile(f,hit)
  }
- if(what==='traceExample'){
+ if(what==='traceExample'||what==='compareExample'){
   if(session||personalQuestion||inspector||!items.length)return;
   if(!dateIndex&&(!(previousScope?.selected||previousScope?.bound)||previousScope.linkMode==='workspace'||
     !linkReview?.scan||!currentLinkScan(linkReview.scan,items)||!selectedReferences(linkReview,items.filter(f=>previousScope.ids.has(f.id)))))return;
-  const field=one('localQuery'),example=one('localSuggestions')?.querySelector('[data-own="traceExample"]')?.textContent;
+  const field=one('localQuery'),example=one('localSuggestions')?.querySelector('[data-own="'+what+'"]')?.textContent;
   if(!field||!example||!askRouteQuery(example))return;
   if(field.value.trim()&&field.value!==example){field.focus();return}
   field.value=example;
@@ -35280,6 +35321,7 @@ function navigateNeighborhood(event){
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{atlasLabel,atlasIdentity,atlasGroupSelection,atlasGroups,atlasGroupView,neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,atlasContext,matrixRegions,connectionMatrix,atlasRouteReading,relationshipTrail,relationshipRoutes,relationshipAlternative,routeImpactEvidence,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
 
+function axSourceComparison(m,h){var e=m&&m.entries;if(!e||!e.length)return'';var L=h(String(m.left)),R=h(String(m.right)),b=0,l=0,r=0;e.forEach(function(x){var a=x.left!=null,c=x.right!=null;a&&c?b++:a?l++:c&&r++});function cell(i,f,t){return'<td>'+(i==null?'<span class="ax-sc-no" aria-hidden="true">–</span><span class="ax-sc-sr">No checked mention of '+(m.incoming?f:t)+' in '+(m.incoming?t:f)+'</span>':'<button type="button" class="ax-sc-btn" data-own="askPathEvidence:'+h(String(i))+'" aria-label="Evidence: '+(m.incoming?f+' in '+t:t+' in '+f)+'">✓</button>')+'</td>'}var rows=e.map(function(x){var t=h(String(x.label));return'<tr><th scope="row">'+t+'</th>'+cell(x.left,L,t)+cell(x.right,R,t)+'</tr>'}).join('');return'<div class="ax-sc"><ul class="ax-sc-sum"><li><b>'+b+'</b> Both</li><li><b>'+l+'</b> only '+L+'</li><li><b>'+r+'</b> only '+R+'</li></ul><div class="ax-sc-wrap"><table><caption>'+(m.incoming?'Which files cite each document':'Which files each document cites')+'</caption><thead><tr><th scope="col">'+(m.incoming?'Citing file':'Cited file')+'</th><th scope="col">'+L+'</th><th scope="col">'+R+'</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="ax-sc-note">✓ opens evidence. – means no checked mention, not proven absence.</p></div>'}
 function askPathView(steps,h){const s=Array.isArray(steps)?steps:[];if(!s.length)return'';const n=s.length,e=v=>h(String(v??''));const li=s.map((x,i)=>{const c=Math.max(0,Math.floor(Number(x.count)||0)),f=e(x.from),t=e(x.to);return'<li><button type="button" class="apv-step" data-own="askPathEvidence:'+e(x.index)+'" title="'+f+' mentions '+t+'"><span class="apv-n" aria-hidden="true">'+(i+1)+'</span><span class="apv-sr">Citation '+(i+1)+' of '+n+': </span><span class="apv-rel"><span class="apv-f">'+f+'</span> <span class="apv-v">mentions</span> <span class="apv-f">'+t+'</span></span>'+(x.reverse?'<span class="apv-r"><span aria-hidden="true">\u21a9 </span>viewed in reverse</span>':'')+'<span class="apv-c">'+c+' captured passage'+(c===1?'':'s')+'</span><span class="apv-sr">. Go to supporting answer row.</span></button></li>'}).join('');const head='Evidence path \u00b7 '+n+' citation'+(n===1?'':'s');const body='<p class="apv-note">Select a link to read its supporting passages.</p><ol class="apv-list" role="list">'+li+'</ol>';return'<section class="apv" aria-label="'+head+'">'+(n>4?'<details class="apv-d"><summary class="apv-s">'+head+'</summary>'+body+'</details>':'<p class="apv-h">'+head+'</p>'+body)+'</section>'}
 
 
@@ -35427,7 +35469,7 @@ function askRouteFiles(rows,byId,label,esc){
 }
 
 function axRouteChoice(c,choose,open,esc,button){const n=(v,one,many)=>{const k=Number(v)||0;return k+' '+(k===1?one:many)};const d=c.depth;const other=c.other?esc(c.other):'the other file';const strand=d===undefined?`Choose both files to see the path`:d===0?'Same file as the other endpoint':d===null?`No path found to ${other}`:`${n(d,'step','steps')} to ${other}`;return `<li class='ax-choice'><div class='ax-choice-head'><span class='ax-choice-name'>${esc(c.label)}</span>${c.folder?`<span class='ax-choice-folder'>in ${esc(c.folder)}</span>`:''}</div><p class='ax-choice-facts'><span>Named by ${n(c.incoming,'file','files')}</span><span>Names ${n(c.outgoing,'file','files')}</span><span>${strand}</span></p><details class='ax-choice-more'><summary>Exact path</summary><code>${esc(c.path)}</code><p>Selection #${esc(String(c.id))}</p></details><div class='ax-choice-actions'>${button(choose,'Use this file')}${button(open,'Open to check','secondary')}</div></li>`}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{askMapLabels,axRouteChoice,askRouteFiles});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{axSourceComparison,askMapLabels,axRouteChoice,askRouteFiles});
 
 
 // Work only inside the component containing the current file. Reuse the same
@@ -35566,7 +35608,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-shared-sources-1';
+  const expectedRelease = 'ask-compare-references-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
