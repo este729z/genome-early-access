@@ -138,3 +138,5 @@ Please keep feedback public-safe. Never attach private documents, access tokens,
 **Compare placement across reports.** Select two inventories with storage classes and ask “Which files changed storage tier?” Choose a class transition and inspect the matching rows in A and B. Paths are matched exactly within the same bucket. A change of label does not prove a migration or that the file contents match.
 
 In Data Atlas, choose a file to see which files cite it and which it mentions. Expand repeated mentions to inspect individual passages. A mention alone does not prove a dependency.
+
+Choose any nonzero category in **Compare storage tiers** to inspect the paths behind its count. Ask “Which files lack a storage tier?” to see paths present in both reports with a missing label in either one. Check **Only in A** and **Only in B** separately for unmatched paths. Open A or B for the original report row.
