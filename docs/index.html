@@ -28306,9 +28306,22 @@ const SINGLE = [
 function listingQuestion(text, single=false) {
   if (typeof text !== "string") return null;
   let s = text.trim().replace(/[?.]$/, "");
-  let prefix = null, bucket = null, m;
+  let prefix = null, bucket = null, m, size=null;
+  const scope={};
+  const attribute=/\s+(owned by|for owner|in (?:storage |access )?(?:tier|class))\s+(?:"([^"“”]+)"|“([^"“”]+)”)$/i;
 
-  while ((m = SUFFIX.exec(s))) {
+  while(true){
+    if(single){
+      const part=listingSize(s.trim());
+      if(part){if(size)return null;size=part;s=part.core;continue}
+      const a=attribute.exec(s);
+      if(a){
+        const field=/^in /i.test(a[1])?'tier':'owner',value=a[2]??a[3];
+        if(!value.trim()||scope[field]!==undefined)return null;
+        scope[field]=value;s=s.slice(0,a.index);continue;
+      }
+    }
+    m=SUFFIX.exec(s);if(!m)break;
     const v = m[2] !== undefined ? m[2] : m[3];
     if (!v.trim()) return null;                       // empty value
     if (m[1].toLowerCase() === "under") {
@@ -28322,8 +28335,7 @@ function listingQuestion(text, single=false) {
   }
 
   if (/["“”]/.test(s)) return null;                  // stray/malformed quotes
-  const size=single?listingSize(s.trim()):null;
-  if(size)s=size.core;
+
   const core = s.trim().replace(/\s+/g, " ").replace(/’/g, "'").toLowerCase();
 
   if(!single){
@@ -28337,11 +28349,11 @@ function listingQuestion(text, single=false) {
     if(access||owners){
       const target=access?.[1]||'owners';
       return {kind:target.includes('owner')?'owners':target.includes('file type')?'extensions':target==='folders'?'folders':'files',
-       prefix,bucket,...(size?{size:size.filter}:{}),...(access?{cutoff:access[2]}:{})};
+       prefix,bucket,...scope,...(size?{size:size.filter}:{}),...(access?{cutoff:access[2]}:{})};
     }
   }
-  if(size&&/^(?:(?:list|show|find|how many|which) )?(?:files|objects|records)(?: are)?$/.test(core)){
-    return {kind:'files',prefix,bucket,size:size.filter};
+  if((size||scope.owner!==undefined||scope.tier!==undefined)&&/^(?:(?:list|show|find|how many|which) )?(?:files|objects|records)(?: are)?$/.test(core)){
+    return {kind:'files',prefix,bucket,...scope,...(size?{size:size.filter}:{})};
   }
   for (const [kind, re] of single ? SINGLE : RX) {
     const r = re.exec(core);
@@ -28350,7 +28362,7 @@ function listingQuestion(text, single=false) {
       const side = r[1];
       return { kind: side === "a" || side === "the first" ? "first" : "second", prefix, bucket };
     }
-    return { kind, prefix, bucket, ...(size?{size:size.filter}:{}) };
+    return { kind, prefix, bucket, ...scope, ...(size?{size:size.filter}:{}) };
   }
   return null;                                        // unknown intent/modifier
 }
@@ -28742,7 +28754,7 @@ function inventoryStudyEntry(file){
   (tiers?button('invStudyAsk:tiers','Storage by tier','secondary'):'')+
   (file?.rows?.[0]&&!objectReading(file)&&allocationField(file.rows[0],exportMap(file))?button('invStudyAsk:allocation','Compare allocation','secondary'):'')+
   activityControls(file)+
-  '<details><summary>Ask about a location</summary>Try “Storage by file type over 1 GiB” or “Largest files under &quot;Finance/&quot; in bucket &quot;Ops&quot;”. Use the exact path prefix or bucket from your export.</details>'+
+  '<details><summary>Ask about this inventory</summary>Try “Storage by tier owned by &quot;Finance&quot;” or “Of these, show files in tier &quot;Cold&quot; over 1 GiB”. Use the exact owner and tier labels. Try “Storage by file type over 1 GiB” or “Largest files under &quot;Finance/&quot; in bucket &quot;Ops&quot;”. Use the exact path prefix or bucket from your export.</details>'+
   '<div tabindex="-1" id="inventoryStudyResult"></div></section>';
 }
 function inventoryTrail(state){
@@ -28814,7 +28826,8 @@ function inventoryStudy(action,query){
   if(!q.kind)return warn('Try “Of these, which files are over 1 GiB?” The previous results are unchanged.');
   if(!prior.bucketed&&(q.kind==='buckets'||q.bucket!=null))return warn('This report has no bucket or container column.');
   if(q.kind==='allocation'&&!prior.allocation)return warn('This needs a separate column of allocated or physical bytes.');
-  if(q.kind==='tiers'&&!prior.hasTier)return warn('This report needs a Storage Class or Access Tier field.');
+  if(q.owner!==undefined&&!prior.hasOwner)return warn('This report needs one Owner column. The previous results are unchanged.');
+  if((q.kind==='tiers'||q.tier!==undefined)&&!prior.hasTier)return warn('This report needs a Storage Class or Access Tier field.');
   const next=inventoryRefine(prior,q);
   if(!next)return warn(prior.depth>=10?'Go back one question before refining again.':'There are no matching records to narrow.');
   if(q.cutoff!=null||q.kind==='owners'){
@@ -28839,9 +28852,10 @@ function inventoryStudy(action,query){
    q.column=allocation.column;
   }
   const tiers=inventoryTiers(rows,objectReading(file),exportMap(file));
-  if(!tiers&&q.kind==='tiers'){panel.textContent='No unambiguous storage class or tier was provided. Choose a report with Storage Class, Storage Tier or Access Tier.';panel.focus();return}
+  if(!tiers&&(q.kind==='tiers'||q.tier!==undefined)){panel.textContent='No unambiguous storage class or tier was provided. Choose a report with Storage Class, Storage Tier or Access Tier.';panel.focus();return}
   if(tiers)for(const e of summary.entries)e.tier=tiers[e.index-1]??null;
   const ownerIndex=listingActivityFields(rows[0]).owner;
+  if(ownerIndex<0&&q.owner!==undefined){warn("Choose an inventory with a single Owner column. No ownership was inferred.");return}
   if(ownerIndex>=0)for(const e of summary.entries){
    const owner=rows[e.index][ownerIndex];
    e.owner=owner?.trim()?owner:null;
@@ -34435,7 +34449,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-transfer-timing-1';
+  const expectedRelease = 'inventory-owner-tier-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
