@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Find hidden filename text, choose a map node and return to the previous file
+      - name: Trace an Atlas search result from the selected file on mobile
         shell: bash
         run: |
           set -euo pipefail
@@ -95,30 +95,28 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            const target='Costs.txt';
-            const names=Array.from({length:12},(_,i)=>'Report_HiddenSection_'+i+'_20261030.txt');
-            await page.setInputFiles('#choose',[file(target,'Budget.'),...names.map(n=>file(n,'See Costs.txt for costs.'))]);
+            await page.setInputFiles('#choose',[file('Plan.txt','See Costs.txt and Decision.txt.'),file('Costs.txt','Expenses.'),file('Decision.txt','Approved.')]);
             await page.locator('#gnav [data-nav="atlas"]').click();
             const lens=page.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
-            await center.selectOption(await center.locator('option[data-label="Costs.txt"]').getAttribute('value'));
-            const panel=lens.locator('.ax-find'),input=panel.locator('input');
-            await panel.locator('summary').click();
-            await input.fill('hiddenSection');
-            assert.equal(await panel.locator('[data-ax-pick]').count(),8);
-            await panel.locator('[data-ax-page]').click();
-            assert.equal(await panel.locator('[data-ax-pick]').count(),4);
+            const key=name=>center.locator('option[data-label="'+name+'"]').getAttribute('value');
+            await center.selectOption(await key('Costs.txt'));
             await page.setViewportSize({width:390,height:850});
-            await input.fill('HiddenSection_11_');
-            assert.equal(await panel.locator('[data-ax-pick]').count(),1);
-            await input.press('Enter');
-            assert.equal(await center.locator('option:checked').getAttribute('data-label'),names[11]);
-            assert.equal(await panel.getAttribute('open'),null);
-            await lens.locator('.ax-hub .ax-id summary').click();
-            assert.equal(await lens.locator('.ax-hub .ax-id-file').innerText(),names[11]);
-            await lens.locator('[data-prev]').click();
-            assert.equal(await center.locator('option:checked').getAttribute('data-label'),target);
+            const panel=lens.locator('.ax-find');
+            await panel.locator('summary').click();
+            await panel.locator('input').fill('Decision');
+            const route=panel.locator('[data-ax-route]');
+            assert.equal(await route.innerText(),'Trace 2 links');
+            assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1));
+            await route.click();
+            assert.equal(await center.inputValue(),await key('Costs.txt'));
+            assert.equal(await lens.locator('[data-destination]').inputValue(),await key('Decision.txt'));
+            assert.equal(await lens.locator('.ars-leg').count(),3);
+            await lens.locator('[data-trace]').click();
+            await center.selectOption(await key('Plan.txt'));
+            await panel.locator('summary').click();
+            assert.equal(await route.innerText(),'Trace 1 link');
             assert.deepEqual(errors,[]);
-            console.log('Verified full-name search, paging, mobile keyboard selection, exact map identity and Back.');
+            console.log('Verified two-step path, original focus, target, mobile fit and recalculation after switching files.');
             }
           } finally { await browser.close(); }
           JS
