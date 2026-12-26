@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check inventory transfer timing and evidence
+      - name: Check compound storage scope and evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -95,39 +95,24 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            const csv=['Path,Bytes','CON.txt,6000000','Media/video.mp4,8000000','Report.pdf,7500000','Archive.zip,7000000','Empty,0'].join('\n');
-            await page.setInputFiles('#choose',[{name:'transfer.csv',mimeType:'text/csv',buffer:Buffer.from(csv)}]);
+            const csv=['Bucket,Path,Bytes,Owner,Storage Class','A,Docs/alpha.pdf,1073741825,Finance,Cold','A,Docs/beta.pdf,1073741824,Finance,Cold','A,Docs/gamma.pdf,50,Finance,Hot','B,Docs/delta.pdf,400,Finance,Cold','A,Docs/extra.pdf,1200,Audit,Cold'].join('\n');
+            await page.setInputFiles('#choose',[{name:'costs.csv',mimeType:'text/csv',buffer:Buffer.from(csv)}]);
             await page.locator('[data-own^="dxPick:"]').first().click();
             await page.locator('[data-own="dxStudy"]').click();
+            const ask=async text=>{const q=page.locator('#dxQuestion');await q.fill(text);await q.press('Enter')};
             const panel=page.locator('#inventoryStudyResult');
-            const act=k=>page.locator('[data-own="invStudy'+k+'"]').click();
-            await act('Ask:files');
-            await act('Risk:0');
-            const run=panel.locator('[data-own="invStudyTime:0"]');
-            await run.evaluate(el=>el.closest('details').querySelector('summary').click());
-            const rate=panel.locator('input[name=rate]');
-            await rate.fill('1');
-            await panel.locator('input[name=minutes]').fill('1');
-            await panel.locator('input[name=overhead]').fill('0');
-            await run.click();
-            assert.equal(await panel.locator('[data-own^="invStudyWindow:"]').count(),2);
-            await act('Hold:0');
-            assert.match(await panel.innerText(),/CON.txt/);
-            await act('Undo:0');
-            await act('Oversize:0');
-            assert.match(await panel.innerText(),/video.mp4/);
-            await act('Undo:0');
-            await page.setViewportSize({width:390,height:850});
-            await rate.fill('2');
-            assert.equal(await panel.locator('[data-own^="invStudyWindow:"]:visible').count(),0);
-            await run.click();
-            assert.equal(await panel.locator('[data-own="invStudyOversize:0"]').count(),0);
-            await act('Window:0');
-            assert.match(await panel.innerText(),/8,000,000 logical bytes/);
-            await act('Row:2');
-            assert.match(await page.locator('#listingSource').innerText(),/video.mp4/);
+            await ask('Largest files under "Docs/" in bucket "A" owned by "Finance" in tier "Cold"');
+            await panel.locator('[data-own="invStudyRow:1"]').waitFor();
+            assert.equal(await panel.locator('[data-own^="invStudyRow:"]').count(),2);
+            await ask('Of these, show files over 1 GiB');
+            assert.equal(await panel.locator('[data-own^="invStudyRow:"]').count(),1);
+            assert.match(await panel.innerText(),/1,073,741,825 logical bytes/);
+            await panel.locator('[data-own="invStudyRisk:0"]').click();
+            await panel.locator('[data-own="invStudyRow:1"]').click();
+            const record=await page.locator('#listingSource').innerText();
+            assert.match(record,/alpha.pdf/);assert.match(record,/Finance/);assert.match(record,/Cold/);
             assert.deepEqual(errors,[]);
-            console.log('Verified separate name and duration holds, estimate invalidation, new rate and exact inventory evidence.');
+            console.log('Verified compound storage scope, exact GiB threshold, destination check and source reopening.');
             }
           } finally { await browser.close(); }
           JS
