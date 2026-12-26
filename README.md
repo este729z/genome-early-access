@@ -34,6 +34,8 @@
 
 [Browser guide](GUIDE.md) · [Supported formats and connections](GUIDE.md#connect-a-source)
 
+**Plan a storage expansion.** Select 3–12 inventory exports with paths and byte counts. In **Compare storage over time**, enter a planning date, your quoted storage price and an optional monthly budget. See which growth scenarios fit and open the file changes behind each one.
+
 ## Explore a fictional company
 
 The [interactive tour](https://este729z.github.io/genome-early-access/#demo) uses twelve simulated sources at Northstar Systems. Choose a department and compare growth since July or August. Under **Which sources could fill up?**, change the time horizon. Choose **Investigate this estimate in Ask** to see who owns the sources approaching their limits and which recorded connections to review. All names, records and storage figures are illustrative. The browser performs local calculations and uses prepared answers. It requires no sign-in, live connections or access to your files.

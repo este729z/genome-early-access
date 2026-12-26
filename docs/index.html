@@ -24069,7 +24069,28 @@ function listingRunway(model, dates, limit, unit, sameScope, options={}) {
     if (added>0n && freed>0n) gross={a:0,b:last,gain:added,freed,span:period,share:100,...project(added,period)};
   }
   const checks=steps?runwayChecks(intervals,recent,fastest):[];
+  // Charge only for new provisioned capacity. Keep the quoted unit separate
+  // from the storage limit so a per-GB price still works for a TiB quota.
   const deadline={};
+  const rateText=options.price??'', budgetText=options.budget??'';
+  const priceUnit=options.priceUnit??'GB';
+  if(rateText!==''||budgetText!==''){
+    if(horizon===null)return {error:'Choose a Plan through date for the cost comparison.'};
+    if(!Object.hasOwn(RUNWAY_SCALE,priceUnit)||typeof priceUnit!=='string')
+      return {error:'Choose the unit on your storage quote.'};
+    if(typeof rateText!=='string'||!/^\d{1,12}(?:\.\d{1,6})?$/.test(rateText))
+      return {error:'Enter the monthly price per additional unit in USD, with up to six decimal places.'};
+    const [whole,part='']=rateText.split('.');
+    const micros=BigInt(whole)*1000000n+BigInt(part.padEnd(6,'0'));
+    if(!micros)return {error:'Enter a positive monthly price or leave both cost fields empty.'};
+    if(typeof budgetText!=='string'||(budgetText!==''&&!/^\d{1,16}(?:\.\d{1,2})?$/.test(budgetText)))
+      return {error:'Enter a monthly budget in USD with up to two decimal places, or leave it empty.'};
+    const [dollars,cents='']=budgetText.split('.');
+    const budget=budgetText===''?null:BigInt(dollars)*100n+BigInt(cents.padEnd(2,'0'));
+    const scale=RUNWAY_SCALE[priceUnit]*10000n;
+    const affordable=budget===null?null:budget*scale/micros;
+    deadline.pricing={rateText,priceUnit,budget,affordable,micros,scale};
+  }
   if(horizon!==null){
     const duration=BigInt(horizon-days[last]);
     const estimate=rate=>{
@@ -24078,7 +24099,19 @@ function listingRunway(model, dates, limit, unit, sameScope, options={}) {
       const growth=rate.gain>0n?(rate.gain*duration+rate.span-1n)/rate.span:0n;
       const projected=used+growth;
       const minimum=(projected*10000n+act-1n)/act;
-      return {a:rate.a,b:rate.b,growth,projected,minimum,extra:minimum>cap?minimum-cap:0n};
+      const extra=minimum>cap?minimum-cap:0n;
+      const estimate={a:rate.a,b:rate.b,growth,projected,minimum,extra};
+      if(deadline.pricing){
+        const {micros,scale,budget,affordable}=deadline.pricing;
+        // Round up to cents so a fractional overrun never appears within budget.
+        estimate.monthly=(extra*micros+scale-1n)/scale;
+        if(budget!==null){
+          estimate.over=estimate.monthly>budget?estimate.monthly-budget:0n;
+          const allowed=(cap+affordable)*act/10000n;
+          estimate.avoid=projected>allowed?projected-allowed:0n;
+        }
+      }
+      return estimate;
     };
     deadline.planBy={through,duration,full:estimate(observed),recent:estimate(recent),
       fast:fastest!==recent&&fastest.gain>0n?estimate(fastest):null,
@@ -24127,6 +24160,11 @@ function runwayForm(files,esc,open=false) {
     '<label>Other data counted against this limit (optional, same unit)<input type="text" inputmode="decimal" maxlength="25" data-ls-other></label>'+
     '<label>Plan to act at this share of the limit (%)<input type="text" inputmode="decimal" maxlength="6" value="100" data-ls-act></label>'+
     '<label>Plan through (optional)<input type="date" data-ls-through></label></div>'+
+    '<details data-ls-costs><summary>Compare expansion costs (optional)</summary>'+
+    '<p>Set a planning date above. Use a flat monthly price for extra capacity and an optional budget for that increase.</p>'+
+    '<div class="ls-fields"><label>Monthly price per unit (USD)<input type="text" inputmode="decimal" maxlength="19" data-ls-price></label>'+
+    '<label>Price unit<select data-ls-price-unit><option>GB</option><option>TB</option><option>GiB</option><option>TiB</option></select></label>'+
+    '<label>Extra monthly budget (USD)<input type="text" inputmode="decimal" maxlength="19" data-ls-budget></label></div></details>'+
     '<label><input type="checkbox" data-ls-scope> These exports cover the same storage and filters</label>'+
     '<button type="button" data-own="listedSeriesRunway:0">Estimate time to limit</button>'+
     '<div data-ls-answer role="status" tabindex="-1"></div></details>';
@@ -24236,15 +24274,32 @@ function runwayView(plan,esc) {
     const {through,duration,full,recent:last,fast,gross:additions}=plan.planBy;
     const scenarios=[['Full period',full],['Recent interval',last],['Fastest interval',fast],['Increases only',additions]].filter(([,r])=>r);
     const format=n=>'<span>'+esc(size(n))+'</span><small>'+bytes(n)+'</small>';
+    const price=plan.pricing;
+    const usd=cents=>'$'+(cents/100n).toLocaleString('en-US')+'.'+String(cents%100n).padStart(2,'0');
+    const costCell=r=>!price?'':'<td><strong>'+usd(r.monthly)+'</strong>'+
+      (price.budget===null?'':r.over?'<small>'+usd(r.over)+' over budget</small>':'<small>Within budget</small>')+'</td>'+
+      (price.budget===null?'':'<td>'+(r.avoid?format(r.avoid):'None')+'</td>');
+    if(price){
+      const over=scenarios.filter(([,r])=>r.over>0n);
+      html+='<p><strong>'+(price.budget===null?'Extra monthly cost at the planning date':
+        !over.length?'All scenarios fit the extra monthly budget':
+        over.length===scenarios.length?'Every scenario exceeds the extra monthly budget':
+        over.map(([label])=>label).join(', ')+' · over budget')+'</strong><br>'+
+        'Based on $'+esc(price.rateText)+' per '+esc(price.priceUnit)+' per month'+
+        (price.budget===null?'.':'. '+usd(price.budget)+' per month covers '+format(price.affordable)+' of additional capacity.')+'</p>';
+    }
     const rows=scenarios.map(([label,r])=>'<tr><th scope="row"><button type="button" data-own="listedSeriesPair:'+r.a+':'+r.b+'">'+
       label+' ↗</button><small>'+esc(plan.dates[r.a])+' to '+esc(plan.dates[r.b])+'</small></th><td>'+format(r.projected)+
-      '</td><td>'+format(r.minimum)+'</td><td><strong>'+(r.extra?format(r.extra):'None')+'</strong></td></tr>').join('');
+      '</td><td>'+format(r.minimum)+'</td><td><strong>'+(r.extra?format(r.extra):'None')+'</strong></td>'+costCell(r)+'</tr>').join('');
     html+='<div class="ls-hscroll" tabindex="0" role="region" aria-label="Capacity by planning date"><table class="ls-periods ls-through">'+
       '<caption>Capacity through '+esc(through)+' · '+dayword(duration)+' from the last export</caption>'+
-      '<thead><tr><th scope="col">Compare evidence</th><th scope="col">Projected usage</th><th scope="col">Limit needed</th><th scope="col">Additional limit</th></tr></thead>'+
+      '<thead><tr><th scope="col">Compare evidence</th><th scope="col">Projected usage</th><th scope="col">Limit needed</th><th scope="col">Additional limit</th>'+
+      (price?'<th scope="col">Extra per month</th>'+(price.budget===null?'':'<th scope="col">Usage to avoid</th>'):'')+'</tr></thead>'+
       '<tbody>'+rows+'</tbody></table></div><small>To keep projected usage at or below '+actLabel+
       '% of the limit. Each row is a separate scenario. Falling usage is held flat. Estimates start at the last snapshot, including any time since then.'+
       (additions?' Increases only excludes all offsets from decreases.':'')+'</small>';
+    if(price)html+='<p><small>Estimates use the additional logical limit only, prorated by byte and rounded up to cents. Excludes existing charges, minimum purchases, transfers, taxes and discounts.'+
+      (price.budget===null?'':' Usage to avoid is how much less data would need to count toward the limit to stay within budget. It does not identify files safe to delete.')+'</small></p>';
   }
   if (plan.days) html+=runwayChart({...plan,actLabel},room>0n?lines:[]);
   if (room>0n) {
@@ -24996,13 +25051,16 @@ function listingSeriesAction(action,files,panel) {
       limit:form.querySelector('[data-ls-limit]').value.trim(),unit:form.querySelector('[data-ls-unit]').value,
       other:form.querySelector('[data-ls-other]').value.trim(),act:form.querySelector('[data-ls-act]').value.trim(),
       through:form.querySelector('[data-ls-through]')?.value||'',
+      price:form.querySelector('[data-ls-price]')?.value.trim()||'',
+      priceUnit:form.querySelector('[data-ls-price-unit]')?.value||'GB',
+      budget:form.querySelector('[data-ls-budget]')?.value.trim()||'',
       confirmed:form.querySelector('[data-ls-scope]').checked};
   }
   if(op==='listedSeriesRunway'){
     if(!form||s.pair||!s.plan||!s.model||s.model.error)return;
     const p=s.plan,answer=form.querySelector('[data-ls-answer]');
     const now=new Date(),today=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
-    const plan=listingRunway(s.model,s.files.map(f=>p.dates.get(f)),p.limit,p.unit,p.confirmed,{today,other:p.other,act:p.act,through:p.through});
+    const plan=listingRunway(s.model,s.files.map(f=>p.dates.get(f)),p.limit,p.unit,p.confirmed,{today,other:p.other,act:p.act,through:p.through,price:p.price,priceUnit:p.priceUnit,budget:p.budget});
     answer.innerHTML=runwayView(plan,h);answer.focus();return;
   }
   if(op==='listedSeriesShift'){
@@ -25061,6 +25119,12 @@ function listingSeriesAction(action,files,panel) {
       next.querySelector('[data-ls-other]').value=s.plan.other;
       next.querySelector('[data-ls-act]').value=s.plan.act;
       const through=next.querySelector('[data-ls-through]');if(through)through.value=s.plan.through||'';
+      for(const [key,field] of [['price','price'],['budget','budget'],['priceUnit','price-unit']]){
+        const input=next.querySelector('[data-ls-'+field+']');
+        if(input&&s.plan[key]!==undefined)input.value=s.plan[key];
+      }
+      const costs=next.querySelector('[data-ls-costs]');
+      if(costs)costs.open=!!(s.plan.price||s.plan.budget);
       next.querySelector('[data-ls-scope]').checked=s.plan.confirmed;
     }
     const invalidate=()=>next.querySelector('[data-ls-answer]').replaceChildren();
@@ -28864,7 +28928,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'public-personal-use-1';
+  const expectedRelease = 'storage-expansion-costs-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
