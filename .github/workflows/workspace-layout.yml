@@ -8,6 +8,7 @@ on:
       - docs/sw.js
       - .github/workflows/workspace-layout.yml
       - .github/check-workspace.cjs
+      - .github/atlas-check.cjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,3 +31,13 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           PREVIEW_SHOTS=1 node .github/atlas-check.cjs http://127.0.0.1:8333/
+          node .github/check-workspace.cjs http://127.0.0.1:8333/
+          cd "$RUNNER_TEMP/check"
+          export GITHUB_EVENT_NAME=workflow_dispatch
+          failed=0
+          for suite in "$GITHUB_WORKSPACE"/.github/workspace-scenarios/*.mjs; do
+            cp "$suite" check.mjs
+            echo "Scenario $suite"
+            node check.mjs || failed=1
+          done
+          exit "$failed"

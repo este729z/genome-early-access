@@ -36,6 +36,8 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    assert(size['#results .rel-lens'][2]>=0.90*size['.dx-grid'][2], 'Atlas width at '+width);
    assert(size.main[4]<=size.main[2]+2,'Horizontal main overflow at '+width);
    assert(size['#results .rel-lens'][4]<=size['#results .rel-lens'][2]+2,'Map controls overflow at '+width);
+   assert(await $('#browse .dx-tools #dxAsk').isVisible());
+   assert(await $('#browse .rv-help summary').isVisible());
    for(const [panel,id] of [['folders','dxNav'],['details','dxInspector']]){
     const toggle=$('[data-atlas-toggle="'+panel+'"]');
     await toggle.click();
@@ -50,6 +52,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await $('#dxNav').waitFor();
  const after=await $('#browse .dx-grid').evaluate(e=>[e.querySelector('#dxNav').clientWidth,e.querySelector('#dxInspector').clientWidth]);
  assert.deepEqual(after,before);
+ assert(await $('#browse .dx-nav #dxAsk').isVisible());
  console.log('Verified full-width Atlas, folder and detail switches, Escape, Explorer restoration.');
  await page.goto(base+'#atlas');
  await $('.atlas-map').waitFor();
