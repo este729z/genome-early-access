@@ -4633,6 +4633,22 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 .cx .cx-list>button:hover{background:var(--cx-wash)}
 .cx .cx-list small{margin-top:.2rem}
 
+.cxStart{container-type:inline-size;display:grid;gap:12px;background:#fff;color:#12302e}
+.cxRow{display:grid;gap:12px;padding:16px;border:1px solid #d3ebe4;border-radius:12px;background:#fff}
+.cxPrimary{border-color:#0f5e5a;box-shadow:inset 4px 0 0 #0f5e5a}
+.cxAlt{background:#f2fbf7}
+.cxTitle{margin:0;font-weight:600;font-size:1.05rem;color:#0b4a47}
+.cxDesc{margin:4px 0 0;font-size:.92rem;color:#3b5856}
+.cxActions{display:flex;flex-wrap:wrap;gap:8px}
+.cxHandoff{margin:0;padding-top:12px;border-top:1px solid #e1efeb;font-size:.88rem;color:#3b5856}
+.cxHandoff a{color:#0f5e5a;font-weight:600;text-underline-offset:2px}
+.cxHandoff a:focus-visible{outline:2px solid #0f5e5a;outline-offset:2px;border-radius:2px}
+@container (min-width:560px){.cxRow{grid-template-columns:1fr auto;align-items:center}
+.cxActions{justify-content:flex-end}
+}
+
+.cxStart{background:transparent}.cxStart .cxRow .cxTitle{color:#10463f;font-weight:680}.cxStart .cxHandoff{color:#284b48}.cxGrid .cx-copy{overflow-wrap:anywhere}
+
 .dl{--ink:#0b2a3c;--ink2:#2f5563;--tq:#0e8f8a;--tqd:#0a6f6b;--mint:#eaf8f4;--mint2:#d3f0e8;--line:#cfe3df;--bg:#fff;container-type:inline-size;container-name:dl;box-sizing:border-box;background:var(--bg);color:var(--ink);font:500 .9375rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(.75rem,3cqi,1.5rem);display:grid;gap:clamp(.75rem,2.5cqi,1.25rem);inline-size:100%;overflow-wrap:anywhere}
 .dl *,.dl *::before,.dl *::after{box-sizing:inherit}
 .dl h1,.dl h2,.dl h3,.dl p,.dl ol{margin:0}
@@ -4936,7 +4952,7 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 .out-impact li small{display:block}
 </style></head>
 <body class="starting simple"><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#start" aria-label="GENOME home"><img src="genome.svg" alt=""><span>GENOME</span></a><button type="button" class="gnav-toggle" id="gnavToggle" aria-expanded="false" aria-controls="gnav"><span class="gnav-burger" aria-hidden="true"></span><span class="gnav-toggle-label">Menu</span><span class="gnav-current" id="gnavCurrent"></span></button><nav id="gnav" class="gnav" aria-label="Explore GENOME"></nav><div class="asidefoot" id="activeSpace"></div></aside>
-<div class="workspace"><header><a class="wordmark" href="#start"><img alt="" src="genome.svg"> GENOME</a><button id="railSize" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="gnav" aria-expanded="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg></button><div class="switcher" role="group" aria-label="Switch workspace"><a href="#demo">Demo workspace</a><a href="#mine">My workspace</a></div><div id="spaceTools"><button id="spaceFind" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"></button><button id="spaceAsk" type="button">Ask GENOME</button><button id="spaceConnect" type="button">Connect data</button></div><a href="#download" class="download">Download GENOME</a></header>
+<div class="workspace"><header><a class="wordmark" href="#start"><img alt="" src="genome.svg"> GENOME</a><button id="railSize" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="gnav" aria-expanded="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg></button><div class="switcher" role="group" aria-label="Switch workspace"><a href="#demo">Demo workspace</a><a href="#mine">My workspace</a></div><div id="spaceTools"><button id="spaceFind" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"></button><button id="spaceAsk" type="button">Ask GENOME</button><button id="spaceConnect" type="button">Connections</button></div><a href="#download" class="download">Download GENOME</a></header>
 <main id="main" tabindex="-1">
 <section class="intro" id="launch-help" aria-labelledby="launch-title">
   <img src="./genome.svg" width="52" height="52" alt="">
@@ -5884,6 +5900,16 @@ const cxCatalog=[["powerscale","Dell PowerScale / OneFS","Storage","storage","po
 ["https","HTTPS records","Business","api","https-records","HTTPS records","API REST JSON endpoint web service structured records","Read records from a supported HTTPS endpoint.","Configure the approved HTTPS record endpoint on desktop. Validate TLS and the allowed fields.","Confirm the response format and coverage. Desktop supports one JSON response or up to four verified pages."],
 ["inventory","Inventory and metadata","Imports","import","metadata_import","Collector metadata ZIP","CSV TSV JSON export listing collector ZIP offline scanner metadata inventory import","Analyze exported paths and sizes or open collector packages on desktop.","Use Collector metadata ZIP for supported collector packages. For a storage listing in the browser, choose CSV or TSV with Path and Bytes.","Metadata does not include file contents. Compare exports only when scope and filters match."]].map(([id,name,group,icon,kind,help,aliases,summary,setup,advanced])=>({id,name,group,icon,kind,help,aliases,summary,setup,advanced}));
 function cxWords(value){return String(value).normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+// Browser capabilities are opt-in. A catalog entry never grants network access.
+function cxAccess(id){
+ if(id==='local')return ['Files on this device','Open files or folders you can already read.'];
+ if(id==='inventory')return ['Inventory import','Analyze a CSV or TSV listing. Collector ZIP packages require desktop.'];
+ if(['drive','onedrive','sharepoint'].includes(id))return ['Synced files','Sync files to this device first. Account sign-in requires GENOME Desktop.'];
+ if(['mount','nas','smb','nfs','powerscale'].includes(id))return ['Mounted folder','Open a share already mounted by your operating system, or import an inventory.'];
+ if(id==='sftp')return ['Downloaded files','Download files first or use an existing SSHFS mount. The browser does not start SSH sessions.'];
+ if(['postgres','https'].includes(id))return ['Exported records','Choose a local CSV or JSON export. Queries and endpoint access require desktop.'];
+ return ['Local export','Choose downloaded objects or an inventory. Browsing remote storage requires desktop.'];
+}
 function cxMatches(value,group=''){
  const query=cxWords(value);
  return cxCatalog.filter(p=>{
@@ -5899,7 +5925,7 @@ function cxProvider(query){
  const id=tests.find(([,pattern])=>new RegExp(' (?:'+pattern+') ').test(words))?.[0];
  return cxCatalog.find(x=>x.id===id);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={cxCatalog,cxMatches,cxProvider};
+if(typeof module!=='undefined'&&module.exports)module.exports={cxAccess,cxCatalog,cxMatches,cxProvider};
 
 // Read-only visual encodings shared by guided and personal analytics.
 const GenomeCharts=(()=>{
@@ -7845,6 +7871,7 @@ function destinationReferences(rows,findings){
  return links
 }
 
+function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Remote sign-in, live discovery and server scans are not available in the browser. <a href="#download">Get the desktop app</a></p></div>'}
 let cxTip=null,cxFilter='',cxGroup='';
 function cxIcon(kind){
  const paths={
@@ -7861,7 +7888,7 @@ function cxIcon(kind){
 }
 function cxCurrent(){
  if(session)return '<p class="cx-status">Reading your selection. Return to the workspace to see progress or stop.</p>'+button('cxHome','View progress','secondary');
- if(!items.length)return '<p class="cx-empty">No files in this tab yet. Choose a source below or import a storage listing. Direct connections stay in the desktop app.</p>';
+ if(!items.length)return '<p class="cx-empty">No files selected in this tab.</p>';
  const groups=new Map(),model=directoryData();
  for(const f of items){
   const key=f.selection||f;
@@ -7882,28 +7909,29 @@ function cxCurrent(){
 }
 function cxCards(){
  const result=cxMatches(cxFilter,cxGroup);
- return '<p class="cx-count" role="status">'+(result.length?result.length+' '+(result.length===1?'connection option':'connection options'):'No matches. Try a protocol such as SMB, NFS or S3.')+'</p>'+
-  (result.length?'<div class="cx-grid">'+result.map(p=>'<button type="button" class="cx-card" data-own="cxPick:'+p.id+'">'+cxIcon(p.icon)+'<span class="cx-copy"><small>'+h(p.group)+'</small><strong>'+h(p.name)+'</strong><span>'+h(p.summary)+'</span></span><span class="cx-chevron" aria-hidden="true">›</span></button>').join('')+'</div>':button('cxReset','Show all connectors','secondary'));
+ return '<p class="cx-count" role="status">'+(result.length?result.length+' '+(result.length===1?'source guide':'source guides'):'No matches. Try a protocol such as SMB, NFS or S3.')+'</p>'+
+  (result.length?'<div class="cx-grid">'+result.map(p=>'<button type="button" class="cx-card" data-own="cxPick:'+p.id+'">'+cxIcon(p.icon)+'<span class="cx-copy"><small>'+h(cxAccess(p.id)[0])+'</small><strong>'+h(p.name)+'</strong><span>'+h(cxAccess(p.id)[1])+'</span></span><span class="cx-chevron" aria-hidden="true">›</span></button>').join('')+'</div>':button('cxReset','Show all sources','secondary'));
 }
 function cxGallery(){
- return '<div class="cx-head"><div><h1>Connections</h1><p>Open data on this device or plan a direct connection on desktop.</p></div><div class="cx-actions">'+button('cxPick:inventory','Import inventory','secondary')+button('cxFind','Add a connection','primary')+'</div></div>'+
- '<section aria-labelledby="cx-current"><h2 id="cx-current">My connections</h2><div id="cxLocal">'+cxCurrent()+'</div></section>'+
- '<section class="cx-section"><h2>Browse connectors</h2><div class="cx-tools"><input type="search" id="cxFind" autocomplete="off" spellcheck="false" aria-label="Search providers and protocols" placeholder="Search PowerScale, AWS, MinIO, NAS…" maxlength="90" value="'+h(cxFilter)+'">'+
+ return '<div class="cx-head"><div><h1>Connections</h1><p>Use files available on this device or find the desktop setup for a remote source.</p></div></div>'+
+ cxStartPanel(button,controls)+
+ (items.length||session?'<section aria-labelledby="cx-current"><h2 id="cx-current">Selections in this tab</h2><div id="cxLocal">'+cxCurrent()+'</div></section>':'')+
+ '<section class="cx-section"><h2>Find a source guide</h2><div class="cx-tools"><input type="search" id="cxFind" autocomplete="off" spellcheck="false" aria-label="Search providers and protocols" placeholder="Search PowerScale, AWS, MinIO, NAS…" maxlength="90" value="'+h(cxFilter)+'">'+
  ['',...new Set(cxCatalog.map(p=>p.group))].map(group=>'<button type="button" aria-pressed="'+(group===cxGroup)+'" data-own="cxGroup:'+h(group)+'">'+h(group||'All')+'</button>').join('')+'</div><div id="cxCards">'+cxCards()+'</div></section>'+
- '<details><summary>Connection health and troubleshooting</summary><p>Choose your provider for sign-in, permissions and network checks. This browser reads selected files and cannot probe servers or check desktop credentials. If a folder is missing, reconnect the drive or sync the files before selecting them.</p></details>';
+ '<details><summary>Connection health and troubleshooting</summary><p>Use the installed app for sign-in, permissions and network checks. This browser reads selected files and cannot probe servers or check desktop credentials. If a folder is missing, reconnect the drive or sync the files before selecting them.</p></details>';
 }
 function cxSteps(p){
- const share=['storage','network','local'].includes(p.icon);
+ const access=cxAccess(p.id);
  const power=p.id==='powerscale',s3=p.kind==='universal',inventory=p.id==='inventory';
  const routes=p.id==='nas'?['smb','nfs','mount','sftp']:power?['smb','nfs']:p.kind==='graph'?['sharepoint','onedrive']:s3?['s3','objectscale','ecs','minio','compatible']:[];
- const local=share?'Open a readable directory on this device. For a network share, mount it first using your normal authorized access.':p.icon==='cloud'?'Select files from the synchronized folder. Make online-only files available on this device first.':'Choose an authorized local export. No credentials or connection strings are needed.';
+ const local=access[1];
  const path=p.kind?'/genome/connections?create='+p.kind:'';
- const note=power?'Use a network share':p.icon==='cloud'?'Use a synchronized folder':share?'Open a folder':'Open an export';
- return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>'+h(p.summary)+'</p></div></div>'+
+ const note=access[0];
+ return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>Browser · '+h(note)+' · No remote sign-in</p></div></div>'+
  (power?'<p class="cx-status"><a href="#folders-top-0-2">Explore a simulated PowerScale investigation →</a> · Follow a design archive from storage growth to the files used by a test runner.</p>':'')+
  '<div class="cx-paths"><section class="cx-path"><h2>'+note+'</h2><p>'+local+'</p><div class="cx-actions">'+controls()+'</div></section>'+
- '<section class="cx-path"><h2>'+(p.kind?'Connect directly on desktop':'Choose the share protocol')+'</h2><p>'+h(p.setup)+'</p>'+
- (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get GENOME</a></div><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>'+
+ '<section class="cx-path"><h2>'+(p.kind?'Set up in GENOME Desktop':'Choose the share protocol')+'</h2><p>'+h(p.summary)+'</p><p>'+h(p.setup)+'</p>'+
+ (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get desktop</a><a href="http://127.0.0.1:8080'+h(path)+'" target="_blank" rel="noopener noreferrer">Open setup in running GENOME ↗</a></div><small>Start your installed app and sign in first. Only use this shortcut if your GENOME runs at 127.0.0.1:8080. Only the connector type is passed.</small><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>'+
  '<section class="cx-path"><h2>Import an inventory</h2><p>Use CSV or TSV with Path and Bytes. Include Bucket for multiple buckets. Compare up to 12 complete exports. Listings describe metadata, not file contents.</p><div class="cx-actions">'+button('files','Choose inventory files','secondary')+(!inventory?button('cxPick:inventory','Collector options','link'):'')+'</div></section>'+
  '<section class="cx-path"><h2>Scope and connection health</h2><p>In the desktop app, preview the smallest authorized scope. Test access where offered, review coverage and exclusions, then start an assessment.</p><details><summary>Advanced configuration</summary><p>'+h(p.advanced)+'</p></details>'+connectionTroubleshooter(p.help)+'</section></div>'+
  (routes.length?'<div class="cx-actions cx-section">'+routes.filter(id=>id!==p.id).map(id=>button('cxPick:'+id,h(cxCatalog.find(q=>q.id===id).name),'secondary')).join('')+'</div>':'')+
@@ -28666,7 +28694,7 @@ function refreshPersonalNavigation(state){
  spaceEl('gnav').innerHTML=gnavMarkup(groups,true);
  spaceEl('spaceAsk').hidden=!ready;
  spaceEl('spaceFind').hidden=state.busy;
- spaceEl('spaceFind').setAttribute('aria-label',ready?'Find files and folders':'Find a connection');
+ spaceEl('spaceFind').setAttribute('aria-label',ready?'Find files and folders':'Find a source guide');
  spaceEl('spaceFind').innerHTML=spaceIcon('find')+'<span>'+(ready?'Find files and folders':'Find a connection')+'</span><kbd>/</kbd>';
  gnavSync(personalPage,true);
 }
@@ -30080,7 +30108,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'investigation-tools-1';
+  const expectedRelease = 'source-access-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -6,7 +6,7 @@
 
 Use **/** or the search button to jump to a file, folder or connection in **My workspace**. Matching names stay separate by location. If two chosen folders have the same top-level name, the storage charts use Explorer’s selection numbers to keep their totals and drill-downs separate. A selection number identifies a browser import, not an independent physical copy. Use **Explore** to search inside files, switch to **Data Atlas** for relationships in the same view, or open **Ask GENOME** to return to your current question. Comparing folders appears when suitable paths are available. Select files to reach **AI Studio** or pin a question to see **Saved questions**. Selections and pins last for this tab only.
 
-In the demo, search finds sample sources, owners, investigations and evidence. **Connect data** opens the personal connection guide. Personal files never enter the demo.
+In the demo, search finds sample sources, owners, investigations and evidence. **Connections** opens the personal connection guide. Personal files never enter the demo.
 
 [Dashboard](https://este729z.github.io/genome-early-access/#home) · [Storage and folders](#storage-and-folders) · [Compare business records](#compare-business-records) · [AI pilots](#find-a-use-for-ai) · [Connections](#connect-a-source) · [Desktop](#desktop-preview-guide)
 
@@ -119,11 +119,11 @@ From an AI use case in Ask, AI Studio or the guided demo, open **Compare pilot r
 
 ## Connect a source
 
-[Open Connections](https://este729z.github.io/genome-early-access/#connections) and search by product, vendor or protocol. For example, try **Isilon**, **AWS**, **MinIO**, **NetApp** or **CIFS**. A match identifies a connection method, not a certification for every device.
+[Open Connections](https://este729z.github.io/genome-early-access/#connections) and search by product, vendor or protocol. For example, try **Isilon**, **AWS**, **MinIO**, **NetApp** or **CIFS**. These are source guides. The browser has no remote account sign-in, live bucket discovery or remote server assessment. It can analyze local exports and files your operating system already makes available.
 
-- **Use this browser** to open authorized files, mounted or synchronized folders, or CSV/TSV inventories with Path and Bytes. **My connections** shows selections in this tab, logical size and how much text was readable. Select **Check files** on a multi-file selection to filter by path or isolate files without full text. Open a row to inspect its evidence. **Investigate** starts Ask within that selection. Reopening the page requires selecting your files again.
+- **Use this browser** to open authorized files, mounted or synchronized folders, or CSV/TSV inventories with Path and Bytes. **Selections in this tab** shows selections in this tab, logical size and how much text was readable. Select **Check files** on a multi-file selection to filter by path or isolate files without full text. Open a row to inspect its evidence. **Investigate** starts Ask within that selection. Reopening the page requires selecting your files again.
 - **[Dell PowerScale / OneFS](https://este729z.github.io/genome-early-access/#connections-powerscale)** offers the share, inventory and simulated example alongside desktop setup. Expand **Advanced configuration** to compare acquisition methods.
-- **Connect directly on desktop** for authenticated access. **Copy setup path** copies a relative path for your installed GENOME instance. Open it at the same origin as that app and choose your authorized scope there. The path contains only the source type. Choose the endpoint and enter credentials only in the trusted desktop workflow. The website cannot test your server or read your desktop connections.
+- **Set up in GENOME Desktop** for authenticated access. Start your own installed app and sign in. Choose **Open setup in running GENOME** only when your app uses 127.0.0.1:8080. **Manual setup path → Copy setup path** copies a relative path for another installed GENOME instance. Open it at the same origin as that app and choose your authorized scope there. The path contains only the source type. Choose the endpoint and enter credentials only in the trusted desktop workflow. The website cannot test your server or read your desktop connections.
 
 [![GENOME Connections gallery with local, network and object storage options](images/workspace-connections.jpg)](https://este729z.github.io/genome-early-access/#connections)
 
