@@ -8087,6 +8087,83 @@ if(typeof module!=='undefined'&&module.exports)module.exports.pilotAnswerRow=pil
 })();
 
 </script><script>
+function relationshipRoutes(nodes,edges,origin,direction,target,via){
+ const adj=new Map(nodes.map(n=>[n.id,new Map()]));
+ if(!adj.has(origin)||!['out','in','both'].includes(direction))return null;
+ for(const e of edges){
+  if(!adj.has(e.a)||!adj.has(e.b))return null;
+  const append=(a,b)=>{
+   const row=adj.get(a);
+   if(!row.has(b))row.set(b,[]);
+   row.get(b).push(e);
+  };
+  if(direction!=='in')append(e.a,e.b);
+  if(direction!=='out')append(e.b,e.a);
+ }
+ const depth=new Map([[origin,0]]),parents=new Map(),queue=[origin];
+ for(let head=0;head<queue.length;head++){
+  const id=queue[head],level=depth.get(id)+1;
+  for(const next of adj.get(id).keys()){
+   if(!depth.has(next)){
+    depth.set(next,level);queue.push(next);parents.set(next,[]);
+   }
+   if(depth.get(next)===level)parents.get(next).push(id);
+  }
+ }
+ const destinations=queue.slice(1).sort((a,b)=>depth.get(b)-depth.get(a));
+ const end=target??destinations[0],paths=[];
+ if(parents.has(end)){
+  const stack=[{id:end,index:0}];
+  while(stack.length&&paths.length<7){
+   const top=stack[stack.length-1];
+   if(top.id===origin){
+    paths.push(stack.map(f=>f.id).reverse());stack.pop();
+   }else if(top.index===parents.get(top.id).length)stack.pop();
+   else stack.push({id:parents.get(top.id)[top.index++],index:0});
+  }
+ }
+ // Include all shortest branches even when only six example paths are listed.
+ const layers=[],nextHop=new Map(),links=[];
+ let selected;
+ if(paths.length){
+  layers[depth.get(end)]=[end];
+  for(let k=layers.length-1;k>0;k--){
+   const prev=new Set();
+   for(const child of layers[k])for(const parent of parents.get(child)){
+    prev.add(parent);
+    links.push([parent,child]);
+    if(!nextHop.has(parent))nextHop.set(parent,child);
+   }
+   layers[k-1]=Array.from(prev);
+  }
+  if(nextHop.has(via)&&via!==origin){
+   selected=[via];
+   for(let id=via;id!==origin;){id=parents.get(id)[0];selected.push(id);}
+   selected.reverse();
+   for(let id=via;id!==end;){id=nextHop.get(id);selected.push(id);}
+  }
+ }
+ return {depth,destinations,end,paths:paths.slice(0,6),more:paths.length>6,adj,layers,links,selected,parents};
+}
+
+function routeConclusion(steps,demo,name){
+ const links=steps.slice(1),forward=links.every(x=>x.direction!=='reverse'),reverse=links.every(x=>x.direction!=='forward');
+ const end=steps.length-1;
+ const read=(a,b)=>name(a)+(demo?' links to ':' mentions ')+name(b);
+ const via=links.length===2?' through '+name(1):links.length>2?' through '+(links.length-1)+(demo?' other sources':' other files'):'';
+ let summary;
+ if(forward&&reverse)summary='Each step has links in both directions.';
+ else if(links.length===1)summary=forward?read(0,end):read(end,0);
+ else if(forward||reverse)summary=(forward?name(0):name(end))+(demo?' leads to ':' links to ')+(forward?name(end):name(0))+via;
+ else if(links.length===2){
+  summary=links[0].direction==='forward'?
+    name(0)+' and '+name(2)+(demo?' both link to ':' both mention ')+name(1):
+    name(1)+(demo?' links to both ':' mentions both ')+name(0)+' and '+name(2);
+ }else summary='The arrows change direction. These '+(demo?'sources':'files')+' are connected, but this path does not run in one direction.';
+ return summary;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={relationshipRoutes,routeConclusion};
+
 const Personal=(()=>{
 function connectionTroubleshooter(provider) {
   var symptoms = [
@@ -14721,83 +14798,6 @@ function fileConditionForm(){
 <button type="submit" class="secondary">Apply filters</button>
 <small role="alert"></small></form><small>Dates and sizes include both limits. Files without a known modification date are excluded when you filter by date.</small></details>`;
 }
-
-function relationshipRoutes(nodes,edges,origin,direction,target,via){
- const adj=new Map(nodes.map(n=>[n.id,new Map()]));
- if(!adj.has(origin)||!['out','in','both'].includes(direction))return null;
- for(const e of edges){
-  if(!adj.has(e.a)||!adj.has(e.b))return null;
-  const append=(a,b)=>{
-   const row=adj.get(a);
-   if(!row.has(b))row.set(b,[]);
-   row.get(b).push(e);
-  };
-  if(direction!=='in')append(e.a,e.b);
-  if(direction!=='out')append(e.b,e.a);
- }
- const depth=new Map([[origin,0]]),parents=new Map(),queue=[origin];
- for(let head=0;head<queue.length;head++){
-  const id=queue[head],level=depth.get(id)+1;
-  for(const next of adj.get(id).keys()){
-   if(!depth.has(next)){
-    depth.set(next,level);queue.push(next);parents.set(next,[]);
-   }
-   if(depth.get(next)===level)parents.get(next).push(id);
-  }
- }
- const destinations=queue.slice(1).sort((a,b)=>depth.get(b)-depth.get(a));
- const end=target??destinations[0],paths=[];
- if(parents.has(end)){
-  const stack=[{id:end,index:0}];
-  while(stack.length&&paths.length<7){
-   const top=stack[stack.length-1];
-   if(top.id===origin){
-    paths.push(stack.map(f=>f.id).reverse());stack.pop();
-   }else if(top.index===parents.get(top.id).length)stack.pop();
-   else stack.push({id:parents.get(top.id)[top.index++],index:0});
-  }
- }
- // Include all shortest branches even when only six example paths are listed.
- const layers=[],nextHop=new Map(),links=[];
- let selected;
- if(paths.length){
-  layers[depth.get(end)]=[end];
-  for(let k=layers.length-1;k>0;k--){
-   const prev=new Set();
-   for(const child of layers[k])for(const parent of parents.get(child)){
-    prev.add(parent);
-    links.push([parent,child]);
-    if(!nextHop.has(parent))nextHop.set(parent,child);
-   }
-   layers[k-1]=Array.from(prev);
-  }
-  if(nextHop.has(via)&&via!==origin){
-   selected=[via];
-   for(let id=via;id!==origin;){id=parents.get(id)[0];selected.push(id);}
-   selected.reverse();
-   for(let id=via;id!==end;){id=nextHop.get(id);selected.push(id);}
-  }
- }
- return {depth,destinations,end,paths:paths.slice(0,6),more:paths.length>6,adj,layers,links,selected,parents};
-}
-
-function routeConclusion(steps,demo,name){
- const links=steps.slice(1),forward=links.every(x=>x.direction!=='reverse'),reverse=links.every(x=>x.direction!=='forward');
- const end=steps.length-1;
- const read=(a,b)=>name(a)+(demo?' links to ':' mentions ')+name(b);
- const via=links.length===2?' through '+name(1):links.length>2?' through '+(links.length-1)+(demo?' other sources':' other files'):'';
- let summary;
- if(forward&&reverse)summary='Each step has links in both directions.';
- else if(links.length===1)summary=forward?read(0,end):read(end,0);
- else if(forward||reverse)summary=(forward?name(0):name(end))+(demo?' leads to ':' links to ')+(forward?name(end):name(0))+via;
- else if(links.length===2){
-  summary=links[0].direction==='forward'?
-    name(0)+' and '+name(2)+(demo?' both link to ':' both mention ')+name(1):
-    name(1)+(demo?' links to both ':' mentions both ')+name(0)+' and '+name(2);
- }else summary='The arrows change direction. These '+(demo?'sources':'files')+' are connected, but this path does not run in one direction.';
- return summary;
-}
-if(typeof module!=='undefined'&&module.exports)module.exports={relationshipRoutes,routeConclusion};
 
 if(typeof module!=='undefined'&&module.exports){var {relationshipRoutes,routeConclusion}=require('./relationship-path.js')}
 // Worker output represents one directed pair, with up to seven additional
@@ -32645,7 +32645,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-atlas-direction-1';
+  const expectedRelease = 'ask-atlas-shared-path-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
