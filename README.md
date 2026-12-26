@@ -140,3 +140,5 @@ Please keep feedback public-safe. Never attach private documents, access tokens,
 In Data Atlas, choose a file to see which files cite it and which it mentions. Expand repeated mentions to inspect individual passages. A mention alone does not prove a dependency.
 
 Choose any nonzero category in **Compare storage tiers** to inspect the paths behind its count. Ask “Which files lack a storage tier?” to see paths present in both reports with a missing label in either one. Check **Only in A** and **Only in B** separately for unmatched paths. Open A or B for the original report row.
+
+**Compare saved cloud inventories.** In Connections, choose your S3-compatible, Azure Blob or Google Cloud Storage source and select two complete JSON listings together, or three to twelve for trends. Review the order, location and filters before comparing. If the export omits its scope, confirm it yourself. Limits apply per file (128 KiB, 1,500 objects). This reads local reports without connecting to the account. Missing paths alone cannot establish deletion.

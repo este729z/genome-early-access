@@ -5075,6 +5075,45 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 #cxPage .cxObjectReview button:not(.cxSecondary){background:#096963;color:white}
 #cxPage #cxObjectFile{display:block;position:static;opacity:1;width:100%;max-width:100%;height:auto;padding:.6rem 0}
 #cxObjectReview pre,#listingSource pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}
+
+.gob{color:var(--ink,#1a232d);background:var(--surface,#fff);border:1px solid var(--line,#dde3e8);border-radius:12px;padding:1rem;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:56rem}
+.gob *{box-sizing:border-box}
+.gob h3{margin:0;font-size:1.05rem;letter-spacing:-.01em}
+.gob-sub,.gob-pct,.gob-notes,.gob-ord,.gob-status,.gob-scope dt,.gob-table thead th{color:var(--muted,#5d6b78)}
+.gob-sub{margin:.15rem 0 0;font-size:.85rem}
+.gob-scope{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.5rem;margin:.85rem 0;padding:0}
+.gob-scope div{border:1px solid var(--line,#dde3e8);border-radius:8px;padding:.4rem .6rem}
+.gob-scope dt{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}
+.gob-scope dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.gob-warn{margin:0 0 .75rem;padding:.5rem .7rem;border-left:3px solid var(--teal,#0f7c80);background:var(--line,#dde3e8);border-radius:6px}
+.gob-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.gob-item{display:grid;grid-template-columns:auto 1fr auto;gap:.75rem;align-items:center;padding:.6rem .7rem;border:1px solid var(--line,#dde3e8);border-radius:10px}
+.gob-main{min-width:0}
+.gob-tag{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:2px solid var(--teal,#0f7c80);color:var(--teal,#0f7c80);font-weight:700}
+.gob-name{margin:0;font-size:.95rem;font-weight:600;overflow-wrap:anywhere}
+.gob-ord{display:block;font-size:.72rem;font-weight:600}
+.gob-nums{display:flex;flex-wrap:wrap;gap:.15rem 1rem;margin:.2rem 0 .35rem;font-variant-numeric:tabular-nums}
+.gob-bar{height:6px;background:var(--line,#dde3e8);border-radius:99px;overflow:hidden}
+.gob-bar span{display:block;height:100%;background:var(--teal,#0f7c80);border-radius:inherit}
+.gob-pct{margin:.2rem 0 0;font-size:.75rem}
+.gob-wrap{overflow-x:auto;margin:.9rem 0}
+.gob-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.gob-table caption{text-align:left;font-weight:600;padding-bottom:.35rem}
+.gob-table th,.gob-table td{padding:.4rem .6rem;border-bottom:1px solid var(--line,#dde3e8);text-align:right;white-space:nowrap}
+.gob-table th:first-child{text-align:left}
+.gob-table thead th{font-size:.75rem;font-weight:600}
+.gob-notes{margin:.75rem 0;padding-left:1.1rem;font-size:.82rem}
+.gob-notes li+li{margin-top:.2rem}
+.gob-flag{color:var(--ink,#1a232d);font-weight:600}
+.gob-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.5rem;border-top:1px solid var(--line,#dde3e8);padding-top:.75rem}
+.gob-status{margin:0 auto 0 0;font-size:.82rem}
+.gob-btn{font:inherit;font-weight:600;padding:.42rem .85rem;border-radius:8px;border:1px solid var(--line,#dde3e8);background:var(--surface,#fff);color:var(--ink,#1a232d);cursor:pointer;white-space:nowrap}
+.gob-btn:hover:not(:disabled){border-color:var(--teal,#0f7c80)}
+.gob-btn:focus-visible{outline:2px solid var(--teal,#0f7c80);outline-offset:2px}
+.gob-btn:disabled{opacity:.5;cursor:not-allowed}
+.gob-primary{background:var(--teal,#0f7c80);border-color:var(--teal,#0f7c80);color:#fff}
+@media (max-width:34rem){.gob{padding:.75rem}.gob-item{grid-template-columns:auto 1fr}.gob-item .gob-btn{grid-column:1/-1;justify-self:start}.gob-actions .gob-btn{flex:1}}
+#cxPage #cxSameScope{position:static;display:inline-block;opacity:1;width:1.1rem;height:1.1rem;vertical-align:middle}
 .cxLinked{--t:#0b3d3a;--m:#c8f5e4;--w:#fff;background:var(--w);color:var(--t);border:2px solid var(--t);border-radius:10px;padding:12px;font:14px/1.4 system-ui,sans-serif;max-width:100%;box-sizing:border-box}
 .cxLinked header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start}
 .cxLinked h3{margin:0;font-size:16px;word-break:break-word}
@@ -8584,24 +8623,129 @@ function sameListingScope(files,read=objectReading){
  };
  return new Set(files.map(key)).size<=1;
 }
-if(typeof module!=='undefined')module.exports={azureSnapshot,savedListing,sameListingScope,unknownListingScope,listingOrigin};
+function objectBatchModel(exports){
+ if(!Array.isArray(exports)||exports.length<2||exports.length>12)throw Error('batchLimit');
+ const seen=new Set();
+ for(const entry of exports){
+  if(seen.has(entry.file))throw Error('repeated');
+  seen.add(entry.file);
+ }
+ if(!sameListingScope(exports,x=>x.result&&({...x.result,scope:x.scope})))throw Error('batchScope');
+ const first=exports[0],s=first.scope;
+ return {provider:first.result.provider,location:s?.label??null,prefix:s?.filter??null,
+  entries:exports.map(({file,result})=>({name:file.name,count:result.count,bytes:result.bytes}))};
+}
+if(typeof module!=='undefined')module.exports={objectBatchModel,azureSnapshot,savedListing,sameListingScope,unknownListingScope,listingOrigin};
 
+function objectBatchView(batch,h){
+  var b=batch||{},list=Array.isArray(b.entries)?b.entries:[],n=list.length,ok=n>=2&&n<=12,busy=!!b.busy,off=busy?' disabled':'';
+  var big=function(v){try{return typeof v==='bigint'?v:BigInt(v)}catch(e){return 0n}};
+  var grp=function(v){var s=(v<0n?-v:v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');return (v<0n?'\u2212':'')+s};
+  var sgn=function(v){return (v>0n?'+':'')+grp(v)};
+  var L=function(i){return i<26?String.fromCharCode(65+i):'#'+(i+1)};
+  var esc=function(v){return h(String(v))};
+  var rows=list.map(function(e,i){e=e||{};return {i:i,name:String(e.name||'Untitled export'),count:big(Math.trunc(Number(e.count)||0)),bytes:big(e.bytes)}});
+  var max=rows.reduce(function(m,r){return r.bytes>m?r.bytes:m},0n);
+  var pct=function(v){return max>0n&&v>0n?Number(v*1000n/max)/10:0};
+  var unknown=b.location==null||b.prefix==null;
+  var loc=b.location==null?'Unknown (not recorded)':String(b.location);
+  var pre=b.prefix==null?'Unknown (not recorded)':b.prefix===''?'No prefix filter':String(b.prefix);
+  var items=rows.map(function(r){
+    var p=pct(r.bytes),tag=L(r.i),ord='Report '+tag+' (#'+(r.i+1)+')';
+    return '<li class="gob-item"><span class="gob-tag" aria-hidden="true">'+esc(tag)+'</span><div class="gob-main">'+
+      '<h4 class="gob-name"><span class="gob-ord">'+esc(ord)+'</span>'+esc(r.name)+'</h4>'+
+      '<p class="gob-nums"><span>'+esc(grp(r.count))+' objects</span><span>'+esc(grp(r.bytes))+' bytes</span></p>'+
+      '<div class="gob-bar" aria-hidden="true"><span style="width:'+p+'%"></span></div>'+
+      '<p class="gob-pct">'+p+'% of largest report by bytes</p></div>'+
+      '<button type="button" class="gob-btn" data-own="cxInspectObjectList:'+r.i+'" aria-label="'+esc('Original JSON for '+ord+', '+r.name)+'"'+off+'>Original JSON</button></li>';
+  });
+  var pair=function(a,c,note){return '<tr><th scope="row">'+esc(L(a.i)+' → '+L(c.i))+(note||'')+'</th><td>'+esc(sgn(c.count-a.count))+'</td><td>'+esc(sgn(c.bytes-a.bytes))+'</td></tr>'};
+  var cmp=rows.slice(1).map(function(r,k){return pair(rows[k],r)});
+  if(n>2)cmp.push(pair(rows[0],rows[n-1],'<span class="gob-ord">first to last</span>'));
+  return '<section class="gob" aria-labelledby="gob-t" aria-busy="'+busy+'">'+
+    '<header><h3 id="gob-t">Compare saved inventories</h3><p class="gob-sub">'+n+' saved inventory export'+(n===1?'':'s')+', in browser file order</p></header>'+
+    '<dl class="gob-scope"><div><dt>Provider</dt><dd>'+esc(b.provider||'Unknown')+'</dd></div><div><dt>Location</dt><dd>'+esc(loc)+'</dd></div><div><dt>Prefix</dt><dd>'+esc(pre)+'</dd></div></dl>'+
+    (ok?'':'<p class="gob-warn" role="alert">Select 2 to 12 exports to compare ('+n+' selected).</p>')+
+    '<ol class="gob-list" aria-label="Reports in selected order">'+items.join('')+'</ol>'+
+    (!unknown&&cmp.length?'<div class="gob-wrap"><table class="gob-table"><caption>Change in selected file order</caption><thead><tr><th scope="col">Reports</th><th scope="col">Objects</th><th scope="col">Logical bytes</th></tr></thead><tbody>'+cmp.join('')+'</tbody></table></div>':'')+
+    '<ul class="gob-notes">'+
+      '<li>A, B, C… follow the order shown above; this is not a verified chronology.</li>'+
+      '<li'+(unknown?' class="gob-flag"':'')+'>Where location or prefix is unknown, reports may cover different scopes'+(unknown?' — this batch has unknown scope.':'.')+' An empty prefix means no prefix filter.</li>'+
+      '<li>Differences in counts or bytes cannot prove deletions.</li>'+
+      '<li>Only the saved JSON summaries are compared; no remote object contents are retrieved.</li>'+
+    '</ul>'+
+    '<div class="gob-actions"><p class="gob-status" role="status">'+(busy?'Working…':'')+'</p>'+
+      '<button type="button" class="gob-btn gob-primary" data-own="cxLoadObjectList"'+(busy||!ok?' disabled':'')+'>Compare</button>'+
+      '<button type="button" class="gob-btn" data-own="cxCancelObjectList"'+off+'>Dismiss</button>'+
+    '</div></section>';
+}
+function bindObjectReading(item,{result,text,scope}){
+ if(scope){
+  if(scope.format==='azure'&&scope.label)result.rows=result.rows.map((row,i)=>[i?scope.label:'Container',...row]);
+  result.provider=(scope.saved?'Saved ':'')+result.provider+' · '+(scope.label||'Unknown location')+' · '+(scope.filter===null?'unknown prefix':scope.filter?'prefix '+JSON.stringify(scope.filter):'no prefix filter');
+ }
+ objectReadings.set(item,{...result,text,scope});
+}
+async function prepareObjectBatch(files,format,box,ticket){
+ if(files.length>12)throw Error('batchLimit');
+ if(files.length>1500-items.length)throw Error('room');
+ const exports=[];
+ for(const file of files){
+  if(!box.isConnected||box.pending!==ticket)return;
+  ticket.failed=file.name;
+  if(!/\.json$/i.test(file.name)||file.size>131072)throw Error('limit');
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  const {result,scope}=savedListing(text,format);
+  exports.push({file,text,result,scope});
+ }
+ if(!box.isConnected||box.pending!==ticket)return;
+ ticket.failed=null;
+ const model=objectBatchModel(exports);
+ const replace=studyIds.size?'<p class="cxNote">Comparing these reports replaces the current investigation selection. Your other files stay in this tab.</p>':'';
+ const confirm=model.location===null||model.prefix===null?'<label class="cxNote"><input id="cxSameScope" type="checkbox"> I checked that all exports cover the same location and filters.</label>':'';
+ box.innerHTML=replace+confirm+objectBatchView(model,h);
+ ticket.exports=exports;
+ box.focus();
+}
+async function loadObjectBatch(box,pending){
+ const entries=pending.exports;
+ if(session||!active()||!entries?.length)return;
+ const check=box.querySelector('#cxSameScope');
+ if(check&&!check.checked){check.required=true;check.reportValidity();check.focus();return}
+ if(entries.length>1500-items.length){box.textContent='Not enough space in this workspace. Open a new tab and choose the same reports.';return}
+ box.pending=null;
+ cxLeave();
+ await add(entries.map(e=>e.file));
+ if(!active()||session)return;
+ const selected=items.filter(x=>entries.some(e=>e.file===x.file));
+ if(selected.length!==entries.length||selected.some((x,i)=>x.file!==entries[i].file||
+    x.text!==entries[i].text||x.coverage!=='full'||x.searchText!=null&&x.searchText!==x.text)){
+  status='Comparison stopped. Some reports were skipped, incomplete or out of order. Open a fresh tab and select the complete exports together.';render();return
+ }
+ selected.forEach((item,i)=>bindObjectReading(item,entries[i]));
+ studyIds.clear();
+ for(const item of selected)studyIds.add(item.id);
+ reviewOffset=0;reviewTerm='';studyOpen=true;impactId=null;
+ render();studyControls(false);showRecordRoute();
+ listingAction(entries.length===2?'listedCompare:0':'listedSeriesStart:all');
+}
 function objectReview(state,h){const s=state||{},e=v=>h(String(v??'')),g=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,','),P={s3:'Amazon S3 ListObjectsV2 (or compatible)',gcs:'Google Cloud Storage objects.list',azure:'Azure CLI blob list'};const fb=b=>{b=typeof b==='bigint'&&b>0n?b:0n;const u=['bytes','KiB','MiB','GiB','TiB','PiB'];let i=0,d=1n;while(i<5&&b>=d*1024n){d*=1024n;i++}if(!i)return g(b)+' bytes';const v=b*10n/d;return (v/10n)+'.'+(v%10n)+' '+u[i]+' ('+g(b)+' bytes)'};const c=`<button type='button' class='cxSecondary' data-own='cxCancelObjectList'>Dismiss</button>`;const hd=`<div><h3>Object listing review</h3><p class='cxFile'>Source file: <code>${e(s.name)}</code></p></div>`;if(s.error)return `<section class='cxObjectReview cxErr' role='alert'>${hd}<p>Could not read this listing: ${e(s.error)}</p><div class='cxActs'>${c}</div></section>`;const dis=s.busy?' disabled':'';const ex=(Array.isArray(s.examples)?s.examples:[]).slice(0,5).map(x=>`<li><code>${e(x&&x.path)}</code><span>${e(x&&x.bytes)} B</span></li>`).join('');return `<section class='cxObjectReview' aria-busy='${s.busy?'true':'false'}'>${hd}<dl><dt>Format</dt><dd>${e(P[s.provider]||s.provider||'Unknown')}</dd><dt>Contents</dt><dd>The JSON stays in this tab. No object contents are retrieved.</dd><dt>Paths</dt><dd>${e(g(Math.max(0,Math.floor(Number(s.count)||0))))}</dd><dt>Logical bytes</dt><dd>${e(fb(s.bytes))}</dd></dl>${ex?`<p class='cxSub'>Examples</p><ul class='cxEx'>${ex}</ul>`:''}<p class='cxNote'><strong>Scope may differ from the whole bucket.</strong> This export reflects only the prefix, filters and pages captured when it was downloaded. Objects not listed here may still exist; absence never means deletion.</p>${s.busy?`<p class='cxBusy' role='status'>Working locally…</p>`:''}<div class='cxActs'><button type='button' data-own='cxLoadObjectList'${dis}>Analyze listing</button><button type='button' class='cxSecondary' data-own='cxInspectObjectList'${dis}>Inspect original JSON</button>${c}</div></section>`}
 const objectReadings=new WeakMap();
 function objectImport(format){
  const name=({s3:'S3 ListObjectsV2',azure:'Azure CLI blob list',gcs:'Google Cloud Storage objects.list'})[format];
  if(!name)return '';
- return '<section class="cx-path"><h2>Analyze a saved object listing</h2><label for="cxObjectFile">Choose '+name+' JSON</label><p>Use one complete export up to 128 KiB and 1,500 objects. Choose only metadata you may inspect. Never select credentials.</p><input type="file" id="cxObjectFile" accept=".json,application/json" data-format="'+format+'"><div tabindex="-1" aria-live="polite" id="cxObjectReview"></div></section>';
+ return '<section class="cx-path"><h2>Analyze a saved object listing</h2><label for="cxObjectFile">Choose '+name+' JSON</label><p>Choose one export to explore, two to compare, or up to 12 for trends. Each needs a complete listing up to 128 KiB and 1,500 objects. Choose only metadata you may inspect. Never select credentials.</p><input type="file" id="cxObjectFile" multiple accept=".json,application/json" data-format="'+format+'"><div tabindex="-1" aria-live="polite" id="cxObjectReview"></div></section>';
 }
 document.addEventListener('change',async event=>{
  const input=event.target;
  if(input.id!=='cxObjectFile'||!active()||one('cxPage')?.hidden)return;
- const box=one('cxObjectReview'),file=input.files[0],format=input.dataset.format;
+ const box=one('cxObjectReview'),files=Array.from(input.files),file=files[0],format=input.dataset.format;
  if(!box||!file)return;
  input.value='';
  const ticket=box.pending={};
  box.textContent='Checking the listing…';
  try{
+  if(files.length>1)return await prepareObjectBatch(files,format,box,ticket);
   if(!/\.json$/i.test(file.name)||file.size>131072)throw Error('limit');
   const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
   if(!box.isConnected||box.pending!==ticket)return;
@@ -8615,21 +8759,24 @@ document.addEventListener('change',async event=>{
   }
  }catch(error){
   if(!box.isConnected||box.pending!==ticket)return;
-  const reason=({prefix:'The prefix does not match the object paths. Check the scope of the export.',limit:'Choose a .json file up to 128 KiB with up to 1,500 objects.',partial:'Choose a complete listing without page tokens, grouping or encoded keys.',ambiguous:'Repeated fields or object paths could double-count storage. Choose a unique listing.',number:'An inexact number could change a size. Export whole bytes.'})[error.message];
-  box.innerHTML=objectReview({name:file.name,error:reason||'Use the indicated JSON format with object names and whole byte sizes.'},h);
+  const reason=({batchScope:'Choose exports from the same provider, bucket or container and prefix. Different scopes can look like missing files.',batchLimit:'Choose up to 12 reports at a time.',room:'There is not enough room in this workspace. Try a new tab.',repeated:'Choose each source file once.',prefix:'The prefix does not match the object paths. Check the scope of the export.',limit:'Choose a .json file up to 128 KiB with up to 1,500 objects.',partial:'Choose a complete listing without page tokens, grouping or encoded keys.',ambiguous:'Repeated fields or object paths could double-count storage. Choose a unique listing.',number:'An inexact number could change a size. Export whole bytes.'})[error.message];
+  box.innerHTML=objectReview({name:ticket.failed||(files.length>1?'Selected reports':file.name),error:reason||'Use the indicated JSON format with object names and whole byte sizes.'},h);
  }
  box.focus();
 });
-async function objectAction(what){
+async function objectAction(what,key){
  const box=one('cxObjectReview'),pending=box?.pending;
  if(!pending)return;
  if(what==='cxCancelObjectList'){box.pending=null;box.textContent='';one('cxObjectFile').focus();return}
- const {file,result,text}=pending;
+ if(pending.exports&&what==='cxLoadObjectList')return loadObjectBatch(box,pending);
+ const entry=pending.exports?pending.exports[Number(key)]:pending;
+ if(!entry)return;
+ const {file,result,text}=entry;
  if(!result)return;
  if(what==='cxInspectObjectList'){
   const old=box.querySelector('pre');
-  if(old){old.remove();return}
-  const raw=document.createElement('pre');raw.textContent=text;raw.tabIndex=0;box.append(raw);raw.focus();return
+  if(old){old.remove();if(old.dataset.key===(key||''))return}
+  const raw=document.createElement('pre');raw.dataset.key=key||'';raw.setAttribute('aria-label',file.name);raw.textContent=text;raw.tabIndex=0;box.append(raw);raw.focus();return
  }
  if(session||what!=='cxLoadObjectList')return;
  box.pending=null;
@@ -8640,12 +8787,7 @@ async function objectAction(what){
  if(item.text!==text||item.coverage!=='full'||item.searchText!=null&&item.searchText!==text){
   status='The full export could not be confirmed. No object totals were added.';render();return
  }
- const scope=pending.scope;
- if(scope){
-  if(scope.format==='azure'&&scope.label)result.rows=result.rows.map((row,i)=>[i?scope.label:'Container',...row]);
-  result.provider=(scope.saved?'Saved ':'')+result.provider+' · '+(scope.label||'Unknown location')+' · '+(scope.filter===null?'unknown prefix':scope.filter?'prefix '+JSON.stringify(scope.filter):'no prefix filter');
- }
- objectReadings.set(item,{...result,text,scope});
+ bindObjectReading(item,pending);
  render();openFile(item,undefined,undefined,new Set([item.id]));
 }
 
@@ -8766,7 +8908,7 @@ function cxLeave(){
 async function cxAction(what,key){
  if(!active()||one('cxPage')?.hidden)return;
  if(what==='cxMapApply')return applyColumns();
- if(what.endsWith('ObjectList'))return objectAction(what);
+ if(what.endsWith('ObjectList'))return objectAction(what,key);
  if(['cxLink','cxStopScan','cxDisconnect','cxRefresh','cxOpenSnapshot'].includes(what))return linkedAction(what);
  const provider=cxCatalog.find(q=>q.id===key);
  if(what==='cxBack')return go('connections');
@@ -31954,7 +32096,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'tier-evidence-coverage-1';
+  const expectedRelease = 'cloud-inventory-history-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
