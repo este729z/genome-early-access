@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check comparison survives background discovery and reopens JSON evidence
+      - name: Open a quoted Ask result at the exact CSV record
         shell: bash
         run: |
           set -euo pipefail
@@ -92,38 +92,24 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#connections-s3');
-            const input=page.locator('#cxObjectFile'),box=page.locator('#cxObjectReview');
-            const file=(label,data)=>({name:label+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
-            const report=(n,Name='ops')=>file('export-'+n,{Name,Prefix:'Team/',IsTruncated:false,Contents:[{Key:'Team/budget.csv',Size:n,StorageClass:'STANDARD'}]});
-            await input.setInputFiles([report(10),report(15,'other')]);
-            await box.locator('[role="alert"]').waitFor();
-            assert.match(await box.innerText(),/same provider/);
-            assert.equal(await box.locator('[data-own="cxLoadObjectList"]').count(),0);
-            await input.setInputFiles([report(10),report(25)]);
-            await box.locator('[data-own="cxInspectObjectList:1"]').click();
-            assert.equal(JSON.parse(await box.locator('pre').innerText()).Contents[0].Size,25);
-            await box.locator('[data-own="cxLoadObjectList"]').click();
-            const panel=page.locator('#listedResult');
-            const row=panel.locator('[data-own="listedRow:b:1"]');
-            await row.waitFor();
-            await page.waitForTimeout(450);
-            await row.click();
-            const source=page.locator('#detail[open] #listingSource');
+            await page.goto(base+'#mine');
+            await page.setInputFiles('#choose',[{name:'log.csv',mimeType:'text/csv',buffer:Buffer.from('Project,State\n"Project ""North""",Hold\n"Project ""North""",Approved\nOther,Hold\n')}]);
+            await page.locator('[data-own^="dxPick:"]').first().click();
+            await page.locator('[data-own="dxStudy"]').click();
+            const q=page.locator('#dxQuestion');
+            await q.fill('Which rows contain both “Project "North"” and “Hold”?');
+            await q.press('Enter');
+            const result=page.locator('#localAnswer .matched-record');
+            await result.first().waitFor();
+            assert.equal(await result.count(),1);
+            assert.match(await result.innerText(),/Row 2/);
+            await result.locator('[data-own="unitSource:0:0:0"]').click();
+            const source=page.locator('#detail[open]');
             await source.waitFor();
-            assert.match(await source.innerText(),/export-25\.json/);
-            assert.equal(JSON.parse(await source.locator('pre').innerText()).Size,25);
-            console.log('Rejected incompatible locations. Verified report B preview, comparison and original JSON record.');
-            await page.goto(base+'#connections-gcs');
-            await page.reload();
-            const google=n=>file('google-'+n,{items:[{bucket:'archive',name:'Report.pdf',size:String(n)}]});
-            await input.setInputFiles([google(12),google(17),google(29)]);
-            await box.locator('[data-own="cxLoadObjectList"]').click();
-            await box.locator('#cxSameScope').check();
-            await box.locator('[data-own="cxLoadObjectList"]').click();
-            await panel.locator('[data-own^="listedSeries"]').first().waitFor();
+            assert.match(await source.locator('#proof-title').innerText(),/log\.csv/);
+            assert.ok((await source.locator('mark').allTextContents()).includes('Project ""North""'));
             assert.deepEqual(errors,[]);
-            console.log('Three Google Cloud reports needed explicit filter confirmation and opened history.');
+            console.log('Natural Ask question matched only row 2 and opened the precise quoted source.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
