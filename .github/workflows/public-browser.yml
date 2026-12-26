@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Open a quoted Ask result at the exact CSV record
+      - name: Refine scoped matching rows and reopen the added phrase
         shell: bash
         run: |
           set -euo pipefail
@@ -93,23 +93,34 @@ jobs:
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(base+'#mine');
-            await page.setInputFiles('#choose',[{name:'log.csv',mimeType:'text/csv',buffer:Buffer.from('Project,State\n"Project ""North""",Hold\n"Project ""North""",Approved\nOther,Hold\n')}]);
+            const csv=(name,data)=>({name,mimeType:'text/csv',buffer:Buffer.from('Project,State,Type,Owner\n'+data)});
+            await page.setInputFiles('#choose',[csv('a.csv','Oak,Hold,Purchase,Rob\nOak,Hold,Renewal,Lee\nOak,Hold,Renewal,Rob\n'),csv('z.csv','Oak,Hold,Renewal,Rob\n')]);
             await page.locator('[data-own^="dxPick:"]').first().click();
             await page.locator('[data-own="dxStudy"]').click();
             const q=page.locator('#dxQuestion');
-            await q.fill('Which rows contain both “Project "North"” and “Hold”?');
+            await q.fill('Which rows contain both “Oak” and “Hold”?');
             await q.press('Enter');
             const result=page.locator('#localAnswer .matched-record');
             await result.first().waitFor();
-            assert.equal(await result.count(),1);
-            assert.match(await result.innerText(),/Row 2/);
-            await result.locator('[data-own="unitSource:0:0:0"]').click();
+            assert.equal(await result.count(),3);
+            await page.locator('#unitExtra').fill('Hold');
+            await page.locator('[data-own="unitRefine"]').click();
+            assert.match(await page.locator('#unitExtraError').innerText(),/already included/);
+            await page.locator('#unitExtra').fill('Renewal');
+            await page.locator('#unitExtra').press('Enter');
+            await page.waitForFunction(()=>document.querySelectorAll('#localAnswer .matched-record').length===2);
+            const ask=page.locator('#localQuery');
+            await ask.fill('Which of those rows also mention “Rob”?');
+            await ask.press('Enter');
+            await page.waitForFunction(()=>document.querySelectorAll('#localAnswer .matched-record').length===1);
+            assert.match(await result.innerText(),/Row 4/);
+            await result.locator('[data-own="unitSource:0:0:3"]').click();
             const source=page.locator('#detail[open]');
             await source.waitFor();
-            assert.match(await source.locator('#proof-title').innerText(),/log\.csv/);
-            assert.ok((await source.locator('mark').allTextContents()).includes('Project ""North""'));
+            assert.match(await source.locator('#proof-title').innerText(),/a\.csv/);
+            assert.ok((await source.locator('mark').allTextContents()).includes('Rob'));
             assert.deepEqual(errors,[]);
-            console.log('Natural Ask question matched only row 2 and opened the precise quoted source.');
+            console.log('3 → 2 → 1 matching rows. Duplicate rejected, second file excluded and exact fourth term reopened.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
