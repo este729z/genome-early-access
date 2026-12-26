@@ -10,17 +10,19 @@
 
 **Start with your files.** Choose a few related documents. Search for a project name, then open a match to see the original passage. Check search coverage to see which files were read in full.
 
+**Working with shared storage?** [Browse Connections](https://este729z.github.io/genome-early-access/#connections) to check local coverage, open an inventory or find the desktop setup for your provider. [PowerScale and OneFS](https://este729z.github.io/genome-early-access/#connections-powerscale) include a guided example.
+
 **Prefer a tour?** [Open the dashboard](https://este729z.github.io/genome-early-access/#home), select **Engineering** and switch **Storage over time** to **Heatmap**. Choose a month in the Design archive row to see what changed and open the evidence. This sample uses fictional data.
 
 [Trace the order export](https://este729z.github.io/genome-early-access/#atlas-3-impact) · [Trace PowerScale growth](https://este729z.github.io/genome-early-access/#folders-top-0-2) · [Explore AI use cases](https://este729z.github.io/genome-early-access/#ai) · [Read the guide](GUIDE.md)
 
-[![GENOME sample dashboard showing 164 TB across twelve simulated sources, monthly growth and storage by department](images/genome-dashboard.png)](https://este729z.github.io/genome-early-access/#home)
+[![GENOME sample dashboard showing 164 TB across twelve simulated sources, monthly growth and storage by department](images/workspace-dashboard.jpg)](https://este729z.github.io/genome-early-access/#home)
 
 [Open the interactive dashboard](https://este729z.github.io/genome-early-access/#home) to compare departments, change the chart type or investigate a source approaching capacity. The figures come from a fictional company.
 
 | [Follow order history through Atlas](https://este729z.github.io/genome-early-access/#atlas) | [Check the evidence for duplicate files](https://este729z.github.io/genome-early-access/#case-1) |
 | --- | --- |
-| [![Relationship map showing the systems that feed and use order history](images/genome-relationship-map.png)](https://este729z.github.io/genome-early-access/#atlas) | [![Design archive investigation showing 6 TB for review and 2 TB under legal hold](images/genome-finding-evidence.png)](https://este729z.github.io/genome-early-access/#case-1) |
+| [![Relationship map showing the systems that feed and use order history](images/workspace-atlas.jpg)](https://este729z.github.io/genome-early-access/#atlas) | [![Design archive investigation showing 6 TB for review and 2 TB under legal hold](images/genome-finding-evidence.png)](https://este729z.github.io/genome-early-access/#case-1) |
 | Select a system to trace incoming and outgoing connections. | Open the audit and retention policy to see why only some copies qualify for review. |
 
 ## Try your own files in a minute

@@ -113,9 +113,11 @@ From an AI use case in Ask, AI Studio or the guided demo, open **Compare pilot r
 
 [Open Connections](https://este729z.github.io/genome-early-access/#connections) and search by product, vendor or protocol. For example, try **Isilon**, **AWS**, **MinIO**, **NetApp** or **CIFS**. A match identifies a connection method, not a certification for every device.
 
-- **Use this browser** to open authorized files, mounted or synchronized folders, or CSV/TSV inventories with Path and Bytes. **My connections** shows selections in this tab, logical size and how much text was readable. Select **Investigate** to ask about that selection. Reopening the page requires selecting your files again.
+- **Use this browser** to open authorized files, mounted or synchronized folders, or CSV/TSV inventories with Path and Bytes. **My connections** shows selections in this tab, logical size and how much text was readable. Select **Check files** on a multi-file selection to filter by path or isolate files without full text. Open a row to inspect its evidence. **Investigate** starts Ask within that selection. Reopening the page requires selecting your files again.
 - **[Dell PowerScale / OneFS](https://este729z.github.io/genome-early-access/#connections-powerscale)** offers the share, inventory and simulated example alongside desktop setup. Expand **Advanced configuration** to compare acquisition methods.
 - **Connect directly on desktop** for authenticated access. **Copy setup path** copies a relative path for your installed GENOME instance. Open it at the same origin as that app and choose your authorized scope there. The path contains only the source type. Choose the endpoint and enter credentials only in the trusted desktop workflow. The website cannot test your server or read your desktop connections.
+
+[![GENOME Connections gallery with local, network and object storage options](images/workspace-connections.jpg)](https://este729z.github.io/genome-early-access/#connections)
 
 For connected storage, [download GENOME](README.md#desktop-availability), open **Connections** in the installed application and choose the source type. Use only authorized, read-only access. Start with a small scope, test access, run an assessment and inspect a finding against its evidence.
 
