@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Check S3, Azure and GCS exports and exact evidence
+      - name: Verify scoped size questions, chart drill-down and original rows
         shell: bash
         run: |
           set -euo pipefail
@@ -27,31 +27,33 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            for (const [format,source,path,field] of [
-              ['s3',{Name:'demo',Contents:[{Key:'archive/old',Size:500},{Key:'archive/report',Size:199}]},'Contents[1]','"Size": 199'],
-              ['azure',[{name:'archive/report',properties:{contentLength:199}}],'[0]','"contentLength": 199'],
-              ['gcs',{items:[{bucket:'finance',name:'archive/report',size:'9007199254740993'}]},'items[0]','"size": "9007199254740993"']
-            ]) {
-              await page.goto(base+'#connections-'+format);
-              const submit=obj=>page.setInputFiles('#cxObjectFile',{name:format+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});
-              if(format==='s3'){
-                await submit({...source,IsTruncated:true});
-                await page.waitForSelector('#cxObjectReview [role=alert]');
-                assert.equal(await page.locator('[data-own=cxLoadObjectList]').count(),0);
-              }
-              await submit(source);
-              await page.locator('[data-own=cxInspectObjectList]').click();
-              assert.equal(await page.locator('#cxObjectReview pre').textContent(),JSON.stringify(source));
-              await page.locator('[data-own=cxLoadObjectList]').click();
-              await page.waitForSelector('#detail[open] #listingReview');
-              await page.locator('#inventoryFilter').fill('report');
-              await page.locator('#inventoryMatches [data-own^="inventoryRow:"]').click();
-              const evidence=await page.locator('#listingSource').innerText();
-              assert.ok(evidence.includes(path)&&evidence.includes(field)&&evidence.includes('archive/report'),evidence);
-              console.log(format,'source verified',path);
-              await page.locator('#detail .close').click();
-            }
+            await page.goto(base+'#mine');
+            const csv='Bucket,Path,Bytes\nOps,Finance/May/Plan.PDF,1073741825\nOps,Finance/May/Copy.pdf,1073741824\nOps,Finance/June/Receipt.pdf,9007199254740993\nElse,Finance/May/Other.pdf,1073741825\nOps,Finance/.hidden,1073741827\nOps,Finance/May/table.csv,1073741826\nOps,finance/Plan.pdf,1073741826\n';
+            await page.setInputFiles('#choose',{name:'inventory.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+            await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
+            await page.locator('[data-own="invStudyAsk:extensions"]').click();
+            const result=page.locator('#inventoryStudyResult');
+            assert.match(await result.innerText(),/7 accepted records/);
+            await page.fill('#dxQuestion','Storage by file type over 1 GiB under “Finance/” in bucket "Ops"?');
+            await page.locator('#dxAskSelected button[type=submit]').click();
+            await page.waitForFunction(()=>document.querySelector('#inventoryStudyResult').innerText.includes('4 accepted records'));
+            const group=result.locator('.invSuffix [data-own="invStudyGroup:0"]');
+            assert.match(await group.innerText(),/9,007,200,328,482,818 bytes/);
+            await group.click();
+            assert.doesNotMatch(await result.innerText(),/Copy\.pdf|Other\.pdf|table\.csv/);
+            await result.locator('[data-own="invStudyChildren:0"]').click();
+            await result.locator('[data-own="invStudyGroup:1"]').click();
+            await result.locator('[data-own="invStudyRow:1"]').click();
+            const source=await page.locator('#detail[open] #listingSource').innerText();
+            assert.ok(source.includes('Finance/May/Plan.PDF')&&source.includes('1073741825'),source);
+            await page.locator('#detail .close').click();
+            await page.setViewportSize({width:390,height:844});
+            await result.locator('[data-own="invStudyUp:0"]').click();
+            await result.locator('[data-own="invStudyBack:0"]').click();
+            await group.waitFor();
+            assert.ok(await group.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
             assert.deepEqual(errors,[]);
+            console.log('Verified file type, exclusive GiB filter, case-sensitive prefix, bucket, source record and mobile chart.');
           } finally { await browser.close(); }
           JS
       - name: Verify literal Ask evidence and follow-up scope
