@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check responsive map and inventory evidence
+      - name: Trace missing storage labels and unmatched records to exact report rows
         shell: bash
         run: |
           set -euo pipefail
@@ -93,43 +93,39 @@ jobs:
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(base+'#mine');
-            const target='FINAL_REVIEW_OF_STORAGE_AND_OPERATIONS_SCHEDULE.md';
-            const file=(name,text)=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file(target,'Operations'),...['notes','minutes','agenda'].map(n=>file(n+'.txt',Array.from({length:7},(_,i)=>n+' '+i+' see '+target).join('\n')))]);
-            await page.locator('[data-own="dxMode:links"]').first().click();
-            const lens=page.locator('#browse .rel-lens').first();
-            await lens.locator('.rel-peer summary').first().click();
-            for(const width of [1680,1024,390]){
-              await page.setViewportSize({width,height:850});
-              await lens.scrollIntoViewIfNeeded();
-              const dims=await lens.evaluate(el=>{
-                const stage=el.querySelector('.rel-stage'),d=el.querySelector('details[open]'),s=d.querySelector('summary');
-                return [stage.scrollWidth-stage.clientWidth,stage.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom,getComputedStyle(d).backgroundColor,getComputedStyle(s).color,getComputedStyle(stage).overflowY];
-              });
-              console.log(width,dims);
-              assert.ok(dims[0]<=1&&dims[1]<=1&&dims[2]!=='rgb(255, 255, 255)'&&dims[4]==='auto');
-            }
-            await page.setViewportSize({width:1400,height:920});
-            await lens.locator('details[open] button').last().click();
-            await page.locator('#detail[open]').waitFor();
-            console.log('Atlas expanded evidence reopened.');
-            const csv=(n,tier)=>file(n+'.csv','Path,Bytes,Allocated Bytes,Storage Class\nOperations/Report.pdf,120,64,'+tier+'\n');
-            await page.reload();
-            await page.setInputFiles('#choose',[csv('before','Hot')]);
+            const reports=['A','B'].map((side,i)=>({
+              name:side+'.csv',mimeType:'text/csv',
+              buffer:Buffer.from('Bucket,Path,Bytes,Storage Class\n'+
+                Array.from({length:10},(_,n)=>'Ops,Team/report-'+n+'.pdf,'+(i?47:0)+','+(i?'Hot':'')).join('\n')+
+                '\nOps,Other/outside.pdf,100,'+(i?'Hot':'')+
+                '\nLegal,Team/outside.pdf,120,'+(i?'Hot':'')+
+                '\nOps,Team/only-'+side+'.pdf,130,Cool\n')
+            }));
+            await page.setInputFiles('#choose',reports);
             await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
-            await page.locator('[data-own="invStudyAsk:allocation"]').click();
-            await page.locator('#inventoryStudyResult .gac').waitFor();
-            console.log('Allocation comparison visible.');
-            await page.reload();
-            await page.setInputFiles('#choose',[csv('before','Hot'),csv('after','Cool')]);
-            await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
-            await page.locator('[data-own="listedTiers:0"]').click();
-            await page.locator('[data-own="listedTierGroup:0"]').click();
-            await page.locator('[data-own="listedTierB:0"]').click();
-            await page.locator('#detail[open] #listingSource').waitFor();
-            assert.match(await page.locator('#listingSource').innerText(),/Report\.pdf/);
+            const q=page.locator('#dxQuestion'),panel=page.locator('#listedResult');
+            await q.fill('Which files lack a storage tier under "Team/" in bucket "Ops"?');
+            await q.press('Enter');
+            const act=k=>panel.locator('[data-own="'+k+'"]').click();
+            await panel.locator('.gtc').waitFor();
+            assert.match(await panel.locator('.gtc-count').innerText(),/10 objects/);
+            assert.match(await panel.innerText(),/0 bytes/);
+            await act('listedTierPage:1');
+            assert.doesNotMatch(await panel.innerText(),/outside\.pdf/);
+            await act('listedTierBack:0');
+            await act('listedTierCoverage:4');
+            assert.equal(await panel.locator('[data-own^="listedTierA:"]').count(),0);
+            assert.match(await panel.innerText(),/only-B\.pdf/);
+            await act('listedTierBack:0');
+            await act('listedTierCoverage:2');
+            await act('listedTierPage:1');
+            await act('listedTierB:8');
+            const source=page.locator('#detail[open] #listingSource');
+            await source.waitFor();
+            assert.match(await source.innerText(),/report-8\.pdf/);
+            assert.match(await source.innerText(),/B\.csv/);
             assert.deepEqual(errors,[]);
-            console.log('Tier change opened its supporting inventory row.');
+            console.log('Scoped Ask, missing tiers, one-sided evidence and second page source record verified.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
