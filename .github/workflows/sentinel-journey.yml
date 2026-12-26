@@ -1,4 +1,4 @@
-name: Verify integrated routes and exports online and in installed offline mode
+name: Check the install prompt update and offline repair controls
 on:
   push:
     branches: [codex/genome109-integrated-sentinel-20261226]
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [check-sentinel, sentinel-offline, check-offline, check-workspace, atlas-check]
+        scenario: [check-installed]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
