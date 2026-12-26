@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Verify Reports selection and reopen the exact largest file
+      - name: Ask a scoped question through Investigations and review the included files
         shell: bash
         run: |
           set -euo pipefail
@@ -28,23 +28,33 @@ jobs:
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(base+'#mine');
-            const data=[['Alpha.txt','A small file'],['Bravo.txt','This is the larger file of the pair.'],['Charlie.txt','A large third file that is outside the two-file scope and must not appear.']];
+            const data=[['Alpha.txt','Amber renewal pending'],['Bravo.txt','Budget renewal pending'],['Charlie.txt','Renewal pending outside the scope.']];
             await page.setInputFiles('#choose',data.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
             await page.waitForFunction(()=>document.body.textContent.includes('Discovery used 3 files'));
             const pick=page.locator('[data-own^="dxPick:"]');
             assert.equal(await pick.count(),3);
             await pick.nth(0).click();
             await pick.nth(1).click();
-            await page.click('#gnav [data-nav=reports]');
-            await page.locator('.rpDesk').waitFor();
-            const files=await page.locator('.rpDesk .rpName').allTextContents();
-            assert.equal(files.length,2);
-            const sizes=files.map(n=>data.find(([name])=>n===name)[1].length);
-            assert(sizes[0]>sizes[1]);
-            assert.match(await page.locator('.rpStats').innerText(),new RegExp((sizes[0]+sizes[1])+' B'));
-            await page.locator('.rpLink').first().click();
+            await page.click('#gnav [data-nav=investigations]');
+            await page.locator('.invDesk').waitFor();
+            assert.match(await page.locator('.invHead').innerText(),/2 files selected/);
+            await page.click('[data-own="invGo:ask"]');
+            await page.fill('#dxQuestion','Which files mention “renewal”?');
+            await page.locator('#dxAskSelected [type=submit]').click();
+            await page.locator('#localAnswer').waitFor();
+            assert.match(await page.locator('#dxAskLabel').innerText(),/2 chosen files/);
+            await page.click('.asScope summary');
+            const sources=page.locator('#askScopeList [data-own^="asFile:"]');
+            assert.equal(await sources.count(),2);
+            const answer=await page.locator('#localAnswer').innerText();
+            for(const [name] of data)assert.equal(answer.includes(name),(await page.locator('#askScopeList').innerText()).includes(name));
+            await sources.first().click();
             await page.locator('#detail[open]').waitFor();
-            assert((await page.locator('#detail').innerText()).includes(files[0]));
+            await page.keyboard.press('Escape');
+            await page.goBack();
+            await page.locator('.invDesk').waitFor();
+            await page.click('[data-own="invGo:preflight"]');
+            assert(await page.locator('#preflight').evaluate(el=>el.open));
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
