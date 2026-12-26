@@ -8726,7 +8726,7 @@ async function loadObjectBatch(box,pending){
  studyIds.clear();
  for(const item of selected)studyIds.add(item.id);
  reviewOffset=0;reviewTerm='';studyOpen=true;impactId=null;
- render();studyControls(false);showRecordRoute();
+ render();studyControls(true);showRecordRoute();
  listingAction(entries.length===2?'listedCompare:0':'listedSeriesStart:all');
 }
 function objectReview(state,h){const s=state||{},e=v=>h(String(v??'')),g=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,','),P={s3:'Amazon S3 ListObjectsV2 (or compatible)',gcs:'Google Cloud Storage objects.list',azure:'Azure CLI blob list'};const fb=b=>{b=typeof b==='bigint'&&b>0n?b:0n;const u=['bytes','KiB','MiB','GiB','TiB','PiB'];let i=0,d=1n;while(i<5&&b>=d*1024n){d*=1024n;i++}if(!i)return g(b)+' bytes';const v=b*10n/d;return (v/10n)+'.'+(v%10n)+' '+u[i]+' ('+g(b)+' bytes)'};const c=`<button type='button' class='cxSecondary' data-own='cxCancelObjectList'>Dismiss</button>`;const hd=`<div><h3>Object listing review</h3><p class='cxFile'>Source file: <code>${e(s.name)}</code></p></div>`;if(s.error)return `<section class='cxObjectReview cxErr' role='alert'>${hd}<p>Could not read this listing: ${e(s.error)}</p><div class='cxActs'>${c}</div></section>`;const dis=s.busy?' disabled':'';const ex=(Array.isArray(s.examples)?s.examples:[]).slice(0,5).map(x=>`<li><code>${e(x&&x.path)}</code><span>${e(x&&x.bytes)} B</span></li>`).join('');return `<section class='cxObjectReview' aria-busy='${s.busy?'true':'false'}'>${hd}<dl><dt>Format</dt><dd>${e(P[s.provider]||s.provider||'Unknown')}</dd><dt>Contents</dt><dd>The JSON stays in this tab. No object contents are retrieved.</dd><dt>Paths</dt><dd>${e(g(Math.max(0,Math.floor(Number(s.count)||0))))}</dd><dt>Logical bytes</dt><dd>${e(fb(s.bytes))}</dd></dl>${ex?`<p class='cxSub'>Examples</p><ul class='cxEx'>${ex}</ul>`:''}<p class='cxNote'><strong>Scope may differ from the whole bucket.</strong> This export reflects only the prefix, filters and pages captured when it was downloaded. Objects not listed here may still exist; absence never means deletion.</p>${s.busy?`<p class='cxBusy' role='status'>Working locally…</p>`:''}<div class='cxActs'><button type='button' data-own='cxLoadObjectList'${dis}>Analyze listing</button><button type='button' class='cxSecondary' data-own='cxInspectObjectList'${dis}>Inspect original JSON</button>${c}</div></section>`}
@@ -24942,6 +24942,13 @@ function studyControls(preserve=false){
  for(const id of studyIds)if(!directoryModel.parentByFile.has(id))studyIds.delete(id);
  if(!files.length){studyOpen=false;reviewOffset=0;reviewTerm='';reviewRecords=[]}
  const prior=box.investigation;
+ // Finishing discovery replaces the graph and timeline, but cannot change
+ // report calculations bound to the same ordered files and mappings.
+ const reports=preserve&&studyOpen&&!session&&prior?.open&&prior.check!==inspector&&
+  prior.model===directoryModel&&sameWorkspaceFiles(prior.files,files)&&
+  prior.reports?.every(([map,read],i)=>map===exportMap(files[i])&&read===objectReading(files[i]))?
+  box.querySelector('#listedResult,#inventoryStudyResult'):null;
+ const focused=reports?.contains(document.activeElement)?document.activeElement:null;
  // Explorer sorting, folder navigation and graph mode are independent of the
  // running investigation. Keep its actual controls and in-flight reads alive.
  if(preserve&&!session&&!box.hidden&&files.length&&prior&&prior.model===directoryModel&&
@@ -24955,10 +24962,14 @@ function studyControls(preserve=false){
  const review=box.querySelector('details')?.open,question=box.querySelector('#dxQuestion')?.value;const projOpen=plxProjSnap(box);
  const answers=[['timeline','Timeline'],['deadlines','Deadlines'],['sensitive','Sensitive data'],['copies','Duplicates'],['references','References'],['conflicts','Date conflicts'],['ledger','Compare records']];
  box.innerHTML=selectionTray(records,h,fmt)+(studyOpen?'<div class="dx-study" tabindex="-1"><form id="dxAskSelected" class="dx-question"><label for="dxQuestion">Ask about these '+files.length+' files</label><input type="text" maxlength="600" id="dxQuestion" autocomplete="off" required placeholder="Find “renewal” or show deadlines by 2028-06-30"><button type="submit" class="primary">Ask selection</button></form><div class="actions">'+answers.slice(0,files.length===1?3:answers.length).map(([id,name])=>button('dxQuery:'+id,name,'secondary')).join('')+cpEntry(files,'study')+(files.length>1&&!inspector&&((scanError&&!dateIndex)||dateIndex&&(referenceScanLimited||files.length<items.length||files.some(f=>f.text?.length>32000)))?button('dxCheckLinks',dateIndex?'Check selected links':'Retry links in these files','secondary')+'<span id="dxLinkStatus" role="status"></span>':'')+'</div>'+listingComparisonEntry(files)+migrationStudy()+decisionView(files)+selectedOrigins(records,h,fmt)+renderTableComparison(files)+dxRrcSection(files,h)+dxGapSection(files)+impactStudio(files)+businessBrief(files)+aiStudio(files)+'<div id="dxStudyRoutes">'+directoryRoutes(files,true)+'</div>'+(files.length>1?'<div id="dxProjects" class="dx-projects"></div>':'')+(files.length<items.length&&!inspector&&dateIndex?button('dxCross','Check links to other loaded files','secondary')+'<div id="dxCrossResults" tabindex="-1" aria-live="polite"></div>':'')+'</div>':'');
+ if(reports?.hasChildNodes()){
+  box.querySelector('#'+reports.id)?.replaceWith(reports);
+  if(focused?.isConnected)focused.focus({preventScroll:true});
+ }
  const routes=box.querySelector('#dxStudyRoutes');if(routes)routes.linkSource=studyLinkSource(files);
  const details=box.querySelector('details');if(details&&review)details.open=true;refreshProjectLens();plxProjRestore(box,projOpen);dxRrcBind(box);dxGapBind(box);decisionMount(box,files);
  if(question&&studyOpen&&prior&&sameWorkspaceFiles(prior.files,files)&&box.querySelector('#dxQuestion'))box.querySelector('#dxQuestion').value=question;
- box.investigation={model:directoryModel,open:studyOpen,index:dateIndex,refs:referenceHits,check:inspector,files:workspaceBinding(files)};
+ box.investigation={reports:files.length<=12&&files.every(hasInventoryHeader)?files.map(f=>[exportMap(f),objectReading(f)]):null,model:directoryModel,open:studyOpen,index:dateIndex,refs:referenceHits,check:inspector,files:workspaceBinding(files)};
 }
 function directoryFileRow(x,n,g,flat){
  const p=directoryModel.parentByFile.get(x.id);
@@ -32096,7 +32107,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'cloud-inventory-history-1';
+  const expectedRelease = 'cloud-inventory-history-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
