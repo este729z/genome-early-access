@@ -8388,6 +8388,62 @@ function objectInventory(text,format){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={objectInventory};
 
+function azureSnapshot(packet,parse=objectInventory){
+ if(!packet||typeof packet.json!=='string'||packet.json.length>131072||
+    typeof packet.account!=='string'||!/^[a-z0-9]{3,24}$/.test(packet.account)||
+    typeof packet.container!=='string'||!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(packet.container)||
+    packet.container.includes('--')||typeof packet.prefix!=='string'||packet.prefix.length>256||
+    /[\x00-\x1f\x7f\ud800-\udfff]/u.test(packet.prefix))throw Error('scope');
+ const parsed=parse(packet.json,'azure');
+ const clean=JSON.stringify(parsed.rows.slice(1).map(([name,bytes])=>{
+  if(!name.startsWith(packet.prefix))throw Error('prefix');
+  return {name,properties:{contentLength:bytes}};
+ }));
+ if(clean!==packet.json||encodeURIComponent(clean).replace(/%../g,'x').length>131072)throw Error('record');
+ return {label:packet.account+'/'+packet.container,filter:packet.prefix,text:clean};
+}
+// Saved exports carry user-supplied metadata, never proof of authentication.
+function savedListing(text,format,parse=objectInventory){
+ if(typeof text!=='string'||text.length>131072||encodeURIComponent(text).replace(/%../g,'x').length>131072)throw Error('limit');
+ const raw=JSON.parse(text);
+ if(format==='azure'&&raw?.genomeAzure===1){
+  const {account,container,prefix,blobs}=raw;
+  if(JSON.stringify({genomeAzure:1,account,container,prefix,blobs})!==text)throw Error('ambiguous');
+  const packet={account,container,prefix,json:JSON.stringify(blobs)};
+  const {label,filter}=azureSnapshot(packet,parse);
+  const result=parse(packet.json,format);
+  result.rootKey='blobs';
+  return {result,scope:{format,label,filter,saved:true}};
+ }
+ const result=parse(text,format);
+ const source=format==='s3'?raw.Name:null;
+ const filter=format==='s3'?raw.Prefix:format==='gcs'?raw.prefix:undefined;
+ if(filter!==undefined&&(typeof filter!=='string'||filter.length>1024||/[\x00-\x1f\x7f\ud800-\udfff]/u.test(filter)||
+    result.rows.slice(1).some(row=>!row.at(-2).startsWith(filter))))throw Error('prefix');
+ const locations=format==='gcs'?[...new Set(result.rows.slice(1).map(row=>row[0]))].sort():source?[source]:[];
+ const scope=locations.length||filter!==undefined?{format,label:locations.length>1?JSON.stringify(locations):locations[0]||null,filter:filter??null,saved:true,locations}:null;
+ return {result,scope};
+}
+function listingOrigin(file,read=objectReading){
+ const r=read(file),s=r?.scope;
+ return {name:file.path||file.name,provider:({s3:'S3',azure:'Azure Blob',gcs:'Google Cloud Storage'})[r?.format]||r?.format||'Table',
+  location:s?.label??null,prefix:s?.filter??null};
+}
+function unknownListingScope(files,read=objectReading){
+ return files.some(file=>{
+  const r=read(file);
+  return !!r&&(!r.scope?.label||r.scope.filter==null);
+ });
+}
+function sameListingScope(files,read=objectReading){
+ const key=file=>{
+  const r=read(file),s=r?.scope;
+  return JSON.stringify([s?.format||r?.format||'',s?.locations??(s?.label?[s.label]:[]),s?.filter??null]);
+ };
+ return new Set(files.map(key)).size<=1;
+}
+if(typeof module!=='undefined')module.exports={azureSnapshot,savedListing,sameListingScope,unknownListingScope,listingOrigin};
+
 function objectReview(state,h){const s=state||{},e=v=>h(String(v??'')),g=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,','),P={s3:'Amazon S3 ListObjectsV2 (or compatible)',gcs:'Google Cloud Storage objects.list',azure:'Azure CLI blob list'};const fb=b=>{b=typeof b==='bigint'&&b>0n?b:0n;const u=['bytes','KiB','MiB','GiB','TiB','PiB'];let i=0,d=1n;while(i<5&&b>=d*1024n){d*=1024n;i++}if(!i)return g(b)+' bytes';const v=b*10n/d;return (v/10n)+'.'+(v%10n)+' '+u[i]+' ('+g(b)+' bytes)'};const c=`<button type='button' class='cxSecondary' data-own='cxCancelObjectList'>Dismiss</button>`;const hd=`<div><h3>Object listing review</h3><p class='cxFile'>Source file: <code>${e(s.name)}</code></p></div>`;if(s.error)return `<section class='cxObjectReview cxErr' role='alert'>${hd}<p>Could not read this listing: ${e(s.error)}</p><div class='cxActs'>${c}</div></section>`;const dis=s.busy?' disabled':'';const ex=(Array.isArray(s.examples)?s.examples:[]).slice(0,5).map(x=>`<li><code>${e(x&&x.path)}</code><span>${e(x&&x.bytes)} B</span></li>`).join('');return `<section class='cxObjectReview' aria-busy='${s.busy?'true':'false'}'>${hd}<dl><dt>Format</dt><dd>${e(P[s.provider]||s.provider||'Unknown')}</dd><dt>Contents</dt><dd>The JSON stays in this tab. No object contents are retrieved.</dd><dt>Paths</dt><dd>${e(g(Math.max(0,Math.floor(Number(s.count)||0))))}</dd><dt>Logical bytes</dt><dd>${e(fb(s.bytes))}</dd></dl>${ex?`<p class='cxSub'>Examples</p><ul class='cxEx'>${ex}</ul>`:''}<p class='cxNote'><strong>Scope may differ from the whole bucket.</strong> This export reflects only the prefix, filters and pages captured when it was downloaded. Objects not listed here may still exist; absence never means deletion.</p>${s.busy?`<p class='cxBusy' role='status'>Working locally…</p>`:''}<div class='cxActs'><button type='button' data-own='cxLoadObjectList'${dis}>Analyze listing</button><button type='button' class='cxSecondary' data-own='cxInspectObjectList'${dis}>Inspect original JSON</button>${c}</div></section>`}
 const objectReadings=new WeakMap();
 function objectImport(format){
@@ -8407,12 +8463,17 @@ document.addEventListener('change',async event=>{
   if(!/\.json$/i.test(file.name)||file.size>131072)throw Error('limit');
   const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
   if(!box.isConnected||box.pending!==ticket)return;
-  const result=objectInventory(text,format);
-  Object.assign(ticket,{file,result,text});
-  box.innerHTML=objectReview({...result,name:file.name,provider:format},h);
+  const {result,scope}=savedListing(text,format);
+  Object.assign(ticket,{file,result,text,scope});
+  box.innerHTML=objectReview({...result,name:file.name,provider:scope?.format==='azure'?'Saved Azure Blob listing':format},h);
+  if(scope){
+   const notice=document.createElement('p');
+   notice.textContent='Exported location · '+(scope.label||'Unknown')+' · '+(scope.filter===null?'Unknown prefix':scope.filter?'Prefix '+JSON.stringify(scope.filter):'No prefix filter');
+   box.prepend(notice);
+  }
  }catch(error){
   if(!box.isConnected||box.pending!==ticket)return;
-  const reason=({limit:'Choose a .json file up to 128 KiB with up to 1,500 objects.',partial:'Choose a complete listing without page tokens, grouping or encoded keys.',ambiguous:'Repeated fields or object paths could double-count storage. Choose a unique listing.',number:'An inexact number could change a size. Export whole bytes.'})[error.message];
+  const reason=({prefix:'The prefix does not match the object paths. Check the scope of the export.',limit:'Choose a .json file up to 128 KiB with up to 1,500 objects.',partial:'Choose a complete listing without page tokens, grouping or encoded keys.',ambiguous:'Repeated fields or object paths could double-count storage. Choose a unique listing.',number:'An inexact number could change a size. Export whole bytes.'})[error.message];
   box.innerHTML=objectReview({name:file.name,error:reason||'Use the indicated JSON format with object names and whole byte sizes.'},h);
  }
  box.focus();
@@ -8437,7 +8498,12 @@ async function objectAction(what){
  if(item.text!==text||item.coverage!=='full'||item.searchText!=null&&item.searchText!==text){
   status='The full export could not be confirmed. No object totals were added.';render();return
  }
- objectReadings.set(item,{...result,text});
+ const scope=pending.scope;
+ if(scope){
+  if(scope.format==='azure'&&scope.label)result.rows=result.rows.map((row,i)=>[i?scope.label:'Container',...row]);
+  result.provider=(scope.saved?'Saved ':'')+result.provider+' · '+(scope.label||'Unknown location')+' · '+(scope.filter===null?'unknown prefix':scope.filter?'prefix '+JSON.stringify(scope.filter):'no prefix filter');
+ }
+ objectReadings.set(item,{...result,text,scope});
  render();openFile(item,undefined,undefined,new Set([item.id]));
 }
 
@@ -26659,7 +26725,7 @@ function inventoryRecord(index){
   const record=(key?source[key]:source)[index-1];
   panel.innerHTML='<h3>'+h(current.file.path)+' · '+h(key)+'['+(index-1)+']</h3>'+
    (key==='Contents'&&source.Name?'<p>Bucket (Name) · <code>'+h(source.Name)+'</code></p>':'')+
-   '<p>Original listing record, formatted for reading</p><pre>'+h(JSON.stringify(record,null,2))+'</pre>';
+   (reading.scope?'<p>'+h(reading.provider)+'</p><p>'+'Source details supplied by the export'+'</p>':'<p>Original listing record, formatted for reading</p>')+'<pre>'+h(JSON.stringify(record,null,2))+'</pre>';
  }else panel.innerHTML='<h3>Record '+(index+1)+' · '+h(current.file.path)+'</h3><p>Header is record 1. Values are shown as listed.</p><dl>'+
   Array.from({length:Math.max(head.length,row.length)},(_,i)=>'<dt>'+h(head[i]||'Column '+(i+1))+'</dt><dd>'+(i<row.length?'<code>'+h(row[i])+'</code>':'<em>Missing field</em>')+'</dd>').join('')+'</dl>';
  panel.focus();panel.scrollIntoView({block:'nearest'});
@@ -26815,6 +26881,73 @@ function inventoryStudy(action,query){
  panel.focus();
 }
 
+function listingCoverageNote(files){
+ return unknownListingScope(files)?'<p class="cx-status">The exports omit a location or prefix. Compare only if you used the same source and filters. A path listed once does not prove a deletion.</p>':'';
+}
+function listingScopeNotice(rows, h) {
+  var list = Array.isArray(rows) ? rows.slice(0, 12) : [];
+  var extra = Array.isArray(rows) && rows.length > 12 ? rows.length - 12 : 0;
+  var hasUnknown = false;
+
+  function text(value, fallback) {
+    return value === null || value === undefined ? fallback : h(String(value));
+  }
+
+  function prefixText(prefix) {
+    if (prefix === null || prefix === undefined) {
+      hasUnknown = true;
+      return 'unknown';
+    }
+    var p = String(prefix);
+    if (p === '') {
+      return '<code>""</code> (no prefix filter)';
+    }
+    return '<code><bdi>' + h(JSON.stringify(p)) + '</bdi></code>';
+  }
+
+  var items = list.map(function (row) {
+    row = row || {};
+    if (row.location === null || row.location === undefined) {
+      hasUnknown = true;
+    }
+    return '<li>' +
+      '<strong>' + text(row.name, 'Unnamed export') + '</strong>' +
+      ' (' + text(row.provider, 'unknown provider') + ')' +
+      '<dl>' +
+      '<dt>Source location</dt><dd>' +
+      (row.location === null || row.location === undefined
+        ? 'unknown'
+        : '<code>' + h(String(row.location)) + '</code>') +
+      '</dd>' +
+      '<dt>Prefix</dt><dd>' + prefixText(row.prefix) + '</dd>' +
+      '</dl>' +
+      '</li>';
+  }).join('');
+
+  var html = '<section role="status"><h2>Check the source and prefix</h2><p>These listings may cover different objects. No changes were calculated.</p>';
+  if (items) {
+    html += '<h3>Exports included</h3><ul>' + items + '</ul>';
+  } else {
+    html += '<p>No export details were provided.</p>';
+  }
+
+  if (extra > 0) {
+    html += '<p>' + h(String(extra)) + ' more ' +
+      (extra === 1 ? 'export is' : 'exports are') + ' not shown.</p>';
+  }
+
+  if (hasUnknown) {
+    html += '<p>Some locations or prefixes are unknown, so their scope cannot be confirmed.</p>';
+  }
+
+  html += '<h3>What to do next</h3>' +
+    '<p>Re-export each listing from the same source location with the exact same prefix ' +
+    '(or with no prefix filter for all of them), then run the comparison again.</p>' +
+    '</section>';
+
+  return html;
+}
+
 function listingDeltaView(d,filters,esc){
 const K=[['all','All'],['larger','Larger in B'],['smaller','Smaller in B'],['first','Only in A'],['second','Only in B'],['equal','Same size']],P=12;
 const rows=d.rows||[],c=d.counts||{},f=filters||{};
@@ -26894,6 +27027,10 @@ function listingAction(action,query=null,initialFilter=null){
  const [kind,arg,row]=action.split(':');
  if(kind==='listedDrivers')return listingAction('listedCompare:0',listingQuestion('Which folders drove the change?'));
  if(kind==='listedCompare'||kind==='listedMoves'){
+  if(typeof sameListingScope==='function'&&!sameListingScope(files)){
+   panel.series=null;panel.comparison=null;
+   panel.innerHTML=listingScopeNotice(files.map(file=>listingOrigin(file)),h);panel.focus();return;
+  }
   const tables=files.map(file=>listingRows(file));
   if(!tables.every(Boolean)){
    panel.comparison=null;
@@ -26913,7 +27050,7 @@ function listingAction(action,query=null,initialFilter=null){
  const order=state.reverse?[1,0]:[0,1];
  const pair=order.map(i=>files[i]);
  const data=state.data??(state.data=compareListings(...order.map(i=>state.inputs[i])));
- const labels=(series?button('listedSeriesBack:0','← All snapshots','link')+
+ const labels=listingCoverageNote(pair)+(series?button('listedSeriesBack:0','← All snapshots','link')+
   button('listedDrivers:0','Which folders drove this change?','link')+button('listedMoves:0','Possible moves','link'):'')+pair.map((file,i)=>'<div><strong>'+(i?'B':'A')+'</strong> · '+button('listedSource:'+i,h(file.path)+(pair[0].path===pair[1].path?' · selection #'+file.id:''),'link')+'</div>').join('');
  if(kind==='listedSource'&&/^[01]$/.test(arg))return openFile(pair[Number(arg)],undefined,undefined,evidenceIds);
  if(data.error){
@@ -27065,6 +27202,10 @@ function listingSeriesCurrent(s,files){
 }
 
 function listingSeriesAction(action,files,panel) {
+  if(typeof sameListingScope==='function'&&!sameListingScope(files)){
+   panel.series=null;panel.comparison=null;
+   panel.innerHTML=listingScopeNotice(files.map(file=>listingOrigin(file)),h);panel.focus();return;
+  }
   const [op,arg,other]=action.split(':');
   let s=panel.series;
   const valid=listingSeriesCurrent(s,files);
@@ -27144,7 +27285,7 @@ function listingSeriesAction(action,files,panel) {
     return;
   }
   s.pair=null;panel.comparison=null;
-  panel.innerHTML=listingSeriesView(model,s.files,s.kind,s.page,h,runwayForm(s.files,h,arg==='runway'||!!s.plan?.open));
+  panel.innerHTML=listingCoverageNote(s.files)+listingSeriesView(model,s.files,s.kind,s.page,h,runwayForm(s.files,h,arg==='runway'||!!s.plan?.open));
   const next=panel.querySelector?.('.ls-plan');
   if(next){
     if(s.plan){
@@ -31361,7 +31502,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'desktop-downloads-1';
+  const expectedRelease = 'listing-coverage-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
