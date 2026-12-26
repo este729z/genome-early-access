@@ -20636,14 +20636,20 @@ function waveCheckTotals(result) {
   return [...waves.values()].sort((a,b)=>a.wave-b.wave);
 }
 
-function waveImpact(rows, edges, rootId) {
+// A multi-source walk attributes each referring file once to a nearest
+// exception. A cycle cannot inflate the affected count or reorder the plan.
+function waveMentionWalk(rows, edges, roots) {
   const live = new Map();
   for (const r of rows || []) {
     if (r && r.wave != null && !live.has(r.id)) live.set(r.id, r);
   }
 
-  const root = live.get(rootId);
-  if (!root || !WAVE_IMPACT_ROOT_KINDS.has(root.kind)) return [];
+  const queue=[];
+  for(const id of new Set(roots)){
+    if(WAVE_IMPACT_ROOT_KINDS.has(live.get(id)?.kind))queue.push({id,depth:0,root:id});
+  }
+  if(!queue.length)return [];
+  const count=queue.length;
 
   // Reverse adjacency: to -> outgoing edges of files that mention it (input order kept).
   const into = new Map();
@@ -20654,21 +20660,31 @@ function waveImpact(rows, edges, rootId) {
     list.push(e);
   }
 
-  const seen = new Set([rootId]);
-  const out = [];
-  let cur = rootId, depth = 0;
-
-  for (let i = -1; i < out.length; i++) {
-    if (i >= 0) ({ id: cur, depth } = out[i]);
+  const seen=new Set(queue.map(item=>item.id));
+  for(let i=0;i<queue.length;i++){
+    const {id:cur,depth,root}=queue[i];
     const list = into.get(cur);
     if (!list) continue;
     for (const e of list) {
       if (seen.has(e.from)) continue;
       seen.add(e.from);
-      out.push({ id: e.from, depth: depth + 1, edge: e });
+      queue.push({ id:e.from,depth:depth+1,edge:e,root });
     }
   }
-  return out;
+  return queue.slice(count);
+}
+function waveImpact(rows,edges,rootId){
+  return waveMentionWalk(rows,edges,[rootId]).map(({id,depth,edge})=>({id,depth,edge}));
+}
+function waveLinkedMatches(result,edges){
+  const rows=waveCheckRows(result);
+  const roots=waveExceptionSelection(rows).map(row=>row.id);
+  const matched=new Set(rows.filter(row=>row.wave!=null&&row.kind===(result.contentCheck?'identical':'match')).map(row=>row.id));
+  const matches=new Map();
+  for(const {id,depth,root} of waveMentionWalk(rows,edges,roots)){
+    if(matched.has(id))matches.set(id,{depth,root});
+  }
+  return matches;
 }
 
 // Rank only scheduled exceptions. Count a referring file once even if it
@@ -20692,7 +20708,7 @@ function waveReviewPriorities(rows, edges) {
   })).sort((a,b) => b.direct-a.direct || b.waves-a.waves || a.wave-b.wave || a.id-b.id);
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { waveImpact, waveReviewPriorities, waveExceptionSelection, waveCheckRows, waveCheckTotals };
+if (typeof module !== 'undefined' && module.exports) module.exports = { waveLinkedMatches, waveImpact, waveReviewPriorities, waveExceptionSelection, waveCheckRows, waveCheckTotals };
 
 'use strict';
 
@@ -20947,6 +20963,25 @@ function waveReport(result, files, detailed) {
       matchedBothTimes:delta.counts.unchanged};
     report.limits+=' Same source selection and destination folder name. The browser cannot confirm the same physical location or the cause of a change.';
   }
+  if(scope===null&&result.linkedMatches?.size){
+    const paths=new Map(result.rows.map(row=>[row.id,row]));
+    let linked=0;
+    for(const [id,item] of result.linkedMatches){
+      const row=paths.get(id),root=paths.get(item.root);
+      if(row?.wave==null||row.kind!==match||root?.wave==null||root.kind===match||
+         !Number.isSafeInteger(item.depth)||item.depth<1||item.depth>=result.rows.length)return null;
+      linked++;
+    }
+    report.matchesLinkedToExceptions=linked;
+    report.limits+=' Source mentions suggest possible impact. They do not establish a broken dependency or change the comparison status.'+
+      (result.referenceLimited?' Reference scanning was limited.':'');
+    if(detailed)result.rows.forEach((row,i)=>{
+      const link=result.linkedMatches.get(row.id);
+      if(!link)return;
+      const root=paths.get(link.root);
+      checks[i].nearestReferencedException={path:root.path,wave:root.wave,status:root.kind,steps:link.depth};
+    });
+  }
   if (scope === null) report.unplannedDestinationPaths = result.extra;
   if(content&&result.attempts>1){
     report.startedAt=result.startedAt;
@@ -20974,6 +21009,7 @@ function waveReportText(report) {
     ...(report.outerFolder ? ['Outer folder name ' + report.outerFolder] : []),
     '', report.matched+' of '+report.scheduled+' scheduled files matched. '+report.toReview+' need review.',
     report.reviewBytes+' of '+report.scheduledBytes+' scheduled logical bytes need review.',
+    ...(report.matchesLinkedToExceptions?[report.matchesLinkedToExceptions+' matched files linked to scheduled exceptions.']:[]),
     ...(prev?['Compared with '+prev.checkedAt+(prev.passes>1?' ('+prev.passes+' passes from '+prev.startedAt+')':''),
       prev.nowMatched+' now matched · '+prev.noLongerVerified+' no longer verified · '+prev.stillNeedsReview+' still need review · '+prev.matchedBothTimes+' matched both times']:[]),
     ...Object.entries(report.outcomes).map(([key,n]) => descriptions[key]+': '+n),
@@ -22473,9 +22509,12 @@ function preflightClick(action){
    const result=snap.checkResult, rows=waveCheckRows(result);
    const all=arg==='exceptions';
    const labels={...waveOutcomeLabels(result.contentCheck),...waveChangeLabels()};
-   if(!all&&!Object.hasOwn(labels,arg))return;
-   const issues=all?waveExceptionSelection(rows):waveGroupRows(rows,arg,result.baseline?waveChanges(result):null);
-   const group=all?(result.contentCheck?'Scheduled source files with folder check exceptions':'Scheduled source files with destination listing exceptions'):
+   const linked=arg==='linked'&&result.waveScope==null;
+   if(!all&&!linked&&!Object.hasOwn(labels,arg))return;
+   const matches=linked?waveLinkedMatches(result,migrationReferences(files,referenceHits).edges):null;
+   if(linked&&(matches.size!==result.linkedMatches?.size||[...matches].some(([id,m])=>result.linkedMatches.get(id)?.root!==m.root)))return;
+   const issues=linked?rows.filter(r=>matches.has(r.id)):all?waveExceptionSelection(rows):waveGroupRows(rows,arg,result.baseline?waveChanges(result):null);
+   const group=linked?'Source files with matches linked to copy exceptions':all?(result.contentCheck?'Scheduled source files with folder check exceptions':'Scheduled source files with destination listing exceptions'):
     (result.contentCheck?'Folder check':'Listing check')+' · '+labels[arg]+' · source files';
    const selected=new Set(issues.map(row=>row.id));
    if(!selected.size||selected.size!==issues.length||issues.some(row=>!ids.has(row.id)))return;
@@ -22695,6 +22734,19 @@ function waveImpactAction(kind,arg,panel,snap,files){
  const out=one('waveCheckResults'),result=snap.checkResult;
  if(!out||!result||!waveCheckCurrent(panel,snap,snap.plan)||!/^\d+$/.test(arg))return;
  const n=Number(arg),rows=result.rows;
+ if(kind==='waveImpactLinked'){
+  if(result.waveScope!=null)return;
+  const old=result.linkedMatches?.get(n);
+  const edges=migrationReferences(files,referenceHits).edges;
+  const fresh=waveLinkedMatches(result,edges).get(n);
+  if(!fresh||old?.root!==fresh.root||old.depth!==fresh.depth)return;
+  const root=rows.find(r=>r.id===fresh.root),affected=waveImpact(rows,edges,fresh.root);
+  const index=affected.findIndex(a=>a.id===n);
+  if(!root||index<0||affected[index].depth!==fresh.depth)return;
+  snap.impact={result,root,affected,page:Math.floor(index/6),linked:true,
+   returnPage:Math.floor(rows.filter(r=>result.linkedMatches.has(r.id)).findIndex(r=>r.id===n)/8)};
+  return waveImpactAction('waveImpactTrace',String(index),panel,snap,files);
+ }
  if(kind==='waveImpactOpen'){
   const scoped=waveCheckRows(result);
   const root=scoped.find(r=>r.id===n&&r.wave!=null&&WAVE_IMPACT_ROOT_KINDS.has(r.kind));
@@ -22706,7 +22758,7 @@ function waveImpactAction(kind,arg,panel,snap,files){
  const {root}=ctx;
  if(kind==='waveImpactClose'){
   snap.impact=null;
-  out.innerHTML=renderWaveCheck(result,root.kind,ctx.returnPage,h);
+  out.innerHTML=renderWaveCheck(result,ctx.linked?"linked":root.kind,ctx.returnPage,h);
   out.focus();return;
  }
  const edges=migrationReferences(files,referenceHits).edges;
@@ -22850,6 +22902,10 @@ function renderWaveCheck(result, kind, page, esc) {
   const rows = waveCheckRows(result);
   const delta=content && result.baseline ? waveChanges(result) : null;
   const changes=waveChangeLabels();
+  // The plan-wide view can trace across waves. Keep a single-wave
+  // view confined to that wave and never mix these into exception totals.
+  const linked=result.waveScope==null?result.linkedMatches:null;
+  const linkedView=kind==='linked'&&!!linked?.size;
   const transition=delta && Object.hasOwn(changes,kind);
   const comparePicker=content && result.waveScope==null && result.root && result.attempts ?
     '<details><summary>Check again after repairs</summary><label for="waveRepeat">Select the same destination folder again</label>'+
@@ -22870,12 +22926,12 @@ function renderWaveCheck(result, kind, page, esc) {
   const counts = Object.fromEntries(KINDS.map(k => [k, 0]));
   for (const r of rows) if (r && counts[r.kind] !== undefined) counts[r.kind]++;
   const exceptions = KINDS.filter(k => k !== 'match' && k !== 'identical' && k !== 'omitted');
-  if (!transition && !KINDS.includes(kind)) kind = exceptions.find(k => counts[k] > 0) || KINDS.find(k=>counts[k]) || 'match';
+  if (!linkedView && !transition && !KINDS.includes(kind)) kind = exceptions.find(k => counts[k] > 0) || KINDS.find(k=>counts[k]) || 'match';
   const PER = 8;
-  const list = waveGroupRows(rows,kind,delta);
+  const list = linkedView?rows.filter(r=>linked.has(r.id)):waveGroupRows(rows,kind,delta);
   const groupBytes=list.reduce((n,row)=>n+BigInt(row.expected),0n);
   const groupAction=list.length?'<button type="button" class="secondary" data-own="waveCheckAsk:'+kind+'">Ask about '+list.length+' source '+(list.length===1?'file':'files')+' · '+groupBytes.toLocaleString('en')+' logical bytes</button>':'';
-  const caption=transition?changes[kind]:LABEL[kind];
+  const caption=linkedView?'Matches linked to exceptions':transition?changes[kind]:LABEL[kind];
   const before = r => {
     const prior=delta?.details.get(r.id)?.prior;
     if(!prior)return '';
@@ -22907,6 +22963,16 @@ function renderWaveCheck(result, kind, page, esc) {
 <button type="button" class="wc-src" data-own="waveImpactOpen:${esc(String(issue.id))}">Trace mentions of ${esc(String(issue.path))}</button>
 <p>${first.direct} scheduled file${first.direct===1?' mentions':'s mention'} this file directly${first.waves>1?' across '+first.waves+' waves':''}. ${priorities.length>1?'Ranked by distinct files mentioning each exception. ':''}Check the text before assuming a dependency.${result.referenceLimited?' Reference coverage is limited.':''}</p></div>` : '';
 
+  const linkedSummary=linked?.size?`<div class="wc-review"><strong>${linked.size} ${content?'byte':'size'} ${linked.size===1?'match has':'matches have'} links to files needing review</strong>
+  <p>Source text connects these files to an exception, directly or through other files. Check the references before switching systems.${result.referenceLimited?' Reference coverage is limited.':''}</p>
+  <button type="button" class="secondary" aria-pressed="${!!linkedView}" data-own="waveCheckFilter:linked">Review linked matches</button></div>`:'';
+  const byId=new Map(rows.map(row=>[row.id,row]));
+  const trace=row=>{
+    const link=linked?.get(row.id),root=link&&byId.get(link.root);
+    if(!root)return '';
+    return '<button type="button" class="secondary" data-own="waveImpactLinked:'+row.id+'">Trace '+link.depth+
+      (link.depth===1?' step':' steps')+' to '+esc(LABEL[root.kind])+' · <bdi>'+esc(root.path)+'</bdi></button>';
+  };
   const alternate = !selected && content && result.alternative;
   const folder = content && result.root ? '<p>Selected folder · <bdi>'+esc(result.root)+'</bdi> · '+
     (result.rootMode==='inside'?'Comparing inside this folder':'Including the outer folder name')+'</p>' : '';
@@ -22916,7 +22982,7 @@ function renderWaveCheck(result, kind, page, esc) {
     (alternate.mode==='inside'?'Compare inside this folder':'Include the outer folder name')+' and recheck</button></div>' : '';
   const body = shown.length ? shown.map(r => `<tr>
 <td data-l="File"><button type="button" class="wc-src" data-own="waveCheckSource:${esc(String(r.id))}">` +
-`<code>${esc(String(r.path))}</code></button>${r.wave!=null&&exceptions.includes(r.kind)?`<button type="button" class="secondary" data-own="waveImpactOpen:${esc(String(r.id))}">Trace possible impact${countsById.has(r.id)?' · '+countsById.get(r.id)+' direct':''}</button>`:""}</td>
+`<code>${esc(String(r.path))}</code></button>${r.wave!=null&&exceptions.includes(r.kind)?`<button type="button" class="secondary" data-own="waveImpactOpen:${esc(String(r.id))}">Trace possible impact${countsById.has(r.id)?' · '+countsById.get(r.id)+' direct':''}</button>`:trace(r)}</td>
 <td data-l="Plan">${wave(r)}${before(r)}</td>
 <td data-l="Expected">${fmtBytes(r.expected)}</td>
 <td data-l="Actual">${fmtBytes(r.actual)}${content && r.kind==='mismatch' && Number.isSafeInteger(r.firstDifference) ? '<br>First difference at byte '+(r.firstDifference+1).toLocaleString('en')+' (counting from 1)' : ''}</td>
@@ -22936,7 +23002,7 @@ ${content&&result.attempts>1?'<p>Retry results combined with earlier comparisons
 <p class="wc-sum"><strong>${checked} of ${scheduled.length} scheduled file${scheduled.length===1?'':'s'} ${content?'matched byte for byte':'matched by path and size'}</strong>
 ${needsReview.length?' · '+volumeLabel+' logical source bytes need review':''}
 ${selected?'':' · '+(rows.length-scheduled.length)+' held · '+extra+' destination path'+(extra===1?'':'s')+' outside this selection (names not shown)'}</p>
-${reviewAction}${review}<div class="wc-fs" role="group" aria-label="Filter by result">${filters}</div>
+${reviewAction}${review}${linkedSummary}<div class="wc-fs" role="group" aria-label="Filter by result">${filters}</div>
 ${groupAction}<div class="wc-tw"><table>
 <caption>${esc(caption)}: ${list.length} · page ${p + 1} of ${pages}</caption>
 <thead><tr><th scope="col">File</th><th scope="col">Plan</th><th scope="col">Expected</th>
@@ -22976,6 +23042,7 @@ function attachWavePriorities(result, files) {
  result.checkedAt=new Date().toISOString();
  const {edges}=migrationReferences(files,referenceHits);
  result.priorities=waveReviewPriorities(result.rows,edges);
+ result.linkedMatches=waveLinkedMatches(result,edges);
  result.referenceLimited=referenceScanLimited;
 }
 
@@ -26668,7 +26735,7 @@ function click(action){
  if(action==='refreshAskLinks')return refreshAskLinks();
  if(action==='retryPreviews')return retrySelectedPreviews();
  if(action==='retryDiscovery'||action==='stopDiscovery')return discoveryCommand(action);
- if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse):/.test(action))return preflightClick(action);
+ if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close|Linked)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse):/.test(action))return preflightClick(action);
  if(typeof action==='string'&&action.startsWith('aiStudio:'))return aiStudioClick(action);
  if(typeof action==='string'&&action.startsWith('bizImpact:'))return bizImpactClick(action);
  if(typeof action==='string'&&action.startsWith('bizBrief:'))return businessBriefClick(action);
@@ -29404,7 +29471,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'copy-cutover-calendar-1';
+  const expectedRelease = 'migration-linked-matches-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
