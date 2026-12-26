@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Verify object listing scope before comparing exported paths
+      - name: Check device handoff without contacting a local service
         shell: bash
         run: |
           set -euo pipefail
@@ -92,29 +92,26 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#connections-s3');
-            for(const prefix of ['East/','West/']){
-              await page.evaluate(()=>{location.hash='connections-s3'});
-              const name=prefix.slice(0,-1)+'.json';
-              const doc={Name:'reports',Prefix:prefix,IsTruncated:false,Contents:[{Key:prefix+'invoice.txt',Size:165}]};
-              await page.setInputFiles('#cxObjectFile',{name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))});
-              const review=page.locator('#cxObjectReview');
-              await review.locator('[data-own="cxLoadObjectList"]').waitFor();
-              assert.ok((await review.innerText()).includes(prefix));
-              await review.locator('[data-own="cxLoadObjectList"]').click();
-              await page.locator('#detail[open] #listingReview').waitFor();
-              await page.locator('#detail .close').click();
-            }
-            const pick=page.locator('[data-own^="dxPick:"]');
-            assert.equal(await pick.count(),2);
-            for(let i=0;i<2;i++)await pick.nth(i).click();
-            await page.locator('[data-own="dxStudy"]').click();
-            await page.locator('[data-own="listedCompare:0"]').first().click();
-            const result=page.locator('#listedResult');
-            const text=await result.innerText();
-            assert.ok(text.includes('East/')&&text.includes('West/')&&text.includes('No changes were calculated'),text.slice(0,200));
+            const local=[];
+            await page.route('http://127.0.0.1/**', route=>{local.push(route.request().url());return route.abort()});
+            await page.goto(base+'#connections-powerscale');
+            const links=page.locator('#cxPage a[href^="http://127.0.0.1:"]');
+            const targets=()=>links.evaluateAll(els=>els.map(el=>[el.href,el.rel]));
+            const expectPath=async path=>{
+              const pairs=await targets();
+              assert.deepEqual(pairs.map(p=>p[0]),[18082,8080].map(port=>'http://127.0.0.1:'+port+path));
+              assert.ok(pairs.every(p=>p[1].includes('noreferrer')&&p[1].includes('noopener')));
+            };
+            await expectPath('/genome/connections?create=powerscale');
+            await page.locator('#cxPage a[href="#download-powerscale"]').click();
+            await page.locator('.dl .dlInfo').first().waitFor();
+            await expectPath('/genome/connections?create=powerscale');
+            await page.evaluate(()=>location.hash='download');
+            await page.locator('.dlResume summary').click();
+            await expectPath('/genome/estate');
             assert.deepEqual(errors,[]);
-            console.log('Verified that cross-prefix S3 exports cannot produce a misleading change report.');
+            assert.deepEqual(local,[]);
+            console.log('Verified explicit port selection and type-only handoff with no automatic local requests.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
