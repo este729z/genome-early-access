@@ -4644,7 +4644,7 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 .dl a{color:var(--tqd);font-weight:650;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.08em}
 .dl a:hover{color:var(--ink);text-decoration-thickness:.14em}
 .dl :is(a,button,summary):focus-visible{outline:3px solid var(--tq);outline-offset:2px;border-radius:.375rem}
-.dlHero{display:grid;gap:.5rem;padding:clamp(.875rem,3cqi,1.5rem);border:1px solid var(--line);border-radius:1rem;background:linear-gradient(135deg,var(--mint),var(--bg) 70%),repeating-linear-gradient(90deg,transparent 0 23px,var(--mint2) 23px 24px);background-blend-mode:multiply;position:relative}
+.dlHero{display:grid;gap:.5rem;padding:clamp(.875rem,3cqi,1.5rem);border:1px solid var(--line);border-radius:1rem;background:linear-gradient(115deg,var(--mint),var(--bg));position:relative}
 .dlHero::after{content:"";position:absolute;inset:auto 1rem 0;block-size:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--tq),transparent)}
 .dlHero nav{display:flex;flex-wrap:wrap;gap:.375rem;margin-block-start:.25rem}
 .dl button{font:inherit;font-size:.8125rem;font-weight:700;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:.375rem .875rem;min-block-size:2.25rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
@@ -4661,7 +4661,7 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 .dl [data-picked="true"]{border-color:var(--tq);border-width:2px;box-shadow:0 0 0 4px var(--mint2);background:linear-gradient(var(--mint),var(--bg) 60%)}
 .dl [data-picked="true"]>small::after{content:" · Suggested";color:var(--ink);background:var(--mint2);padding:.1em .4em;border-radius:.25rem;margin-inline-start:.25em}
 .dl [data-picked="true"] a.dlGet{background:var(--tqd)}
-.dl details{border-block-start:1px dashed var(--line);padding-block-start:.5rem}
+.dl details{border-block-start:1px solid var(--line);padding-block-start:.5rem}
 .dl summary{cursor:pointer;font-size:.8125rem;font-weight:700;color:var(--ink);padding-block:.25rem;list-style-position:inside}
 .dl summary:hover{color:var(--tqd)}
 .dl details[open]>summary{margin-block-end:.375rem}
@@ -4669,14 +4669,31 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 .dlInfo ol{padding-inline-start:1.25rem;display:grid;gap:.375rem;color:var(--ink2)}
 .dlInfo ol li::marker{color:var(--tq);font-weight:800;font-family:ui-monospace,monospace}
 .dlPlatform>a,.dlInfo>a{justify-self:start}
-@container dl (min-width:560px){.dlPair{grid-template-columns:repeat(2,minmax(0,1fr))}.dlHero{padding-inline-end:30%}}
+@container dl (min-width:560px){.dlPair{grid-template-columns:repeat(2,minmax(0,1fr))}.dlHero{padding-inline-end:1.5rem}}
 @container dl (min-width:880px){.dl{gap:1.5rem}.dlBuild{padding:1.25rem}}
-@container dl (max-width:360px){.dlHero nav{display:grid;grid-template-columns:1fr}.dl button{border-radius:.5rem}.dl a.dlGet{justify-self:stretch}}
+@container dl (max-width:360px){.dlHero nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.dl button{border-radius:.5rem}.dl a.dlGet{justify-self:stretch}}
 @media (prefers-reduced-motion:reduce){.dl *{transition:none!important}}
 @media (forced-colors:active){.dl [data-picked="true"],.dl button[aria-pressed="true"]{outline:3px solid Highlight}}
 
-.dl [hidden]{display:none!important}.dl .dlHero{height:auto;text-align:left;align-items:start;justify-content:stretch;position:static}.dl .dlHero nav{position:static;background:none;width:auto;height:auto;padding:0}.dl .dlBuild h3{font-size:1.3rem}.dl .dlBuild code{white-space:normal;word-break:break-all}.dl small{letter-spacing:.05em}.dl details p{margin:.5rem 0}.dl [data-os]{scroll-margin-top:6rem}
+.dl [hidden]{display:none!important}.dl .dlHero{height:auto;text-align:left;align-items:start;justify-content:stretch;position:relative}.dl .dlHero nav{position:static;background:none;width:auto;height:auto;padding:0}.dl .dlBuild h3{font-size:1.3rem}.dl .dlBuild code{white-space:normal;word-break:break-all}.dl small{letter-spacing:.05em}.dl details p{margin:.5rem 0}.dl [data-os]{scroll-margin-top:6rem}
 @media(prefers-color-scheme:dark){.dl{--ink:#e7faf6;--ink2:#b4d0cf;--tqd:#80e7d5;--mint:#133736;--mint2:#244a4b;--line:#376263;--bg:#102528}.dl a.dlGet,.dl button[aria-pressed=true]{color:#092e31}}
+
+/* Isolate the entire disclosure, including its open state, from workspace defaults. */
+#cxPage .dl{border-radius:1rem;padding:clamp(.6rem,1.5vw,1.125rem);gap:1rem}
+#cxPage .dl :is(h1,h2,h3,summary,li){color:var(--ink);margin:0}
+#cxPage .dl :is(p,details p){color:var(--ink2)}
+#cxPage .dl :is(details,summary,details[open],details[open] summary){background:transparent;box-shadow:none}
+#cxPage .dl details{color:var(--ink);padding:.55rem 0 0;margin:.3rem 0 0;border:0;border-top:1px solid var(--line);border-radius:0}
+#cxPage .dl summary{padding:.3rem 0}
+#cxPage .dl .dlResume{padding:.6rem 1rem;background:var(--mint);border:0;border-radius:.65rem}
+#cxPage .dl .dlResume details{padding:0;margin:0;border:0}
+#cxPage .dl .dlHero{gap:.65rem}
+#cxPage .dl a:not(.dlGet),#cxPage .dl summary:hover{color:var(--tqd)}
+#cxPage .dl .dlBuild .dlGet{background:var(--ink);color:var(--bg);box-shadow:none}
+#cxPage .dl .dlBuild .dlGet:hover,#cxPage .dl .dlBuild[data-picked=true] .dlGet{background:var(--tqd);color:var(--bg)}
+#cxPage .dl button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+#cxPage .dl button[aria-pressed=true]::before{color:inherit}
+@media(prefers-color-scheme:dark){#cxPage .dl{color-scheme:dark;--ink:#eefaf7;--ink2:#c1dcde;--bg:#10272d;--mint:#18363c;--line:#41636a;--tqd:#85ead6}#cxPage .dl .dlHero{background:linear-gradient(115deg,#16443f,#123339)}}
 
 .ga .fp-lead,.fp-pair,.fp-strip{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
 .ga .fp-lead{background:#fff;color:#102d39;padding:22px clamp(14px,2vw,30px);align-items:center;border-block:1px solid #dce6ea}
@@ -7843,7 +7860,7 @@ function download(id){
  <p>Connect directly to storage, keep assessments and ask local AI about your documents.</p>
  <nav aria-label="Find your platform">${[['linux','Ubuntu'],['win','Windows'],['mac','macOS'],['other','Browser app']].map(([key,label])=>'<button type="button" aria-pressed="false" data-platform="'+key+'">'+label+'</button>').join('')}</nav>
  <p id="platformHint" role="status">Select your system to jump to its options.</p></div>
- ${provider?'<section class="dlInfo"><h2>Continue with '+h(provider.name)+'</h2><p>Start GENOME from Applications and sign in. If your own GENOME is running at 127.0.0.1:8080, open setup below. Otherwise choose Connections in the app.</p><a target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:8080/genome/connections?create='+encodeURIComponent(provider.kind)+'">Open setup in running GENOME ↗</a><p>Only the connection type carries over. Select your source again on desktop.</p><a href="#connections-'+provider.id+'">Back to connection guide</a></section>':`<section class="dlInfo"><details><summary>Already installed? Open GENOME Desktop</summary><p>Start GENOME from Applications and sign in. Use this link only if your own GENOME is running on 127.0.0.1:8080. Your files and questions stay in the browser.</p><a rel="noopener noreferrer" target="_blank" href="http://127.0.0.1:8080/genome/${workspace}">Open ${workspace==='estate'?'workspace':workspace} ↗</a></details></section>`}
+ ${provider?'<section class="dlInfo"><h2>Continue with '+h(provider.name)+'</h2><p>Start GENOME from Applications and sign in. If your own GENOME is running at 127.0.0.1:8080, open setup below. Otherwise choose Connections in the app.</p><a target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:8080/genome/connections?create='+encodeURIComponent(provider.kind)+'">Open setup in running GENOME ↗</a><p>Only the connection type carries over. Select your source again on desktop.</p><a href="#connections-'+provider.id+'">Back to connection guide</a></section>':`<section class="dlInfo dlResume"><details><summary>Already installed? Open GENOME Desktop</summary><p>Start GENOME from Applications and sign in. Use this link only if your own GENOME is running on 127.0.0.1:8080. Your files and questions stay in the browser.</p><a rel="noopener noreferrer" target="_blank" href="http://127.0.0.1:8080/genome/${workspace}">Open ${workspace==='estate'?'workspace':workspace} ↗</a></details></section>`}
  <section class="dlUbuntu" data-os="linux" tabindex="-1"><h2>Ubuntu 24.04 Desktop</h2>
  <p>Unsigned preview · Evaluation only. Check Settings → System → About for your processor.</p>
  <div class="dlPair">${builds}</div>
@@ -29630,7 +29647,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'desktop-center-3';
+  const expectedRelease = 'desktop-center-4';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
