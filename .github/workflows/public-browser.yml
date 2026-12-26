@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check interactive narrow Atlas paths with synthetic files
+      - name: Check shared sources and reverse direction on an Atlas path
         shell: bash
         run: |
           set -euo pipefail
@@ -94,34 +94,29 @@ jobs:
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('Decision.txt','Review Budget.txt for the planned spend.'),file('Budget.txt','See Contract.txt for terms.'),file('Contract.txt','Terms.'),file('Minutes.txt','Review Decision.txt before approval. Read Decision.txt again.'),file('Proposal.txt','See Decision.txt before sending to finance.')]);
+            await page.setInputFiles('#choose',[file('Budget.txt','Approved cost basis.'),file('Minutes.txt','Review Budget.txt before approval.'),file('Proposal.txt','See Budget.txt for pricing. Confirm Budget.txt before release.')]);
             await page.locator('[data-own="dxMode:links"]').first().click();
             const lens=page.locator('#browse .rel-lens').first();
-            const flow=lens.locator('.av-flow');
-            await flow.waitFor();
-            const map=lens.locator('.av-sketch');
-            await map.waitFor();
-            const capture=async label=>{
-              const thumb=await lens.screenshot({type:'jpeg',quality:54});
-              if(thumb.length<110000)console.log(label+'='+thumb.toString('base64'));
-            };
-            await capture('ATLAS_LAPTOP');
-            assert.equal(await map.locator('.av-files.av-citing button').count(),2);
-            assert.equal(await map.locator('.av-files.av-named button').count(),1);
-            await map.locator('.av-files.av-named button').click();
-            assert.match(await map.locator('.av-core').innerText(),/Budget\.txt/);
-            await lens.locator('[data-prev]').click();
+            const center=lens.locator('[data-center]');
+            await center.selectOption(await center.locator('option').filter({hasText:'Minutes.txt'}).getAttribute('value'));
+            await lens.locator('[data-trace]').click();
+            const route=lens.locator('.ars-route');
+            await route.waitFor();
+            assert.match(await lens.locator('.ars-reading').innerText(),/both mention Budget\.txt/);
+            assert.deepEqual(await route.locator('.ars-arrow').allTextContents(),['→','←']);
             await page.setViewportSize({width:390,height:844});
-            await capture('ATLAS_PHONE');
+            await route.locator('[data-route-stop="2"]').click();
+            const leg=lens.locator('[data-leg="2"]');
+            assert.ok(await leg.evaluate(el=>el===document.activeElement));
             assert.ok(await lens.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await map.locator('.av-citing button').filter({hasText:'Minutes.txt'}).click();
-            assert.match(await map.locator('.av-core').innerText(),/Minutes\.txt/);
-            await lens.locator('[data-atlas-jump="out"]').click();
-            await lens.locator('.rel-out details summary').click();
-            await lens.locator('.rel-out details[open] button').last().click();
-            assert.match(await page.locator('#detail[open] #proof-title').innerText(),/Minutes\.txt/);
+            await leg.locator('summary').click();
+            await leg.locator('details button').click();
+            const source=page.locator('#detail[open]');
+            await source.waitFor();
+            assert.match(await source.locator('#proof-title').innerText(),/Proposal\.txt/);
+            assert.ok((await source.locator('mark').allTextContents()).includes('Budget.txt'));
             assert.deepEqual(errors,[]);
-            console.log('Compact paths reachable in both directions. Mobile opened the additional source mention.');
+            console.log('Shared source correctly distinguished from a chain. Reopened the reverse link’s second citation on mobile.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
