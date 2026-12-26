@@ -3463,6 +3463,8 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 
 .rel-lens .rel-stage .ax-peer>details,.rel-lens .rel-stage .ax-hub>details{background:#0e2633;color:#d9f4ef;padding:0;margin:0;border:0;max-width:100%;overflow-wrap:anywhere}
 
+.rel-lens .rel-stage details.ax-id>summary,.rel-lens .rel-stage details.ax-id>summary .ax-id-short{color:var(--ax-ink,#d9f4ef)}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -34079,7 +34081,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-compact-map-1';
+  const expectedRelease = 'atlas-compact-map-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
