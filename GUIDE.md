@@ -153,7 +153,15 @@ Choose **All 10 investigations**, select a business question, then open a suppor
 
 Northstar Systems is a fictional company. Sentinel is an optional fictional engineering project. All sources and figures are simulated. Browser answers use prepared records and local calculations. No account, model download or connection to your files is needed.
 
+## Workspace navigation
+
+Open **Explorer** to choose a group of files, then **Investigations**, **History** or **AI Studio** to work with that selection. **Notebook** returns to pinned questions and evidence for this session. **Assessments** explains how to start a persistent assessment on desktop. Back and Forward switch sections without putting file names or questions in the URL. Closing or reloading the browser requires selecting your files again.
+
 ## Desktop preview guide
+
+[Get desktop](https://este729z.github.io/genome-early-access/#download) shows both Ubuntu installers and their verification links. Release 1 (20 December 2026) downloads about 4.9 GB on first launch, roughly seven minutes of transfer at 100 Mbps before extraction and AI startup. Keep room for the download, assembled archive, unpacked files and 2 GiB reserve. Restore connectivity or free space and choose **Retry GENOME** to reuse completed downloads.
+
+From a connection guide choose **Get GENOME** to keep the provider selected. After starting your installed app from Applications and signing in, use **Open setup in running GENOME** only if your own instance is running at 127.0.0.1:8080. This link carries the connection type only. Select your files again on desktop.
 
 [Ubuntu 24.04 Desktop downloads](README.md#desktop-availability) are available now. Other platforms remain in preparation. Use the installer that matches your processor. Keep an internet connection available for the first launch while GENOME retrieves its runtime and local AI.
 

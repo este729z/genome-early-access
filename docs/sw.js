@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'migration-linked-matches-1';
+const RELEASE = 'desktop-center-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
@@ -111,7 +111,7 @@ function repairSnapshot() {
 }
 
 self.addEventListener('install', event => {
-  event.waitUntil(installSnapshot());
+  event.waitUntil(installSnapshot().then(()=>self.skipWaiting()));
   // A completed update waits for the previous application tabs to close.
 });
 

@@ -4586,6 +4586,8 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
  #spaceMatches button{display:grid;gap:4px}
 }
 @media(forced-colors:active){#gnav .gnav-link[aria-current=page]{outline:2px solid Highlight}}
+
+@media(min-width:901px){body.mine #gnav .gnav-link{padding-block:.42rem}body.mine .app>aside{overflow-y:auto}body.mine #gnav .gnav-group{margin-block:.55rem}}
 .mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
 .mine #cxHome{display:contents}
 .cx{container-type:inline-size;min-width:0;display:grid;gap:1.45rem;color:var(--ink);overflow-wrap:anywhere;--cx-bg:white;--cx-wash:#def5ef;--cx-accent:#00665c}
@@ -4630,6 +4632,51 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 .cx .cx-list>button{width:100%;padding:.7rem;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--cx-bg);color:var(--cx-accent);text-align:left;display:block;overflow-wrap:anywhere;white-space:normal}
 .cx .cx-list>button:hover{background:var(--cx-wash)}
 .cx .cx-list small{margin-top:.2rem}
+
+.dl{--ink:#0b2a3c;--ink2:#2f5563;--tq:#0e8f8a;--tqd:#0a6f6b;--mint:#eaf8f4;--mint2:#d3f0e8;--line:#cfe3df;--bg:#fff;container-type:inline-size;container-name:dl;box-sizing:border-box;background:var(--bg);color:var(--ink);font:500 .9375rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(.75rem,3cqi,1.5rem);display:grid;gap:clamp(.75rem,2.5cqi,1.25rem);inline-size:100%;overflow-wrap:anywhere}
+.dl *,.dl *::before,.dl *::after{box-sizing:inherit}
+.dl h1,.dl h2,.dl h3,.dl p,.dl ol{margin:0}
+.dl h1{font-size:clamp(1.375rem,5cqi,2.125rem);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.dl h2{font-size:clamp(1.0625rem,3cqi,1.3125rem);font-weight:800;line-height:1.2}
+.dl h3{font-size:1rem;font-weight:750}
+.dl p{color:var(--ink2)}
+.dl small{display:inline-block;font:700 .6875rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tqd)}
+.dl a{color:var(--tqd);font-weight:650;text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.08em}
+.dl a:hover{color:var(--ink);text-decoration-thickness:.14em}
+.dl :is(a,button,summary):focus-visible{outline:3px solid var(--tq);outline-offset:2px;border-radius:.375rem}
+.dlHero{display:grid;gap:.5rem;padding:clamp(.875rem,3cqi,1.5rem);border:1px solid var(--line);border-radius:1rem;background:linear-gradient(135deg,var(--mint),var(--bg) 70%),repeating-linear-gradient(90deg,transparent 0 23px,var(--mint2) 23px 24px);background-blend-mode:multiply;position:relative}
+.dlHero::after{content:"";position:absolute;inset:auto 1rem 0;block-size:3px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,var(--tq),transparent)}
+.dlHero nav{display:flex;flex-wrap:wrap;gap:.375rem;margin-block-start:.25rem}
+.dl button{font:inherit;font-size:.8125rem;font-weight:700;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:.375rem .875rem;min-block-size:2.25rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.dl button:hover{border-color:var(--tq);background:var(--mint)}
+.dl button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.dl button[aria-pressed="true"]::before{content:"✓ ";color:#7fe3d6}
+.dlUbuntu,.dlPlatform,.dlInfo{display:grid;gap:.625rem;align-content:start;padding:clamp(.875rem,2.5cqi,1.25rem);border:1px solid var(--line);border-radius:1rem;background:var(--bg)}
+.dlPair{display:grid;gap:clamp(.625rem,2cqi,1rem);grid-template-columns:1fr}
+.dlBuild{display:grid;gap:.5rem;align-content:start;padding:1rem;border:1.5px solid var(--line);border-radius:.875rem;background:linear-gradient(var(--bg),var(--mint) 140%);position:relative;transition:border-color .15s,box-shadow .15s}
+.dlBuild:hover{border-color:var(--tq)}
+.dl a.dlGet{display:inline-flex;align-items:center;justify-content:center;gap:.4em;justify-self:start;min-block-size:2.75rem;padding:.625rem 1.125rem;border-radius:.625rem;background:var(--ink);color:#fff;text-decoration:none;font-weight:750;box-shadow:0 1px 0 var(--tqd),0 6px 16px -8px var(--ink)}
+.dl a.dlGet::after{content:"↓";font-weight:800}
+.dl a.dlGet:hover{background:var(--tqd);color:#fff}
+.dl [data-picked="true"]{border-color:var(--tq);border-width:2px;box-shadow:0 0 0 4px var(--mint2);background:linear-gradient(var(--mint),var(--bg) 60%)}
+.dl [data-picked="true"]>small::after{content:" · Suggested";color:var(--ink);background:var(--mint2);padding:.1em .4em;border-radius:.25rem;margin-inline-start:.25em}
+.dl [data-picked="true"] a.dlGet{background:var(--tqd)}
+.dl details{border-block-start:1px dashed var(--line);padding-block-start:.5rem}
+.dl summary{cursor:pointer;font-size:.8125rem;font-weight:700;color:var(--ink);padding-block:.25rem;list-style-position:inside}
+.dl summary:hover{color:var(--tqd)}
+.dl details[open]>summary{margin-block-end:.375rem}
+.dl code{display:block;font:500 .75rem/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--mint);border:1px solid var(--line);border-radius:.5rem;padding:.5rem .625rem;word-break:break-all;white-space:pre-wrap;margin-block:.25rem}
+.dlInfo ol{padding-inline-start:1.25rem;display:grid;gap:.375rem;color:var(--ink2)}
+.dlInfo ol li::marker{color:var(--tq);font-weight:800;font-family:ui-monospace,monospace}
+.dlPlatform>a,.dlInfo>a{justify-self:start}
+@container dl (min-width:560px){.dlPair{grid-template-columns:repeat(2,minmax(0,1fr))}.dlHero{padding-inline-end:30%}}
+@container dl (min-width:880px){.dl{gap:1.5rem}.dlBuild{padding:1.25rem}}
+@container dl (max-width:360px){.dlHero nav{display:grid;grid-template-columns:1fr}.dl button{border-radius:.5rem}.dl a.dlGet{justify-self:stretch}}
+@media (prefers-reduced-motion:reduce){.dl *{transition:none!important}}
+@media (forced-colors:active){.dl [data-picked="true"],.dl button[aria-pressed="true"]{outline:3px solid Highlight}}
+
+.dl [hidden]{display:none!important}.dl .dlHero{height:auto;text-align:left;align-items:start;justify-content:stretch;position:static}.dl .dlHero nav{position:static;background:none;width:auto;height:auto;padding:0}.dl .dlBuild h3{font-size:1.3rem}.dl .dlBuild code{white-space:normal;word-break:break-all}.dl small{letter-spacing:.05em}.dl details p{margin:.5rem 0}.dl [data-os]{scroll-margin-top:6rem}
+@media(prefers-color-scheme:dark){.dl{--ink:#e7faf6;--ink2:#b4d0cf;--tqd:#80e7d5;--mint:#133736;--mint2:#244a4b;--line:#376263;--bg:#102528}.dl a.dlGet,.dl button[aria-pressed=true]{color:#092e31}}
 
 .ga .fp-lead,.fp-pair,.fp-strip{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
 .ga .fp-lead{background:#fff;color:#102d39;padding:22px clamp(14px,2vw,30px);align-items:center;border-block:1px solid #dce6ea}
@@ -4711,7 +4758,7 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 <footer>Illustrative workflows · No live connections or AI · <a href="https://github.com/este729z/genome-early-access">GENOME on GitHub</a> · <a href="https://github.com/este729z/genome-early-access/blob/main/NOTICE.md" target="_blank" rel="noopener noreferrer">Usage and privacy</a> · <a href="engineering.html" target="_blank" rel="noopener noreferrer">Fictional engineering project</a></footer></div></div>
 <dialog id="spacePalette" aria-labelledby="spaceTitle"><div class="space-heading"><h2 id="spaceTitle">Search</h2><button type="button" id="spaceDismiss">Close</button></div><input id="spaceTerm" type="search" maxlength="160" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Search workspace" aria-controls="spaceMatches"><p id="spaceStatus" role="status"></p><div id="spaceMatches"></div></dialog>
 <dialog id="detail" aria-labelledby="proof-title"></dialog>
-<template id="downloads"><div class="actions"><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb">Ubuntu x64 · 3.9 MB <span aria-hidden="true">↓</span></a><a class="primary" href="https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb">Ubuntu ARM64 · 3.6 MB <span aria-hidden="true">↓</span></a></div></template>
+
 <script type="text/plain" id="discovery-worker">function describeConflict(values){
  const seen=new Set(),firstByDate=new Map(),extra=[];
  for(const v of values){
@@ -7662,7 +7709,7 @@ function cxSteps(p){
  (power?'<p class="cx-status"><a href="#folders-top-0-2">Explore a simulated PowerScale investigation →</a> · Follow a design archive from storage growth to the files used by a test runner.</p>':'')+
  '<div class="cx-paths"><section class="cx-path"><h2>'+note+'</h2><p>'+local+'</p><div class="cx-actions">'+controls()+'</div></section>'+
  '<section class="cx-path"><h2>'+(p.kind?'Connect directly on desktop':'Choose the share protocol')+'</h2><p>'+h(p.setup)+'</p>'+
- (path?'<div class="cx-actions"><a href="#download">Get GENOME</a>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'</div><small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span>':'')+'</section>'+
+ (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get GENOME</a></div><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>'+
  '<section class="cx-path"><h2>Import an inventory</h2><p>Use CSV or TSV with Path and Bytes. Include Bucket for multiple buckets. Compare up to 12 complete exports. Listings describe metadata, not file contents.</p><div class="cx-actions">'+button('files','Choose inventory files','secondary')+(!inventory?button('cxPick:inventory','Collector options','link'):'')+'</div></section>'+
  '<section class="cx-path"><h2>Scope and connection health</h2><p>In the desktop app, preview the smallest authorized scope. Test access where offered, review coverage and exclusions, then start an assessment.</p><details><summary>Advanced configuration</summary><p>'+h(p.advanced)+'</p></details>'+connectionTroubleshooter(p.help)+'</section></div>'+
  (routes.length?'<div class="cx-actions cx-section">'+routes.filter(id=>id!==p.id).map(id=>button('cxPick:'+id,h(cxCatalog.find(q=>q.id===id).name),'secondary')).join('')+'</div>':'')+
@@ -7670,10 +7717,13 @@ function cxSteps(p){
  '<p class="cx-note">Use only authorized data. Never enter credentials here. Protocol compatibility does not establish vendor qualification.</p>';
 }
 
-function connectionPage(show,id){
+function connectionPage(show,id,downloads=false){
  const home=one('cxHome'),page=one('cxPage');
  if(!home||!page)return;
- home.hidden=show;page.hidden=!show;
+ home.hidden=show||downloads;page.hidden=!home.hidden;
+ if(downloads){
+  page.innerHTML=download(id);document.title='Get GENOME · Desktop';personalSection('download');setupDownloads();return;
+ }
  if(!show){
   cxTip=null;cxFilter=cxGroup='';page.replaceChildren();
   document.title='GENOME · My workspace';personalSection('home');return;
@@ -7751,6 +7801,66 @@ async function cxAction(what,key){
   return;
  }
  if(what==='cxAsk')return investigateSelection({ids,route:true,selected:true,question:'Files in this selection'},'Total size of these files');
+}
+
+const desktopReleases=[
+  {
+    "tag": "early-access-ubuntu-x64-1",
+    "base": "https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/",
+    "file": "GENOME-Ubuntu-x64.deb",
+    "arch": "x64",
+    "date": "2026-12-20",
+    "release": "https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1",
+    "bytes": 3868688,
+    "sha": "5f3a9932c807060be67b9f0a464a7b97c8828b165b8030abbb7d68b0d5d67b8a",
+    "payload": 4912953582
+  },
+  {
+    "tag": "early-access-ubuntu-arm64-1",
+    "base": "https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/",
+    "file": "GENOME-Ubuntu-ARM64.deb",
+    "arch": "ARM64",
+    "date": "2026-12-20",
+    "release": "https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1",
+    "bytes": 3599984,
+    "sha": "a516fd5efa4f28edd8d1e5d70e69b4b3514a23f6f31f3ed273a214a463a7d202",
+    "payload": 4891326584
+  }
+];
+
+function download(id){
+ const provider=cxCatalog.find(p=>p.id===id&&p.kind);
+ const workspace=['assessments','reports'].includes(id)?id:'estate';
+ const builds=desktopReleases.map(r=>`<article class="dlBuild" data-chip="${r.arch}">
+ <small>${r.arch==='x64'?'Intel or AMD':'Arm processor'}</small><h3>Ubuntu · ${r.arch}</h3>
+ <a class="dlGet" href="${r.base+r.file}">Download ${r.arch} .deb</a>
+ <p>${(r.bytes/1e6).toFixed(2)} MB installer · ${(r.payload/1e9).toFixed(2)} GB on first launch</p>
+ <details><summary>Release 1 · ${r.date} · Verify</summary>
+ <p>${r.file} · SHA-256</p><code>${r.sha}</code>
+ <p><a href="${r.base}SHA256SUMS.txt">Checksums</a> · <a href="${r.base}EVALUATION-LICENSE.md">Terms</a> · <a href="${r.base}THIRD-PARTY-NOTICES.md">Notices</a> · <a href="${r.release}">Release and sources</a></p></details></article>`).join('');
+ return `<div class="dl">
+ <div class="dlHero"><small>GENOME / Desktop</small><h1>Get GENOME</h1>
+ <p>Connect directly to storage, keep assessments and ask local AI about your documents.</p>
+ <nav aria-label="Find your platform">${[['linux','Ubuntu'],['win','Windows'],['mac','macOS'],['other','Browser app']].map(([key,label])=>'<button type="button" aria-pressed="false" data-platform="'+key+'">'+label+'</button>').join('')}</nav>
+ <p id="platformHint" role="status">Select your system to jump to its options.</p></div>
+ ${provider?'<section class="dlInfo"><h2>Continue with '+h(provider.name)+'</h2><p>Start GENOME from Applications and sign in. If your own GENOME is running at 127.0.0.1:8080, open setup below. Otherwise choose Connections in the app.</p><a target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:8080/genome/connections?create='+encodeURIComponent(provider.kind)+'">Open setup in running GENOME ↗</a><p>Only the connection type carries over. Select your source again on desktop.</p><a href="#connections-'+provider.id+'">Back to connection guide</a></section>':`<section class="dlInfo"><details><summary>Already installed? Open GENOME Desktop</summary><p>Start GENOME from Applications and sign in. Use this link only if your own GENOME is running on 127.0.0.1:8080. Your files and questions stay in the browser.</p><a rel="noopener noreferrer" target="_blank" href="http://127.0.0.1:8080/genome/${workspace}">Open ${workspace==='estate'?'workspace':workspace} ↗</a></details></section>`}
+ <section class="dlUbuntu" data-os="linux" tabindex="-1"><h2>Ubuntu 24.04 Desktop</h2>
+ <p>Unsigned preview · Evaluation only. Check Settings → System → About for your processor.</p>
+ <div class="dlPair">${builds}</div>
+ <details><summary>Install, check space or resume setup</summary>
+ <ol><li>Open the matching .deb in App Center. Respect security warnings and administrator policies.</li>
+ <li>Start GENOME from Applications. Stay online while it downloads and verifies local AI and runtime files. At 100 Mbps the transfer alone takes about 7 minutes. Setup and AI preparation take additional time.</li>
+ <li>Allow space for the download, an assembled copy, unpacked files and a 2 GiB reserve. The app checks available space. RAM needs depend on your data and local AI workload.</li>
+ <li>Choose the sample or connect a folder you can access. To resume interrupted setup, restore connectivity or free space and choose Retry GENOME. Completed downloads are reused.</li></ol>
+ <a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md">Installation and recovery guide</a></details></section>
+ <div class="dlPair">
+ <section class="dlPlatform" data-os="win" tabindex="-1"><h2>Windows · x64 / ARM64</h2><p>No public installer yet. Desktop requires virtualization and WSL 2.</p><a href="#mine">Use GENOME in your browser →</a></section>
+ <section class="dlPlatform" data-os="mac" tabindex="-1"><h2>macOS · Apple Silicon / Intel</h2><p>Apple Silicon installer in preparation. Intel Macs use the browser edition.</p><a href="#mine">Use GENOME in your browser →</a></section></div>
+ <section class="dlInfo" data-os="other" tabindex="-1"><h2>Browser app · All platforms</h2>
+ <p>Explore files on this device, including on mobile, ChromeOS and other Linux systems. Reselect files after closing. Free for personal use and internal evaluation. Business production requires a separate agreement. <a href="https://github.com/este729z/genome-early-access/blob/main/GENOME-LICENSE.md">Browser license</a></p>
+ <a href="#mine">Open my workspace →</a><button hidden id="installBrowser">Install browser app</button>
+ <details id="installHelp"><summary>Add GENOME to this device</summary><p id="installGuide">${helpText.other}</p></details>
+ <p id="installState" role="status"></p><button id="repairCopy" hidden>Prepare offline access</button></section></div>`;
 }
 
 const reminderField=value=>String(value).replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u2029\u202a-\u202e\u2066-\u2069]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
@@ -27287,6 +27397,30 @@ function* personalPlaces(){
  }
  for(const [index,p] of cxCatalog.entries())yield {label:p.name,context:p.group+' · Connection',kind:'Source',aliases:p.aliases,index};
 }
+function journeyHint(target){
+ const guides={
+  explore:['Explorer','Browse folders, inspect files and compare what takes up space.'],
+  atlas:['Data Atlas','Trace references between files. Select related documents together to see how they connect.'],
+  ask:['Ask GENOME','Ask about a project or a date and inspect the matching passages.'],
+  insights:['Priorities','Look for duplicate files, dates and relationships worth checking.'],
+  analytics:['Analytics','Compare file types and folder sizes. For growth trends, load dated inventory exports.'],
+  investigations:['Investigations','Select files in Explorer to trace project evidence and investigate dependencies.'],
+  pilot:['AI Studio','Select files in Explorer to compare AI uses and review evidence gaps.'],
+  history:['History','Select files in Explorer to investigate dates. File timestamps alone do not show change history.'],
+  saved:['Notebook','Pin questions in Ask or save passages to revisit them during this session.'],
+  compare:['Compare folders','Add two folders to compare their contents.'],
+  reports:['Reports','Select files in Explorer for a decision summary. Desktop reports use saved assessments.'],
+  assessments:['Assessments','Choose a source to assess. The desktop app runs and saves assessments.']
+ };
+ const hint=guides[target];if(!hint)return false;
+ const [title,summary]=hint;
+ const next=target==='assessments'?['#connections','Choose a source']:!items.length?['#mine','Add files']:target==='saved'?['#mine-ask','Open Ask']:['#mine-explore','Select in Explorer'];
+ const page=one('cxPage');
+ one('cxHome').hidden=true;page.hidden=false;
+ page.innerHTML='<div class="cx-head"><div><h1>'+title+'</h1><p>'+summary+'</p><div class="cx-actions"><a href="'+next[0]+'">'+next[1]+' →</a>'+
+ (['assessments','reports'].includes(target)?'<a href="#download-'+target+'">Open on desktop</a>':'')+'</div></div></div>';
+ return revealPlace(page);
+}
 function personalDestination(place){
  if(!active())return false;
  if(place.file){
@@ -27304,7 +27438,31 @@ function personalDestination(place){
   return true;
  }
  if(target==='home')return revealPlace(items.length?one('myHeading'):one('drop'));
- if(!items.length||session)return revealPlace(session?one('work'):one('drop'));
+ if(session)return revealPlace(one('work'));
+ if(!items.length||target==='assessments')return journeyHint(target);
+ if(target==='saved'){
+  renderEvidenceShelf();
+  const shelf=one('evidenceShelf'),pins=one('pinnedQuestions'),list=pins?.querySelector('details');
+  if(list&&!pins.hidden){list.open=true;return revealPlace(pins)}
+  if(shelf&&!shelf.hidden)return revealPlace(shelf);
+  return journeyHint(target);
+ }
+ if(target==='analytics'){
+  const box=one('fileAnalytics');return box&&!box.hidden&&box.textContent.trim()?revealPlace(box):revealPlace(one('totals'));
+ }
+ if(['investigations','pilot','history','reports'].includes(target)){
+  const files=studyFiles();
+  if(!files.length||files.length!==studyIds.size)return journeyHint(target);
+  if(!studyOpen){studyOpen=true;studyControls()}
+  if(target==='pilot'){click('dxPilot');return true}
+  const box=one('dxSelection');
+  if(target==='reports'){
+   const check=one('waveCheckResults');
+   if(check?.querySelector('[data-own="waveCheckSave:summary"]'))return revealPlace(check);
+   if(one('dxDecision'))return revealPlace(one('dxDecision'));
+  }
+  return revealPlace((target==='history'?box.querySelector('[data-own="dxQuery:timeline"]'):one('bizBrief')||box.querySelector('.dx-study'))||box);
+ }
  if(target==='atlas'){
   directoryAction('dxMode','links');return true;
  }
@@ -27312,10 +27470,10 @@ function personalDestination(place){
   if(directoryMode==='links')directoryAction('dxMode','list');
   return revealPlace(one('browse'));
  }
- if(target==='pilot'&&studyIds.size){click('dxPilot');return true}
+
  const id=({ask:'localQuery',insights:'findings',compare:'folderReview',saved:'pinnedQuestions',pilot:'browse',totals:'totals'})[target];
  const el=id&&one(id);
- if(!el||el.hidden||el.closest('[hidden]'))return false;
+ if(!el||el.hidden||el.closest('[hidden]'))return journeyHint(target);
  if(target==='compare')el.open=true;
  if(target==='saved'){
   const list=el.querySelector('details');
@@ -27995,7 +28153,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={workspaceMatches,
 const GNAV=[['Workspace',[['home','Home'],['sources','Explore'],['atlas','Data Atlas'],['cases','Investigations'],['ask','Ask GENOME']]],['Review',[['radar','Priorities'],['ai','AI adoption'],['history-2','History']]],['Resources',[['how','How it works'],['download','Get desktop']]]];
 const GNAV_ALIAS={folders:'sources',flow:'atlas',demo:'home',case:'cases',source:'sources',history:'history-2'};
 function gnavKey(key){const k=Object.hasOwn(GNAV_ALIAS,key)?GNAV_ALIAS[key]:key;return GNAV.some(([,items])=>items.some(([to])=>to===k))?k:''}
-function gnavMarkup(groups=GNAV,personal=false){return groups.map(([group,items],g)=>`<div class="gnav-group"><p class="gnav-label" id="gnav-g${g}">${group}</p><ul class="gnav-list" aria-labelledby="gnav-g${g}">${items.map(([to,label])=>`<li><a class="gnav-link" href="#${personal&&to==='connect'?'connections':personal&&to!=='download'?'mine':to}" data-nav="${to}" title="${label}">${spaceIcon(to)}<span>${label}</span></a></li>`).join('')}</ul></div>`).join('')}
+function gnavMarkup(groups=GNAV,personal=false){return groups.map(([group,items],g)=>`<div class="gnav-group"><p class="gnav-label" id="gnav-g${g}">${group}</p><ul class="gnav-list" aria-labelledby="gnav-g${g}">${items.map(([to,label])=>`<li><a class="gnav-link" href="#${personal&&to==='connect'?'connections':personal&&to!=='download'?(to==='home'?'mine':'mine-'+to):to}" data-nav="${to}" title="${label}">${spaceIcon(to)}<span>${label}</span></a></li>`).join('')}</ul></div>`).join('')}
 function gnavSync(key,personal=false){const active=personal?key:gnavKey(key);let label='';document.querySelectorAll('#gnav .gnav-link').forEach(a=>{if(a.dataset.nav===active){a.setAttribute('aria-current','page');label=a.textContent}else a.removeAttribute('aria-current')});const c=document.getElementById('gnavCurrent');if(c)c.innerHTML=label?'<span class="visually-hidden">Current section: </span>'+label:''}
 function gnavSet(open,refocus){const t=document.getElementById('gnavToggle');if(!t)return;t.setAttribute('aria-expanded',open?'true':'false');t.closest('aside').classList.toggle('gnav-open',!!open);if(!open&&refocus)t.focus()}
 /* gnav-model:end */
@@ -28031,25 +28189,20 @@ function spaceIcon(key){
   how:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 4 3l-1 2m0 3h.1',
   saved:'M6 3h12v18l-6-4-6 4z'
  };
- const name=({explore:'sources',insights:'radar',pilot:'ai',find:'cases','history-2':'history'})[key]||key;
+ const name=({investigations:'cases',reports:'saved',assessments:'compare',analytics:'history',explore:'sources',insights:'radar',pilot:'ai',find:'cases','history-2':'history'})[key]||key;
  return '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="'+(paths[name]||paths.home)+'"/></svg>';
 }
 const spaceEl=id=>document.getElementById(id);
 let railMode='',personalPage='home';
-const inPersonal=()=>/^#(?:mine|connections)(?:-|$)/.test(location.hash);
+const inPersonal=()=>/^#(?:mine|connections|download)(?:-|$)/.test(location.hash);
 function personalGroups(ready,state){
- const work=[['home','Home']];
- if(ready)work.push(['explore','Explore'],['atlas','Data Atlas'],['ask','Ask GENOME']);
- const groups=[['Workspace',work]];
- if(ready){
-  const review=[['insights','Findings']];
-  if(state.compare)review.push(['compare','Compare folders']);
-  if(state.selected)review.push(['pilot','AI Studio']);
-  if(state.saved)review.push(['saved','Saved questions']);
-  groups.push(['Review',review]);
- }
- groups.push(['Manage',[['connect','Connections'],['download','Get desktop']]]);
- return groups;
+ const analysis=[['investigations','Investigations'],['insights','Priorities'],['analytics','Analytics'],['pilot','AI Studio'],['history','History']];
+ if(ready&&state.compare)analysis.push(['compare','Compare folders']);
+ return [
+  ['Workspace',[['home','Home'],['explore','Explorer'],['atlas','Data Atlas'],['ask','Ask GENOME'],['saved','Notebook']]],
+  ['Analyze',analysis],
+  ['Manage',[['connect','Connections'],['assessments','Assessments'],['reports','Reports'],['download','Get desktop']]]
+ ];
 }
 function refreshPersonalNavigation(state){
  if(!inPersonal())return;
@@ -28091,11 +28244,17 @@ function personalSection(target){
 }
 function visitPersonal(target,place={}){
  if(!inPersonal())return;
- if(target!=='connect'&&location.hash.startsWith('#connections')){
-  history.pushState(null,'','#mine');Personal.connectionPage(false);
+ if(target!=='connect'){
+  const route=target==='home'?'#mine':'#mine-'+target;
+  if(location.hash!==route)history.pushState(null,'',route);
+  Personal.connectionPage(false);
  }
  const success=Personal.personalDestination({...place,target});
- if(success)personalSection(target);
+ if(success){
+  personalSection(target);
+  const label=document.querySelector('#gnav [aria-current="page"]')?.textContent;
+  if(label)document.title='GENOME · '+label;
+ }
 }
 function* demoPlaces(){
  for(const [i,r] of rows.entries())yield {kind:'Source',label:r[1],context:r[0]+' · '+r[2]+' · '+r[3],aliases:r[9],to:'source-'+i};
@@ -29471,7 +29630,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'migration-linked-matches-1';
+  const expectedRelease = 'desktop-center-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -29608,9 +29767,10 @@ function refreshInstall(){
  button.hidden=standalone()||!appPrompt;
  help.hidden=standalone()||!!appPrompt;
  const repair=document.getElementById('repairCopy');
- repair.hidden=!offline||offlineReady||offlineState==='update-required';
+ repair.hidden=!offline||offlineReady;
+ repair.textContent=offlineState==='update-required'?'Check for updates':'Prepare offline access';
  repair.disabled=preparingCopy||offlineState==='checking'||offlineState==='repairing';
- const status=preparingCopy?'Preparing offline access…':offlineReady?'Offline copy checked. Your files are never saved in it. Reconnect for current downloads.':!offline?'Use this page online. Offline storage isn’t available here.':offlineState==='update-required'?'This page and its saved offline copy are different versions. Save your reminder, close all GENOME tabs and app windows (including this one), then reopen GENOME online to prepare the current copy.':offlineState==='checking'?'Checking saved files…':offlineState==='repairing'?'Preparing offline access…':'Offline access isn’t confirmed. Connect to the internet and prepare a copy. If an update is waiting, save your reminder and close all GENOME tabs and app windows before reopening online.';
+ const status=preparingCopy?'Preparing offline access…':offlineReady?'Offline copy checked. Your files are never saved in it. Reconnect for current downloads.':!offline?'Use this page online. Offline storage isn’t available here.':offlineState==='update-required'?'Your workspace is open. The offline copy needs an update.':offlineState==='checking'?'Checking saved files…':offlineState==='repairing'?'Preparing offline access…':'Connect to the internet to save this app for offline use.';
  document.getElementById('installState').textContent=(standalone()?'Opened as an app. ':'')+status;
 }
 window.addEventListener('beforeinstallprompt',e=>{
@@ -29628,6 +29788,11 @@ async function prepareCopy(){
  let timer,watch,workerSet;
  try{
   workerSet=navigator.serviceWorker;
+  if(offlineState==='update-required'){
+   const registration=await registerShell();
+   await registration.update();
+   return await offline.check();
+  }
   if(!workerSet.controller){
    // The first installation may have failed before a controller existed.
    // A fresh registration is explicit and never forces another tab to close.
@@ -29655,7 +29820,7 @@ function setupDownloads(){
    if(!await prepareCopy()&&repair.isConnected&&!offlineReady&&offlineState!=='update-required')document.getElementById('installState').textContent='Could not verify the offline copy. Check storage and connectivity. Save your reminder before reopening GENOME online.';
  };
  offline?.check();
- const chooser=document.getElementById('platformChoice');
+
  let chosen=false;
  const promptButton=document.getElementById('installBrowser');
  promptButton.onclick=async()=>{
@@ -29666,44 +29831,29 @@ function setupDownloads(){
   finally{promptButton.disabled=false;refreshInstall()}
  };
  refreshInstall();
- const info=document.getElementById('platformInfo');
  const label=document.getElementById('platformHint');
- function renderChoice(){
-  const os=chooser.value;
-  document.getElementById('ubuntuLinks').hidden=os!=='ubuntu';
-  info.textContent=({
-   ubuntu:'Choose the processor shown in Settings → System → About. Use x64 for Intel or AMD, ARM64 for Arm.',
-   win:'Windows x64 and ARM64 installers aren’t available yet. Use the browser edition now. The desktop edition will require WSL 2 and virtualization.',
-   mac:'The Apple Silicon installer is being prepared. Check Apple menu → About This Mac for your chip. Intel Mac users can use the browser edition.',
-   other:'Use the browser edition on this device. Desktop downloads currently require Ubuntu 24.04 Desktop.',
-   choose:'Choose a system to check desktop availability. The browser workspace works without a desktop installer.'
-  })[os];
- }
- chooser.onchange=()=>{chosen=true;label.textContent='';renderChoice()};
- renderChoice();
+ const controls=document.querySelectorAll('.dl [data-platform]');
+ for(const control of controls)control.onclick=()=>{
+  chosen=true;
+  for(const btn of controls)btn.setAttribute('aria-pressed',String(btn===control));
+  for(const card of document.querySelectorAll('.dl [data-chip]'))card.removeAttribute('data-picked');
+  for(const pane of document.querySelectorAll('.dl [data-os]')){
+   const picked=pane.dataset.os===control.dataset.platform;
+   pane.dataset.picked=String(picked);
+   if(picked){pane.focus({preventScroll:true});pane.scrollIntoView({block:'start'})}
+  }
+  label.textContent=control.textContent+' selected';
+ };
  deviceHint(navigator).then(({os,arch})=>{
-  if(!chooser.isConnected)return;
+  if(!label.isConnected)return;
   document.getElementById('installGuide').textContent=helpText[os]||helpText.other;
   if(chosen)return;
   const device=({ios:'iPhone or iPad',android:'Android',chromeos:'Chromebook',mac:'Mac',win:'Windows',linux:'Linux'})[os];
   if(!device)return;
   const chip=arch==='arm64'?'ARM64':arch==='x64'?'x64':'';
-  label.textContent=os==='linux'?'Linux detected. '+(chip?'For Ubuntu 24.04 Desktop, '+chip+' looks like the right download. Confirm in Settings first.':'Select Ubuntu below only if you use Ubuntu 24.04 Desktop.'):'Recommended for '+device+' · Browser edition';
-  if(os!=='linux')chooser.value=os==='mac'||os==='win'?os:'other';
-  renderChoice();
+  if(os==='linux'&&chip)document.querySelector('.dl [data-chip="'+chip+'"]')?.setAttribute('data-picked','true');
+  label.textContent=os==='linux'?'Linux detected. Confirm Ubuntu 24.04 Desktop'+(chip?' and '+chip:'')+' before installing.':device+' detected · Use the browser app today.';
  }).catch(()=>{});
-}
-function download(){
- return '<section class="access"><div class="intro"><h1>Get GENOME</h1><p id="platformHint" aria-live="polite">Start in your browser or choose a desktop installer.</p></div>'+
- '<section class="edition"><h2>Browser edition</h2><p>Free for personal use and internal evaluation. Business production use requires a separate agreement. <a href="https://github.com/este729z/genome-early-access/blob/main/GENOME-LICENSE.md">Browser license</a></p><p>Ask about your files, compare copies and check dates against highlighted passages. Files stay on this device. Select them again after closing the app.</p>'+
- '<div class="actions"><a class="primary" href="#mine">Open my workspace →</a><a class="secondary" href="#demo">Try the demo</a><button hidden type="button" class="secondary" id="installBrowser">Install browser app</button></div>'+
- '<small id="installState" role="status"></small><button type="button" class="secondary" id="repairCopy" hidden>Prepare offline access</button><details id="installHelp"><summary>Add GENOME to this device</summary><p id="installGuide">'+helpText.other+'</p></details></section>'+
- '<section class="edition"><h2>Desktop edition</h2><p>Connect storage, keep assessments and ask the local AI questions across documents.</p>'+
- '<label for="platformChoice">Operating system</label> <select id="platformChoice"><option value="choose">Choose your system</option><option value="ubuntu">Ubuntu 24.04 Desktop</option><option value="win">Windows</option><option value="mac">macOS</option><option value="other">Other Linux, Chromebook or mobile</option></select>'+
- '<p id="platformInfo" aria-live="polite"></p><div id="ubuntuLinks" hidden>'+document.querySelector('#downloads').innerHTML+
- '<p>These Ubuntu packages are for <a href="https://github.com/este729z/genome-early-access/blob/main/EVALUATION-LICENSE.md">evaluation only</a>. Open the .deb in App Center. Start GENOME from Applications and stay online while it retrieves and verifies about 4.9 GB of components. Choose the sample or a folder you can access.</p></div>'+
- '<details><summary>Security warnings and installation help</summary><p>The Ubuntu installers are unsigned. Use only official downloads. If macOS cannot verify the developer, Windows SmartScreen blocks setup or your organization restricts installation, keep protections on. Use the browser edition or contact your administrator.</p></details>'+
- '<p><a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md">Installation and connection guide</a> · <a href="https://github.com/este729z/genome-early-access#desktop-availability">All releases and notices</a></p></section></section>'
 }
 // Returning from a drill-down puts focus back on the control that opened it, not the top of the page.
 const {gnReturn,gnNth,gnRestore,setLast:rememberPage}=createReturnFocus(main,location);
@@ -29723,9 +29873,9 @@ function show(){
  closePalette();
  let [key,v]=location.hash.slice(1).split('-'),i=Number(v);let content;
  if(!Number.isInteger(i)||i<0)i=undefined;
- const connections=key==='connections';
- if(connections)key='mine';
- const start=!key||key==='start',mine=key==='mine',simple=start||key==='download';
+ const connections=key==='connections',downloads=key==='download';
+ if(connections||downloads)key='mine';
+ const start=!key||key==='start',mine=key==='mine',simple=start;
  document.body.classList.toggle('simple',simple);document.body.classList.toggle('mine',mine);document.body.classList.toggle('start',start);
  document.querySelectorAll('.switcher a').forEach(a=>{if(mine?a.hash==='#mine':!simple&&a.hash==='#demo')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  switch(key){
@@ -29743,14 +29893,14 @@ function show(){
  case 'ai':content=hero('GENOME · Guided example','AI adoption','Choose a business problem, review the permitted data and compare the pilot with today’s process.',btn('Review case permissions','case-2','secondary')+btn('Explore my files','mine'))+
   demoPilotView(adoptionUses,facts,esc);break;
  case 'how':content=how();break;
- case 'download':content=download();break;
+ 
  case 'ask':content=askView();break;
  default:key='home';content=home()
  }
  const keep=mine&&document.getElementById('cxHome')?.parentElement===main;
  if(!keep)main.innerHTML=content;
  document.body.classList.remove('starting');
- if(mine&&!keep)Personal.render();if(key==='download')setupDownloads();
+ if(mine&&!keep)Personal.render();
  workspaceShell(key);gnavSet(false);
  
  document.title='GENOME · '+main.querySelector('h1').textContent;
@@ -29761,7 +29911,10 @@ function show(){
  }
  if(key==='ask'&&conversations.length){const t=$('.turn');t.tabIndex=-1;t.focus({preventScroll:true})}
  gnRestore();rememberPage(location.hash);
- if(mine)Personal.connectionPage(connections,v);
+ if(mine){
+  if(!connections&&!downloads&&v&&personalGroups(true,{compare:true}).some(([,links])=>links.some(([k])=>k===v&&k!=='connect'&&k!=='download')))visitPersonal(v);
+  else Personal.connectionPage(connections,v,downloads);
+ }
 }
 function go(to,nth=0,proofMonth){
  if(to.startsWith('proof-'))return evidence(to.slice(6),proofMonth);
