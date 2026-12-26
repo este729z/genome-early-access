@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check shared sources and reverse direction on an Atlas path
+      - name: Check mixed-direction answers and original source reopening
         shell: bash
         run: |
           set -euo pipefail
@@ -94,29 +94,32 @@ jobs:
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('Budget.txt','Approved cost basis.'),file('Minutes.txt','Review Budget.txt before approval.'),file('Proposal.txt','See Budget.txt for pricing. Confirm Budget.txt before release.')]);
+            await page.setInputFiles('#choose',[file('Minutes.txt','Review Budget.txt before approval.'),file('Budget.txt','Cost basis.'),file('Proposal.txt','See Budget.txt for pricing and Terms.txt for obligations.'),file('Terms.txt','Signed conditions.')]);
             await page.locator('[data-own="dxMode:links"]').first().click();
             const lens=page.locator('#browse .rel-lens').first();
             const center=lens.locator('[data-center]');
             await center.selectOption(await center.locator('option').filter({hasText:'Minutes.txt'}).getAttribute('value'));
             await lens.locator('[data-trace]').click();
-            const route=lens.locator('.ars-route');
-            await route.waitFor();
-            assert.match(await lens.locator('.ars-reading').innerText(),/both mention Budget\.txt/);
-            assert.deepEqual(await route.locator('.ars-arrow').allTextContents(),['→','←']);
-            await page.setViewportSize({width:390,height:844});
-            await route.locator('[data-route-stop="2"]').click();
-            const leg=lens.locator('[data-leg="2"]');
-            assert.ok(await leg.evaluate(el=>el===document.activeElement));
-            assert.ok(await lens.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await leg.locator('summary').click();
-            await leg.locator('details button').click();
+            await lens.locator('[data-own^="dxAskPath:"]').click();
+            const answer=page.locator('#localAnswer');
+            await answer.locator('.apv').waitFor();
+            assert.match(await answer.innerText(),/change direction/);
+            const field=page.locator('#localQuery');
+            await field.fill('What connects "Minutes.txt" and "Terms.txt"?');
+            await field.press('Enter');
+            await page.waitForFunction(()=>document.querySelector('#localAnswer').innerText.includes('One shortest path across mentions'));
+            assert.equal(await answer.locator('.apv-step').count(),3);
+            await answer.locator('[data-own="askPathEvidence:1"]').click();
+            const row=answer.locator('[data-path-row="1"]');
+            assert.ok(await row.evaluate(el=>document.activeElement===el));
+            assert.match(await row.innerText(),/Proposal\.txt → Budget\.txt/);
+            await row.locator('[data-own="answer:1:0"]').click();
             const source=page.locator('#detail[open]');
             await source.waitFor();
             assert.match(await source.locator('#proof-title').innerText(),/Proposal\.txt/);
             assert.ok((await source.locator('mark').allTextContents()).includes('Budget.txt'));
             assert.deepEqual(errors,[]);
-            console.log('Shared source correctly distinguished from a chain. Reopened the reverse link’s second citation on mobile.');
+            console.log('Atlas and Ask agree across three mixed-direction links. Exact reverse citation reopened.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
