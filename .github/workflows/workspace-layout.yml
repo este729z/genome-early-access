@@ -33,3 +33,4 @@ jobs:
           cd "$RUNNER_TEMP/check"
           cp "$GITHUB_WORKSPACE/.github/workspace-scenarios/move.mjs" move.mjs
           node move.mjs
+          echo "Verified deployed Atlas, workspace navigation, move evidence, and Mac storage notice."
