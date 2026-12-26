@@ -106,6 +106,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 ## Using your own data
 
+**Inspect cloud storage without sharing credentials.** Choose [S3 or compatible](https://este729z.github.io/genome-early-access/#connections-s3), [Azure Blob](https://este729z.github.io/genome-early-access/#connections-azure) or [Google Cloud Storage](https://este729z.github.io/genome-early-access/#connections-gcs) in Connections. Select a saved ListObjectsV2, Azure CLI blob list or objects.list JSON file respectively. Review the names and sizes, choose **Analyze listing**, then select a record to inspect the source. Only exported metadata is analyzed locally. There is no remote sign-in, bucket scan or object download. Use complete ungrouped exports up to 128 KiB and 1,500 unique objects. Compare only matching scopes.
+
 The desktop app can assess a local folder, network storage or supported cloud sources, subject to your existing permissions. Start with a small folder you’re allowed to inspect. Ask a question, open the cited passage, then explore related files. A missing connection does not prove that two records are unrelated.
 
 **Privacy.** The browser workspace reads selected files locally without uploading them. The guided demo uses simulated data and prepared answers. Neither browser path runs live AI. GitHub hosts the site and receives ordinary web requests. The desktop application runs local analysis and AI. Connecting remote sources requires network access to those services. Treat local indexes, reports and exported evidence as sensitive.

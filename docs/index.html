@@ -4662,6 +4662,13 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 }
 
 .cxStart{background:transparent}.cxStart .cxRow .cxTitle{color:#10463f;font-weight:680}.cxStart .cxHandoff{color:#284b48}.cxGrid .cx-copy{overflow-wrap:anywhere}
+.cxObjectReview{box-sizing:border-box;max-width:640px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;padding:16px;font:14px/1.45 system-ui,sans-serif}.cxObjectReview h3{margin:0 0 4px;font-size:16px;color:#0f172a}.cxObjectReview code{font:12px ui-monospace,monospace;color:#0f766e;word-break:break-all}.cxObjectReview .cxFile{margin:0;color:#475569}.cxObjectReview dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0}.cxObjectReview dt{color:#64748b;font-weight:600}.cxObjectReview dd{margin:0}.cxObjectReview .cxSub{margin:8px 0 4px;font-weight:600;color:#475569}.cxObjectReview .cxEx{list-style:none;margin:0;padding:0;border-top:1px solid #e2e8f0}.cxObjectReview .cxEx li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #e2e8f0}.cxObjectReview .cxEx span{color:#64748b;white-space:nowrap}.cxObjectReview .cxNote{margin:12px 0;padding:8px 10px;background:#f0fdfa;border-left:3px solid #0d9488;color:#134e4a}.cxObjectReview .cxBusy{margin:0 0 8px;color:#0f766e}.cxObjectReview.cxErr{border-color:#fca5a5}.cxObjectReview .cxActs{display:flex;flex-wrap:wrap;gap:8px}.cxObjectReview button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #0d9488;background:#0d9488;color:#fff;cursor:pointer}.cxObjectReview button:hover{background:#0f766e}.cxObjectReview button.cxSecondary{background:#fff;color:#334155;border-color:#cbd5e1}.cxObjectReview button.cxSecondary:hover{background:#f1f5f9}.cxObjectReview button:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.cxObjectReview button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:480px){.cxObjectReview{padding:12px}.cxObjectReview dl{grid-template-columns:1fr;gap:2px}.cxObjectReview dd{margin-bottom:6px}.cxObjectReview .cxEx li{flex-direction:column;gap:0}.cxObjectReview .cxActs button{flex:1 1 100%}}
+#cxPage .cxObjectReview :is(p,h3,dt,dd,li){color:#153c42}
+#cxPage .cxObjectReview dd,.cxObjectReview .cxEx code{min-width:0;overflow-wrap:anywhere}
+#cxPage .cxObjectReview button.cxSecondary{color:#144743;background:white}
+#cxPage .cxObjectReview button:not(.cxSecondary){background:#096963;color:white}
+#cxPage #cxObjectFile{display:block;position:static;opacity:1;width:100%;max-width:100%;height:auto;padding:.6rem 0}
+#cxObjectReview pre,#listingSource pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto}
 .cxLinked{--t:#0b3d3a;--m:#c8f5e4;--w:#fff;background:var(--w);color:var(--t);border:2px solid var(--t);border-radius:10px;padding:12px;font:14px/1.4 system-ui,sans-serif;max-width:100%;box-sizing:border-box}
 .cxLinked header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start}
 .cxLinked h3{margin:0;font-size:16px;word-break:break-word}
@@ -8053,7 +8060,107 @@ async function linkedAction(what){
  }
 }
 
-function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Remote sign-in, live discovery and server scans are not available in the browser. <a href="#download">Get the desktop app</a></p></div>'}
+// A listing is evidence about exported records, never about bucket completeness.
+function objectInventory(text,format){
+ const reject=reason=>{throw new Error(reason)};
+ if(typeof text!=='string'||text.length>131072||text.includes('\0'))reject('limit');
+ // Avoid last-key-wins, including escaped duplicates. Reject fractional
+ // or exponential numeric tokens rather than round bytes on older engines.
+ const stack=[];
+ for(const m of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\]]|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/g)){
+  const t=m[0];
+  if(t==='{'||t==='['){stack.push(new Set());if(stack.length>32)reject('limit')}
+  else if(t==='}'||t===']')stack.pop();
+  else if(t.startsWith('"')){
+   if(!/^\s*:/.test(text.slice(m.index+t.length)))continue;
+   const key=JSON.parse(t),keys=stack.at(-1);
+   if(!keys||keys.has(key))reject('ambiguous');keys.add(key);
+  }else if(/[.Ee]/.test(t)||!Number.isSafeInteger(Number(t))||t==='-0')reject('number');
+ }
+ const root=JSON.parse(text);
+ const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ const valid=s=>typeof s==='string'&&s.trim()&&s.length<=1024&&!/[\u0000-\u001f\u007f\ud800-\udfff]/u.test(s);
+ if(!object(root)&&!Array.isArray(root))reject('shape');
+ if(root.IsTruncated!==undefined&&root.IsTruncated!==false)reject('partial');
+ if(['nextPageToken','NextToken','NextContinuationToken','nextLink','nextMarker','@odata.nextLink','EncodingType','ContinuationToken','StartAfter','Marker'].some(k=>root[k]!=null&&root[k]!=='')||
+ [root.CommonPrefixes,root.prefixes].some(v=>v!=null&&(!Array.isArray(v)||v.length)))reject('partial');
+ const s3=format==='s3',gcs=format==='gcs',azure=format==='azure';
+ if(!s3&&!gcs&&!azure)reject('shape');
+ const list=s3?root.Contents:gcs?root.items:root;
+ if(!Array.isArray(list)||!list.length||s3&&root.items!=null||gcs&&root.Contents!=null)reject('shape');
+ if(list.length>1500)reject('limit');
+ if(s3&&root.KeyCount!=null&&root.KeyCount!==list.length)reject('partial');
+ const bucketed=gcs||s3&&root.Name!=null;
+ const rows=[bucketed?['Bucket','Path','Bytes']:['Path','Bytes']],seen=new Set();
+ let bytes=0n;
+ for(const item of list){
+  if(!object(item))reject('shape');
+  const path=s3?item.Key:item.name,bucket=gcs?item.bucket:root.Name;
+  const size=s3?item.Size:gcs?item.size:item.properties?.contentLength;
+  if(!valid(path)||bucketed&&!valid(bucket)||!['string','number'].includes(typeof size)||!/^(0|[1-9]\d{0,19})$/.test(String(size)))reject('shape');
+  const key=JSON.stringify([bucketed?bucket:null,path]);
+  if(seen.has(key))reject('ambiguous');
+  seen.add(key);bytes+=BigInt(size);
+  rows.push(bucketed?[bucket,path,String(size)]:[path,String(size)]);
+ }
+ return {rows,bytes,count:list.length,format,provider:s3?'S3-compatible':gcs?'Google Cloud Storage':'Azure Blob',rootKey:s3?'Contents':gcs?'items':'',examples:rows.slice(1,4).map(row=>({path:row.at(-2),bytes:row.at(-1)}))};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={objectInventory};
+
+function objectReview(state,h){const s=state||{},e=v=>h(String(v??'')),g=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,','),P={s3:'Amazon S3 ListObjectsV2 (or compatible)',gcs:'Google Cloud Storage objects.list',azure:'Azure CLI blob list'};const fb=b=>{b=typeof b==='bigint'&&b>0n?b:0n;const u=['bytes','KiB','MiB','GiB','TiB','PiB'];let i=0,d=1n;while(i<5&&b>=d*1024n){d*=1024n;i++}if(!i)return g(b)+' bytes';const v=b*10n/d;return (v/10n)+'.'+(v%10n)+' '+u[i]+' ('+g(b)+' bytes)'};const c=`<button type='button' class='cxSecondary' data-own='cxCancelObjectList'>Dismiss</button>`;const hd=`<div><h3>Object listing review</h3><p class='cxFile'>Source file: <code>${e(s.name)}</code></p></div>`;if(s.error)return `<section class='cxObjectReview cxErr' role='alert'>${hd}<p>Could not read this listing: ${e(s.error)}</p><div class='cxActs'>${c}</div></section>`;const dis=s.busy?' disabled':'';const ex=(Array.isArray(s.examples)?s.examples:[]).slice(0,5).map(x=>`<li><code>${e(x&&x.path)}</code><span>${e(x&&x.bytes)} B</span></li>`).join('');return `<section class='cxObjectReview' aria-busy='${s.busy?'true':'false'}'>${hd}<dl><dt>Format</dt><dd>${e(P[s.provider]||s.provider||'Unknown')}</dd><dt>Contents</dt><dd>The JSON stays in this tab. No object contents are retrieved.</dd><dt>Paths</dt><dd>${e(g(Math.max(0,Math.floor(Number(s.count)||0))))}</dd><dt>Logical bytes</dt><dd>${e(fb(s.bytes))}</dd></dl>${ex?`<p class='cxSub'>Examples</p><ul class='cxEx'>${ex}</ul>`:''}<p class='cxNote'><strong>Scope may differ from the whole bucket.</strong> This export reflects only the prefix, filters and pages captured when it was downloaded. Objects not listed here may still exist; absence never means deletion.</p>${s.busy?`<p class='cxBusy' role='status'>Working locally…</p>`:''}<div class='cxActs'><button type='button' data-own='cxLoadObjectList'${dis}>Analyze listing</button><button type='button' class='cxSecondary' data-own='cxInspectObjectList'${dis}>Inspect original JSON</button>${c}</div></section>`}
+const objectReadings=new WeakMap();
+function objectImport(format){
+ const name=({s3:'S3 ListObjectsV2',azure:'Azure CLI blob list',gcs:'Google Cloud Storage objects.list'})[format];
+ if(!name)return '';
+ return '<section class="cx-path"><h2>Analyze a saved object listing</h2><label for="cxObjectFile">Choose '+name+' JSON</label><p>Use one complete export up to 128 KiB and 1,500 objects. Choose only metadata you may inspect. Never select credentials.</p><input type="file" id="cxObjectFile" accept=".json,application/json" data-format="'+format+'"><div tabindex="-1" aria-live="polite" id="cxObjectReview"></div></section>';
+}
+document.addEventListener('change',async event=>{
+ const input=event.target;
+ if(input.id!=='cxObjectFile'||!active()||one('cxPage')?.hidden)return;
+ const box=one('cxObjectReview'),file=input.files[0],format=input.dataset.format;
+ if(!box||!file)return;
+ input.value='';
+ const ticket=box.pending={};
+ box.textContent='Checking the listing…';
+ try{
+  if(!/\.json$/i.test(file.name)||file.size>131072)throw Error('limit');
+  const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  if(!box.isConnected||box.pending!==ticket)return;
+  const result=objectInventory(text,format);
+  Object.assign(ticket,{file,result,text});
+  box.innerHTML=objectReview({...result,name:file.name,provider:format},h);
+ }catch(error){
+  if(!box.isConnected||box.pending!==ticket)return;
+  const reason=({limit:'Choose a .json file up to 128 KiB with up to 1,500 objects.',partial:'Choose a complete listing without page tokens, grouping or encoded keys.',ambiguous:'Repeated fields or object paths could double-count storage. Choose a unique listing.',number:'An inexact number could change a size. Export whole bytes.'})[error.message];
+  box.innerHTML=objectReview({name:file.name,error:reason||'Use the indicated JSON format with object names and whole byte sizes.'},h);
+ }
+ box.focus();
+});
+async function objectAction(what){
+ const box=one('cxObjectReview'),pending=box?.pending;
+ if(!pending)return;
+ if(what==='cxCancelObjectList'){box.pending=null;box.textContent='';one('cxObjectFile').focus();return}
+ const {file,result,text}=pending;
+ if(!result)return;
+ if(what==='cxInspectObjectList'){
+  const old=box.querySelector('pre');
+  if(old){old.remove();return}
+  const raw=document.createElement('pre');raw.textContent=text;raw.tabIndex=0;box.append(raw);raw.focus();return
+ }
+ if(session||what!=='cxLoadObjectList')return;
+ box.pending=null;
+ cxLeave();
+ await add([file]);
+ const item=items.find(entry=>entry.file===file);
+ if(!item||!active()||session)return;
+ if(item.text!==text||item.coverage!=='full'||item.searchText!=null&&item.searchText!==text){
+  status='The full export could not be confirmed. No object totals were added.';render();return
+ }
+ objectReadings.set(item,{...result,text});
+ render();openFile(item,undefined,undefined,new Set([item.id]));
+}
+
+function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. For JSON object listings choose your storage provider below. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Remote sign-in, live discovery and server scans are not available in the browser. <a href="#download">Get the desktop app</a></p></div>'}
 let cxTip=null,cxFilter='',cxGroup='';
 function cxIcon(kind){
  const paths={
@@ -8111,6 +8218,7 @@ function cxSteps(p){
  const note=access[0];
  return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>Browser · '+h(note)+' · No remote sign-in</p></div></div>'+
  (power?'<p class="cx-status"><a href="#folders-top-0-2">Explore a simulated PowerScale investigation →</a> · Follow a design archive from storage growth to the files used by a test runner.</p>':'')+
+ objectImport(s3?'s3':p.id)+
  '<div class="cx-paths"><section class="cx-path"><h2>'+note+'</h2><p>'+local+'</p><div class="cx-actions">'+controls()+'</div></section>'+
  '<section class="cx-path"><h2>'+(p.kind?'Set up in GENOME Desktop':'Choose the share protocol')+'</h2><p>'+h(p.summary)+'</p><p>'+h(p.setup)+'</p>'+
  (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get desktop</a><a href="http://127.0.0.1:8080'+h(path)+'" target="_blank" rel="noopener noreferrer">Open setup in running GENOME ↗</a></div><small>Start your installed app and sign in first. Only use this shortcut if your GENOME runs at 127.0.0.1:8080. Only the connector type is passed.</small><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>'+
@@ -8155,6 +8263,7 @@ function cxLeave(){
 }
 async function cxAction(what,key){
  if(!active()||one('cxPage')?.hidden)return;
+ if(what.endsWith('ObjectList'))return objectAction(what);
  if(['cxLink','cxStopScan','cxDisconnect','cxRefresh','cxOpenSnapshot'].includes(what))return linkedAction(what);
  const provider=cxCatalog.find(q=>q.id===key);
  if(what==='cxBack')return go('connections');
@@ -25635,11 +25744,17 @@ ${ex ? `<details class="invx-ex"><summary>Excluded rows (${excl.length})</summar
 
 // Only inspect the file already open in the local viewer. Never infer a live provider.
 let inventoryOpen=null;
+function objectReading(file){
+ const r=typeof objectReadings==='undefined'?null:objectReadings.get(file);
+ return r&&r.text===file.text?r:null;
+}
 function hasInventoryHeader(file){
+ if(objectReading(file))return true;
  return /^(CSV|TSV)$/.test(file.type)&&file.rows.length>=2&&!!inventorySummary([file.rows[0]]);
 }
 function listingRows(file){
  if(file.coverage!=='full'||file.searchText!=null&&file.searchText!==file.text)return null;
+ if(objectReading(file))return objectReading(file).rows;
  return window.GenomeListingRows(file.text,file.type==='TSV'?'\t':',');
 }
 function inventoryPanel(file){
@@ -25652,7 +25767,7 @@ function inventoryPanel(file){
  const summary=inventorySummary(rows,false,true);
  if(!summary)return '';
  inventoryOpen={file,rows,entries:summary.entries};
- return '<details open id="listingReview"><summary>Storage by location · exported records</summary><p>In Explorer, select two exports for a comparison or 3–12 for storage history.</p>'+
+ return '<details open id="listingReview"><summary>Storage by location · exported records</summary>'+(objectReading(file)?'<p>'+h(objectReading(file).provider)+' JSON · Compare only exports from the same storage and filters. Missing paths do not prove deletion.</p>':'')+'<p>In Explorer, select two exports for a comparison or 3–12 for storage history.</p>'+
   (summary.accepted?'<label>Find a path or bucket <input type="search" id="inventoryFilter" autocomplete="off" spellcheck="false" placeholder="Search accepted records"></label><div id="inventoryMatches" tabindex="-1" hidden></div>':'')+
   inventoryView(summary,h)+'<div id="listingSource" tabindex="-1"></div></details>';
 }
@@ -25662,7 +25777,14 @@ function inventoryRecord(index){
  const rows=current.rows,panel=detail.querySelector('#listingSource');
  if(!panel||!Number.isInteger(index)||index<1||index>=rows.length)return;
  const row=rows[index],head=rows[0];
- panel.innerHTML='<h3>Record '+(index+1)+' · '+h(current.file.path)+'</h3><p>Header is record 1. Values are shown as listed.</p><dl>'+
+ const reading=objectReading(current.file);
+ if(reading){
+  const source=JSON.parse(reading.text),key=reading.rootKey;
+  const record=(key?source[key]:source)[index-1];
+  panel.innerHTML='<h3>'+h(current.file.path)+' · '+h(key)+'['+(index-1)+']</h3>'+
+   (key==='Contents'&&source.Name?'<p>Bucket (Name) · <code>'+h(source.Name)+'</code></p>':'')+
+   '<p>Original listing record, formatted for reading</p><pre>'+h(JSON.stringify(record,null,2))+'</pre>';
+ }else panel.innerHTML='<h3>Record '+(index+1)+' · '+h(current.file.path)+'</h3><p>Header is record 1. Values are shown as listed.</p><dl>'+
   Array.from({length:Math.max(head.length,row.length)},(_,i)=>'<dt>'+h(head[i]||'Column '+(i+1))+'</dt><dd>'+(i<row.length?'<code>'+h(row[i])+'</code>':'<em>Missing field</em>')+'</dd>').join('')+'</dl>';
  panel.focus();panel.scrollIntoView({block:'nearest'});
 }
@@ -30298,7 +30420,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'linked-folder-1';
+  const expectedRelease = 'object-inventories-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
