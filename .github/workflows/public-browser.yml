@@ -1,0 +1,62 @@
+name: Public browser journey
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/public-browser.yml']
+permissions: {}
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the live demo and follow a storage estimate to its original CSV row
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
+          export CHROME="$(command -v google-chrome)"
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core';
+          import assert from 'node:assert/strict';
+          const base = 'https://este729z.github.io/genome-early-access/';
+          const browser = await chromium.launch({executablePath:process.env.CHROME});
+          try {
+            const page = await browser.newPage({viewport:{width:1366,height:768}, serviceWorkers:'block'});
+            page.setDefaultTimeout(15000);
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await page.goto(base+'#home');
+            await page.locator('[aria-label="Demo storage analytics"]').waitFor();
+            await page.goto(base+'#mine');
+            const csv = [80,90,110].map((size,i)=>({
+              name:'snapshot-'+(i+1)+'.csv', mimeType:'text/csv',
+              buffer:Buffer.from('path,bytes\n/Operations/Field notes.pdf,'+size+'000000000\n')
+            }));
+            await page.setInputFiles('#choose',csv);
+            await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
+            const panel = page.locator('#listedResult');
+            await panel.locator('.ls-plan > summary').click();
+            const date = days => new Date(Date.now()+days*86400000).toISOString().slice(0,10);
+            for(let i=0;i<3;i++) await panel.locator('[data-ls-date]').nth(i).fill(date(i-3));
+            await panel.locator('[data-ls-limit]').fill('120');
+            await panel.locator('[data-ls-through]').fill(date(0));
+            await panel.locator('[data-ls-costs] > summary').click();
+            await panel.locator('[data-ls-price]').fill('0.25');
+            await panel.locator('[data-ls-budget]').fill('1.25');
+            await panel.locator('[data-ls-scope]').check();
+            await panel.locator('[data-own="listedSeriesRunway:0"]').click();
+            const recent = panel.locator('.ls-through tbody tr').filter({hasText:'Recent interval'});
+            assert.match(await recent.innerText(),/\$1\.25 over budget/);
+            await recent.locator('button').click();
+            await panel.locator('[data-own="listedRow:b:1"]').click();
+            const source = page.locator('dialog[open] #listingSource');
+            assert.match(await source.innerText(),/snapshot-3\.csv/);
+            assert.deepEqual(await source.locator('code').allTextContents(),['/Operations/Field notes.pdf','110000000000']);
+            await page.setViewportSize({width:390,height:844});
+            assert.equal(await source.isVisible(),true);
+            assert.deepEqual(errors,[]);
+            console.log('Verified the demo, local selection, growth costs, interval and cited inventory record.');
+          } finally { await browser.close(); }
+          JS
