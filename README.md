@@ -62,7 +62,7 @@ The [interactive tour](https://este729z.github.io/genome-early-access/#demo) use
 <details>
 <summary>View the desktop example · Home, Atlas and a cited finding</summary>
 
-These images show the desktop application with fictional engineering data. [Reconstruct the Sentinel project](https://este729z.github.io/genome-early-access/engineering.html) to see how a test exceeded a requirement and affected a release decision.
+These images show the desktop application with fictional engineering data. [Reconstruct the Sentinel project](https://este729z.github.io/genome-early-access/#sentinel) to see how a test exceeded a requirement and affected a release decision.
 
 ![GENOME Home showing a 211 ms result against a 200 ms limit in a fictional engineering project](images/sample-home.jpg)
 

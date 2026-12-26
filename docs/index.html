@@ -6113,6 +6113,322 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 
 .mtc{--mtc-bc:#b42318;--mtc-rc:#b7791f;--mtc-cc:#2b6cb0;color:var(--ink);font-size:.9375rem;line-height:1.4;max-width:48rem}.mtc-sum{margin:0 0 .5rem;color:var(--muted)}.mtc-sum b,.mtc-n b{color:var(--ink)}.mtc-key{display:flex;flex-wrap:wrap;gap:.25rem .9rem;margin:0 0 .5rem;padding:0;list-style:none;font-size:.8125rem;color:var(--muted)}.mtc-key li{display:flex;align-items:center;gap:.35rem}.mtc-s{display:inline-block;width:.75rem;height:.75rem;border-radius:2px}.mtc-list{margin:0;padding:0;list-style:none}.mtc-row{padding:.65rem 0;border-top:1px solid var(--line)}.mtc-row:last-child{border-bottom:1px solid var(--line)}.mtc-os{margin:0 0 .35rem;font-size:.9375rem;font-weight:600}.mtc-bar{display:flex;height:.75rem;border-radius:3px;overflow:hidden;background:var(--line)}.mtc-bar span{display:block;height:100%;min-width:0}.mtc-bar span+span{box-shadow:inset 1px 0 #fff}.mtc-b{background:var(--mtc-bc)}.mtc-r{background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.45) 3px 5px) var(--mtc-rc)}.mtc-c{background:var(--mtc-cc)}.mtc-n,.mtc-fx{margin:.35rem 0 0;font-size:.8125rem;color:var(--muted)}.mtc-fx{color:var(--ink)}.mtc-act{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}.mtc-btn{min-height:2.5rem;padding:.35rem .9rem;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-size:.875rem;cursor:pointer}.mtc-btn:hover{border-color:var(--ink)}.mtc-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.mtc-pri{border-color:var(--ink);font-weight:600}.mtc-note{margin:.6rem 0 0;font-size:.75rem;color:var(--muted)}.mtc-none{color:var(--muted)}@media (min-width:40rem){.mtc-row{display:grid;grid-template-columns:6rem 1fr auto;gap:.25rem 1rem;align-items:center}.mtc-os{grid-column:1;grid-row:1;margin:0}.mtc-bar{grid-column:2;grid-row:1}.mtc-n,.mtc-fx{grid-column:2;margin:0}.mtc-act{grid-column:3;grid-row:1/span 3;margin:0}}
 [data-move-targets]{min-width:0;overflow-wrap:anywhere;max-width:100%;margin-block:10px}[data-move-targets]:empty{display:none}[data-move-issues] li{margin:8px 0}[data-move-issues] p{margin:4px 0}
+</style><style>
+/* Sentinel is a project inside Investigations. The app owns the page layout. */
+#sentinelWorkspace{
+ --accent:var(--teal);--accent-dark:#06655e;--light-teal:#e2f5f3;
+ --red:#94341e;--red-bg:#fff0ea;--amber:#805b15;--amber-bg:#fff4d9;
+ --green:#176448;--green-bg:#e7f4ec;--radius:10px;--shadow:0 1px 2px #10283308;
+ min-width:0;container:sentinel / inline-size;line-height:1.5;
+}
+#sentinelWorkspace .sn-breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+#sentinelWorkspace .sn-breadcrumb :is(button,a){color:var(--accent-dark);font:600 13px/1.5 var(--sans);text-decoration:none}
+#sentinelWorkspace .sn-breadcrumb :is(button,a):hover{text-decoration:underline}
+#sentinelWorkspace .sn-breadcrumb button{border:0;margin-left:auto;background:transparent;padding:5px}
+#sentinelWorkspace .sn-project-header{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:8px 0 14px}
+#sentinelWorkspace .sn-project-header h1{margin:0}
+#sentinelWorkspace .sn-project-header>span:last-child{margin-left:auto;color:var(--muted);font-size:13px}
+#sentinelWorkspace #sentinelNav{display:flex;flex-flow:row wrap;gap:4px 8px;border-bottom:1px solid #cbdadd;margin:0 0 20px;padding:0}
+#sentinelWorkspace #sentinelNav a{display:block;margin:0 0 -1px;border-bottom:3px solid transparent;color:var(--muted);font-size:14px;line-height:1.3;text-decoration:none;padding:10px 9px;font-weight:560;white-space:nowrap}
+#sentinelWorkspace #sentinelNav a:hover{color:#064843;background:#e6f4f1}
+#sentinelWorkspace #sentinelNav a[aria-current]{border-color:var(--teal);color:#04655e;font-weight:700}
+#sentinelView:focus{outline:none}
+#sentinelWorkspace button{cursor:pointer;white-space:normal;text-transform:none;letter-spacing:normal}
+#sentinelWorkspace button:disabled{cursor:not-allowed;opacity:.5}
+#sentinelWorkspace :where(button,input,select,a):focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#sentinelWorkspace :is(input,select){font:inherit;min-width:0}
+#sentinelWorkspace :is(button,small,strong,td,th){overflow-wrap:anywhere}
+#sentinelWorkspace :is(.ask-space,.sn-grid2,.graph-layout,.sn-stats,.hero-compare)>*{min-width:0}
+#sentinelWorkspace .page-head{margin:0 0 25px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+#sentinelWorkspace .page-head h2{font-size:31px;line-height:1.15;margin:0 0 8px;letter-spacing:-.9px}
+#sentinelWorkspace .page-head p{margin:0;color:var(--muted)}
+#sentinelWorkspace .eyebrow{font-size:10px;font-weight:790;letter-spacing:1.45px;text-transform:uppercase;color:var(--accent-dark);margin:0 0 8px}
+#sentinelWorkspace .sn-box{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+#sentinelWorkspace .sn-box h2,#sentinelWorkspace .sn-box h3{margin:0;color:var(--ink);letter-spacing:-.3px}
+#sentinelWorkspace .sn-box h2{font-size:18px}
+#sentinelWorkspace .sn-box h3{font-size:15px}
+#sentinelWorkspace .sn-sub{color:var(--muted);font-size:13px;margin:5px 0 0}
+#sentinelWorkspace .sn-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,1fr);gap:28px;padding:29px;background:linear-gradient(122deg,#102c33,#1b4e51);color:#f7fffc;border-radius:17px;overflow:hidden;margin-bottom:20px;box-shadow:0 10px 30px #1b3d4119}
+#sentinelWorkspace .sn-hero .eyebrow{color:#9bdfd9}
+#sentinelWorkspace .sn-hero h2{font-size:29px;letter-spacing:-.9px;line-height:1.16;margin:10px 0 13px;max-width:600px}
+#sentinelWorkspace .sn-hero p{color:#d0e5e5;max-width:600px;font-size:14px;margin:0 0 22px}
+#sentinelWorkspace .sn-hero button{white-space:normal}
+#sentinelWorkspace .hero-side{background:#f2fcf913;border:1px solid #d1f7f233;padding:18px;border-radius:12px;display:grid;gap:15px;align-content:center}
+#sentinelWorkspace .hero-side small{color:#b5d6d4}
+#sentinelWorkspace .hero-side p{font-size:12px;margin:0}
+#sentinelWorkspace .hero-side strong{font-size:27px;line-height:1;letter-spacing:-.9px;display:block;color:#fff}
+#sentinelWorkspace .hero-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sentinelWorkspace .hero-compare>div+div{border-left:1px solid #bfece540;padding-left:14px}
+#sentinelWorkspace .sn-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+#sentinelWorkspace .sn-primary,#sentinelWorkspace .sn-secondary,#sentinelWorkspace .sn-ghost,#sentinelWorkspace .dark-cta,#sentinelWorkspace .text-action,#sentinelWorkspace .sn-chip{border-radius:8px;border:1px solid transparent;font-weight:650;padding:9px 13px;font-size:13px;line-height:1.2}
+#sentinelWorkspace .sn-primary{background:var(--accent);color:white}
+#sentinelWorkspace .sn-primary:hover{background:var(--accent-dark)}
+#sentinelWorkspace .dark-cta{background:#e7fbf4;color:#133b3d}
+#sentinelWorkspace .dark-cta:hover{background:white}
+#sentinelWorkspace .sn-secondary,#sentinelWorkspace .sn-ghost,#sentinelWorkspace .sn-chip{background:white;border-color:var(--line);color:#26474e}
+#sentinelWorkspace .sn-secondary:hover,#sentinelWorkspace .sn-ghost:hover,#sentinelWorkspace .sn-chip:hover{border-color:#94bcb9;background:#f2faf8}
+#sentinelWorkspace .sn-hero .sn-ghost{background:transparent;color:#ddf3ef;border-color:#b2e2dd60}
+#sentinelWorkspace .sn-hero .sn-ghost:hover{background:#ffffff12}
+#sentinelWorkspace .text-action{background:none;color:var(--accent-dark);padding:6px 0;text-align:left}
+#sentinelWorkspace .text-action:hover{text-decoration:underline}
+#sentinelWorkspace .status-pill{border-radius:100px;background:var(--light-teal);color:var(--accent-dark);font-size:11px;line-height:1.3;font-weight:700;padding:5px 9px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#sentinelWorkspace .status-pill.red{background:var(--red-bg);color:var(--red)}
+#sentinelWorkspace .status-pill.amber{background:var(--amber-bg);color:var(--amber)}
+#sentinelWorkspace .status-pill.green{background:var(--green-bg);color:var(--green)}
+#sentinelWorkspace .status-pill.gray{background:#ecf0f1;color:#50676b}
+#sentinelWorkspace .sn-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}
+#sentinelWorkspace .sn-metric{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+#sentinelWorkspace .sn-metric .sn-value{font-size:31px;font-weight:730;line-height:1.1;letter-spacing:-1px;margin:7px 0}
+#sentinelWorkspace .sn-metric .sn-label{color:var(--muted);font-size:12px;font-weight:600}
+#sentinelWorkspace .sn-metric .note{color:#577375;font-size:11px;white-space:normal}
+#sentinelWorkspace .sn-metric .sn-value.sn-warning{color:var(--red)}
+#sentinelWorkspace .sn-grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin:20px 0}
+#sentinelWorkspace .grid-equal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+#sentinelWorkspace .sn-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+#sentinelWorkspace .sn-list{display:flex;flex-direction:column;gap:0}
+#sentinelWorkspace .list-row{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-top:1px solid #eaf0f1}
+#sentinelWorkspace .list-row:first-child{border-top:none;padding-top:0}
+#sentinelWorkspace .list-mark{display:grid;place-items:center;border-radius:10px;background:var(--light-teal);width:38px;height:38px;flex-shrink:0;font-size:19px;font-weight:650;color:var(--accent-dark)}
+#sentinelWorkspace .list-mark.red{background:var(--red-bg);color:#a44835}
+#sentinelWorkspace .list-mark.amber{background:var(--amber-bg);color:#90651a}
+#sentinelWorkspace .sn-grow{flex:1;min-width:0}
+#sentinelWorkspace .list-row strong{font-size:14px;display:block;margin:0 0 4px}
+#sentinelWorkspace .list-row p{color:var(--muted);margin:0 0 5px;font-size:12px}
+#sentinelWorkspace .list-row .text-action{padding-bottom:0;font-size:12px}
+#sentinelWorkspace .sources-mini{margin:18px 0 7px;display:flex;gap:10px}
+#sentinelWorkspace .mini-source{flex:1;display:flex;flex-direction:column;min-width:0;gap:4px;padding:10px;border:1px solid var(--line);background:#f8fbfb;border-radius:9px}
+#sentinelWorkspace .mini-source strong{font-size:12px}
+#sentinelWorkspace .mini-source small{color:var(--muted);font-size:11px}
+#sentinelWorkspace .source-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:#e9f0f3;border-radius:9px;font-size:12px;font-weight:750;color:#396072;flex-shrink:0}
+#sentinelWorkspace .sources-mini .source-icon{width:27px;height:27px;font-size:10px}
+#sentinelWorkspace .path-stack{margin-top:20px;position:relative}
+#sentinelWorkspace .path-step{position:relative;padding:3px 0 18px 29px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+#sentinelWorkspace .path-step:before{content:"";position:absolute;left:7px;top:11px;height:100%;width:2px;background:#d9e6e5}
+#sentinelWorkspace .path-step:last-child:before{display:none}
+#sentinelWorkspace .path-step:after{content:"";position:absolute;left:2px;top:8px;border-radius:50%;width:12px;height:12px;background:#e7f5ef;border:2px solid #35956b;box-shadow:0 0 0 4px #fff}
+#sentinelWorkspace .path-step.danger:after{background:#faeee8;border-color:#b94e35}
+#sentinelWorkspace .path-step.wait:after{background:#f3f5f5;border-color:#879b9b}
+#sentinelWorkspace .path-step b{display:block;font-size:14px}
+#sentinelWorkspace .path-step small{color:var(--muted);display:block;margin:4px 0;font-size:12px}
+#sentinelWorkspace .filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:17px}
+#sentinelWorkspace .sn-chip[aria-pressed=true]{background:#dff5ef;border-color:#89c6ba;color:#185d59}
+#sentinelWorkspace .finding-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+#sentinelWorkspace .finding-card{border-top:3px solid #d9e9e8}
+#sentinelWorkspace .finding-card.severe{border-top-color:#ca6b50}
+#sentinelWorkspace .finding-card.caution{border-top-color:#d8a84e}
+#sentinelWorkspace .finding-card h2{font-size:19px;margin:12px 0 7px}
+#sentinelWorkspace .finding-card p{color:var(--muted);font-size:14px}
+#sentinelWorkspace .finding-card .why{background:#f6f9f9;border-radius:9px;padding:12px;margin:15px 0;color:#38545c;font-size:13px}
+#sentinelWorkspace .evidence-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+#sentinelWorkspace .cite{border:1px solid #c4e4df;background:#eff9f6;color:#22645f;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:650;line-height:1.2}
+#sentinelWorkspace .cite:hover{background:#d9f1ea}
+#sentinelWorkspace .muted-note{color:#506970;font-size:12px;padding:10px 12px;border-radius:8px;background:#edf3f5}
+#sentinelWorkspace .ask-space{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:19px;align-items:start}
+#sentinelWorkspace .prompt-list{display:grid;gap:9px;margin-top:15px}
+#sentinelWorkspace .sn-prompt{background:#fff;border:1px solid var(--line);text-align:left;border-radius:10px;padding:11px 13px;font-size:13px;font-weight:550;color:#37525c}
+#sentinelWorkspace .sn-prompt:hover{border-color:#78b5b2;background:#f4fbfa}
+#sentinelWorkspace .sn-ask-form{display:flex;align-items:center;gap:9px;border:1px solid #a9cbca;border-radius:13px;background:white;padding:9px 11px;margin-bottom:13px}
+#sentinelWorkspace .sn-ask-form:focus-within{box-shadow:0 0 0 3px #bce2dd}
+#sentinelWorkspace .sn-ask-form input{flex:1;min-width:0;padding:7px;border:none;outline:none;background:none}
+#sentinelWorkspace .sn-message{padding:16px;margin:12px 0;border-radius:12px;background:white;border:1px solid var(--line)}
+#sentinelWorkspace .sn-message.user{background:#e7f4f1;margin-left:34px}
+#sentinelWorkspace .sn-message.answer{margin-right:12px;box-shadow:var(--shadow)}
+#sentinelWorkspace .sn-message h2{margin:6px 0 11px;font-size:20px;letter-spacing:-.5px}
+#sentinelWorkspace .sn-message p{font-size:14px;margin:8px 0}
+#sentinelWorkspace .answer-step{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid #edf1f2}
+#sentinelWorkspace .answer-step .list-mark{width:28px;height:28px;font-size:13px;border-radius:7px}
+#sentinelWorkspace .question-evidence{display:grid;gap:8px;margin-top:12px}
+#sentinelWorkspace .question-evidence button{text-align:left;border:1px solid var(--line);padding:10px;background:#f5faf9;border-radius:9px;font-size:12px;font-weight:620}
+#sentinelWorkspace .question-evidence small{display:block;color:var(--muted);font-weight:450;font-size:11px;overflow-wrap:anywhere}
+#sentinelWorkspace .graph-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:17px;align-items:start}
+#sentinelWorkspace .network{position:relative;min-height:465px;background:radial-gradient(#cfdfde 1px,transparent 1px) 0 0/16px 16px,#f8fbfb;padding:20px 13px;border:1px solid var(--line);border-radius:13px}
+#sentinelWorkspace .network canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sentinelWorkspace .nodes{display:grid;position:relative;grid-template-columns:repeat(3,minmax(0,1fr));gap:29px 13px;align-items:stretch;z-index:1}
+#sentinelWorkspace .sn-node{border:1px solid #c7d7d8;background:#fff;border-radius:11px;padding:13px 10px;min-width:0;text-align:left;box-shadow:0 4px 9px #253e4910;min-height:103px}
+#sentinelWorkspace .sn-node:hover,#sentinelWorkspace .sn-node.selected{border-color:#118a88;box-shadow:0 0 0 2px #b9e6df,0 5px 14px #2b666c16}
+#sentinelWorkspace .sn-node strong{display:block;font-size:12px;line-height:1.4;margin:5px 0}
+#sentinelWorkspace .sn-node small{font-size:10px;color:#567078;display:block;overflow-wrap:anywhere}
+#sentinelWorkspace .node-type{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#52767a;font-weight:750}
+#sentinelWorkspace .sn-node.project{grid-column:2}
+#sentinelWorkspace .sn-node.req{grid-column:1}
+#sentinelWorkspace .sn-node.approval{grid-column:2}
+#sentinelWorkspace .sn-node.test{grid-column:3}
+#sentinelWorkspace .sn-node.release{grid-column:2}
+#sentinelWorkspace .sn-node.ops{grid-column:1}
+#sentinelWorkspace .sn-node.data{grid-column:3}
+#sentinelWorkspace .network-key{display:flex;gap:13px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:11px}
+#sentinelWorkspace .line-key{display:inline-block;width:15px;height:2px;background:#7fa6a6;vertical-align:middle;margin-right:4px}
+#sentinelWorkspace .line-key.alert{background:#c36f54}
+#sentinelWorkspace .selected-details{position:sticky;top:84px}
+#sentinelWorkspace .record-title{font-size:20px!important;margin:11px 0!important}
+#sentinelWorkspace .relationship-list{padding:0;margin:13px 0;list-style:none}
+#sentinelWorkspace .relationship-list li{padding:11px 0;border-top:1px solid var(--line);font-size:12px}
+#sentinelWorkspace .relationship-list li b{display:block}
+#sentinelWorkspace .relationship-list .text-action{font-size:11px}
+#sentinelWorkspace .sn-timeline{position:relative;margin:18px 0 0;padding-left:19px;border-left:2px solid #c9dddc}
+#sentinelWorkspace .timeline-item{position:relative;padding:0 0 24px 13px}
+#sentinelWorkspace .timeline-item:before{position:absolute;content:"";width:10px;height:10px;border:2px solid var(--accent);background:white;border-radius:50%;left:-25px;top:4px}
+#sentinelWorkspace .timeline-item:last-child{padding-bottom:2px}
+#sentinelWorkspace .timeline-item h3{margin:3px 0 4px}
+#sentinelWorkspace .timeline-item p{color:var(--muted);font-size:13px;margin:3px 0 7px}
+#sentinelWorkspace .timeline-item .sn-date{color:var(--accent-dark);font-size:11px;font-weight:700;letter-spacing:.3px}
+#sentinelWorkspace .sn-chart{position:relative;background:#f8fbfa;border:1px solid #e2eeee;border-radius:10px;padding:18px 12px;margin:18px 0 12px}
+#sentinelWorkspace .bar-row{display:grid;grid-template-columns:47px 1fr 62px;align-items:center;gap:9px;margin:15px 0;font-size:12px}
+#sentinelWorkspace .bar-track{position:relative;background:#e5eded;height:21px;border-radius:5px}
+#sentinelWorkspace .bar-track .sn-bar{display:block;height:100%;background:#459b87;border-radius:5px}
+#sentinelWorkspace .bar-track .sn-bar.bad{background:#be6a4e}
+#sentinelWorkspace .bar-track:after{content:"";position:absolute;left:80%;top:-6px;height:33px;border-left:2px dashed #657d7d}
+#sentinelWorkspace .bar-row .sn-number{text-align:right;font-weight:700}
+#sentinelWorkspace .chart-caption{color:var(--muted);font-size:11px}
+#sentinelWorkspace .table-wrap{overflow:auto;border-radius:10px;border:1px solid var(--line)}
+#sentinelWorkspace table{width:100%;border-collapse:collapse;background:#fff;font-size:12px;min-width:600px}
+#sentinelWorkspace th{text-align:left;background:#f0f5f5;color:#496267;font-size:11px;font-weight:720;padding:13px 14px;white-space:nowrap}
+#sentinelWorkspace td{border-top:1px solid #e8eeee;padding:13px 14px;vertical-align:middle}
+#sentinelWorkspace td strong{font-size:13px}
+#sentinelWorkspace td small{display:block;color:var(--muted);max-width:320px;overflow-wrap:anywhere}
+#sentinelWorkspace tr:hover td{background:#fbfdfc}
+#sentinelWorkspace .table-file{display:flex;align-items:center;gap:10px}
+#sentinelWorkspace .table-actions{display:flex;align-items:center;gap:8px}
+#sentinelWorkspace .sn-input-control{background:white;border:1px solid #cbdcde;border-radius:8px;min-height:39px;padding:8px 10px;font-size:13px}
+#sentinelWorkspace .sn-input-control.sn-search{flex:1;min-width:150px}
+#sentinelWorkspace .source-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+#sentinelWorkspace .source-card{cursor:pointer;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:white}
+#sentinelWorkspace .source-card[aria-pressed=true]{background:#ecf7f5;border-color:#88bdb8}
+#sentinelWorkspace .source-card strong{display:block;font-size:14px;margin:10px 0 4px}
+#sentinelWorkspace .source-card small{display:block;color:var(--muted);font-size:12px}
+#sentinelWorkspace .ai-rows{display:grid;gap:10px;margin:15px 0}
+#sentinelWorkspace .ai-row{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px}
+#sentinelWorkspace .ai-row input{margin-top:4px;width:17px;height:17px;accent-color:var(--accent)}
+#sentinelWorkspace .ai-row .sn-grow small{display:block;color:var(--muted);font-size:12px}
+#sentinelWorkspace .panel-total{display:flex;align-items:center;gap:15px;background:#edf7f2;padding:14px;border-radius:10px;margin:12px 0}
+#sentinelWorkspace .panel-total strong{font-size:25px;line-height:1}
+#sentinelWorkspace .panel-total small{display:block;color:#437164}
+#sentinelWorkspace dialog{max-height:100dvh;border:none;box-shadow:-12px 0 40px #12292f22;padding:0;margin:0 0 0 auto;width:min(490px,100%);max-width:none;height:100%;background:white;color:var(--ink)}
+#sentinelWorkspace dialog::backdrop{background:#142c3660}
+#sentinelWorkspace .drawer-inner{min-height:100%;padding:20px 24px;display:flex;flex-direction:column;gap:18px}
+#sentinelWorkspace .drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#sentinelWorkspace .sn-close{border-radius:8px;border:1px solid var(--line);background:#f4f7f8;display:grid;place-items:center;width:35px;height:35px;font-size:21px}
+#sentinelWorkspace .drawer-inner h2{font-size:23px;letter-spacing:-.7px;line-height:1.2;margin:2px 0}
+#sentinelWorkspace .drawer-inner p{margin:0;color:var(--muted);font-size:13px}
+#sentinelWorkspace .drawer-inner dl{margin:0;display:grid;grid-template-columns:100px 1fr;gap:10px;font-size:12px}
+#sentinelWorkspace .drawer-inner dt{color:var(--muted)}
+#sentinelWorkspace .drawer-inner dd{font-weight:550;margin:0;overflow-wrap:anywhere}
+#sentinelWorkspace .quoted{margin:0;padding:15px;border:1px solid #b9ded7;border-left:4px solid #369b8a;border-radius:8px;background:#edf8f4;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.75 ui-monospace,SFMono-Regular,monospace}
+#sentinelWorkspace .verified-ref{border:1px solid var(--line);border-radius:10px;padding:12px;background:#f5f9f9;overflow-wrap:anywhere}
+#sentinelWorkspace .verified-ref code{font-size:12px;color:var(--accent-dark)}
+#sentinelWorkspace .sn-toast{position:fixed;bottom:22px;right:22px;z-index:50;max-width:calc(100vw - 44px);padding:12px 16px;background:#163d43;color:white;border-radius:10px;box-shadow:0 4px 23px #10282e30;display:none;font-size:13px}
+#sentinelWorkspace .sn-toast.visible{display:block}
+#sentinelWorkspace .sn-empty{padding:24px;color:var(--muted);font-size:13px;text-align:center}
+@container sentinel (max-width:880px){
+#sentinelWorkspace .sn-hero{gap:15px;padding:22px}
+#sentinelWorkspace .ask-space,#sentinelWorkspace .graph-layout{grid-template-columns:minmax(0,1fr)}
+#sentinelWorkspace .selected-details{position:static}
+#sentinelWorkspace .source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sentinelWorkspace .sources-mini{flex-wrap:wrap}
+#sentinelWorkspace .mini-source{min-width:95px}
+#sentinelWorkspace .sn-stats{gap:9px}
+#sentinelWorkspace .sn-metric{padding:12px}
+}
+@container sentinel (max-width:700px){
+#sentinelWorkspace .page-head{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:18px}
+#sentinelWorkspace .page-head h2{font-size:25px}
+#sentinelWorkspace .page-head p{font-size:13px}
+#sentinelWorkspace .page-head>.sn-actions{display:flex}
+#sentinelWorkspace .sn-hero{grid-template-columns:1fr;gap:16px;padding:21px}
+#sentinelWorkspace .sn-hero h2{font-size:25px}
+#sentinelWorkspace .hero-side{padding:13px}
+#sentinelWorkspace .sn-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#sentinelWorkspace .sn-metric .sn-value{font-size:26px}
+#sentinelWorkspace .sn-grid2,#sentinelWorkspace .grid-equal,#sentinelWorkspace .finding-grid{grid-template-columns:1fr;gap:13px;margin:13px 0}
+#sentinelWorkspace .sn-box{padding:15px}
+#sentinelWorkspace .network{padding:12px 7px;min-height:420px}
+#sentinelWorkspace .nodes{gap:22px 7px}
+#sentinelWorkspace .sn-node{padding:10px 7px;min-height:112px}
+#sentinelWorkspace .sn-node strong{font-size:11px}
+#sentinelWorkspace .sn-node .status-pill{font-size:9px;padding:4px}
+#sentinelWorkspace .source-grid{gap:8px}
+#sentinelWorkspace .list-row .status-pill{font-size:9px;padding:4px 6px}
+#sentinelWorkspace .drawer-inner{padding:20px}
+#sentinelWorkspace .sn-ask-form .sn-primary{padding:9px}
+#sentinelWorkspace .sn-message.user{margin-left:15px}
+#sentinelWorkspace .sn-message.answer{margin-right:0}
+}
+
+#sentinelWorkspace .page-head h2{font-size:24px}
+#sentinelWorkspace .page-head{margin-bottom:16px;align-items:center}
+#sentinelWorkspace .page-head p{font-size:14px}
+#sentinelWorkspace .sn-hero{background:white;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(16px,2vw,26px);grid-template-columns:minmax(0,1.5fr) minmax(265px,1fr);align-items:center;gap:24px}
+#sentinelWorkspace .sn-hero .eyebrow{font:650 12px/1.4 var(--mono);letter-spacing:.08em;color:var(--accent-dark)}
+#sentinelWorkspace .sn-hero h2{font-size:clamp(23px,2.15vw,32px);letter-spacing:-.03em;color:var(--ink)}
+#sentinelWorkspace .sn-hero p{font:400 15px/1.55 var(--sans);color:var(--muted);margin-bottom:16px}
+#sentinelWorkspace .sn-hero .hero-side{background:#f0faf8;border:1px solid #cfe8e4;color:var(--ink);border-radius:8px;padding:16px;gap:10px}
+#sentinelWorkspace .hero-side :is(strong,small){color:var(--ink)}
+#sentinelWorkspace .sn-hero .hero-side p{font-size:13px;margin:0}
+#sentinelWorkspace .hero-side .hero-compare>div+div{border-color:#c2deda}
+#sentinelWorkspace .hero-side .hero-compare>div:first-child strong{color:var(--red)}
+#sentinelWorkspace .sn-hero .sn-ghost{background:white;border:1px solid #c4d2d6;color:var(--ink)}
+#sentinelWorkspace :is(.sn-primary,.dark-cta){background:var(--ink);color:white}
+#sentinelWorkspace :is(.sn-primary,.sn-secondary,.sn-ghost,.dark-cta){padding:10px 14px;font-size:14px;line-height:1.35;border-radius:6px;min-height:40px}
+#sentinelWorkspace :is(.sn-primary,.dark-cta):hover{background:#075e59}
+#sentinelWorkspace :is(.sn-ghost,.sn-secondary):hover{background:#eaf5f4;border-color:var(--teal)}
+#sentinelWorkspace .cite{font-size:12px;padding:6px 9px}
+#sentinelWorkspace .sn-hero .cite{background:white}
+#sentinelWorkspace .sn-stats{padding:0;gap:0;border:1px solid var(--line);border-radius:var(--radius);background:white;overflow:hidden}
+#sentinelWorkspace .sn-stats .sn-metric{border-radius:0;border:none;border-right:1px solid var(--line);box-shadow:none}
+#sentinelWorkspace .sn-metric:last-child{border:0}
+#sentinelWorkspace .sn-metric .note{font-size:12px;color:var(--muted)}
+#sentinelWorkspace .sn-metric .sn-value{font-size:26px}
+#sentinelWorkspace .sn-metric .sn-label{font-size:13px}
+#sentinelWorkspace .sn-box h2{font-size:19px}
+#sentinelWorkspace .sn-list{margin:0;padding:0}
+#sentinelWorkspace .list-row, #sentinelWorkspace .sn-section-head{flex-wrap:wrap}
+#sentinelWorkspace .list-row .sn-grow{flex:1 1 164px}
+#sentinelWorkspace .sn-close{position:static;flex:none;line-height:1}
+#sentinelWorkspace .drawer-head{position:sticky;top:0;background:white;z-index:1;padding-block:8px}
+#sentinelWorkspace #drawer{inset:0;overflow:auto;overscroll-behavior:contain;border-radius:0}
+#sentinelWorkspace #drawer .drawer-inner{min-width:0;display:flex}
+#sentinelWorkspace #drawer .drawer-inner>*{min-width:0}
+#sentinelWorkspace .toast,#sentinelWorkspace .sn-toast{max-width:min(440px,calc(100% - 32px));overflow-wrap:anywhere}
+#sentinelWorkspace .sn-node{height:auto;line-height:1.25;white-space:normal}
+#sentinelWorkspace .sn-node .status-pill{max-width:100%;white-space:normal}
+#sentinelWorkspace .network{min-height:0}
+#sentinelWorkspace .sn-node.ops{grid-row:3}
+#sentinelWorkspace .sn-node.data{grid-row:3}
+#sentinelWorkspace .sn-node.release{grid-row:3}
+#sentinelWorkspace .sn-node :is(strong,small){overflow-wrap:anywhere}
+#sentinelWorkspace .graph-layout .selected-details{scroll-margin:88px 0 20px}
+#sentinelWorkspace .mini-source{min-width:0}
+#sentinelWorkspace .table-wrap{max-width:100%;overflow:auto}
+#sentinelWorkspace .sn-search{max-width:100%}
+#sentinelWorkspace .source-grid{margin-top:0}
+#sentinelWorkspace .sn-chart{display:block;height:auto;width:auto;min-width:0;min-height:0}
+#sentinelWorkspace .sn-bar{display:block}
+#sentinelWorkspace .ask-form{min-width:0}
+@container sentinel (max-width:800px){
+ #sentinelWorkspace #sentinelNav{gap:2px 4px}
+ #sentinelWorkspace #sentinelNav a{font-size:13px;padding:9px 6px}
+ #sentinelWorkspace .sn-project-header>span:last-child{width:100%;margin:0}
+ #sentinelWorkspace .sources-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container sentinel (max-width:700px){
+ #sentinelWorkspace .sn-hero{grid-template-columns:minmax(0,1fr);gap:16px}
+ #sentinelWorkspace .page-head{align-items:flex-start}
+ #sentinelWorkspace .sn-stats .sn-metric:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ #sentinelWorkspace .sn-stats .sn-metric:nth-child(even){border-right:0}
+ #sentinelWorkspace .sn-breadcrumb{gap:5px}
+ #sentinelWorkspace .sn-breadcrumb :is(button,a){font-size:12px}
+ #sentinelWorkspace .sn-hero .hero-side{padding:12px}
+ #sentinelWorkspace .hero-side strong{font-size:22px}
+ #sentinelWorkspace .sn-node{padding:8px 4px}
+ #sentinelWorkspace .sn-node small{font-size:10px}
+ #sentinelWorkspace .node-type{font-size:9px;letter-spacing:0}
+ #sentinelWorkspace .sn-actions{gap:8px}
+ #sentinelWorkspace .ask-form input{width:100%}
+ #sentinelWorkspace .sn-ask-form input{width:100%}
+ #sentinelWorkspace .sn-ask-form button{flex:none}
+ #sentinelWorkspace .sn-ai-row{flex-wrap:wrap}
+}
+
 </style></head>
 <body class="starting simple"><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#start" aria-label="GENOME home"><img src="genome.svg" alt=""><span>GENOME</span></a><button type="button" class="gnav-toggle" id="gnavToggle" aria-expanded="false" aria-controls="gnav"><span class="gnav-burger" aria-hidden="true"></span><span class="gnav-toggle-label">Menu</span><span class="gnav-current" id="gnavCurrent"></span></button><nav id="gnav" class="gnav" aria-label="Explore GENOME"></nav><div class="asidefoot" id="activeSpace"></div></aside>
 <div class="workspace"><header><a class="wordmark" href="#start"><img alt="" src="genome.svg"> GENOME</a><button id="railSize" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="gnav" aria-expanded="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg></button><div class="switcher" role="group" aria-label="Switch workspace"><a href="#demo">Demo workspace</a><a href="#mine">My workspace</a></div><div id="spaceTools"><button id="spaceFind" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"></button><button id="spaceAsk" type="button">Ask GENOME</button><button id="spaceConnect" type="button">Connections</button></div><a href="#download" class="download">Download GENOME</a></header>
@@ -6128,7 +6444,7 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
   </div>
 </section>
 </main>
-<footer>Illustrative workflows · No live connections or AI · <a href="https://github.com/este729z/genome-early-access">GENOME on GitHub</a> · <a href="https://github.com/este729z/genome-early-access/blob/main/NOTICE.md" target="_blank" rel="noopener noreferrer">Usage and privacy</a> · <a href="engineering.html" target="_blank" rel="noopener noreferrer">Fictional engineering project</a></footer></div></div>
+<footer>Illustrative workflows · No live connections or AI · <a href="https://github.com/este729z/genome-early-access">GENOME on GitHub</a> · <a href="https://github.com/este729z/genome-early-access/blob/main/NOTICE.md" target="_blank" rel="noopener noreferrer">Usage and privacy</a> · <a href="#sentinel">Sentinel project</a></footer></div></div>
 <dialog id="spacePalette" aria-labelledby="spaceTitle"><div class="space-heading"><h2 id="spaceTitle">Search</h2><button type="button" id="spaceDismiss">Close</button></div><input id="spaceTerm" type="search" maxlength="160" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Search workspace" aria-controls="spaceMatches"><p id="spaceStatus" role="status"></p><div id="spaceMatches"></div></dialog>
 <dialog id="detail" aria-labelledby="proof-title"></dialog>
 
@@ -32658,7 +32974,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={workspaceMatches,
 
 /* gnav-model:start */
 const GNAV=[['Workspace',[['home','Home'],['sources','Explore'],['atlas','Data Atlas'],['cases','Investigations'],['ask','Ask GENOME']]],['Review',[['radar','Priorities'],['ai','AI adoption'],['history-2','History']]],['Resources',[['how','How it works'],['download','Get desktop']]]];
-const GNAV_ALIAS={folders:'sources',flow:'atlas',demo:'home',case:'cases',source:'sources',history:'history-2'};
+const GNAV_ALIAS={folders:'sources',flow:'atlas',demo:'home',case:'cases',sentinel:'cases',source:'sources',history:'history-2'};
 function gnavKey(key){const k=Object.hasOwn(GNAV_ALIAS,key)?GNAV_ALIAS[key]:key;return GNAV.some(([,items])=>items.some(([to])=>to===k))?k:''}
 function gnavMarkup(groups=GNAV,personal=false){return groups.map(([group,items],g)=>`<div class="gnav-group"><p class="gnav-label" id="gnav-g${g}">${group}</p><ul class="gnav-list" aria-labelledby="gnav-g${g}">${items.map(([to,label])=>`<li><a class="gnav-link" href="#${personal&&to==='connect'?'connections':personal&&to!=='download'?(to==='home'?'mine':'mine-'+to):to}" data-nav="${to}" title="${label}">${spaceIcon(to)}<span>${label}</span></a></li>`).join('')}</ul></div>`).join('')}
 function gnavSync(key,personal=false){const active=personal?key:gnavKey(key);let label='';document.querySelectorAll('#gnav .gnav-link').forEach(a=>{if(a.dataset.nav===active){a.setAttribute('aria-current','page');label=a.textContent}else a.removeAttribute('aria-current')});const c=document.getElementById('gnavCurrent');if(c)c.innerHTML=label?'<span class="visually-hidden">Current section: </span>'+label:''}
@@ -32817,6 +33133,7 @@ function visitPersonal(target,place={}){
  }
 }
 function* demoPlaces(){
+ yield* Sentinel.places();
  for(const [i,r] of rows.entries())yield {kind:'Source',label:r[1],context:r[0]+' · '+r[2]+' · '+r[3],aliases:r[9],to:'source-'+i};
  for(const [i,r] of cases.entries())yield {kind:'Investigation',label:r[2],context:r[1],aliases:r[0],to:'case-'+i};
  for(const [i,r] of facts.entries())yield {kind:'Evidence',label:r[1],context:rows[r[0]][1]+' · '+r[2],aliases:r[3],to:'proof-'+i};
@@ -32846,6 +33163,7 @@ function selectPlace(i){
  const p=searchResults[i],mine=searchSpace;
  closePalette();
  if(!p||mine!==inPersonal())return;
+ if(!mine&&p.sentinel)return Sentinel.openRecord(p.sentinel);
  if(!mine)return go(p.to);
  visitPersonal(p.file||p.node?'explore':'connect',p);
 }
@@ -32866,6 +33184,10 @@ function initWorkspaceTools(){
  });
  spaceEl('spaceAsk').addEventListener('click',()=>{
   if(inPersonal())return visitPersonal('ask');
+  if(Sentinel.isProject()){
+   if(location.hash!=='#sentinel-ask')Sentinel.navigate('ask');
+   return document.getElementById('ask-input')?.focus();
+  }
   if(location.hash==='#ask')return spaceEl('question')?.focus();
   go('ask');
  });
@@ -33343,7 +33665,7 @@ function evidence(ref,proofMonth){
 function investigation(i){
  const [k,q,t,p,a,refs,action,next]=cases[i];
  const [vt,vb,ve]=gnVisual(i),r=priorities.findIndex(x=>x[0]===i);
- return hero(k+' · '+q,t,p,(i===3?'<a class="primary" href="engineering.html">Reconstruct Sentinel →</a>':btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+(r>=0?btn('See it on the Radar','radar-'+r):''))+(i===2?btn('Explore AI pilots','ai','primary'):'')+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
+ return hero(k+' · '+q,t,p,(i===3?btn('Reconstruct Sentinel →','sentinel','primary'):btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+(r>=0?btn('See it on the Radar','radar-'+r):''))+(i===2?btn('Explore AI pilots','ai','primary'):'')+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
 }
 
 
@@ -34975,7 +35297,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'json-list-evidence-1';
+  const expectedRelease = 'sentinel-9237527f4e3c';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -35234,7 +35556,349 @@ function currentDemoDashboard(){
  const [department,period,months]=demoDashboardFilters.get(location.hash)||[-1,0,3];
  return demoAnalytics(rows,dates,department,period,months);
 }
+const Sentinel=(()=>{
+'use strict';
+const sources=[
+ {id:'docs',abbr:'SP',name:'Project workspace',kind:'SharePoint demo',detail:'Project governance',count:3},
+ {id:'nas',abbr:'FS',name:'Engineering vault',kind:'NFS demo',detail:'Test & design',count:3},
+ {id:'archive',abbr:'AZ',name:'Archive library',kind:'Azure object demo',detail:'Versioned records',count:3},
+ {id:'ops',abbr:'OP',name:'Operations share',kind:'SMB demo',detail:'Handover & planning',count:3}
+];
+const records=[
+ {id:'R01',source:'docs',name:'Sentinel project charter',file:'S17-charter.md',path:'/projects/sentinel/S17-charter.md',type:'Project mandate',owner:'Nora Chen',date:'2026-09-02',revision:'r03',locator:'Lines 7–10',text:'Project ID: PRJ-S17\nPilot release: 2026-09-18\nRelease requires an approved safety review and passing pressure-control validation.\nAccountable owner: Nora Chen.'},
+ {id:'R02',source:'docs',name:'Release decision register',file:'release-decisions.csv',path:'/projects/sentinel/release-decisions.csv',type:'Decision register',owner:'Nora Chen',date:'2026-09-15',revision:'r07',locator:'Row 9, columns B–E',text:'DEC-S17-14 | 2026-09-15 | HOLD\nTrial 3 exceeds the 200 ms acceptance limit. Reopen the release decision after a passing retest and renewed approval.'},
+ {id:'R03',source:'docs',name:'Safety review renewal',file:'renewal-request.md',path:'/projects/sentinel/renewal-request.md',type:'Review request',owner:'Eli Morgan',date:'2026-09-14',revision:'r01',locator:'Lines 4–6',text:'Approval renewal requested for PRJ-S17.\nReview status: Pending.\nEli Morgan will submit a new safety determination.'},
+ {id:'R04',source:'nas',name:'Pressure-control specification',file:'REQ-S17-pressure.md',path:'/engineering/sentinel/specifications/REQ-S17-pressure.md',type:'Requirement',owner:'Maya Patel',date:'2026-09-03',revision:'r04',locator:'Section 3, requirement REQ-S17-08',text:'Requirement ID: REQ-S17-08\nMaximum valve closure time: 200 ms.\nValidation requires a recorded measurement against this limit.'},
+ {id:'R05',source:'nas',name:'Closure validation results',file:'S17-closure-trials.csv',path:'/engineering/sentinel/tests/S17-closure-trials.csv',type:'Test dataset',owner:'Maya Patel',date:'2026-09-13',revision:'r02',locator:'Row 4, columns B–E',text:'TEST-S17-08 | Trial 3 | 211 ms | 200 ms | FAIL',rows:[['1','186 ms','200 ms','PASS'],['2','194 ms','200 ms','PASS'],['3','211 ms','200 ms','FAIL']]},
+ {id:'R06',source:'nas',name:'Retest procedure',file:'S17-retest.md',path:'/engineering/sentinel/tests/S17-retest.md',type:'Procedure',owner:'Maya Patel',date:'2026-09-15',revision:'r01',locator:'Lines 5–8',text:'Retest plan: TEST-S17-08\nInspect the actuator, adjust the closure profile and repeat validation.\nMaya Patel owns the retest. No new result has been recorded.'},
+ {id:'R07',source:'archive',name:'Recorded safety approval',file:'S17-safety-approval.txt',path:'/approvals/sentinel/2026/S17-safety-approval.txt',type:'Approval',owner:'Eli Morgan',date:'2026-08-12',revision:'r02',locator:'Lines 5–7',text:'Approval status: Approved\nApproval valid through: 2026-09-12\nApproval valid from: 2026-08-12'},
+ {id:'R08',source:'archive',name:'Earlier pressure-control specification',file:'REQ-S17-pressure-r03.md',path:'/archive/sentinel/specifications/REQ-S17-pressure-r03.md',type:'Superseded specification',owner:'Maya Patel',date:'2026-08-28',revision:'r03',locator:'Header and section 3',text:'Revision: R03\nRequirement ID: REQ-S17-08\nMaximum valve closure time: 230 ms.\nArchive role: superseded by R04.'},
+ {id:'R09',source:'archive',name:'Data-use review',file:'S17-data-use.md',path:'/approvals/sentinel/data-use-review.md',type:'Purpose review',owner:'Robin Park',date:'2026-09-11',revision:'r01',locator:'Lines 10–13',text:'Approved demonstration use: synthetic test measurements and technical specification.\nExclude individual access logs and employee identifiers from the demonstration research package.'},
+ {id:'R10',source:'ops',name:'Pilot operations handover',file:'pilot-handover.md',path:'/operations/sentinel/pilot-handover.md',type:'Workflow',owner:'Sam Rivera',date:'2026-09-15',revision:'r05',locator:'Step 4, Lines 14–17',text:'Workflow step 4: Pilot deployment.\nPrerequisite: Release decision marked GO.\nStatus: Waiting for release authorization.\nOperations owner: Sam Rivera.'},
+ {id:'R11',source:'ops',name:'Capacity planning note',file:'sentinel-capacity-plan.md',path:'/operations/sentinel/sentinel-capacity-plan.md',type:'Business measure',owner:'Robin Park',date:'2026-09-10',revision:'r02',locator:'Section 2, Lines 5–7',text:'Planning estimate: 8 pilot sites.\nProduction rollout estimate requires pilot completion.\nThis note records a planning estimate, without committed rollout capacity.'},
+ {id:'R12',source:'ops',name:'Access inventory',file:'access-inventory.csv',path:'/operations/sentinel/access-inventory.csv',type:'Restricted-use inventory',owner:'Robin Park',date:'2026-09-11',revision:'r01',locator:'Review classification',text:'Collection: synthetic workforce access events.\nRecorded use decision: exclude from research package.\nIndividual identifiers are omitted from this demo.'}
+];
+const byId=id=>records.find(record=>record.id===id);
+const sourceOf=record=>sources.find(source=>source.id===record.source);
+const esc=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const views={home:'Overview',ask:'Ask GENOME',atlas:'Knowledge Atlas',radar:'Discovery Radar',project:'Project brief',data:'Data & sources',ai:'AI readiness'};
+let currentView='home', selectedNode='project', radarFilter='all', currentSource='all', dataQuery='', askHistory=[], lastAsked=null, aiSelected=new Set(['R04','R05']);
+let graphObserver=null, lastFocused=null;
+const findings=[
+ {id:'hold',kind:'Release',severity:'red',title:'Pilot release is on hold',summary:'Trial 3 measured 211 ms against the 200 ms closure limit. The release decision records HOLD.',why:'The release and handover both depend on completed validation. The documented deadline is three days after the evidence snapshot.',evidence:['R04','R05','R02','R10'],ask:'hold'},
+ {id:'expiry',kind:'Authority',severity:'amber',title:'Safety approval window has ended',summary:'The recorded approval expired on 12 September 2026. Renewal is pending at the 15 September snapshot.',why:'A historical approval and a current authorization have different evidence needs. The renewal request does not establish renewed approval.',evidence:['R07','R03'],ask:'approval'},
+ {id:'research',kind:'AI readiness',severity:'teal',title:'A reviewed research cohort is available',summary:'The data-use review identifies the technical specification and test measurements as eligible for this demonstration.',why:'Excluded access records remain outside the reviewed research selection, supporting purpose-specific reuse.',evidence:['R09','R04','R05'],ask:'ai'}
+];
+const nodes=[
+ {id:'project',class:'project',kind:'Project',name:'Sentinel pilot',code:'PRJ-S17',state:'In review',tone:'amber',records:['R01']},
+ {id:'req',class:'req',kind:'Requirement',name:'Closure within 200 ms',code:'REQ-S17-08',state:'Recorded',tone:'green',records:['R04','R08']},
+ {id:'approval',class:'approval',kind:'Authority',name:'Safety approval',code:'APR-S17',state:'Expired',tone:'amber',records:['R07','R03']},
+ {id:'test',class:'test',kind:'Validation',name:'Trial 3 · 211 ms',code:'TEST-S17-08',state:'Fail',tone:'red',records:['R05','R06']},
+ {id:'ops',class:'ops',kind:'Workflow',name:'Operations handover',code:'Step 4',state:'Waiting',tone:'gray',records:['R10']},
+ {id:'release',class:'release',kind:'Decision',name:'Pilot release HOLD',code:'DEC-S17-14',state:'Blocked',tone:'red',records:['R02']},
+ {id:'data',class:'data',kind:'Data use',name:'Reviewed research cohort',code:'S17 research',state:'Eligible',tone:'green',records:['R09','R04','R05','R12']}
+];
+const edges=[
+ {from:'project',to:'req',label:'requires',evidence:'R01'},
+ {from:'project',to:'approval',label:'requires approval',evidence:'R01'},
+ {from:'req',to:'test',label:'validated by',evidence:'R05'},
+ {from:'test',to:'release',label:'holds release',evidence:'R02',alert:true},
+ {from:'approval',to:'release',label:'awaits approval',evidence:'R01',alert:true},
+ {from:'release',to:'ops',label:'gates handover',evidence:'R10',alert:true},
+ {from:'test',to:'data',label:'included in reviewed use',evidence:'R09'},
+ {from:'project',to:'release',label:'release decision',evidence:'R02'}
+];
+const answers={
+ hold:{question:'Why is the Sentinel release on hold?',title:'One failed test and an outstanding approval block release.',summary:'The decision register records HOLD on 15 September. A passing pressure-control retest and renewed approval are required before a GO decision. The evidence does not establish a new release date.',steps:[['Validation failed','Trial 3 exceeded the recorded 200 ms limit by 11 ms (5.5%).',['R04','R05']],['Approval requires review','The existing approval expired 12 September. The renewal request is pending.',['R07','R03']],['Operations is gated by release','The existing handover requires a GO decision. The register still records HOLD.',['R02','R10']]],refs:['R04','R05','R07','R03','R02','R10'],next:'project'},
+ approval:{question:'Can we use the recorded approval for current operations?',title:'The recorded approval window ended on 12 September.',summary:'On the snapshot date of 15 September 2026, the approval is historical. A renewal has been requested and its status is pending. Current authorization needs a renewed decision.',steps:[['Recorded period','The source states approval from 12 August through 12 September 2026.',['R07']],['Renewal status','The project record states pending renewal, with Eli Morgan assigned.',['R03']],['Release relevance','The charter requires approved safety review before release.',['R01']]],refs:['R07','R03','R01'],next:'radar'},
+ measurement:{question:'What evidence supports the 211 ms result?',title:'The test dataset records the failed measurement in row 4.',summary:'The current requirement (record R04) specifies 200 ms and the test dataset (record R05) records 211 ms. The archived earlier specification (record R08, revision r03) states a superseded limit of 230 ms.',steps:[['Current stated requirement','R04 specifies a maximum closure time of 200 ms.',['R04']],['Reported result','TEST-S17-08, Trial 3 records 211 ms and FAIL.',['R05']],['Earlier revision','The earlier specification (record R08, revision r03) states 230 ms and identifies revision r04 as its successor.',['R08']]],refs:['R04','R05','R08'],next:'atlas'},
+ ai:{question:'Which data can be included in the reviewed AI research cohort?',title:'Two technical records meet the recorded demonstration-use decision.',summary:'The reviewed demonstration cohort contains the technical specification and test measurements. The access inventory remains excluded under the recorded data-use decision.',steps:[['Technical specification','R04 documents the requirement and its limit.',['R04']],['Test measurements','The synthetic test dataset supplies the recorded trial measurements.',['R05']],['Purpose boundary','The data-use review explicitly excludes workforce access records and identifiers.',['R09','R12']]],refs:['R09','R04','R05','R12'],next:'ai'},
+ owners:{question:'Who owns the next steps?',title:'Four recorded roles explain the handover path.',summary:'The charter identifies Nora Chen as accountable project owner. Maya Patel owns retest, Eli Morgan handles approval renewal, and Sam Rivera owns the dependent operations handover.',steps:[['Engineering','Retest owner: Maya Patel.',['R06']],['Safety review','Renewal owner: Eli Morgan.',['R03']],['Release and operations','Accountable owner Nora Chen and operations owner Sam Rivera.',['R01','R10']]],refs:['R06','R03','R01','R10'],next:'project'}
+};
+const pill=(label,tone='teal')=>'<span class="status-pill '+esc(tone)+'">'+esc(label)+'</span>';
+const cite=(id,label)=>'<button class="cite" data-evidence="'+esc(id)+'">'+esc(label||id)+'</button>';
+const evidenceList=ids=>'<div class="evidence-line">'+ids.map(id=>cite(id)).join('')+'</div>';
+const button=(textValue,view,style='sn-primary')=>'<button class="'+style+'" data-view="'+esc(view)+'">'+esc(textValue)+'</button>';
+const askButton=(textValue,id,style='sn-secondary')=>'<button class="'+style+'" data-ask="'+esc(id)+'">'+esc(textValue)+'</button>';
+const pageHead=(title,subtitle,extra='')=>'<div class="page-head"><div><h2>'+esc(title)+'</h2><p>'+esc(subtitle)+'</p></div>'+extra+'</div>';
+const sectionHead=(title,subtitle,extra='')=>'<div class="sn-section-head"><div><h2>'+esc(title)+'</h2>'+(subtitle?'<p class="sn-sub">'+esc(subtitle)+'</p>':'')+'</div>'+extra+'</div>';
+
+// All state belongs to this tab. The main workspace still owns the URL and page shell.
+// History retains navigation choices only, never file content, searches or typed questions.
+const navLabels={home:'Overview',project:'Project brief',data:'Records',atlas:'Data Atlas',radar:'Priorities',ask:'Ask GENOME',ai:'AI readiness'};
+const pathFor=view=>view==='home'?'#sentinel':'#sentinel-'+view;
+const resolve=hash=>Object.keys(navLabels).find(v=>pathFor(v)===hash)||'home';
+const isProject=()=>/^#sentinel(?:-|$)/.test(location.hash);
+function* places(){
+ yield {kind:'Project',label:'Sentinel',context:'Engineering · Controller release',aliases:'reconstruct pressure valve validation trial',to:'sentinel'};
+ for(const r of records)yield {kind:'Sentinel',label:r.name,context:r.id+' · '+r.file+' · '+r.owner,aliases:['Sentinel',r.path,r.type,r.locator,sourceOf(r).name,r.text].join(' '),sentinel:r.id};
+}
+const shell='<div id="sentinelWorkspace">'+
+ '<div class="sn-breadcrumb"><a href="#cases">Investigations</a><span aria-hidden="true">/</span><a href="#case-3">Controller release</a><button type="button" data-action="about">About demo</button></div>'+
+ '<div class="sn-project-header"><h1>Sentinel</h1>'+pill('Release on hold','red')+'<span>PRJ-S17 · Simulated records · 15 Sep 2026</span></div>'+
+ '<nav id="sentinelNav" aria-label="Sentinel project">'+Object.entries(navLabels).map(([id,text])=>'<a href="'+pathFor(id)+'" data-view="'+id+'">'+text+'</a>').join('')+'</nav>'+
+ '<div id="sentinelView" tabindex="-1"></div>'+
+ '<dialog id="drawer" aria-label="Evidence details"><div class="drawer-inner" id="drawer-content"></div><div id="toast" class="sn-toast" role="status" aria-live="polite"></div></dialog></div>';
+let root=null, main=null, drawer=null, drawerBody=null, nextEvidence=null;
+const stateFor=view=>({view,radarFilter,selectedNode,currentSource});
+const stateNow=()=>history.state?.sentinel;
+const validFocus=sel=>typeof sel==='string'&&/^#[a-zA-Z0-9_-]+$|^\[data-[a-z-]+="[\w -]+"\]$/.test(sel);
+function focusTarget(selector){
+ if(!validFocus(selector))return false;
+ const target=root.querySelector(selector);
+ if(target)target.focus({preventScroll:true});
+ return !!target;
+}
+function restoreState(s){
+ if(!s)return;
+ if(['all',...findings.map(f=>f.kind)].includes(s.radarFilter))radarFilter=s.radarFilter;
+ if(nodes.some(n=>n.id===s.selectedNode))selectedNode=s.selectedNode;
+ if(s.currentSource==='all'||sources.some(r=>r.id===s.currentSource)){
+  if(currentSource!==s.currentSource)dataQuery='';
+  currentSource=s.currentSource;
+ }
+}
+function remember(){
+ const s=stateNow();
+ if(!root||!s||!isProject())return;
+ const el=document.activeElement;
+ let focus=null;
+ if(root.contains(el)){
+  if(el.id)focus='#'+el.id;
+  else for(const attr of el.attributes)if(/^data-(view|radar-filter|node|source-filter|ask|source|ai|action|evidence)$/.test(attr.name)){
+   focus='['+attr.name+'="'+attr.value+'"]';break;
+  }
+ }
+ history.replaceState({...history.state,sentinel:{...s,focus,y:Math.round(window.scrollY)}},'');
+}
+function go(view,{focus=null,scroll=false}={}){
+ if(!Object.hasOwn(views,view)||!root)return;
+ const prev=stateNow(),next=stateFor(view);
+ remember();
+ const same=prev&&Object.keys(next).every(k=>prev[k]===next[k]);
+ next.focus=focus;
+ next.y=scroll?0:Math.round(window.scrollY);
+ history[same?'replaceState':'pushState']({sentinel:next},'',pathFor(view));
+ if(view!==currentView){show();return}
+ render(view,{focus:!focus,scroll});
+ if(focus)focusTarget(focus);
+}
+function navigate(view){go(view,{scroll:true})}
+function render(view=currentView,{focus=false,scroll=false}={}){
+ if(!main)return;
+ graphObserver?.disconnect();graphObserver=null;
+ currentView=view;
+ root.querySelectorAll('#sentinelNav a').forEach(a=>{
+  if(a.dataset.view===view)a.setAttribute('aria-current','page');
+  else a.removeAttribute('aria-current');
+ });
+ main.innerHTML=renderers[view]();
+ document.title='GENOME · Sentinel · '+navLabels[view];
+ if(scroll)window.scrollTo(0,0);
+ if(view==='atlas'){
+  requestAnimationFrame(drawGraph);
+  if(window.ResizeObserver){
+   graphObserver=new ResizeObserver(drawGraph);
+   graphObserver.observe(main.querySelector('#network'));
+  }
+ }
+ if(focus)main.focus({preventScroll:true});
+}
+function unmount(){
+ if(!root)return;
+ graphObserver?.disconnect();graphObserver=null;
+ lastFocused=null;
+ if(drawer.open)drawer.close();
+ clearTimeout(toast.timer);
+ root=main=drawer=drawerBody=null;
+}
+function openRecord(id){
+ if(!byId(id))return;
+ if(root){openEvidence(id);return}
+ nextEvidence=id;
+ location.hash='sentinel-data';
+}
+function mount(){
+ root=document.getElementById('sentinelWorkspace');
+ main=root.querySelector('#sentinelView');
+ drawer=root.querySelector('#drawer');
+ drawerBody=root.querySelector('#drawer-content');
+ const view=resolve(location.hash),prev=stateNow();
+ if(prev?.view===view)restoreState(prev);
+ else history.replaceState({sentinel:stateFor(view)},'');
+ bind();
+ render(view);
+ if(prev?.view===view){
+  if(Number.isFinite(prev.y))window.scrollTo(0,prev.y);
+  if(prev.focus)focusTarget(prev.focus);
+ }
+ if(nextEvidence){
+  const id=nextEvidence;nextEvidence=null;
+  openEvidence(id);
+ }
+}
+// Back and Forward between two filters or graph nodes do not fire hashchange.
+window.addEventListener('popstate',event=>{
+ const s=event.state?.sentinel;
+ if(!root||!isProject()||!s||s.view!==currentView||resolve(location.hash)!==currentView)return;
+ if(drawer.open){lastFocused=null;drawer.close()}
+ restoreState(s);render(s.view);
+ window.scrollTo(0,Number.isFinite(s.y)?s.y:0);
+ if(!focusTarget(s.focus))main.focus({preventScroll:true});
+});
+function metric(label,value,note,warning=false){return '<div class="sn-metric"><div class="sn-label">'+esc(label)+'</div><div class="sn-value'+(warning?' warning':'')+'">'+esc(value)+'</div><div class="note">'+esc(note)+'</div></div>'}
+function findingRow(finding){return '<div class="list-row"><div class="list-mark '+(finding.severity==='teal'?'':finding.severity)+'" aria-hidden="true">'+(finding.severity==='red'?'!':finding.severity==='amber'?'◷':'◇')+'</div><div class="sn-grow"><strong>'+esc(finding.title)+'</strong><p>'+esc(finding.summary)+'</p>'+askButton('Investigate →',finding.ask,'text-action')+'</div>'+pill(finding.kind,finding.severity)+'</div>'}
+function projectSteps(){
+  const steps=[['Requirement','R04 closure limit: 200 ms','Recorded','green','R04',''],['Validation','Trial 3: 211 ms','Failed','red','R05','danger'],['Safety approval','Renewal request pending','Review','amber','R03','danger'],['Release decision','Pilot release HOLD','Blocked','red','R02','danger'],['Operations handover','Requires GO decision','Waiting','gray','R10','wait']];
+  return '<div class="path-stack">'+steps.map(step=>'<div class="path-step '+step[5]+'"><div><b>'+step[0]+'</b><small>'+esc(step[1])+'</small>'+cite(step[4],'View record')+'</div>'+pill(step[2],step[3])+'</div>').join('')+'</div>';
+}
+function home(){
+  return '<section class="sn-hero"><div><div class="eyebrow">ENGINEERING · PRESSURE CONTROL</div><h2>What’s holding up the pilot?</h2><p>Trial 3 took 11 ms too long and the safety approval expired on 12 September. The team needs a passing retest and renewed approval before release.</p><div class="sn-actions">'+askButton('Investigate release hold →','hold','dark-cta')+button('Open project brief','project','sn-ghost')+'</div></div><div class="hero-side"><small>VALVE CLOSURE · TRIAL 3</small><div class="hero-compare"><div><strong>211 ms</strong><small>Reported result</small></div><div><strong>200 ms</strong><small>Recorded limit</small></div></div><p>11 ms above the acceptance limit. Result recorded as FAIL.</p><div class="sn-actions">'+cite('R05','Test record')+cite('R04','Requirement')+'</div></div></section>'+
+  '<div class="sn-stats">'+metric('Connected source types','4','Synthetic source records')+metric('Recorded files','12','Selected demonstration cohort')+metric('Recorded relationships','8','Evidence-linked graph')+metric('Review priorities','3','2 release prerequisites',true)+'</div>'+
+  '<div class="sn-grid2"><section class="sn-box">'+sectionHead('What needs attention','Findings surfaced from the recorded evidence.',button('View priorities','radar','sn-ghost'))+'<div class="sn-list">'+findings.map(findingRow).join('')+'</div></section><section class="sn-box">'+sectionHead('Project release path','Follow the recorded prerequisites.')+projectSteps()+'</section></div>'+
+  '<section class="sn-box">'+sectionHead('Sources in this assessment','Open a source to inspect its sample records.',button('Explore source records','data','sn-ghost'))+'<div class="sources-mini">'+sources.map(s=>'<button class="mini-source" data-source="'+s.id+'" style="text-align:left;cursor:pointer"><span class="source-icon">'+s.abbr+'</span><strong>'+esc(s.name)+'</strong><small>'+s.count+' files · '+esc(s.kind)+'</small></button>').join('')+'</div></section>';
+}
+function renderAnswer(entry){
+  const ans=answers[entry.id];
+  return '<div class="sn-message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="sn-message answer"><div class="eyebrow">GENOME · PRECOMPUTED RESPONSE</div><h2>'+esc(ans.title)+'</h2><p>'+esc(ans.summary)+'</p><div>'+ans.steps.map((step,i)=>'<div class="answer-step"><div class="list-mark" aria-hidden="true">'+(i+1)+'</div><div class="sn-grow"><strong>'+esc(step[0])+'</strong><p>'+esc(step[1])+'</p>'+evidenceList(step[2])+'</div></div>').join('')+'</div><div class="sn-actions">'+button('Continue investigation →',ans.next,'sn-secondary')+'</div></div>';
+}
+function ask(){
+  const latest=lastAsked&&answers[lastAsked];
+  return pageHead('Ask GENOME','Explore the recorded synthetic evidence through guided questions.')+
+  '<div class="ask-space"><div><form class="sn-ask-form" id="ask-form"><input id="ask-input" name="question" placeholder="Ask about the Sentinel release…" aria-label="Question about the demo" maxlength="300" autocomplete="off"><button class="sn-primary" type="submit">Ask →</button></form><div class="muted-note">The demo matches your question to five precomputed response paths. Each result links to the exact synthetic record.</div><div id="ask-messages">'+(askHistory.length?askHistory.map(entry=>entry.id?renderAnswer(entry):'<div class="sn-message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="sn-message answer"><h2>Choose an available demo question</h2><p>The five prepared questions cover release, approval, measurement, AI use and owners.</p></div>').join(''):'<section class="sn-box" style="margin-top:14px"><h2>Start with a question</h2><p class="sn-sub">Ask about a recorded issue or select a guided question.</p><div class="prompt-list">'+Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'sn-prompt')).join('')+'</div></section>')+'</div></div><div><section class="sn-box"><h2>'+ (latest?'Answer evidence':'Explore questions')+'</h2><p class="sn-sub">'+(latest?'Original records supporting the selected response.':'Suggested questions available in this offline demo.')+'</p><div class="question-evidence">'+(latest?latest.refs.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.revision)+' · '+esc(r.locator)+'</small></button>'}).join(''):Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'sn-prompt')).join(''))+'</div></section></div></div>';
+}
+function atlas(){
+  const selected=nodes.find(n=>n.id===selectedNode);
+  const related=edges.filter(e=>e.from===selectedNode||e.to===selectedNode);
+  return pageHead('Data Atlas','Navigate documented relationships across projects, validation, authority and data use.',button('View project brief','project','sn-secondary'))+
+  '<div class="graph-layout"><section class="sn-box">'+sectionHead('Sentinel · recorded relationships',nodes.length+' objects · '+edges.length+' relationships')+'<div class="network" id="network"><canvas id="relationship-canvas" aria-hidden="true"></canvas><div class="nodes">'+nodes.map(n=>'<button class="sn-node '+n.class+(n.id===selectedNode?' selected':'')+'" data-node="'+n.id+'" id="node-'+n.id+'" aria-pressed="'+(n.id===selectedNode)+'"><span class="node-type">'+esc(n.kind)+'</span><strong>'+esc(n.name)+'</strong><small>'+esc(n.code)+'</small><div style="margin-top:8px">'+pill(n.state,n.tone)+'</div></button>').join('')+'</div></div><div class="network-key"><span><i class="line-key"></i>Recorded relationship</span><span><i class="line-key alert"></i>Release constraint</span><span>Select an object to inspect evidence.</span></div></section><div class="sn-box selected-details"><div class="eyebrow">'+esc(selected.kind)+'</div><h2 class="record-title">'+esc(selected.name)+'</h2>'+pill(selected.state,selected.tone)+'<div class="question-evidence">'+selected.records.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.locator)+'</small></button>'}).join('')+'</div><h3 style="margin-top:20px">Related objects</h3><ul class="relationship-list">'+related.map(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to),other=e.from===selectedNode?b:a;return '<li><b>'+esc(a.name)+'</b>'+esc(e.label)+' <strong>'+esc(b.name)+'</strong><br><button class="text-action" data-node="'+other.id+'">Explore '+esc(other.kind.toLowerCase())+'</button> '+cite(e.evidence)+'</li>'}).join('')+'</ul></div></div>';
+}
+function drawGraph(){
+ if(!root||currentView!=='atlas')return;
+ const region=document.querySelector('#network'),canvas=document.querySelector('#relationship-canvas');
+ if(!region||!canvas)return;
+ const rect=region.getBoundingClientRect(),scale=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(rect.width*scale);canvas.height=Math.round(rect.height*scale);
+ const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(scale,scale);ctx.clearRect(0,0,rect.width,rect.height);
+ for(const edge of edges){
+  const from=document.getElementById('node-'+edge.from).getBoundingClientRect(),to=document.getElementById('node-'+edge.to).getBoundingClientRect();
+  let x1=from.left+from.width/2-rect.left,y1=from.top+from.height/2-rect.top,x2=to.left+to.width/2-rect.left,y2=to.top+to.height/2-rect.top;
+  const active=edge.from===selectedNode||edge.to===selectedNode;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=edge.alert?'#c36f54':active?'#228784':'#a5bcba';ctx.lineWidth=active?2.3:1.4;ctx.setLineDash(edge.alert?[5,3]:[]);ctx.stroke();ctx.setLineDash([]);
+ }
+}
+function radar(){
+ return pageHead('Priorities','Three consequential signals from the recorded Sentinel evidence.')+
+  '<div class="filter-row" aria-label="Filter findings">'+['all','Release','Authority','AI readiness'].map(category=>'<button class="sn-chip" data-radar-filter="'+esc(category)+'" aria-pressed="'+(radarFilter===category)+'">'+esc(category==='all'?'All findings':category)+'</button>').join('')+'</div>'+
+  '<div class="finding-grid">'+findings.filter(f=>radarFilter==='all'||f.kind===radarFilter).map(f=>'<article class="sn-box finding-card '+(f.severity==='red'?'severe':f.severity==='amber'?'caution':'')+'">'+pill(f.kind,f.severity)+'<h2>'+esc(f.title)+'</h2><p>'+esc(f.summary)+'</p><div class="why"><strong>Why this matters</strong><br>'+esc(f.why)+'</div><div class="eyebrow">Recorded evidence</div>'+evidenceList(f.evidence)+'<div class="sn-actions" style="margin-top:15px">'+askButton('Investigate →',f.ask)+button('Open records','data','sn-secondary')+'</div></article>').join('')+'</div>';
+}
+function project(){
+ const timeline=[['02 Sep 2026','Project charter recorded','Pilot planned for 18 September with defined release prerequisites.','R01'],['03 Sep 2026','R04 requirement recorded','Maximum valve closure time is 200 ms.','R04'],['12 Sep 2026','Recorded approval window ends','Historical authority ends on this date.','R07'],['13 Sep 2026','Trial 3 fails validation','Reported closure time of 211 ms exceeds the limit.','R05'],['14 Sep 2026','Renewal requested','Safety review is pending.','R03'],['15 Sep 2026','Release register records HOLD','Retest and renewed approval required.','R02'],['18 Sep 2026','Original pilot deadline','Recorded planning date remains visible. Latest decision is HOLD.','R01']];
+ return pageHead('Project brief','PRJ-S17 · Reconstructed from the supporting project records.',button('Explore relationships','atlas','sn-secondary'))+
+  '<section class="sn-hero"><div><div class="eyebrow">PILOT RELEASE · SEPTEMBER 2026</div>'+pill('Hold recorded','red')+'<h2>Two gates need resolution.</h2><p>Validation exceeds the maximum closure time and the safety approval window has ended. The operations handover remains gated by the release decision.</p><div class="sn-actions">'+askButton('Ask who owns the next steps','owners','dark-cta')+cite('R02','Recorded decision')+'</div></div><div class="hero-side"><small>ORIGINAL PILOT DEADLINE</small><strong>18 Sep</strong><p>Planning estimate: 8 pilot sites. A production rollout estimate requires pilot completion.</p>'+cite('R11','Planning evidence')+'</div></section>'+
+  '<div class="sn-grid2"><section class="sn-box">'+sectionHead('Recorded validation','TEST-S17-08 · Closure time, milliseconds')+'<div class="sn-chart" role="img" aria-label="Trial 1, 186 milliseconds pass. Trial 2, 194 milliseconds pass. Trial 3, 211 milliseconds, fail. Limit 200 milliseconds.">'+byId('R05').rows.map((row,i)=>{let value=parseInt(row[1]);return '<div class="bar-row"><span>Trial '+row[0]+'</span><div class="bar-track"><span class="sn-bar '+(i===2?'bad':'')+'" style="width:'+value/250*100+'%"></span></div><span class="sn-number">'+row[1]+'</span></div>'}).join('')+'<div class="chart-caption">Dashed line = 200 ms acceptance limit</div></div><div class="sn-actions">'+cite('R05','Open test result')+cite('R04','Open current specification')+cite('R08','Earlier revision')+'</div><div class="muted-note" style="margin-top:12px">The 230 ms limit in archived record R08 (revision r03) is superseded by record R04 (revision r04).</div></section><section class="sn-box">'+sectionHead('Release prerequisites','Current status from the demonstration snapshot.')+projectSteps()+'</section></div>'+
+  '<section class="sn-box">'+sectionHead('Recorded history','Events and dates used in this reconstruction.')+'<div class="sn-timeline">'+timeline.map(event=>'<div class="timeline-item"><span class="sn-date">'+event[0]+'</span><h3>'+esc(event[1])+'</h3><p>'+esc(event[2])+'</p>'+cite(event[3],'Open source')+'</div>').join('')+'</div></section>';
+}
+function dataTable(){
+ const q=dataQuery.trim().toLowerCase();
+ const selected=records.filter(r=>(currentSource==='all'||r.source===currentSource)&&(!q||[r.name,r.file,r.path,r.owner,r.type,sourceOf(r).name].some(x=>x.toLowerCase().includes(q))));
+ return '<div class="sn-sub" style="margin:0 0 10px">'+selected.length+' of '+records.length+' synthetic records</div><div class="table-wrap"><table><thead><tr><th scope="col">File / record</th><th scope="col">Source</th><th scope="col">Owner</th><th scope="col">Revision</th><th scope="col">Evidence</th></tr></thead><tbody>'+selected.map(r=>'<tr><td><div class="table-file"><span class="source-icon">'+esc(r.file.split('.').at(-1).toUpperCase())+'</span><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.path)+'</small></div></div></td><td>'+esc(sourceOf(r).name)+'<small>'+esc(r.type)+'</small></td><td>'+esc(r.owner)+'</td><td>'+esc(r.revision)+'<small>'+esc(r.date)+'</small></td><td>'+cite(r.id,'Open record →')+'</td></tr>').join('')+(selected.length?'':'<tr><td colspan="5" class="sn-empty">No matching sample records. Try another source or search.</td></tr>')+'</tbody></table></div>';
+}
+function data(){
+ return pageHead('Records and sources','Inspect the synthetic records that support the demo findings.')+
+ '<div class="source-grid">'+sources.map(s=>'<button class="source-card" data-source-filter="'+s.id+'" aria-pressed="'+(currentSource===s.id)+'"><span class="source-icon">'+s.abbr+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.kind)+' · '+s.count+' records</small></button>').join('')+'</div>'+
+ '<section class="sn-box"><div class="sn-section-head"><div><h2>Recorded inventory</h2><p class="sn-sub">Select individual records to open their exact saved locations.</p></div></div><div class="filter-row"><label for="source-select" class="sn-sub" style="margin:0">Source</label><select id="source-select" class="sn-input-control"><option value="all"'+(currentSource==='all'?' selected':'')+'>All sources</option>'+sources.map(s=>'<option value="'+s.id+'"'+(currentSource===s.id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><input id="data-search" class="sn-input-control sn-search" type="search" aria-label="Search synthetic records" placeholder="Search file, owner or type" value="'+esc(dataQuery)+'"></div><div id="data-table">'+dataTable()+'</div></section>';
+}
+function aiRows(){
+ const cohort=[['R04','Technical specification','Eligible under reviewed demonstration use',true],['R05','Test measurements','Eligible under reviewed demonstration use',true],['R08','Earlier specification','Superseded revision',false],['R12','Access inventory','Excluded by recorded purpose review',false]];
+ return '<div class="ai-rows">'+cohort.map(([id,title,desc,enabled])=>'<label class="ai-row"><input type="checkbox" data-ai="'+id+'" '+(aiSelected.has(id)?'checked ':'')+(!enabled?'disabled':'')+'><div class="sn-grow"><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></div>'+pill(enabled?'Eligible':'Withheld',enabled?'green':'amber')+'</label><div style="margin:-4px 0 1px 27px">'+cite(id,'Open '+id)+'</div>').join('')+'</div>';
+}
+function ai(){
+ return pageHead('AI readiness','Check the recorded purpose and choose a bounded research cohort.')+
+ '<div class="sn-stats">'+metric('Eligible records','2','Reviewed demonstration use')+metric('Withheld records','2','Authority or purpose boundary')+metric('Source types','2','Technical data and review')+metric('Selected records',String(aiSelected.size),'Local demo package')+'</div>'+
+ '<div class="sn-grid2"><section class="sn-box">'+sectionHead('Reviewed data cohort','Technical specification and measurements are eligible in the sample.')+aiRows()+'<div class="panel-total"><strong>'+aiSelected.size+'</strong><div><b>Records selected for the demo package</b><small>Manifest contains synthetic metadata and citations.</small></div></div><div class="sn-actions"><button class="sn-primary" data-action="download" '+(aiSelected.size?'':'disabled')+'>Download demo research package</button>'+askButton('Ask about this cohort','ai')+'</div></section><section class="sn-box">'+sectionHead('Purpose and lineage','Follow the recorded decision behind eligibility.')+'<div class="sn-list"><div class="list-row"><span class="list-mark">✓</span><div class="sn-grow"><strong>Approved demonstration use</strong><p>Technical specification and synthetic test measurements.</p>'+cite('R09','Data-use review')+'</div></div><div class="list-row"><span class="list-mark amber">!</span><div class="sn-grow"><strong>Excluded workforce access inventory</strong><p>Record R12 carries an exclusion for this research use.</p>'+cite('R12','Recorded exclusion')+'</div></div><div class="list-row"><span class="list-mark">◇</span><div class="sn-grow"><strong>Trace any selected record</strong><p>Exact source, path, revision and location accompany each sample entry.</p>'+cite('R04')+' '+cite('R05')+'</div></div></div><div class="muted-note">This demo records a reviewed purpose. Model training and production readiness require further checks in a deployed environment.</div></section></div>';
+}
+const renderers={home,ask,atlas,radar,project,data,ai};
+function submitAsk(id,question){
+ if(!id||!answers[id]){askHistory.push({id:null,question});lastAsked=null}
+ else{askHistory.push({id,question:question||answers[id].question});lastAsked=id}
+ if(askHistory.length>4)askHistory=askHistory.slice(-4);
+ navigate('ask');
+ requestAnimationFrame(()=>document.querySelector('#ask-messages')?.lastElementChild?.scrollIntoView({block:'nearest',behavior:'auto'}));
+}
+function matchQuestion(question){
+ const text=question.toLowerCase();
+ if(/who|owner|responsib/.test(text))return 'owners';
+ if(/approval|authority|renew|expired/.test(text))return 'approval';
+ if(/research|training|cohort|artificial|\bai\b/.test(text))return 'ai';
+ if(/\b211\b|trial 3|measurement|test result|\b200\b|revision/.test(text))return 'measurement';
+ if(/release|hold|blocked|pilot|prerequisite/.test(text))return 'hold';
+ return null;
+}
+function openEvidence(id){
+ const r=byId(id);if(!r)return;
+ const reference='demo:'+r.id+':'+r.revision+':'+r.locator.replaceAll(' ','-');
+ lastFocused=document.activeElement;
+ drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">Source evidence · '+r.id+'</span><button class="sn-close" data-action="close" aria-label="Close evidence">×</button></div><div><h2>'+esc(r.name)+'</h2><p>'+esc(sourceOf(r).name)+' · '+esc(r.type)+'</p></div><dl><dt>Source</dt><dd>'+esc(sourceOf(r).kind)+'</dd><dt>Original path</dt><dd>'+esc(r.path)+'</dd><dt>Owner</dt><dd>'+esc(r.owner)+'</dd><dt>Revision</dt><dd>'+esc(r.revision)+'</dd><dt>Recorded date</dt><dd>'+esc(r.date)+'</dd><dt>Location</dt><dd>'+esc(r.locator)+'</dd></dl><div><div class="eyebrow">Recorded excerpt</div><blockquote class="quoted">'+esc(r.text)+'</blockquote></div>'+(r.rows?'<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>Trial</th><th>Measured</th><th>Limit</th><th>Result</th></tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+'<div class="verified-ref"><p class="eyebrow" style="margin-bottom:5px">Exact demo reference</p><code>'+esc(reference)+'</code><p style="margin-top:7px">The reference identifies the sample revision and location shown above. This demo uses local identifiers.</p></div><div class="sn-actions"><button class="sn-primary" data-copy="'+esc(reference)+'">Copy reference</button><button class="sn-secondary" data-source="'+r.source+'">Inspect source records</button></div><div class="muted-note">Synthetic source evidence · recorded snapshot of 15 September 2026.</div>';
+ if(!drawer.open)drawer.showModal();
+ drawer.querySelector('.sn-close').focus();
+}
+function openAbout(){
+ lastFocused=document.activeElement;
+ drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">About demo</span><button class="sn-close" data-action="close" aria-label="Close demo information">×</button></div><h2>GENOME enterprise intelligence</h2><p>Sentinel is a simulated engineering investigation at Northstar Systems. All records in this project are fictional.</p><div class="sn-box"><h3>Included capabilities</h3><p style="margin-top:8px">Browse a curated 12-record dataset across four synthetic source types, explore documented dependencies, investigate precomputed answers, inspect exact source locations and download selected demonstration metadata.</p></div><div class="sn-box"><h3>Demo scope</h3><p style="margin-top:8px">All findings are precomputed and all data is fictional. The HTML opens directly in a browser and stores its sample data locally. Live connector access, model execution and cryptographic signing require the installed product.</p></div><button class="sn-primary" data-action="close">Return to workspace</button>';
+ if(!drawer.open)drawer.showModal();
+ drawer.querySelector('.sn-close').focus();
+}
+function toast(textValue){
+ const item=root?.querySelector('#toast');if(!item)return;item.textContent=textValue;item.classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>item.classList.remove('visible'),2700);
+}
+function download(){
+ if(!aiSelected.size)return;
+ const packet={schema:'genome.synthetic-demo-research-package/v1',workspace:'Northstar Systems fictional demonstration',snapshot:'2026-09-15',purpose:'reviewed demonstration use',status:'synthetic / precomputed',records:[...aiSelected].filter(id=>id==='R04'||id==='R05').map(id=>{const r=byId(id);return {record_id:r.id,source:sourceOf(r).name,path:r.path,revision:r.revision,location:r.locator,qualified_use:'demonstration research'}}),source_review:{record_id:'R09',revision:'r01'},raw_content_included:false};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:'application/json'}));const anchor=document.createElement('a');anchor.href=url;anchor.download='GENOME_Sentinel_Demo_Research_Package.json';document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Demo research package prepared');
+}
+
+function bind(){
+root.addEventListener('click',event=>{
+ const tab=event.target.closest('#sentinelNav a');
+ if(tab){
+  if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();navigate(tab.dataset.view)}
+  return;
+ }
+ const target=event.target.closest('button');if(!target)return;
+ const d=target.dataset;
+ if(d.evidence){openEvidence(d.evidence);return}
+ if(d.view){navigate(d.view);return}
+ if(d.ask){submitAsk(d.ask);return}
+ if(d.radarFilter){radarFilter=d.radarFilter;go('radar',{focus:'[data-radar-filter="'+CSS.escape(radarFilter)+'"]'});return}
+ if(d.node){
+   selectedNode=d.node;go('atlas',{focus:'#node-'+CSS.escape(selectedNode)});
+   const panel=main.querySelector('.selected-details');
+   if(panel&&getComputedStyle(panel).position==='static')panel.scrollIntoView({block:'nearest'});
+   return;
+  }
+ if(d.source){currentSource=d.source;dataQuery='';if(drawer.open){lastFocused=null;drawer.close()}navigate('data');return}
+ if(d.sourceFilter){currentSource=d.sourceFilter===currentSource?'all':d.sourceFilter;go('data',{focus:'#source-select'});return}
+ if(d.action==='close'){drawer.close();return}
+ if(d.action==='about'){openAbout();return}
+ if(d.action==='download'){download();return}
+ if(d.copy){const copy=d.copy;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(copy).then(()=>toast('Demo reference copied')).catch(()=>toast(copy))}else{toast(copy)}}
+});
+root.addEventListener('submit',event=>{if(event.target.id!=='ask-form')return;event.preventDefault();const question=String(new FormData(event.target).get('question')||'').trim();if(!question)return;submitAsk(matchQuestion(question),question)});
+root.addEventListener('input',event=>{if(event.target.id!=='data-search')return;dataQuery=event.target.value;document.querySelector('#data-table').innerHTML=dataTable()});
+root.addEventListener('change',event=>{
+ const target=event.target;
+ if(target.id==='source-select'){currentSource=target.value;go('data',{focus:'#source-select'})}
+ if(target.dataset.ai&&(target.dataset.ai==='R04'||target.dataset.ai==='R05')){target.checked?aiSelected.add(target.dataset.ai):aiSelected.delete(target.dataset.ai);const id=target.dataset.ai;render('ai');document.querySelector('[data-ai="'+id+'"]')?.focus()}
+});
+drawer.addEventListener('close',event=>{if(event.target!==drawer)return;if(lastFocused?.isConnected)lastFocused.focus();lastFocused=null});
+
+}
+return {shell,unmount,mount,isProject,navigate,places,openRecord};
+})();
+
 function show(){
+ Sentinel.unmount();
  if(dialog.open)dialog.close();
  closePalette();
  let [key,v]=location.hash.slice(1).split('-'),i=Number(v);let content;
@@ -35249,6 +35913,7 @@ function show(){
  case 'mine':content=Personal.shell();break;
  case 'demo':content=hero('Guided demo · Simulated data','What would you like to find out?','Follow a question to the records behind it. All the people, systems and figures belong to a fictional company.',btn('View the dashboard','home')+btn('All 10 investigations','cases'))+currentDemoDashboard()+'<div class="paths">'+[[1,'Where am I wasting storage?'],[4,'Who has access to sensitive information?'],[6,'What would break if I moved this dataset?'],[7,'Why did net orders fall?']].map(([j,label])=>'<a class="path" href="#case-'+j+'"><small>'+cases[j][0]+'</small><strong>'+label+'</strong><b>Show finding →</b></a>').join('')+'</div>';break;
  case 'cases':content=hero('Ten investigations','Start with a business question','Explore the simulated estate. Every finding opens its supporting records.')+cards(cases.map((_,k)=>k));break;
+ case 'sentinel':content=Sentinel.shell;break;
  case 'case':content=investigation(cases[i]?i:0);break;
  case 'flow':case 'folders':content=folderInvestigation(location.hash);break;
  case 'sources':content=sources(i);break;
@@ -35277,6 +35942,7 @@ function show(){
   detail?.querySelector('h2')?.focus({preventScroll:true});detail?.scrollIntoView({block:'start'});
  }
  if(key==='ask'&&conversations.length){const t=$('.turn');t.tabIndex=-1;t.focus({preventScroll:true})}
+ if(key==='sentinel')Sentinel.mount();
  gnRestore();rememberPage(location.hash);
  if(mine){
   if(!connections&&!downloads&&v&&personalGroups(true,{compare:true}).some(([,links])=>links.some(([k])=>k===v&&k!=='connect'&&k!=='download')))visitPersonal(v);

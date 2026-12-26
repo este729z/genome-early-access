@@ -1,0 +1,42 @@
+name: Exercise Sentinel and personal workspace controls in parallel
+on:
+  push:
+    branches: [codex/genome109-integrated-sentinel-20261226]
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: ${{ matrix.scenario }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [check-sentinel, check-offline, audit-personal, shots, check-workspace, atlas-check]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Exercise controls using Chromium
+        shell: bash
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          export CHROME="$(command -v google-chrome)"
+          export AUDIT_OUT="$RUNNER_TEMP/$SCENARIO.json"
+          python3 -m http.server 8047 --bind 127.0.0.1 --directory docs >/dev/null 2>&1 &
+          srv=$!
+          trap 'kill "$srv"' EXIT
+          base=http://127.0.0.1:8047/
+          curl -fsS --retry 5 --retry-connrefused "$base" -o "$RUNNER_TEMP/index.html"
+          node ".github/$SCENARIO.cjs" "$base"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ matrix.scenario }}-report
+          path: ${{ runner.temp }}/${{ matrix.scenario }}.json
+          if-no-files-found: ignore
+          retention-days: 5
