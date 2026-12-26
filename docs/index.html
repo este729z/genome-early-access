@@ -4793,6 +4793,17 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 .gm-cmp-btn{width:100%}
 }
 
+.hist-older{display:inline-flex;align-items:center;gap:.5rem;margin:.5rem 0;font-size:.85rem;color:var(--muted,#6b7280)}
+.hist-older select{padding:.4rem 2rem .4rem .75rem;border:1px solid var(--border,#d1d5db);border-radius:999px;background:var(--surface,#fff);color:var(--text,#111827);font:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.hist-older select:hover{border-color:var(--accent,#09695f)}
+.hist-older select:focus-visible{outline:none;border-color:var(--accent,#09695f);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#09695f) 25%,transparent)}
+.hist-pager{display:flex;align-items:center;justify-content:center;gap:.75rem;margin:1rem 0;flex-wrap:wrap}
+.hist-pg-info{font-size:.85rem;color:var(--muted,#6b7280);font-variant-numeric:tabular-nums}
+.gh-hist button.hist-pg-btn{width:auto;padding:.4rem .9rem;border:1px solid var(--border,#d1d5db);border-radius:999px;background:var(--surface,#fff);color:var(--text,#111827);font:inherit;font-size:.85rem;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.gh-hist button.hist-pg-btn:hover:not(:disabled){border-color:var(--accent,#09695f);color:var(--accent,#09695f)}
+.gh-hist button.hist-pg-btn:focus-visible{outline:2px solid var(--accent,#09695f);outline-offset:2px}
+.gh-hist button.hist-pg-btn:disabled{opacity:.4;cursor:not-allowed}
+
 .ga .fp-lead,.fp-pair,.fp-strip{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
 .ga .fp-lead{background:#fff;color:#102d39;padding:22px clamp(14px,2vw,30px);align-items:center;border-block:1px solid #dce6ea}
 .ga .fp-lead h3{font-size:clamp(18px,1.6vw,25px);margin:6px 0;letter-spacing:-.03em;color:#0e2e39}
@@ -26953,7 +26964,7 @@ async function add(input){
 }
 function resetFilters(){releaseDirectories();clearTimeout(timer);searchOffsets=new WeakMap();kind=folder=query='';dups=false;count=50}
 function click(action){
- if(/^(?:histMonth:(?:\d{6}|all|unknown)|histFile:\d+)$/.test(action))return inspectHistory(action);
+ if(/^(?:histMonth:(?:\d{6}|all|unknown)|histFile:\d+|histPage:\d+)$/.test(action))return inspectHistory(action);
  if(/^(nbEvidence|nbPin):\d+$/.test(action))return inspectNotebook(action);
  if(/^ga(?:Mode|Lens|Rest|Clear|Ask|File|Page|Pick|Pin|Unpin|Slice|Cross|Cite|Focus|Back|Scope|Finding|Return):/.test(action))return personalAnalytics(action);
  if(/^changes(?:Filter|Page|File|Hit):/.test(action))return changeAction(action);
@@ -27540,7 +27551,7 @@ function inspectNotebook(action){
 
 if(typeof module!=="undefined"&&module.exports)module.exports={notebookView};
 
-function historyViewPersonal(rows,h,sel){sel=sel==null?'all':String(sel);if(!/^(\d{6}|unknown|all)$/.test(sel))sel='all';
+function historyViewPersonal(rows,h,sel,pageIndex=0){sel=sel==null?'all':String(sel);if(!/^(\d{6}|unknown|all)$/.test(sel))sel='all';
  const E=s=>String(s==null?'':s).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';'),T=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s},V=r=>{const m=r.modified;if(typeof m!=='number'||!Number.isInteger(m))return null;
  const d=new Date(m);if(isNaN(d))return null;
  const y=d.getUTCFullYear();return y<1000||y>9999?null:d},K=r=>{const d=V(r);return d?d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0'):'unknown'},Z=b=>{b=Number(b);return isFinite(b)&&b>=0?b:0},B=n=>{const u=['B','KiB','MiB','GiB','TiB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return (i?n.toFixed(1):n)+' '+u[i]},N=n=>n+(n===1?' file':' files'),L=k=>k==='all'?'All months':k==='unknown'?'Unknown date':new Date(Date.UTC(+k.slice(0,4),+k.slice(4)-1,1)).toLocaleString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
@@ -27549,28 +27560,32 @@ function historyViewPersonal(rows,h,sel){sel=sel==null?'all':String(sel);if(!/^(
  const hid=all.filter(k=>!ks.includes(k)).length,max=Math.max(1,...ks.map(k=>g[k].n));
  const btn=(k,n,b,w)=>`<li><button type='button' class='gh-m' data-own='histMonth:${k}' aria-pressed='${sel===k}' aria-label='${E(L(k)+': '+N(n)+', '+B(b))}'><span class='gh-l'>${E(L(k))}</span>${w==null?'<span class=\'gh-t gh-x\'></span>':`<span class='gh-t' aria-hidden='true'><span class='gh-b' style='width:${w}%'></span></span>`}<span class='gh-n'>${n}</span></button></li>`;
  const bars=btn('all',list.length,tot,null)+ks.map(k=>btn(k,g[k].n,g[k].b,100*g[k].n/max)).join('');
- const fs=list.filter(r=>sel==='all'||K(r)===sel),sb=fs.reduce((a,r)=>a+Z(r.bytes),0),top=fs.map(r=>[V(r),r]).sort((a,b)=>(b[0]?b[0].getTime():-1e16)-(a[0]?a[0].getTime():-1e16)).slice(0,30);
+ const fs=list.filter(r=>sel==='all'||K(r)===sel),sb=fs.reduce((a,r)=>a+Z(r.bytes),0),offset=30*Math.max(0,Math.min(Math.ceil(fs.length/30)-1,pageIndex)),top=fs.map(r=>[V(r),r]).sort((a,b)=>(b[0]?b[0].getTime():-1e16)-(a[0]?a[0].getTime():-1e16)).slice(offset,offset+30);
  const items=top.map(([d,r])=>{const id=Number(r.id),ok=Number.isSafeInteger(id),t=d?d.toISOString().slice(0,23).replace('T',' ')+' UTC':'Unknown or invalid date';return `<li class='gh-f'>${ok?`<button type='button' data-own='histFile:${id}' title='${E('Open '+T(r.name,200))}'>`:'<span>'}<span class='gh-fn'>${E(T(r.name||'Untitled',60))}</span><span class='gh-fp'>${E(T(r.path,80))}</span><span class='gh-fm'><time${d?` datetime='${d.toISOString()}'`:''}>${E(t)}</time> · ${E(B(Z(r.bytes)))}</span>${ok?'</button>':'</span>'}</li>`}).join('');
- const html=`<section class='gh-hist' aria-labelledby='gh-h'><div><h2 id='gh-h'>History</h2><p class='gh-note'>Last modified dates reported by your files, grouped by UTC month. This view cannot establish when a project changed or how storage grew.</p></div><div aria-label='Filter by month'><ul class='gh-ms'>${bars}</ul>${hid?`<p class='gh-more'>${hid} older ${hid===1?'month':'months'} not shown. Choose All months to include them.</p>`:''}</div><div class='gh-sum' role='status'><strong>${E(L(sel))}</strong> · ${E(N(fs.length))} · ${E(B(sb))}${fs.length>30?' · showing 30 most recent':''}</div>${monthComparison(list,sel,h)}${items?`<ol class='gh-fs'>${items}</ol>`:`<p class='gh-empty'>No files in this period.</p>`}</section>`;return html}
+ const html=`<section class='gh-hist' aria-labelledby='gh-h'><div><h2 id='gh-h'>History</h2><p class='gh-note'>Last modified dates reported by your files, grouped by UTC month. This view cannot establish when a project changed or how storage grew.</p></div><div aria-label='Filter by month'><ul class='gh-ms'>${bars}</ul>${historyMonthPicker(all,sel,E)}</div><div class='gh-sum' role='status'><strong>${E(L(sel))}</strong> · ${E(N(fs.length))} · ${E(B(sb))}</div>${monthComparison(list,sel,h)}${items?`<ol class='gh-fs' start='${offset+1}'>${items}</ol>${historyPager(fs.length,offset/30)}`:`<p class='gh-empty'>No files in this period.</p>`}</section>`;return html}
 
 function historyScope(){
  const subset=studyIds.size>0;
  return subset?studyFiles():items;
 }
-function showLocalHistory(month='all'){
+function showLocalHistory(month='all',pageIndex=0){
  const page=one('cxPage');
  if(!page||session)return false;
  const files=historyScope();
  if(!files.length||(studyIds.size&&files.length!==studyIds.size))return journeyHint('history');
  const rows=files.map(({id,file,path})=>({id,name:file.name,path,modified:file.lastModified,bytes:file.size}));
  const title=studyIds.size?'Explorer selection':'All files';
- page.innerHTML='<div class="cx-actions"><a href="#mine-explore">'+title+' · '+files.length+' · Review in Explorer</a></div>'+historyViewPersonal(rows,h,month);
+ page.innerHTML='<div class="cx-actions"><a href="#mine-explore">'+title+' · '+files.length+' · Review in Explorer</a></div>'+historyViewPersonal(rows,h,month,pageIndex);
+ const picker=one('histOlder');
+ if(picker)picker.onchange=()=>showLocalHistory(picker.value);
+ page.dataset.month=month;
  one('cxHome').hidden=true;page.hidden=false;
  return revealPlace(page);
 }
 function inspectHistory(action){
  if(!active()||session||location.hash!=='#mine-history'||one('cxPage').hidden)return;
  const [kind,key]=action.split(':');
+ if(kind==='histPage')return showLocalHistory(one('cxPage').dataset.month,Number(key));
  if(kind==='histMonth')return showLocalHistory(key);
  const file=historyScope().find(f=>f.id===Number(key));
  if(file&&items.includes(file))openFile(file,{pathOnly:true,start:-1,end:-1});
@@ -27606,6 +27621,9 @@ var btn=has?'<div class="gm-cmp-actions"><button type="button" class="gm-cmp-btn
 return head+t+'<p class="gm-cmp-con">'+h(con)+'</p>'+btn+'</section>';
 }
 if(typeof module!=="undefined"&&module.exports)module.exports={historyViewPersonal,monthComparison};
+
+function historyMonthPicker(all,sel,h){if(!Array.isArray(all)||all.length<=12)return '';const o=all.map(k=>`<option value='${h(k)}'${k===sel?' selected':''}>${h(k.slice(0,4)+'-'+k.slice(4))}</option>`).join('');return `<label class='hist-older' for='histOlder'><span>Jump to month</span><select id='histOlder'>${all.includes(sel)?'':`<option value='' selected disabled>Select month…</option>`}${o}</select></label>`;}
+function historyPager(total,page){const P=30,t=Math.max(0,total|0);if(t<=P)return '';const n=Math.ceil(t/P),p=Math.min(Math.max(0,page|0),n-1),a=p*P+1,b=Math.min(t,a+P-1);const btn=(x,q,d,l)=>`<button type='button' class='hist-pg-btn' data-own='histPage:${Math.min(Math.max(0,q),n-1)}'${d?' disabled':''} aria-label='${l}'>${x}</button>`;return `<div role="navigation" class='hist-pager' aria-label='File pages'>${btn('‹ Prev',p-1,p===0,'Previous page')}<span class='hist-pg-info' aria-live='polite'>${a}–${b} of ${t} · page ${p+1}/${n}</span>${btn('Next ›',p+1,p>=n-1,'Next page')}</div>`;}
 
 // Personal navigation never serializes a file, question or path into a route.
 function workspaceState(){
@@ -29854,7 +29872,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'personal-investigations-1';
+  const expectedRelease = 'personal-investigations-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
