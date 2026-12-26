@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'listing-coverage-1';
+const RELEASE = 'desktop-source-handoff-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

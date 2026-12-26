@@ -87,7 +87,7 @@ The browser edition searches selected files locally. For connected storage, save
 
 **[Open GENOME in your browser](https://este729z.github.io/genome-early-access/#mine)** on Mac, Windows, Linux, ChromeOS, iPhone, iPad or Android. Choose files or select a folder where supported. [Add GENOME to your device](https://este729z.github.io/genome-early-access/#download) for quicker access. Check offline availability under **Browser app** before disconnecting.
 
-The desktop app adds direct storage connections, saved assessments and local AI across documents.
+The desktop app adds direct storage connections, saved assessments and local AI across documents. Already installed? Start GENOME and sign in, then use [Connections](https://este729z.github.io/genome-early-access/#connections) to open setup on the port shown by your app (18082 or 8080).
 
 | Native installer | Availability |
 | --- | --- |

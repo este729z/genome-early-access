@@ -8574,7 +8574,7 @@ function cxSteps(p){
  const path=p.kind?'/genome/connections?create='+p.kind:'';
  const note=access[0],live=cxMode==='desktop'&&cxMethod(p,'desktop');
  const setup='<section class="cx-path"><h2>'+(p.kind?'Set up in GENOME Desktop':'Choose the share protocol')+'</h2><p>'+h(p.summary)+'</p><p>'+h(p.setup)+'</p>'+
- (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get desktop</a><a href="http://127.0.0.1:8080'+h(path)+'" target="_blank" rel="noopener noreferrer">Open setup in running GENOME ↗</a></div><small>Start your installed app and sign in first. Only use this shortcut if your GENOME runs at 127.0.0.1:8080. Only the connector type is passed.</small><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>';
+ (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get desktop</a>'+desktopShortcuts(path,'Open setup')+'</div><small>Start your installed app and sign in first. Use only the port shown in your running GENOME app. Only the connector type is passed.</small><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>';
  return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>Browser · '+h(note)+' · No remote sign-in</p></div></div>'+
  (live?setup+'<h2>Browser alternatives</h2>':'')+
  (power?'<p class="cx-status"><a href="#folders-top-0-2">Explore a simulated PowerScale investigation →</a> · Follow a design archive from storage growth to the files used by a test runner.</p>':'')+
@@ -8708,6 +8708,11 @@ const desktopReleases=[
   }
 ];
 
+function desktopShortcuts(path,label){
+ const safe=path==='/genome/estate'||path==='/genome/assessments'||path==='/genome/reports'||cxCatalog.some(p=>p.kind&&path==='/genome/connections?create='+encodeURIComponent(p.kind));
+ if(!safe)return '';
+ return [18082,8080].map(port=>'<a target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:'+port+h(path)+'">'+h(label)+' · '+port+' ↗</a>').join(' · ');
+}
 function download(id){
  const provider=cxCatalog.find(p=>p.id===id&&p.kind);
  const workspace=['assessments','reports'].includes(id)?id:'estate';
@@ -8778,7 +8783,7 @@ function download(id){
  <p>Choose your system. Download just the installer and stay online while GENOME retrieves and verifies its components. Desktop previews are for evaluation only.</p>
  <nav aria-label="Find your platform">${[['linux','Ubuntu'],['win','Windows'],['mac','macOS'],['other','Browser app']].map(([key,label])=>'<button type="button" aria-pressed="false" data-platform="'+key+'">'+label+'</button>').join('')}</nav>
  <p id="platformHint" role="status">Select your system to jump to its options.</p></div>
- ${provider?'<section class="dlInfo"><h2>Continue with '+h(provider.name)+'</h2><p>Start GENOME from Applications and sign in. If your own GENOME is running at 127.0.0.1:8080, open setup below. Otherwise choose Connections in the app.</p><a target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:8080/genome/connections?create='+encodeURIComponent(provider.kind)+'">Open setup in running GENOME ↗</a><p>Only the connection type carries over. Select your source again on desktop.</p><a href="#connections-'+provider.id+'">Back to connection guide</a></section>':`<section class="dlInfo dlResume"><details><summary>Already installed? Open GENOME Desktop</summary><p>Start GENOME from Applications and sign in. Use this link only if your own GENOME is running on 127.0.0.1:8080. Your files and questions stay in the browser.</p><a rel="noopener noreferrer" target="_blank" href="http://127.0.0.1:8080/genome/${workspace}">Open ${workspace==='estate'?'workspace':workspace} ↗</a></details></section>`}
+ ${provider?'<section class="dlInfo"><h2>Continue with '+h(provider.name)+'</h2><p>Start GENOME and sign in. Choose the port shown in your running app. If neither matches, use Connections in the app.</p><p>'+desktopShortcuts('/genome/connections?create='+encodeURIComponent(provider.kind),'Open setup')+'</p><p>Only the connection type carries over. Select your source again on desktop.</p><a href="#connections-'+provider.id+'">Back to connection guide</a></section>':`<section class="dlInfo dlResume"><details><summary>Already installed? Open GENOME Desktop</summary><p>Start GENOME and sign in. Use only the port shown in your running app. Your files and questions stay in the browser.</p><p>${desktopShortcuts('/genome/'+workspace,'Open '+(workspace==='estate'?'workspace':workspace))}</p></details></section>`}
  <section class="dlUbuntu" data-os="linux" tabindex="-1"><h2>Ubuntu 24.04 Desktop</h2>
  <p>Unsigned preview · Evaluation only. Check Settings → System → About for your processor.</p>
  <div class="dlPair">${builds}</div>
@@ -31502,7 +31507,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'listing-coverage-1';
+  const expectedRelease = 'desktop-source-handoff-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
