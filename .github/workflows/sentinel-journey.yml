@@ -1,4 +1,4 @@
-name: Verify native worker install recovery and disconnected launch
+name: Test cache repair with the server physically disconnected
 on:
   push:
     branches: [codex/genome109-integrated-sentinel-20261226]

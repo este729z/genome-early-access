@@ -46,6 +46,9 @@ async function fixture() {
     rejected:new Promise(resolve => { failed = resolve; }),
     pin:createHash('sha256').update(spki).digest('base64')};
   const server = createServer({cert:keypair,key:keypair}, (req,res) => {
+    // Chromium can leave the worker's own network stack online when the tab is offline.
+    // Drop the loopback transport as well so a live response cannot mask a cache miss.
+    if (state.disconnected) return req.socket.destroy();
     state.requests.push(req.url);
     const name = req.url === '/' ? 'index.html' : req.url.slice(1);
     const file = files.get(name);
@@ -105,6 +108,7 @@ async function profile(browser, site, width, test) {
     }));
     throw error;
   } finally {
+    site.disconnected = false;
     await context.close();
   }
 }
@@ -141,10 +145,12 @@ async function missingWorkerAndRepair(page,context,site) {
   passed('First registration failure and explicit retry in a fresh profile');
 
   await removeIcon(page);
+  site.disconnected = true;
   await context.setOffline(true);
   await waiting(page);
   await repair.click();
   await page.locator('#installState').filter({hasText:'Could not verify'}).waitFor({timeout:30000});
+  site.disconnected = false;
   await context.setOffline(false);
   await waiting(page);
   await repair.click();
@@ -152,6 +158,7 @@ async function missingWorkerAndRepair(page,context,site) {
   assert.ok(await page.evaluate(async () => !!await caches.match('./icons/genome-192.png')));
   passed('Missing cached icon, failed offline repair, successful repair after reconnect');
 
+  site.disconnected = true;
   await context.setOffline(true);
   const load = await page.reload();
   assert.ok(load?.fromServiceWorker() && load.status() === 200);
@@ -204,6 +211,7 @@ async function update(page,context,site) {
 
 async function downloadControls(page, context, site, width) {
   await ready(page);
+  site.disconnected = true;
   await context.setOffline(true);
   const load = await page.reload();
   assert.ok(load?.fromServiceWorker() && load.status() === 200);
