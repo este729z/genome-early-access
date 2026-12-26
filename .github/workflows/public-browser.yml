@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Check browser access boundaries and desktop handoff for source guides
+      - name: Read and refresh browser-managed files and investigate offsetting inventory changes
         shell: bash
         run: |
           set -euo pipefail
@@ -27,40 +27,55 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            const capture = async name => {
-              if (process.env.GITHUB_EVENT_NAME !== 'push') return;
-              await page.evaluate(()=>document.fonts.ready);
-              const bytes=await page.screenshot({type:'jpeg',quality:90,animations:'disabled'});
-              console.log('::group::Public demo screenshot '+name);
-              for (const chunk of bytes.toString('base64').match(/.{1,6000}/g))
-                console.log('GENOME-'+name+' '+chunk);
-              console.log('::endgroup::');
-            };
-            const remote=[];
-            page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base))remote.push(new URL(r.url()).origin)});
-            await page.goto(base+'#connections');
-            await page.locator('.cxStart').waitFor();
-            await capture('connections');
-            assert.equal(await page.locator('.cx-card').count(),20);
-            for(const [id,kind,method] of [['s3','universal','Local export'],['powerscale','powerscale','Mounted folder'],['drive','drive','Synced files'],['postgres','postgres','Exported records']]){
-              const item=page.locator('[data-own="cxPick:'+id+'"]');
-              assert((await item.innerText()).toLowerCase().includes(method.toLowerCase()));
-              await item.click();
-              const link=page.locator('#cxPage a[href^="http://127.0.0.1:"]');
-              assert.equal(await link.getAttribute('href'),'http://127.0.0.1:8080/genome/connections?create='+kind);
-              assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
-              assert.match(await page.locator('#cxPage').innerText(),/No remote sign-in/);
-              await page.goBack();
-              await page.locator('.cxStart').waitFor();
-            }
-            const picker=page.waitForEvent('filechooser');
-            await page.locator('.cxStart .cxPrimary [data-own="files"]').click();
-            await (await picker).setFiles([{name:'Review.txt',mimeType:'text/plain',buffer:Buffer.from('Workshop renewal')}]);
-            await page.locator('#localQuery').waitFor();
+            await page.goto(base+'#mine');
+            // Use genuine browser directory handles in a disposable profile.
+            // Only the OS picker is substituted. No permission grant is claimed.
+            await page.evaluate(async()=>{
+              const folder=await (await navigator.storage.getDirectory()).getDirectoryHandle('Finance',{create:true});
+              const save=async(name,body)=>{
+                const stream=await (await folder.getFileHandle(name,{create:true})).createWritable();
+                await stream.write(body);await stream.close();
+              };
+              await save('Invoice.txt','Renewal terms');
+              await save('Prior.txt','Old quote');
+              window.showDirectoryPicker=async opts=>{
+                if(opts.mode!=='read')throw Error('must be read-only');
+                return folder;
+              };
+              window.updateFixture=async()=>{
+                await save('Invoice.txt','Renewal terms with revised dates');
+                await folder.removeEntry('Prior.txt');
+                await save('Current.txt','New quote');
+              };
+            });
             await page.click('#gnav [data-nav=connect]');
-            await page.locator('#cxLocal [data-own^="cxAsk:"]').first().click();
-            assert.match(await page.locator('#dxAskLabel').innerText(),/1 chosen file/);
-            assert.deepEqual(remote,[]);
+            await page.click('[data-own=cxLink]');
+            await page.locator('.cxLinked .cxStats').waitFor();
+            assert.match(await page.locator('.cxLinked').innerText(),/First reading/);
+            await page.evaluate(()=>window.updateFixture());
+            await page.click('[data-own=cxRefresh]');
+            await page.locator('.cxList').waitFor();
+            assert.equal(await page.locator('.cxList li').count(),3);
+            await page.click('[data-own=cxOpenSnapshot]');
+            await page.waitForFunction(()=>document.body.textContent.includes('Discovery used 2 files'));
+            await page.click('#gnav [data-nav=connect]');
+            await page.click('[data-own=cxDisconnect]');
+            assert.equal(await page.locator('.cxLinked').count(),0);
+            assert.match(await page.locator('#cxLocal').innerText(),/2 loaded/);
+            await page.reload();
+            await page.locator('.cxStart').waitFor();
+            assert.equal(await page.locator('.cxLinked').count(),0);
+            await page.goto(base+'#mine');
+            const csv=[[10,50],[50,10],[51,10]].map(([a,b],i)=>({
+              name:'snapshot-'+(i+1)+'.csv',mimeType:'text/csv',
+              buffer:Buffer.from('path,bytes\n/Team/One.pdf,'+a+'\n/Team/Two.pdf,'+b+'\n')
+            }));
+            await page.setInputFiles('#choose',csv);
+            await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
+            const finding=page.locator('#listedResult .lsOffset');
+            assert.match(await finding.innerText(),/40 B/);
+            await finding.locator('[data-own="listedSeriesDriver:0:larger"]').click();
+            await page.waitForFunction(()=>document.querySelector('#listedResult').innerText.includes('One.pdf'));
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
