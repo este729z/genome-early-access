@@ -3250,6 +3250,49 @@ button.atlas-chip:hover{border-color:var(--ink)}
 .apv{--ink:#1b2430;--teal:#0f766e;--surface:#fff;--line:#d5dde5;--muted:#5b6673;color:var(--ink);margin:.5rem 0}@media(prefers-color-scheme:dark){.apv{--ink:#e6edf3;--teal:#5eead4;--surface:#161b22;--line:#30363d;--muted:#9aa5b1}}.apv-h,.apv-s{font-weight:600;font-size:.9rem;margin:0 0 .35rem}.apv-s{cursor:pointer;color:var(--teal);padding:.25rem 0}.apv-s:focus-visible,.apv-step:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}.apv-note{margin:0 0 .5rem;font-size:.8rem;color:var(--muted)}.apv-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}.apv-list li{min-width:0;max-width:100%}.apv-step{display:flex;align-items:center;gap:.45rem;max-width:100%;min-height:2.25rem;padding:.3rem .65rem .3rem .3rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:.82rem;text-align:left;cursor:pointer;transition:border-color .15s}.apv-step:hover{border-color:var(--teal)}.apv-n{flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--teal);color:var(--surface);font-weight:700;font-size:.75rem}.apv-rel{display:flex;gap:.3rem;min-width:0;align-items:baseline}.apv-f{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:16ch;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.apv-v{color:var(--muted);font-style:italic}.apv-r,.apv-c{flex:none;color:var(--muted);font-size:.75rem}.apv-c{border-left:1px solid var(--line);padding-left:.45rem}.apv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}@media(max-width:560px){.apv-list{flex-direction:column}.apv-step{width:100%;border-radius:.6rem;flex-wrap:wrap}.apv-rel{flex-wrap:wrap}.apv-f{max-width:none;white-space:normal;overflow-wrap:anywhere}}@media(prefers-reduced-motion:reduce){.apv-step{transition:none}}@media(forced-colors:active){.apv-n,.apv-step{border:1px solid ButtonText}}
 #localAnswer [data-path-row]:focus{outline:2px solid var(--teal);outline-offset:4px;scroll-margin-block:100px}
 
+.rel-lens .arc{container:relmap/inline-size;--arc-mint:#6ee7c0;--arc-ink:#e6f2f5;--arc-muted:#9fbac5;--arc-line:rgba(158,214,226,.16);box-sizing:border-box;max-width:100%;padding:16px 18px;border:1px solid var(--arc-line);border-radius:14px;background:linear-gradient(160deg,#143a4e 0%,#102d3d 55%);color:var(--arc-ink);box-shadow:0 10px 30px -14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04);line-height:1.4}
+.rel-lens .arc *{box-sizing:border-box}
+.rel-lens .arc-kicker{margin:0 0 4px;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--arc-mint)}
+.rel-lens .arc-title{margin:0;font-size:1.15rem;font-weight:650;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rel-lens .arc-shared{margin-top:14px}
+.rel-lens .arc-label{margin:0 0 8px;font-size:.8rem;color:var(--arc-muted)}
+.rel-lens .arc-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.rel-lens .arc-chip{display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%;padding:8px 12px;border:1px solid rgba(110,231,192,.45);border-radius:10px;background:rgba(110,231,192,.1)}
+.rel-lens .arc-chip-name{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;font-weight:600;color:#eafff7;overflow-wrap:anywhere}
+.rel-lens .arc-chip-detail{font-size:.74rem;color:var(--arc-muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rel-lens .arc-note{margin:12px 0 0;font-size:.82rem;color:var(--arc-muted)}
+.rel-lens .arc-compare{margin-top:16px;padding-top:4px;border-top:1px solid var(--arc-line)}
+.rel-lens .arc-compare>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 6px;border-radius:8px;list-style:none;cursor:pointer;font-weight:600}
+.rel-lens .arc-compare>summary::-webkit-details-marker{display:none}
+.rel-lens .arc-compare>summary::before{content:'';flex:none;width:7px;height:7px;margin:0 4px;border-right:2px solid var(--arc-mint);border-bottom:2px solid var(--arc-mint);transform:rotate(-45deg);transition:transform .18s ease}
+.rel-lens .arc-compare[open]>summary::before{transform:rotate(45deg)}
+.rel-lens .arc-compare>summary:hover{background:rgba(255,255,255,.04)}
+.rel-lens .arc-sum-title{flex:1;min-width:0}
+.rel-lens .arc-sum-count{font-size:.78rem;font-weight:500;color:var(--arc-muted)}
+.rel-lens .arc-steps{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.rel-lens .arc-step{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:10px 16px;padding:12px;border:1px solid var(--arc-line);border-radius:10px;background:rgba(255,255,255,.03)}
+.rel-lens .arc-step--req{border-color:rgba(110,231,192,.38)}
+.rel-lens .arc-step-main,.rel-lens .arc-share{min-width:0}
+.rel-lens .arc-link{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86rem}
+.rel-lens .arc-node{min-width:0;overflow-wrap:anywhere}
+.rel-lens .arc-sep{color:var(--arc-mint);font-weight:700}
+.rel-lens .arc-dir{margin:4px 0 0;font-size:.74rem;color:var(--arc-muted);overflow-wrap:anywhere}
+.rel-lens .arc-bar{height:6px;border-radius:999px;background:rgba(158,214,226,.14);overflow:hidden}
+.rel-lens .arc-bar>span{display:block;height:100%;min-width:3px;border-radius:inherit;background:linear-gradient(90deg,#3cc59a,var(--arc-mint))}
+.rel-lens .arc-count{margin:6px 0 0;font-size:.77rem;color:var(--arc-muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rel-lens .arc-count strong{color:var(--arc-ink);font-weight:650}
+.rel-lens .arc-badge{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:999px;background:rgba(110,231,192,.16);color:var(--arc-mint);font-size:.7rem;font-style:normal;font-weight:600}
+.rel-lens .arc-omit{min-height:36px;padding:7px 12px;border:1px solid rgba(110,231,192,.5);border-radius:8px;background:transparent;color:var(--arc-mint);font:inherit;font-size:.8rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.rel-lens .arc-omit:hover{background:rgba(110,231,192,.12);border-color:var(--arc-mint)}
+.rel-lens .arc-omit:focus-visible,.rel-lens .arc-compare>summary:focus-visible{outline:2px solid var(--arc-mint);outline-offset:2px}
+.rel-lens .arc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.rel-lens .arc-foot{margin:14px 0 0;font-size:.74rem;line-height:1.45;color:var(--arc-muted)}
+@container relmap (max-width:560px){.rel-lens .arc-step{grid-template-columns:minmax(0,1fr)}.rel-lens .arc-omit{justify-self:start}.rel-lens .arc-title{font-size:1.05rem}}
+@media (prefers-reduced-motion:reduce){.rel-lens .arc-compare>summary::before,.rel-lens .arc-omit{transition:none}}
+@media (forced-colors:active){.rel-lens .arc-bar{border:1px solid CanvasText}.rel-lens .arc-bar>span{background:CanvasText}.rel-lens .arc-chip,.rel-lens .arc-step,.rel-lens .arc-omit{border-color:CanvasText}}
+.rel-lens .arc details.arc-compare{background:transparent!important;color:var(--arc-ink)!important;padding:0}.rel-lens .arc details.arc-compare>summary{background:transparent!important;color:var(--arc-mint)!important}.rel-lens .arc .arc-head{position:static;display:block}
+
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -5046,6 +5089,34 @@ body.mine #cxHome[data-view=pilot] #dxSelection{margin:0}
  body.mine #workspaceShortcuts a:after{display:none}
  body.mine #myHeading{gap:8px}
  body.mine #myHeading .actions button{padding:8px 10px;font-size:13px}
+}
+body.mine #cxHome[data-view=pilot] #dxSelection > .dx-study{max-height:none;overflow:visible;padding:0}
+body.mine #browse .dxt-rev{background:transparent;color:var(--tx);padding:0}
+body.mine #browse .dxt-rev summary{color:var(--mint);padding-block:6px}
+body.mine #browse .dxt-acts{display:flex;flex-wrap:wrap}
+body.mine #browse .dxt-btn{flex:1 0 auto;min-height:36px;overflow-wrap:normal}
+body.mine #browse .dx-title{gap:10px;align-content:start}
+body.mine #browse .dx-modes{gap:4px}
+body.mine #browse .dx-title small{margin:0;min-height:0}
+body.mine #browse .dx-nav>strong{display:none}
+body.mine #browse .dx-nav>div{gap:6px}
+body.mine #browse .dx-nav button{min-height:34px}
+body.mine #browse .dx-nav button[aria-pressed]{border:1px solid var(--dx-border)}
+body.mine #cxHome[data-view=ask] #localAsk{padding:clamp(14px,2vw,28px);border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+body.mine #localAsk #dxAskMode{margin-block:6px 12px}
+body.mine #localAsk #localSuggestions{margin-top:12px}
+body.mine #localAsk #localSuggestions button{padding:8px 12px;border:1px solid #c8dedf;border-radius:10px;background:#f4faf9;color:#075d59;font-size:14px;text-align:left;text-decoration:none}
+body.mine #localAsk #localSuggestions button:hover{background:#ddf2ee}
+@media(max-width:640px){
+ body.mine #browse .dx-nav>div{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.mine #browse .dx-nav button{padding:6px;min-height:38px}
+ body.mine #browse .dxt-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ body.mine #browse .dxt-primary{grid-column:1/-1}
+ body.mine #browse .dxt-btn{min-height:40px;padding:5px}
+ body.mine #browse .dx-title{gap:8px}
+ body.mine #browse .dx-modes{gap:4px}
+ body.mine #browse .dx-modes button{padding:7px}
+ body.mine #localAsk #localSuggestions{display:grid;grid-template-columns:minmax(0,1fr)}
 }
 
 .cx{container-type:inline-size;min-width:0;display:grid;gap:1.45rem;color:var(--ink);overflow-wrap:anywhere;--cx-bg:white;--cx-wash:#def5ef;--cx-accent:#00665c}
@@ -8242,7 +8313,108 @@ function routeConclusion(steps,demo,name){
  }else summary='The arrows change direction. These '+(demo?'sources':'files')+' are connected, but this path does not run in one direction.';
  return summary;
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={relationshipRoutes,routeConclusion};
+function shortestCorridor(layers, links, path) {
+  if (!Array.isArray(layers) || !Array.isArray(links) || !Array.isArray(path)) return null;
+  const L = layers.length;
+  if (L === 0) return null;
+
+  // Index nodes by depth; every id must be a unique safe integer.
+  const depth = new Map();
+  for (let i = 0; i < L; i++) {
+    const layer = layers[i];
+    if (!Array.isArray(layer) || layer.length === 0) return null;
+    if ((i === 0 || i === L - 1) && layer.length !== 1) return null;
+    for (let j = 0; j < layer.length; j++) {
+      const id = layer[j];
+      if (!Number.isSafeInteger(id) || depth.has(id)) return null;
+      depth.set(id, i);
+    }
+  }
+
+  const children = new Map();
+  const parents = new Map();
+  for (const id of depth.keys()) {
+    children.set(id, new Set());
+    parents.set(id, new Set());
+  }
+
+  // Links must go strictly from depth i to depth i+1. This rejects cycles,
+  // self-loops, same-layer links and depth-skipping links. Duplicates are ignored.
+  for (let k = 0; k < links.length; k++) {
+    const link = links[k];
+    if (!Array.isArray(link) || link.length !== 2) return null;
+    const p = link[0];
+    const c = link[1];
+    if (!Number.isSafeInteger(p) || !Number.isSafeInteger(c)) return null;
+    const dp = depth.get(p);
+    const dc = depth.get(c);
+    if (dp === undefined || dc === undefined) return null;
+    if (dc !== dp + 1) return null;
+    children.get(p).add(c);
+    parents.get(c).add(p);
+  }
+
+  // Every node must lie on some start-to-end route: no stray or dead-end nodes.
+  for (const [id, d] of depth) {
+    if (d > 0 && parents.get(id).size === 0) return null;
+    if (d < L - 1 && children.get(id).size === 0) return null;
+  }
+
+  // Validate the selected path: one node per depth, consecutive nodes linked.
+  if (path.length !== L) return null;
+  for (let i = 0; i < L; i++) {
+    const id = path[i];
+    if (!Number.isSafeInteger(id) || depth.get(id) !== i) return null;
+    if (i > 0 && !children.get(path[i - 1]).has(id)) return null;
+  }
+
+  // Forward counts: number of shortest routes from start to each node.
+  const fwd = new Map();
+  fwd.set(layers[0][0], 1n);
+  for (let i = 1; i < L; i++) {
+    for (const id of layers[i]) {
+      let sum = 0n;
+      for (const p of parents.get(id)) sum += fwd.get(p);
+      fwd.set(id, sum);
+    }
+  }
+
+  // Backward counts: number of shortest routes from each node to end.
+  const bwd = new Map();
+  bwd.set(layers[L - 1][0], 1n);
+  for (let i = L - 2; i >= 0; i--) {
+    for (const id of layers[i]) {
+      let sum = 0n;
+      for (const c of children.get(id)) sum += bwd.get(c);
+      bwd.set(id, sum);
+    }
+  }
+
+  const total = fwd.get(layers[L - 1][0]);
+
+  // Interior nodes that every shortest route passes through.
+  const shared = [];
+  for (let i = 1; i < L - 1; i++) {
+    for (const id of layers[i]) {
+      if (fwd.get(id) * bwd.get(id) === total) shared.push(id);
+    }
+  }
+
+  // Per-step counts along the selected path. "required" refers only to
+  // shortest routes (routes of exactly L-1 links) in this DAG.
+  const steps = [];
+  for (let i = 0; i + 1 < L; i++) {
+    const a = path[i];
+    const b = path[i + 1];
+    const routes = fwd.get(a) * bwd.get(b);
+    steps.push({ a, b, routes, required: routes === total });
+  }
+
+  return { total, shared, steps };
+}
+
+
+if(typeof module!=='undefined'&&module.exports)module.exports={relationshipRoutes,routeConclusion,shortestCorridor};
 
 const Personal=(()=>{
 function connectionTroubleshooter(provider) {
@@ -29307,23 +29479,6 @@ function directoryAction(what,key,x,action=''){
   if(typeof personalSection==='function')personalSection(key==='links'?'atlas':'explore');
   directoryFocus(one('results').querySelector('[data-own="dxMode:'+key+'"]'));return
  }
- if(what==='askPathEvidence'){
-  if(session||answered?.kind!=='route'||answered.events!==events||answered.question!==personalQuestion||
-    !/^askPathEvidence:(?:0|[1-9]\d*)$/.test(action)||!liveAnswerScope(answered,items,previousScope))return;
-  const index=Number(n),step=answered.pathSteps?.[index],row=answered.rows?.[index];
-  if(!step||step.index!==index||row?.kind!=='reference')return;
-  const valid=()=>row.hits.slice(0,-1).every(hit=>{
-   const file=items.find(f=>f.id===hit.id);
-   return file&&validMentionRange(file,hit)&&file.text.slice(hit.start,hit.end)===hit.raw;
-  });
-  if(!valid())return;
-  if(answerPage!==Math.floor(index/8)){
-   answerPage=Math.floor(index/8);showPersonalAsk();
-   if(JSON.stringify(answered?.rows?.[index]?.hits)!==JSON.stringify(row.hits))return;
-  }
-  const target=one('localAnswer').querySelector('[data-path-row="'+index+'"]');
-  target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});return;
- }
  if(what==='dxAskPath'){
   if(session||inspector||!['study','files'].includes(key))return;
   const parts=action.split(':'),study=key==='study';
@@ -29607,6 +29762,23 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
   const panel=one('dxCopyProof-'+row);if(!panel)return;
   panel.innerHTML='<strong>Files naming '+h(links.values().next().value.to.name)+'</strong><div class="actions">'+[...links.values()].map(l=>button('dxCopySource:'+row+':'+slot+':'+l.index,h(l.from.name+' · '+l.from.path),'secondary')).join('')+'</div>';
   directoryFocus(panel);return
+ }
+ if(what==='askPathEvidence'){
+  if(session||answered?.kind!=='route'||answered.events!==events||answered.question!==personalQuestion||
+    !/^askPathEvidence:(?:0|[1-9]\d*)$/.test(action)||!liveAnswerScope(answered,items,previousScope))return;
+  const index=Number(n),step=answered.pathSteps?.[index],row=answered.rows?.[index];
+  if(!step||step.index!==index||row?.kind!=='reference')return;
+  const valid=()=>row.hits.slice(0,-1).every(hit=>{
+   const file=items.find(f=>f.id===hit.id);
+   return file&&validMentionRange(file,hit)&&file.text.slice(hit.start,hit.end)===hit.raw;
+  });
+  if(!valid())return;
+  if(answerPage!==Math.floor(index/8)){
+   answerPage=Math.floor(index/8);showPersonalAsk();
+   if(JSON.stringify(answered?.rows?.[index]?.hits)!==JSON.stringify(row.hits))return;
+  }
+  const target=one('localAnswer').querySelector('[data-path-row="'+index+'"]');
+  target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});return;
  }
  if(what.startsWith('dx'))return directoryAction(what,n,x,action);
  if(['olderEvidence','olderGroup','reviewLengths','reviewLead','saveComparison','changeStatus','recordLocation','fitWindow','impactTrace','impactMention','windowView','batchView','batchMention','compareFolders','reverseFolders','reviewMore','reviewPaths','reviewFilter','reviewFile','changeValue','changeDate','checkLink','reviewQuestion'].includes(what))return reviewAction(action);
@@ -32072,7 +32244,7 @@ function capacityAnswerView(answer,data,dates,latest){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={capacityAnswerView};
 
-if(typeof module!=='undefined'&&module.exports){var {relationshipRoutes,routeConclusion}=require('../models/relationship-path.js')}
+if(typeof module!=='undefined'&&module.exports){var {relationshipRoutes,routeConclusion,shortestCorridor}=require('../models/relationship-path.js')}
 
 function relationshipEvidence(groups){
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';';});}
@@ -32480,6 +32652,59 @@ function atlasProofGroup(records,by,kind,before){
  }).join('');
 }
 
+function corridorView(model, by, esc) {
+  if (!model || typeof esc !== 'function') return '';
+  const e = v => esc(String(v));
+  const big = v => { try { return typeof v === 'bigint' ? v : BigInt(v); } catch (_) { return null; } };
+  const total = big(model.total);
+  if (total === null || total <= 1n) return '';
+  const group = n => { const s = n.toString(); let o = ''; for (let i = 0; i < s.length; i++) { if (i && (s.length - i) % 3 === 0) o += ','; o += s[i]; } return o; };
+  const info = id => {
+    const r = by && typeof by.get === 'function' ? by.get(id) : null;
+    const name = r && r.name != null && String(r.name).trim() ? String(r.name) : '#' + id;
+    return { name, detail: r && r.detail != null ? String(r.detail) : '' };
+  };
+  const isId = v => typeof v === 'number' && Number.isInteger(v);
+  const shared = Array.isArray(model.shared) ? model.shared.filter(isId) : [];
+  const steps = (Array.isArray(model.steps) ? model.steps : []).filter(s => s && isId(s.a) && isId(s.b));
+  const sc = shared.length;
+  const totalTxt = group(total);
+  const headline = `${totalTxt} shortest paths · ${sc ? `${sc} shared ${sc === 1 ? 'step' : 'steps'}` : 'no shared steps'}`;
+  const chip = id => {
+    const f = info(id);
+    return `<li class="arc-chip"${f.detail ? ` title="${e(f.detail)}"` : ''}><span class="arc-chip-name">${e(f.name)}</span>${f.detail ? `<span class="arc-chip-detail">${e(f.detail)}</span>` : ''}</li>`;
+  };
+  const sharedHtml = sc
+    ? `<div class="arc-shared"><p class="arc-label">Every shortest path passes through</p><ul class="arc-chips" aria-label="Shared intermediate files">${shared.map(chip).join('')}</ul></div>`
+    : '<p class="arc-note">No intermediate file is common to every shortest path.</p>';
+  const ratio = r => {
+    let bp = r * 10000n / total;
+    if (bp < 0n) bp = 0n;
+    if (bp > 10000n) bp = 10000n;
+    const n = Number(bp) / 100;
+    return { w: n, label: r > 0n && bp === 0n ? '<0.01' : String(n) };
+  };
+  const row = s => {
+    const A = info(s.a), B = info(s.b);
+    let r = big(s.routes);
+    if (r === null || r < 0n) r = 0n;
+    if (r > total) r = total;
+    const req = s.required === true;
+    const p = ratio(r);
+    const link = `${A.name} – ${B.name}`;
+    return `<li class="arc-step${req ? ' arc-step--req' : ''}">`
+      + `<div class="arc-step-main"><p class="arc-link"><span class="arc-node">${e(A.name)}</span><span class="arc-sep"><span aria-hidden="true">–</span><span class="arc-sr"> linked with </span></span><span class="arc-node">${e(B.name)}</span></p>`
+      + `</div>`
+      + `<div class="arc-share"><div class="arc-bar" aria-hidden="true">${r > 0n ? `<span style="width:${p.w}%"></span>` : ''}</div>`
+      + `<p class="arc-count"><strong>${group(r)}</strong> of ${totalTxt} shortest paths <span>(${e(p.label)}%)</span>${req ? ' <em class="arc-badge">In every shortest path</em>' : ''}</p></div>`
+      + `<button type="button" class="arc-omit" data-corridor-omit="${e(s.a + ':' + s.b)}" aria-label="${e('Test without link ' + link)}">Test without</button>`
+      + '</li>';
+  };
+  const list = steps.length
+    ? `<details class="arc-compare"><summary><span class="arc-sum-title">Compare links on this path</span><span class="arc-sum-count">${steps.length} ${steps.length === 1 ? 'link' : 'links'}</span></summary><ol class="arc-steps">${steps.map(row).join('')}</ol></details>`
+    : '';
+  return `<section class="arc" aria-label="${e(headline)}"><header class="arc-head"><p class="arc-kicker">Alternative routes</p><p class="arc-title">${e(headline)}</p></header>${sharedHtml}${list}<p class="arc-foot">Longer routes may exist. Testing a link changes only this view.</p></section>`;
+}
 function relationshipTrail(nodes,edges,origin,kind,direction='both',target,index=0,via,omit){
  const base=relationshipRoutes(nodes,edges,origin,direction,target,via);
  if(!base)return '';
@@ -32520,11 +32745,13 @@ function relationshipTrail(nodes,edges,origin,kind,direction='both',target,index
   return '<div class="ars-leg" data-leg="'+i+'" tabindex="-1">'+link+'<div class="rel-stop"><button type="button" data-shift="'+id+'"><bdi>'+esc(n.name)+'</bdi><small>'+esc(n.detail)+'</small></button><button type="button" '+(demo?'data-to="source-'+id+'"':'data-own="open:'+id+'"')+'>'+(demo?'Inspect source':'Open file')+' ↗</button></div></div>';
  }).join('');
  const reading=atlasRouteReading(path,by,adj,demo);
+ const corridor=!comparison&&paths.length>1&&shortestCorridor(model.layers,model.links,path);
+ const choices=corridor?corridorView(corridor,by,esc):'';
  const insight='<div class="ars-reading"><strong>'+reading.summary+'</strong><small>Arrows follow the original records. Choose a step to check the evidence.</small></div>';
- return bar+selection+insight+routeStrip(reading.steps,esc)+overview+options+'<div class="rel-route" aria-live="polite">'+steps+'</div><small>Shortest paths use only shown links. They do not establish a dependency.</small>'+alternatives+ask+'</div>';
+ return bar+selection+insight+routeStrip(reading.steps,esc)+choices+overview+options+'<div class="rel-route" aria-live="polite">'+steps+'</div><small>Shortest paths use only shown links. They do not establish a dependency.</small>'+alternatives+ask+'</div>';
 }
 function changeNeighborhood(event){
- const ctl=event.target.closest('[data-route-stop],[data-atlas-jump],[data-matrix-block],[data-matrix-step],[data-matrix-pair],[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
+ const ctl=event.target.closest('[data-corridor-omit],[data-route-stop],[data-atlas-jump],[data-matrix-block],[data-matrix-step],[data-matrix-pair],[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
  if(!box||((event.type==='change')!==(ctl.hasAttribute('data-matrix-pair')||ctl.hasAttribute('data-matrix-block')||ctl.hasAttribute('data-center')||ctl.hasAttribute('data-destination')||ctl.hasAttribute('data-omit'))))return;
  updateNeighborhood(ctl,box);
  rememberLens(box);
@@ -32536,6 +32763,12 @@ function updateNeighborhood(ctl,box){
   quote:e.dataset.hit?{pre:e.dataset.pre||'',hit:e.dataset.hit,post:e.dataset.post||'',place:e.dataset.place||''}:undefined}));
  const toggle=box.querySelector('[data-layout]'),stage=box.querySelector('.rel-stage'),kind=box.dataset.lens;
  const trace=box.querySelector('[data-trace]'),center=Number(pick.value);
+ if(ctl.hasAttribute('data-corridor-omit')){
+  const omit=stage.querySelector('[data-omit]'),pair=ctl.dataset.corridorOmit;
+  if(!omit||!/^\d+:\d+$/.test(pair)||!Array.from(omit.options).some(o=>o.value===pair))return;
+  omit.value=pair;
+  return updateNeighborhood(omit,box);
+ }
  if(ctl.hasAttribute('data-route-stop')){
   const num=ctl.dataset.routeStop;
   if(!/^\d+$/.test(num))return;
@@ -32786,7 +33019,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workspace-24fa2f6880d47e2c';
+  const expectedRelease = 'workspace-72345de1622e7391';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

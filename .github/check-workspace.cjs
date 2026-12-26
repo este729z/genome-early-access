@@ -52,6 +52,7 @@ async function run() {
     const name=key+page.viewportSize().width;
     if(process.env.PREVIEW_SHOTS && ['home1280','explore1280','pilot1280','ask1280','home390','explore390'].includes(name)&&!seen.has(name)){
       seen.add(name);
+      if(key==='explore') console.log('GEOMETRY',await page.evaluate(()=>JSON.stringify([...document.querySelectorAll('.dx-title,.dx-title *,#browse .dx-modes,#browse .dx-list,#myHeading,.dx-nav,.dx-grid')].slice(0,20).map(e=>[e.id||e.className||e.tagName,...['x','y','width','height'].map(k=>Math.round(e.getBoundingClientRect()[k])),getComputedStyle(e).margin]))));
       const jpeg = await page.screenshot({type:'jpeg',quality:63,animations:'disabled'});
       for(const part of jpeg.toString('base64').match(/.{1,5200}/g)) console.log('WS_SHOT_'+name+' '+part);
     }
