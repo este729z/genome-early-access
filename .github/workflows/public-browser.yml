@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Ask only within a selected relationship group and reopen its evidence
+      - name: Simulate a move across references and reopen the new boundary
         shell: bash
         run: |
           set -euo pipefail
@@ -95,42 +95,38 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('North.txt','Review Finance.txt. shared phrase.'),file('Finance.txt','Balance.'),file('South.txt','Read Notes.txt. shared phrase.'),file('Notes.txt','Shipping.'),file('Loose.txt','shared phrase')]);
+            await page.setInputFiles('#choose',[file('Schedule.txt','MoveScope. See Plan.txt.'),file('Plan.txt','Read Budget.txt and Terms.txt.'),file('Budget.txt','Price.'),file('Terms.txt','Payment terms.')]);
             await page.locator('#gnav [data-nav="atlas"]').click();
-            const lens=page.locator('#browse .rel-lens').first(),panel=lens.locator('.agg-panel');
-            await panel.locator(':scope > summary').click();
-            const group=panel.locator('.agg-group').filter({hasText:'South.txt'});
-            if(!await group.evaluate(el=>el.open))await group.locator(':scope > summary').click();
-            await page.setViewportSize({width:390,height:844});
-            const ask=group.locator('[data-own*=":ask:"]');
-            assert.ok(await group.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await ask.click();
-            const field=page.locator('#localQuery'),answer=page.locator('#localAnswer');
-            await field.fill('Find "shared phrase"');
-            await field.press('Enter');
-            await answer.locator('[data-own="answer:0:0"]').first().waitFor();
-            const result=await answer.innerText();
-            assert.match(result,/South\.txt/);
-            assert.doesNotMatch(result,/North\.txt|Loose\.txt/);
-            assert.match(await page.locator('#dxAskLabel').innerText(),/2 chosen files/);
-            await answer.locator('[data-own="answer:0:0"]').first().click();
+            await page.locator('#find').fill('MoveScope');
+            await page.locator('[data-own="dxOutside"]').click();
+            const panel=page.locator('#dxOutsideResults [data-move-preview]');
+            const add=panel.locator('[data-own^="dxOutsideTry:"]');
+            await add.first().waitFor();
+            assert.equal(await add.count(),1);
+            await add.first().click();
+            assert.equal(await add.count(),2);
+            const proof=panel.locator('.mvb-proof').filter({hasText:'New links to check'});
+            await proof.locator('summary').click();
+            assert.equal(await proof.locator('li').count(),2);
+            await proof.locator('li').filter({hasText:'Budget.txt'}).locator('button').click();
             const source=page.locator('#detail[open]');
             await source.waitFor();
-            assert.match(await source.locator('#proof-title').innerText(),/South\.txt/);
-            assert.match((await source.locator('mark').allTextContents()).join(''),/shared phrase/);
+            assert.match(await source.locator('#proof-title').innerText(),/Plan\.txt/);
+            assert.match((await source.locator('mark').allTextContents()).join(''),/Budget\.txt/);
             await page.keyboard.press('Escape');
-            await page.locator('[data-own="returnView"]').first().click();
-            await panel.waitFor();
-            await panel.locator(':scope > summary').click();
-            if(!await group.evaluate(el=>el.open))await group.locator(':scope > summary').click();
-            await group.locator('details').first().locator(':scope > summary').click();
-            await group.locator('[data-own*=":references:"]').click();
-            await answer.locator('[data-own="answer:0:0"]').first().waitFor();
-            const links=await answer.innerText();
-            assert.match(links,/Notes\.txt/);
-            assert.doesNotMatch(links,/North\.txt|Finance\.txt/);
+            await page.setViewportSize({width:390,height:844});
+            assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await add.first().click();
+            await add.first().click();
+            assert.equal(await add.count(),0);
+            assert.equal(await panel.locator('.mvb-proof li').count(),3);
+            await panel.locator('[data-own="dxOutsideUndo:0"]').click();
+            assert.equal(await add.count(),1);
+            await panel.locator('[data-own="dxOutsideReset:0"]').click();
+            assert.equal(await panel.locator('.mvb-proof').count(),0);
+            assert.equal(await page.locator('#find').inputValue(),'MoveScope');
             assert.deepEqual(errors,[]);
-            console.log('Scoped search, source highlight, Atlas return and within-group references passed.');
+            console.log('Move preview exposed two new links, reopened the exact mention, and preserved filters through undo/reset.');
             }
           } finally { await browser.close(); }
           JS
