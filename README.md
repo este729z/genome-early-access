@@ -32,7 +32,7 @@
 - **Follow a reference.** Select a file in the relationship map to see direct and indirect links. Open the highlighted reference to verify the passage. In a personal map, choose **Trace paths**, then **Ask about these files** on a route to review the exact chain, read the cited passages and ask follow-ups within those files.
 - **Explore AI uses.** Select files in Explorer to see suggested pilots and the passages behind them. Compare your trial times and errors with manual work, then enter costs to estimate how many tasks would cover them in the first year.
 
-[Browser guide](GUIDE.md) · [Supported formats and connections](GUIDE.md#connect-a-source)
+[Browse connections](https://este729z.github.io/genome-early-access/#connections) · [Browser guide](GUIDE.md) · [Supported formats and connections](GUIDE.md#connect-a-source)
 
 **Plan a storage expansion.** Open a fresh workspace with only CSV or TSV exports listing paths and byte counts. One export offers **Explore largest folders**, two offer **Compare both inventories**, and 3–12 offer **Compare storage over time**. For a forecast, enter a planning date, your quoted storage price and an optional monthly budget. See which growth scenarios fit and open the file changes behind each one.
 

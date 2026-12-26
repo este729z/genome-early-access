@@ -4580,6 +4580,42 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
  #spaceMatches button{display:grid;gap:4px}
 }
 @media(forced-colors:active){#gnav .gnav-link[aria-current=page]{outline:2px solid Highlight}}
+.mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
+.mine #cxHome{display:contents}
+.cx{container-type:inline-size;min-width:0;display:grid;gap:1.45rem;color:var(--ink);overflow-wrap:anywhere;--cx-bg:white;--cx-wash:#def5ef;--cx-accent:#00665c}
+.cx h1,.cx h2,.cx h3,.cx p{margin:0}
+.cx h2{font:670 1.16rem/1.3 var(--sans);letter-spacing:-.02em}
+.cx h3{font-size:1rem}
+.cx p,.cx small,.cx .cx-copy span{color:var(--muted);font-size:.9rem;line-height:1.5}
+.cx h1+p,.cx h2+div,.cx h2+p,.cx h2+.cx-tools,.cx h3+p,.cx p+.cx-actions,.cx .cx-paths,.cx small+.cx-actions{margin-top:.65rem}
+.cx .cx-head,.cx-actions,.cx-tools{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.cx .cx-head{justify-content:space-between}
+.cx .cx-head .cx-icon{float:left;margin-right:1rem;width:3.75rem;height:3.75rem}
+.cx .cx-actions :is(a,button),.cx .cx-tools button{min-height:40px;font:600 .85rem/1.3 var(--sans);white-space:normal}
+.cx .cx-actions a{display:inline-flex;align-items:center;color:var(--cx-accent)}
+.cx .cx-tools input{min-width:0;width:100%;flex:1 1 19rem;padding:.8rem;border-radius:9px;border:1px solid var(--muted);font:inherit;color:var(--ink);background:var(--cx-bg)}
+.cx .cx-tools button,.cx .cx-back{border:1px solid transparent;background:transparent;color:var(--muted);padding:.5rem .65rem;border-radius:8px;justify-self:start}
+.cx .cx-back{color:var(--cx-accent);padding-left:0}
+.cx .cx-tools [aria-pressed=true]{color:white;background:#075f5b}
+.cx .cx-tools button:hover,.cx .cx-back:hover{border-color:var(--cx-accent)}
+.cx .cx-count{margin:.65rem 0;font-size:.8rem}
+.cx .cx-grid,.cx .cx-paths{display:grid;gap:.85rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+.cx .cx-paths{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cx .cx-grid button.cx-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem;align-items:start;align-content:start;text-align:left;white-space:normal;background:var(--cx-bg);border:1px solid var(--line);border-radius:12px;padding:1rem;color:inherit;font:inherit;min-width:0}
+.cx .cx-grid button.cx-card:hover{border-color:var(--cx-accent);box-shadow:0 3px 10px #052a3212}
+.cx :focus-visible{outline:3px solid var(--cx-accent);outline-offset:3px}
+.cx .cx-icon{width:42px;height:42px;padding:9px;border-radius:11px;background:var(--cx-wash);color:var(--cx-accent)}
+.cx .cx-copy{display:grid;gap:.3rem}
+.cx .cx-copy small,.cx .cx-chevron{color:var(--cx-accent);font-weight:650;font-size:.75rem}
+.cx .cx-chevron{font-size:1.4rem;line-height:1}
+.cx .cx-status,.cx .cx-empty{background:var(--cx-wash);padding:.85rem 1rem;border-radius:9px;color:var(--cx-accent)}
+.cx .cx-path{border-top:2px solid var(--line);padding:1rem 0}
+.cx .cx-path small,.cx .cx-route{display:block;margin-top:.65rem}
+.cx .cx-route{user-select:all;color:var(--cx-accent);white-space:normal}
+.cx details{margin-top:.8rem;min-width:0}
+.cx summary{cursor:pointer;color:var(--cx-accent);font-weight:600}
+.cx details p{margin-top:.45rem}
+@container(max-width:42rem){.cx .cx-paths{grid-template-columns:1fr}.cx .cx-tools input{flex-basis:100%}.cx .cx-tools{gap:.25rem}.cx .cx-tools button{padding:.4rem .5rem}.cx .cx-grid button.cx-card{padding:.8rem}}
 
 .ga .fp-lead,.fp-pair,.fp-strip{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
 .ga .fp-lead{background:#fff;color:#102d39;padding:22px clamp(14px,2vw,30px);align-items:center;border-block:1px solid #dce6ea}
@@ -5571,7 +5607,46 @@ if(typeof self!=='undefined'&&typeof document==='undefined'){
 }
 export {runPdfTask};
 </script>
-<script>// Read-only visual encodings shared by guided and personal analytics.
+<script>// Public provider identifiers only. No endpoint, account or path in a route.
+const cxCatalog=[["powerscale","Dell PowerScale / OneFS","Storage","storage","powerscale","OneFS","Isilon MetadataIQ FSAnalyze Dell EMC PowerScale namespace NAS","Choose a cluster scope, use an existing share or inspect an export.","Use a read-only account. Confirm the HTTPS cluster address, API port and trusted CA. Choose System or an authorized Access Zone and limit the namespace root to one project.","Automatic acquisition can use MetadataIQ, an existing FSAnalyze result or namespace discovery. Confirm availability and scope before a large scan. GENOME does not start a new FSAnalyze job."],
+["local","Local and external drives","Storage","local","local_folder","Already mounted folder","USB local disk local folder external disk flash drive thumb drive mapped drive attached files","Open files or a folder directly on this device.","Choose Local folder. Start with one readable directory on a connected drive.","Use a small test folder first. Reconnect removable storage before refreshing."],
+["nas","Network storage","Storage","network","","Network storage (NAS)","NetApp ONTAP Synology QNAP NAS TrueNAS Qumulo VAST Data FlashBlade Dell Unity Windows Server Azure Files","Choose a compatible share protocol or an already mounted folder.","Check the protocol enabled on the appliance. Use SMB for Windows shares or NFS for exports. Access is limited to the share and your permissions.","Device names suggest compatible protocols. They do not establish a native vendor integration."],
+["smb","SMB / CIFS","Storage","network","smb","SMB","Samba Windows share file server network share mapped drive UNC NAS NetApp Synology QNAP Azure Files","Read an authorized network share or mapped drive.","Enter the server and share separately. Use the permitted account and domain, then choose a subfolder.","Confirm the share and filesystem both grant read access. Recheck the server identity after a change."],
+["nfs","NFS","Storage","network","nfs","NFS","Unix Linux share export NAS NetApp Synology QNAP Azure Files","Explore an exported directory from an authorized client.","Specify the host and export path. Check that the client network is allowed to read the export.","For Kerberos or existing NFSv4 mounts use Already mounted folder when visible to the runtime."],
+["sftp","SFTP","Storage","network","sftp","SFTP","SSH secure file transfer remote filesystem","Inspect a remote directory over SSH.","Confirm host, port and server key fingerprint with the owner before entering read-only credentials. Select the remote path.","A changed key needs independent verification. SSHFS mounts use the mounted folder option."],
+["mount","Mounted folders","Storage","local","runtime_mount","Already mounted folder","SSHFS Kerberos NFSv4 bind mount runtime mount mapped drives mounted volumes Lustre GPFS IBM Storage Scale WekaFS BeeGFS","Use existing mounts, including SSHFS and Kerberos shares.","Select Already mounted folder for a path visible inside the desktop runtime.","A mount on your computer may not be visible inside GENOME. Check the runtime path and read permissions."],
+["s3","Amazon S3","Objects","object","universal","S3","AWS Amazon Web Services S3 compatible bucket object storage","Discover a bucket or focus on a single prefix.","Choose S3 bucket and the AWS region. Use a read-only identity and include a session token if required.","Discover buckets or specify a known one. Browse the prefix and preview scope. Review object versions and addressing before assessment."],
+["objectscale","Dell ObjectScale","Objects","object","universal","S3","S3 compatible object storage bucket custom endpoint Object Scale","Use the S3 protocol with a custom endpoint.","Confirm the service exposes S3. Choose S3 bucket with the exact HTTPS endpoint and region. Verify the server certificate and supply a private CA on desktop if required.","Check path-style versus virtual-hosted addressing. Discover buckets or specify one, limit the prefix and preview object versions. Support depends on the endpoint."],
+["ecs","Dell ECS","Objects","object","universal","S3","S3 compatible object storage bucket custom endpoint Elastic Cloud Storage EMC","Use the S3 protocol with a custom endpoint.","Confirm the service exposes S3. Choose S3 bucket with the exact HTTPS endpoint and region. Verify the server certificate and supply a private CA on desktop if required.","Check path-style versus virtual-hosted addressing. Discover buckets or specify one, limit the prefix and preview object versions. Support depends on the endpoint."],
+["minio","MinIO","Objects","object","universal","S3","S3 compatible object storage bucket custom endpoint Min IO","Use the S3 protocol with a custom endpoint.","Confirm the service exposes S3. Choose S3 bucket with the exact HTTPS endpoint and region. Verify the server certificate and supply a private CA on desktop if required.","Check path-style versus virtual-hosted addressing. Discover buckets or specify one, limit the prefix and preview object versions. Support depends on the endpoint."],
+["compatible","Other S3-compatible storage","Objects","object","universal","S3","S3 compatible object storage bucket custom endpoint Cloudflare R2 Wasabi Ceph RGW Ceph Object Gateway Scality Hitachi Content Platform","Use the S3 protocol with a custom endpoint.","Confirm the service exposes S3. Choose S3 bucket with the exact HTTPS endpoint and region. Verify the server certificate and supply a private CA on desktop if required.","Check path-style versus virtual-hosted addressing. Discover buckets or specify one, limit the prefix and preview object versions. Support depends on the endpoint."],
+["azure","Azure Blob Storage","Objects","object","azure_blob","Azure Blob","Microsoft Azure storage container object storage","Review blobs in a container or prefix.","Choose Azure Blob and verify the account, container and prefix. Use authorized read access.","Paste a plain container URL on desktop without query parameters. Azure Files shares use SMB or NFS."],
+["gcs","Google Cloud Storage","Objects","object","google_cloud_storage","Google Cloud Storage","GCP GCS Google Cloud bucket object storage","Read current objects from a bucket.","Choose Google Cloud Storage and configure read-only HMAC access for the XML API on desktop.","Specify the bucket and prefix. This route reads current objects, not previous generations."],
+["drive","Google Drive","Cloud drives","cloud","drive","Google Drive","Google Workspace GDrive My Drive shared drive","Select a synchronized folder or authorize Drive on desktop.","Use the configured Google account connection and confirm consent on the provider page. Select the permitted drive and folder.","Organization approval or application registration may be required. Reconnect through the same account if access expires."],
+["sharepoint","SharePoint","Cloud drives","cloud","graph","SharePoint","Microsoft 365 Microsoft Graph Office 365 M365 O365 work school Share Point site library","Use a synced folder or a Microsoft work or school account.","Choose Microsoft 365. Confirm the tenant and permissions on Microsoft’s consent page. Select the site, document library and folder.","Check tenant registration and administrator consent. Renew expired access from the existing desktop connection."],
+["onedrive","OneDrive","Cloud drives","cloud","graph","OneDrive","Microsoft 365 Microsoft Graph Office 365 M365 O365 work school One Drive business","Use a synced folder or a Microsoft work or school account.","Choose Microsoft 365. Confirm the tenant and permissions on Microsoft’s consent page. Select the authorized drive and folder.","Check tenant registration and administrator consent. Renew expired access from the existing desktop connection."],
+["postgres","PostgreSQL","Business","database","postgres","PostgreSQL","Postgres SQL database view relational","Assess a read-only view or explore exported rows.","Confirm database host, port, TLS and database name. Use a read-only role.","Choose a view, fields and record scope. Preview a small result and check exclusions."],
+["https","HTTPS records","Business","api","https-records","HTTPS records","API REST JSON endpoint web service structured records","Read records from a supported HTTPS endpoint.","Configure the approved HTTPS record endpoint on desktop. Validate TLS and the allowed fields.","Confirm the response format and coverage. Desktop supports one JSON response or up to four verified pages."],
+["inventory","Inventory and metadata","Imports","import","metadata_import","Collector metadata ZIP","CSV TSV JSON export listing collector ZIP offline scanner metadata inventory import","Analyze exported paths and sizes or open collector packages on desktop.","Use Collector metadata ZIP for supported collector packages. For a storage listing in the browser, choose CSV or TSV with Path and Bytes.","Metadata does not include file contents. Compare exports only when scope and filters match."]].map(([id,name,group,icon,kind,help,aliases,summary,setup,advanced])=>({id,name,group,icon,kind,help,aliases,summary,setup,advanced}));
+function cxWords(value){return String(value).normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function cxMatches(value,group=''){
+ const query=cxWords(value);
+ return cxCatalog.filter(p=>{
+  if(group&&p.group!==group)return false;
+  const hay=' '+cxWords([p.name,p.group,p.aliases].join(' '))+' ';
+  return !query||query.split(' ').every(t=>hay.includes(' '+t));
+ });
+}
+function cxProvider(query){
+ const words=' '+cxWords(query)+' ';
+ const tests=[['powerscale','power scale|powerscale|one fs|onefs|isilon|metadataiq|fsanalyze'],['objectscale','objectscale|object scale'],['ecs','ecs|elastic cloud storage'],['minio','min io|minio'],['compatible','cloudflare r2|wasabi|ceph|rgw|scality|s3 compatible|hitachi content platform'],['gcs','gcs|gcp|google cloud storage'],['s3','amazon s3|amazon web services|aws|s3'],['azure','azure blob|blob container|azure storage'],['drive','google drive|gdrive|google workspace'],['onedrive','onedrive|one drive'],['sharepoint','sharepoint|share point'],['mount','sshfs|kerberos|nfsv4|mounted folder|gpfs|lustre'],['smb','cifs|samba|smb|windows share'],['nfs','nfs'],['sftp','sftp|ssh'],['nas','netapp|synology|qnap|nas|ontap|truenas|azure files'],['postgres','postgresql|postgres'],['https','https records|rest api'],['inventory','collector|inventory import|metadata zip|metadata import'],['local','local disk|local folder|external drive|usb drive']];
+ if(/ (?:microsoft 365|m365|o365|office 365) /.test(words)&&!/(?:drive|share ?point)/.test(words))return;
+ const id=tests.find(([,pattern])=>new RegExp(' (?:'+pattern+') ').test(words))?.[0];
+ return cxCatalog.find(x=>x.id===id);
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={cxCatalog,cxMatches,cxProvider};
+
+// Read-only visual encodings shared by guided and personal analytics.
 const GenomeCharts=(()=>{
  const colors=['#46e1bf','#75b7ff','#c1a0ff','#ffbd71','#f489a3','#a8dc78','#77d3df','#acb9c6'];
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7188,13 +7263,10 @@ const start='<section class="intro"><h1>What’s inside your files?</h1><p>Find 
 '<div class="paths choices"><a class="path" href="#mine">'+svg('<path d="M3 32V8H16L20 12H37V32ZM14 22H26M20 16V28"/>')+'<strong>Use my own data</strong><small>Choose files to find duplicates, dates and connections. Your files stay on this device.</small><b>Choose files →</b></a>'+
 '<a class="path" href="#demo">'+svg('<circle cx="17" cy="17" r="12"/><path d="M26 26L36 36M11 18L15 14L19 18L24 12"/>')+'<strong>Explore a guided example</strong><small>Follow a business question from a finding to its source using fictional data.</small><b>Explore the example →</b></a>'+
 '<a class="path" href="#download">'+svg('<path d="M4 6H36V28H4ZM20 28V35M12 35H28M20 10V23M14 17L20 23L26 17"/>')+'<strong>Download the desktop app</strong><small>Connect storage, save investigations and use local AI. Check availability for your device.</small><b>See downloads →</b></a></div>'+
-'<p class="quiet"><a href="#download">Add the browser app or check offline access</a></p>';
+'<p class="quiet"><a href="#connections">Connect a source</a> · <a href="#download">Add the browser app or check offline access</a></p>';
 let items=[],session=null,serial=0,query='',kind='',folder='',dups=false,sort='name',count=50,status='',timer;
 const fmt=n=>n<1024?n+' B':(n<1048576?(n/1024).toFixed(1)+' KiB':(n/1048576).toLocaleString(undefined,{maximumFractionDigits:2})+' MiB');
 const controls=()=>button('files','Choose files','primary')+('webkitdirectory' in document.createElement('input')?button('folder','Choose folder','secondary'):'<span>Use individual files in this browser.</span>');
-const locations=['Google Drive','OneDrive','SharePoint','S3','Azure Blob','Google Cloud Storage','OneFS','SMB','NFS','SFTP','PostgreSQL','HTTPS records','Collector metadata ZIP','Already mounted folder','Network storage (NAS)'];
-const setup='<details id="connect"><summary>Connect data · Dell PowerScale, network shares, cloud drives and more</summary><label for="sourceKind">Where is it?</label> <select id="sourceKind"><option value="">Choose a source</option>'+locations.map((name,i)=>'<option value="'+i+'">'+h(name==='OneFS'?'Dell PowerScale / OneFS':name)+'</option>').join('')+'</select>'+
- '<div id="sourceHelp" role="status"></div><p>Only choose data you’re allowed to read. Never enter credentials here.</p></details>';
 function offerConnectionHelp(question){
  // Leave literal searches, document references and scope follow-ups in Ask.
  const quick=typeof productHelp==='function'?productHelp(String(question??'')):null,fixing=quick?.help==='source'&&/^Troubleshoot /.test(quick.title||'');
@@ -7205,34 +7277,11 @@ function offerConnectionHelp(question){
  const help=quick;
  if(help?.help!=='source'||!/^(?:Set up|Troubleshoot) /.test(help.title))return false;
  const key=help.title.replace(/^(?:Set up|Troubleshoot) /,'');
- const match=locations.filter(name=>productHelp('How do I connect to '+name+'?')?.title==='Set up '+key);
- const alias=question.toLowerCase().replace(/\b(?:gdrive|google workspace)\b/g,'google drive').replace(/\s/g,'');
- const named=match.filter(name=>alias.includes(name.toLowerCase().replace(/\s/g,'')));
- const chosen=match.length===1?match[0]:named.length===1?named[0]:null;
- const panel=one('connect'),picker=one('sourceKind');
- if(!panel||!picker)return false;
- panel.open=true;
- picker.value=chosen?String(locations.indexOf(chosen)):'';
- const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
- const more='<a href="#download">Desktop availability</a> · <a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md#connect-a-source" target="_blank" rel="noopener noreferrer">Connection guide ↗</a>';
- const tip='<h3>'+esc(help.title)+'</h3><p>'+esc(help.text)+'</p>';
- one('sourceHelp').innerHTML=chosen?(fixing?tip:'')+sourceOptions(picker.value):tip+(key==='Cloud drives'?'<p>Choose the drive above. For Microsoft 365, select OneDrive or SharePoint depending on where the files live.</p>':'')+'<div class="actions">'+controls()+'</div>'+more;
- picker.focus();picker.scrollIntoView?.({block:'center'});
+ const provider=cxProvider(question)||cxCatalog.find(p=>p.help===key||p.name===key);
+ cxTip={title:help.title,text:help.text};
+ go('connections'+(provider?'-'+provider.id:''));
  return true
 }
-function sourceOptions(index){
- const name=locations[index];if(!name)return '';
- const help=productHelp('How do I connect to '+name+'?');
- if(!help)return '';
- const local=name==='OneFS'?'Open a folder on an already mounted SMB share or NFS export. Start with one project directory. For a large cluster, choose a CSV or TSV inventory with Path and Bytes instead. An inventory describes storage, not file contents.':
- ['Google Drive','OneDrive','SharePoint'].includes(name)?'Choose files from the synced folder or your device’s file picker. Make online-only files available first.':
- name==='Collector metadata ZIP'?'For the metadata ZIP itself, use desktop. You can explore an authorized CSV listing here instead.':
- ['SMB','NFS','OneFS','Already mounted folder','Network storage (NAS)'].includes(name)?'Select readable files from a connected drive. If the share is not visible here, use the desktop connector.':
- 'Choose an authorized local export, such as a CSV or JSON file. For a storage breakdown, open a CSV or TSV with Path or Key and Bytes columns. Include Bucket for multiple buckets.';
- const scope=name==='OneFS'?'<p>Use your cluster address and confirm the certificate with your administrator. Choose the access zone and a read-only path you are allowed to assess. A browser selection cannot query or monitor the cluster.</p>':'<p>'+h(help.text)+'</p>';
- return '<h3>Explore a snapshot here</h3><p>'+h(local)+'</p><div class="actions">'+controls()+'</div><h3>Connect on desktop</h3>'+scope+'<a href="#download">Desktop availability</a> · <a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md#connect-a-source" target="_blank" rel="noopener noreferrer">Connection guide ↗</a>'+connectionTroubleshooter(name)
-}
-document.addEventListener('change',e=>{if(active()&&e.target.id==='sourceKind'){one('sourceHelp').innerHTML=sourceOptions(e.target.value);for(const b of one('sourceHelp').querySelectorAll('button'))b.disabled=!!session}});
 const handoff='<details id="handoffBox"><summary>Continue this investigation on desktop</summary><p>Connect the original folder or a remote source, run a saved assessment and ask questions across documents. Explore relationships in Atlas, compare changes over time and inspect cited evidence.</p><p>Your browser selection stays here. Save a private text reminder with the last question, search and filters, then reopen the same source in the app. No file contents, sign-in details or file list are included. The reminder may contain a sensitive question, search terms or a folder name. It is not an automatic import.</p><div class="actions">'+button('handoff','Save a local reminder','secondary')+'<a href="#download">Get GENOME</a></div></details>';
 // BEGIN FOLDER ENGINE
 function compareFolderFiles(source,destination){
@@ -7539,6 +7588,133 @@ function destinationReferences(rows,findings){
    links.push({from,to})
  }
  return links
+}
+
+let cxTip=null,cxFilter='',cxGroup='';
+function cxIcon(kind){
+ const paths={
+  storage:'M3 4h18v7H3zM3 13h18v7H3zM6 7.5h2m-2 9h2',
+  network:'M8 3h8v5H8zM12 8v5M5 16v-3h14v3M2 16h6v5H2zM16 16h6v5h-6z',
+  object:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+  local:'M2 6h8l2 2h10v12H2zM2 11h20',
+  cloud:'M7 19a5 5 0 1 1 0-10 6 6 0 0 1 11.7 1.6A4.2 4.2 0 0 1 18 19Z',
+  database:'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+  api:'M7 6l-5 6 5 6M17 6l5 6-5 6M14 4l-4 16',
+  import:'M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6'
+ };
+ return '<svg class="cx-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[kind]+'"/></svg>';
+}
+function cxCurrent(){
+ if(session)return '<p class="cx-status">Reading your selection. Return to the workspace to see progress or stop.</p>'+button('cxHome','View progress','secondary');
+ if(!items.length)return '<p class="cx-empty">No files in this tab yet. Choose a source below or import a storage listing. Direct connections stay in the desktop app.</p>';
+ const groups=new Map(),model=directoryData();
+ for(const f of items){
+  const key=f.selection||f;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(f);
+ }
+ const root=f=>{let n=model.parentByFile.get(f.id);while(n?.parent?.parent)n=n.parent;return n?.parent?n:null};
+ const cards=[...groups].map(([key,list],i)=>{
+  const folder=root(list[0]),single=folder&&folder.ids.size===list.length&&list.every(f=>root(f)===folder);
+  const title=single?folder.name:list.length===1?list[0].file.name:'Selected files';
+  let sum=0n,valid=true;const c={full:0,partial:0,name:0,unreadable:0};
+  for(const f of list){if(!Number.isSafeInteger(f.size)||f.size<0)valid=false;else sum+=BigInt(f.size);c[Object.hasOwn(c,f.coverage)?f.coverage:'unreadable']++}
+  const id=list[0].id;
+  const note=key.missing||key.limited||key.skipped||key.removed?'<p>Partial set · '+(key.missing||0)+' inaccessible · '+(key.skipped||0)+' repeated selections skipped'+(key.limited?' · Limit reached':'')+(key.removed?' · Files removed':'')+'</p>':'';
+  return '<article class="cx-path"><h3><bdi>'+h(title)+'</bdi> · Selection '+(i+1)+'</h3><p>'+list.length+' loaded · '+(valid?sum.toLocaleString()+' logical bytes':'Size unavailable')+(key.finished?' · Added '+h(new Date(key.finished).toLocaleString()):' · Incomplete selection')+'</p><small>'+c.full+' full text · '+c.partial+' partial · '+c.name+' names only · '+c.unreadable+' unreadable</small>'+note+'<div class="cx-actions">'+button('cxAsk:'+id,'Investigate','primary')+(single?button('cxFolder:'+id,'Browse folder','secondary'):'')+(list.length===1?button('cxFile:'+id,'Inspect file','secondary'):'')+'</div></article>';
+ });
+ return '<p>Local snapshots in this tab. Select data again for a new reading. Check live permissions and test or renew access on desktop.</p><div class="cx-actions">'+button('cxJump:explore','Explorer','secondary')+button('cxJump:atlas','Data Atlas','secondary')+button('cxJump:ask','Ask GENOME','secondary')+button('cxJump:totals','Storage totals','secondary')+'</div><div class="cx-paths">'+cards.slice(0,4).join('')+'</div>'+(cards.length>4?'<details><summary>More selections ('+(cards.length-4)+')</summary>'+cards.slice(4).join('')+'</details>':'');
+}
+function cxCards(){
+ const result=cxMatches(cxFilter,cxGroup);
+ return '<p class="cx-count" role="status">'+(result.length?result.length+' '+(result.length===1?'connection option':'connection options'):'No matches. Try a protocol such as SMB, NFS or S3.')+'</p>'+
+  (result.length?'<div class="cx-grid">'+result.map(p=>'<button type="button" class="cx-card" data-own="cxPick:'+p.id+'">'+cxIcon(p.icon)+'<span class="cx-copy"><small>'+h(p.group)+'</small><strong>'+h(p.name)+'</strong><span>'+h(p.summary)+'</span></span><span class="cx-chevron" aria-hidden="true">›</span></button>').join('')+'</div>':button('cxReset','Show all connectors','secondary'));
+}
+function cxGallery(){
+ return '<div class="cx-head"><div><h1>Connections</h1><p>Open data on this device or plan a direct connection on desktop.</p></div><div class="cx-actions">'+button('cxPick:inventory','Import inventory','secondary')+button('cxFind','Add a connection','primary')+'</div></div>'+
+ '<section aria-labelledby="cx-current"><h2 id="cx-current">My connections</h2><div id="cxLocal">'+cxCurrent()+'</div></section>'+
+ '<section class="cx-section"><h2>Browse connectors</h2><div class="cx-tools"><input type="search" id="cxFind" autocomplete="off" spellcheck="false" aria-label="Search providers and protocols" placeholder="Search PowerScale, AWS, MinIO, NAS…" maxlength="90" value="'+h(cxFilter)+'">'+
+ ['',...new Set(cxCatalog.map(p=>p.group))].map(group=>'<button type="button" aria-pressed="'+(group===cxGroup)+'" data-own="cxGroup:'+h(group)+'">'+h(group||'All')+'</button>').join('')+'</div><div id="cxCards">'+cxCards()+'</div></section>'+
+ '<details><summary>Connection health and troubleshooting</summary><p>Choose your provider for sign-in, permissions and network checks. This browser reads selected files and cannot probe servers or check desktop credentials. If a folder is missing, reconnect the drive or sync the files before selecting them.</p></details>';
+}
+function cxSteps(p){
+ const share=['storage','network','local'].includes(p.icon);
+ const power=p.id==='powerscale',s3=p.kind==='universal',inventory=p.id==='inventory';
+ const routes=p.id==='nas'?['smb','nfs','mount','sftp']:power?['smb','nfs']:p.kind==='graph'?['sharepoint','onedrive']:s3?['s3','objectscale','ecs','minio','compatible']:[];
+ const local=share?'Open a readable directory on this device. For a network share, mount it first using your normal authorized access.':p.icon==='cloud'?'Select files from the synchronized folder. Make online-only files available on this device first.':'Choose an authorized local export. No credentials or connection strings are needed.';
+ const path=p.kind?'/genome/connections?create='+p.kind:'';
+ const note=power?'Use a network share':p.icon==='cloud'?'Use a synchronized folder':share?'Open a folder':'Open an export';
+ return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>'+h(p.summary)+'</p></div></div>'+
+ '<div class="cx-paths"><section class="cx-path"><h2>'+note+'</h2><p>'+local+'</p><div class="cx-actions">'+controls()+'</div></section>'+
+ '<section class="cx-path"><h2>'+(p.kind?'Connect directly on desktop':'Choose the share protocol')+'</h2><p>'+h(p.setup)+'</p>'+
+ (path?'<div class="cx-actions"><a href="#download">Get GENOME</a>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'</div><small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span>':'')+'</section>'+
+ '<section class="cx-path"><h2>Import an inventory</h2><p>Use CSV or TSV with Path and Bytes. Include Bucket for multiple buckets. Compare up to 12 complete exports. Listings describe metadata, not file contents.</p><div class="cx-actions">'+button('files','Choose inventory files','secondary')+(!inventory?button('cxPick:inventory','Collector options','link'):'')+'</div></section>'+
+ '<section class="cx-path"><h2>Scope and connection health</h2><p>In the desktop app, preview the smallest authorized scope. Test access where offered, review coverage and exclusions, then start an assessment.</p><details><summary>Advanced configuration</summary><p>'+h(p.advanced)+'</p></details>'+connectionTroubleshooter(p.help)+'</section></div>'+
+ (routes.length?'<div class="cx-actions cx-section">'+routes.filter(id=>id!==p.id).map(id=>button('cxPick:'+id,h(cxCatalog.find(q=>q.id===id).name),'secondary')).join('')+'</div>':'')+
+ (power?'<p class="cx-status"><a href="#folders-top-0-2">Explore a simulated PowerScale investigation →</a> · Follow a design archive from storage growth to the files used by a test runner.</p>':'')+
+ '<p class="cx-note">Use only authorized data. Never enter credentials here. Protocol compatibility does not establish vendor qualification.</p>';
+}
+
+function connectionPage(show,id){
+ const home=one('cxHome'),page=one('cxPage');
+ if(!home||!page)return;
+ home.hidden=show;page.hidden=!show;
+ if(!show){
+  cxTip=null;cxFilter=cxGroup='';page.replaceChildren();
+  document.title='GENOME · My workspace';personalSection('home');return;
+ }
+ const p=cxCatalog.find(q=>q.id===id);
+ page.innerHTML=(cxTip?'<aside class="cx-status"><strong>'+h(cxTip.title)+'</strong><p>'+h(cxTip.text)+'</p></aside>':'')+(p?cxSteps(p):cxGallery());
+ cxTip=null;
+ document.title='GENOME · '+(p?p.name:'Connections');
+ personalSection('connect');
+ if(one('cxFind'))one('cxFind').oninput=e=>{
+  cxFilter=e.currentTarget.value;
+  one('cxCards').innerHTML=cxCards();
+ };
+ cxBusy();
+}
+function cxBusy(){
+ const page=one('cxPage');
+ if(!page||page.hidden)return;
+ for(const el of page.querySelectorAll('[data-own="files"],[data-own="folder"]'))el.disabled=!!session;
+}
+function cxLeave(){
+ if(!location.hash.startsWith('#connections'))return;
+ history.pushState(null,'','#mine');connectionPage(false);window.scrollTo(0,0);
+}
+async function cxAction(what,key){
+ if(!active()||one('cxPage')?.hidden)return;
+ const provider=cxCatalog.find(q=>q.id===key);
+ if(what==='cxBack')return go('connections');
+ if(what==='cxPick'&&provider)return go('connections-'+provider.id);
+ if(what==='cxHome')return cxLeave();
+ if(what==='cxJump')return visitPersonal(key);
+ if(what==='cxCopy'&&provider?.kind){
+  const status=one('cxCopyStatus');
+  try{await navigator.clipboard.writeText('/genome/connections?create='+provider.kind);status.textContent='Setup path copied.'}
+  catch{status.textContent='Select and copy the path above.'}
+  return;
+ }
+ if(what==='cxFind'){one('cxFind').scrollIntoView({block:'center'});one('cxFind').focus();one('cxFind').select();return}
+ if(what==='cxGroup'||what==='cxReset'){
+  if(what==='cxReset'){cxFilter='';one('cxFind').value='';one('cxFind').focus()}
+  cxGroup=key||'';
+  for(const el of one('cxPage').querySelectorAll('[data-own^="cxGroup:"]'))el.setAttribute('aria-pressed',String(el.dataset.own==='cxGroup:'+cxGroup));
+  one('cxCards').innerHTML=cxCards();return;
+ }
+ if(session)return;
+ const file=items.find(f=>f.id===Number(key));if(!file)return;
+ const files=items.filter(f=>f===file||file.selection&&f.selection===file.selection),ids=new Set(files.map(f=>f.id));
+ cxLeave();
+ if(what==='cxFile'&&files.length===1)return openFile(file,{pathOnly:true,start:-1,end:-1},undefined,ids);
+ if(what==='cxFolder'){
+  let folder=directoryData().parentByFile.get(file.id);
+  while(folder?.parent?.parent)folder=folder.parent;
+  if(folder?.parent&&folder.ids.size===ids.size&&files.every(f=>folder.ids.has(f.id))){directoryMode='list';directoryGo(folder.id)}
+  return;
+ }
+ if(what==='cxAsk')return investigateSelection({ids,route:true,selected:true,question:'Files in this selection'},'Total size of these files');
 }
 
 const reminderField=value=>String(value).replace(/[\u0000-\u001f\u007f-\u009f\u2028-\u2029\u202a-\u202e\u2066-\u2069]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
@@ -9922,11 +10098,11 @@ document.addEventListener('input',e=>{
 });
 
 function shell(){
-return '<div class="minehead" id="myHeading"><h1>My workspace</h1><div class="actions">'+button('add','Add data','primary')+button('clear','Clear workspace')+'</div></div>'+
+return '<div id="cxPage" class="cx" hidden></div><div id="cxHome"><div class="minehead" id="myHeading"><h1>My workspace</h1><div class="actions">'+button('add','Add data','primary')+button('clear','Clear workspace')+'</div></div>'+
 '<section class="drop" id="drop">'+welcome(controls)+'<input hidden id="choose" type="file" multiple><input hidden id="dirs" type="file" webkitdirectory multiple></section>'+
-setup+'<div id="work" role="status" aria-live="polite"></div><section class="ga" id="fileAnalytics" aria-label="Personal storage analytics" hidden></section>'+directoryShell()+'<section id="nextAction" hidden></section><section id="totals"></section><details id="folderReview" hidden></details><section id="localAsk" hidden>'+button('dxJump:explore','Back to files','dx-link')+'<h2><label id="dxAskLabel" for="localQuery">Ask about all files</label></h2><div id="dxAskMode"></div><div class="actions"><input type="search" id="localQuery" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Show deadlines or find “budget”">'+button('askLocal:manual','Ask','primary')+'</div><div id="localSuggestions" class="actions"></div><div id="pinnedQuestions"></div><div id="evidenceShelf" tabindex="-1" hidden></div><div id="localAnswer" aria-live="polite"></div></section><section id="findings" hidden></section>'+
+'<div id="work" role="status" aria-live="polite"></div><section class="ga" id="fileAnalytics" aria-label="Personal storage analytics" hidden></section>'+directoryShell()+'<section id="nextAction" hidden></section><section id="totals"></section><details id="folderReview" hidden></details><section id="localAsk" hidden>'+button('dxJump:explore','Back to files','dx-link')+'<h2><label id="dxAskLabel" for="localQuery">Ask about all files</label></h2><div id="dxAskMode"></div><div class="actions"><input type="search" id="localQuery" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Show deadlines or find “budget”">'+button('askLocal:manual','Ask','primary')+'</div><div id="localSuggestions" class="actions"></div><div id="pinnedQuestions"></div><div id="evidenceShelf" tabindex="-1" hidden></div><div id="localAnswer" aria-live="polite"></div></section><section id="findings" hidden></section>'+
 handoff+
-'<details><summary>What can I search? How are files handled?</summary><p>Text, Markdown, CSV, TSV, JSON, JSON Lines, PDF text, Word (.docx), Excel (.xlsx) and PowerPoint (.pptx) up to 8 MiB. Search covers the extracted preview (up to 131,072 characters per file). Larger, unsupported or unreadable files still count toward storage. PDF previews check the first 40 pages at most. For OCR and deeper analysis use <a href="#download">GENOME desktop</a>.</p><p>Up to 1,500 files per workspace. Text analysis shares the same total budget across all files. Duplicate checks compare actual bytes, even when names differ. Sizes reflect selected file contents, not physical space saved. Folders come from the paths your browser supplies. Empty folders and unselected files are omitted. Repeated selections are not proof of separate disk copies. <a href="./pdfjs/LICENSE" target="_blank" rel="noopener">PDF.js license</a>.</p><p>Selections stay in memory while you switch between My workspace and the demo. No saved browser database, server processing or external AI. Removing a file here never changes the original.</p></details>';
+'<details><summary>What can I search? How are files handled?</summary><p>Text, Markdown, CSV, TSV, JSON, JSON Lines, PDF text, Word (.docx), Excel (.xlsx) and PowerPoint (.pptx) up to 8 MiB. Search covers the extracted preview (up to 131,072 characters per file). Larger, unsupported or unreadable files still count toward storage. PDF previews check the first 40 pages at most. For OCR and deeper analysis use <a href="#download">GENOME desktop</a>.</p><p>Up to 1,500 files per workspace. Text analysis shares the same total budget across all files. Duplicate checks compare actual bytes, even when names differ. Sizes reflect selected file contents, not physical space saved. Folders come from the paths your browser supplies. Empty folders and unselected files are omitted. Repeated selections are not proof of separate disk copies. <a href="./pdfjs/LICENSE" target="_blank" rel="noopener">PDF.js license</a>.</p><p>Selections stay in memory while you switch between My workspace and the demo. No saved browser database, server processing or external AI. Removing a file here never changes the original.</p></details></div>';
 }
 const active=()=>!!one('drop');
 let interruptedListing=false,excluded=0,overflow=false,promptSelection=null,observations=[],inspector=null,scanState='',cancelRead=null;
@@ -15589,6 +15765,7 @@ const seg=top.map((x,k)=>'<span class="c'+k+'" style="width:'+p(x.b)+'%"></span>
 return '<section class="cp" aria-label="Storage by file type"><div class="cp-bar" aria-hidden="true">'+seg+'</div><ul class="cp-l"><li><button class="cp-r" data-own="type:0" aria-pressed="'+(!kind)+'">All types</button></li>'+top.map(row).join('')+'</ul>'+(rest.length?'<details '+(rest.some(x=>x.t===kind)?'open':'')+'><summary>'+rest.length+' more types · '+fmt(rb)+'</summary><ul class="cp-l">'+rest.map(x=>row(x,6)).join('')+'</ul></details>':'')+'</section>'
 }
 function render(){
+ if(one("cxLocal"))one("cxLocal").innerHTML=cxCurrent();cxBusy();
  if(!active())return;progress();
  one('myHeading').hidden=!items.length&&!session;
  one('drop').classList.toggle('populated',!!items.length);
@@ -26315,6 +26492,7 @@ async function add(input){
  }else if(job.done%10===0){progress();await new Promise(r=>setTimeout(r,0))}
  }
  check(job);session=null;
+ Object.assign(selection,{finished:Date.now(),missing,skipped,limited:!!full});
  excluded+=missing+skipped+(full?1:0);overflow||=full;const added=job.done-skipped;status=[added?'Added '+added+(added===1?' file.':' files.'):'No files added.',skipped?skipped+' repeated selections skipped.':'',full?'Limit reached. Only the first 1,500 files are included.':'',missing?missing+' entries could not be opened.':'',items.some(t=>t.group==null)?'Duplicate check incomplete for unreadable files.':''].filter(Boolean).join(' ');
  resetFilters();
  const root=directoryData().root;
@@ -26347,6 +26525,7 @@ function click(action){
  if(typeof action==='string'&&/^dxProjectTarget:/.test(action))return projectLinkTargetAction(action);
 if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return projectAction(action);
  const [what,n]=action.split(':'),x=items.find(t=>t.id===Number(n));
+ if(what.startsWith('cx'))return cxAction(what,n);
  if(what.startsWith('listed'))return listingAction(action);
  if(what.startsWith('invStudy'))return inventoryStudy(action);
  if(what==='inventoryPage')return filterInventory(Number(n));
@@ -26803,15 +26982,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='pauseSelection')return session?.flow?.toggle();
  if(what==='cancel')return stop();
  if(what==='files'||what==='folder')return one(what==='files'?'choose':'dirs').click();
- if(what==='sourceGuide'||what==='powerScaleGuide'){
-  const panel=one('connect'),picker=one('sourceKind');
-  panel.open=true;
-  if(what==='powerScaleGuide'){
-   picker.value=String(locations.indexOf('OneFS'));
-   picker.dispatchEvent(new Event('change',{bubbles:true}));
-  }
-  picker.focus();panel.scrollIntoView?.({block:'start'});return
- }
+ if(what==='sourceGuide'||what==='powerScaleGuide')return go(what==='sourceGuide'?'connections':'connections-powerscale');
  if(what==='showQuestions'){one('localQuery').focus();one('localQuery').scrollIntoView?.({block:'center'});return}
  if(what==='add'){const drop=one('drop');drop.classList.toggle('chooseMore');if(drop.classList.contains('chooseMore'))drop.querySelector('[data-own=files]').focus();return}
  if(what==='remove'&&x){relationshipMemory.clear();if(session)stop();if(x.selection)x.selection.removed=true;if(focusedFile===x.id){focusedFile=null;personalQuestion='';one('localQuery').value=''}items=items.filter(t=>t!==x);scan();status='Removed from this tab only.';if(!items.length){clearPins();relationshipMemory.clear();resetFilters()}}
@@ -26828,7 +26999,7 @@ detail.addEventListener('close',()=>{if(!detail.open){inventoryOpen=null;evidenc
 document.addEventListener('input',e=>{if(e.target.id==='inventoryFilter')return filterInventory();if(e.target.id==='cpRate')return cpInput(e.target);if(['dxTraceStart','dxTraceEnd'].includes(e.target.id)&&active()){
  const panel=one('dxPairResult');if(panel){panel.replaceChildren();delete panel.dataset.pair}return
 }if(e.target.id==='dxReviewFilter'&&active()){showBasket(e.target.value,0);return}if(e.target.id==='find'){searchOffsets=new WeakMap();query=e.target.value.trim();count=50;clearTimeout(timer);timer=setTimeout(results,100)}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='cpFolder')return cpInput(t);if(t.id==='choose'||t.id==='dirs'){const files=Array.from(t.files);t.value='';add(files)}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='cpFolder')return cpInput(t);if(t.id==='choose'||t.id==='dirs'){const files=Array.from(t.files);t.value='';if(files.length)cxLeave();add(files)}
  if(t.id==='order'){sort=t.value;results()}});
 window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect=active()&&!session?'copy':'none';one('drop')?.classList.add('over')}});
 window.addEventListener('dragleave',e=>{if(!e.relatedTarget)one('drop')?.classList.remove('over')});
@@ -26891,7 +27062,7 @@ function* personalPlaces(){
   for(const node of model.nodes.values())if(node.parent)
    yield {label:node.name,context:directoryLabel(node,true),kind:'Folder',node};
  }
- for(const [index,name] of locations.entries())yield {label:name==='OneFS'?'Dell PowerScale / OneFS':name,context:'Connection guide',kind:'Source',index};
+ for(const [index,p] of cxCatalog.entries())yield {label:p.name,context:p.group+' · Connection',kind:'Source',aliases:p.aliases,index};
 }
 function personalDestination(place){
  if(!active())return false;
@@ -26905,15 +27076,9 @@ function personalDestination(place){
  }
  const target=place.target;
  if(target==='connect'){
-  const guide=one('connect');
-  if(!guide)return false;
-  guide.open=true;
-  const picker=one('sourceKind');
-  if(picker&&Number.isInteger(place.index)&&locations[place.index]){
-   picker.value=String(place.index);
-   picker.dispatchEvent(new Event('change',{bubbles:true}));
-  }
-  return revealPlace(picker||guide);
+  const provider=cxCatalog[place.index];
+  go('connections'+(provider?'-'+provider.id:''));
+  return true;
  }
  if(target==='home')return revealPlace(items.length?one('myHeading'):one('drop'));
  if(!items.length||session)return revealPlace(session?one('work'):one('drop'));
@@ -27002,7 +27167,7 @@ function useAnswerStudy(action){
  return true;
 }
 
-return {start,shell,render,workspaceState,personalPlaces,personalDestination}
+return {start,shell,render,workspaceState,personalPlaces,personalDestination,connectionPage}
 })();</script><script>
 'use strict';
 const rows=[
@@ -27251,26 +27416,27 @@ function productHelp(q){
  [/\b(collector|metadata (?:zip|import|listing)|offline listing|file scanner|import (?:a |my )?(?:zip|inventory))\b/,'Collector metadata ZIP','Choose Collector metadata ZIP and select an authorized export. This reads a listing without connecting to the original storage. It cannot search files that were not collected.'],
  [/\b(sshfs|lustre|gpfs|ibm storage scale|wekafs|beegfs|exascaler|already mounted|mounted (?:folder|drive|share)|runtime mount|kerberos|nfs ?v4)\b/,'Already mounted folder','Choose Already mounted folder for an authorized path already visible inside GENOME. A mount on your computer may not be visible inside the app.'],
  [/\b(sftp|ssh|secure file transfer)\b/,'SFTP folder','Choose SFTP folder. Confirm the SSH host key with the server owner before entering read-only credentials. Choose the permitted remote path.'],
- [/\b(one\s*fs|power\s*scale|isilon)\b/,'Dell PowerScale / OneFS','Choose PowerScale, confirm the cluster address and certificate, then select an authorized directory.'],
+ [/\b(one\s*fs|power\s*scale|isilon|metadataiq|fsanalyze)\b/,'Dell PowerScale / OneFS','Choose PowerScale, confirm the cluster address and certificate, then select an authorized directory.'],
  [/\bnfs\b/,'NFS','Choose NFS and specify the server and exported directory. Confirm the client is allowed to read that export.'],
- [/\b(smb|cifs|windows share|network share)\b/,'SMB','Enter the server and share name. Start with a folder you have permission to read.'],
+ [/\b(smb|cifs|samba|windows share|network share)\b/,'SMB','Enter the server and share name. Start with a folder you have permission to read.'],
  [/\b(postgres(?:ql)?)\b/,'PostgreSQL','Choose PostgreSQL view. Check the server, database and TLS settings. Select an authorized read-only view, then choose fields and record scope.'],
  [/\b(azure files?|azure (?:storage )?file shares?|azure file storage)\b/,'Azure Files','Check whether the share uses SMB or NFS. Use the matching supported protocol from an authorized network, or select an authorized folder already mounted for GENOME. A file share is different from a Blob container.'],
  [/\b(azure sql|microsoft sql|sql server|mssql|sqlserver|mysql|maria ?db|sqlite|oracle (?:database|db)|cloud sql|redshift|snowflake|bigquery)\b/,'Database export','Choose an authorized CSV export for this workspace. PostgreSQL view setup applies only to PostgreSQL. If the service provides a compatible HTTPS records endpoint, you can use that connection in the desktop app. Do not enter database credentials on this website.'],
- [/\b(google drive|gdrive|one\s*drive|share\s*point|microsoft 365|google workspace)\b/,'Cloud drives','Choose the drive provider. Sign in on its official consent page and check the account, site and folder. You may need administrator setup or consent.'],
+ [/\b(google drive|gdrive|one\s*drive|share\s*point|microsoft 365|office 365|m365|o365|google workspace)\b/,'Cloud drives','Choose the drive provider. Sign in on its official consent page and check the account, site and folder. You may need administrator setup or consent.'],
  [/\b(azure blob|blob|azure storage container)\b/,'Azure Blob','Choose Azure Blob. Confirm the account, container and optional prefix.'],
- [/\b(gcs|google cloud)\b/,'Google Cloud Storage','Choose Google Cloud Storage bucket. Use a read-only HMAC key and the permitted bucket or prefix.'],
+ [/\b(gcs|gcp|google cloud)\b/,'Google Cloud Storage','Choose Google Cloud Storage bucket. Use a read-only HMAC key and the permitted bucket or prefix.'],
  [/\b(database|sql)\b/,'Database export','For PostgreSQL, choose a read-only PostgreSQL view in desktop Connections. For other engines, choose an authorized CSV export here or ask your service owner for a compatible HTTPS records endpoint. Never enter credentials on this website.'],
  [/\bazure\b/,'Azure storage','For a Blob container, select Azure Blob. For a file share, confirm SMB or NFS access with the owner. For database records, use an authorized export.'],
- [/\b(s3|amazon s3|aws|amazon|bucket|object storage|minio|objectscale|ceph rgw|ceph object gateway|wasabi|cloudflare r2|scality|hitachi content platform)\b/,'S3-compatible storage','If your service exposes an S3-compatible API, choose S3-compatible storage. Confirm the endpoint and region, then select a bucket and an optional prefix. Use read-only access.'],
+ [/\b(s3|amazon s3|aws|amazon|bucket|object storage|minio|objectscale|object scale|ecs|elastic cloud storage|ceph|ceph rgw|ceph object gateway|wasabi|cloudflare r2|scality|hitachi content platform)\b/,'S3-compatible storage','If your service exposes an S3-compatible API, choose S3-compatible storage. Confirm the endpoint and region, then select a bucket and an optional prefix. Use read-only access.'],
  [/\b(api|apis|https|endpoint|structured records?)\b/,'HTTPS records','Choose the HTTPS records connection. Confirm the endpoint, authorization and record selection.'],
- [/\b(netapp|ontap|qumulo|vast data|flashblade|dell unity|windows server|truenas|nas|network storage)\b/,'Network storage (NAS)','Check which protocol the share exposes. Choose SMB for a Windows share, NFS for a supported export, or SFTP for an SSH file service. If your team already mounted it for GENOME, choose Already mounted folder. Read access covers that share, not the entire appliance.'],
+ [/\b(netapp|synology|qnap|ontap|qumulo|vast data|flashblade|dell unity|windows server|truenas|nas|network storage)\b/,'Network storage (NAS)','Check which protocol the share exposes. Choose SMB for a Windows share, NFS for a supported export, or SFTP for an SSH file service. If your team already mounted it for GENOME, choose Already mounted folder. Read access covers that share, not the entire appliance.'],
  [/\b(files?|folders?|documents?|csv|xlsx|pdf|desktop folder|local disk|own data)\b/,'Files and folders','Choose files or a folder in My workspace. Your browser reads them locally. Select a result to see the supporting text.']
  ];
  if(/^(?:how much|how many|who |when |what (?:grew|changed|was|is the size))/.test(s))return null;
  if(/^(?:which|what)\b/.test(s)&&/\b(usage|used|free space|capacity|grew|growth|size|largest|duplicates?|risk)\b/.test(s)&&!/\b(connect|configure|permissions?|setup|install)\b/.test(s))return null;
  const lookup=/^(?:find(?! out\b)|search|list|count|locate|look for|grep|show|display|summari[sz]e|extract|compare|analy[sz]e|tally)\b/.test(s)&&!/\b(?:how|where|steps|set ?up|configure|settings)\b/.test(s)||/\baccording to\b|\bsays? about\b|\b(?:reports?|documents?|emails?|memos?|tickets?|spreadsheets?|transcripts?|notes) (?:says?|said|shows?|showed|states?|mentions?|lists?|describes?)\b|\b(?:in|from) (?:the|this|that|these|those|my|our) (?:attached |uploaded )?(?:reports?|documents?|emails?|memos?|tickets?|spreadsheets?|transcripts?|notes)\b/.test(s);
- const m=providers.find(([pattern])=>pattern.test(s));
+ const cx=typeof cxProvider==='function'?cxProvider(s):null;
+ const m=providers.find(([pattern])=>pattern.test(s))||(cx?providers.find(([pattern])=>pattern.test(cx.help.toLowerCase())):null);
  const live=m&&!/^(?:Files and folders|Collector metadata ZIP|Database export|Azure storage)$/.test(m[1]);
  if((live||!m&&/\bconnect(?:s|ed|ing|ion|ions|or|ors)?\b/.test(s))&&!/["“”«»「」『』]|(?:^|\s)['‘]|\.(?:pdf|docx?|xlsx?|csv|tsv|txt|log|json|md|pptx?|zip|xml|html?|eml|msg|rtf)\b/i.test(q)&&!lookup&&!/^(?:find|search|list|count|locate|look for|grep)\b|\b(?:which|what|any|how many) (?:files?|documents?|folders?|records?|rows?|reports?|logs?)\b|\b(?:mention(?:s|ed|ing)?|contain(?:s|ed|ing)?|named|titled|how often|most|top|trends?|number of)\b|\b(?:in|within) (?:these|those|the previous)\b/.test(s)){
   const issue=[['hostkey',/\b(?:host ?keys?|fingerprints?|known ?hosts|host identification)\b/],['cert',/\b(?:certificates?|certs?|tls|ssl|x509|self signed)\b/],['consent',/\b(?:consent|oauth|tokens?|invalid ?grant|revoked)\b/],['network',/\b(?:time[sd]? ?out|timing out|timeouts?|unreachable|refused|no route|dns|hang(?:s|ing)?|stall(?:s|ed)?)\b|\b(?:can['’]?t|cannot|unable to) reach\b/],['auth',/\b(?:access ?denied|accessdenied|forbidden|40[13]|unauthori[sz]ed|denied|logon|log ?in|sign ?in|passwords?|credentials?|permissions?|signature ?does ?not ?match|invalid ?access ?key ?id|keys?)\b/]].find(([,r])=>r.test(s))?.[0]||(/\b(?:re)?connect(?:s|ed|ing|ion|ions)?\b|\bmount(?:s|ed|ing)?\b/.test(s)?'general':'');
@@ -27278,7 +27444,7 @@ function productHelp(q){
   if(live&&symptom&&!/\b(?:how much|which|why is my .* file|what files|find|list|search|mentioned|reported|summarize|history|logs?|invoices?|errors? in)\b/.test(s)&&/\b(?:my|our|connect(?:s|ed|ion|ing)?|test access|scan|sync|sign in|trying|login|log in|error|failed|fails|denied|hostname|timeout|times out|returns?|shows?)\b/.test(s)&&!/\b(?:files?|buckets?|folders?|tables?) (?:that|which|with|are empty|is empty)\b/.test(s)){
    const p=m[1],provider=p==='Cloud drives'?(/one\s*drive/.test(s)?'OneDrive':/share\s*point/.test(s)?'SharePoint':/google|gdrive/.test(s)?'Google Drive':''):({'SFTP folder':'SFTP','Dell PowerScale / OneFS':'OneFS','S3-compatible storage':'S3'})[p]||p;
    const a=connectionAdvice(provider,symptom);
-   if(a&&(symptom==='empty'||(symptom!=='identity'&&/\b(?:wrong username|resolve hostname|could not authenticate|unable to log in)\b/.test(s))))return {title:'Troubleshoot '+p,text:'In the desktop app, check the selected location. '+a.steps.join(' '),refs:[],scope:[],help:'source'};
+   if(a&&(symptom==='empty'||(symptom!=='identity'&&/\b(?:wrong username|resolve hostname|could not authenticate|unable to log in)\b/.test(s))))return {title:'Troubleshoot '+p,text:'In the desktop app, check the selected location. '+a.steps.join(' '),refs:[],scope:[],help:'source',connector:cx?.id};
   }
   const broke=/\b(?:fail(?:s|ed|ing|ures?)?|errors?|invalid|expir(?:e|ed|es|ing)|revoked|untrusted|not trusted|rejected|refused|denied|accessdenied|forbidden|40[13]|unauthori[sz]ed|time[sd]? ?out|timing out|timeouts?|unreachable|no route|hang(?:s|ing)?|stall(?:s|ed)?|broken|not working|stopped working|disconnect(?:s|ed|ing)?|wrong|incorrect|mismatch(?:ed)?|signature ?does ?not ?match|invalid ?access ?key ?id)\b|\b(?:can['’]?t|cannot|won['’]?t|unable to|isn['’]?t|doesn['’]?t|not) (?:connect|reach|sign|log|access|read|list|mount|authenticate|work)/;
   if(issue&&(broke.test(s)||/^(?:hostkey|cert)$/.test(issue)&&/\b(?:chang(?:e|ed|es|ing)|differs?|new|unknown|warnings?)\b/.test(s))){
@@ -27290,7 +27456,7 @@ function productHelp(q){
     cert:{'Dell PowerScale / OneFS':'Do not disable certificate checks. Check this device’s date and time, then ask the cluster administrator to renew the certificate and confirm its fingerprint or issuing authority.','':'Do not bypass certificate warnings. Check this device’s date and time, then ask the service owner to renew the certificate or provide the trusted issuing authority through your organisation’s approved process.'},
     general:{'':'Run Test access and note the exact error: a timeout points to the network, AccessDenied or 401/403 to permissions, and a certificate or host key warning to identity checks.'}
    },p=live?m[1]:'',tip=issue==='general'?F.general['']+(p&&F.network[p]?' '+F.network[p]:''):F[issue][p]||F[issue][''];
-   return {title:'Troubleshoot '+(p||'a connection'),text:'In the desktop app, open Connections and select the failing source. '+tip+' Then test access again. Never enter passwords, keys or tokens on this website.',refs:[],scope:[],help:'source'}
+   return {title:'Troubleshoot '+(p||'a connection'),text:'In the desktop app, open Connections and select the failing source. '+tip+' Then test access again. Never enter passwords, keys or tokens on this website.',refs:[],scope:[],help:'source',connector:cx?.id}
   }
  }
  const install=/\b(install(?:ing|ation)?|download(?:ing)?|system requirements?|get genome|uninstall|update genome)\b/.test(s)&&(!m||/\bgenome\b/.test(s));
@@ -27302,12 +27468,12 @@ function productHelp(q){
  const local=m&&m[1]==='Files and folders';
  const title=install?'Install GENOME':m?'Set up '+m[1]:'Get started with GENOME';
  const text=install?'Choose your platform on the download page. Ubuntu Desktop is available now. On other systems, explore your own files here while desktop installers are in preparation.':local||m?.[1]==='Database export'?m[2]:m&&m[1]==='Collector metadata ZIP'?'In the desktop app, open Connections. '+m[2]:m?'In the desktop app, open Connections. '+m[2]+' Test access before starting an assessment. Never enter credentials on this website.':'Open My workspace for local files. For connected sources, open Connections in the desktop app, choose a source and test access. This tour uses simulated records.';
- return {title,text,refs:[],scope:[],help:install?'install':local?'local':'source'}
+ return {title,text,refs:[],scope:[],connector:cx?.id,help:install?'install':local?'local':'source'}
 }
 function helpLinks(a){
  const local=btn('Use my own data','mine',a.help==='local'?'primary':'link'),download=btn('Download GENOME','download',a.help==='install'?'primary':'link');
  const guide='<a target="_blank" rel="noopener noreferrer" class="'+(a.help==='source'?'primary':'link')+'" href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md#connect-a-source">Connection guide ↗</a>';
- return a.help==='install'?download+local+guide:a.help==='local'?local+guide+download:guide+download+local
+ return a.help==='install'?download+local+guide:a.help==='local'?local+guide+download:btn('Open Connections',a.connector?'connections-'+a.connector:'connections','primary')+download+local
 }
 
 
@@ -27646,8 +27812,8 @@ function spaceIcon(key){
  return '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="'+(paths[name]||paths.home)+'"/></svg>';
 }
 const spaceEl=id=>document.getElementById(id);
-let railMode='',personalPage='home',connectAfterSwitch=false;
-const inPersonal=()=>location.hash.split('-')[0]==='#mine';
+let railMode='',personalPage='home';
+const inPersonal=()=>/^#(?:mine|connections)(?:-|$)/.test(location.hash);
 function personalGroups(ready,state){
  const work=[['home','Home']];
  if(ready)work.push(['explore','Explore'],['atlas','Data Atlas'],['ask','Ask GENOME']);
@@ -27702,6 +27868,9 @@ function personalSection(target){
 }
 function visitPersonal(target,place={}){
  if(!inPersonal())return;
+ if(target!=='connect'&&location.hash.startsWith('#connections')){
+  history.pushState(null,'','#mine');Personal.connectionPage(false);
+ }
  const success=Personal.personalDestination({...place,target});
  if(success)personalSection(target);
 }
@@ -27760,7 +27929,7 @@ function initWorkspaceTools(){
  });
  spaceEl('spaceConnect').addEventListener('click',()=>{
   if(inPersonal())return visitPersonal('connect');
-  connectAfterSwitch=true;go('mine');
+  go('connections');
  });
  spaceEl('spaceFind').addEventListener('click',openPalette);
  spaceEl('spaceDismiss').addEventListener('click',closePalette);
@@ -29079,7 +29248,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-data-flow-1';
+  const expectedRelease = 'connections-gallery-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -29331,6 +29500,8 @@ function show(){
  closePalette();
  let [key,v]=location.hash.slice(1).split('-'),i=Number(v);let content;
  if(!Number.isInteger(i)||i<0)i=undefined;
+ const connections=key==='connections';
+ if(connections)key='mine';
  const start=!key||key==='start',mine=key==='mine',simple=start||key==='download';
  document.body.classList.toggle('simple',simple);document.body.classList.toggle('mine',mine);document.body.classList.toggle('start',start);
  document.querySelectorAll('.switcher a').forEach(a=>{if(mine?a.hash==='#mine':!simple&&a.hash==='#demo')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -29353,9 +29524,10 @@ function show(){
  case 'ask':content=askView();break;
  default:key='home';content=home()
  }
- main.innerHTML=content;
+ const keep=mine&&document.getElementById('cxHome')?.parentElement===main;
+ if(!keep)main.innerHTML=content;
  document.body.classList.remove('starting');
- if(mine)Personal.render();if(key==='download')setupDownloads();
+ if(mine&&!keep)Personal.render();if(key==='download')setupDownloads();
  workspaceShell(key);gnavSet(false);
  
  document.title='GENOME · '+main.querySelector('h1').textContent;
@@ -29366,8 +29538,7 @@ function show(){
  }
  if(key==='ask'&&conversations.length){const t=$('.turn');t.tabIndex=-1;t.focus({preventScroll:true})}
  gnRestore();rememberPage(location.hash);
- if(mine&&connectAfterSwitch)visitPersonal('connect');
- connectAfterSwitch=false;
+ if(mine)Personal.connectionPage(connections,v);
 }
 function go(to,nth=0,proofMonth){
  if(to.startsWith('proof-'))return evidence(to.slice(6),proofMonth);
