@@ -23,9 +23,9 @@ jobs:
           try {
             const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
             p.setDefaultTimeout(11000);
-            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('function axComparisonControls('));
+            assert.ok((await p.content()).includes('ask-reference-subsets-2'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
             await p.setInputFiles('#choose',[file('Memo.txt','See Contract.txt for prices. Review Terms.txt.'),file('Review.txt','Approve Contract.txt this week. Check Terms.txt.'),file('Contract.txt','Price list'),file('Terms.txt','Unrelated renewal.'),file('Log.txt','See Terms.txt only. Check renewal.')]);
             await p.locator('#gnav [data-nav="explore"]').click();
