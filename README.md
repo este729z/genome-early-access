@@ -29,7 +29,9 @@
 
 [Open your workspace](https://este729z.github.io/genome-early-access/#mine) and choose a folder or a few documents. Your selection stays in this tab. Clearing the workspace leaves the originals alone.
 
-- **Find what takes up space.** In **Storage explorer**, switch between file types and folders. Select **Modified** to group files by the year they last changed. Use **Inside each folder** to drill into subfolders. Choose a bar, slice or heatmap cell to inspect the files or ask about that group.
+**Home** shows a summary and suggested next steps. Choose **Explorer**, **Data Atlas**, **Ask GENOME** or **Analytics** in the sidebar to open one view at a time. On a phone, use **Menu**. Switching views keeps your selection in this tab.
+
+- **Find what takes up space.** Open **Analytics**. In **Storage explorer**, switch between file types and folders. Select **Modified** to group files by the year they last changed. Use **Inside each folder** to drill into subfolders. Choose a bar, slice or heatmap cell to inspect the files or ask about that group.
 - **Ask about just one folder.** Choose a folder in Explorer, filter the results and select **Ask about** with the file count. Try `Show deadlines` or `Find "renewal"`. Open the source to check your answer, or investigate the matching files together.
 - **Follow a reference.** Select a file in the relationship map to see direct and indirect links. Open the highlighted reference to verify the passage. In a personal map, choose **Trace paths**, then **Ask about these files** on a route to review the exact chain, read the cited passages and ask follow-ups within those files.
 - **Explore AI uses.** Select files in Explorer to see suggested pilots and the passages behind them. Compare your trial times and errors with manual work, then enter costs to estimate how many tasks would cover them in the first year.
