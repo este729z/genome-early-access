@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Check API record identity, mobile layout and precise JSON citations
+      - name: Compare owners across inventory reports, exact scope and record evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -21,35 +21,40 @@ jobs:
           const base = 'https://este729z.github.io/genome-early-access/';
           const browser = await chromium.launch({executablePath:process.env.CHROME});
           try {
-            const p=await browser.newPage({viewport:{width:390,height:850},serviceWorkers:'block'});
-            p.setDefaultTimeout(12000);
+            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
+            p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('json-list-evidence-1'));
-            const obj='{"task":"renewal","state":"pending","case":90071992547409999,"note":"<img>"}';
-            const doc='{"items":[{"task":"renewal"},{"state":"pending"},'+obj+'],"total":3}';
-            await p.setInputFiles('#choose',[{name:'events.json',mimeType:'application/json',buffer:Buffer.from(doc)}]);
-            const menu=p.locator('#gnavToggle');
-            if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
-            await p.locator('#gnav [data-nav="explore"]').click();
-            await p.locator('#browse .dx-list').waitFor();
-            if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
-            await p.locator('#gnav [data-nav="ask"]').click();
-            const ask=p.locator('#localQuery');
-            await ask.fill('Which records contain «renewal» and «pending»?');
-            await ask.press('Enter');
-            const answer=p.locator('#localAnswer');
-            await answer.locator('.matched-record').first().waitFor();
-            assert.equal(await answer.locator('.matched-record').count(),1);
-            assert.match(await answer.innerText(),/Record 3/);
-            await answer.locator('.raw-record summary').click();
-            assert.equal(await answer.locator('.raw-text').textContent(),obj);
-            assert.equal(await answer.locator('.raw-text img').count(),0);
-            assert.equal(await answer.locator('.raw-text mark').count(),2);
-            assert.ok(await answer.locator('.raw-record').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await answer.locator('[data-own^="unitSource:"]').last().click();
-            assert.match(await p.locator('#detail[open]').innerText(),/90071992547409999/);
+            assert.ok((await p.content()).includes('inventory-owner-changes-1'));
+            const csv=(name,rows)=>({name,mimeType:'text/csv',buffer:Buffer.from(['Path,Bytes,Owner',...rows].join('\n'))});
+            await p.setInputFiles('#choose',[csv('A.csv',['Finance/a,100,West','Finance/b,300,Finance','Reports/c,120,East','Logs/log,3,Ops']),csv('B.csv',['Reports/c,120,','Finance/b,300,','Finance/a,400,East','New/x,8,HR'])]);
+            const picks=p.locator('[data-own^="dxPick:"]');
+            await picks.nth(1).waitFor();
+            await picks.nth(0).click();await picks.nth(1).click();
+            await p.locator('[data-own="dxStudy"]').click();
+            const act=k=>p.locator('[data-own="listed'+k+'"]').first().click();
+            await act('Owners:0');
+            const panel=p.locator('#listedResult');
+            if((await panel.locator('[data-own="listedSource:0"]').innerText()).includes('B.csv'))await act('Swap:0');
+            assert.equal(await panel.locator('.od-lost .od-n').innerText(),'2');
+            await act('OwnerCategory:changed');
+            assert.match(await panel.innerText(),/West/);
+            assert.match(await panel.innerText(),/East/);
+            await act('OwnerA:0');
+            assert.match(await p.locator('#listingSource').innerText(),/West/);
+            await p.keyboard.press('Escape');
+            await p.setViewportSize({width:390,height:850});
+            await act('OwnerB:0');
+            assert.match(await p.locator('#listingSource').innerText(),/East/);
+            await p.keyboard.press('Escape');
+            const q=p.locator('#dxQuestion');
+            await q.fill('Which files lost their owner label under "Finance/"?');await q.press('Enter');
+            assert.equal(await panel.locator('.od-row').count(),1);
+            assert.match(await panel.innerText(),/Finance/);
+            assert.ok(await panel.locator('.owner-delta').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await act('OwnerBack:0');
+            assert.equal(await panel.locator('.od-lost .od-n').innerText(),'1');
             assert.deepEqual(errors,[]);
-            console.log('Verified record isolation, exact original integer, escaped markup, mobile fit and source.');
+            console.log('Verified owner categories, original rows on both sides, mobile scoped Ask and return.');
           } finally { await browser.close(); }
           JS
