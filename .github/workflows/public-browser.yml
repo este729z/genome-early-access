@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Review recorded access by owner, share and path through original source records
+      - name: Verify source methods and provider-specific desktop handoff
         shell: bash
         run: |
           set -euo pipefail
@@ -92,31 +92,33 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#mine');
-            const csv='Bucket,Path,Bytes,Owner,Last Access\nOps,Finance/raw/x,9007199254740993,A,2025-01-01T00:01:00+01:00\nOps,Finance/raw/y,8,B,2025-01-01\nElse,Finance/a,900,B,2020-02-01\nOps,Finance/raw/z,5,,unknown\nOps,Other/a,400,A,2019-10-04\nOps,Finance/raw/f,9,A,2099-10-04\nOps,Finance/raw/q,6,B,2018-01-01\n';
-            await page.setInputFiles('#choose',{name:'asset.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
-            await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
-            await page.fill('#iaDate','2025-01-01');
-            await page.locator('[data-own="invStudyDate"]').click();
-            const result=page.locator('#inventoryStudyResult');
-            await result.locator('[data-own="invAccess:owners"]').click();
-            assert.match(await result.innerText(),/Owner · A/);
-            await page.fill('#dxQuestion','Storage by owner last accessed before 2025-01-01 under “Finance/” in bucket “Ops”');
-            await page.locator('#dxAskSelected button[type=submit]').click();
-            assert.match(await result.innerText(),/9,007,199,254,740,999 logical bytes/);
-            await result.locator('[data-own="invStudyGroup:0"]').click();
-            await result.locator('[data-own="invStudyChildren:0"]').click();
-            await result.locator('[data-own="invStudyGroup:0"]').click();
-            await result.locator('[data-own="invStudyRow:1"]').click();
-            const evidence=await page.locator('#detail[open] #listingSource').innerText();
-            assert.ok(evidence.includes('Finance/raw/x')&&evidence.includes('2025-01-01T00:01:00+01:00')&&evidence.includes('9007199254740993'));
-            await page.locator('#detail .close').click();
-            await result.locator('[data-own="invAccess:unknown"]').click();
-            assert.match(await result.innerText(),/14 logical bytes/);
-            await result.locator('[data-own="invAccess:recent"]').click();
-            assert.match(await result.innerText(),/8 logical bytes/);
+            await page.goto(base+'#connections');
+            const mode = id=>page.locator('[data-own="cxMode:'+id+'"]');
+            const cards=page.locator('#cxCards .cx-card');
+            await mode('json').click();
+            assert.equal(await cards.count(),7);
+            await page.fill('#cxFind','OneFS');
+            assert.equal(await cards.count(),0);
+            await mode('desktop').click();
+            assert.equal(await cards.count(),1);
+            await cards.first().click();
+            const panel=page.locator('#cxPage');
+            await panel.getByText('Browser alternatives',{exact:true}).waitFor();
+            assert.equal(await panel.locator('a[href^="http://127.0.0.1"]').getAttribute('href'),'http://127.0.0.1:8080/genome/connections?create=powerscale');
+            await panel.locator('[data-own="cxBack"]').click();
+            await page.fill('#cxFind','');
+            await page.setViewportSize({width:375,height:780});
+            await mode('sync').click();
+            assert.equal(await cards.count(),3);
+            await mode('mount').click();
+            assert.equal(await cards.count(),6);
+            await mode('json').click();
+            assert.ok(await page.locator('.cxModes').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await panel.locator('[data-own="cxPick:s3"]').click();
+            await page.locator('#cxObjectFile').waitFor();
+            assert.equal(await page.locator('#cxObjectFile').getAttribute('data-format'),'s3');
             assert.deepEqual(errors,[]);
-            console.log('Verified access cutoff, owner and folder drill-down, exact source date and separately scoped unknown / recent bytes.');
+            console.log('Verified desktop handoff, no live browser claim, filtering and mobile S3 import entry.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
