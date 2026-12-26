@@ -3232,6 +3232,21 @@ button.atlas-chip:hover{border-color:var(--ink)}
 
 .rel-lens .av-limits{display:none}@container relmap (max-width:740px){.rel-lens .av-limits{display:block;margin:4px 0 8px}}
 
+.rel-lens .ars-route{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:4px;scrollbar-color:#7fe0c3 #102d3d;background:#102d3d;border-radius:6px;padding:4px}.rel-lens .ars-list{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;width:max-content;min-width:100%;margin:0;padding:3px;list-style:none;direction:ltr}.rel-lens .ars-stop{position:relative;display:flex;align-items:center;flex:none;scroll-snap-align:start}.rel-lens .ars-link{display:inline-flex;flex-direction:column;align-items:center;padding:0 4px;color:#7fe0c3;font-size:.7rem;line-height:1}.rel-lens .ars-arrow{font-size:1rem}.rel-lens .ars-count{opacity:.85;font-variant-numeric:tabular-nums}.rel-lens .ars-btn{display:inline-flex;align-items:center;gap:5px;max-width:11rem;min-height:28px;padding:2px 8px;font:inherit;font-size:.8rem;color:#e6f6f1;background:#163a4d;border:1px solid #2f5d70;border-radius:4px;cursor:pointer}.rel-lens .ars-btn:hover{border-color:#7fe0c3}.rel-lens .ars-btn:focus-visible{outline:2px solid #7fe0c3;outline-offset:1px;background:#1d4a60}.rel-lens .ars-num{flex:none;color:#7fe0c3;font-variant-numeric:tabular-nums}.rel-lens .ars-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:isolate}.rel-lens .ars-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media (forced-colors:active){.rel-lens .ars-btn:focus-visible{outline-color:Highlight}}@media (prefers-reduced-motion:no-preference){.rel-lens .ars-route{scroll-behavior:smooth}}.rel-lens .ars-btn[aria-current=step]{background:#85e8d5;color:#09222f}.rel-lens .ars-stop .ars-btn{min-height:42px}
+.rel-lens .ars-reading{margin-block:12px;line-height:1.4;color:#edfdf8}
+.rel-lens .ars-reading bdi{color:#94f2df}
+.rel-lens .ars-leg{scroll-margin-block:100px;border-radius:5px}
+.rel-lens .ars-leg:focus{outline:2px solid #8ef1dc;outline-offset:3px;background:#174354}
+.rel-lens .ars-leg .ars-more{grid-column:2/-1;background:#122f40!important;color:#e3fbff!important;padding:4px;border:0;margin:0}
+.rel-lens .ars-more summary{cursor:pointer;color:#87f0d8!important;background:transparent!important;padding:6px}
+.rel-lens .ars-leg .rel-stop{grid-template-columns:minmax(0,1fr) auto}
+.rel-lens .ars-leg:not(:first-child):not(:last-child) .rel-stop{background:#163648;border-color:#79adc9}
+@container relmap (max-width:600px){
+ .rel-lens .ars-leg .rel-step{grid-template-columns:auto minmax(0,1fr);margin-left:4px;padding:6px}
+ .rel-lens .ars-leg .rel-step button{grid-column:2}
+ .rel-lens .ars-leg .rel-stop{padding:4px;gap:3px}
+}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -32231,6 +32246,45 @@ function relationshipComparison(comparison,omit,by,kind){
    ' no longer reachable from this starting point</summary><ul>'+lost.map(id=>'<li><button type="button" data-prior-route="'+id+'" aria-expanded="false">'+item(id)+' · Show original route</button><div hidden></div></li>').join('')+'</ul></details>':'')+
   '<small>Only the links shown are tested. This cannot predict a process failure. Changing direction or destination ends the comparison.</small></section>';
 }
+function routeStrip(steps,esc){const D={start:['·','no recorded link to previous'],forward:['→','previous file links to this'],reverse:['←','this file links to previous'],both:['↔','mutual link with previous']},s=Array.isArray(steps)?steps:[],n=s.length;return '<div role="navigation" class="ars-route" aria-label="Route"><ol class="ars-list" dir="ltr">'+s.map((t,i)=>{t=t||{};const name=esc(String(t.name??'')),det=esc(String(t.detail??'')),c=Math.max(0,Math.floor(Number(t.count))||0),d=i?(D[t.direction]||D.start):null,pr=esc(String(c))+' citation'+(c===1?'':'s'),info=d?esc(String(d[1]))+(d===D.start?'':', '+pr):'start',pos='Step '+esc(String(i+1))+' of '+esc(String(n));return '<li class="ars-stop">'+(d?'<span class="ars-link" aria-hidden="true"><span class="ars-arrow">'+esc(String(d[0]))+'</span>'+(d===D.start?'':'<span class="ars-count">'+esc(String(c))+'</span>')+'</span>':'')+'<button type="button" class="ars-btn" data-route-stop="'+esc(String(i))+'" title="'+pos+': '+name+' — '+info+(det?' — '+det:'')+'"><span class="ars-num" aria-hidden="true">'+esc(String(i+1))+'</span><bdi class="ars-name">'+name+'</bdi><span class="ars-sr">. '+pos+'. '+info+'. '+det+'</span></button></li>'}).join('')+'</ol></div>'}
+// Describe only the links in the displayed path. Following a reference
+// backwards is useful for discovery, but reverses who actually cited whom.
+function atlasRouteReading(path,by,adj,demo){
+ const steps=path.map((id,i)=>{
+  const n=by.get(id),records=i?adj.get(path[i-1]).get(id):[];
+  const f=records.some(x=>x.a===path[i-1]),r=records.some(x=>x.a===id);
+  return {name:n.name,detail:n.detail,count:records.length,
+   direction:!i?'start':f&&r?'both':f?'forward':'reverse'};
+ });
+ const links=steps.slice(1),forward=links.every(x=>x.direction!=='reverse'),reverse=links.every(x=>x.direction!=='forward');
+ const name=i=>'<bdi>'+relationshipEscape(steps[i].name+(steps.some((s,j)=>j!==i&&s.name===steps[i].name)?' · '+steps[i].detail+' (#'+path[i]+')':''))+'</bdi>';
+ const end=steps.length-1;
+ const read=(a,b)=>name(a)+(demo?' links to ':' mentions ')+name(b);
+ const via=links.length===2?' through '+name(1):links.length>2?' through '+(links.length-1)+(demo?' other sources':' other files'):'';
+ let summary;
+ if(forward&&reverse)summary='Each step has links in both directions.';
+ else if(links.length===1)summary=forward?read(0,end):read(end,0);
+ else if(forward||reverse)summary=(forward?name(0):name(end))+(demo?' leads to ':' links to ')+(forward?name(end):name(0))+via;
+ else if(links.length===2){
+  summary=links[0].direction==='forward'?
+    name(0)+' and '+name(2)+(demo?' both link to ':' both mention ')+name(1):
+    name(1)+(demo?' links to both ':' mentions both ')+name(0)+' and '+name(2);
+ }else summary='The arrows change direction. These '+(demo?'sources':'files')+' are connected, but this path does not run in one direction.';
+ return {steps,summary};
+}
+function atlasProofGroup(records,by,kind,before){
+ const left=records[0].a,right=records[0].b;
+ const name=id=>'<bdi>'+relationshipEscape(by.get(id).name)+'</bdi>';
+ return [left,right].map(id=>{
+  const same=records.filter(x=>x.a===id);
+  if(!same.length)return '';
+  const label=name(id)+(kind==='demo'?' → ':' mentions ')+name(same[0].b);
+  const buttons=same.map((x,i)=>relProofButton(x,kind,same.length>1?' '+(i+1):''));
+  return '<div class="rel-step"><span aria-hidden="true">'+(id===before?'↓':'↑')+'</span><span>'+label+'</span>'+buttons[0]+
+   (buttons.length>1?'<details class="ars-more"><summary>Show '+(buttons.length-1)+' more '+(kind==='demo'?'record':'mention')+(buttons.length>2?'s':'')+'</summary>'+buttons.slice(1).join('')+'</details>':'')+'</div>';
+ }).join('');
+}
+
 function relationshipTrail(nodes,edges,origin,kind,direction='both',target,index=0,via,omit){
  const base=relationshipRoutes(nodes,edges,origin,direction,target,via);
  if(!base)return '';
@@ -32267,16 +32321,15 @@ function relationshipTrail(nodes,edges,origin,kind,direction='both',target,index
  const ask=demo?'':'<button type="button" data-own="dxAskPath:'+kind+':'+directions+':'+path.join(',')+'">Ask about these '+path.length+' files</button>';
  const steps=path.map((id,i)=>{
   const n=by.get(id),before=path[i-1];
-  const link=i?adj.get(before).get(id).map((x,k,all)=>{
-   const forward=x.a===before;
-   return '<div class="rel-step"><span aria-hidden="true">'+(forward?'↓':'↑')+'</span><span><bdi>'+esc(by.get(x.a).name)+'</bdi> '+(demo?'→':'mentions')+' <bdi>'+esc(by.get(x.b).name)+'</bdi></span>'+relProofButton(x,kind,all.length>1?' '+(k+1):'')+'</div>';
-  }).join(''):'';
-  return link+'<div class="rel-stop"><button type="button" data-shift="'+id+'"><bdi>'+esc(n.name)+'</bdi><small>'+esc(n.detail)+'</small></button><button type="button" '+(demo?'data-to="source-'+id+'"':'data-own="open:'+id+'"')+'>'+(demo?'Inspect source':'Open file')+' ↗</button></div>';
+  const link=i?atlasProofGroup(adj.get(before).get(id),by,kind,before):'';
+  return '<div class="ars-leg" data-leg="'+i+'" tabindex="-1">'+link+'<div class="rel-stop"><button type="button" data-shift="'+id+'"><bdi>'+esc(n.name)+'</bdi><small>'+esc(n.detail)+'</small></button><button type="button" '+(demo?'data-to="source-'+id+'"':'data-own="open:'+id+'"')+'>'+(demo?'Inspect source':'Open file')+' ↗</button></div></div>';
  }).join('');
- return bar+selection+overview+options+'<div class="rel-route" aria-live="polite">'+steps+'</div><small>Shortest paths in the links shown. Arrows follow the original records. A shared link does not establish dependency.</small>'+alternatives+ask+'</div>';
+ const reading=atlasRouteReading(path,by,adj,demo);
+ const insight='<div class="ars-reading"><strong>'+reading.summary+'</strong><small>Arrows follow the original records. Choose a step to check the evidence.</small></div>';
+ return bar+selection+insight+routeStrip(reading.steps,esc)+overview+options+'<div class="rel-route" aria-live="polite">'+steps+'</div><small>Shortest paths use only shown links. They do not establish a dependency.</small>'+alternatives+ask+'</div>';
 }
 function changeNeighborhood(event){
- const ctl=event.target.closest('[data-atlas-jump],[data-matrix-block],[data-matrix-step],[data-matrix-pair],[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
+ const ctl=event.target.closest('[data-route-stop],[data-atlas-jump],[data-matrix-block],[data-matrix-step],[data-matrix-pair],[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
  if(!box||((event.type==='change')!==(ctl.hasAttribute('data-matrix-pair')||ctl.hasAttribute('data-matrix-block')||ctl.hasAttribute('data-center')||ctl.hasAttribute('data-destination')||ctl.hasAttribute('data-omit'))))return;
  updateNeighborhood(ctl,box);
  rememberLens(box);
@@ -32288,6 +32341,17 @@ function updateNeighborhood(ctl,box){
   quote:e.dataset.hit?{pre:e.dataset.pre||'',hit:e.dataset.hit,post:e.dataset.post||'',place:e.dataset.place||''}:undefined}));
  const toggle=box.querySelector('[data-layout]'),stage=box.querySelector('.rel-stage'),kind=box.dataset.lens;
  const trace=box.querySelector('[data-trace]'),center=Number(pick.value);
+ if(ctl.hasAttribute('data-route-stop')){
+  const num=ctl.dataset.routeStop;
+  if(!/^\d+$/.test(num))return;
+  const leg=stage.querySelector('[data-leg="'+num+'"]');
+  if(!leg)return;
+  for(const btn of stage.querySelectorAll('[data-route-stop]')){
+   if(btn===ctl)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current');
+  }
+  leg.focus({preventScroll:true});leg.scrollIntoView({block:'center',inline:'nearest'});
+  return;
+ }
  if(ctl.hasAttribute('data-atlas-jump')){
   const jump=ctl.dataset.atlasJump,target=stage.querySelector(jump==='in'?'.rel-in':jump==='out'?'.rel-out':'.rel-ring');
   if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'nearest',inline:'nearest'})}
@@ -32415,7 +32479,7 @@ function navigateNeighborhood(event){
  target?.focus();
  target?.scrollIntoView?.({block:'nearest',inline:'nearest'});
 }
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,atlasContext,matrixRegions,connectionMatrix,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,atlasContext,matrixRegions,connectionMatrix,atlasRouteReading,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
 
 const conversations=[];
 function askView(){
@@ -32525,7 +32589,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-compact-paths-1';
+  const expectedRelease = 'atlas-directed-story-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

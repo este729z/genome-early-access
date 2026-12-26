@@ -251,3 +251,5 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 **Explore larger relationship maps.** In Data Atlas, open **Connection matrix** and use **Find a connection** to jump to any pair in the current map. The matrix skips empty areas and displays up to 16 rows and 16 columns at once. Select a count to inspect its evidence. Counts reflect captured mentions within the preview limits, not verified dependencies.
 
 **Read Data Atlas.** The selected file sits between files that cite it and files it names. The compact map previews up to three files per side, ordered by captured mentions. Choose a count to jump to the full list, or open **Which files are cited most?** to see what to review before making changes. Each citing file counts once, even if it mentions the same document repeatedly. Select a name to refocus, a quote for evidence or **Trace paths** for indirect links.
+
+In **Trace paths**, follow the arrows to distinguish a chain of references from two files mentioning the same source. Select a step to jump to the supporting records. Repeated mentions expand separately for each direction.
