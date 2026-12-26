@@ -1,4 +1,4 @@
-name: Confirm skip focus selected paths and empty result handling
+name: Verify reference controls and Sentinel compatibility after concurrent edits
 on:
   push:
     branches: [codex/genome109-integrated-sentinel-20261226]
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [check-personal-extra]
+        scenario: [check-compare, check-sentinel, sentinel-offline, check-personal-extra]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

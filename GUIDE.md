@@ -334,3 +334,5 @@ In an investigation of one inventory, ask `Storage by file type owned by "Financ
 **Find files that cite the same sources.** In your Data Atlas, choose a file and expand **Files citing the same sources** when available. Compare the original mentions side by side or center the map on a shared file. Counts use distinct referenced files in the map, so repeated mentions count once. Overlap alone does not establish a dependency.
 
 **Compare references in Ask.** Try **Compare references in “Memo.txt” and “Review.txt”** or **Which files cite both “Contract.txt” and “Terms.txt”?** Use quoted filenames or relative paths from your selection. Select a check mark to jump to the supporting evidence. The comparison counts distinct files in checked mentions only.
+
+**Investigate just the overlap or differences.** In an Ask reference comparison, filter the table to **Both** or **Only** one document. Select **Ask about these files** to start a question limited to the listed files. For example, check deadlines in the sources both documents cite. A one-sided result describes the checked mentions only.
