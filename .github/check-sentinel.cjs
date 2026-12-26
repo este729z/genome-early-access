@@ -4,7 +4,9 @@
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const { readFile } = require('node:fs/promises');
-const base = process.argv[2];
+const { createServer } = require('node:http');
+const { once } = require('node:events');
+const preview = process.argv[2];
 const offline = process.env.CHECK_SENTINEL_OFFLINE === '1';
 const hash = view => view === 'home' ? '#sentinel' : '#sentinel-' + view;
 const sources = {docs:['R01','R02','R03'], nas:['R04','R05','R06'], archive:['R07','R08','R09'], ops:['R10','R11','R12']};
@@ -17,7 +19,43 @@ const questions = {
   owners: ['project', 'R06 R03 R01 R10']
 };
 
-async function audit(browser, width, height) {
+// Chrome can give a worker network access even when the tab is emulating offline.
+// Warm a private loopback mirror and physically close it before loading the first test route.
+async function disconnectedAudit(browser, width, height) {
+  const source = new URL(preview);
+  assert(['localhost','127.0.0.1'].includes(source.hostname) && source.protocol === 'http:',
+    'Use a local HTTP preview for the disconnected audit');
+  const server = createServer(async (req,res) => {
+    try {
+      const file = new URL(req.url.slice(1), source);
+      if (req.method !== 'GET' || file.origin !== source.origin || !file.pathname.startsWith(source.pathname))
+        return res.writeHead(404).end();
+      const response = await fetch(file,{redirect:'error'});
+      const body = Buffer.from(await response.arrayBuffer());
+      res.writeHead(response.status, {'Content-Type':response.headers.get('content-type') || 'application/octet-stream'});
+      res.end(body);
+    } catch (error) {
+      console.error('Preview mirror',error.message);
+      res.writeHead(502).end();
+    }
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  const disconnect = () => {
+    if (!server.listening) return;
+    server.close();
+    server.closeAllConnections();
+    assert.equal(server.listening,false);
+    console.log('Disconnected test origin', width);
+  };
+  try {
+    await audit(browser,width,height,'http://127.0.0.1:' + server.address().port + '/',disconnect);
+  } finally {
+    disconnect();
+  }
+}
+
+async function audit(browser, width, height, base=preview, disconnect) {
   const context = await browser.newContext({viewport:{width,height}, hasTouch:width < 600,
     serviceWorkers:offline ? 'allow' : 'block', acceptDownloads:true, reducedMotion:'reduce'});
   if (offline) {
@@ -30,6 +68,7 @@ async function audit(browser, width, height) {
     await setup.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated',
       null, {timeout:60000});
     await setup.close();
+    disconnect();
     await context.setOffline(true);
   }
   const page = await context.newPage();
@@ -419,11 +458,12 @@ async function audit(browser, width, height) {
 }
 
 async function run() {
-  assert(base && base.endsWith('/'), 'Supply the Pages URL ending with /');
+  assert(preview && preview.endsWith('/'), 'Supply the Pages URL ending with /');
   const browser = await chromium.launch({executablePath:process.env.CHROME});
   try {
-    await audit(browser, 1360, 768);
-    await audit(browser, 390, 844);
+    const test = offline ? disconnectedAudit : audit;
+    await test(browser, 1360, 768);
+    await test(browser, 390, 844);
   } finally {
     await browser.close();
   }

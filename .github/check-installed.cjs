@@ -9,6 +9,7 @@ const { createHash, X509Certificate } = require('node:crypto');
 const { createServer } = require('node:https');
 const { writeFileSync } = require('node:fs');
 const { once } = require('node:events');
+const { setTimeout: pause } = require('node:timers/promises');
 
 const report = {
   surface:'Get desktop and browser app',
@@ -195,9 +196,14 @@ async function update(page,context,site) {
   assert.ok(!await hasRelease(site.release), 'An old worker must reject a mismatched snapshot');
   const before = site.workerRequests;
   await repair.click();
-  await page.waitForFunction(async release =>
-    (await caches.keys()).some(key => key.endsWith(':' + release)), site.release, {timeout:45000});
+  // Poll the resolved CacheStorage result, not the pending promise for the keys.
+  const limit = Date.now() + 30000;
+  while (Date.now() < limit && (site.workerRequests === before || !await hasRelease(site.release))) {
+    await pause(100);
+  }
   assert.ok(site.workerRequests > before, 'Update must request sw.js');
+  assert.ok(await hasRelease(site.release), 'The updated worker must cache the current release');
+  await page.locator('#installState').filter({hasNotText:'Preparing offline access'}).waitFor();
   // A waiting worker may activate only after the last tab of the old release closes.
   await page.close();
   const fresh = await context.newPage();

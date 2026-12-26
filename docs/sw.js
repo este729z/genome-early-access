@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'sentinel-6e0f0843342d';
+const RELEASE = 'atlas-shared-sources-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
