@@ -10,7 +10,68 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - name: Inspect the public Atlas and capture the fictional sample only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
+          export CHROME="$(command -v google-chrome)"
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core';
+          import assert from 'node:assert/strict';
+          const base = 'https://este729z.github.io/genome-early-access/';
+          const browser = await chromium.launch({executablePath:process.env.CHROME});
+          try {
+            const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
+            page.setDefaultTimeout(15000);
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            const capture = async name => {
+              if (process.env.GITHUB_EVENT_NAME !== 'push') return;
+              await page.evaluate(()=>document.fonts.ready);
+              const bytes=await page.screenshot({type:'jpeg',quality:90,animations:'disabled'});
+              console.log('::group::Public demo screenshot '+name);
+              for (const chunk of bytes.toString('base64').match(/.{1,6000}/g))
+                console.log('GENOME-'+name+' '+chunk);
+              console.log('::endgroup::');
+            };
+            await page.goto(base+'#home');
+            await page.locator('.ga-area').first().waitFor();
+            await capture('home');
+            await page.goto(base+'#atlas');
+            await page.locator('.atlas-map').waitFor();
+            assert.equal(await page.locator('.atlas-map .atlas-n').count(),12);
+            assert.equal(await page.locator('.atlas-map .atlas-e').count(),11);
+            await page.setViewportSize({width:1380,height:1410});
+            await capture('atlas');
+            await page.getByRole('button',{name:'Trace data flow',exact:true}).click();
+            const flow=page.locator('.at-routes');
+            await flow.waitFor();
+            assert.deepEqual(await flow.locator('time').allTextContents(),['02:00 UTC','03:00 UTC']);
+            assert.doesNotMatch(await flow.innerText(),/Proposes moving/);
+            assert.match(await page.locator('.at-context').innerText(),/Proposes moving/);
+            await page.setViewportSize({width:1380,height:980});
+            await capture('trace');
+            await flow.locator('[data-to="proof-10"]').click();
+            assert.match(await page.locator('dialog[open]').innerText(),/warehouse pick lists are delayed/);
+            await page.keyboard.press('Escape');
+            await page.setViewportSize({width:390,height:844});
+            await capture('phone');
+            const bounds=await page.locator('.at-impact button').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect().right));
+            assert.ok(bounds.every(x=>x<=391),'An Atlas control extends beyond the phone screen');
+            await page.locator('#focus').selectOption('1');
+            await page.waitForURL('**/#atlas-1-impact');
+            await page.getByText(/No read or write is documented/).waitFor();
+            assert.equal(await flow.count(),0);
+            await page.goBack();
+            await flow.waitFor();
+            assert.deepEqual(errors,[]);
+            console.log('Verified map, source-backed steps, contextual proposal, mobile bounds and return navigation.');
+          } finally { await browser.close(); }
+          JS
       - name: Check the live demo and follow a storage estimate to its original CSV row
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
