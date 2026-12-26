@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check grouped Ask alternatives, evidence and follow-up scope
+      - name: Review recorded access by owner, share and path through original source records
         shell: bash
         run: |
           set -euo pipefail
@@ -93,38 +93,30 @@ jobs:
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(base+'#mine');
-            const data=[
-              ['Order.txt','Contract signed. Extension under review. Approved.'],
-              ['Policy.txt','Contract renewal next month.'],
-              ['Outside.txt','Renewal approved.'],
-              ['contract extension.txt','Approval only'],
-              ['Outside2.txt','Contract alone. Approved.']
-            ];
-            await page.setInputFiles('#choose',data.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
-            const answer=page.locator('#localAnswer');
-            async function ask(q){
-              await page.fill('#localQuery',q);
-              await page.locator('[data-own="askLocal:manual"]').click();
-              return answer.innerText();
-            }
-            const grouped=await ask('Which files mention “contract” and (“renewal” or “extension”)?');
-            assert.match(grouped,/2 files meet all 2 conditions/i);
-            assert.doesNotMatch(grouped,/Outside|contract extension\.txt/);
-            const chart=answer.locator('.phraseGroups');
-            assert.equal(await chart.locator('li').count(),2);
-            assert.match(await chart.innerText(),/2 of 5/i);
-            await answer.locator('[data-own^="answer:"]').filter({hasText:/extension/i}).first().click();
-            const detail=page.locator('#detail[open]');
-            assert.match(await detail.locator('#proof-title').innerText(),/Order\.txt/);
-            assert.equal(await detail.locator('pre mark').first().textContent(),'Extension');
-            await detail.locator('.close').click();
-            const follow=await ask('Which of those also mention “approved” and (“signed” or “renewal”)?');
-            assert.match(follow,/1 file meets all 2 conditions/i);
-            assert.doesNotMatch(follow,/Outside/);
-            await answer.locator('[data-own^="answer:"]').filter({hasText:/approved/i}).first().click();
-            assert.equal(await detail.locator('pre mark').first().textContent(),'Approved');
+            const csv='Bucket,Path,Bytes,Owner,Last Access\nOps,Finance/raw/x,9007199254740993,A,2025-01-01T00:01:00+01:00\nOps,Finance/raw/y,8,B,2025-01-01\nElse,Finance/a,900,B,2020-02-01\nOps,Finance/raw/z,5,,unknown\nOps,Other/a,400,A,2019-10-04\nOps,Finance/raw/f,9,A,2099-10-04\nOps,Finance/raw/q,6,B,2018-01-01\n';
+            await page.setInputFiles('#choose',{name:'asset.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+            await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
+            await page.fill('#iaDate','2025-01-01');
+            await page.locator('[data-own="invStudyDate"]').click();
+            const result=page.locator('#inventoryStudyResult');
+            await result.locator('[data-own="invAccess:owners"]').click();
+            assert.match(await result.innerText(),/Owner · A/);
+            await page.fill('#dxQuestion','Storage by owner last accessed before 2025-01-01 under “Finance/” in bucket “Ops”');
+            await page.locator('#dxAskSelected button[type=submit]').click();
+            assert.match(await result.innerText(),/9,007,199,254,740,999 logical bytes/);
+            await result.locator('[data-own="invStudyGroup:0"]').click();
+            await result.locator('[data-own="invStudyChildren:0"]').click();
+            await result.locator('[data-own="invStudyGroup:0"]').click();
+            await result.locator('[data-own="invStudyRow:1"]').click();
+            const evidence=await page.locator('#detail[open] #listingSource').innerText();
+            assert.ok(evidence.includes('Finance/raw/x')&&evidence.includes('2025-01-01T00:01:00+01:00')&&evidence.includes('9007199254740993'));
+            await page.locator('#detail .close').click();
+            await result.locator('[data-own="invAccess:unknown"]').click();
+            assert.match(await result.innerText(),/14 logical bytes/);
+            await result.locator('[data-own="invAccess:recent"]').click();
+            assert.match(await result.innerText(),/8 logical bytes/);
             assert.deepEqual(errors,[]);
-            console.log('Verified grouped Ask, exclusion of filename matches, per-condition counts, original passages and scoped follow-up.');
+            console.log('Verified access cutoff, owner and folder drill-down, exact source date and separately scoped unknown / recent bytes.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
