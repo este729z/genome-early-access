@@ -3293,6 +3293,58 @@ button.atlas-chip:hover{border-color:var(--ink)}
 .rel-lens .arc details.arc-compare{background:transparent!important;color:var(--arc-ink)!important;padding:0}.rel-lens .arc details.arc-compare>summary{background:transparent!important;color:var(--arc-mint)!important}.rel-lens .arc .arc-head{position:static;display:block}
 
 
+.rel-alternative{--ra-bg:#102e39;--ra-panel:#173b46;--ra-line:#366067;--ra-off:#264956;--ra-text:#e9effb;--ra-muted:#b0bedb;--ra-accent:#8fe6da;--ra-same:#5fd4b0;--ra-long:#f5c26b;--ra-none:#ff9e9e;box-sizing:border-box;display:grid;gap:.75rem;min-width:0;max-width:100%;padding:1rem;border:1px solid var(--ra-line);border-radius:.75rem;background:var(--ra-bg);color:var(--ra-text);font-size:.9375rem;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
+.rel-alternative *,.rel-alternative *::before,.rel-alternative *::after{box-sizing:border-box}
+.rel-alternative [hidden]{display:none!important}
+.rel-alternative button{font:inherit;color:var(--ra-text);background:transparent;border:1px solid var(--ra-line);border-radius:.5rem;cursor:pointer;max-width:100%;text-align:left}
+.rel-alternative button:hover{background:var(--ra-panel);border-color:var(--ra-accent)}
+.rel-alternative button:focus-visible,.rel-alternative summary:focus-visible{outline:2px solid var(--ra-accent);outline-offset:2px}
+.rel-alternative .rel-alt-restore{justify-self:start;min-height:2.75rem;padding:.5rem 1rem;font-weight:600;background:var(--ra-panel);border-color:var(--ra-accent)}
+.rel-alternative .rel-alt-status{min-width:0}
+.rel-alternative .rel-alt-status strong{display:block;font-size:1.0625rem;line-height:1.3}
+.rel-alternative .rel-alt-sum{color:var(--ra-muted);font-variant-numeric:tabular-nums}
+.rel-alternative .rel-alt-compare{list-style:none;margin:0;padding:.75rem;display:grid;gap:.5rem;background:var(--ra-panel);border-radius:.5rem;min-width:0}
+.rel-alternative .rel-alt-row{display:grid;grid-template-columns:3.75rem minmax(0,1fr) auto;align-items:center;gap:.625rem;min-width:0}
+.rel-alternative .rel-alt-label{color:var(--ra-muted);font-size:.8125rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.rel-alternative .rel-alt-value{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;min-width:4.5rem;text-align:right}
+.rel-alternative .rel-alt-track{position:relative;display:flex;gap:2px;height:.75rem;min-width:0;overflow:hidden}
+.rel-alternative .rel-alt-seg{flex:1 1 0;min-width:0;border-radius:2px;background:var(--ra-off)}
+.rel-alternative .rel-alt-row--before .rel-alt-seg.is-on{background:var(--ra-accent)}
+.rel-alternative.rel-alt--same .rel-alt-row--after .rel-alt-seg.is-on{background:var(--ra-same)}
+.rel-alternative.rel-alt--longer .rel-alt-row--after .rel-alt-seg.is-on{background:var(--ra-long)}
+.rel-alternative .rel-alt-track--zero{padding-left:1rem}
+.rel-alternative .rel-alt-track--zero::before{content:'';position:absolute;left:0;top:0;width:.75rem;height:.75rem;border-radius:50%;background:var(--ra-text)}
+.rel-alternative .rel-alt-track--none{border:1px dashed var(--ra-none);border-radius:3px;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(255,158,158,.28) 6px 8px)}
+.rel-alternative.rel-alt--none .rel-alt-row--after .rel-alt-value{color:var(--ra-none)}
+.rel-alternative .rel-alt-omit{min-width:0;color:var(--ra-text)}
+.rel-alternative bdi{font-weight:600;overflow-wrap:anywhere}
+.rel-alternative small{color:var(--ra-muted);font-size:.8125rem}
+.rel-alternative .rel-alt-lost{min-width:0;border-top:1px solid var(--ra-line);padding-top:.5rem;font-size:.875rem}
+.rel-alternative .rel-alt-lost summary{cursor:pointer;color:var(--ra-muted);padding:.25rem 0;min-height:1.5rem}
+.rel-alternative .rel-alt-lost ul{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.375rem}
+.rel-alternative .rel-alt-lost li{min-width:0}
+.rel-alternative .rel-alt-lost li>div{margin:.375rem 0 0 .75rem;min-width:0}
+.rel-alternative [data-prior-route]{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .5rem;width:100%;min-height:2.25rem;padding:.375rem .625rem;border-color:transparent}
+.rel-alternative [data-prior-route][aria-expanded=true]{border-color:var(--ra-accent);background:var(--ra-panel)}
+.rel-alternative .rel-alt-name{min-width:0;flex:1 1 12rem}
+.rel-alternative .rel-alt-act{color:var(--ra-accent);white-space:nowrap}
+.rel-alternative .rel-alt-note{display:block;line-height:1.4}
+@media (max-width:30rem){.rel-alternative{padding:.75rem}.rel-alternative .rel-alt-row{grid-template-columns:minmax(0,1fr) auto;row-gap:.25rem}.rel-alternative .rel-alt-track{grid-column:1/-1;order:3}.rel-alternative .rel-alt-restore{justify-self:stretch;text-align:center}.rel-alternative .rel-alt-act{white-space:normal}}
+@media (forced-colors:active){.rel-alternative .rel-alt-seg{border:1px solid CanvasText;background:Canvas}.rel-alternative .rel-alt-seg.is-on,.rel-alternative .rel-alt-track--zero::before{background:CanvasText!important}.rel-alternative .rel-alt-track--none{border-color:CanvasText;background:none}}
+.rel-alternative [data-restore-path]{float:none;margin:0;justify-self:start;order:2}.rel-alternative .rel-alt-compare{max-height:none;overflow:visible}
+
+.rel-step .ars-count{display:inline-block;margin-left:.35em;padding:0 .4em;border:1px solid currentColor;border-radius:3px;font-size:.8em;font-variant-numeric:tabular-nums;white-space:normal}
+.rel-step .ars-dup{margin:.2rem 0 .4rem .75rem;padding:.2rem .45rem;background:#122f40;color:#f4f4f4;border:1px solid #9a9a9a;border-left:3px solid #ffd24a;border-radius:4px}
+.rel-step .ars-dup>summary{cursor:pointer;font-size:.82em;font-weight:600;color:#f4f4f4;list-style-position:inside}
+.rel-step .ars-dup>summary:focus-visible,.rel-step .ars-dup .rel-record:focus-visible{outline:2px solid #ffd24a;outline-offset:2px}
+.rel-step .ars-dup[open]>summary{margin-bottom:.2rem}
+.rel-step .ars-dup .rel-record{display:block;width:100%;margin:.15rem 0;padding:.15rem .35rem;background:#143849;color:#f4f4f4;border:1px solid #6e6e6e;border-radius:3px;text-align:start;font-size:.85em}
+.rel-step .ars-dup .rel-record:hover{background:#235467;border-color:#ffd24a}
+.rel-step .ars-dup .rel-quoted q{display:none}
+.rel-step .ars-dup .rel-quoted span{color:#f4f4f4}
+@media (forced-colors:active){.rel-step .ars-dup{border-color:CanvasText}.rel-step .ars-dup .rel-record{border-color:ButtonText}}
+.rel-lens .ars-leg .ars-dup{grid-column:2/-1;min-width:0;margin-inline-start:0;background:#122f40!important;color:#e3fbff!important}.rel-lens .ars-dup summary{color:#87f0d8!important;background:transparent!important;white-space:normal}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -14943,7 +14995,7 @@ function fileConditionForm(){
 <small role="alert"></small></form><small>Dates and sizes include both limits. Files without a known modification date are excluded when you filter by date.</small></details>`;
 }
 
-if(typeof module!=='undefined'&&module.exports){var {relationshipRoutes,routeConclusion}=require('./relationship-path.js')}
+const askRouteModel=typeof module!=='undefined'&&module.exports?require('./relationship-path.js'):{relationshipRoutes,routeConclusion};
 // Worker output represents one directed pair, with up to seven additional
 // locations in its source. Never turn a multi-target match into a single edge.
 function referencePassages(row,files,valid){
@@ -15073,7 +15125,7 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
  if(!count){
   const pairs=[];
   for(const [from,targets] of outgoing)for(const to of targets.keys())pairs.push({a:from,b:to});
-  const graph=relationshipRoutes(files,pairs,a.id,'both',b.id);
+  const graph=askRouteModel.relationshipRoutes(files,pairs,a.id,'both',b.id);
   const path=graph?.paths[0];
   if(path){
    const directions=path.slice(1).map((to,i)=>{
@@ -15130,7 +15182,7 @@ function atlasRouteAnswer(route,files,links,valid){
     hits:[...hits,{id:to.id,start:0,end:0}]});
   }
  }
- return {title:routeConclusion(steps,false,i=>label(byId.get(route.path[i]))),pathSteps,
+ return {title:askRouteModel.routeConclusion(steps,false,i=>label(byId.get(route.path[i]))),pathSteps,
   next:bytes.toLocaleString('en')+' logical bytes along this route. Arrows show who mentions whom. Mentions alone do not prove a dependency. Follow-ups use these files.',rows};
 }
 // Offer a real two-hop investigation before falling back to a direct mention.
@@ -32447,14 +32499,31 @@ function relationshipComparison(comparison,omit,by,kind){
  const {lost,original,distance}=comparison;
  const item=id=>'<bdi>'+esc(by.get(id).name)+'</bdi> <small>'+esc(by.get(id).detail)+'</small>';
  const count=n=>n+' link'+(n===1?'':'s');
- const outcome=distance==null?'No other route in the links shown':
-  distance===original?'Another route of the same length':'Another route takes '+(distance-original)+' more link'+(distance-original===1?'':'s');
- return '<section class="rel-alternative"><button type="button" data-restore-path>Restore original map</button>'+
-  '<div role="status"><strong>'+outcome+'</strong> · '+count(original)+' → '+(distance==null?'no route':count(distance))+'</div>'+
-  '<div>Ignoring '+(omit.b==null?item(omit.a):'all links between '+item(omit.a)+' and '+item(omit.b))+'</div>'+
-  (lost.length?'<details><summary>'+lost.length+' '+(kind==='demo'?'record':'file')+(lost.length===1?'':'s')+
-   ' no longer reachable from this starting point</summary><ul>'+lost.map(id=>'<li><button type="button" data-prior-route="'+id+'" aria-expanded="false">'+item(id)+' · Show original route</button><div hidden></div></li>').join('')+'</ul></details>':'')+
-  '<small>Only the links shown are tested. This cannot predict a process failure. Changing direction or destination ends the comparison.</small></section>';
+ const none=distance==null;
+ const extra=none?0:distance-original;
+ const outcome=none?'No other route in the links shown':
+  distance===original?'Another route of the same length':'Another route takes '+extra+' more link'+(extra===1?'':'s');
+ const tone=none?'none':extra>0?'longer':'same';
+ const max=Math.max(original,none?0:distance,1);
+ const cap=24;
+ const slots=Math.min(max,cap);
+ const bar=n=>{
+  if(n==null)return '<span class="rel-alt-track rel-alt-track--none" aria-hidden="true"></span>';
+  const on=n===0?0:max<=cap?n:Math.max(1,Math.round(n/max*cap));
+  let s='';
+  for(let i=0;i<slots;i++)s+='<span class="rel-alt-seg'+(i<on?' is-on':'')+'"></span>';
+  return '<span class="rel-alt-track'+(n===0?' rel-alt-track--zero':'')+'" aria-hidden="true">'+s+'</span>';
+ };
+ const row=(label,n,cls)=>'<li class="rel-alt-row '+cls+'"><span class="rel-alt-label">'+label+'</span>'+bar(n)+
+  '<span class="rel-alt-value">'+(n==null?'no route':count(n))+'</span></li>';
+ const noun=(kind==='demo'?'record':'file')+(lost.length===1?'':'s');
+ return '<section class="rel-alternative rel-alt--'+tone+'"><button type="button" class="rel-alt-restore" data-restore-path>Restore original map</button>'+
+  '<div role="status" class="rel-alt-status"><strong>'+outcome+'</strong></div>'+
+  '<ul class="rel-alt-compare" aria-label="Route length before and after">'+row('Before',original,'rel-alt-row--before')+row('After',none?null:distance,'rel-alt-row--after')+'</ul>'+
+  '<div class="rel-alt-omit">Ignoring '+(omit.b==null?item(omit.a):'all links between '+item(omit.a)+' and '+item(omit.b))+'</div>'+
+  (lost.length?'<details class="rel-alt-lost"><summary>'+lost.length+' '+noun+
+   ' no longer reachable from this starting point</summary><ul>'+lost.map(id=>'<li><button type="button" data-prior-route="'+esc(String(id))+'" aria-expanded="false"><span class="rel-alt-name">'+item(id)+'</span> <span class="rel-alt-act">· Show original route</span></button><div hidden></div></li>').join('')+'</ul></details>':'')+
+  '<small class="rel-alt-note">Only the links shown are tested. This cannot predict a process failure. Changing direction or destination ends the comparison.</small></section>';
 }
 function routeStrip(steps,esc){const D={start:['·','no recorded link to previous'],forward:['→','previous file links to this'],reverse:['←','this file links to previous'],both:['↔','mutual link with previous']},s=Array.isArray(steps)?steps:[],n=s.length;return '<div role="navigation" class="ars-route" aria-label="Route"><ol class="ars-list" dir="ltr">'+s.map((t,i)=>{t=t||{};const name=esc(String(t.name??'')),det=esc(String(t.detail??'')),c=Math.max(0,Math.floor(Number(t.count))||0),d=i?(D[t.direction]||D.start):null,pr=esc(String(c))+' citation'+(c===1?'':'s'),info=d?esc(String(d[1]))+(d===D.start?'':', '+pr):'start',pos='Step '+esc(String(i+1))+' of '+esc(String(n));return '<li class="ars-stop">'+(d?'<span class="ars-link" aria-hidden="true"><span class="ars-arrow">'+esc(String(d[0]))+'</span>'+(d===D.start?'':'<span class="ars-count">'+esc(String(c))+'</span>')+'</span>':'')+'<button type="button" class="ars-btn" data-route-stop="'+esc(String(i))+'" title="'+pos+': '+name+' — '+info+(det?' — '+det:'')+'"><span class="ars-num" aria-hidden="true">'+esc(String(i+1))+'</span><bdi class="ars-name">'+name+'</bdi><span class="ars-sr">. '+pos+'. '+info+'. '+det+'</span></button></li>'}).join('')+'</ol></div>'}
 // Describe only the links in the displayed path. Following a reference
@@ -32473,16 +32542,32 @@ function atlasRouteReading(path,by,adj,demo){
 function atlasProofGroup(records,by,kind,before){
  const left=records[0].a,right=records[0].b;
  const name=id=>'<bdi>'+relationshipEscape(by.get(id).name)+'</bdi>';
+ const noun=kind==='demo'?'record':'mention';
+ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
  return [left,right].map(id=>{
   const same=records.filter(x=>x.a===id);
   if(!same.length)return '';
   const label=name(id)+(kind==='demo'?' → ':' mentions ')+name(same[0].b);
-  const buttons=same.map((x,i)=>relProofButton(x,kind,same.length>1?' '+(i+1):''));
-  return '<div class="rel-step"><span aria-hidden="true">'+(id===before?'↓':'↑')+'</span><span>'+label+'</span>'+buttons[0]+
-   (buttons.length>1?'<details class="ars-more"><summary>Show '+(buttons.length-1)+' more '+(kind==='demo'?'record':'mention')+(buttons.length>2?'s':'')+'</summary>'+buttons.slice(1).join('')+'</details>':'')+'</div>';
+  const groups=[],seen=new Map();
+  same.forEach((x,i)=>{
+   const q=x.quote;
+   const key=q&&q.hit?JSON.stringify([q.pre||'',q.hit,q.post||'']):null;
+   const button=relProofButton(x,kind,same.length>1?' '+(i+1):'');
+   if(key!==null&&seen.has(key)){seen.get(key).push(button);return;}
+   const g=[button];
+   groups.push(g);
+   if(key!==null)seen.set(key,g);
+  });
+  const render=g=>g[0]+(g.length>1?'<details class="ars-dup"><summary>Same excerpt · '+plural(g.length-1,'more '+noun)+'</summary>'+g.slice(1).join('')+'</details>':'');
+  const rest=groups.slice(1);
+  const restCount=rest.reduce((n,g)=>n+g.length,0);
+  const grouped=groups.length<same.length;
+  const count=grouped?' <span class="ars-count">'+plural(same.length,noun)+' · '+plural(groups.length,'different excerpt')+'</span>':'';
+  const summary=grouped?'Show '+plural(rest.length,'more different excerpt')+(restCount>rest.length?' ('+plural(restCount,noun)+')':''):'Show '+plural(rest.length,'more '+noun);
+  return '<div class="rel-step"><span aria-hidden="true">'+(id===before?'↓':'↑')+'</span><span>'+label+count+'</span>'+render(groups[0])+
+   (rest.length?'<details class="ars-more"><summary>'+summary+'</summary>'+rest.map(render).join('')+'</details>':'')+'</div>';
  }).join('');
 }
-
 function corridorView(model, by, esc) {
   if (!model || typeof esc !== 'function') return '';
   const e = v => esc(String(v));
@@ -32850,7 +32935,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-path-comparison-1';
+  const expectedRelease = 'atlas-evidence-comparison-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
