@@ -1,0 +1,44 @@
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+const base = 'http://127.0.0.1:8333/';
+const browser = await chromium.launch({executablePath:process.env.CHROME});
+try {
+  const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(base+'#connections');
+  assert.equal(await page.getAttribute('#gnav [data-nav="connect"]','href'),'#connections');
+  const choose=async list=>{
+    await page.locator('#cxPage [data-own="cxPick:local"]').click();
+    const pick=page.waitForEvent('filechooser');
+    await page.locator('#cxPage [data-own="files"]').first().click();
+    await (await pick).setFiles(list);
+    await page.waitForURL(base+'#mine');
+    await page.locator('#myHeading:visible').waitFor();
+    await page.locator('#spaceConnect').click();
+    await page.locator('#cxLocal [data-own^="cxAsk:"]').first().waitFor();
+  };
+  const note=text=>({name:'Budget.txt',mimeType:'text/plain',buffer:Buffer.from(text)});
+  await choose([note('Blue Maple supplies'),{name:'Archive.unknown',mimeType:'application/octet-stream',buffer:Buffer.from([0,1,2,3])}]);
+  await choose([note('Separate Rose acquisition')]);
+  const first=page.locator('#cxLocal article').first();
+  assert.equal(await page.locator('#cxLocal article').count(),2);
+  await first.getByRole('button',{name:'Check files'}).click();
+  const rows=first.locator('.cx-list>button');
+  assert.equal(await rows.count(),2);
+  await first.getByRole('checkbox').check();
+  assert.equal(await rows.count(),1);
+  assert.match(await rows.first().innerText(),/Archive/);
+  await first.getByRole('checkbox').uncheck();
+  await first.getByRole('searchbox').fill('budget');
+  assert.equal(await rows.count(),1);
+  await rows.first().click();
+  const modal=page.locator('#detail[open]');
+  await modal.waitFor();
+  assert.match(await modal.innerText(),/Blue Maple supplies/);
+  assert.doesNotMatch(await modal.innerText(),/Rose acquisition/);
+  assert.equal(new URL(page.url()).hash,'#mine');
+  assert.deepEqual(errors,[]);
+  console.log('Coverage and source reopening passed across separate selections.');
+} finally { await browser.close(); }

@@ -3247,6 +3247,9 @@ button.atlas-chip:hover{border-color:var(--ink)}
  .rel-lens .ars-leg .rel-stop{padding:4px;gap:3px}
 }
 
+.apv{--ink:#1b2430;--teal:#0f766e;--surface:#fff;--line:#d5dde5;--muted:#5b6673;color:var(--ink);margin:.5rem 0}@media(prefers-color-scheme:dark){.apv{--ink:#e6edf3;--teal:#5eead4;--surface:#161b22;--line:#30363d;--muted:#9aa5b1}}.apv-h,.apv-s{font-weight:600;font-size:.9rem;margin:0 0 .35rem}.apv-s{cursor:pointer;color:var(--teal);padding:.25rem 0}.apv-s:focus-visible,.apv-step:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}.apv-note{margin:0 0 .5rem;font-size:.8rem;color:var(--muted)}.apv-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}.apv-list li{min-width:0;max-width:100%}.apv-step{display:flex;align-items:center;gap:.45rem;max-width:100%;min-height:2.25rem;padding:.3rem .65rem .3rem .3rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:.82rem;text-align:left;cursor:pointer;transition:border-color .15s}.apv-step:hover{border-color:var(--teal)}.apv-n{flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--teal);color:var(--surface);font-weight:700;font-size:.75rem}.apv-rel{display:flex;gap:.3rem;min-width:0;align-items:baseline}.apv-f{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:16ch;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.apv-v{color:var(--muted);font-style:italic}.apv-r,.apv-c{flex:none;color:var(--muted);font-size:.75rem}.apv-c{border-left:1px solid var(--line);padding-left:.45rem}.apv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}@media(max-width:560px){.apv-list{flex-direction:column}.apv-step{width:100%;border-radius:.6rem;flex-wrap:wrap}.apv-rel{flex-wrap:wrap}.apv-f{max-width:none;white-space:normal;overflow-wrap:anywhere}}@media(prefers-reduced-motion:reduce){.apv-step{transition:none}}@media(forced-colors:active){.apv-n,.apv-step{border:1px solid ButtonText}}
+#localAnswer [data-path-row]:focus{outline:2px solid var(--teal);outline-offset:4px;scroll-margin-block:100px}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -8164,6 +8167,83 @@ if(typeof module!=='undefined'&&module.exports)module.exports.pilotAnswerRow=pil
 })();
 
 </script><script>
+function relationshipRoutes(nodes,edges,origin,direction,target,via){
+ const adj=new Map(nodes.map(n=>[n.id,new Map()]));
+ if(!adj.has(origin)||!['out','in','both'].includes(direction))return null;
+ for(const e of edges){
+  if(!adj.has(e.a)||!adj.has(e.b))return null;
+  const append=(a,b)=>{
+   const row=adj.get(a);
+   if(!row.has(b))row.set(b,[]);
+   row.get(b).push(e);
+  };
+  if(direction!=='in')append(e.a,e.b);
+  if(direction!=='out')append(e.b,e.a);
+ }
+ const depth=new Map([[origin,0]]),parents=new Map(),queue=[origin];
+ for(let head=0;head<queue.length;head++){
+  const id=queue[head],level=depth.get(id)+1;
+  for(const next of adj.get(id).keys()){
+   if(!depth.has(next)){
+    depth.set(next,level);queue.push(next);parents.set(next,[]);
+   }
+   if(depth.get(next)===level)parents.get(next).push(id);
+  }
+ }
+ const destinations=queue.slice(1).sort((a,b)=>depth.get(b)-depth.get(a));
+ const end=target??destinations[0],paths=[];
+ if(parents.has(end)){
+  const stack=[{id:end,index:0}];
+  while(stack.length&&paths.length<7){
+   const top=stack[stack.length-1];
+   if(top.id===origin){
+    paths.push(stack.map(f=>f.id).reverse());stack.pop();
+   }else if(top.index===parents.get(top.id).length)stack.pop();
+   else stack.push({id:parents.get(top.id)[top.index++],index:0});
+  }
+ }
+ // Include all shortest branches even when only six example paths are listed.
+ const layers=[],nextHop=new Map(),links=[];
+ let selected;
+ if(paths.length){
+  layers[depth.get(end)]=[end];
+  for(let k=layers.length-1;k>0;k--){
+   const prev=new Set();
+   for(const child of layers[k])for(const parent of parents.get(child)){
+    prev.add(parent);
+    links.push([parent,child]);
+    if(!nextHop.has(parent))nextHop.set(parent,child);
+   }
+   layers[k-1]=Array.from(prev);
+  }
+  if(nextHop.has(via)&&via!==origin){
+   selected=[via];
+   for(let id=via;id!==origin;){id=parents.get(id)[0];selected.push(id);}
+   selected.reverse();
+   for(let id=via;id!==end;){id=nextHop.get(id);selected.push(id);}
+  }
+ }
+ return {depth,destinations,end,paths:paths.slice(0,6),more:paths.length>6,adj,layers,links,selected,parents};
+}
+
+function routeConclusion(steps,demo,name){
+ const links=steps.slice(1),forward=links.every(x=>x.direction!=='reverse'),reverse=links.every(x=>x.direction!=='forward');
+ const end=steps.length-1;
+ const read=(a,b)=>name(a)+(demo?' links to ':' mentions ')+name(b);
+ const via=links.length===2?' through '+name(1):links.length>2?' through '+(links.length-1)+(demo?' other sources':' other files'):'';
+ let summary;
+ if(forward&&reverse)summary='Each step has links in both directions.';
+ else if(links.length===1)summary=forward?read(0,end):read(end,0);
+ else if(forward||reverse)summary=(forward?name(0):name(end))+(demo?' leads to ':' links to ')+(forward?name(end):name(0))+via;
+ else if(links.length===2){
+  summary=links[0].direction==='forward'?
+    name(0)+' and '+name(2)+(demo?' both link to ':' both mention ')+name(1):
+    name(1)+(demo?' links to both ':' mentions both ')+name(0)+' and '+name(2);
+ }else summary='The arrows change direction. These '+(demo?'sources':'files')+' are connected, but this path does not run in one direction.';
+ return summary;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={relationshipRoutes,routeConclusion};
+
 const Personal=(()=>{
 function connectionTroubleshooter(provider) {
   var symptoms = [
@@ -14802,6 +14882,7 @@ function fileConditionForm(){
 <small role="alert"></small></form><small>Dates and sizes include both limits. Files without a known modification date are excluded when you filter by date.</small></details>`;
 }
 
+if(typeof module!=='undefined'&&module.exports){var {relationshipRoutes,routeConclusion}=require('./relationship-path.js')}
 // Worker output represents one directed pair, with up to seven additional
 // locations in its source. Never turn a multi-target match into a single edge.
 function referencePassages(row,files,valid){
@@ -14897,8 +14978,10 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
   }
   return path;
  }
- const rows=[];
- function show({from,to,mentions},reason){
+ const rows=[],pathSteps=[];
+ const display=f=>files.some(x=>x!==f&&x.file.name===f.file.name)?f.path+' (#'+f.id+')':f.file.name;
+ function show({from,to,mentions},reason,reverse=false){
+  pathSteps.push({from:display(from),to:display(to),index:rows.length,reverse,count:mentions.length});
   const proof=mentions.map(hit=>({id:from.id,start:hit.start,end:hit.end,raw:from.text.slice(hit.start,hit.end)}));
   rows.push({kind:'reference',title:from.file.name+' → '+to.file.name,
    reason:reason+(proof.length>1?' · '+proof.length+' cited passages':''),
@@ -14910,7 +14993,7 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
   for(const path of [forward,reverse])path.forEach((edge,i)=>show(edge,
    path.length===1?'Direct mention':path[0].from.file.name+' · Step '+(i+1)+' of '+path.length));
   const path=forward.length?forward:reverse;
-  return {...identity,rows,title:forward.length&&reverse.length?'References run in both directions':
+  return {...identity,rows,pathSteps,title:forward.length&&reverse.length?'References run in both directions':
    path[0].from.file.name+(path.length===1?' names ':' links through '+(path.length-1)+' other '+(path.length===2?'file':'files')+' to ')+path.at(-1).to.file.name,
    next:'Showing a shortest path for each direction found. '+limit};
  }
@@ -14920,11 +15003,27 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
   for(const [id,edge] of map.get(a.id)||[]){
    if(!right.has(id))continue;
    const reason=map===outgoing?'Both name '+edge.to.file.name:edge.from.file.name+' names both files';
-   show(edge,reason);show(right.get(id),reason);
+   show(edge,reason,map===incoming);show(right.get(id),reason,map===outgoing);
   }
  }
  const count=rows.length/2;
- return count?{...identity,rows,title:count+(count===1?' shared connection':' shared connections'),next:'No directed path found. '+limit}:
+ // A longer path can cross a shared source and reverse direction.
+ // Use only the verified edges in this answer's file scope.
+ if(!count){
+  const pairs=[];
+  for(const [from,targets] of outgoing)for(const to of targets.keys())pairs.push({a:from,b:to});
+  const graph=relationshipRoutes(files,pairs,a.id,'both',b.id);
+  const path=graph?.paths[0];
+  if(path){
+   const directions=path.slice(1).map((to,i)=>{
+    const from=path[i],forward=outgoing.get(from)?.has(to),reverse=outgoing.get(to)?.has(from);
+    return forward?(reverse?'b':'f'):'r';
+   }).join('');
+   const answer=atlasRouteAnswer({path,directions},path.map(id=>ids.get(id)),links,valid);
+   if(answer.rows.length)return {...identity,...answer,next:'One shortest path across mentions in either direction. '+answer.next};
+  }
+ }
+ return count?{...identity,rows,pathSteps,title:count===1?(pathSteps[0].reverse?pathSteps[0].from+' mentions both '+display(a)+' and '+display(b):display(a)+' and '+display(b)+' both mention '+pathSteps[0].to):count+(count===1?' shared connection':' shared connections'),next:'No directed path found. '+limit}:
   {...identity,...empty('No reference path found in the checked text',limit+' Unread files or ambiguous names may hide connections.')};
 }
 // Keep the displayed chain and each recorded direction. A fresh shortest-path
@@ -14947,7 +15046,10 @@ function atlasRouteAnswer(route,files,links,valid){
   const edge=referencePassages(link,byId,valid);
   if(edge)edges.set(edge.from.id+':'+edge.to.id,edge);
  }
- const rows=[];
+ const rows=[],pathSteps=[],steps=[{direction:'start'}];
+ const names=new Map();
+ for(const f of files)names.set(f.file.name,(names.get(f.file.name)||0)+1);
+ const label=f=>names.get(f.file.name)>1?f.path+' (#'+f.id+')':f.file.name;
  let bytes=0n;
  for(const file of files){
   if(!Number.isSafeInteger(file.size)||file.size<0)return unavailable;
@@ -14955,17 +15057,19 @@ function atlasRouteAnswer(route,files,links,valid){
  }
  for(let i=0;i<route.directions.length;i++){
   const a=route.path[i],b=route.path[i+1],way=route.directions[i];
+  steps.push({direction:way==='f'?'forward':way==='r'?'reverse':'both'});
   for(const reverse of way==='b'?[false,true]:[way==='r']){
    const edge=edges.get(reverse?b+':'+a:a+':'+b);
    if(!edge)return unavailable;
    const {from,to,mentions}=edge;
    const hits=mentions.map(hit=>({id:from.id,start:hit.start,end:hit.end,raw:from.text.slice(hit.start,hit.end)}));
-   rows.push({kind:'reference',title:from.file.name+' → '+to.file.name,
-    reason:'Step '+(i+1)+' of '+route.directions.length+(reverse?' · cited by the next file':' · mentions the next file'),
+   pathSteps.push({from:label(from),to:label(to),reverse,index:rows.length,count:mentions.length});
+   rows.push({kind:'reference',title:label(from)+' → '+label(to),
+    reason:'Step '+(i+1)+' of '+route.directions.length+(reverse?' · followed against the arrow':' · followed along the arrow'),
     hits:[...hits,{id:to.id,start:0,end:0}]});
   }
  }
- return {title:byId.get(route.path[0]).file.name+' to '+byId.get(route.path.at(-1)).file.name+' · '+files.length+' files',
+ return {title:routeConclusion(steps,false,i=>label(byId.get(route.path[i]))),pathSteps,
   next:bytes.toLocaleString('en')+' logical bytes along this route. Arrows show who mentions whom. Mentions alone do not prove a dependency. Follow-ups use these files.',rows};
 }
 // Offer a real two-hop investigation before falling back to a direct mention.
@@ -16169,6 +16273,7 @@ function showPersonalAsk(chosenEndpoints=null){
  const map=answered.file&&rows.length?renderConnections(connectionGroups(answered.file,rows,new Map(items.map(f=>[f.id,f])),first,showRow),h,button):'';
  const preview=map?'':rows.slice(first,first+8).map((row,i)=>{
   const markup=showRow(row,i);
+  if(intent.k==='route'&&answered.pathSteps&&row.kind==='reference')return markup.replace('<li>','<li tabindex="-1" data-path-row="'+(first+i)+'">');
   if(intent.k==='moveGroups')return markup.replace('<li>', '<li id="move-row-'+(first+i)+'" tabindex="-1">');
   return row.kind==='deadline'&&row.date?markup.replace('<li>', '<li class="gdmp-hit" id="gdmp-date-'+(first+i)+'" tabindex="-1">'):markup;
  }).join('');
@@ -16210,6 +16315,7 @@ function showPersonalAsk(chosenEndpoints=null){
  one('localAnswer').innerHTML='<small>'+h(personalQuestion)+'</small>'+routeSelection
   +(currentPairOrigin()?'<button type="button" class="secondary" data-own="phraseReturn">← Back to original search</button>':'')
   +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
+  +(intent.k==='route'&&answered.pathSteps?askPathView(answered.pathSteps,h):'')
   +(finding?'<small>'+h(focusedLinks&&['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='route'||intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
   +(['conflicts','deadlines'].includes(intent.k)&&scope.some(x=>/\.(csv|tsv)$/i.test(x.path))?
    '<small>Comparisons use up to 500 complete CSV or TSV rows with one record ID column and one YYYY-MM-DD deadline column. Recognized status fields must indicate an active record. You can still search notes.</small>':'')
@@ -29201,6 +29307,23 @@ function directoryAction(what,key,x,action=''){
   if(typeof personalSection==='function')personalSection(key==='links'?'atlas':'explore');
   directoryFocus(one('results').querySelector('[data-own="dxMode:'+key+'"]'));return
  }
+ if(what==='askPathEvidence'){
+  if(session||answered?.kind!=='route'||answered.events!==events||answered.question!==personalQuestion||
+    !/^askPathEvidence:(?:0|[1-9]\d*)$/.test(action)||!liveAnswerScope(answered,items,previousScope))return;
+  const index=Number(n),step=answered.pathSteps?.[index],row=answered.rows?.[index];
+  if(!step||step.index!==index||row?.kind!=='reference')return;
+  const valid=()=>row.hits.slice(0,-1).every(hit=>{
+   const file=items.find(f=>f.id===hit.id);
+   return file&&validMentionRange(file,hit)&&file.text.slice(hit.start,hit.end)===hit.raw;
+  });
+  if(!valid())return;
+  if(answerPage!==Math.floor(index/8)){
+   answerPage=Math.floor(index/8);showPersonalAsk();
+   if(JSON.stringify(answered?.rows?.[index]?.hits)!==JSON.stringify(row.hits))return;
+  }
+  const target=one('localAnswer').querySelector('[data-path-row="'+index+'"]');
+  target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});return;
+ }
  if(what==='dxAskPath'){
   if(session||inspector||!['study','files'].includes(key))return;
   const parts=action.split(':'),study=key==='study';
@@ -31949,6 +32072,7 @@ function capacityAnswerView(answer,data,dates,latest){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={capacityAnswerView};
 
+if(typeof module!=='undefined'&&module.exports){var {relationshipRoutes,routeConclusion}=require('../models/relationship-path.js')}
 
 function relationshipEvidence(groups){
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';';});}
@@ -32251,64 +32375,6 @@ function connectionMatrix(nodes,edges,focus,kind='files',index=0,chosen='',ancho
   '<div class="rel-proof" tabindex="-1" aria-live="polite">'+matrixProof(selected,by,kind)+'</div><div class="rel-scroll"><table><thead><tr><th>From ↓ To →</th>'+block.cols.map(n=>'<th scope="col">'+heading(n)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div></div>';
 }
 // Breadth-first discovery groups repeated citations without losing their original offsets.
-function relationshipRoutes(nodes,edges,origin,direction,target,via){
- const adj=new Map(nodes.map(n=>[n.id,new Map()]));
- if(!adj.has(origin)||!['out','in','both'].includes(direction))return null;
- for(const e of edges){
-  if(!adj.has(e.a)||!adj.has(e.b))return null;
-  const append=(a,b)=>{
-   const row=adj.get(a);
-   if(!row.has(b))row.set(b,[]);
-   row.get(b).push(e);
-  };
-  if(direction!=='in')append(e.a,e.b);
-  if(direction!=='out')append(e.b,e.a);
- }
- const depth=new Map([[origin,0]]),parents=new Map(),queue=[origin];
- for(let head=0;head<queue.length;head++){
-  const id=queue[head],level=depth.get(id)+1;
-  for(const next of adj.get(id).keys()){
-   if(!depth.has(next)){
-    depth.set(next,level);queue.push(next);parents.set(next,[]);
-   }
-   if(depth.get(next)===level)parents.get(next).push(id);
-  }
- }
- const destinations=queue.slice(1).sort((a,b)=>depth.get(b)-depth.get(a));
- const end=target??destinations[0],paths=[];
- if(parents.has(end)){
-  const stack=[{id:end,index:0}];
-  while(stack.length&&paths.length<7){
-   const top=stack[stack.length-1];
-   if(top.id===origin){
-    paths.push(stack.map(f=>f.id).reverse());stack.pop();
-   }else if(top.index===parents.get(top.id).length)stack.pop();
-   else stack.push({id:parents.get(top.id)[top.index++],index:0});
-  }
- }
- // Include all shortest branches even when only six example paths are listed.
- const layers=[],nextHop=new Map(),links=[];
- let selected;
- if(paths.length){
-  layers[depth.get(end)]=[end];
-  for(let k=layers.length-1;k>0;k--){
-   const prev=new Set();
-   for(const child of layers[k])for(const parent of parents.get(child)){
-    prev.add(parent);
-    links.push([parent,child]);
-    if(!nextHop.has(parent))nextHop.set(parent,child);
-   }
-   layers[k-1]=Array.from(prev);
-  }
-  if(nextHop.has(via)&&via!==origin){
-   selected=[via];
-   for(let id=via;id!==origin;){id=parents.get(id)[0];selected.push(id);}
-   selected.reverse();
-   for(let id=via;id!==end;){id=nextHop.get(id);selected.push(id);}
-  }
- }
- return {depth,destinations,end,paths:paths.slice(0,6),more:paths.length>6,adj,layers,links,selected,parents};
-}
 function relationshipDiagram({layers,links},by,path){
  if(layers.length<3)return '';
  const esc=relationshipEscape,rows=layers.reduce((m,l)=>Math.max(m,l.length),0);
@@ -32397,20 +32463,8 @@ function atlasRouteReading(path,by,adj,demo){
   return {name:n.name,detail:n.detail,count:records.length,
    direction:!i?'start':f&&r?'both':f?'forward':'reverse'};
  });
- const links=steps.slice(1),forward=links.every(x=>x.direction!=='reverse'),reverse=links.every(x=>x.direction!=='forward');
  const name=i=>'<bdi>'+relationshipEscape(steps[i].name+(steps.some((s,j)=>j!==i&&s.name===steps[i].name)?' · '+steps[i].detail+' (#'+path[i]+')':''))+'</bdi>';
- const end=steps.length-1;
- const read=(a,b)=>name(a)+(demo?' links to ':' mentions ')+name(b);
- const via=links.length===2?' through '+name(1):links.length>2?' through '+(links.length-1)+(demo?' other sources':' other files'):'';
- let summary;
- if(forward&&reverse)summary='Each step has links in both directions.';
- else if(links.length===1)summary=forward?read(0,end):read(end,0);
- else if(forward||reverse)summary=(forward?name(0):name(end))+(demo?' leads to ':' links to ')+(forward?name(end):name(0))+via;
- else if(links.length===2){
-  summary=links[0].direction==='forward'?
-    name(0)+' and '+name(2)+(demo?' both link to ':' both mention ')+name(1):
-    name(1)+(demo?' links to both ':' mentions both ')+name(0)+' and '+name(2);
- }else summary='The arrows change direction. These '+(demo?'sources':'files')+' are connected, but this path does not run in one direction.';
+ const summary=routeConclusion(steps,demo,name);
  return {steps,summary};
 }
 function atlasProofGroup(records,by,kind,before){
@@ -32622,6 +32676,8 @@ function navigateNeighborhood(event){
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,atlasContext,matrixRegions,connectionMatrix,atlasRouteReading,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
 
+function askPathView(steps,h){const s=Array.isArray(steps)?steps:[];if(!s.length)return'';const n=s.length,e=v=>h(String(v??''));const li=s.map((x,i)=>{const c=Math.max(0,Math.floor(Number(x.count)||0)),f=e(x.from),t=e(x.to);return'<li><button type="button" class="apv-step" data-own="askPathEvidence:'+e(x.index)+'" title="'+f+' mentions '+t+'"><span class="apv-n" aria-hidden="true">'+(i+1)+'</span><span class="apv-sr">Citation '+(i+1)+' of '+n+': </span><span class="apv-rel"><span class="apv-f">'+f+'</span> <span class="apv-v">mentions</span> <span class="apv-f">'+t+'</span></span>'+(x.reverse?'<span class="apv-r"><span aria-hidden="true">\u21a9 </span>viewed in reverse</span>':'')+'<span class="apv-c">'+c+' captured passage'+(c===1?'':'s')+'</span><span class="apv-sr">. Go to supporting answer row.</span></button></li>'}).join('');const head='Evidence path \u00b7 '+n+' citation'+(n===1?'':'s');const body='<p class="apv-note">Select a link to read its supporting passages.</p><ol class="apv-list" role="list">'+li+'</ol>';return'<section class="apv" aria-label="'+head+'">'+(n>4?'<details class="apv-d"><summary class="apv-s">'+head+'</summary>'+body+'</details>':'<p class="apv-h">'+head+'</p>'+body)+'</section>'}
+
 const conversations=[];
 function askView(){
  return hero('Ask GENOME','Ask about the sample','Local calculations and prepared findings from fictional records. No live AI or uploads. Questions stay in this tab.')+
@@ -32730,7 +32786,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workspace-cb17de629e4f4dc4';
+  const expectedRelease = 'workspace-24fa2f6880d47e2c';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

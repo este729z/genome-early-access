@@ -29,4 +29,10 @@ jobs:
           python3 -m http.server 8333 --bind 127.0.0.1 --directory docs > "$RUNNER_TEMP/preview.log" 2>&1 &
           server=$!
           trap 'kill "$server" || true' EXIT
-          node .github/check-workspace.cjs http://127.0.0.1:8333/
+          PREVIEW_SHOTS=1 node .github/check-workspace.cjs http://127.0.0.1:8333/
+          cd "$RUNNER_TEMP/check"
+          export GITHUB_EVENT_NAME=workflow_dispatch
+          for suite in "$GITHUB_WORKSPACE"/.github/workspace-scenarios/*.mjs; do
+            cp "$suite" check.mjs
+            node check.mjs
+          done

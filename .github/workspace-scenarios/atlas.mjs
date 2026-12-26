@@ -1,0 +1,38 @@
+import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+const base = 'http://127.0.0.1:8333/';
+const browser = await chromium.launch({executablePath:process.env.CHROME});
+try {
+  const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(base+'#mine');
+  const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
+  await page.setInputFiles('#choose',[file('Minutes.txt','Review Budget.txt before approval.'),file('Budget.txt','Cost basis.'),file('Proposal.txt','See Budget.txt for pricing and Terms.txt for obligations.'),file('Terms.txt','Signed conditions.')]);
+  await page.locator('[data-own="dxMode:links"]').first().click();
+  const lens=page.locator('#browse .rel-lens').first();
+  const center=lens.locator('[data-center]');
+  await center.selectOption(await center.locator('option').filter({hasText:'Minutes.txt'}).getAttribute('value'));
+  await lens.locator('[data-trace]').click();
+  await lens.locator('[data-own^="dxAskPath:"]').click();
+  const answer=page.locator('#localAnswer');
+  await answer.locator('.apv').waitFor();
+  assert.match(await answer.innerText(),/change direction/);
+  const field=page.locator('#localQuery');
+  await field.fill('What connects "Minutes.txt" and "Terms.txt"?');
+  await field.press('Enter');
+  await page.waitForFunction(()=>document.querySelector('#localAnswer').innerText.includes('One shortest path across mentions'));
+  assert.equal(await answer.locator('.apv-step').count(),3);
+  await answer.locator('[data-own="askPathEvidence:1"]').click();
+  const row=answer.locator('[data-path-row="1"]');
+  assert.ok(await row.evaluate(el=>document.activeElement===el));
+  assert.match(await row.innerText(),/Proposal\.txt → Budget\.txt/);
+  await row.locator('[data-own="answer:1:0"]').click();
+  const source=page.locator('#detail[open]');
+  await source.waitFor();
+  assert.match(await source.locator('#proof-title').innerText(),/Proposal\.txt/);
+  assert.ok((await source.locator('mark').allTextContents()).includes('Budget.txt'));
+  assert.deepEqual(errors,[]);
+  console.log('Atlas and Ask agree across three mixed-direction links. Exact reverse citation reopened.');
+} finally { await browser.close(); }

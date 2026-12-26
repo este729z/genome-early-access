@@ -12,6 +12,7 @@ const pages = {
   analytics: 'fileAnalytics',
   ask: 'localAsk',
   insights: 'findings',
+  pilot:'browse', reports:'cxPage', investigations:'cxPage',
   saved: 'cxPage',
   history: 'cxPage',
   assessments: 'cxPage',
@@ -36,6 +37,7 @@ async function run() {
     });
     assert(sizes.document <= 2 && sizes.main <= 2, label + ' horizontal overflow ' + JSON.stringify(sizes));
   };
+  const seen = new Set();
   async function check(key) {
     await page.waitForURL(base + route(key));
     await $('#gnav [aria-current="page"][data-nav="' + key + '"]').waitFor({state: 'attached'});
@@ -47,6 +49,12 @@ async function run() {
     assert.deepEqual(visible, [pages[key]], key + ' must not stack other workspaces');
     if (key === 'atlas') await $('#browse [data-own="dxMode:links"][aria-pressed="true"]').waitFor();
     await fit(key);
+    const name=key+page.viewportSize().width;
+    if(process.env.PREVIEW_SHOTS && ['home1280','explore1280','pilot1280','ask1280','home390','explore390'].includes(name)&&!seen.has(name)){
+      seen.add(name);
+      const jpeg = await page.screenshot({type:'jpeg',quality:63,animations:'disabled'});
+      for(const part of jpeg.toString('base64').match(/.{1,5200}/g)) console.log('WS_SHOT_'+name+' '+part);
+    }
     console.log('Verified', key, 'at', page.viewportSize().width);
   }
   async function open(key) {
@@ -102,6 +110,19 @@ async function run() {
     await page.goForward();
     await check('ask');
     for (const key of ['insights', 'saved', 'history', 'assessments', 'atlas', 'explore']) await open(key);
+    await selected();
+    await open('reports');
+    await open('investigations');
+    await open('pilot');
+    await $('#dxAiStudio, #dxAiPending').first().waitFor();
+    assert.equal(await $('.dx-grid').first().isVisible(),false,'AI Studio should be its own view');
+    await open('explore');
+    await $('#find').fill('Contract');
+    await $('#find').press('Enter');
+    await open('home');
+    await open('explore');
+    assert.equal(await $('#find').inputValue(),'Contract');
+    await $('#find').fill('');
     await selected();
     await page.setViewportSize({width:390, height:844});
     for (const key of ['home', 'ask', 'connect', 'download', 'explore']) await open(key);
