@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Trace a longer route and open supporting mentions
+      - name: Verify shared sources and both original passages
         shell: bash
         run: |
           set -euo pipefail
@@ -25,31 +25,28 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('function axDetours('));
+            assert.ok((await p.content()).includes('function axSharedReferences('));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await p.setInputFiles('#choose',[file('Plan.txt','See Budget.txt and Contract.txt.'),file('Budget.txt','Review Report.txt.'),file('Contract.txt','Check Schedule.txt.'),file('Schedule.txt','See Report.txt.'),file('Report.txt','Approved.')]);
-            const lens=p.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
+            await p.setInputFiles('#choose',[file('Memo.txt','See Contract.txt for prices. Review Terms.txt.'),file('Review.txt','Approve Contract.txt this week. Check Terms.txt.'),file('Contract.txt','Price list'),file('Terms.txt','Effective in January'),file('Log.txt','See Terms.txt only.')]);
             await p.locator('#gnav [data-nav="atlas"]').click();
-            const key=name=>center.locator('option[data-label="'+name+'"]').getAttribute('value');
-            await center.selectOption(await key('Plan.txt'));
-            await lens.locator('[data-trace]').click();
-            await lens.locator('[data-destination]').selectOption(await key('Report.txt'));
-            await lens.locator('[data-omit]').selectOption(await key('Budget.txt'));
-            const det=lens.locator('.ax-detours');
-            await det.locator('summary').click();
-            await det.locator('button[data-prior-route]').click();
-            assert.match(await det.innerText(),/2→3 links/);
-            const routes=det.locator('ol');
-            assert.match(await routes.nth(0).innerText(),/Budget.txt/);
-            assert.match(await routes.nth(1).innerText(),/Schedule.txt/);
-            assert.doesNotMatch((await routes.nth(1).locator('bdi').allTextContents()).join(' '),/Budget.txt/);
-            await p.setViewportSize({width:390,height:840});
-            await routes.nth(1).locator('.rel-record').last().click();
-            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/Schedule.txt/);
-            await p.keyboard.press('Escape');
-            await lens.locator('[data-restore-path]').click();
-            assert.equal(await det.count(),0);
+            const lens=p.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
+            await center.selectOption(await center.locator('option[data-label="Memo.txt"]').getAttribute('value'));
+            const panel=lens.locator('.ax-shared');
+            await panel.locator(':scope>summary').click();
+            const peer=panel.locator('.ax-sh-peer').first();
+            assert.match(await peer.innerText(),/Review.txt/);
+            assert.match(await peer.innerText(),/2 of 2 shared/);
+            await peer.locator(':scope>summary').click();
+            const row=peer.locator('.ax-sh-t').filter({has:p.locator('.ax-sh-th strong',{hasText:'Contract.txt'})}).first();
+            for(const [i,name] of ['Memo.txt','Review.txt'].entries()){
+              if(i)await p.setViewportSize({width:390,height:840});
+              await row.locator('.ax-sh-cmp .rel-record').nth(i).click();
+              assert.ok((await p.locator('#detail[open] #proof-title').innerText()).includes(name));
+              await p.keyboard.press('Escape');
+            }
+            await row.locator('.ax-sh-go').click();
+            assert.equal(await center.locator('option:checked').getAttribute('data-label'),'Contract.txt');
             assert.deepEqual(errors,[]);
-            console.log('Verified before and after, original mention on mobile, restored graph.');
+            console.log('Verified ranked co-citations, both mobile and desktop evidence, recentering.');
           } finally { await browser.close(); }
           JS
