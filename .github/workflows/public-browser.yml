@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check high-volume Atlas map and keyboard navigation
+      - name: Check Ask evidence filters and exact source reopening
         shell: bash
         run: |
           set -euo pipefail
@@ -95,30 +95,32 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            const inputs=[file('Budget.txt','Annual costs.'),...Array.from({length:14},(_,i)=>file('Report-'+i+'.txt','Review Budget.txt for costs.'))];
-            await page.setInputFiles('#choose',inputs);
-            await page.locator('#gnav [data-nav="atlas"]').click();
-            const lens=page.locator('#browse .rel-lens').first(), center=lens.locator('[data-center]');
-            await center.selectOption(await center.locator('option[data-label="Budget.txt"]').getAttribute('value'));
-            const bank=lens.locator('.rel-in'), summary=bank.locator('.ax-rest>summary');
-            await summary.waitFor();
-            assert.match(await summary.innerText(),/9 more files/);
-            const visible=bank.locator('[data-shift]:visible');
-            assert.equal(await visible.count(),5);
-            await visible.first().focus();
-            await page.keyboard.press('End');
-            assert.ok(await summary.evaluate(el=>document.activeElement===el));
-            await page.keyboard.press('Enter');
-            assert.equal(await visible.count(),14);
-            await page.setViewportSize({width:390,height:850});
-            const last=bank.locator('.ax-rest .ax-peer').last();
-            const name=await last.locator('bdi').first().innerText();
-            await last.locator('.ax-proof summary').click();
-            await last.locator('.rel-record').first().click();
+            await page.setInputFiles('#choose',[file('renewal.txt','The budget is approved.'),file('renewal-budget.txt','unrelated'),file('notes.txt','renewal '+'.'.repeat(360)+' budget'),file('summary.txt','renewal budget')]);
+            await page.waitForFunction(()=>document.body.innerText.includes('4 files'));
+            await page.evaluate(()=>location.hash='#mine-ask');
+            const query=page.locator('#localQuery'), answer=page.locator('#localAnswer');
+            await query.fill('Find "renewal" and "budget"');
+            await query.press('Enter');
+            const choose=async k=>answer.locator('[data-own="passages:'+k+'"]').first().click();
+            const view=answer.locator('.pev');
+            await view.waitFor();
+            assert.match(await view.innerText(),/4 files/);
+            await choose('text');
+            assert.equal(await answer.locator('[data-own^="answer:"]').count(),4);
+            await choose('path');
+            assert.equal(await answer.locator('[data-own^="answer:"]').count(),2);
+            assert.equal(await answer.locator('.snippet mark').count(),0);
+            await choose('all');
+            await page.setViewportSize({width:390,height:840});
+            await choose('mixed');
+            assert.ok(await view.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+            assert.equal(await answer.locator('.snippet mark').first().textContent(),'budget');
+            await answer.locator('[data-own="answer:0:1"]').click();
             await page.locator('#detail[open]').waitFor();
-            assert.ok((await page.locator('#detail[open] #proof-title').innerText()).includes(name));
+            assert.ok((await page.locator('#detail[open] #proof-title').innerText()).includes('renewal.txt'));
+            assert.match(await page.locator('#detail[open]').innerText(),/The budget is approved/);
             assert.deepEqual(errors,[]);
-            console.log('Verified 14 incoming links, keyboard expansion and mobile opening of the last cited report.');
+            console.log('Verified text, file name and mixed evidence, mobile filter and exact original quotation.');
             }
           } finally { await browser.close(); }
           JS
