@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Compare owners across inventory reports, exact scope and record evidence
+      - name: Check same-size file conflicts and original evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -25,36 +25,31 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('inventory-owner-changes-1'));
-            const csv=(name,rows)=>({name,mimeType:'text/csv',buffer:Buffer.from(['Path,Bytes,Owner',...rows].join('\n'))});
-            await p.setInputFiles('#choose',[csv('A.csv',['Finance/a,100,West','Finance/b,300,Finance','Reports/c,120,East','Logs/log,3,Ops']),csv('B.csv',['Reports/c,120,','Finance/b,300,','Finance/a,400,East','New/x,8,HR'])]);
+            assert.ok((await p.content()).includes('inventory-reported-checksums-1'));
+            const csv=(name,rows)=>({name,mimeType:'text/csv',buffer:Buffer.from(['Path,Bytes,SHA256',...rows].join('\n'))});
+            const a='a'.repeat(64),b='b'.repeat(64);
+            await p.setInputFiles('#choose',[csv('A.csv',['Finance/a,100,'+a,'Finance/b,300,'+a,'Logs/log,3,']),csv('B.csv',['Logs/log,3,','Finance/b,300,'+b,'Finance/a,100,'+a])]);
             const picks=p.locator('[data-own^="dxPick:"]');
             await picks.nth(1).waitFor();
             await picks.nth(0).click();await picks.nth(1).click();
             await p.locator('[data-own="dxStudy"]').click();
-            const act=k=>p.locator('[data-own="listed'+k+'"]').first().click();
-            await act('Owners:0');
-            const panel=p.locator('#listedResult');
-            if((await panel.locator('[data-own="listedSource:0"]').innerText()).includes('B.csv'))await act('Swap:0');
-            assert.equal(await panel.locator('.od-lost .od-n').innerText(),'2');
-            await act('OwnerCategory:changed');
-            assert.match(await panel.innerText(),/West/);
-            assert.match(await panel.innerText(),/East/);
-            await act('OwnerA:0');
-            assert.match(await p.locator('#listingSource').innerText(),/West/);
-            await p.keyboard.press('Escape');
-            await p.setViewportSize({width:390,height:850});
-            await act('OwnerB:0');
-            assert.match(await p.locator('#listingSource').innerText(),/East/);
-            await p.keyboard.press('Escape');
-            const q=p.locator('#dxQuestion');
-            await q.fill('Which files lost their owner label under "Finance/"?');await q.press('Enter');
-            assert.equal(await panel.locator('.od-row').count(),1);
-            assert.match(await panel.innerText(),/Finance/);
-            assert.ok(await panel.locator('.owner-delta').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await act('OwnerBack:0');
-            assert.equal(await panel.locator('.od-lost .od-n').innerText(),'1');
+            const act=k=>p.locator('[data-own="listedArrival'+k+'"]').click();
+            await act(':0');await act('Run:0');
+            const panel=p.locator('.iar-results');
+            assert.match(await panel.innerText(),/1 listing needs review/);
+            await act('Filter:conflict');
+            await panel.locator('.iar-hdet summary').click();
+            assert.match(await panel.innerText(),/Finance\/b/);
+            assert.deepEqual((await panel.locator('.iar-hdet code').allTextContents()).sort(),[a,b]);
+            for(const role of ['Source','Destination']){
+              await panel.locator('[data-own^="listedArrival'+role+':"]').click();
+              assert.match(await p.locator('#detail[open] #listingSource').innerText(),/Finance\/b/);
+              await p.keyboard.press('Escape');
+            }
+            await p.setViewportSize({width:390,height:840});
+            await act('Filter:unverified');assert.match(await panel.innerText(),/Logs\/log/);
+            await act('Filter:agree');assert.match(await panel.innerText(),/Finance\/a/);
             assert.deepEqual(errors,[]);
-            console.log('Verified owner categories, original rows on both sides, mobile scoped Ask and return.');
+            console.log('Verified checksum comparison, both original records and mobile filters.');
           } finally { await browser.close(); }
           JS
