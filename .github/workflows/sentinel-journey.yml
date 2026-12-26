@@ -1,4 +1,4 @@
-name: Check all demo controls on laptop phone and offline
+name: Verify integrated routes and exports online and in installed offline mode
 on:
   push:
     branches: [codex/genome109-integrated-sentinel-20261226]
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [audit-demo, demo-offline, demo-phone]
+        scenario: [check-sentinel, sentinel-offline, check-offline, check-workspace, atlas-check]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

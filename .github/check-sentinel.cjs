@@ -5,6 +5,7 @@ const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const { readFile } = require('node:fs/promises');
 const base = process.argv[2];
+const offline = process.env.CHECK_SENTINEL_OFFLINE === '1';
 const hash = view => view === 'home' ? '#sentinel' : '#sentinel-' + view;
 const sources = {docs:['R01','R02','R03'], nas:['R04','R05','R06'], archive:['R07','R08','R09'], ops:['R10','R11','R12']};
 const records = Object.values(sources).flat();
@@ -17,8 +18,28 @@ const questions = {
 };
 
 async function audit(browser, width, height) {
-  const page = await browser.newPage({viewport:{width,height}, hasTouch:width < 600,
-    serviceWorkers:'block', acceptDownloads:true, reducedMotion:'reduce'});
+  const context = await browser.newContext({viewport:{width,height}, hasTouch:width < 600,
+    serviceWorkers:offline ? 'allow' : 'block', acceptDownloads:true, reducedMotion:'reduce'});
+  if (offline) {
+    // Prepare once per fresh profile. The page being tested never opens while online.
+    const setup = await context.newPage();
+    await setup.goto(base + '#mine');
+    if (new URL(base).protocol === 'http:') {
+      await setup.evaluate(() => navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(() => true));
+    }
+    await setup.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated',
+      null, {timeout:60000});
+    await setup.close();
+    await context.setOffline(true);
+  }
+  const page = await context.newPage();
+  async function offlineLoad(route, first=false) {
+    const response = first ? await page.goto(base + route) : await page.reload();
+    assert.ok(response?.fromServiceWorker() && response.status() === 200, 'Missing cached document ' + route);
+    assert.equal(page.url(), base + route);
+    assert.equal(await page.evaluate(() => navigator.onLine), false);
+    console.log('Verified offline', width, route, first ? 'cold start' : 'reload');
+  }
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -125,7 +146,18 @@ async function audit(browser, width, height) {
     }
   }
   try {
+    if (offline) {
+      await offlineLoad('#sentinel', true);
+      await check('home');
+      for (const view of ['home','project','ask','radar','atlas','ai','data']) {
+        await open(view);
+        await offlineLoad(hash(view));
+        await check(view);
+        await scope('button').first().waitFor();
+      }
+    }
     await page.goto(base + '#case-3');
+    if (offline) await offlineLoad('#case-3');
     await entry.waitFor();
     await page.evaluate(() => document.fonts.ready);
     await entry.click();
@@ -366,6 +398,7 @@ async function audit(browser, width, height) {
       if (await menu.isVisible() && await menu.getAttribute('aria-expanded') !== 'true') await menu.click();
       await page.locator('#gnav [data-nav="' + key + '"]').click();
       await page.waitForURL(base + '#' + key);
+      if (offline) await offlineLoad('#' + key);
       await page.locator('#gnav [data-nav="' + key + '"][aria-current="page"]').waitFor({state:'attached'});
       await workspace.waitFor({state:'detached'});
       if (key === 'download') await page.locator('#cxPage [data-os="mac"]').waitFor();
@@ -381,7 +414,7 @@ async function audit(browser, width, height) {
     console.error('Sentinel', width, phase, page.url(), errors);
     throw error;
   } finally {
-    await page.close();
+    await context.close();
   }
 }
 
