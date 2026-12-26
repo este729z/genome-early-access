@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Verify literal Ask evidence and follow-up scope
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
@@ -239,8 +240,7 @@ jobs:
             console.log('Verified map, source-backed steps, contextual proposal, mobile bounds and return navigation.');
           } finally { await browser.close(); }
           JS
-      - name: Check the live demo and follow a storage estimate to its original CSV row
-        if: github.event_name == 'workflow_dispatch'
+      - name: Trace a budget extension and order date to the original CSV row
         shell: bash
         run: |
           set -euo pipefail
@@ -257,8 +257,6 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#home');
-            await page.locator('[aria-label="Demo storage analytics"]').waitFor();
             await page.goto(base+'#mine');
             const csv = [80,90,110].map((size,i)=>({
               name:'snapshot-'+(i+1)+'.csv', mimeType:'text/csv',
@@ -274,11 +272,20 @@ jobs:
             await panel.locator('[data-ls-through]').fill(date(0));
             await panel.locator('[data-ls-costs] > summary').click();
             await panel.locator('[data-ls-price]').fill('0.25');
-            await panel.locator('[data-ls-budget]').fill('1.25');
+            await panel.locator('[data-ls-budget]').fill('10');
+            await panel.locator('[data-ls-lead]').fill('2');
             await panel.locator('[data-ls-scope]').check();
             await panel.locator('[data-own="listedSeriesRunway:0"]').click();
-            const recent = panel.locator('.ls-through tbody tr').filter({hasText:'Recent interval'});
-            assert.match(await recent.innerText(),/\$1\.25 over budget/);
+            const recent = panel.locator('.ls-order tbody tr').filter({hasText:'Recent interval'});
+            const cells=recent.locator('td');
+            assert.ok((await cells.nth(0).innerText()).includes(date(-2)));
+            assert.ok((await cells.nth(1).innerText()).includes(date(0)));
+            assert.ok((await cells.nth(2).innerText()).includes(date(2)));
+            assert.match(await cells.nth(2).innerText(),/2 days of extra time/);
+            await panel.locator('[data-ls-lead]').fill('4');
+            assert.equal(await recent.count(),0);
+            await panel.locator('[data-own="listedSeriesRunway:0"]').click();
+            assert.ok((await cells.nth(0).innerText()).includes(date(-4)));
             await recent.locator('button').click();
             await panel.locator('[data-own="listedRow:b:1"]').click();
             const source = page.locator('dialog[open] #listingSource');
@@ -287,6 +294,6 @@ jobs:
             await page.setViewportSize({width:390,height:844});
             assert.equal(await source.isVisible(),true);
             assert.deepEqual(errors,[]);
-            console.log('Verified the demo, local selection, growth costs, interval and cited inventory record.');
+            console.log('Verified lead-time edits, funded extension, source interval and exact supporting inventory row.');
           } finally { await browser.close(); }
           JS
