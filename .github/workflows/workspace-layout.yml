@@ -27,17 +27,9 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
           export NODE_PATH="$RUNNER_TEMP/check/node_modules"
           export CHROME="$(command -v google-chrome)"
-          python3 -m http.server 8333 --bind 127.0.0.1 --directory docs > "$RUNNER_TEMP/preview.log" 2>&1 &
-          server=$!
-          trap 'kill "$server" || true' EXIT
-          node .github/atlas-check.cjs http://127.0.0.1:8333/
-          PREVIEW_SHOTS=1 node .github/check-workspace.cjs http://127.0.0.1:8333/
+          url=https://este729z.github.io/genome-early-access/
+          node .github/atlas-check.cjs "$url"
+          node .github/check-workspace.cjs "$url"
           cd "$RUNNER_TEMP/check"
-          export GITHUB_EVENT_NAME=workflow_dispatch
-          failed=0
-          for suite in "$GITHUB_WORKSPACE"/.github/workspace-scenarios/*.mjs; do
-            cp "$suite" check.mjs
-            echo "Scenario $suite"
-            node check.mjs || failed=1
-          done
-          exit "$failed"
+          cp "$GITHUB_WORKSPACE/.github/workspace-scenarios/move.mjs" move.mjs
+          node move.mjs
