@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Verify evidence after extending a proposed move and undo the change
+      - name: Check destination risks from Atlas through copy order
         shell: bash
         run: |
           set -euo pipefail
@@ -95,44 +95,39 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('Schedule.txt','MoveScope. See Plan.txt.'),file('Plan.txt','Read Budget.txt and Terms.txt.'),file('Budget.txt','Price.'),file('Terms.txt','Payment terms.')]);
+            await page.setInputFiles('#choose',[file('Schedule.txt','MoveScope. See CON.txt.'),file('CON.txt','Reference content.'),file('Other.txt','Unrelated.')]);
             await page.locator('#gnav [data-nav="atlas"]').click();
             await page.locator('#find').fill('MoveScope');
             await page.locator('[data-own="dxOutside"]').click();
-            const panel=page.locator('#dxOutsideResults [data-move-preview]');
-            const add=panel.locator('[data-own^="dxOutsideTry:"]');
-            await add.first().waitFor();
-            assert.equal(await add.count(),1);
-            await add.first().click();
-            assert.equal(await add.count(),2);
-            const proof=panel.locator('.mvb-proof').filter({hasText:'New links to check'});
-            await proof.locator('summary').click();
-            assert.equal(await proof.locator('li').count(),2);
-            await proof.locator('li').filter({hasText:'Budget.txt'}).locator('button').click();
-            const source=page.locator('#detail[open]');
-            await source.waitFor();
-            assert.match(await source.locator('#proof-title').innerText(),/Plan\.txt/);
-            assert.match((await source.locator('mark').allTextContents()).join(''),/Budget\.txt/);
-            await page.keyboard.press('Escape');
+            const box=page.locator('#dxOutsideResults');
+            const click=async action=>box.locator('[data-own="dxOutside'+action+'"]').click();
+            await box.locator('[data-own^="dxOutsideTry:"]').first().click();
+            await click('Targets:0');
             await page.setViewportSize({width:390,height:844});
-            assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await add.first().click();
-            await add.first().click();
-            assert.equal(await add.count(),0);
-            assert.equal(await panel.locator('.mvb-proof li').count(),3);
-            const between=panel.locator('.mvb-proof').filter({hasText:'Links between files added'});
-            await between.locator('summary').click();
-            await between.locator('li').filter({hasText:'Terms.txt'}).locator('button').click();
-            await source.waitFor();
-            assert.match((await source.locator('mark').allTextContents()).join(''),/Terms\.txt/);
+            const targets=box.locator('[data-move-targets]');
+            console.log(await targets.innerText());
+            assert.ok(await targets.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await click('Issues:0');
+            const issues=box.locator('[data-move-issues]');
+            assert.match(await issues.innerText(),/Windows reserved device name/);
+            await issues.locator('button').first().click();
+            await page.locator('#detail[open]').waitFor();
+            assert.match(await page.locator('#proof-title').innerText(),/CON\.txt/);
             await page.keyboard.press('Escape');
-            await panel.locator('[data-own="dxOutsideUndo:0"]').click();
-            assert.equal(await add.count(),1);
-            await panel.locator('[data-own="dxOutsideReset:0"]').click();
-            assert.equal(await panel.locator('.mvb-proof').count(),0);
-            assert.equal(await page.locator('#find').inputValue(),'MoveScope');
+            await click('Undo:0');
+            assert.equal(await targets.locator('button').count(),0);
+            await box.locator('[data-own^="dxOutsideTry:"]').first().click();
+            await click('Targets:0');
+            await click('Plan:2');
+            await page.locator('#waveForm input').fill('1');
+            await page.locator('#waveForm button').click();
+            const result=page.locator('#waveResult');
+            await result.locator('.mdpw').first().waitFor();
+            console.log((await result.innerText()).slice(0,350));
+            assert.match(await page.locator('#dxAskSelected label').innerText(),/2 files/);
+            assert.doesNotMatch(await result.innerText(),/Other\.txt/);
             assert.deepEqual(errors,[]);
-            console.log('Move preview exposed two new links, reopened the exact mention, and preserved filters through undo/reset.');
+            console.log('Destination comparison, original file, undo and Linux copy order passed.');
             }
           } finally { await browser.close(); }
           JS
