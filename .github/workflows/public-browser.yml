@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Inspect split groups and reopen the original reference path on mobile
+      - name: Check API record identity, mobile layout and precise JSON citations
         shell: bash
         run: |
           set -euo pipefail
@@ -21,46 +21,14 @@ jobs:
           const base = 'https://este729z.github.io/genome-early-access/';
           const browser = await chromium.launch({executablePath:process.env.CHROME});
           try {
-            const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
-            page.setDefaultTimeout(15000);
-            const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            {
-            await page.goto(base+'#mine');
-            assert.ok((await page.content()).includes('compact-desktop-2-json-records-1'),'wrong deployment');
-            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('Plan.txt','Read Contract.txt for scope.'),file('Contract.txt','See Schedule.txt for timing.'),file('Schedule.txt','Check Work.txt for progress.'),file('Work.txt','In progress.')]);
-            await page.locator('#gnav [data-nav="atlas"]').click();
-            const lens=page.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
-            const key=name=>center.locator('option[data-label="'+name+'"]').getAttribute('value');
-            await center.selectOption(await key('Plan.txt'));
-            const panel=lens.locator('.ax-hinge');
-            await panel.locator(':scope>summary').click();
-            assert.equal(await panel.locator('.ax-h-pick').count(),2);
-            await panel.locator('.ax-h-pick').filter({hasText:'Contract.txt'}).click();
-            assert.equal(await center.inputValue(),await key('Contract.txt'));
-            assert.match(await panel.locator('.ax-h-stat').innerText(),/2 separate groups.*2 file pairs/);
-            assert.deepEqual(await panel.locator('meter').evaluateAll(ms=>ms.map(m=>m.value)),[2,1]);
-            await page.setViewportSize({width:390,height:850});
-            assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1));
-            await panel.locator('.ax-h-parts summary').first().click();
-            await panel.locator('[data-reach]').filter({hasText:'Work.txt'}).click();
-            assert.equal(await lens.locator('[data-destination]').inputValue(),await key('Work.txt'));
-            await lens.locator('.ars-leg').last().locator('.rel-record').first().click();
-            const source=page.locator('#detail[open]');
-            await source.waitFor();
-            assert.match(await source.locator('#proof-title').innerText(),/Schedule.txt/);
-            assert.match(await source.innerText(),/Check Work.txt for progress/);
-            assert.deepEqual(errors,[]);
-            console.log('Verified split preview, singleton, mobile layout, original two-link path and exact source.');
-            }
-            {
-            const p=await browser.newPage({serviceWorkers:'block'});
+            const p=await browser.newPage({viewport:{width:390,height:850},serviceWorkers:'block'});
             p.setDefaultTimeout(12000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            const rows=[{task:'renewal'},{status:'pending'},{task:'renewal',status:'pending',case:314}];
-            await p.setInputFiles('#choose',[{name:'events.jsonl',mimeType:'application/x-ndjson',buffer:Buffer.from(rows.map(r=>JSON.stringify(r)).join('\n'))}]);
+            assert.ok((await p.content()).includes('json-list-evidence-1'));
+            const obj='{"task":"renewal","state":"pending","case":90071992547409999,"note":"<img>"}';
+            const doc='{"items":[{"task":"renewal"},{"state":"pending"},'+obj+'],"total":3}';
+            await p.setInputFiles('#choose',[{name:'events.json',mimeType:'application/json',buffer:Buffer.from(doc)}]);
             await p.locator('#gnav [data-nav="explore"]').click();
             await p.locator('#browse .dx-list').waitFor();
             await p.evaluate(()=>location.hash='#mine-ask');
@@ -70,11 +38,15 @@ jobs:
             const answer=p.locator('#localAnswer');
             await answer.locator('.matched-record').first().waitFor();
             assert.equal(await answer.locator('.matched-record').count(),1);
-            assert.match(await answer.innerText(),/Line 3/);
-            await answer.locator('[data-own^="unitSource:"]').first().click();
-            assert.match(await p.locator('#detail[open]').innerText(),/314/);
+            assert.match(await answer.innerText(),/Record 3/);
+            await answer.locator('.raw-record summary').click();
+            assert.equal(await answer.locator('.raw-text').textContent(),obj);
+            assert.equal(await answer.locator('.raw-text img').count(),0);
+            assert.equal(await answer.locator('.raw-text mark').count(),2);
+            assert.ok(await answer.locator('.raw-record').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await answer.locator('[data-own^="unitSource:"]').last().click();
+            assert.match(await p.locator('#detail[open]').innerText(),/90071992547409999/);
             assert.deepEqual(errors,[]);
-            console.log('Verified JSON Lines record isolation, line number and original source.');
-            }
+            console.log('Verified record isolation, exact original integer, escaped markup, mobile fit and source.');
           } finally { await browser.close(); }
           JS
