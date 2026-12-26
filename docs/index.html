@@ -4175,6 +4175,8 @@ button.atlas-chip:hover{border-color:var(--ink)}
 #inventoryStudyResult .invx-bar{flex:1 0 100%}
 #inventoryStudyResult bdi{overflow-wrap:anywhere;white-space:pre-wrap}
 
+.cxMap{--t:#0f766e;font:14px/1.45 system-ui,sans-serif;color:#1f2a2e;background:#fff;border:1px solid #cfe6e2;border-radius:10px;padding:16px;max-width:760px}.cxMap h3{margin:0 0 4px;font-size:16px;color:var(--t)}.cxMap>p{margin:0 0 12px;color:#4a5a5e}.cxMap-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.cxMap-g label{display:flex;flex-direction:column;margin-bottom:4px}.cxMap small{color:#56666a;font-size:12px}.cxMap select{width:100%;min-height:36px;padding:6px 8px;border:1px solid #b9d3cf;border-radius:6px;background:#fff;font:inherit;color:inherit}.cxMap :focus-visible{outline:2px solid var(--t);outline-offset:2px}.cxMap-c{display:flex;gap:8px;align-items:flex-start;margin:14px 0;padding:10px;background:#e6f4f2;border-radius:8px}.cxMap-c input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:var(--t)}.cxMap-a{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cxMap button{min-height:36px;padding:8px 16px;border:0;border-radius:6px;background:var(--t);color:#fff;font:inherit;font-weight:600;cursor:pointer}.cxMap button:hover{background:#115e59}.cxMap [role=status]{margin:0;font-size:13px;color:#134e4a}
+#cxPage #cxReport{position:static;display:block;opacity:1;max-width:100%;width:100%;height:auto;padding:.6rem 0}#cxPage .cxMap :is(label,p,h3){color:#123c42}#cxPage .cxMap select{min-width:0;max-width:100%;background:white;color:#153942}#cxPage .cxMap-g>div{min-width:0}
 .invSuffix{--a:#0d9488;--g:#34d399;--k:#e0f4ef;--c:#0f2e2a;--m:#46655f;--e:#c9e9e2;color:var(--c);background:#fbfffe;border:1px solid var(--e);border-radius:14px;padding:14px;font:14px/1.4 system-ui,sans-serif}@media(prefers-color-scheme:dark){.invSuffix{--a:#2dd4bf;--g:#6ee7b7;--k:#143c37;--c:#e2fbf6;--m:#9cc9c1;--e:#1f4d47;background:#0b1f1d}}.invSuffix h3{margin:0 0 4px;font-size:15px}.invSuffix .is-d{margin:0 0 10px;font-weight:600}.invSuffix ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.invSuffix .is-r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;text-align:start}.invSuffix button.is-r{cursor:pointer}.invSuffix button.is-r:hover{border-color:var(--e)}.invSuffix button.is-r:focus-visible{outline:2px solid var(--a);outline-offset:2px}.invSuffix .is-l{font-weight:600;overflow-wrap:anywhere;min-width:0}.invSuffix .v,.invSuffix .n,.invSuffix .is-x{color:var(--m)}.invSuffix .is-v{font-variant-numeric:tabular-nums}.invSuffix .is-t{flex:1 0 100%;height:8px;border-radius:9px;background:var(--k);overflow:hidden}.invSuffix .is-f{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--g),var(--a))}.invSuffix .is-x .is-f{background:var(--m)}.invSuffix .is-n{margin:10px 0 0;font-size:12px}.invSuffix .is-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media(forced-colors:active){.invSuffix .is-f{background:CanvasText}}
 .invSuffix .is-v{overflow-wrap:anywhere;min-width:0}.invSuffix h3,.invSuffix .is-d{color:var(--c)}
 .ldx{--bg:#fff;--fg:#1b1d22;--mu:#5d6370;--ln:#e2e5ea;--ch:#f4f6f8;--p:#1a7f4b;--n:#b4322f;--ac:#00786f;
@@ -8162,7 +8164,7 @@ async function objectAction(what){
  render();openFile(item,undefined,undefined,new Set([item.id]));
 }
 
-function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. For JSON object listings choose your storage provider below. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Remote sign-in, live discovery and server scans are not available in the browser. <a href="#download">Get the desktop app</a></p></div>'}
+function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. <a href="#connections-inventory">Match other column names</a>. For JSON object listings choose your storage provider below. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Remote sign-in, live discovery and server scans are not available in the browser. <a href="#download">Get the desktop app</a></p></div>'}
 let cxTip=null,cxFilter='',cxGroup='';
 function cxIcon(kind){
  const paths={
@@ -8220,6 +8222,7 @@ function cxSteps(p){
  const note=access[0];
  return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>Browser · '+h(note)+' · No remote sign-in</p></div></div>'+
  (power?'<p class="cx-status"><a href="#folders-top-0-2">Explore a simulated PowerScale investigation →</a> · Follow a design archive from storage growth to the files used by a test runner.</p>':'')+
+ ((inventory||power||['nas','smb','nfs','sftp','mount','postgres','https'].includes(p.id)||s3||p.id==='azure'||p.id==='gcs')?exportPicker():'')+
  objectImport(s3?'s3':p.id)+
  '<div class="cx-paths"><section class="cx-path"><h2>'+note+'</h2><p>'+local+'</p><div class="cx-actions">'+controls()+'</div></section>'+
  '<section class="cx-path"><h2>'+(p.kind?'Set up in GENOME Desktop':'Choose the share protocol')+'</h2><p>'+h(p.summary)+'</p><p>'+h(p.setup)+'</p>'+
@@ -8265,6 +8268,7 @@ function cxLeave(){
 }
 async function cxAction(what,key){
  if(!active()||one('cxPage')?.hidden)return;
+ if(what==='cxMapApply')return applyColumns();
  if(what.endsWith('ObjectList'))return objectAction(what);
  if(['cxLink','cxStopScan','cxDisconnect','cxRefresh','cxOpenSnapshot'].includes(what))return linkedAction(what);
  const provider=cxCatalog.find(q=>q.id===key);
@@ -24680,7 +24684,42 @@ function directoryInspector(n,list){
 
 if(typeof module!=='undefined'&&module.exports)module.exports.consolidationModel=consolidationModel;
 
-function inventorySummary(rows, compare, includeRecords) {
+function exportFields(head){
+ const aliases={
+  path:['path','full path','filepath','file path','fullpath','absolute path','pathname','object key','key','blob name','object path','file name with path'],
+  size:['bytes','size bytes','logical bytes','logical size bytes','logical size in bytes','content length','size in bytes','file size bytes','file size in bytes','length bytes','sizebytes'],
+  bucket:['container','bucket','container name','bucket name','share','share name','filesystem','file system','volume','namespace'],
+  kind:['entry type','file type','type','object type','kind','node type','file kind','entry kind','inode type']
+ };
+ const values=head.map(label=>label.trim().toLowerCase().replace(/[\s_.()-]+/g,' ').trim());
+ return Object.fromEntries(Object.entries(aliases).map(([field,names])=>{
+  const options=values.flatMap((name,i)=>names.includes(name)?[i]:[]);
+  return [field,options.length===1?options[0]:-1];
+ }));
+}
+
+function exportProblem(head,m){
+ if(!Array.isArray(head)||!m)return 'Choose a complete export.';
+ const columns=[m.path,m.size,m.bucket,m.kind];
+ if(columns.some(i=>!Number.isInteger(i)||i< -1||i>=head.length)||m.path<0||m.size<0)
+  return 'Choose both the full path and logical byte count.';
+ const used=columns.filter(i=>i>=0);
+ if(new Set(used).size!==used.length)return 'Choose a different column for each field.';
+ const raw=head[m.size].replace(/([kmgtpe])iB/gi,(_,k)=>' '+k.toLowerCase()+'ib ');
+ const name=raw.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[^a-z0-9]+/g,' ');
+ if(/%/.test(raw)||/\b(?:[kmgtpe]i?b|[kmgtpe]bytes?|(?:kilo|mega|giga|tera|peta|exa|kibi|mebi|gibi|tebi|pebi|exbi)bytes?|physical|allocated|allocation|blocks?|disk|compressed|sectors?|bits?|count|percent)\b/.test(name))
+  return 'Choose logical size in whole bytes. Allocated space, blocks and scaled units cannot be used.';
+ if(m.bucket<0&&exportFields(head).bucket>=0)return 'Include the location column to keep identical paths on different storage separate.';
+ return '';
+}
+function exportFileKind(v){
+ const value=v.trim().toLowerCase();
+ if(['file','regular','regular file','reg','f','object','blob','blockblob','appendblob','pageblob'].includes(value))return 'file';
+ if(['folder','directory','dir','d'].includes(value))return 'directory';
+ return 'other';
+}
+
+function inventorySummary(rows, compare, includeRecords, mapping) {
   "use strict";
   if (!Array.isArray(rows) || rows.length === 0 || !Array.isArray(rows[0])) return null;
   var PATH = ["path", "full path", "object key", "key", "blob name"];
@@ -24690,7 +24729,11 @@ function inventorySummary(rows, compare, includeRecords) {
   function norm(h) {
     return String(h).replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[\s_\-.]+/g, " ");
   }
-  for (var h = 0; h < width; h++) {
+  var ti=-1;
+  if(mapping){
+    if(header.some(v=>typeof v!=='string')||exportProblem(header,mapping))return null;
+    pi=mapping.path;si=mapping.size;ci=mapping.bucket;ti=mapping.kind;
+  }else for (var h = 0; h < width; h++) {
     if (typeof header[h] !== "string") return null;
     var n = norm(header[h]);
     if (PATH.indexOf(n) >= 0) { if (pi >= 0) return null; pi = h; }
@@ -24699,6 +24742,11 @@ function inventorySummary(rows, compare, includeRecords) {
   }
   if (pi < 0 || si < 0) return null;
 
+  // Explicit directory markers indicate a mixed export. Never count folder rollups as files.
+  const typeFields=header.flatMap((name,i)=>exportFields([name]).kind===0?[i]:[]);
+  const mixed=typeFields.filter(i=>rows.slice(1).some(r=>typeof r?.[i]==='string'&&exportFileKind(r[i])==='directory'));
+  if(mixed.length>1||mixed.length===1&&mapping&&ti!==mixed[0])return null;
+  if(mixed.length)ti=mixed[0];
   var excluded = [], cand = [], seen = new Map();
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i];
@@ -24713,6 +24761,9 @@ function inventorySummary(rows, compare, includeRecords) {
     var bad = false;
     for (var k = 0; k < width; k++) if (typeof r[k] !== "string") { bad = true; break; }
     if (bad) { excluded.push({ index: i, reason: "malformed_cell" }); continue; }
+    if(ti>=0&&exportFileKind(r[ti])!=='file'){
+      excluded.push({index:i,reason:exportFileKind(r[ti])==='directory'?'directory':'non_file'});continue;
+    }
     var p = r[pi], c = ci >= 0 ? r[ci] : "";
     if (p.trim() === "") { excluded.push({ index: i, reason: "blank_path" }); continue; }
     if (ci >= 0 && c.trim() === "") { excluded.push({ index: i, reason: "blank_container" }); continue; }
@@ -24836,7 +24887,7 @@ function inventoryNavigate(state,kind,n) {
 }
 
 if (typeof module !== "undefined" && module && module.exports) {
-  module.exports = { inventorySummary: inventorySummary, inventoryMatches, inventoryBreakdown, inventoryNavigate };
+  module.exports = { exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, inventoryBreakdown, inventoryNavigate };
 }
 
 function compareListings(a, b) {
@@ -25745,8 +25796,72 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { listingI
 function storageProfile(result,h){const g=Array.isArray(result&&result.groups)?result.groups:[],T=result&&typeof result.total==='bigint'?result.total:0n,n=x=>x.toLocaleString('en-US'),c=x=>Array.isArray(x.records)?x.records.length:0,f=k=>n(k)+(k===1?' file':' files'),p=b=>{if(T<=0n||b<=0n)return'0%';const v=Number(b*10000n/T)/100;return v<.01?'&lt;0.01%':v+'%'},B=b=>`<span class='is-t' aria-hidden='true'><span class='is-f${b>0n?' is-on':''}' style='width:${T>0n?Number(b*1000n/T)/10:0}%'></span></span>`,V=(b,k)=>`<span class='is-v'>${n(b)} bytes · ${f(k)} · ${p(b)}</span>`,S=`<section class='invSuffix' aria-label='Storage by filename suffix'><h3>Storage by file type</h3>`;if(!g.length)return S+`<p class='is-n'>No files to compare.</p></section>`;const t=g.slice(0,5),r=g.slice(5),a=t[0],sb=x=>x.reduce((s,y)=>s+y.bytes,0n),sk=x=>x.reduce((s,y)=>s+c(y),0);let o=t.map((x,i)=>`<li><button type='button' class='is-r' data-own='invStudyGroup:${i}'><span class='is-l'><span class='is-s'>Show files ending in </span><bdi>${x.extension==null?'(no suffix)':h(x.extension)}</bdi></span>${V(x.bytes,c(x))}${B(x.bytes)}</button></li>`).join('');if(r.length)o+=`<li class='is-r is-x'><span class='is-l'>Other ${n(r.length)} suffix${r.length===1?'':'es'}</span>${V(sb(r),sk(r))}${B(sb(r))}</li>`;const d=T>0n?`${a.extension==null?'Files with no suffix':`Files ending <bdi>${h(a.extension)}</bdi>`} use ${p(a.bytes)} of ${n(T)} bytes.`:`All ${f(sk(g))} total 0 bytes.`;return S+`<p class='is-d'>${d}</p><ol>${o}</ol><p class='is-n'>Grouped by filename ending, ignoring case. File contents were not used to identify types.</p></section>`}
 if(typeof module!=='undefined')module.exports={storageProfile};
 
+function columnForm(headers,example,suggestions,h){headers=headers||[];example=example||[];suggestions=suggestions||{};var n=headers.length,clip=function(v){v=v==null?'':String(v);return v.length>36?v.slice(0,35)+'…':v},sel=function(k,id,l,t,z){var s=suggestions[k];s=Number.isInteger(s)&&s>=0&&s<n?s:-1;var o=`<option value='-1'${s<0?' selected':''}>${z}</option>`;headers.forEach(function(x,i){var e=clip(example[i]);o+=`<option value='${i}'${i===s?' selected':''}>${i+1}. ${h(String(x==null?'':x))}${e?' — '+h(e):''}</option>`});return `<div><label for='${id}'><b>${l}</b><small>${t}</small></label><select id='${id}'>${o}</select></div>`};return `<section class='cxMap' aria-label='Storage export column mapping'><h3>Map storage export columns</h3><p>Totals use <strong>logical bytes</strong>. For mixed listings, choose the entry type column to exclude folder totals.</p><div class='cxMap-g'>${sel('path','mapPath','Full path','Object key or file path','— Choose column —')}${sel('size','mapSize','Logical size (bytes)','Raw byte count, not allocated or compressed','— Choose column —')}${sel('bucket','mapBucket','Bucket / namespace','Optional','— None —')}${sel('kind','mapKind','Entry type','Accept file, regular, object or blob entries','— None: file rows only —')}</div><label class='cxMap-c'><input type='checkbox' id='mapConfirm'><span>Size is in logical bytes, and the export lists file records only or the entry type column above excludes folders.</span></label><div class='cxMap-a'><button type='button' data-own='cxMapApply'>Apply mapping</button><p role='status' id='mapStatus' aria-live='polite'></p></div></section>`}
+const exportMappings=new WeakMap();
+function mappedColumns(file){
+ const saved=exportMappings.get(file);
+ return saved&&saved.text===file.text?saved.mapping:null;
+}
+function exportPicker(){
+ return '<section class="cx-path"><h2>Use an existing storage report</h2><label for="cxReport">Choose a CSV or TSV to match your columns</label><p>Keep your original headers. Up to 1,500 records, 32 columns and 128 KiB. Use full paths and logical byte counts.</p><input type="file" id="cxReport" accept=".csv,.tsv"><div id="cxColumns" tabindex="-1"></div></section>';
+}
+document.addEventListener('change',async e=>{
+ const input=e.target;
+ if(!active()||one('cxPage')?.hidden)return;
+ if(input.id==='cxReport'){
+  const file=input.files[0],box=one('cxColumns');
+  if(!file||!box)return;
+  input.value='';
+  const pending=box.pending={};
+  box.textContent='Checking the export…';
+  try{
+   if(!/\.(csv|tsv)$/i.test(file.name)||file.size>131072)throw Error();
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+   if(!box.isConnected||box.pending!==pending)return;
+   const rows=window.GenomeListingRows(text,/\.tsv$/i.test(file.name)?'\t':',');
+   if(text.includes('\0')||!rows||rows.length<2||rows[0].length<2)throw Error();
+   Object.assign(pending,{file,text,rows});
+   box.innerHTML='<p><bdi>'+h(file.name)+'</bdi> · '+(rows.length-1)+' records</p>'+columnForm(rows[0],rows[1],exportFields(rows[0]),h);
+   box.focus();
+  }catch{
+   if(box.isConnected&&box.pending===pending)box.textContent='Use a complete UTF-8 CSV or TSV with a header, one record per file and whole byte counts. Check the separator, quoting and size limits.';
+  }
+ }else if(['mapPath','mapSize','mapBucket','mapKind'].includes(input.id)){
+  one('mapConfirm').checked=false;one('mapStatus').textContent='';
+ }
+});
+async function applyColumns(){
+ const box=one('cxColumns'),pending=box?.pending;
+ if(!pending?.file||session)return;
+ const {rows,file,text}=pending;
+ const read=id=>Number(one(id).value);
+ const mapping={path:read('mapPath'),size:read('mapSize'),bucket:read('mapBucket'),kind:read('mapKind')};
+ const notice=one('mapStatus');
+ const problem=exportProblem(rows[0],mapping);
+ if(problem){notice.textContent=problem;return}
+ if(!one('mapConfirm').checked){notice.textContent='Confirm the size unit and file coverage before adding this export.';return}
+ const result=inventorySummary(rows,false,true,mapping);
+ if(!result){notice.textContent='Check the entry type column. Folder rows must be excluded before calculating totals.';return}
+ if(!result.accepted){
+  notice.textContent='No rows qualified. '+[...new Set(result.excluded.map(r=>listingReason(r.reason)))].join(' · ');return
+ }
+ box.pending=null;
+ cxLeave();await add([file]);
+ const entry=items.find(f=>f.file===file);
+ if(!entry||session||!active())return;
+ if(entry.text!==text||entry.coverage!=='full'||entry.searchText!=null&&entry.searchText!==text){
+  status='The full original table could not be confirmed. The column choices were not applied.';render();return
+ }
+ exportMappings.set(entry,{text,mapping});
+ render();openFile(entry,undefined,undefined,new Set([entry.id]));
+}
+function exportContext(header,mapping){
+ if(!mapping)return '';
+ const labels={path:'Path',size:'Logical bytes',bucket:'Location',kind:'File entries'};
+ return '<details><summary>Columns used</summary><dl>'+Object.entries(mapping).filter(([,i])=>i>=0).map(([k,i])=>'<dt>'+labels[k]+'</dt><dd>'+(i+1)+'. <bdi>'+h(header[i])+'</bdi></dd>').join('')+'</dl></details>';
+}
 function listingReason(reason){
- return ({malformed_width:'Unexpected number of fields',malformed_cell:'Unreadable field',blank_path:'Missing path',blank_container:'Missing bucket or container',duplicate_identity:'Repeated path in this location',negative_size:'Negative byte count',noncanonical_size:'Use a whole byte count without separators or units'})[reason]||'Check record';
+ return ({directory:'Folder total excluded',non_file:'Not a recognized file or object entry',malformed_width:'Unexpected number of fields',malformed_cell:'Unreadable field',blank_path:'Missing path',blank_container:'Missing bucket or container',duplicate_identity:'Repeated path in this location',negative_size:'Negative byte count',noncanonical_size:'Use a whole byte count without separators or units'})[reason]||'Check record';
 }
 function inventoryView(summary, esc) {
   const s = summary || {}, groups = s.groups || [], excl = s.excluded || [];
@@ -25792,7 +25907,9 @@ function objectReading(file){
  const r=typeof objectReadings==='undefined'?null:objectReadings.get(file);
  return r&&r.text===file.text?r:null;
 }
+function exportMap(file){return typeof mappedColumns==='function'?mappedColumns(file):null}
 function hasInventoryHeader(file){
+ if(exportMap(file))return true;
  if(objectReading(file))return true;
  return /^(CSV|TSV)$/.test(file.type)&&file.rows.length>=2&&!!inventorySummary([file.rows[0]]);
 }
@@ -25808,12 +25925,12 @@ function inventoryPanel(file){
   return '<p>Storage totals need the full listing. Choose a smaller, complete CSV or TSV export.</p>';
  const rows=listingRows(file);
  if(!rows)return '<p>Storage totals need a complete table. Use up to 1,500 records, 32 columns and 1,024 characters per cell. Check quoting and split larger listings by location.</p>';
- const summary=inventorySummary(rows,false,true);
- if(!summary)return '';
+ const summary=inventorySummary(rows,false,true,exportMap(file));
+ if(!summary)return '<p>Check the entry types before calculating totals. Use Connections → Inventory and metadata to review your columns.</p>';
  inventoryOpen={file,rows,entries:summary.entries};
  return '<details open id="listingReview"><summary>Storage by location · exported records</summary>'+(objectReading(file)?'<p>'+h(objectReading(file).provider)+' JSON · Compare only exports from the same storage and filters. Missing paths do not prove deletion.</p>':'')+'<p>In Explorer, select two exports for a comparison or 3–12 for storage history.</p>'+
   (summary.accepted?'<label>Find a path or bucket <input type="search" id="inventoryFilter" autocomplete="off" spellcheck="false" placeholder="Search accepted records"></label><div id="inventoryMatches" tabindex="-1" hidden></div>':'')+
-  inventoryView(summary,h)+'<div id="listingSource" tabindex="-1"></div></details>';
+  (exportMap(file)?exportContext(rows[0],exportMap(file)):'')+inventoryView(summary,h)+'<div id="listingSource" tabindex="-1"></div></details>';
 }
 function inventoryRecord(index){
  const current=inventoryOpen;
@@ -25879,7 +25996,7 @@ function inventoryStudy(action,query){
   panel.study=null;
   const q=query||{kind:arg};
   if(!['buckets','files','folders','extensions'].includes(q.kind))return;
-  const rows=listingRows(file),summary=rows&&inventorySummary(rows,true);
+  const rows=listingRows(file),summary=rows&&inventorySummary(rows,true,false,exportMap(file));
   if(!summary||(!summary.bucketed&&(q.kind==='buckets'||q.bucket!=null))){
    panel.textContent=summary?'This export has no bucket or container column. Try Largest folders.':'Use a complete CSV or TSV listing with up to 1,500 records. Shortened previews cannot establish totals.';
    panel.focus();return;
@@ -26008,7 +26125,7 @@ function listingAction(action,query=null,initialFilter=null){
    panel.textContent='Choose complete CSV or TSV listings with up to 1,500 records. Shortened previews cannot be compared.';
    panel.focus();return;
   }
-  const inputs=tables.map(rows=>inventorySummary(rows,true));
+  const inputs=tables.map((rows,i)=>inventorySummary(rows,true,false,typeof exportMap==='function'?exportMap(files[i]):null));
   if(!inputs.every(Boolean))return;
   const old=panel.comparison;
   const reverse=!!((query||kind==='listedMoves')&&old?.reverse&&old.files.every((file,i)=>file===files[i]));
@@ -26182,7 +26299,7 @@ function listingSeriesAction(action,files,panel) {
       panel.textContent='The selection changed. Compare the exports again.';return;
     }
     s={snapshot:files.map(f=>({item:f,id:f.id,file:f.file,type:f.type,text:f.text,searchText:f.searchText,path:f.path,coverage:f.coverage})),
-      files:files.slice(),inputs:files.map(f=>inventorySummary(listingRows(f),true)),page:0};
+      files:files.slice(),inputs:files.map(f=>inventorySummary(listingRows(f),true,false,typeof exportMap==='function'?exportMap(f):null)),page:0};
     panel.series=s;
   }
   const index=(v,a)=>/^\d+$/.test(v)&&Number(v)<a.length;
@@ -30467,7 +30584,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'storage-profile-1';
+  const expectedRelease = 'storage-export-map-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

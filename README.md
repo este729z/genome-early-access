@@ -106,6 +106,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 ## Using your own data
 
+**Already have a storage report?** [Match your columns](https://este729z.github.io/genome-early-access/#connections-inventory) to analyze logical bytes by path without editing the original CSV or TSV.
+
 **Where is storage concentrated?** Open a storage inventory and choose **Storage by file type** in the selected-file investigation. Follow a filename ending into folders and inspect the original records.
 
 **Inspect cloud storage without sharing credentials.** Choose [S3 or compatible](https://este729z.github.io/genome-early-access/#connections-s3), [Azure Blob](https://este729z.github.io/genome-early-access/#connections-azure) or [Google Cloud Storage](https://este729z.github.io/genome-early-access/#connections-gcs) in Connections. Select a saved ListObjectsV2, Azure CLI blob list or objects.list JSON file respectively. Review the names and sizes, choose **Analyze listing**, then select a record to inspect the source. Only exported metadata is analyzed locally. There is no remote sign-in, bucket scan or object download. Use complete ungrouped exports up to 128 KiB and 1,500 unique objects. Compare only matching scopes.
