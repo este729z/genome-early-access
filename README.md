@@ -172,3 +172,5 @@ Ask uses the same visible reference boundaries as Data Atlas for citation rankin
 Move previews keep links between added files available for review, even when no references cross the proposed boundary.
 
 **Compare destinations** in an Atlas move preview to see which Windows, macOS and Linux naming rules affect your proposed files. Inspect flagged paths, choose a destination and enter a copy window capacity to plan the order. If another investigation is open, confirm before replacing it. These checks do not test permissions or free space, and no files are copied.
+
+In **Data Atlas**, choose a file to see which files mention it and which files it mentions. Long names are shortened for display. Expand the file details for the full name and location. Open a mention to check the original passage before treating a reference as a dependency.
