@@ -4,6 +4,7 @@
 const {chromium}=require('playwright-core');
 const fs=require('node:fs');
 const base=process.argv[2],out=process.env.AUDIT_OUT;
+const offline=process.env.CHECK_DEMO_OFFLINE==='1', phone=process.env.CHECK_DEMO_PHONE==='1';
 async function main(){
  const browser=await chromium.launch({executablePath:process.env.CHROME});
  const records=[],errors=[],seen=new Set(),queue=[],coverage=[],external=new Set();
@@ -14,7 +15,7 @@ async function main(){
  const summary=()=>Object.fromEntries(['passed','review','blocked','error','inactive','linked'].map(state=>[state,records.filter(x=>x.state===state).length]));
  const save=()=>fs.writeFileSync(out,JSON.stringify({summary:summary(),coverage,records,errors,external:[...external]}));
  async function work(id){
-  const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:1360,height:900},reducedMotion:'reduce'});
+  const ctx=await browser.newContext({serviceWorkers:offline?'allow':'block',viewport:phone?{width:390,height:844}:{width:1360,height:900},reducedMotion:'reduce'});
   await ctx.route('**/*',r=>{
    const u=new URL(r.request().url());
    if(u.origin===new URL(base).origin)return r.continue();
@@ -24,6 +25,14 @@ async function main(){
   page.on('pageerror',e=>errors.push({route,error:e.message,stack:e.stack?.slice(0,290)}));
   page.on('dialog',async dialog=>{await dialog.dismiss()});
   await page.goto(base+'#home');
+  if(offline){
+    await page.evaluate(()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>true));
+    await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+    await ctx.setOffline(true);
+    const pageLoad=await page.reload();
+    if(!pageLoad.fromServiceWorker()||pageLoad.status()!==200)throw Error('Missing offline document');
+    console.log('Cold offline launch from service worker',id)
+  }
   await page.evaluate(()=>{
    let outbound='';
    document.addEventListener('click',e=>{
@@ -42,6 +51,7 @@ async function main(){
     const rows=[],routes=new Set();
     const reset=()=>{
       if(q('#detail')?.open)q('#detail').close();
+      if(route==='#home'||route==='#demo')demoDashboardFilters.delete(route);
       history.replaceState(null,'',route);
       window.dispatchEvent(new HashChangeEvent('hashchange'));
       for(const d of document.querySelectorAll('main details'))d.open=true;
@@ -62,7 +72,22 @@ async function main(){
         if(!x){result('review','Rebuilt page changed');continue}
        }
        openAncestors(x);
-       if(x.matches(':disabled,[aria-disabled=true]')){result('inactive','disabled');continue}
+       if(x.matches(':disabled,[aria-disabled=true]')){
+         if(x.hasAttribute('data-prev')){
+           const box=x.closest('[data-lens]');
+           const target=box?.querySelector('[data-shift]:not([disabled])');
+           if(target){
+            const start=box.querySelector('[data-center]')?.value;
+            click(target);
+            const back=box.querySelector('[data-prev]');
+            if(back&&!back.disabled&&box.querySelector('[data-center]')?.value!==start){
+             click(back);row.clicked=true;
+             result(box.querySelector('[data-center]')?.value===start?'passed':'error','Atlas back to '+start);continue
+            }
+           }
+         }
+         result('inactive','disabled');continue
+       }
        if(!x.getClientRects().length||getComputedStyle(x).visibility==='hidden'){result('inactive','hidden');continue}
        const pressed=x.matches('[aria-pressed=true],[aria-selected=true],[aria-current=page]'),to=x.dataset.to||href.replace(/^#/,'');
        const prevOpen=x.parentElement.open;
@@ -87,7 +112,9 @@ async function main(){
          const more=d.querySelector('[data-to]');
          if(more){const z=more.dataset.to;click(more);routes.add(location.hash);
            rows.push({route,slot:i,id:'open-related-source',clicked:true,state:location.hash==='#'+z?'passed':'error',detail:z})}
-         reset();click(controls()[i]);const close=q('#detail .close');
+         reset();const same=controls().find(el=>JSON.stringify(key(el))===JSON.stringify(initial[i]));
+         if(!same)throw Error('Evidence origin missing on return');
+         click(same);const close=q('#detail .close');
          if(close)click(close);
          if(d.open){result('error','Evidence did not close');continue}
          result('passed','Evidence '+to+' · '+title);continue;
@@ -106,6 +133,10 @@ async function main(){
        }
        if(dest!==route){routes.add(dest);result('passed',dest);continue}
        if(tag==='SUMMARY'&&x.parentElement.open!==prevOpen){result('passed','Disclosure toggled');continue}
+       if(x.hasAttribute('data-atlas-jump')){
+        const dest=({in:'.rel-in',out:'.rel-out',far:'.rel-ring'})[x.dataset.atlasJump];
+        result(document.activeElement.matches(dest)?'passed':'error','Atlas focus '+dest);continue
+       }
        if(pressed||q('main').innerHTML!==before||q('dialog[open]')||x===document.activeElement||x.matches(':checked')){
         result('passed',pressed?'Current selection':'Local change');continue
        }

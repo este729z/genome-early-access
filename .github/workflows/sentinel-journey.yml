@@ -1,4 +1,4 @@
-name: Follow the controls across every demo source and investigation
+name: Check all demo controls on laptop phone and offline
 on:
   push:
     branches: [codex/genome109-integrated-sentinel-20261226]
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: [audit-demo]
+        scenario: [audit-demo, demo-offline, demo-phone]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

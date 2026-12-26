@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'sentinel-2e6034e8e6c5';
+const RELEASE = 'sentinel-6e0f0843342d';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
