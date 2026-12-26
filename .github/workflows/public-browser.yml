@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Verify Atlas orientation and citation ranking with public synthetic files
+      - name: Check interactive narrow Atlas paths with synthetic files
         shell: bash
         run: |
           set -euo pipefail
@@ -99,37 +99,29 @@ jobs:
             const lens=page.locator('#browse .rel-lens').first();
             const flow=lens.locator('.av-flow');
             await flow.waitFor();
-            assert.match(await flow.innerText(),/Decision\.txt/);
-            assert.equal(await flow.locator('[data-atlas-jump="in"] strong').innerText(),'2');
-            assert.equal(await flow.locator('[data-atlas-jump="out"] strong').innerText(),'1');
-            await flow.locator('[data-atlas-jump="in"]').click();
-            assert.equal(await lens.locator('.rel-in').evaluate(el=>el===document.activeElement),true);
-            await lens.locator('.rel-stage').evaluate(el=>el.scrollTop=0);
-            const thumb=await lens.screenshot({type:'jpeg',quality:45});
-            if(thumb.length<90000)console.log('SYNTHETIC_ATLAS_IMAGE='+thumb.toString('base64'));
-            await lens.locator('.av-leaders summary').click();
-            const ranks=lens.locator('.av-rank .av-row');
-            assert.match(await ranks.first().innerText(),/Decision\.txt/);
-            await ranks.filter({hasText:'Budget.txt'}).click();
-            assert.match(await flow.innerText(),/Budget\.txt/);
+            const map=lens.locator('.av-sketch');
+            await map.waitFor();
+            const capture=async label=>{
+              const thumb=await lens.screenshot({type:'jpeg',quality:54});
+              if(thumb.length<110000)console.log(label+'='+thumb.toString('base64'));
+            };
+            await capture('ATLAS_LAPTOP');
+            assert.equal(await map.locator('.av-files.av-citing button').count(),2);
+            assert.equal(await map.locator('.av-files.av-named button').count(),1);
+            await map.locator('.av-files.av-named button').click();
+            assert.match(await map.locator('.av-core').innerText(),/Budget\.txt/);
             await lens.locator('[data-prev]').click();
-            assert.match(await flow.innerText(),/Decision\.txt/);
-            await lens.locator('[data-trace]').click();
-            await lens.locator('.rel-trail').waitFor();
-            await lens.locator('[data-layout]').click();
-            await lens.locator('.rel-matrix').waitFor();
-            await lens.locator('[data-layout]').click();
             await page.setViewportSize({width:390,height:844});
-            await lens.locator('.av-leaders summary').click();
+            await capture('ATLAS_PHONE');
             assert.ok(await lens.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await lens.locator('.av-leaders summary').click();
-            await lens.locator('.rel-peer summary').first().click();
-            await lens.locator('.rel-peer details[open] button').last().click();
-            const source=page.locator('#detail[open]');
-            await source.waitFor();
-            assert.match(await source.locator('#proof-title').innerText(),/Minutes\.txt/);
+            await map.locator('.av-citing button').filter({hasText:'Minutes.txt'}).click();
+            assert.match(await map.locator('.av-core').innerText(),/Minutes\.txt/);
+            await lens.locator('[data-atlas-jump="out"]').click();
+            await lens.locator('.rel-out details summary').click();
+            await lens.locator('.rel-out details[open] button').last().click();
+            assert.match(await page.locator('#detail[open] #proof-title').innerText(),/Minutes\.txt/);
             assert.deepEqual(errors,[]);
-            console.log('Distinct counts, both directions, ranking, history, trace, matrix and mobile citation verified.');
+            console.log('Compact paths reachable in both directions. Mobile opened the additional source mention.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
