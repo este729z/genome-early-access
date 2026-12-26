@@ -3508,6 +3508,8 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 .rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-hub,.ax-peer)>details[open] :is(code,kbd,samp){font-size:11px;color:var(--ax-muted);overflow-wrap:anywhere}
 .rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-wire{background-size:100% 2px} @container relmap (max-width:640px){.rel-lens .rel-stage:has(>.ax-hub.rel-hub){grid-template-columns:100%;grid-template-areas:'in' 'hub' 'out';gap:10px}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>:is(.rel-in,.ax-empty-in,.rel-out,.ax-empty-out){--mr:0;--ml:0}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank{padding-bottom:4px}.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-trunk,.ax-wire){display:none}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>strong{text-align:left}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank.rel-in::after{display:block;content:'↓';text-align:center;color:var(--ax-in)}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank.rel-out::before{display:block;content:'↓';text-align:center;color:var(--ax-out)}} @media (prefers-reduced-motion:reduce){.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-peer{transition:none}} @media (forced-colors:active){.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-hub,.ax-peer){border-color:CanvasText;border-image:none}}
 
+.rel-lens .ax-find{margin:.5rem 0;border:1px solid #1f4a55;border-radius:8px;background:#0d1b2e;color:#d8e6ec;font-size:.9rem}.rel-lens .ax-find>summary{cursor:pointer;padding:.6rem .75rem;font-weight:600;color:#7ff0c8;border-radius:8px}.rel-lens .ax-find>summary:hover{color:#b5f7df}.rel-lens .ax-find>summary:focus-visible{outline:2px solid #f5b942;outline-offset:2px}.rel-lens .ax-find-body{display:grid;gap:.4rem;padding:0 .75rem .75rem}.rel-lens .ax-find-label{display:grid;gap:.25rem}.rel-lens .ax-find-label>span{font-size:.75rem;color:#8fb3bf}.rel-lens .ax-find input{box-sizing:border-box;width:100%;min-height:2.5rem;padding:.4rem .6rem;font:inherit;font-size:16px;color:inherit;background:#081424;border:1px solid #2a6573;border-radius:6px}.rel-lens .ax-find input:focus-visible{outline:2px solid #f5b942;outline-offset:1px;border-color:#f5b942}.rel-lens .ax-find-count{margin:0;min-height:1em;font-size:.75rem;color:#8fb3bf}.rel-lens .ax-find-results{max-height:min(50vh,22rem);overflow:auto;overscroll-behavior:contain}.rel-lens .ax-find-list{display:grid;gap:2px;margin:0;padding:0;list-style:none}.rel-lens .ax-find-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .5rem;align-items:center;box-sizing:border-box;width:100%;min-height:2.5rem;padding:.4rem .55rem;font:inherit;color:inherit;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}.rel-lens .ax-find-row:hover{background:#13304a;border-color:#1f4a55}.rel-lens .ax-find-row:focus-visible{outline:2px solid #f5b942;outline-offset:1px;background:#13304a}.rel-lens .ax-find-name,.rel-lens .ax-find-folder,.rel-lens .ax-find-match{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rel-lens .ax-find-name{color:#e6f4f1}.rel-lens .ax-find-folder{max-width:14ch;font-size:.75rem;color:#7ff0c8}.rel-lens .ax-find-match{grid-column:1/-1;font-size:.75rem;font-family:ui-monospace,monospace;color:#f5b942}@media (max-width:480px){.rel-lens .ax-find-row{grid-template-columns:minmax(0,1fr)}.rel-lens .ax-find-folder{max-width:none}}@media (forced-colors:active){.rel-lens .ax-find-row{border-color:ButtonText}.rel-lens .ax-find-row:focus-visible{outline-color:Highlight}}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -33510,7 +33512,7 @@ function neighborhoodGraph(nodes,edges,focus,kind){
   view=connectionMatrix(nodes,edges,id,kind,0,key(saved.pair),key(saved.anchor));
  }
  if(!view){mode='map';view=neighborhoodView(nodes,edges,id,kind)}
- return '<section class="rel-lens" data-lens="'+kind+'" data-origin="'+id+'"'+(history.length?' data-history="'+history.join(',')+'"':'')+'>' + ('<header><label>Explore connections <select data-center aria-label="Choose a file to center the graph on">'+ranked.map(n=>'<option value="'+esc(String(n.id))+'" data-label="'+esc(n.name)+'" data-detail="'+esc(n.detail)+'"'+(n.id===id?' selected':'')+'>'+esc(atlasLabel(n,nodes)+' · '+(degree.get(n.id)||0)+((degree.get(n.id)||0)===1?' link':' links'))+'</option>').join('')+'</select></label><div class="rel-lens-actions" role="group" aria-label="Graph view"><button type="button" data-prev'+(history.length?'':' disabled')+'>Back</button><button type="button" data-layout aria-pressed="'+(mode==='matrix')+'">Connection matrix</button><button type="button" data-trace aria-pressed="'+(mode==='trace')+'">Trace paths</button></div></header>') +
+ return '<section class="rel-lens" data-lens="'+kind+'" data-origin="'+id+'"'+(history.length?' data-history="'+history.join(',')+'"':'')+'>' + ('<header><label>Explore connections <select data-center aria-label="Choose a file to center the graph on">'+ranked.map(n=>'<option value="'+esc(String(n.id))+'" data-label="'+esc(n.name)+'" data-detail="'+esc(n.detail)+'"'+(n.id===id?' selected':'')+'>'+esc(atlasLabel(n,nodes)+' · '+(degree.get(n.id)||0)+((degree.get(n.id)||0)===1?' link':' links'))+'</option>').join('')+'</select></label><div class="rel-lens-actions" role="group" aria-label="Graph view"><button type="button" data-prev'+(history.length?'':' disabled')+'>Back</button><button type="button" data-layout aria-pressed="'+(mode==='matrix')+'">Connection matrix</button><button type="button" data-trace aria-pressed="'+(mode==='trace')+'">Trace paths</button></div></header>') + (kind==='demo'?'':axFindPanel()) +
  '<template>'+edges.map(x=>'<i data-a="'+x.a+'" data-b="'+x.b+'" data-proof="'+x.proof+'" data-pos="'+(x.pos||0)+'"'+
   (x.quote?' data-hit="'+esc(x.quote.hit)+'" data-pre="'+esc(x.quote.pre||'')+'" data-post="'+esc(x.quote.post||'')+'" data-place="'+esc(x.quote.place||'')+'"':'')+'>'+esc(x.label)+'</i>').join('')+'</template>'+
  '<div class="rel-stage">'+view+'</div></section>';
@@ -34437,9 +34439,9 @@ function updateNeighborhood(ctl,box){
   proof.focus({preventScroll:true});proof.scrollIntoView({block:'nearest'});
   return;
  }
- const back=ctl.hasAttribute('data-prev'),id=back?history.pop():Number(ctl.dataset.shift??pick.value);
+ const back=ctl.hasAttribute('data-prev'),id=back?history.pop():Number(ctl.dataset.axPick??ctl.dataset.shift??pick.value);
  const previous=box.currentCenter??Number(box.dataset.origin);
- if(!nodes.some(n=>n.id===id)||previous===id&&!ctl.hasAttribute('data-shift'))return;
+ if(!nodes.some(n=>n.id===id)||previous===id&&!ctl.hasAttribute('data-shift')&&!ctl.hasAttribute('data-ax-pick'))return;
  if(!back&&previous!==id&&Number.isSafeInteger(previous))history.push(previous);
  trace?.setAttribute('aria-pressed','false');
  box.currentCenter=id;box.lensHistory=history.slice(-64);pick.value=String(id);
@@ -34481,6 +34483,112 @@ function navigateNeighborhood(event){
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{atlasLabel,atlasIdentity,atlasGroupSelection,atlasGroups,atlasGroupView,neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,atlasContext,matrixRegions,connectionMatrix,atlasRouteReading,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
 
 function askPathView(steps,h){const s=Array.isArray(steps)?steps:[];if(!s.length)return'';const n=s.length,e=v=>h(String(v??''));const li=s.map((x,i)=>{const c=Math.max(0,Math.floor(Number(x.count)||0)),f=e(x.from),t=e(x.to);return'<li><button type="button" class="apv-step" data-own="askPathEvidence:'+e(x.index)+'" title="'+f+' mentions '+t+'"><span class="apv-n" aria-hidden="true">'+(i+1)+'</span><span class="apv-sr">Citation '+(i+1)+' of '+n+': </span><span class="apv-rel"><span class="apv-f">'+f+'</span> <span class="apv-v">mentions</span> <span class="apv-f">'+t+'</span></span>'+(x.reverse?'<span class="apv-r"><span aria-hidden="true">\u21a9 </span>viewed in reverse</span>':'')+'<span class="apv-c">'+c+' captured passage'+(c===1?'':'s')+'</span><span class="apv-sr">. Go to supporting answer row.</span></button></li>'}).join('');const head='Evidence path \u00b7 '+n+' citation'+(n===1?'':'s');const body='<p class="apv-note">Select a link to read its supporting passages.</p><ol class="apv-list" role="list">'+li+'</ol>';return'<section class="apv" aria-label="'+head+'">'+(n>4?'<details class="apv-d"><summary class="apv-s">'+head+'</summary>'+body+'</details>':'<p class="apv-h">'+head+'</p>'+body)+'</section>'}
+
+
+function axSearchIndex(options){
+ return Array.from(options,o=>{
+  const full=o.dataset.label||'',folder=o.dataset.detail||'';
+  const name=axClean(full),dir=axClean(folder).replace(/\\/g,'/').replace(/\/+$/,'');
+  const path=(dir?dir+'/':'')+name;
+  return {id:Number(o.value),full,originalFolder:folder,folder:axParent(folder),label:o.textContent.replace(/ · \d+ links?$/,''),path,
+    key:path.toLowerCase(),base:name.toLowerCase()};
+ });
+}
+function axSearchHits(index,query){
+ const q=axClean(query).replace(/\\/g,'/').toLowerCase();
+ if(!q)return [];
+ const words=[...new Set(q.split(' '))];
+ const hits=[];
+ for(const row of index){
+  const rank=row.key===q||row.base===q?0:row.base.startsWith(q)?1:row.base.includes(q)?2:
+    row.key.includes(q)?3:words.every(t=>row.key.includes(t))?4:-1;
+  if(rank>=0)hits.push({row,rank});
+ }
+ return hits.sort((a,b)=>a.rank-b.rank).map(({row})=>row);
+}
+function axSearchPage(hits,query,offset){
+ const parts=axClean(query).replace(/\\/g,'/').toLowerCase().split(' ');
+ return hits.slice(offset,offset+8).map(row=>{
+  const visible=(row.label+' '+row.folder).toLowerCase();
+  const term=parts.find(w=>!visible.includes(w));
+  let match='';
+  if(term){
+   const units=axGraphemes(row.path);
+   const at=row.key.indexOf(term);
+   let cut=0,used=0;
+   while(cut<units.length&&used+units[cut].toLowerCase().length<=at)used+=units[cut++].toLowerCase().length;
+   const start=Math.max(0,cut-8),end=Math.min(units.length,start+36);
+   match=(start?'…':'')+units.slice(start,end).join('')+(end<units.length?'…':'');
+  }
+  return {...row,match};
+ });
+}
+
+function axFindPanel(){return '<details class="ax-find"><summary>Find a file</summary><div class="ax-find-body"><label class="ax-find-label"><span>Search by file or folder name</span><input type="search" data-ax-query maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><p class="ax-find-count" data-ax-count role="status" aria-live="polite" aria-atomic="true"></p><div class="ax-find-results" data-ax-results></div></div></details>';}
+function axFindRows(rows,esc){var lc=function(s){return String(s==null?'':s).toLowerCase();};var h=(rows||[]).map(function(r){var id=Number(r&&r.id);if(!Number.isFinite(id))return '';var full=String(r.full||r.label||''),label=String(r.label||full),folder=String(r.folder||''),m=String(r.match||'');if(m&&(lc(label).indexOf(lc(m))>-1||lc(folder)===lc(m)))m='';var aria=full+(r.originalFolder?', in '+r.originalFolder:'');return '<li><button type="button" class="ax-find-row" data-ax-pick="'+esc(String(id))+'" title="'+esc(aria)+'" aria-label="'+esc(aria)+'"><span class="ax-find-name">'+esc(label)+'</span>'+(folder&&!lc(label).endsWith(' · '+lc(folder))?'<span class="ax-find-folder">'+esc(folder)+'</span>':'')+(m?'<span class="ax-find-match">'+esc(m)+'</span>':'')+'</button></li>';}).join('');return h?'<ul class="ax-find-list" role="list">'+h+'</ul>':'';}
+
+function axFindEvent(event){
+ const panel=event.target.closest?.('.ax-find');
+ const box=panel?.closest('.rel-lens');
+ if(!box)return;
+ const input=panel.querySelector('[data-ax-query]'),results=panel.querySelector('[data-ax-results]');
+ const pick=box.querySelector('[data-center]');
+ if(!pick||!input||!results)return;
+ const close=()=>{panel.open=false;panel.querySelector('summary').focus()};
+ if(event.type==='keydown'){
+  if(event.isComposing||event.altKey||event.ctrlKey||event.metaKey)return;
+  const buttons=Array.from(results.querySelectorAll('[data-ax-pick]'));
+  if(event.key==='Escape'&&panel.open){event.preventDefault();close();return}
+  if(event.key==='Enter'&&event.target===input&&buttons.length){
+   event.preventDefault();
+   if(panel.axHits?.length===1)buttons[0].click();else buttons[0].focus();
+   return;
+  }
+  if(!['ArrowDown','ArrowUp'].includes(event.key)||!buttons.length)return;
+  const at=buttons.indexOf(event.target);
+  if(at<0&&event.target!==input)return;
+  event.preventDefault();
+  const next=at+(event.key==='ArrowDown'?1:-1);
+  (next<0?input:buttons[Math.min(next,buttons.length-1)]).focus();
+  return;
+ }
+ if(event.type==='click'&&event.target.closest('summary')){
+  if(!panel.open)requestAnimationFrame(()=>{if(panel.open)input.focus()});
+  return;
+ }
+ const trigger=event.target.closest('[data-ax-page],[data-ax-pick]');
+ if(event.type==='click'&&!trigger)return;
+ if(event.type==='input'&&event.target!==input)return;
+ if(!panel.axIndex)panel.axIndex=axSearchIndex(pick.options);
+ if(event.type==='input'){
+  panel.axQuery=input.value;
+  panel.axHits=axSearchHits(panel.axIndex,input.value);
+ }else if(panel.axQuery!==input.value)return;
+ const hits=panel.axHits||[];
+ if(trigger?.hasAttribute('data-ax-pick')){
+  const id=trigger.dataset.axPick;
+  const row=hits.slice(panel.axOffset,panel.axOffset+8).find(r=>String(r.id)===id);
+  const option=Array.from(pick.options).find(o=>o.value===id);
+  if(!row||!option||option.dataset.label!==row.full||option.dataset.detail!==row.originalFolder)return;
+  panel.open=false;
+  updateNeighborhood(trigger,box);
+  rememberLens(box);
+  pick.scrollIntoView({block:'nearest'});
+  return;
+ }
+ const offset=Number(trigger?.dataset.axPage||0);
+ if(!Number.isSafeInteger(offset)||offset<0||offset%8||offset>=hits.length&&offset!==0)return;
+ panel.axOffset=offset;
+ const rows=axSearchPage(hits,input.value,offset);
+ const nav=(n,label)=>'<button type="button" data-ax-page="'+n+'">'+label+'</button>';
+ results.innerHTML=axFindRows(rows,relationshipEscape)+(offset?nav(offset-8,'Previous'):'')+(offset+8<hits.length?nav(offset+8,'Next'):'');
+ results.scrollTop=0;
+ panel.querySelector('[data-ax-count]').textContent=!axClean(input.value)?'':!hits.length?'No matching files in this map.':
+  hits.length<=8?hits.length+(hits.length===1?' match':' matches'):(offset+1)+'–'+(offset+rows.length)+' of '+hits.length+' matches';
+ if(trigger)results.querySelector('[data-ax-pick]')?.focus();
+}
+
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{axSearchIndex,axSearchHits,axSearchPage,axFindRows,relationshipEscape});
 
 const conversations=[];
 function askView(){
@@ -34590,7 +34698,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-arrival-check-1';
+  const expectedRelease = 'atlas-search-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -34840,6 +34948,7 @@ const {gnReturn,gnNth,gnRestore,setLast:rememberPage}=createReturnFocus(main,loc
 // Keep each demo dashboard's filters through a source drill-down in this tab.
 document.addEventListener('click',event=>{if(!inspectTrend(event,rows,dates))GenomeCharts.interact(event)});
 for(const type of ['pointerover','pointerout','focusin','focusout'])document.addEventListener(type,GenomeCharts.highlight);
+for(const type of ['input','click','keydown'])document.addEventListener(type,axFindEvent);
 document.addEventListener('click',changeNeighborhood);
 document.addEventListener('change',changeNeighborhood);
 document.addEventListener('keydown',navigateNeighborhood);
