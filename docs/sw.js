@@ -1,23 +1,23 @@
 /* GENOME public browser workspace: static offline shell only.
- * Bump RELEASE whenever a deployed shell changes so a new complete offline
+ * Update browser/release.txt whenever a deployed shell changes so a new complete offline
  * snapshot can install. Online requests always use the live site.
  */
 'use strict';
 
-const RELEASE = '5d1ad1c-demo-investigations-1';
+const RELEASE = 'folder-difference-map-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
 const shell = [
-  'index.html',
-  'engineering.html',
-  'genome.svg',
-  'manifest.webmanifest',
-  'icons/genome-192.png',
-  'icons/genome-512.png',
-  'pdfjs/LICENSE',
-  'pdfjs/pdf.min.mjs',
-  'pdfjs/pdf.worker.min.mjs'
+  "index.html",
+  "engineering.html",
+  "genome.svg",
+  "manifest.webmanifest",
+  "icons/genome-192.png",
+  "icons/genome-512.png",
+  "pdfjs/LICENSE",
+  "pdfjs/pdf.min.mjs",
+  "pdfjs/pdf.worker.min.mjs"
 ];
 const staticURLs = new Set(shell.map(relative => new URL(relative, scope).href));
 const indexURL = new URL('index.html', scope).href;
