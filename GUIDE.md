@@ -159,7 +159,7 @@ At [Get desktop → Browser app](https://este729z.github.io/genome-early-access/
 
 ## Workspace navigation
 
-Open **Explorer** to choose a group of files, then **Investigations**, **History** or **AI Studio** to work with that selection. **Notebook** returns to pinned questions and evidence for this session. **Assessments** explains how to start a persistent assessment on desktop. Back and Forward switch sections without putting file names or questions in the URL. Closing or reloading the browser requires selecting your files again.
+Open **Explorer** to choose a group of files, then **Investigations**, **History** or **AI Studio** to work with that selection. In **Notebook**, search pinned questions and passages, then choose **Review** or **Inspect** to reach the original controls. Passages follow the active search scope. Pins disappear on reload. In **History**, pick a month to inspect last-modified timestamps for your Explorer selection, or all loaded files when nothing is selected. Choose a file to open it. These timestamps do not measure storage growth. For historical capacity, compare dated inventories. **Assessments** explains how to start a persistent assessment on desktop. Back and Forward switch sections without putting file names or questions in the URL. Closing or reloading the browser requires selecting your files again.
 
 ## Desktop preview guide
 

@@ -77,6 +77,8 @@ These images show the desktop application with fictional engineering data. [Reco
 
 The browser edition searches selected files locally. For connected storage, saved assessments and local AI, use the desktop edition.
 
+**[Notebook](https://este729z.github.io/genome-early-access/#mine-saved)** groups pinned questions and passages in this tab. **[History](https://este729z.github.io/genome-early-access/#mine-history)** groups files by modification month and opens the originals. Neither view uploads files or saves a permanent copy.
+
 ## Desktop availability
 
 **[Get GENOME for desktop](https://este729z.github.io/genome-early-access/#download)** · Check processor compatibility, first-launch downloads, recovery and release checksums. The two Ubuntu builds are unsigned, evaluation-only previews.

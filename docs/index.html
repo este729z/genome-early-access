@@ -4694,6 +4694,104 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 #cxPage .dl button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
 #cxPage .dl button[aria-pressed=true]::before{color:inherit}
 @media(prefers-color-scheme:dark){#cxPage .dl{color-scheme:dark;--ink:#eefaf7;--ink2:#c1dcde;--bg:#10272d;--mint:#18363c;--line:#41636a;--tqd:#85ead6}#cxPage .dl .dlHero{background:linear-gradient(115deg,#16443f,#123339)}}
+.nbDesk{--nbT:#0d4f4b;--nbM:#e3f6ef;--nbA:#1f8f72;--nbL:#e4ebe9;max-width:960px;margin:0 auto;padding:clamp(16px,3vw,28px);background:#fff;color:#1c2b2a;font:14px/1.45 system-ui,sans-serif;border:1px solid var(--nbL);border-radius:14px}
+.nbDesk *{box-sizing:border-box}
+.nbHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.nbDesk h2{margin:0;color:var(--nbT);font-size:22px}
+.nbLife{margin:4px 0 0;color:#5b6d6a;font-size:13px}
+.nbLinks{display:flex;gap:8px}
+.nbDesk a{color:var(--nbT);font-weight:600}
+.nbLinks a{padding:6px 12px;border:1px solid var(--nbL);border-radius:999px;text-decoration:none}
+.nbLinks a:hover{background:var(--nbM)}
+.nbStats{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:16px 0;padding:0}
+.nbStats li{padding:4px 10px;border-radius:999px;background:var(--nbM);color:var(--nbT);font-size:13px}
+.nbStats .nbStatWarn{background:#fff4e0;color:#8a5200}
+.nbTools{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;margin-bottom:18px}
+.nbTools label{grid-column:1/-1;font-weight:600;color:var(--nbT);font-size:13px}
+.nbDesk #nbSearch{width:100%;padding:9px 12px;border:1px solid #c9d6d3;border-radius:10px;font:inherit;background:#fff}
+.nbDesk #nbSearch:focus{outline:2px solid var(--nbA);outline-offset:1px;border-color:var(--nbA)}
+.nbDesk #nbCount{color:#5b6d6a;font-size:13px;white-space:nowrap}
+.nbGroup+.nbGroup{margin-top:18px}
+.nbGroup h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--nbT)}
+.nbN{padding:0 8px;border-radius:999px;background:var(--nbM);font-size:11px}
+.nbList{list-style:none;margin:0;padding:0;border:1px solid var(--nbL);border-radius:12px;overflow:hidden}
+.nbRow{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff}
+.nbRow+.nbRow{border-top:1px solid var(--nbL)}
+.nbRow:hover{background:#f7fcfa}
+.nbDesk [hidden]{display:none}
+.nbMain{flex:1;min-width:0;display:flex;flex-direction:column}
+.nbTitle{font-weight:600;overflow-wrap:anywhere}
+.nbMeta{color:#5b6d6a;font-size:12px}
+.nbOk,.nbWarn,.nbSel{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.nbOk{color:var(--nbA);background:var(--nbM)}
+.nbWarn{color:#8a5200;background:#fff4e0}
+.nbSel{color:var(--nbT);background:var(--nbM)}
+.nbAct{padding:6px 12px;border:1px solid var(--nbA);border-radius:8px;background:#fff;color:var(--nbT);font:inherit;font-weight:600;cursor:pointer}
+.nbAct:hover{background:var(--nbM)}
+.nbAct:focus-visible,.nbDesk a:focus-visible{outline:2px solid var(--nbA);outline-offset:2px}
+.nbEmpty,.nbNone{padding:24px;text-align:center;color:#5b6d6a;border:1px dashed #c9d6d3;border-radius:12px}
+.nbEmpty p{margin:4px 0}
+@media(max-width:560px){.nbRow{flex-wrap:wrap}
+.nbMain{flex-basis:100%}
+.nbTools{grid-template-columns:1fr}
+}
+#cxPage .nbDesk{width:100%;min-width:0}
+#cxPage .nbDesk [hidden]{display:none!important}
+#cxPage .nbDesk .nbHead,#cxPage .nbDesk .nbLinks{position:static;background:none;border:0;padding:0;height:auto;width:auto}
+#cxPage .nbDesk .nbLinks{display:flex}
+#cxPage .nbDesk button.nbAct{color:#0d4f4b}
+#cxPage .nbDesk .nbMain{overflow-wrap:anywhere;min-width:0}
+.gh-hist{--t:#0f5257;--t2:#e6f0f0;--m:#5b6b6d;background:#fff;color:#1c2526;font:13px/1.45 system-ui,-apple-system,sans-serif;padding:16px;border-radius:10px;box-shadow:0 1px 3px rgba(15,82,87,.08)}
+.gh-hist h2{margin:0 0 4px;font-size:16px;font-weight:600;color:var(--t)}
+.gh-hist .gh-note,.gh-hist .gh-more,.gh-hist .gh-empty{margin:0 0 12px;color:var(--m);font-size:12px}
+.gh-hist ul,.gh-hist ol{list-style:none;margin:0;padding:0}
+.gh-hist button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;border-radius:6px}
+.gh-hist button:focus-visible{outline:2px solid var(--t);outline-offset:1px}
+.gh-hist .gh-m{display:grid;grid-template-columns:84px 1fr 34px;align-items:center;gap:8px;padding:3px 6px}
+.gh-hist .gh-m:hover{background:var(--t2)}
+.gh-hist .gh-m[aria-pressed=true]{background:var(--t);color:#fff}
+.gh-hist .gh-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh-hist .gh-t{height:6px;background:var(--t2);border-radius:3px;overflow:hidden}
+.gh-hist .gh-x{background:none}
+.gh-hist .gh-b{display:block;height:100%;background:var(--t);border-radius:3px}
+.gh-hist [aria-pressed=true] .gh-t{background:rgba(255,255,255,.25)}
+.gh-hist [aria-pressed=true] .gh-b{background:#fff}
+.gh-hist .gh-n{text-align:right;font-variant-numeric:tabular-nums}
+.gh-hist .gh-sum{margin:12px 0 8px;padding-top:12px;border-top:1px solid var(--t2);color:var(--m)}
+.gh-hist .gh-sum strong{color:var(--t)}
+.gh-hist .gh-f>*{display:block;padding:7px 6px;border-bottom:1px solid #f0f4f4}
+.gh-hist .gh-f button:hover{background:var(--t2)}
+.gh-hist .gh-fn{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gh-hist .gh-fp,.gh-hist .gh-fm{display:block;font-size:11px;color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gh-hist .gh-fm{font-variant-numeric:tabular-nums}
+
+#cxPage .gh-hist{min-width:0}#cxPage .gh-hist button{overflow-wrap:anywhere}#cxPage .gh-hist h2{font-size:1.45rem}
+
+.gm-cmp{box-sizing:border-box;margin:.75rem 0;padding:.75rem 1rem;border:1px solid rgba(127,127,127,.35);border-radius:8px;font-size:.9rem;line-height:1.4;max-width:100%}
+.gm-cmp *{box-sizing:border-box}
+.gm-cmp-title{margin:0 0 .5rem;font-size:1rem;font-weight:600}
+.gm-cmp-wrap{overflow-x:auto}
+.gm-cmp-table{width:100%;border-collapse:collapse}
+.gm-cmp-table th,.gm-cmp-table td{padding:.35rem .5rem;text-align:left;vertical-align:top;border-bottom:1px solid rgba(127,127,127,.2)}
+.gm-cmp-table thead th{font-weight:600;white-space:nowrap}
+.gm-cmp-table td{font-variant-numeric:tabular-nums}
+.gm-cmp-ext{margin:0;padding:0;list-style:none}
+.gm-cmp-ext li{white-space:nowrap}
+.gm-cmp-ext code{font-size:.85em}
+.gm-cmp-na{opacity:.65;font-style:italic}
+.gm-cmp-note,.gm-cmp-con{margin:.6rem 0 0}
+.gm-cmp-actions{margin-top:.6rem}
+.gm-cmp-btn{font:inherit;padding:.35rem .75rem;border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+.gm-cmp-btn:hover{background:rgba(127,127,127,.15)}
+.gm-cmp-btn:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+@media (max-width:560px){.gm-cmp{padding:.6rem}
+.gm-cmp-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gm-cmp-table,.gm-cmp-table tbody,.gm-cmp-table tr,.gm-cmp-table th,.gm-cmp-table td{display:block;width:100%}
+.gm-cmp-table tr{padding:.4rem 0;border-bottom:1px solid rgba(127,127,127,.3)}
+.gm-cmp-table th,.gm-cmp-table td{border:0;padding:.15rem 0}
+.gm-cmp-table tbody th{font-weight:600}
+.gm-cmp-btn{width:100%}
+}
 
 .ga .fp-lead,.fp-pair,.fp-strip{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
 .ga .fp-lead{background:#fff;color:#102d39;padding:22px clamp(14px,2vw,30px);align-items:center;border-block:1px solid #dce6ea}
@@ -26855,6 +26953,8 @@ async function add(input){
 }
 function resetFilters(){releaseDirectories();clearTimeout(timer);searchOffsets=new WeakMap();kind=folder=query='';dups=false;count=50}
 function click(action){
+ if(/^(?:histMonth:(?:\d{6}|all|unknown)|histFile:\d+)$/.test(action))return inspectHistory(action);
+ if(/^(nbEvidence|nbPin):\d+$/.test(action))return inspectNotebook(action);
  if(/^ga(?:Mode|Lens|Rest|Clear|Ask|File|Page|Pick|Pin|Unpin|Slice|Cross|Cite|Focus|Back|Scope|Finding|Return):/.test(action))return personalAnalytics(action);
  if(/^changes(?:Filter|Page|File|Hit):/.test(action))return changeAction(action);
  if(action==='wavePause:0')return one('preflightResult')?.snapshot?.checkTicket?.toggle?.();
@@ -27395,6 +27495,118 @@ document.addEventListener('keydown',event=>{
  event.preventDefault();one('bizImpact')?.querySelector('.rel-entry button')?.click();
 });
 
+function notebookView(pins,entries,h){
+ var P=Array.isArray(pins)?pins:[],E=Array.isArray(entries)?entries:[];function sid(v){var n=typeof v==='number'?v:(typeof v==='string'&&/^\d+$/.test(v)?Number(v):NaN);return Number.isSafeInteger(n)&&n>=0?String(n):null}
+ function c(n,s,p){return n+' '+(n===1?s:p)}
+ function row(id,act,title,meta,status,btn){return '<li class="nbRow"><div class="nbMain"><span class="nbTitle">'+h(title)+'</span>'+(meta?'<span class="nbMeta">'+h(meta)+'</span>':'')+'</div>'+status+'<button type="button" class="nbAct" data-own="'+act+':'+id+'" aria-label="'+h(btn+': '+title)+'">'+h(btn)+'</button></li>'}var pr=[],sr=[],or=[],miss=0;P.forEach(function(p){var id=sid(p&&p.id);if(id===null)return;var q=String(p.question||'Untitled question'),m=Math.max(0,Math.floor(Number(p.missing)||0));if(m)miss++;pr.push(row(id,'nbPin',q,p.scopeLabel?String(p.scopeLabel):'',m?'<span class="nbWarn">'+c(m,'source','sources')+' missing</span>':'<span class="nbOk">Pinned</span>','Review'))});
+ E.forEach(function(e){var id=sid(e&&e.id);if(id===null)return;(e.selected?sr:or).push(row(id,'nbEvidence',String(e.name||'Untitled passage'),[e.place, String(e.excerpt||'').slice(0,180)].filter(Boolean).join(' · '),e.selected?'<span class="nbSel">Selected</span>':'','Inspect'))});var ps=sr.length+or.length,t=pr.length+ps;function g(k,ti,a){return a.length?'<section class="nbGroup" aria-labelledby="nbG'+k+'"><h3 id="nbG'+k+'">'+ti+' <span class="nbN">'+a.length+'</span></h3><ul class="nbList">'+a.join('')+'</ul></section>':''}return '<div class="nbDesk"><header class="nbHead"><div><h2>Notebook</h2><p class="nbLife">Kept in this tab only. Reloading or closing the page clears it. Passages follow the current search scope.</p></div><nav class="nbLinks" aria-label="Notebook sources"><a href="#mine-ask">Ask</a><a href="#mine-explore">Explore</a></nav></header><ul class="nbStats"><li><b>'+pr.length+'</b> '+(pr.length===1?'question':'questions')+'</li><li><b>'+ps+'</b> '+(ps===1?'passage':'passages')+'</li>'+(miss?'<li class="nbStatWarn"><b>'+miss+'</b> need scope check</li>':'')+'</ul><div class="nbTools"><label for="nbSearch">Search notebook</label><input id="nbSearch" type="search" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Filter by question, scope or passage"'+(t?'':' disabled')+'><span id="nbCount" role="status" aria-live="polite">'+c(t,'item','items')+'</span></div>'+(t?g(1,'Saved questions',pr)+g(2,'Selected passages',sr)+g(3,'Pinned passages',or)+'<p class="nbNone" hidden>No items match your search.</p>':'<div class="nbEmpty"><p>Nothing here yet.</p><p>Pin a question in <a href="#mine-ask">Ask</a> or pin a highlighted passage from a search answer.</p></div>')+'</div>'}
+function showNotebook(){
+ const page=one('cxPage');
+ if(!page||session)return false;
+ const pins=pinList(),entries=passageShelf.entries(items,previousScope?.ids);
+ page.innerHTML=notebookView(pins,entries,h);
+ one('cxHome').hidden=true;page.hidden=false;
+ const input=one('nbSearch'),status=one('nbCount');
+ if(input&&status)input.oninput=()=>{
+  const terms=input.value.trim().normalize('NFC').toLocaleLowerCase().split(/\s+/);
+  let count=0;
+  for(const row of page.querySelectorAll('.nbRow')){
+   const haystack=row.textContent.normalize('NFC').toLocaleLowerCase();
+   row.hidden=!terms.every(term=>haystack.includes(term));
+   if(!row.hidden)count++;
+  }
+  for(const group of page.querySelectorAll('.nbGroup')){
+   const visible=group.querySelectorAll('.nbRow:not([hidden])').length;
+   group.hidden=!visible;group.querySelector('.nbN').textContent=visible;
+  }
+  status.textContent=count?count+(count===1?' match':' matches'):'No matches. Try another word.';
+ };
+ return revealPlace(page);
+}
+function inspectNotebook(action){
+ const [kind,key]=action.split(':'),id=Number(key);
+ if(session||location.hash!=='#mine-saved'||!Number.isSafeInteger(id)||one('cxPage').hidden)return;
+ const pin=kind==='nbPin';
+ if(pin?!pinnedQuestions.has(id):!passageShelf.entries(items,previousScope?.ids).some(entry=>entry.id===id))return showNotebook();
+ renderEvidenceShelf();
+ const card=pin?one('pinnedQuestions')?.querySelector('[data-own="forgetQuestion:'+id+'"]')?.closest('li'):
+  one('evidenceShelf')?.querySelector('[data-own="evidenceOpen:'+id+'"]')?.closest('li,article');
+ if(!card)return showNotebook();
+ visitPersonal('ask');
+ const details=card.closest('details');
+ if(details)details.open=true;
+ revealPlace(card);
+}
+
+if(typeof module!=="undefined"&&module.exports)module.exports={notebookView};
+
+function historyViewPersonal(rows,h,sel){sel=sel==null?'all':String(sel);if(!/^(\d{6}|unknown|all)$/.test(sel))sel='all';
+ const E=s=>String(s==null?'':s).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';'),T=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s},V=r=>{const m=r.modified;if(typeof m!=='number'||!Number.isInteger(m))return null;
+ const d=new Date(m);if(isNaN(d))return null;
+ const y=d.getUTCFullYear();return y<1000||y>9999?null:d},K=r=>{const d=V(r);return d?d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0'):'unknown'},Z=b=>{b=Number(b);return isFinite(b)&&b>=0?b:0},B=n=>{const u=['B','KiB','MiB','GiB','TiB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return (i?n.toFixed(1):n)+' '+u[i]},N=n=>n+(n===1?' file':' files'),L=k=>k==='all'?'All months':k==='unknown'?'Unknown date':new Date(Date.UTC(+k.slice(0,4),+k.slice(4)-1,1)).toLocaleString('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
+ const list=(Array.isArray(rows)?rows:[]).filter(r=>r&&typeof r==='object'),g={};let tot=0;for(const r of list){const k=K(r),o=g[k]||(g[k]={n:0,b:0}),b=Z(r.bytes);o.n++;o.b+=b;tot+=b}
+ const all=Object.keys(g).filter(k=>k!=='unknown').sort().reverse(),ks=all.slice(0,12);if(/^\d{6}$/.test(sel)&&g[sel]&&!ks.includes(sel))ks.push(sel);if(g.unknown)ks.push('unknown');
+ const hid=all.filter(k=>!ks.includes(k)).length,max=Math.max(1,...ks.map(k=>g[k].n));
+ const btn=(k,n,b,w)=>`<li><button type='button' class='gh-m' data-own='histMonth:${k}' aria-pressed='${sel===k}' aria-label='${E(L(k)+': '+N(n)+', '+B(b))}'><span class='gh-l'>${E(L(k))}</span>${w==null?'<span class=\'gh-t gh-x\'></span>':`<span class='gh-t' aria-hidden='true'><span class='gh-b' style='width:${w}%'></span></span>`}<span class='gh-n'>${n}</span></button></li>`;
+ const bars=btn('all',list.length,tot,null)+ks.map(k=>btn(k,g[k].n,g[k].b,100*g[k].n/max)).join('');
+ const fs=list.filter(r=>sel==='all'||K(r)===sel),sb=fs.reduce((a,r)=>a+Z(r.bytes),0),top=fs.map(r=>[V(r),r]).sort((a,b)=>(b[0]?b[0].getTime():-1e16)-(a[0]?a[0].getTime():-1e16)).slice(0,30);
+ const items=top.map(([d,r])=>{const id=Number(r.id),ok=Number.isSafeInteger(id),t=d?d.toISOString().slice(0,23).replace('T',' ')+' UTC':'Unknown or invalid date';return `<li class='gh-f'>${ok?`<button type='button' data-own='histFile:${id}' title='${E('Open '+T(r.name,200))}'>`:'<span>'}<span class='gh-fn'>${E(T(r.name||'Untitled',60))}</span><span class='gh-fp'>${E(T(r.path,80))}</span><span class='gh-fm'><time${d?` datetime='${d.toISOString()}'`:''}>${E(t)}</time> · ${E(B(Z(r.bytes)))}</span>${ok?'</button>':'</span>'}</li>`}).join('');
+ const html=`<section class='gh-hist' aria-labelledby='gh-h'><div><h2 id='gh-h'>History</h2><p class='gh-note'>Last modified dates reported by your files, grouped by UTC month. This view cannot establish when a project changed or how storage grew.</p></div><div aria-label='Filter by month'><ul class='gh-ms'>${bars}</ul>${hid?`<p class='gh-more'>${hid} older ${hid===1?'month':'months'} not shown. Choose All months to include them.</p>`:''}</div><div class='gh-sum' role='status'><strong>${E(L(sel))}</strong> · ${E(N(fs.length))} · ${E(B(sb))}${fs.length>30?' · showing 30 most recent':''}</div>${monthComparison(list,sel,h)}${items?`<ol class='gh-fs'>${items}</ol>`:`<p class='gh-empty'>No files in this period.</p>`}</section>`;return html}
+
+function historyScope(){
+ const subset=studyIds.size>0;
+ return subset?studyFiles():items;
+}
+function showLocalHistory(month='all'){
+ const page=one('cxPage');
+ if(!page||session)return false;
+ const files=historyScope();
+ if(!files.length||(studyIds.size&&files.length!==studyIds.size))return journeyHint('history');
+ const rows=files.map(({id,file,path})=>({id,name:file.name,path,modified:file.lastModified,bytes:file.size}));
+ const title=studyIds.size?'Explorer selection':'All files';
+ page.innerHTML='<div class="cx-actions"><a href="#mine-explore">'+title+' · '+files.length+' · Review in Explorer</a></div>'+historyViewPersonal(rows,h,month);
+ one('cxHome').hidden=true;page.hidden=false;
+ return revealPlace(page);
+}
+function inspectHistory(action){
+ if(!active()||session||location.hash!=='#mine-history'||one('cxPage').hidden)return;
+ const [kind,key]=action.split(':');
+ if(kind==='histMonth')return showLocalHistory(key);
+ const file=historyScope().find(f=>f.id===Number(key));
+ if(file&&items.includes(file))openFile(file,{pathOnly:true,start:-1,end:-1});
+}
+
+function monthComparison(rows,month,h){
+var M=String(month||'');
+if(!/^\d{6}$/.test(M))return '';
+var y=+M.slice(0,4),m=+M.slice(4,6);if(m<1||m>12)return '';
+var P=(m===1?String(y-1).padStart(4,'0')+'12':M.slice(0,4)+String(m-1).padStart(2,'0'));
+var R=Array.isArray(rows)?rows:[];
+function key(t){if(!Number.isInteger(t)||typeof t!=='number'||!isFinite(t))return null;var d=new Date(t);if(isNaN(d.getTime()))return null;return String(d.getUTCFullYear()).padStart(4,'0')+String(d.getUTCMonth()+1).padStart(2,'0');}
+function stat(k){var n=0,b=0,e=Object.create(null);R.forEach(function(r){if(!r||key(r.modified)!==k)return;n++;var v=Number(r.bytes);if(isFinite(v)&&v>0)b+=v;var s=String(r.name==null?'':r.name),i=s.lastIndexOf('.');var x=i>0&&i<s.length-1?s.slice(i+1).toLowerCase():'';e[x]=(e[x]||0)+1;});var top=Object.keys(e).map(function(x){return[x,e[x]];}).sort(function(a,c){return c[1]-a[1]||(a[0]<c[0]?-1:a[0]>c[0]?1:0);}).slice(0,3);return{n:n,b:Math.round(b),top:top};}
+function sz(v){var u=['B','KiB','MiB','GiB','TiB','PiB'],i=0,a=v;while(a>=1024&&i<u.length-1){a/=1024;i++;}return (i===0?Math.round(a):a<10?a.toFixed(1):Math.round(a))+' '+u[i];}
+function num(v){return Number(v).toLocaleString('en');}
+function lab(k){return k.slice(0,4)+'-'+k.slice(4);}
+function pct(d,base){return base>0?' ('+(d>0?'+':d<0?'−':'')+Math.round(Math.abs(d)/base*100)+'%)':'';}
+function dif(d,base,f){return d===0?'no difference':(d>0?'+':'−')+f(Math.abs(d))+pct(d,base);}
+function ext(t){if(!t.length)return '<span class="gm-cmp-na">none</span>';return '<ul class="gm-cmp-ext">'+t.map(function(p){return '<li><code>'+h(p[0]?'.'+p[0]:'(no extension)')+'</code> <span>'+num(p[1])+'</span></li>';}).join('')+'</ul>';}
+var c=stat(M),p=stat(P),L=h(lab(M)),LP=h(lab(P));
+var head='<section class="gm-cmp" aria-label="Month comparison"><h3 class="gm-cmp-title">'+L+' vs previous month (UTC, by modified time)</h3>';
+if(!c.n)return head+'<p class="gm-cmp-note">No files in the loaded rows have a modified time in '+L+'; nothing to compare.</p></section>';
+var has=p.n>0,NA='<span class="gm-cmp-na">no sample</span>',NC='<span class="gm-cmp-na">not compared</span>';
+if(!has)return head+'<p>No files in this selection have a modification date in '+LP+'. Choose another month to compare.</p></section>';
+var t='<div class="gm-cmp-wrap"><table class="gm-cmp-table"><thead><tr><th scope="col">Measure</th><th scope="col">'+L+'</th><th scope="col">'+LP+'</th><th scope="col">Difference</th></tr></thead><tbody>'
++'<tr><th scope="row">Measured files</th><td>'+num(c.n)+'</td><td>'+(has?num(p.n):NA)+'</td><td>'+(has?h(dif(c.n-p.n,p.n,num)):NC)+'</td></tr>'
++'<tr><th scope="row">Combined file size</th><td>'+h(sz(c.b))+'</td><td>'+(has?h(sz(p.b)):NA)+'</td><td>'+(has?h(dif(c.b-p.b,p.b,sz)):NC)+'</td></tr>'
++'<tr><th scope="row">Leading extensions (by count)</th><td>'+ext(c.top)+'</td><td>'+(has?ext(p.top):NA)+'</td><td>'+NC+'</td></tr>'
++'</tbody></table></div>';
+var dn=c.n-p.n,db=c.b-p.b;
+var con='Files dated '+lab(M)+' total '+sz(c.b)+'. '+(dn===0?'The two months have the same file count.':num(Math.abs(dn))+(dn>0?' more':' fewer')+' file'+(Math.abs(dn)===1?' has':'s have')+' a modification date in '+lab(M)+' than in '+lab(P)+'.');
+var btn=has?'<div class="gm-cmp-actions"><button type="button" class="gm-cmp-btn" data-own="histMonth:'+h(P)+'">◀ View '+LP+'</button></div>':'';
+return head+t+'<p class="gm-cmp-con">'+h(con)+'</p>'+btn+'</section>';
+}
+if(typeof module!=="undefined"&&module.exports)module.exports={historyViewPersonal,monthComparison};
+
 // Personal navigation never serializes a file, question or path into a route.
 function workspaceState(){
  return {loaded:items.length>0, busy:!!session, selected:studyIds.size>0, saved:pinnedQuestions.size>0, compare:one("folderReview")?.hidden===false};
@@ -27423,7 +27635,7 @@ function journeyHint(target){
   analytics:['Analytics','Compare file types and folder sizes. For growth trends, load dated inventory exports.'],
   investigations:['Investigations','Select files in Explorer to trace project evidence and investigate dependencies.'],
   pilot:['AI Studio','Select files in Explorer to compare AI uses and review evidence gaps.'],
-  history:['History','Select files in Explorer to investigate dates. File timestamps alone do not show change history.'],
+  history:['History','Add files to explore last-modified dates and compare monthly file groups.'],
   saved:['Notebook','Pin questions in Ask or save passages to revisit them during this session.'],
   compare:['Compare folders','Add two folders to compare their contents.'],
   reports:['Reports','Select files in Explorer for a decision summary. Desktop reports use saved assessments.'],
@@ -27457,17 +27669,12 @@ function personalDestination(place){
  if(target==='home')return revealPlace(items.length?one('myHeading'):one('drop'));
  if(session)return revealPlace(one('work'));
  if(!items.length||target==='assessments')return journeyHint(target);
- if(target==='saved'){
-  renderEvidenceShelf();
-  const shelf=one('evidenceShelf'),pins=one('pinnedQuestions'),list=pins?.querySelector('details');
-  if(list&&!pins.hidden){list.open=true;return revealPlace(pins)}
-  if(shelf&&!shelf.hidden)return revealPlace(shelf);
-  return journeyHint(target);
- }
+ if(target==='saved')return showNotebook();
  if(target==='analytics'){
   const box=one('fileAnalytics');return box&&!box.hidden&&box.textContent.trim()?revealPlace(box):revealPlace(one('totals'));
  }
- if(['investigations','pilot','history','reports'].includes(target)){
+ if(target==='history')return showLocalHistory();
+ if(['investigations','pilot','reports'].includes(target)){
   const files=studyFiles();
   if(!files.length||files.length!==studyIds.size)return journeyHint(target);
   if(!studyOpen){studyOpen=true;studyControls()}
@@ -27478,7 +27685,7 @@ function personalDestination(place){
    if(check?.querySelector('[data-own="waveCheckSave:summary"]'))return revealPlace(check);
    if(one('dxDecision'))return revealPlace(one('dxDecision'));
   }
-  return revealPlace((target==='history'?box.querySelector('[data-own="dxQuery:timeline"]'):one('bizBrief')||box.querySelector('.dx-study'))||box);
+  return revealPlace((one('bizBrief')||box.querySelector('.dx-study'))||box);
  }
  if(target==='atlas'){
   directoryAction('dxMode','links');return true;
@@ -29647,7 +29854,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'desktop-center-4';
+  const expectedRelease = 'personal-investigations-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
