@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Trace an Atlas search result from the selected file on mobile
+      - name: Distinguish duplicate filenames and verify Ask opens the chosen source
         shell: bash
         run: |
           set -euo pipefail
@@ -95,28 +95,39 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('Plan.txt','See Costs.txt and Decision.txt.'),file('Costs.txt','Expenses.'),file('Decision.txt','Approved.')]);
+            const fs=await import('node:fs/promises');
+            const root=await fs.mkdtemp(process.cwd()+'/Maple-');
+            for(const name of ['East','West'])await fs.mkdir(root+'/'+name);
+            await fs.writeFile(root+'/East/Budget.txt','Spending limits.');
+            await fs.writeFile(root+'/West/Budget.txt','See Plan.txt for details.');
+            await fs.writeFile(root+'/Plan.txt','Review the new schedule.');
+            await page.setInputFiles('#dirs',root);
             await page.locator('#gnav [data-nav="atlas"]').click();
-            const lens=page.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
-            const key=name=>center.locator('option[data-label="'+name+'"]').getAttribute('value');
-            await center.selectOption(await key('Costs.txt'));
+            await page.locator('#browse .rel-lens').first().waitFor();
+            await page.evaluate(()=>location.hash='#mine-ask');
+            const query=page.locator('#localQuery'), answer=page.locator('#localAnswer');
+            await query.fill('What connects "Budget.txt" and "Plan.txt"?');
+            await query.press('Enter');
+            const choices=answer.locator('.ax-choice');
+            await choices.first().waitFor();
+            assert.equal(await choices.count(),2);
+            const west=choices.filter({hasText:'West'}),east=choices.filter({hasText:'East'});
+            assert.match(await west.innerText(),/1 step to Plan/);
+            assert.match(await east.innerText(),/No path found/);
             await page.setViewportSize({width:390,height:850});
-            const panel=lens.locator('.ax-find');
-            await panel.locator('summary').click();
-            await panel.locator('input').fill('Decision');
-            const route=panel.locator('[data-ax-route]');
-            assert.equal(await route.innerText(),'Trace 2 links');
-            assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1));
-            await route.click();
-            assert.equal(await center.inputValue(),await key('Costs.txt'));
-            assert.equal(await lens.locator('[data-destination]').inputValue(),await key('Decision.txt'));
-            assert.equal(await lens.locator('.ars-leg').count(),3);
-            await lens.locator('[data-trace]').click();
-            await center.selectOption(await key('Plan.txt'));
-            await panel.locator('summary').click();
-            assert.equal(await route.innerText(),'Trace 1 link');
+            await west.locator('summary').click();
+            assert.match(await west.locator('code').innerText(),/West\/Budget.txt/);
+            await west.locator('[data-own^="chooseRoute:"]').click();
+            await answer.locator('.ask-route-files summary').click();
+            const paths=await answer.locator('.ask-route-files').innerText();
+            assert.match(paths,/West\/Budget.txt/);
+            assert.doesNotMatch(paths,/East/);
+            await answer.locator('[data-own="askPathEvidence:0"]').click();
+            await answer.locator('[data-path-row="0"] [data-own="answer:0:0"]').first().click();
+            await page.locator('#detail[open]').waitFor();
+            assert.match(await page.locator('#detail[open]').innerText(),/Plan.txt/);
             assert.deepEqual(errors,[]);
-            console.log('Verified two-step path, original focus, target, mobile fit and recalculation after switching files.');
+            console.log('Verified duplicate filename comparison, selected route identity, mobile and source reopening.');
             }
           } finally { await browser.close(); }
           JS
