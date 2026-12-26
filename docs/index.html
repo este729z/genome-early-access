@@ -5170,6 +5170,20 @@ body.mine #localAsk #localSuggestions button:hover{background:#ddf2ee}
  body.mine #browse .dx-modes button{padding:7px}
  body.mine #localAsk #localSuggestions{display:grid;grid-template-columns:minmax(0,1fr)}
 }
+/* On a laptop the two optional guides share the last row of the overview. */
+@media(min-width:1050px){
+ body.mine #cxHome[data-view=home]:has(> #drop.populated){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start
+ }
+ body.mine #cxHome[data-view=home] > :not(#handoffBox,#workspaceHelp){grid-column:1/-1}
+ body.mine #cxHome[data-view=home] > :is(#handoffBox,#workspaceHelp){padding:14px;font-size:14px}
+}
+body.mine #cxHome:not([data-view=pilot]) #dxSelection[data-collapsed] > .dx-study{display:none}
+body.mine #cxHome #myHeading [data-own=clear]{font-size:13px;color:#49616b}
+body.mine #cxHome #myHeading [data-own=clear]:hover{color:#8c3930}
+body.mine #cxHome #myHeading .actions{align-items:center}
+body.mine #cxHome #browse:focus{outline:none}
+body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outline-offset:3px;border-radius:6px}
 
 .cx{container-type:inline-size;min-width:0;display:grid;gap:1.45rem;color:var(--ink);overflow-wrap:anywhere;--cx-bg:white;--cx-wash:#def5ef;--cx-accent:#00665c}
 .cx h1,.cx h2,.cx h3,.cx p{margin:0}
@@ -25616,13 +25630,21 @@ function decisionBoard(data, role) {
 
 
 /*board:end*/
+function collapseStudy(collapsed){
+ const box=one('dxSelection'),toggle=box?.querySelector('[data-own="dxStudy"]');
+ if(!box)return;
+ box.toggleAttribute('data-collapsed',collapsed&&studyOpen);
+ if(!toggle||!studyOpen)return;
+ toggle.setAttribute('aria-expanded',String(!collapsed));
+ toggle.textContent=collapsed?'Resume investigation':'Hide investigation';
+}
 function studyControls(preserve=false){
  if(typeof cpLive==='function')cpLive();
  const panel=one('dxReturn');if(panel)panel.innerHTML=returnPanel();
  const box=one('dxSelection');if(!box)return;
  const files=studyFiles();
  for(const id of studyIds)if(!directoryModel.parentByFile.has(id))studyIds.delete(id);
- if(!files.length){studyOpen=false;reviewOffset=0;reviewTerm='';reviewRecords=[]}
+ if(!files.length){studyOpen=false;box.removeAttribute('data-collapsed');reviewOffset=0;reviewTerm='';reviewRecords=[]}
  const prior=box.investigation;
  // Finishing discovery replaces the graph and timeline, but cannot change
  // report calculations bound to the same ordered files and mappings.
@@ -25644,6 +25666,7 @@ function studyControls(preserve=false){
  const review=box.querySelector('details')?.open,question=box.querySelector('#dxQuestion')?.value;const projOpen=plxProjSnap(box);
  const answers=[['timeline','Timeline'],['deadlines','Deadlines'],['sensitive','Sensitive data'],['copies','Duplicates'],['references','References'],['conflicts','Date conflicts'],['ledger','Compare records']];
  box.innerHTML=selectionTray(records,h,fmt)+(studyOpen?'<div class="dx-study" tabindex="-1"><form id="dxAskSelected" class="dx-question"><label for="dxQuestion">Ask about these '+files.length+' files</label><input type="text" maxlength="600" id="dxQuestion" autocomplete="off" required placeholder="Find “renewal” or show deadlines by 2028-06-30"><button type="submit" class="primary">Ask selection</button></form><div class="actions">'+answers.slice(0,files.length===1?3:answers.length).map(([id,name])=>button('dxQuery:'+id,name,'secondary')).join('')+cpEntry(files,'study')+(files.length>1&&!inspector&&((scanError&&!dateIndex)||dateIndex&&(referenceScanLimited||files.length<items.length||files.some(f=>f.text?.length>32000)))?button('dxCheckLinks',dateIndex?'Check selected links':'Retry links in these files','secondary')+'<span id="dxLinkStatus" role="status"></span>':'')+'</div>'+listingComparisonEntry(files)+migrationStudy()+decisionView(files)+selectedOrigins(records,h,fmt)+renderTableComparison(files)+dxRrcSection(files,h)+dxGapSection(files)+impactStudio(files)+businessBrief(files)+aiStudio(files)+'<div id="dxStudyRoutes">'+directoryRoutes(files,true)+'</div>'+(files.length>1?'<div id="dxProjects" class="dx-projects"></div>':'')+(files.length<items.length&&!inspector&&dateIndex?button('dxCross','Check links to other loaded files','secondary')+'<div id="dxCrossResults" tabindex="-1" aria-live="polite"></div>':'')+'</div>':'');
+ if(box.hasAttribute('data-collapsed'))collapseStudy(studyOpen);
  if(reports?.hasChildNodes()){
   box.querySelector('#'+reports.id)?.replaceWith(reports);
   if(focused?.isConnected)focused.focus({preventScroll:true});
@@ -29367,9 +29390,12 @@ function directoryAction(what,key,x,action=''){
   if(notice){notice.pending=null;notice.hidden=true;notice.replaceChildren();area.querySelector('[data-own="dxChartStudy"]')?.focus()}
   return;
  }
+ if(what==='dxStudy'&&!session&&studyOpen&&one('dxSelection')?.hasAttribute('data-collapsed')){
+  collapseStudy(false);directoryFocus(one('dxSelection').querySelector('.dx-study'));return;
+ }
  if(what==='dxPilot'){
   if(session||!studyIds.size||studyFiles().length!==studyIds.size)return;
-  if(!studyOpen){studyOpen=true;studyControls()}
+  if(!studyOpen){studyOpen=true;studyControls();collapseStudy(true)}
   const root=one('dxAiStudio')||one('dxAiPending');
   if(!root)return;
   personalSection('pilot');
@@ -29458,6 +29484,7 @@ function directoryAction(what,key,x,action=''){
   }else if(what==='dxUnpickAll')studyIds.clear();
   else if(what==='dxUnpick')studyIds.delete(+key);
   else studyOpen=!studyOpen;
+  if(!studyOpen||fromAnswer||inventoryRoute||['dxRestore','dxCurrent','dxChartStudy','dxChartMerge'].includes(what))collapseStudy(false);
   if(!fromAnswer)impactId=null;
   studyControls(fromAnswer);showRecordRoute();
   for(const control of one('results').querySelectorAll('[data-own^="dxPick:"]')){
@@ -30467,6 +30494,7 @@ function openInvestigationTool(key){
  if(!choice||files.length!==studyIds.size||files.length!==saved.files.length||!files.every((f,i)=>f===saved.files[i])||
     !saved.panel.isConnected||!saved.panel.contains(choice.element)||
     !investigationChoices(saved.panel).some(c=>c.element===choice.element&&String(c.key)===key))return visitPersonal('investigations');
+ collapseStudy(false);
  const node=choice.element;
  history.pushState(null,'','#mine-explore');
  connectionPage(false);personalSection('explore');
@@ -30513,6 +30541,7 @@ function reportAction(action){
  }
  const wave=action==='rpWave';
  if(!reportTargets()[wave?'wave':'decision'])return showSelectionReport();
+ collapseStudy(false);
  visitPersonal('explore');
  revealPlace(one(wave?'waveCheckResults':'dxDecision'));
 }
@@ -30662,7 +30691,7 @@ function personalDestination(place){
  if(['investigations','pilot','reports'].includes(target)){
   const files=studyFiles();
   if(!files.length||files.length!==studyIds.size)return journeyHint(target);
-  if(!studyOpen){studyOpen=true;studyControls()}
+  if(!studyOpen){studyOpen=true;studyControls();collapseStudy(true)}
   if(target==='pilot'){click('dxPilot');return true}
   if(target==='reports')return showSelectionReport();
   return showInvestigations(files);
@@ -33105,7 +33134,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workspace-a8ce81c18ef0ca67';
+  const expectedRelease = 'workspace-96b9d6995d29c3fe';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -108,6 +108,9 @@ async function run() {
     await fit('Focus');
     await $('#dxFocus').click();
     await open('home');
+    const compact = await $('main').evaluate(el=>[el.clientHeight,el.scrollHeight]);
+    console.log('Home height vs contents',compact);
+    assert(compact[1] <= compact[0]+8,'Sample Home must fit on the laptop');
     await open('analytics');
     await open('ask');
     await page.goBack();
@@ -122,6 +125,11 @@ async function run() {
     await $('#dxAiStudio, #dxAiPending').first().waitFor();
     assert.equal(await $('.dx-grid').first().isVisible(),false,'AI Studio should be its own view');
     await open('explore');
+    const tray=$('#dxSelection');
+    assert(!await tray.locator('.dx-study').isVisible(),'Visiting Studio should not expand Explorer');
+    await tray.getByRole('button',{name:'Resume investigation'}).click();
+    await tray.locator('.dx-study').waitFor();
+    await tray.getByRole('button',{name:'Hide investigation'}).click();
     await $('#find').fill('Contract');
     await $('#find').press('Enter');
     await open('home');
@@ -133,6 +141,10 @@ async function run() {
     for (const key of ['home', 'ask', 'connect', 'download', 'explore']) await open(key);
     await selected();
     assert.equal(await picks.count(), 4);
+    await open('atlas');
+    await open('analytics');
+    await open('insights');
+    await open('explore');
     assert.deepEqual(errors, []);
     console.log('Verified navigation, app sizing, history and retained file selection.');
   } catch (error) {
