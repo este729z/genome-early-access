@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Compare sources in Ask and open original evidence
+      - name: Investigate just the unmatched citing file on mobile
         shell: bash
         run: |
           set -euo pipefail
@@ -25,29 +25,32 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('function axSourceComparison('));
+            assert.ok((await p.content()).includes('function axComparisonControls('));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await p.setInputFiles('#choose',[file('Memo.txt','See Contract.txt for prices. Review Terms.txt.'),file('Review.txt','Approve Contract.txt this week. Check Terms.txt.'),file('Contract.txt','Price list'),file('Terms.txt','Effective in January'),file('Log.txt','See Terms.txt only.')]);
+            await p.setInputFiles('#choose',[file('Memo.txt','See Contract.txt for prices. Review Terms.txt.'),file('Review.txt','Approve Contract.txt this week. Check Terms.txt.'),file('Contract.txt','Price list'),file('Terms.txt','Unrelated renewal.'),file('Log.txt','See Terms.txt only. Check renewal.')]);
             await p.locator('#gnav [data-nav="explore"]').click();
             await p.locator('#browse .dx-list').waitFor();
             await p.evaluate(()=>location.hash='#mine-ask');
-            await p.locator('[data-own="compareExample"]').click();
-            const matrix=p.locator('#localAnswer .ax-sc');
-            await matrix.waitFor();
-            assert.match(await matrix.innerText(),/2 Both/i);
-            const first=matrix.locator('.ax-sc-btn').first();
-            await first.click();
-            await p.locator('[data-path-row="0"] [data-own="answer:0:0"]').click();
-            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/Memo.txt|Review.txt/);
-            await p.keyboard.press('Escape');
             await p.setViewportSize({width:390,height:840});
             const field=p.locator('#localQuery');
-            await field.fill('Which files cite both “Contract.txt” and “Terms.txt”?');
+            await field.fill('Which files cite both “Terms.txt” and “Contract.txt”?');
             await field.press('Enter');
-            await matrix.locator('caption').filter({hasText:'Which files cite each document'}).waitFor();
-            assert.equal(await matrix.locator('tbody tr').count(),3);
-            assert.equal(await matrix.locator('.ax-sc-btn').count(),5);
+            const matrix=p.locator('#localAnswer .ax-sc');
+            await matrix.locator('[data-own="compareFilter:both"]').click();
+            assert.equal(await matrix.locator('tbody tr').count(),2);
+            await matrix.locator('[data-own="compareFilter:left"]').click();
+            assert.equal(await matrix.locator('tbody tr').count(),1);
+            assert.match(await matrix.locator('tbody').innerText(),/Log.txt/);
+            await matrix.locator('[data-own="compareAsk:left"]').click();
+            assert.match(await p.locator('#dxAskLabel').innerText(),/1 chosen file/);
+            await field.fill('Which files mention “renewal”?');
+            await field.press('Enter');
+            const open=p.locator('#localAnswer [data-own="answer:0:0"]');
+            await open.waitFor();
+            assert.equal(await p.locator('#localAnswer [data-own="answer:1:0"]').count(),0);
+            await open.click();
+            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/Log.txt/);
             assert.deepEqual(errors,[]);
-            console.log('Verified suggested question, two-sided evidence jumps and incoming shared citations on mobile.');
+            console.log('Only Log.txt included despite a matching word outside the selected group.');
           } finally { await browser.close(); }
           JS
