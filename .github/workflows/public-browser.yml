@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check Ask evidence filters and exact source reopening
+      - name: Check inventory heatmap totals and exact record drill-down
         shell: bash
         run: |
           set -euo pipefail
@@ -95,32 +95,32 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('renewal.txt','The budget is approved.'),file('renewal-budget.txt','unrelated'),file('notes.txt','renewal '+'.'.repeat(360)+' budget'),file('summary.txt','renewal budget')]);
-            await page.waitForFunction(()=>document.body.innerText.includes('4 files'));
-            await page.evaluate(()=>location.hash='#mine-ask');
-            const query=page.locator('#localQuery'), answer=page.locator('#localAnswer');
-            await query.fill('Find "renewal" and "budget"');
-            await query.press('Enter');
-            const choose=async k=>answer.locator('[data-own="passages:'+k+'"]').first().click();
-            const view=answer.locator('.pev');
-            await view.waitFor();
-            assert.match(await view.innerText(),/4 files/i);
-            await choose('text');
-            assert.equal(await answer.locator('[data-own^="answer:"]').count(),4);
-            await choose('path');
-            assert.equal(await answer.locator('[data-own^="answer:"]').count(),2);
-            assert.equal(await answer.locator('.snippet mark').count(),0);
-            await choose('all');
-            await page.setViewportSize({width:390,height:840});
-            await choose('mixed');
-            assert.ok(await view.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
-            assert.equal(await answer.locator('.snippet mark').first().textContent(),'budget');
-            await answer.locator('[data-own="answer:0:1"]').click();
-            await page.locator('#detail[open]').waitFor();
-            assert.ok((await page.locator('#detail[open] #proof-title').innerText()).includes('renewal.txt'));
-            assert.match(await page.locator('#detail[open]').innerText(),/The budget is approved/);
+            const csv=['Path,Bytes,Owner,Storage Class','media/a.mp4,600,Studio,Hot','media/b.jpg,40,Studio,Cold','files/c.txt,50,Office,Cold','files/d.txt,10,Office,Hot','files/bad.txt,-1,Office,Hot'].join('\n');
+            await page.setInputFiles('#choose',[{name:'assets.csv',mimeType:'text/csv',buffer:Buffer.from(csv)}]);
+            await page.locator('[data-own^="dxPick:"]').first().click();
+            await page.locator('[data-own="dxStudy"]').click();
+            await page.locator('[data-own="invStudyAsk:files"]').click();
+            const panel=page.locator('#inventoryStudyResult');
+            const cell=panel.locator('[data-own="invStudyCell:0"]');
+            await cell.waitFor({state:'attached'});
+            await cell.evaluate(e=>e.closest('details').querySelector('summary').click());
+            assert.match(await panel.innerText(),/700 logical bytes/);
+            assert.match(await panel.innerText(),/1 record excluded/);
+            await panel.locator('[data-own="invStudyAxes:1"]').click();
+            await page.setViewportSize({width:390,height:800});
+            await panel.locator('[data-own="invStudyAxes:0"]').click();
+            assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+            await cell.click();
+            assert.match(await panel.innerText(),/600 logical bytes/);
+            assert.equal(await panel.locator('[data-own^="invStudyRow:"]').count(),1);
+            await panel.locator('[data-own^="invStudyRow:"]').first().click();
+            const record=page.locator('#listingSource');
+            await record.waitFor();
+            assert.match(await record.innerText(),/media\/a\.mp4/);
+            assert.match(await record.innerText(),/Studio/);
+            assert.match(await record.innerText(),/Hot/);
             assert.deepEqual(errors,[]);
-            console.log('Verified text, file name and mixed evidence, mobile filter and exact original quotation.');
+            console.log('Verified storage matrix, axis change, exclusion, mobile cell drill-down and original record.');
             }
           } finally { await browser.close(); }
           JS
