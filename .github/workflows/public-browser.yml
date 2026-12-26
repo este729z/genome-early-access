@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Trace a scoped follow-up through its source record and back
+      - name: Inspect reported storage tiers across scope and record drill-down
         shell: bash
         run: |
           set -euo pipefail
@@ -93,31 +93,26 @@ jobs:
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(base+'#mine');
-            const csv='Bucket,Path,Bytes,Owner,Last Access\nOps,Finance/raw/x.csv,1073741825,A,2023-11-30\nOps,Finance/raw/y.txt,1073741824,A,2024-02-01\nOps,Finance/a.pdf,77,B,2021-02-01\nOther,Finance/x.csv,5000000000,A,2019-04-01\nOps,Finance/next.csv,9000000000,A,2025-02-01\n';
-            await page.setInputFiles('#choose',{name:'report.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+            const csv='Bucket,Path,Bytes,Storage Class\nOps,Finance/contracts/a.csv,9007199254740993,GLACIER\nOps,Finance/raw/b.txt,20,STANDARD\nOps,Finance/raw/c.txt,10,\nOther,Finance/new.png,5000000000,STANDARD\nOps,Sales/new.csv,202,GLACIER\n';
+            await page.setInputFiles('#choose',{name:'classes.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
             await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
-            const ask=async q=>{
-              await page.fill('#dxQuestion',q);
-              await page.locator('#dxAskSelected button[type=submit]').click();
-            };
             const result=page.locator('#inventoryStudyResult');
-            await ask('Storage by owner last accessed before 2025-01-01 under "Finance/" in bucket "Ops"');
+            await page.locator('[data-own="invStudyAsk:tiers"]').click();
+            await page.fill('#dxQuestion','Storage by tier under "Finance/" in bucket "Ops"');
+            await page.locator('#dxAskSelected button[type=submit]').click();
+            const chart=result.locator('.gtc');
+            assert.match(await chart.innerText(),/9,007,199,254,741,023 B/);
+            assert.match(await chart.innerText(),/Unknown tier/);
+            await page.setViewportSize({width:390,height:850});
+            assert.ok(await chart.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await chart.locator('[data-own="invStudyGroup:0"]').click();
+            await result.locator('[data-own="invStudyChildren:0"]').click();
             await result.locator('[data-own="invStudyGroup:0"]').click();
-            await ask('Of these, which files are over 1 GiB?');
-            assert.match(await result.innerText(),/1,073,741,825 logical bytes/);
-            assert.equal(await result.locator('[data-own^="invStudyRow:"]').count(),1);
-            await result.locator('[data-own="invStudyRefine:extensions"]').click();
-            assert.match(await result.innerText(),/\.csv/i);
-            await result.locator('[data-own="invStudyUndo:0"]').click();
             await result.locator('[data-own="invStudyRow:1"]').click();
             const proof=await page.locator('#detail[open] #listingSource').innerText();
-            assert.ok(proof.includes('Finance/raw/x.csv')&&proof.includes('1073741825')&&proof.includes('2023-11-30'));
-            await page.locator('#detail .close').click();
-            await result.locator('[data-own="invStudyUndo:0"]').click();
-            assert.match(await result.innerText(),/2,147,483,649 logical bytes/);
-            assert.equal(await result.locator('[data-own^="invStudyRow:"]').count(),2);
+            assert.ok(proof.includes('Finance/contracts/a.csv')&&proof.includes('9007199254740993')&&proof.includes('GLACIER'));
             assert.deepEqual(errors,[]);
-            console.log('Scoped follow-up, exact threshold, regrouping, original evidence and undo passed.');
+            console.log('Verified exact scoped tier totals, missing tier, mobile chart and original row.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
