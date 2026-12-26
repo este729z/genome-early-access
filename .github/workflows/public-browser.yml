@@ -281,7 +281,7 @@ jobs:
             assert.ok((await cells.nth(0).innerText()).includes(date(-2)));
             assert.ok((await cells.nth(1).innerText()).includes(date(0)));
             assert.ok((await cells.nth(2).innerText()).includes(date(2)));
-            assert.match(await cells.nth(2).innerText(),/2 days of extra time/);
+            assert.match(await cells.nth(2).innerText(),/2 days longer/);
             await panel.locator('[data-ls-lead]').fill('4');
             assert.equal(await recent.count(),0);
             await panel.locator('[data-own="listedSeriesRunway:0"]').click();
@@ -293,6 +293,36 @@ jobs:
             assert.deepEqual(await source.locator('code').allTextContents(),['/Operations/Field notes.pdf','110000000000']);
             await page.setViewportSize({width:390,height:844});
             assert.equal(await source.isVisible(),true);
+            await page.setViewportSize({width:1380,height:1020});
+            await page.reload();
+            await page.setInputFiles('#choose',['A','B','C'].map(name=>({
+              name:name+'.txt',mimeType:'text/plain',buffer:Buffer.from(name.repeat(40))
+            })));
+            await page.waitForFunction(()=>document.body.textContent.includes('Discovery used 3 files'));
+            const pick=page.locator('[data-own^="dxPick:"]');
+            assert.equal(await pick.count(),3);
+            for(let i=0;i<3;i++)await pick.nth(i).click();
+            await page.locator('[data-own="dxStudy"]').click();
+            await page.locator('#preflight > summary').click();
+            await page.locator('[data-own="destTarget:linux"]').click();
+            await page.fill('#waveForm [name=capacity]','0.00000005');
+            await page.click('#waveForm button[type=submit]');
+            const form=page.locator('#forecastForm');
+            await form.locator('[name=rate]').fill('10');
+            await form.locator('[name=minutes]').fill('5');
+            await form.locator('.wt-calendar summary').click();
+            await form.locator('[name=firstDay]').fill('2028-02-25');
+            await form.locator('[name=finishDay]').fill('2028-02-29');
+            await form.locator('[name=pattern]').selectOption('weekday');
+            await form.locator('[name=blockedDates]').fill('2028-02-28');
+            await form.locator('button[type=submit]').click();
+            const cal=page.locator('#forecastResult .wt-dates');
+            assert.match(await cal.innerText(),/1 window finishes after 2028-02-29/);
+            await cal.locator('[data-own="forecastWindow:3"]').first().click();
+            assert.match(await page.locator('#forecastFiles').innerText(),/2028-03-01/);
+            await page.locator('#forecastFiles [data-own^="waveFile:"]').click();
+            assert.match(await page.locator('#detail[open] #proof-title').innerText(),/^[ABC]\.txt/);
+            console.log('Verified schedule, unavailable date and late source inspection.');
             assert.deepEqual(errors,[]);
             console.log('Verified lead-time edits, funded extension, source interval and exact supporting inventory row.');
           } finally { await browser.close(); }
