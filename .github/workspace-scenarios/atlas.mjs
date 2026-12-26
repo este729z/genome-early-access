@@ -6,7 +6,8 @@ try {
   const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
   page.setDefaultTimeout(15000);
   const errors = [];
-  page.on('pageerror', error => {console.log(error.message,error.stack);errors.push(error.message)});
+  page.on('pageerror', error => errors.push(error.message));
+  {
   await page.goto(base+'#mine');
   const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
   await page.setInputFiles('#choose',[file('Minutes.txt','Review Budget.txt before approval.'),file('Budget.txt','Cost basis.'),file('Proposal.txt','See Budget.txt for pricing and Terms.txt for obligations.'),file('Terms.txt','Signed conditions.')]);
@@ -18,8 +19,7 @@ try {
   await lens.locator('[data-trace]').click();
   await lens.locator('[data-own^="dxAskPath:"]').click();
   const answer=page.locator('#localAnswer');
-  console.log('Route',page.url(),(await answer.textContent()).slice(0,180));
-  await answer.locator('.apv').waitFor();
+  await answer.locator('.apv').waitFor({timeout:3500}).catch(async e=>{console.log(errors,await answer.textContent(),await lens.locator('[data-own^="dxAskPath:"]').first().getAttribute('data-own',{timeout:500}).catch(()=>''));throw e;});
   assert.match(await answer.innerText(),/change direction/);
   const field=page.locator('#localQuery');
   await field.fill('What connects "Minutes.txt" and "Terms.txt"?');
@@ -37,4 +37,30 @@ try {
   assert.ok((await source.locator('mark').allTextContents()).includes('Budget.txt'));
   assert.deepEqual(errors,[]);
   console.log('Atlas and Ask agree across three mixed-direction links. Exact reverse citation reopened.');
+
+  }
+  await page.reload();
+  const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
+  await page.setInputFiles('#choose',[file('Start.txt','See Review.txt.'),file('Review.txt','Read Plan.txt and Budget.txt.'),file('Plan.txt','See Decision.txt.'),file('Budget.txt','As per Decision.txt.'),file('Decision.txt','Final.')]);
+  await page.locator('[data-own="dxMode:links"]').first().click();
+  const lens=page.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
+  await center.selectOption(await center.locator('option').filter({hasText:'Start.txt'}).getAttribute('value'));
+  await lens.locator('[data-trace]').click();
+  const arc=lens.locator('.arc');
+  await arc.locator('summary').click();
+  console.log(await arc.innerText());
+  assert.match(await arc.innerText(),/Review\.txt/);
+  assert.equal(await arc.locator('.arc-badge').count(),1);
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await arc.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await arc.locator('[data-corridor-omit]').last().click();
+  assert.match(await lens.locator('.rel-alternative').innerText(),/Another route of the same length/);
+  await lens.locator('[data-restore-path]').click();
+  await arc.locator('summary').click();
+  await arc.locator('[data-corridor-omit]').first().click();
+  assert.match(await lens.locator('.rel-alternative').innerText(),/No other route in the links shown/);
+  await lens.locator('[data-restore-path]').click();
+  await arc.waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('Verified alternate route, shared link, loss of connection and restoration.');
 } finally { await browser.close(); }
