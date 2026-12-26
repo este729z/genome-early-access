@@ -1,12 +1,14 @@
 <p align="center"><img src="images/genome.svg" width="64" alt=""></p>
 <h1 align="center">GENOME</h1>
-<p align="center"><strong>Enterprise data intelligence across files, databases and cloud storage.</strong></p>
+<p align="center"><strong>See what changed, which files are connected and where the evidence is.</strong></p>
 
-<p align="center"><a href="https://este729z.github.io/genome-early-access/#mine"><strong>Open GENOME in your browser</strong></a> · <a href="https://este729z.github.io/genome-early-access/#demo">Try the guided demo</a> · <a href="#desktop-availability">Desktop downloads</a></p>
+<p align="center"><a href="https://este729z.github.io/genome-early-access/#home"><strong>Open the interactive demo</strong></a> · <a href="https://este729z.github.io/genome-early-access/#mine">Explore your own files</a> · <a href="#desktop-availability">Desktop downloads</a></p>
 
-<p align="center">No account or installation needed for the browser edition. Choose your own files or explore the sample.</p>
+<p align="center">Early Access · No installation or sign-in needed for the browser edition. Your files stay in your browser.</p>
 
-[Open the dashboard](https://este729z.github.io/genome-early-access/#home) · [Trace PowerScale growth](https://este729z.github.io/genome-early-access/#atlas-0) · [Explore AI use cases](https://este729z.github.io/genome-early-access/#ai) · [Read the guide](GUIDE.md)
+**First visit?** [Open the dashboard](https://este729z.github.io/genome-early-access/#home), select **Engineering** and switch **Storage over time** to **Heatmap**. Explore the fictional company before choosing any files of your own.
+
+[Trace PowerScale growth](https://este729z.github.io/genome-early-access/#folders-top-0-2) · [Explore AI use cases](https://este729z.github.io/genome-early-access/#ai) · [Read the guide](GUIDE.md)
 
 [![GENOME sample dashboard showing 164 TB across twelve simulated sources, monthly growth and storage by department](images/genome-dashboard.png)](https://este729z.github.io/genome-early-access/#home)
 
@@ -22,8 +24,9 @@
 [Open your workspace](https://este729z.github.io/genome-early-access/#mine) and choose a folder or a few documents. Your selection stays in this tab. Clearing the workspace leaves the originals alone.
 
 - **Find what takes up space.** In **Storage explorer**, switch between file types and folders. Select **Modified** to group files by the year they last changed. Use **Inside each folder** to drill into subfolders. Choose a bar, slice or heatmap cell to inspect the files or ask about that group.
+- **Ask about just one folder.** Choose a folder in Explorer, filter the results and select **Ask about** with the file count. Try `Show deadlines` or `Find "renewal"`. Open the source to check your answer, or investigate the matching files together.
 - **Follow a reference.** Select a file in the relationship map to see direct and indirect links. Open the highlighted reference to verify the passage. In a personal map, choose **Trace paths**, then **Ask about these files** on a route to review the exact chain, read the cited passages and ask follow-ups within those files.
-- **Explore AI uses.** Select files in Explorer to see suggested pilot projects and the passages behind them. Check owner approvals, separate setup files from validation files, and compare time, errors and operating costs before expanding a pilot.
+- **Explore AI uses.** Select files in Explorer to see suggested pilots and the passages behind them. Compare your trial times and errors with manual work, then enter costs to estimate how many tasks would cover them in the first year.
 
 [Browser guide](GUIDE.md) · [Supported formats and connections](GUIDE.md#connect-a-source)
 
