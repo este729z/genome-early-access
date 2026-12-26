@@ -3508,7 +3508,7 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 .rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-hub,.ax-peer)>details[open] :is(code,kbd,samp){font-size:11px;color:var(--ax-muted);overflow-wrap:anywhere}
 .rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-wire{background-size:100% 2px} @container relmap (max-width:640px){.rel-lens .rel-stage:has(>.ax-hub.rel-hub){grid-template-columns:100%;grid-template-areas:'in' 'hub' 'out';gap:10px}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>:is(.rel-in,.ax-empty-in,.rel-out,.ax-empty-out){--mr:0;--ml:0}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank{padding-bottom:4px}.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-trunk,.ax-wire){display:none}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>strong{text-align:left}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank.rel-in::after{display:block;content:'↓';text-align:center;color:var(--ax-in)}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank.rel-out::before{display:block;content:'↓';text-align:center;color:var(--ax-out)}} @media (prefers-reduced-motion:reduce){.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-peer{transition:none}} @media (forced-colors:active){.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-hub,.ax-peer){border-color:CanvasText;border-image:none}}
 
-.rel-lens .ax-find{margin:.5rem 0;border:1px solid #1f4a55;border-radius:8px;background:#0d1b2e;color:#d8e6ec;font-size:.9rem}.rel-lens .ax-find>summary{cursor:pointer;padding:.6rem .75rem;font-weight:600;color:#7ff0c8;border-radius:8px}.rel-lens .ax-find>summary:hover{color:#b5f7df}.rel-lens .ax-find>summary:focus-visible{outline:2px solid #f5b942;outline-offset:2px}.rel-lens .ax-find-body{display:grid;gap:.4rem;padding:0 .75rem .75rem}.rel-lens .ax-find-label{display:grid;gap:.25rem}.rel-lens .ax-find-label>span{font-size:.75rem;color:#8fb3bf}.rel-lens .ax-find input{box-sizing:border-box;width:100%;min-height:2.5rem;padding:.4rem .6rem;font:inherit;font-size:16px;color:inherit;background:#081424;border:1px solid #2a6573;border-radius:6px}.rel-lens .ax-find input:focus-visible{outline:2px solid #f5b942;outline-offset:1px;border-color:#f5b942}.rel-lens .ax-find-count{margin:0;min-height:1em;font-size:.75rem;color:#8fb3bf}.rel-lens .ax-find-results{max-height:min(50vh,22rem);overflow:auto;overscroll-behavior:contain}.rel-lens .ax-find-list{display:grid;gap:2px;margin:0;padding:0;list-style:none}.rel-lens .ax-find-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .5rem;align-items:center;box-sizing:border-box;width:100%;min-height:2.5rem;padding:.4rem .55rem;font:inherit;color:inherit;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}.rel-lens .ax-find-row:hover{background:#13304a;border-color:#1f4a55}.rel-lens .ax-find-row:focus-visible{outline:2px solid #f5b942;outline-offset:1px;background:#13304a}.rel-lens .ax-find-name,.rel-lens .ax-find-folder,.rel-lens .ax-find-match{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rel-lens .ax-find-name{color:#e6f4f1}.rel-lens .ax-find-folder{max-width:14ch;font-size:.75rem;color:#7ff0c8}.rel-lens .ax-find-match{grid-column:1/-1;font-size:.75rem;font-family:ui-monospace,monospace;color:#f5b942}@media (max-width:480px){.rel-lens .ax-find-row{grid-template-columns:minmax(0,1fr)}.rel-lens .ax-find-folder{max-width:none}}@media (forced-colors:active){.rel-lens .ax-find-row{border-color:ButtonText}.rel-lens .ax-find-row:focus-visible{outline-color:Highlight}}
+.rel-lens .ax-find{margin:.5rem 0;border:1px solid #1f4a55;border-radius:8px;background:#0d1b2e;color:#d8e6ec;font-size:.9rem}.rel-lens .ax-find>summary{cursor:pointer;padding:.6rem .75rem;font-weight:600;color:#7ff0c8;border-radius:8px}.rel-lens .ax-find>summary:hover{color:#b5f7df}.rel-lens .ax-find>summary:focus-visible{outline:2px solid #f5b942;outline-offset:2px}.rel-lens .ax-find-body{display:grid;gap:.4rem;padding:0 .75rem .75rem;container:ax-find/inline-size}.rel-lens .ax-find-label{display:grid;gap:.25rem}.rel-lens .ax-find-label>span{font-size:.75rem;color:#8fb3bf}.rel-lens .ax-find input{box-sizing:border-box;width:100%;min-height:2.5rem;padding:.4rem .6rem;font:inherit;font-size:16px;color:inherit;background:#081424;border:1px solid #2a6573;border-radius:6px}.rel-lens .ax-find input:focus-visible{outline:2px solid #f5b942;outline-offset:1px;border-color:#f5b942}.rel-lens .ax-find-count{margin:0;min-height:1em;font-size:.75rem;color:#8fb3bf}.rel-lens .ax-find-results{max-height:min(50vh,22rem);overflow:auto;overscroll-behavior:contain}.rel-lens .ax-find-list{display:grid;gap:2px;margin:0;padding:0;list-style:none}.rel-lens .ax-find-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px .25rem;align-items:center;min-width:0}.rel-lens .ax-find-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .5rem;align-items:center;box-sizing:border-box;width:100%;min-width:0;min-height:2.5rem;padding:.4rem .55rem;font:inherit;color:inherit;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}.rel-lens .ax-find-row:hover{background:#13304a;border-color:#1f4a55}.rel-lens .ax-find-row:focus-visible{outline:2px solid #f5b942;outline-offset:1px;background:#13304a}.rel-lens .ax-find-name,.rel-lens .ax-find-folder,.rel-lens .ax-find-match{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rel-lens .ax-find-name{color:#e6f4f1}.rel-lens .ax-find-folder{max-width:14ch;font-size:.75rem;color:#7ff0c8}.rel-lens .ax-find-match{grid-column:1/-1;font-size:.75rem;font-family:ui-monospace,monospace;color:#f5b942}.rel-lens .ax-find-route{box-sizing:border-box;min-height:2.5rem;padding:.3rem .6rem;font:inherit;font-size:.75rem;font-variant-numeric:tabular-nums;white-space:nowrap;color:#7ff0c8;background:#081424;border:1px solid #2a6573;border-radius:6px;cursor:pointer}.rel-lens .ax-find-route:hover{color:#b5f7df;background:#13304a;border-color:#7ff0c8}.rel-lens .ax-find-route:focus-visible{outline:2px solid #f5b942;outline-offset:1px;border-color:#f5b942}.rel-lens .ax-find-route-state{padding:.3rem .6rem;font-size:.75rem;white-space:nowrap;color:#8fb3bf}.rel-lens .ax-find-route-selected{color:#f5b942;font-weight:600}.rel-lens .ax-find-route-none{font-style:italic}@container ax-find (max-width:30rem){.rel-lens .ax-find-row{grid-template-columns:minmax(0,1fr)}.rel-lens .ax-find-folder{max-width:none}}@container ax-find (max-width:20rem){.rel-lens .ax-find-item{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:2px;border-bottom:1px solid #13304a}.rel-lens .ax-find-route{justify-self:stretch;text-align:left;padding-left:.55rem}.rel-lens .ax-find-route-state{padding:0 .55rem .3rem}}@supports not (container-type:inline-size){@media (max-width:480px){.rel-lens .ax-find-row{grid-template-columns:minmax(0,1fr)}.rel-lens .ax-find-folder{max-width:none}}}@media (forced-colors:active){.rel-lens .ax-find-row,.rel-lens .ax-find-route{border-color:ButtonText}.rel-lens .ax-find-row:focus-visible,.rel-lens .ax-find-route:focus-visible{outline-color:Highlight}.rel-lens .ax-find-route-state{color:CanvasText}}
 
 .gdelta {
   color:var(--ink);
@@ -34327,6 +34327,7 @@ function changeNeighborhood(event){
  const ctl=event.target.closest('[data-corridor-omit],[data-route-stop],[data-atlas-jump],[data-matrix-block],[data-matrix-step],[data-matrix-pair],[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
  if(!box||((event.type==='change')!==(ctl.hasAttribute('data-matrix-pair')||ctl.hasAttribute('data-matrix-block')||ctl.hasAttribute('data-center')||ctl.hasAttribute('data-destination')||ctl.hasAttribute('data-omit'))))return;
  updateNeighborhood(ctl,box);
+ axFindRefresh(box);
  rememberLens(box);
 }
 function updateNeighborhood(ctl,box){
@@ -34379,12 +34380,13 @@ function updateNeighborhood(ctl,box){
   return;
  }
  const avoid=ctl.hasAttribute('data-omit'),restore=ctl.hasAttribute('data-restore-path');
- const reach=ctl.hasAttribute('data-reach');
+ const reach=ctl.hasAttribute('data-reach')||ctl.hasAttribute('data-ax-route');
+ const reachId=ctl.dataset.axRoute??ctl.dataset.reach;
  if(avoid||restore||reach||ctl===trace||ctl.hasAttribute('data-reachable')||ctl.hasAttribute('data-destination')||ctl.hasAttribute('data-route')||ctl.hasAttribute('data-direction-choice')){
-  if(reach&&!nodes.some(n=>n.id===Number(ctl.dataset.reach)))return;
+  if(reach&&!nodes.some(n=>n.id===Number(reachId)))return;
   const open=ctl!==trace||trace.getAttribute('aria-pressed')!=='true';
   const dir=reach?'both':ctl.dataset.directionChoice||stage.querySelector('.rel-trail')?.dataset.direction||'both';
-  const dest=reach?ctl.dataset.reach:ctl.hasAttribute('data-reachable')?undefined:stage.querySelector('[data-destination]')?.value??stage.querySelector('.rel-trail')?.dataset.target;
+  const dest=reach?reachId:ctl.hasAttribute('data-reachable')?undefined:stage.querySelector('[data-destination]')?.value??stage.querySelector('.rel-trail')?.dataset.target;
   const end=dest==null?undefined:Number(dest);
   const keep=ctl.hasAttribute('data-route');
   if(avoid){
@@ -34525,7 +34527,7 @@ function axSearchPage(hits,query,offset){
 }
 
 function axFindPanel(){return '<details class="ax-find"><summary>Find a file</summary><div class="ax-find-body"><label class="ax-find-label"><span>Search by file or folder name</span><input type="search" data-ax-query maxlength="512" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><p class="ax-find-count" data-ax-count role="status" aria-live="polite" aria-atomic="true"></p><div class="ax-find-results" data-ax-results></div></div></details>';}
-function axFindRows(rows,esc){var lc=function(s){return String(s==null?'':s).toLowerCase();};var h=(rows||[]).map(function(r){var id=Number(r&&r.id);if(!Number.isFinite(id))return '';var full=String(r.full||r.label||''),label=String(r.label||full),folder=String(r.folder||''),m=String(r.match||'');if(m&&(lc(label).indexOf(lc(m))>-1||lc(folder)===lc(m)))m='';var aria=full+(r.originalFolder?', in '+r.originalFolder:'');return '<li><button type="button" class="ax-find-row" data-ax-pick="'+esc(String(id))+'" title="'+esc(aria)+'" aria-label="'+esc(aria)+'"><span class="ax-find-name">'+esc(label)+'</span>'+(folder&&!lc(label).endsWith(' · '+lc(folder))?'<span class="ax-find-folder">'+esc(folder)+'</span>':'')+(m?'<span class="ax-find-match">'+esc(m)+'</span>':'')+'</button></li>';}).join('');return h?'<ul class="ax-find-list" role="list">'+h+'</ul>':'';}
+function axFindRows(rows,esc){var lc=function(s){return String(s==null?'':s).toLowerCase();};var dep=function(v){var n=typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''?Number(v):NaN);return Number.isSafeInteger(n)&&n>=0?n:null;};var h=(rows||[]).map(function(r){var id=Number(r&&r.id);if(!Number.isFinite(id))return '';var sid=esc(String(id)),full=String(r.full||r.label||''),label=String(r.label||full),folder=String(r.folder||''),m=String(r.match||''),d=dep(r.depth),route;if(m&&(lc(label).indexOf(lc(m))>-1||lc(folder)===lc(m)))m='';var aria=full+(r.originalFolder?', in '+r.originalFolder:'');if(d===null){route='<span class="ax-find-route-state ax-find-route-none">No path shown</span>';}else if(d===0){route='<span class="ax-find-route-state ax-find-route-selected">Selected</span>';}else{var t='Trace '+d+' link'+(d===1?'':'s'),an=t+' from center to '+aria;route='<button type="button" class="ax-find-route" data-ax-route="'+sid+'" title="'+esc(an)+'" aria-label="'+esc(an)+'">'+esc(t)+'</button>';}return '<li class="ax-find-item"><button type="button" class="ax-find-row" data-ax-pick="'+sid+'" title="'+esc(aria)+'" aria-label="'+esc(aria)+'"><span class="ax-find-name">'+esc(label)+'</span>'+(folder&&!lc(label).endsWith(' · '+lc(folder))?'<span class="ax-find-folder">'+esc(folder)+'</span>':'')+(m?'<span class="ax-find-match">'+esc(m)+'</span>':'')+'</button>'+route+'</li>';}).join('');return h?'<ul class="ax-find-list" role="list">'+h+'</ul>':'';}
 
 function axFindEvent(event){
  const panel=event.target.closest?.('.ax-find');
@@ -34556,7 +34558,7 @@ function axFindEvent(event){
   if(!panel.open)requestAnimationFrame(()=>{if(panel.open)input.focus()});
   return;
  }
- const trigger=event.target.closest('[data-ax-page],[data-ax-pick]');
+ const trigger=event.target.closest('[data-ax-page],[data-ax-pick],[data-ax-route]');
  if(event.type==='click'&&!trigger)return;
  if(event.type==='input'&&event.target!==input)return;
  if(!panel.axIndex)panel.axIndex=axSearchIndex(pick.options);
@@ -34565,21 +34567,25 @@ function axFindEvent(event){
   panel.axHits=axSearchHits(panel.axIndex,input.value);
  }else if(panel.axQuery!==input.value)return;
  const hits=panel.axHits||[];
- if(trigger?.hasAttribute('data-ax-pick')){
-  const id=trigger.dataset.axPick;
+ const trace=trigger?.hasAttribute('data-ax-route');
+ if(trace||trigger?.hasAttribute('data-ax-pick')){
+  const id=trigger.dataset.axRoute??trigger.dataset.axPick;
   const row=hits.slice(panel.axOffset,panel.axOffset+8).find(r=>String(r.id)===id);
   const option=Array.from(pick.options).find(o=>o.value===id);
   if(!row||!option||option.dataset.label!==row.full||option.dataset.detail!==row.originalFolder)return;
+  if(trace&&!(axFindDepth(box,panel,pick).get(row.id)>0))return;
   panel.open=false;
   updateNeighborhood(trigger,box);
+  axFindRefresh(box);
   rememberLens(box);
-  pick.scrollIntoView({block:'nearest'});
+  (trace?box.querySelector('.rel-stage [data-destination]')||pick:pick).scrollIntoView({block:'nearest'});
   return;
  }
  const offset=Number(trigger?.dataset.axPage||0);
  if(!Number.isSafeInteger(offset)||offset<0||offset%8||offset>=hits.length&&offset!==0)return;
  panel.axOffset=offset;
- const rows=axSearchPage(hits,input.value,offset);
+ const depth=hits.length?axFindDepth(box,panel,pick):null;
+ const rows=axSearchPage(hits,input.value,offset).map(r=>({...r,depth:depth.get(r.id)??null}));
  const nav=(n,label)=>'<button type="button" data-ax-page="'+n+'">'+label+'</button>';
  results.innerHTML=axFindRows(rows,relationshipEscape)+(offset?nav(offset-8,'Previous'):'')+(offset+8<hits.length?nav(offset+8,'Next'):'');
  results.scrollTop=0;
@@ -34589,6 +34595,25 @@ function axFindEvent(event){
 }
 
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{axSearchIndex,axSearchHits,axSearchPage,axFindRows,relationshipEscape});
+
+function axFindDepth(box,panel,pick){
+ const center=Number(pick.value);
+ if(panel.axDepth?.center!==center){
+  const edges=Array.from(box.querySelector('template').content.querySelectorAll('i'),e=>({a:Number(e.dataset.a),b:Number(e.dataset.b)}));
+  const depth=relationshipRoutes(panel.axIndex,edges,center,'both',center)?.depth||new Map();
+  panel.axDepth={center,depth};
+ }
+ return panel.axDepth.depth;
+}
+function axFindRefresh(box){
+ const panel=box.querySelector('.ax-find');
+ if(!panel?.axIndex)return;
+ if(panel.axDepth?.center===Number(box.querySelector('[data-center]').value))return;
+ const input=panel.querySelector('[data-ax-query]');
+ if(input.value)axFindEvent({target:input,type:'input'});
+}
+
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{axFindDepth});
 
 const conversations=[];
 function askView(){
@@ -34698,7 +34723,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-search-1';
+  const expectedRelease = 'atlas-find-route-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

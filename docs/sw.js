@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'atlas-search-1';
+const RELEASE = 'atlas-find-route-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
