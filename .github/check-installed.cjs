@@ -42,10 +42,11 @@ async function fixture() {
     {stdio:['ignore','pipe','pipe']});
   const spki = new X509Certificate(keypair).publicKey.export({type:'spki',format:'der'});
   let failed;
-  const state = {prior:false, workerRequests:0, release,
+  const state = {prior:false, workerRequests:0, release, requests:[],
     rejected:new Promise(resolve => { failed = resolve; }),
     pin:createHash('sha256').update(spki).digest('base64')};
   const server = createServer({cert:keypair,key:keypair}, (req,res) => {
+    state.requests.push(req.url);
     const name = req.url === '/' ? 'index.html' : req.url.slice(1);
     const file = files.get(name);
     if (!file || req.method !== 'GET') return res.writeHead(404).end();
@@ -55,7 +56,7 @@ async function fixture() {
     }
     const changeMarker = state.prior && (name === 'index.html' || name === 'sw.js');
     const body = changeMarker ? file.bytes.toString().replace("'" + release + "'", "'test-prior-release'") : file.bytes;
-    res.writeHead(200, {'Content-Type':file.type, 'Cache-Control':'no-store'});
+    res.writeHead(200, {'Content-Type':file.type, 'Cache-Control':'no-cache'});
     res.end(body);
   });
   server.listen(0,'127.0.0.1');
@@ -68,11 +69,12 @@ async function profile(browser, site, width, test) {
     viewport:{width,height:844}, hasTouch:width < 600, reducedMotion:'reduce'});
   context.setDefaultTimeout(15000);
   const errors = [];
-  await context.route('**/*', route => {
-    if (route.request().url().startsWith(site.base)) return route.continue();
-    errors.push('Unexpected external request ' + route.request().url());
-    return route.abort();
+  // Leave requests to the worker entirely native. Links are intercepted before navigation.
+  context.on('requestfailed', request => console.log('Failed request',request.url(),request.failure()?.errorText));
+  context.on('console', msg => {
+    if (msg.type() === 'error' || msg.type() === 'warning') console.log('Browser',msg.text().slice(0,300));
   });
+  context.on('serviceworker', worker => console.log('Worker',worker.url()));
   await context.addInitScript(() => {
     // Keep the real browser prompt out of headless runs. Exercise its JS contract below.
     window.addEventListener('beforeinstallprompt', event => {
@@ -94,15 +96,20 @@ async function profile(browser, site, width, test) {
     await test(page,context);
     assert.deepEqual(errors, []);
   } catch (error) {
-    console.error('Installed app check', width, errors, site.workerRequests,
+    console.error('Installed app check', width, errors, site.workerRequests,site.requests.slice(-30),
       await page.locator('#installState').textContent({timeout:500}).catch(() => 'No status'));
+    if (!page.isClosed()) console.error('Browser state', await page.evaluate(async () => {
+      const r = await navigator.serviceWorker.getRegistration();
+      return {control:navigator.serviceWorker.controller?.state, active:r?.active?.state, waiting:r?.waiting?.state,
+        installing:r?.installing?.state, caches:await caches.keys(), online:navigator.onLine};
+    }));
     throw error;
   } finally {
     await context.close();
   }
 }
 async function ready(page) {
-  await page.locator('#installState').filter({hasText:'Offline copy checked'}).waitFor({timeout:45000});
+  await page.locator('#installState').filter({hasText:'Offline copy checked'}).waitFor({timeout:24000});
   assert.equal(await page.locator('#repairCopy').isVisible(), false);
   assert.equal(await page.evaluate(() => navigator.serviceWorker.controller?.state), 'activated');
 }
@@ -150,7 +157,8 @@ async function missingWorkerAndRepair(page,context,site) {
   assert.ok(load?.fromServiceWorker() && load.status() === 200);
   await ready(page);
   const manifest = await page.evaluate(async () => {
-    const response = await fetch(document.querySelector('link[rel="manifest"]').href);
+    // connect-src is intentionally disabled. Inspect the installed app's own cache.
+    const response = await caches.match(document.querySelector('link[rel="manifest"]').href);
     const data = await response.json();
     for (const icon of data.icons) {
       const img = new Image();
