@@ -12659,11 +12659,38 @@ function groupedPhraseAnswer(query,files){
  return result;
 }
 
+// Rewrite only the outside of a location question. The existing phrase
+// parser must still validate every join, term, operator and scope.
+function normalizeLocationQuestion(question,quoted){
+ if(quoted.length<2||quoted.length>6)return null;
+ const start=quoted[0].index,end=quoted.at(-1).end;
+ const before=question.slice(0,start).trim().replace(/\s+/g,' ');
+ const suffix=question.slice(end).trim().replace(/[?.!]$/,'').trim().replace(/\s+/g,' ');
+ const scope=/(?:^| )((?:in|among|within) (?:these|those) (?:files|documents|results))$/i.exec(suffix);
+ const tail=scope?suffix.slice(0,scope.index):suffix;
+ const direct=/^(?:(?:which|what) (pages|slides|rows|spreadsheet rows|records) (?:contain|mention|include|have)|(?:show|list|find)(?: me)?(?: all)?(?: the)? (pages|slides|rows|spreadsheet rows|records) (?:with|containing|mentioning|including|having|(?:that|which) (?:contain|mention|include|have)))(?: (both|all(?: of)?))?$/i.exec(before);
+ const locate=/^(?:(?:in|on) (?:which|what) (pages|slides|rows|spreadsheet rows|records) do|(?:find|show|list)(?: me)?(?: the)? (pages|slides|rows|spreadsheet rows|records) (?:where|in which|on which))$/i.exec(before);
+ const where=/^where do$/i.test(before)&&/^(?:appear|occur|show up)(?: together)? (?:on|in) the same (page|slide|row|record|spreadsheet row)$/i.exec(tail);
+ let unit,quant;
+ if(direct&&(!tail||/^together$/i.test(tail))){
+  unit=direct[1]||direct[2];quant=direct[3];
+ }else if(locate){
+  const match=/^(?:(both|all) )?(?:appear|occur|show up)(?: together)?$/i.exec(tail);
+  if(!match)return null;
+  unit=locate[1]||locate[2];quant=match[1];
+ }else if(where)unit=where[1];
+ else return null;
+ if(quant&&(/^both$/i.test(quant)?quoted.length!==2:quoted.length<3))return null;
+ unit=unit.toLowerCase().replace(/s$/,'').replace(/^(?:record|spreadsheet row)$/,'row');
+ return 'Find '+(quoted.length===2?'both ':'')+question.slice(start,end)+(unit==='row'?' in':' on')+' the same '+unit+(scope?' '+scope[1]:'');
+}
 function phraseQuery(question){
  const grouped=groupedPhraseQuery(question);if(grouped)return grouped;
  const gap=gapQuery(question);if(gap)return gap;
- const text=String(question).trim();
- const quoted=scanLiterals(text)||[];
+ let text=String(question).trim();
+ let quoted=scanLiterals(text)||[];
+ const canonical=normalizeLocationQuestion(text,quoted);
+ if(canonical){text=canonical;quoted=scanLiterals(text)||[]}
  if(!quoted.length)return null;
  const first=quoted[0],last=quoted.at(-1);
  // Read operators outside the literal spans only. "Both" and "either"
@@ -12768,7 +12795,12 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
  if(query.groups)return groupedPhraseAnswer(query,files);
  const terms=query.terms.filter((t,i,a)=>a.findIndex(x=>passageKey(x)===passageKey(t))===i),counts=terms.map(()=>0),rows=[];
  if(!terms.length||terms.some(t=>!t.trim()))return {title:'Enter a phrase',rows:[],next:'Choose words to search for.'};
- const patterns=terms.map(t=>new RegExp(t.normalize('NFC').replace(/[.*+?^$()|[\]\\]/g,'\\$&'),'giu'));
+ const makePattern=t=>new RegExp(t.normalize('NFC').replace(/[.*+?^$()|[\]\\]/g,'\\$&'),'giu');
+ const literalPatterns=terms.map(makePattern);
+ // A literal double quote inside a CSV/TSV cell occupies two source
+ // characters. Search that spelling and keep untouched source offsets.
+ const cellPatterns=query.unit==='row'&&terms.some(t=>t.includes('"'))?
+  terms.map(t=>makePattern(t.replaceAll('"','""'))):literalPatterns;
  const termFiles=terms.length>1&&!query.textOnly?terms.map(()=>new Set()):null;
  // Retain only the first text hit per term for fallback pairs. The
  // original AND result, counts and follow-up scope stay exact.
@@ -12778,6 +12810,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
  for(const f of files){
   const source=f.text||'',text=f.searchText??source,first=[],hits=[];
   const delimited=unit==='row'&&delimitedRowSource(f);
+  const patterns=delimited?cellPatterns:literalPatterns;
   if(delimited)tableStats.files++;
   else if(unit==='row'&&/\.xlsx$/i.test(f.file?.name||''))tableStats.workbooks++;
   const spans=delimited?Array.from(delimitedCellSpans(f,tableStats)):f.spans?.length?f.spans:null;
@@ -32107,7 +32140,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'cloud-inventory-history-2';
+  const expectedRelease = 'ask-location-quotations-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
