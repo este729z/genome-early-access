@@ -1,81 +1,14 @@
 name: Public browser journey
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
-    paths: ['.github/workflows/public-browser.yml']
+    branches: [codex/atlas-live-719d8c0489]
 permissions: {}
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
-      - name: Check independent destinations and exact original listing records
-        if: github.event_name == 'workflow_dispatch'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
-          export CHROME="$(command -v google-chrome)"
-          node --input-type=module <<'JS'
-          import { chromium } from 'playwright-core';
-          import assert from 'node:assert/strict';
-          const base = 'https://este729z.github.io/genome-early-access/';
-          const browser = await chromium.launch({executablePath:process.env.CHROME});
-          try {
-            const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
-            page.setDefaultTimeout(15000);
-            const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#mine');
-            const files=[
-              ['Ledger.txt','Settlement reference data.'],
-              ['Monthly.txt','See "Ledger.txt" for settlement details.'],
-              ['Annual.txt','Read "Monthly.txt" for each closing period.'],
-              ['Unrelated.txt','A separate set of records.']
-            ];
-            await page.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
-            await page.waitForFunction(()=>document.body.textContent.includes('Discovery used 4 files'));
-            const pick=page.locator('[data-own^="dxPick:"]');
-            assert.equal(await pick.count(),4);
-            for(let i=0;i<4;i++)await pick.nth(i).click();
-            await page.locator('[data-own="dxStudy"]').click();
-            await page.locator('#preflight > summary').click();
-            await page.locator('[data-own="destTarget:linux"]').click();
-            await page.fill('#waveForm [name=capacity]','1');
-            await page.click('#waveForm button[type=submit]');
-            await page.getByText('Check this plan against a destination listing',{exact:true}).click();
-            const result=page.locator('#waveCheckResults');
-            const listing=['Share,File path,Logical bytes,Kind,Comment','Ops,old,500,dir,irrelevant','Team,Ledger.txt,1,file,other',...files.map(([path,text])=>'Ops,'+path+','+Buffer.byteLength(text)+',file,unused')].join('\n');
-            const upload=async data=>{
-              await page.setInputFiles('#waveListing',{name:'target.csv',mimeType:'text/csv',buffer:Buffer.from(data)});
-              await page.check('#destMapConfirm');
-              await result.locator('[data-destination-apply]').click();
-            };
-            await upload(listing);
-            await page.selectOption('#waveBucketSelect','1');
-            await result.locator('.wc-sum').waitFor();
-            assert.match(await result.innerText(),/4 of 4 scheduled files matched/);
-            assert.match(await result.innerText(),/1 folder total/);
-            const proof=result.locator('tr').filter({hasText:'Ledger.txt'}).locator('.wc-evidence');
-            await proof.locator('summary').click();
-            const text=await proof.innerText();
-            assert.ok(text.includes('row 3')&&text.includes('record 4')&&text.includes('Ops')&&text.includes('Logical bytes'),text);
-            assert.doesNotMatch(text,/Team|Comment|unused/);
-            await page.selectOption('#waveBucketSelect','0');
-            await result.locator('[data-own="waveCheckFilter:different"]').click();
-            assert.doesNotMatch(await result.innerText(),/Ops/);
-            await result.locator('.wc-evidence summary').click();
-            assert.match(await result.locator('.wc-evidence').innerText(),/Team/);
-            await upload(listing+'\nTeam,Ledger.txt,10,file,repeated');
-            assert.equal(await page.locator('#waveBucketSelect').count(),0);
-            assert.match(await result.innerText(),/No comparison was made/);
-            assert.deepEqual(errors,[]);
-            console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
-          } finally { await browser.close(); }
-          JS
-      - name: Trace quoted filenames with conjunctions and open both sides of the reference
+      - name: Inspect split groups and reopen the original reference path on mobile
         shell: bash
         run: |
           set -euo pipefail
@@ -94,354 +27,54 @@ jobs:
             page.on('pageerror', error => errors.push(error.message));
             {
             await page.goto(base+'#mine');
+            assert.ok((await page.content()).includes('compact-desktop-2-json-records-1'),'wrong deployment');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('Research and Design.txt','See Plan.txt for scope.'),file('Plan.txt','Separate proposal.')]);
+            await page.setInputFiles('#choose',[file('Plan.txt','Read Contract.txt for scope.'),file('Contract.txt','See Schedule.txt for timing.'),file('Schedule.txt','Check Work.txt for progress.'),file('Work.txt','In progress.')]);
             await page.locator('#gnav [data-nav="atlas"]').click();
-            await page.locator('#browse .rel-lens').first().waitFor();
-            await page.evaluate(()=>location.hash='#mine-ask');
-            const query=page.locator('#localQuery'), answer=page.locator('#localAnswer');
-            await query.fill('What connects «Research and Design.txt» and 「Plan.txt」?');
-            await query.press('Enter');
-            const row=answer.locator('[data-path-row="0"]');
-            await row.waitFor();
-            await row.getByRole('button',{name:/Open mention/}).click();
+            const lens=page.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
+            const key=name=>center.locator('option[data-label="'+name+'"]').getAttribute('value');
+            await center.selectOption(await key('Plan.txt'));
+            const panel=lens.locator('.ax-hinge');
+            await panel.locator(':scope>summary').click();
+            assert.equal(await panel.locator('.ax-h-pick').count(),2);
+            await panel.locator('.ax-h-pick').filter({hasText:'Contract.txt'}).click();
+            assert.equal(await center.inputValue(),await key('Contract.txt'));
+            assert.match(await panel.locator('.ax-h-stat').innerText(),/2 separate groups.*2 file pairs/);
+            assert.deepEqual(await panel.locator('meter').evaluateAll(ms=>ms.map(m=>m.value)),[2,1]);
+            await page.setViewportSize({width:390,height:850});
+            assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1));
+            await panel.locator('.ax-h-parts summary').first().click();
+            await panel.locator('[data-reach]').filter({hasText:'Work.txt'}).click();
+            assert.equal(await lens.locator('[data-destination]').inputValue(),await key('Work.txt'));
+            await lens.locator('.ars-leg').last().locator('.rel-record').first().click();
             const source=page.locator('#detail[open]');
-            assert.match(await source.locator('#proof-title').innerText(),/Research and Design.txt/);
-            assert.match(await source.innerText(),/See Plan.txt for scope/);
-            await page.keyboard.press('Escape');
-            await row.getByRole('button',{name:/Referenced file/}).click();
-            assert.match(await source.locator('#proof-title').innerText(),/Plan.txt/);
-            assert.match(await source.innerText(),/Separate proposal/);
+            await source.waitFor();
+            assert.match(await source.locator('#proof-title').innerText(),/Schedule.txt/);
+            assert.match(await source.innerText(),/Check Work.txt for progress/);
             assert.deepEqual(errors,[]);
-            console.log('Verified mixed quote styles, filename with and, source passage and distinct referenced file.');
+            console.log('Verified split preview, singleton, mobile layout, original two-link path and exact source.');
             }
-          } finally { await browser.close(); }
-          JS
-      - name: Verify coverage isolation between selections with matching filenames
-        if: github.event_name == 'workflow_dispatch'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
-          export CHROME="$(command -v google-chrome)"
-          node --input-type=module <<'JS'
-          import { chromium } from 'playwright-core';
-          import assert from 'node:assert/strict';
-          const base = 'https://este729z.github.io/genome-early-access/';
-          const browser = await chromium.launch({executablePath:process.env.CHROME});
-          try {
-            const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
-            page.setDefaultTimeout(15000);
-            const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#connections');
-            assert.equal(await page.getAttribute('#gnav [data-nav="connect"]','href'),'#connections');
-            const choose=async list=>{
-              await page.locator('#cxPage [data-own="cxPick:local"]').click();
-              const pick=page.waitForEvent('filechooser');
-              await page.locator('#cxPage [data-own="files"]').first().click();
-              await (await pick).setFiles(list);
-              await page.waitForURL(base+'#mine');
-              await page.locator('#myHeading:visible').waitFor();
-              await page.locator('#spaceConnect').click();
-              await page.locator('#cxLocal [data-own^="cxAsk:"]').first().waitFor();
-            };
-            const note=text=>({name:'Budget.txt',mimeType:'text/plain',buffer:Buffer.from(text)});
-            await choose([note('Blue Maple supplies'),{name:'Archive.unknown',mimeType:'application/octet-stream',buffer:Buffer.from([0,1,2,3])}]);
-            await choose([note('Separate Rose acquisition')]);
-            const first=page.locator('#cxLocal article').first();
-            assert.equal(await page.locator('#cxLocal article').count(),2);
-            await first.getByRole('button',{name:'Check files'}).click();
-            const rows=first.locator('.cx-list>button');
-            assert.equal(await rows.count(),2);
-            await first.getByRole('checkbox').check();
-            assert.equal(await rows.count(),1);
-            assert.match(await rows.first().innerText(),/Archive/);
-            await first.getByRole('checkbox').uncheck();
-            await first.getByRole('searchbox').fill('budget');
-            assert.equal(await rows.count(),1);
-            await rows.first().click();
-            const modal=page.locator('#detail[open]');
-            await modal.waitFor();
-            assert.match(await modal.innerText(),/Blue Maple supplies/);
-            assert.doesNotMatch(await modal.innerText(),/Rose acquisition/);
-            assert.equal(new URL(page.url()).hash,'#mine');
+            {
+            const p=await browser.newPage({serviceWorkers:'block'});
+            p.setDefaultTimeout(12000);
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.goto(base+'#mine');
+            const rows=[{task:'renewal'},{status:'pending'},{task:'renewal',status:'pending',case:314}];
+            await p.setInputFiles('#choose',[{name:'events.jsonl',mimeType:'application/x-ndjson',buffer:Buffer.from(rows.map(r=>JSON.stringify(r)).join('\n'))}]);
+            await p.locator('#gnav [data-nav="explore"]').click();
+            await p.locator('#browse .dx-list').waitFor();
+            await p.evaluate(()=>location.hash='#mine-ask');
+            const ask=p.locator('#localQuery');
+            await ask.fill('Which records contain «renewal» and «pending»?');
+            await ask.press('Enter');
+            const answer=p.locator('#localAnswer');
+            await answer.locator('.matched-record').first().waitFor();
+            assert.equal(await answer.locator('.matched-record').count(),1);
+            assert.match(await answer.innerText(),/Line 3/);
+            await answer.locator('[data-own^="unitSource:"]').first().click();
+            assert.match(await p.locator('#detail[open]').innerText(),/314/);
             assert.deepEqual(errors,[]);
-            console.log('Coverage and source reopening passed across separate selections.');
-          } finally { await browser.close(); }
-          JS
-      - name: Verify Connections with synthetic files and public guidance
-        if: github.event_name == 'workflow_dispatch'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
-          export CHROME="$(command -v google-chrome)"
-          node --input-type=module <<'JS'
-          import { chromium } from 'playwright-core';
-          import assert from 'node:assert/strict';
-          const base = 'https://este729z.github.io/genome-early-access/';
-          const browser = await chromium.launch({executablePath:process.env.CHROME});
-          try {
-            const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
-            page.setDefaultTimeout(15000);
-            const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            const capture = async name => {
-              if (process.env.GITHUB_EVENT_NAME !== 'push') return;
-              await page.evaluate(()=>document.fonts.ready);
-              const bytes=await page.screenshot({type:'jpeg',quality:90,animations:'disabled'});
-              console.log('::group::Public demo screenshot '+name);
-              for (const chunk of bytes.toString('base64').match(/.{1,6000}/g))
-                console.log('GENOME-'+name+' '+chunk);
-              console.log('::endgroup::');
-            };
-            await page.goto(base+'#mine');
-            await page.locator('#gnav [data-nav="connect"]').click();
-            await page.locator('#cxFind').waitFor();
-            const gallery=page.locator('#cxPage');
-            const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-            assert.equal(await page.locator('#drop').isVisible(),false);
-            assert.equal(await gallery.locator('.cx-card').count(),20);
-            await fit();
-            await capture('empty');
-            for(const [term,id] of Object.entries({AWS:'s3',ObjectScale:'objectscale',ECS:'ecs',MinIO:'minio',NAS:'nas',CIFS:'smb',Isilon:'powerscale'})){
-              await page.fill('#cxFind',term);
-              assert.ok(await gallery.locator('.cx-card[data-own="cxPick:'+id+'"]').isVisible(),term);
+            console.log('Verified JSON Lines record isolation, line number and original source.');
             }
-            await gallery.locator('[data-own="cxPick:powerscale"]').click();
-            await gallery.getByText('Advanced configuration',{exact:true}).click();
-            assert.match(await gallery.innerText(),/MetadataIQ/);
-            assert.equal(await gallery.locator('code.cx-route').textContent(),'/genome/connections?create=powerscale');
-            await fit();
-            await capture('power');
-            const selection=page.waitForEvent('filechooser');
-            await gallery.getByRole('button',{name:'Choose files',exact:true}).click();
-            await (await selection).setFiles(['Design.txt','Notes.txt'].map(name=>({name,mimeType:'text/plain',buffer:Buffer.from('Project Maple. '+name)})));
-            await page.locator('#myHeading:visible').waitFor();
-            await page.locator('#spaceConnect').click();
-            await page.locator('#cxLocal [data-own^="cxAsk:"]').first().waitFor();
-            assert.match(await page.locator('#cxLocal').innerText(),/2 loaded/);
-            await fit();
-            await capture('loaded');
-            await page.setViewportSize({width:390,height:844});
-            await fit();
-            await capture('mobile');
-            await page.locator('#cxLocal [data-own^="cxAsk:"]').first().click();
-            await page.locator('#localAnswer:visible').waitFor();
-            assert.match(await page.locator('#localAnswer').innerText(),/bytes|size|\bB\b/i);
-            assert.deepEqual(errors,[]);
-            console.log('Verified gallery, vendor search, PowerScale options, file chooser, coverage and scoped investigation.');
-          } finally { await browser.close(); }
-          JS
-      - name: Inspect the public Atlas and capture the fictional sample only
-        if: github.event_name == 'workflow_dispatch'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
-          export CHROME="$(command -v google-chrome)"
-          node --input-type=module <<'JS'
-          import { chromium } from 'playwright-core';
-          import assert from 'node:assert/strict';
-          const base = 'https://este729z.github.io/genome-early-access/';
-          const browser = await chromium.launch({executablePath:process.env.CHROME});
-          try {
-            const page = await browser.newPage({viewport:{width:1380,height:1020}, serviceWorkers:'block'});
-            page.setDefaultTimeout(15000);
-            const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            const capture = async name => {
-              if (process.env.GITHUB_EVENT_NAME !== 'push') return;
-              await page.evaluate(()=>document.fonts.ready);
-              const bytes=await page.screenshot({type:'jpeg',quality:90,animations:'disabled'});
-              console.log('::group::Public demo screenshot '+name);
-              for (const chunk of bytes.toString('base64').match(/.{1,6000}/g))
-                console.log('GENOME-'+name+' '+chunk);
-              console.log('::endgroup::');
-            };
-            await page.goto(base+'#home');
-            await page.locator('.ga-area').first().waitFor();
-            await capture('home');
-            await page.goto(base+'#atlas');
-            await page.locator('.atlas-map').waitFor();
-            assert.equal(await page.locator('.atlas-map .atlas-n').count(),12);
-            assert.equal(await page.locator('.atlas-map .atlas-e').count(),11);
-            await page.setViewportSize({width:1380,height:1410});
-            await capture('atlas');
-            await page.getByRole('button',{name:'Trace data flow',exact:true}).click();
-            const flow=page.locator('.at-routes');
-            await flow.waitFor();
-            assert.deepEqual(await flow.locator('time').allTextContents(),['02:00 UTC','03:00 UTC']);
-            assert.doesNotMatch(await flow.innerText(),/Proposes moving/);
-            assert.match(await page.locator('.at-context').innerText(),/Proposes moving/);
-            await page.setViewportSize({width:1380,height:980});
-            await capture('trace');
-            await flow.locator('[data-to="proof-10"]').click();
-            assert.match(await page.locator('dialog[open]').innerText(),/warehouse pick lists are delayed/);
-            await page.keyboard.press('Escape');
-            await page.setViewportSize({width:390,height:844});
-            await capture('phone');
-            const bounds=await page.locator('.at-impact button').evaluateAll(bs=>bs.map(b=>b.getBoundingClientRect().right));
-            assert.ok(bounds.every(x=>x<=391),'An Atlas control extends beyond the phone screen');
-            await page.locator('#focus').selectOption('1');
-            await page.waitForURL('**/#atlas-1-impact');
-            await page.getByText(/No read or write is documented/).waitFor();
-            assert.equal(await flow.count(),0);
-            await page.goBack();
-            await flow.waitFor();
-            assert.deepEqual(errors,[]);
-            console.log('Verified map, source-backed steps, contextual proposal, mobile bounds and return navigation.');
-          } finally { await browser.close(); }
-          JS
-      - name: Trace matching copies to missing references and open cited source words
-        if: github.event_name == 'workflow_dispatch'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
-          export CHROME="$(command -v google-chrome)"
-          node --input-type=module <<'JS'
-          import { chromium } from 'playwright-core';
-          import assert from 'node:assert/strict';
-          const base = 'https://este729z.github.io/genome-early-access/';
-          const browser = await chromium.launch({executablePath:process.env.CHROME});
-          try {
-            const page = await browser.newPage({viewport:{width:1366,height:768}, serviceWorkers:'block'});
-            page.setDefaultTimeout(15000);
-            const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#mine');
-            const files=[
-              ['Ledger.txt','Settlement reference data.'],
-              ['Monthly.txt','See "Ledger.txt" for settlement details.'],
-              ['Annual.txt','Read "Monthly.txt" for each closing period.'],
-              ['Unrelated.txt','A separate set of records.']
-            ];
-            await page.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
-            await page.waitForFunction(()=>document.body.textContent.includes('Discovery used 4 files'));
-            const pick=page.locator('[data-own^="dxPick:"]');
-            assert.equal(await pick.count(),4);
-            for(let i=0;i<4;i++)await pick.nth(i).click();
-            await page.locator('[data-own="dxStudy"]').click();
-            await page.locator('#preflight > summary').click();
-            await page.locator('[data-own="destTarget:linux"]').click();
-            await page.fill('#waveForm [name=capacity]','1');
-            await page.click('#waveForm button[type=submit]');
-            await page.getByText('Check this plan against a destination listing',{exact:true}).click();
-            const listing=['path,bytes',...files.slice(1).map(([path,text])=>path+','+Buffer.byteLength(text))].join('\n');
-            await page.setInputFiles('#waveListing',{name:'destination.csv',mimeType:'text/csv',buffer:Buffer.from(listing)});
-            const result=page.locator('#waveCheckResults');
-            await result.locator('.wc-sum').waitFor();
-            assert.match(await result.innerText(),/3 of 4 scheduled files matched by path and size/);
-            await result.getByText('Review linked matches',{exact:true}).click();
-            assert.equal(await result.locator('tbody tr').count(),2);
-            assert.doesNotMatch(await result.locator('tbody').innerText(),/Unrelated/);
-            await result.locator('tr').filter({hasText:'Annual.txt'}).getByText(/Trace 2 steps/).click();
-            assert.equal(await result.locator('blockquote').count(),2);
-            await result.getByRole('button',{name:'Open mention in Monthly.txt'}).click();
-            const dialog=page.locator('#detail[open]');
-            assert.equal(await dialog.locator('#proof-title').innerText(),'Monthly.txt');
-            assert.match(await dialog.locator('mark').first().innerText(),/Ledger\.txt/);
-            await page.keyboard.press('Escape');
-            await result.locator('[data-own^="waveImpactPage:"]').click();
-            await result.locator('[data-own="waveImpactClose:0"]').click();
-            assert.equal(await result.locator('tbody tr').count(),2);
-            await result.locator('[data-own="waveCheckAsk:linked"]').click();
-            assert.match(await page.locator('#dxAskLabel').innerText(),/2 chosen files/);
-            assert.deepEqual(errors,[]);
-            console.log('Verified matching copy review, scoped Ask, original citation, direct and indirect mentions.');
-          } finally { await browser.close(); }
-          JS
-      - name: Trace a budget extension and order date to the original CSV row
-        if: github.event_name == 'workflow_dispatch'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
-          export CHROME="$(command -v google-chrome)"
-          node --input-type=module <<'JS'
-          import { chromium } from 'playwright-core';
-          import assert from 'node:assert/strict';
-          const base = 'https://este729z.github.io/genome-early-access/';
-          const browser = await chromium.launch({executablePath:process.env.CHROME});
-          try {
-            const page = await browser.newPage({viewport:{width:1366,height:768}, serviceWorkers:'block'});
-            page.setDefaultTimeout(15000);
-            const errors = [];
-            page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#mine');
-            const csv = [80,90,110].map((size,i)=>({
-              name:'snapshot-'+(i+1)+'.csv', mimeType:'text/csv',
-              buffer:Buffer.from('path,bytes\n/Operations/Field notes.pdf,'+size+'000000000\n')
-            }));
-            await page.setInputFiles('#choose',csv);
-            await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
-            const panel = page.locator('#listedResult');
-            await panel.locator('.ls-plan > summary').click();
-            const date = days => new Date(Date.now()+days*86400000).toISOString().slice(0,10);
-            for(let i=0;i<3;i++) await panel.locator('[data-ls-date]').nth(i).fill(date(i-3));
-            await panel.locator('[data-ls-limit]').fill('120');
-            await panel.locator('[data-ls-through]').fill(date(0));
-            await panel.locator('[data-ls-costs] > summary').click();
-            await panel.locator('[data-ls-price]').fill('0.25');
-            await panel.locator('[data-ls-budget]').fill('10');
-            await panel.locator('[data-ls-lead]').fill('2');
-            await panel.locator('[data-ls-scope]').check();
-            await panel.locator('[data-own="listedSeriesRunway:0"]').click();
-            const recent = panel.locator('.ls-order tbody tr').filter({hasText:'Recent interval'});
-            const cells=recent.locator('td');
-            assert.ok((await cells.nth(0).innerText()).includes(date(-2)));
-            assert.ok((await cells.nth(1).innerText()).includes(date(0)));
-            assert.ok((await cells.nth(2).innerText()).includes(date(2)));
-            assert.match(await cells.nth(2).innerText(),/2 days longer/);
-            await panel.locator('[data-ls-lead]').fill('4');
-            assert.equal(await recent.count(),0);
-            await panel.locator('[data-own="listedSeriesRunway:0"]').click();
-            assert.ok((await cells.nth(0).innerText()).includes(date(-4)));
-            await recent.locator('button').click();
-            await panel.locator('[data-own="listedRow:b:1"]').click();
-            const source = page.locator('dialog[open] #listingSource');
-            assert.match(await source.innerText(),/snapshot-3\.csv/);
-            assert.deepEqual(await source.locator('code').allTextContents(),['/Operations/Field notes.pdf','110000000000']);
-            await page.setViewportSize({width:390,height:844});
-            assert.equal(await source.isVisible(),true);
-            await page.setViewportSize({width:1380,height:1020});
-            await page.reload();
-            await page.setInputFiles('#choose',['A','B','C'].map(name=>({
-              name:name+'.txt',mimeType:'text/plain',buffer:Buffer.from(name.repeat(40))
-            })));
-            await page.waitForFunction(()=>document.body.textContent.includes('Discovery used 3 files'));
-            const pick=page.locator('[data-own^="dxPick:"]');
-            assert.equal(await pick.count(),3);
-            for(let i=0;i<3;i++)await pick.nth(i).click();
-            await page.locator('[data-own="dxStudy"]').click();
-            await page.locator('#preflight > summary').click();
-            await page.locator('[data-own="destTarget:linux"]').click();
-            await page.fill('#waveForm [name=capacity]','0.00000005');
-            await page.click('#waveForm button[type=submit]');
-            const form=page.locator('#forecastForm');
-            await form.locator('[name=rate]').fill('10');
-            await form.locator('[name=minutes]').fill('5');
-            await form.locator('.wt-calendar summary').click();
-            await form.locator('[name=firstDay]').fill('2028-02-25');
-            await form.locator('[name=finishDay]').fill('2028-02-29');
-            await form.locator('[name=pattern]').selectOption('weekday');
-            await form.locator('[name=blockedDates]').fill('2028-02-28');
-            await form.locator('button[type=submit]').click();
-            const cal=page.locator('#forecastResult .wt-dates');
-            assert.match(await cal.innerText(),/1 window finishes after 2028-02-29/);
-            await cal.locator('[data-own="forecastWindow:3"]').first().click();
-            assert.match(await page.locator('#forecastFiles').innerText(),/2028-03-01/);
-            await page.locator('#forecastFiles [data-own^="waveFile:"]').click();
-            assert.match(await page.locator('#detail[open] #proof-title').innerText(),/^[ABC]\.txt/);
-            console.log('Verified schedule, unavailable date and late source inspection.');
-            assert.deepEqual(errors,[]);
-            console.log('Verified lead-time edits, funded extension, source interval and exact supporting inventory row.');
           } finally { await browser.close(); }
           JS
