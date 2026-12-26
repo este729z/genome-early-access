@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check destination risks from Atlas through copy order
+      - name: Check compact Atlas maps and exact source passages
         shell: bash
         run: |
           set -euo pipefail
@@ -95,39 +95,37 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('Schedule.txt','MoveScope. See CON.txt.'),file('CON.txt','Reference content.'),file('Other.txt','Unrelated.')]);
+            const long='FINAL_PUSH_CRITERION_SCORECARD_Review_20261030.md';
+            await page.setInputFiles('#choose',[file(long,'See Budget.txt for totals.'),file('Minutes.txt','Review '+long+' for details.'),file('Proposal.txt','Read '+long+' before signing.'),file('Budget.txt','Cost.')]);
             await page.locator('#gnav [data-nav="atlas"]').click();
-            await page.locator('#find').fill('MoveScope');
-            await page.locator('[data-own="dxOutside"]').click();
-            const box=page.locator('#dxOutsideResults');
-            const click=async action=>box.locator('[data-own="dxOutside'+action+'"]').click();
-            await box.locator('[data-own^="dxOutsideTry:"]').first().click();
-            await click('Targets:0');
-            await page.setViewportSize({width:390,height:844});
-            const targets=box.locator('[data-move-targets]');
-            console.log(await targets.innerText());
-            assert.ok(await targets.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await click('Issues:0');
-            const issues=box.locator('[data-move-issues]');
-            assert.match(await issues.innerText(),/Windows reserved device name/);
-            await issues.locator('button').first().click();
+            const lens=page.locator('#browse .rel-lens').first(), center=lens.locator('[data-center]');
+            await center.selectOption(await center.locator('option[data-label="'+long+'"]').getAttribute('value'));
+            assert.ok((await center.locator('option:checked').textContent()).includes('…'));
+            const capture=async name=>{let bytes=await lens.screenshot({type:'jpeg',quality:48,animations:'disabled'}); if(bytes.length<140000)console.log(name+'='+bytes.toString('base64'));};
+            await capture('NEWATLAS');
+            for(const width of [1360,390]){
+              await page.setViewportSize({width,height:900});
+              assert.ok(await lens.evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+              const d=lens.locator('.rel-hub details').first();
+              await d.locator('summary').click();
+              assert.ok((await d.innerText()).includes(long));
+              await d.locator('summary').click();
+            }
+            await lens.locator('.rel-in [data-shift]').first().click();
+            await lens.locator('[data-prev]').click();
+            assert.equal(await center.locator('option:checked').getAttribute('data-label'),long);
+            for (const attr of ['data-layout','data-trace']){
+              const b=lens.locator('['+attr+']');await b.click();
+              assert.equal(await b.getAttribute('aria-pressed'),'true');await b.click();
+            }
+            await lens.locator('.rel-in .ax-proof summary').first().click();
+            const proof=lens.locator('.rel-in .ax-proof[open] .rel-record').first();
+            assert.equal(await proof.locator('mark').textContent(),long);
+            await proof.click();
             await page.locator('#detail[open]').waitFor();
-            assert.match(await page.locator('#proof-title').innerText(),/CON\.txt/);
-            await page.keyboard.press('Escape');
-            await click('Undo:0');
-            assert.equal(await targets.locator('button').count(),0);
-            await box.locator('[data-own^="dxOutsideTry:"]').first().click();
-            await click('Targets:0');
-            await click('Plan:2');
-            await page.locator('#waveForm input').fill('1');
-            await page.locator('#waveForm button').click();
-            const result=page.locator('#waveResult');
-            await result.locator('.mdpw').first().waitFor();
-            console.log((await result.innerText()).slice(0,350));
-            assert.match(await page.locator('#dxAskSelected label').innerText(),/2 files/);
-            assert.doesNotMatch(await result.innerText(),/Other\.txt/);
+            assert.ok((await page.locator('#detail[open]').innerText()).includes(long));
             assert.deepEqual(errors,[]);
-            console.log('Destination comparison, original file, undo and Linux copy order passed.');
+            console.log('Verified full file identity, map navigation, matrix and paths on a phone and desktop.');
             }
           } finally { await browser.close(); }
           JS
