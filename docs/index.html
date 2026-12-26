@@ -791,6 +791,10 @@ body.simple.mine main:has(#browse:not([hidden])){max-width:1512px;gap:18px}
 .storage-share:hover bdi,.storage-share:focus-visible bdi{text-decoration:underline}
 @media(max-width:620px){.storage-share{grid-template-columns:minmax(0,1fr) auto}.storage-share bdi,.storage-share span{grid-column:1/-1;text-align:left}}
 
+#browse .dx-root span,#browse .dx-branch>button span,#browse .dx-metric strong{flex:none;white-space:nowrap;word-break:normal;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+#browse .dx-branch bdi{flex:1 1 0;min-width:0}
+#browse .dx-metric{overflow-wrap:anywhere}
+
 .dx-h{position:absolute;top:0;bottom:0;width:12px;z-index:2;cursor:col-resize;touch-action:none}
 .dx-h[data-s=n]{left:calc(var(--dx-nav,15rem) - 6px)}
 .dx-h[data-s=i]{right:calc(var(--dx-insp,18rem) - 6px)}
@@ -3026,6 +3030,69 @@ button.atlas-chip:hover{border-color:var(--ink)}
  .at-context li{display:grid;gap:.25rem}
 }
 
+.rel-lens .rel-peer{--rp-bg:#132f40;--rp-fg:#87f0d8;--rp-dim:#b9e9dc;--rp-accent:var(--wire,#87f0d8);--rp-mark:#ffe14d;--rp-mark-fg:#0b1a23;color-scheme:dark;color:var(--rp-fg);background-color:var(--rp-bg);min-inline-size:0}
+.rel-lens .rel-peer :is(button,details,summary,q,bdi,small,mark){font:inherit;letter-spacing:normal;text-shadow:none}
+.rel-lens .rel-peer.rel-peer>:is(button[data-shift],button.rel-quoted),.rel-lens .rel-peer.rel-peer>details>button.rel-quoted{appearance:none;-webkit-appearance:none;display:block;inline-size:100%;min-inline-size:0;min-block-size:44px;margin:0;padding:.5rem .75rem;text-align:start;color:var(--rp-fg)!important;background:var(--rp-bg)!important;border:1px solid color-mix(in srgb,var(--rp-accent) 45%,transparent);border-inline-start:3px solid var(--rp-accent);border-radius:6px;cursor:pointer;white-space:normal}
+.rel-lens .rel-peer.rel-peer>button[data-shift]:hover,.rel-lens .rel-peer.rel-peer :is(button.rel-quoted,summary):hover{background:#183a4f!important}
+.rel-lens .rel-peer.rel-peer>button[data-shift]>bdi{display:block;unicode-bidi:isolate;font-weight:600;color:var(--rp-fg);overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;word-break:normal;hyphens:none}
+.rel-lens .rel-peer.rel-peer>button[data-shift]>small{display:block;margin-block-start:.15rem;font-size:.8125em;color:var(--rp-dim);opacity:1;white-space:normal;overflow-wrap:anywhere;hyphens:none}
+.rel-lens .rel-peer.rel-peer button.rel-quoted>q{display:block;color:var(--rp-fg);white-space:pre-wrap;overflow-wrap:anywhere;quotes:"\201C" "\201D"}
+.rel-lens .rel-peer.rel-peer button.rel-quoted>q>mark{color:var(--rp-mark-fg)!important;background:var(--rp-mark)!important;padding:0 .15em;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone;font-weight:600}
+.rel-lens .rel-peer.rel-peer>details,.rel-lens .rel-peer.rel-peer>details[open]{margin:0;padding:0;color:var(--rp-fg)!important;background:var(--rp-bg)!important;border:1px solid color-mix(in srgb,var(--rp-accent) 35%,transparent);border-radius:6px;box-shadow:none}
+.rel-lens .rel-peer.rel-peer>details>summary,.rel-lens .rel-peer.rel-peer>details[open]>summary{display:flex;align-items:center;gap:.5rem;box-sizing:border-box;min-block-size:44px;padding:.5rem .75rem;list-style:none;color:var(--rp-fg)!important;background:var(--rp-bg)!important;border:0;cursor:pointer;overflow-wrap:anywhere;opacity:1}
+.rel-lens .rel-peer.rel-peer>details>summary::-webkit-details-marker{display:none}
+.rel-lens .rel-peer.rel-peer>details>summary::marker{content:""}
+.rel-lens .rel-peer.rel-peer>details>summary::before{content:"";flex:none;inline-size:.45em;block-size:.45em;border:solid var(--rp-accent);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.rel-lens .rel-peer.rel-peer>details[open]>summary::before{transform:rotate(45deg)}
+.rel-lens .rel-peer.rel-peer>details[open]>summary{border-block-end:1px solid color-mix(in srgb,var(--rp-accent) 35%,transparent)}
+.rel-lens .rel-peer.rel-peer>details>button.rel-quoted{border:0;border-radius:0 0 6px 6px}
+.rel-lens .rel-peer.rel-peer :is(button,summary):focus{outline:none}
+.rel-lens .rel-peer.rel-peer :is(button,summary):focus-visible{outline:2px solid var(--rp-accent)!important;outline-offset:2px;box-shadow:0 0 0 4px var(--rp-bg)}
+@media (prefers-reduced-motion:reduce){.rel-lens .rel-peer.rel-peer>details>summary::before{transition:none}}
+@media (forced-colors:active){.rel-lens .rel-peer.rel-peer,.rel-lens .rel-peer.rel-peer>details,.rel-lens .rel-peer.rel-peer>details>summary,.rel-lens .rel-peer.rel-peer :is(button[data-shift],button.rel-quoted){color:CanvasText!important;background:Canvas!important;border-color:CanvasText}
+.rel-lens .rel-peer.rel-peer :is(button[data-shift],button.rel-quoted,summary){color:ButtonText!important;background:ButtonFace!important;border:1px solid ButtonText}
+.rel-lens .rel-peer.rel-peer>button[data-shift]>small{color:GrayText}
+.rel-lens .rel-peer.rel-peer>details>summary::before{border-color:ButtonText}
+.rel-lens .rel-peer.rel-peer button.rel-quoted>q>mark{forced-color-adjust:none;color:MarkText!important;background:Mark!important;outline:1px solid MarkText}
+.rel-lens .rel-peer.rel-peer :is(button,summary):focus-visible{outline:2px solid Highlight!important;box-shadow:none}}
+
+.rel-lens{container:relmap / inline-size;isolation:isolate;overflow:clip}
+.rel-lens>header{position:static;gap:8px;justify-content:flex-start}
+.rel-lens>header label{width:100%}
+.rel-lens>header select{width:100%;max-width:100%;text-overflow:ellipsis}
+.rel-lens .rel-stage:has(>.rel-hub){grid-auto-rows:max-content;align-content:start;overflow:auto;max-height:min(70dvh,720px);padding:16px 5px;grid-template-columns:36% 28% 36%}
+.rel-stage>.rel-hub{min-width:0;word-break:normal;overflow-wrap:anywhere;z-index:1}
+.rel-stage:has(>.rel-hub):not(:has(>.rel-out)){grid-template-columns:60% 40%}
+.rel-stage:has(>.rel-hub):not(:has(>.rel-in)){grid-template-columns:40% 60%}
+.rel-stage:has(>.rel-hub):not(:has(>.rel-bank)){grid-template-columns:100%}
+.rel-lens .rel-branches{display:flex;flex-direction:column;gap:10px}
+.rel-lens .rel-bank .rel-peer{margin:0;box-sizing:border-box}
+.rel-in .rel-branches{padding-right:32px}
+.rel-out .rel-branches{padding-left:32px}
+.rel-bank .rel-branches:before,.rel-bank .rel-peer:before{content:"";position:absolute;top:50%;height:2px;width:16px;background:var(--wire)}
+.rel-in .rel-branches:before{right:0}
+.rel-out .rel-branches:before{left:0}
+.rel-in .rel-peer:before{left:100%}
+.rel-out .rel-peer:before{right:100%}
+.rel-bank .rel-peer:after{display:block;top:-6px;bottom:-6px;width:2px;height:auto;right:-17px;border-radius:0}
+.rel-bank.rel-out .rel-peer:after{left:-17px}
+.rel-bank .rel-peer:first-child:after{top:50%}
+.rel-bank .rel-peer:last-child:after{bottom:calc(50% - 2px)}
+.rel-lens .rel-bank>strong{text-align:start;margin:0;padding-bottom:6px}
+.rel-lens .rel-bank{padding-bottom:26px}
+@container relmap (max-width:740px){
+.rel-lens .rel-stage:has(>.rel-in):has(>.rel-out){grid-template-columns:100%;gap:12px}
+.rel-stage:has(>.rel-in):has(>.rel-out)>.rel-hub{position:static;grid-row:1}
+.rel-stage:has(>.rel-in):has(>.rel-out) .rel-branches{padding:0}
+.rel-stage:has(>.rel-in):has(>.rel-out) :is(.rel-branches,.rel-peer):before,.rel-stage:has(>.rel-in):has(>.rel-out) .rel-peer:after{display:none}
+}
+@container relmap (max-width:510px){
+.rel-lens .rel-stage:has(>.rel-hub){grid-template-columns:100%;gap:12px}
+.rel-stage>.rel-hub{position:static;grid-row:1}
+.rel-bank .rel-branches,.rel-lens .rel-bank{padding:0}
+.rel-bank :is(.rel-branches,.rel-peer):before,.rel-bank .rel-peer:after{display:none}
+}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -4221,6 +4288,47 @@ button.gtc-item:focus-visible{outline:2px solid var(--tqd,#2a8a7a);outline-offse
 @media (forced-colors:active){.gtc-fill,.gtc-seg{background:CanvasText;forced-color-adjust:none}.gtc-bar,.gtc-stack{border:1px solid CanvasText}}
 
 
+.gac{--gac-l:var(--muted);--gac-a:var(--tqd);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.875rem;display:grid;gap:.75rem;font:inherit;font-size:.875rem;line-height:1.4;max-width:100%;min-width:0;box-sizing:border-box}
+.gac *{box-sizing:border-box}
+.gac-hd{display:grid;gap:.375rem}
+.gac-h{margin:0;font-size:1rem;font-weight:600;overflow-wrap:anywhere}
+.gac-col{color:var(--muted);font-weight:500}
+.gac-cov,.gac-m,.gac-note{margin:0;color:var(--muted)}
+.gac-cov strong{color:var(--ink);font-weight:600}
+.gac-covbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.gac-covbar span{display:block;height:100%;background:var(--tqd)}
+.gac-legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem;color:var(--muted);font-size:.8125rem}
+.gac-legend span{display:inline-flex;align-items:center;gap:.375rem}
+.gac-legend i{display:inline-block;width:.75rem;height:.5rem;border-radius:2px}
+.gac-list{list-style:none;margin:0;padding:0;display:grid}
+.gac-tot,.gac-g{display:grid;gap:.375rem;padding:.625rem 0;border-top:1px solid var(--line);min-width:0}
+.gac-gh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.25rem .75rem}
+.gac-gt{font-weight:600}
+.gac-n{color:var(--muted);font-variant-numeric:tabular-nums}
+.gac-row{display:grid;grid-template-columns:4.75rem minmax(0,1fr) auto;align-items:center;gap:.5rem;min-width:0}
+.gac-k{color:var(--muted);font-size:.8125rem}
+.gac-track{height:.625rem;border-radius:3px;background:color-mix(in srgb,var(--line) 45%,transparent);overflow:hidden}
+.gac-track.gac-na{background:repeating-linear-gradient(135deg,var(--line) 0 4px,transparent 4px 8px)}
+.gac-fill{display:block;height:100%;border-radius:3px}
+.gac-l{background:var(--gac-l)}
+.gac-a{background:var(--gac-a)}
+.gac-v{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere;font-size:.8125rem}
+.gac-btn{justify-self:start;min-height:2.75rem;padding:.5rem .875rem;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.gac-btn:hover{border-color:var(--tqd)}
+.gac-btn:focus-visible{outline:2px solid var(--tqd);outline-offset:2px}
+.gac-note{font-size:.8125rem;border-top:1px solid var(--line);padding-top:.625rem}
+@media (max-width:30rem){.gac{padding:.75rem}
+.gac-row{grid-template-columns:4.25rem minmax(0,1fr)}
+.gac-v{grid-column:2;text-align:left}
+.gac-btn{justify-self:stretch}
+}
+@media (forced-colors:active){.gac-fill,.gac-legend i,.gac-covbar span{forced-color-adjust:none;background:CanvasText}
+.gac-a{background:Highlight}
+.gac-track,.gac-covbar{border:1px solid CanvasText}
+}
+
+.gac-v{overflow-wrap:anywhere;white-space:normal}.gac .gac-hd{position:static;display:block;height:auto;background:none;padding:0}
+
 .iaReview{font:14px/1.45 system-ui,sans-serif;color:#e8f1f8;background:#0f2340;border-radius:12px;padding:16px;box-sizing:border-box;max-width:100%}.iaReview *{box-sizing:border-box}.iaReview h3{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7fd8c6}.iaReview .iaLead{margin:0 0 12px;font-size:16px}.iaReview .iaLead strong{color:#5fe0b7}.iaReview .iaBar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#1c3558;margin-bottom:12px}.iaReview .iaBar span{background:var(--c)}.iaReview [data-k=before]{--c:#5fe0b7}.iaReview [data-k=recent]{--c:#1fa3a3}.iaReview [data-k=unknown]{--c:#8a9bb3}.iaReview .iaGrp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}.iaReview .iaBtn{display:flex;flex-direction:column;gap:2px;min-height:44px;text-align:left;font:inherit;color:inherit;background:#16304f;border:1px solid #2a4a72;border-left:4px solid var(--c);border-radius:8px;padding:10px;cursor:pointer}.iaReview .iaBtn span{font-size:12px;color:#b5c7da}.iaReview .iaBtn:hover:not(:disabled){background:#1c3a5e}.iaReview .iaBtn:focus-visible{outline:2px solid #5fe0b7;outline-offset:2px}.iaReview .iaBtn[aria-pressed=true]{background:#1d4a5a;border-color:var(--c)}.iaReview .iaBtn:disabled{opacity:.45;cursor:not-allowed}.iaReview .iaNote{margin:12px 0 0;font-size:12px;color:#9fb3c8}
 .iaCut{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.65rem 0}.iaCut input{max-width:100%}.iaReview{overflow-wrap:anywhere}.iaReview .iaBtn{min-width:0}.iaReview .iaLead{color:#e8f1f8}
 .cxMap{--t:#0f766e;font:14px/1.45 system-ui,sans-serif;color:#1f2a2e;background:#fff;border:1px solid #cfe6e2;border-radius:10px;padding:16px;max-width:760px}.cxMap h3{margin:0 0 4px;font-size:16px;color:var(--t)}.cxMap>p{margin:0 0 12px;color:#4a5a5e}.cxMap-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.cxMap-g label{display:flex;flex-direction:column;margin-bottom:4px}.cxMap small{color:#56666a;font-size:12px}.cxMap select{width:100%;min-height:36px;padding:6px 8px;border:1px solid #b9d3cf;border-radius:6px;background:#fff;font:inherit;color:inherit}.cxMap :focus-visible{outline:2px solid var(--t);outline-offset:2px}.cxMap-c{display:flex;gap:8px;align-items:flex-start;margin:14px 0;padding:10px;background:#e6f4f2;border-radius:8px}.cxMap-c input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:var(--t)}.cxMap-a{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cxMap button{min-height:36px;padding:8px 16px;border:0;border-radius:6px;background:var(--t);color:#fff;font:inherit;font-weight:600;cursor:pointer}.cxMap button:hover{background:#115e59}.cxMap [role=status]{margin:0;font-size:13px;color:#134e4a}
@@ -4266,6 +4374,8 @@ h2 .ldx-n{color:var(--n)}h2 .ldx-z{color:var(--mu)}
 .ldx-f button{border-radius:10px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .ldx-f button span{display:block;font-variant-numeric:tabular-nums;font-weight:600}
 .ldx-drivers{overflow-wrap:anywhere}
+
+.gtr{color:var(--ink);display:grid;gap:.75rem;max-width:100%;min-width:0}.gtr h2{font-size:1.15rem;margin:0;line-height:1.3}.gtr h3{font-size:1rem;margin:.5rem 0 0}.gtr p{margin:0}.gtr-note{color:var(--muted);font-size:.85rem;font-weight:400}.gtr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.gtr button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:.35rem;padding:.3rem .65rem;min-height:2.25rem;cursor:pointer}.gtr button:hover{border-color:var(--tqd)}.gtr button:focus-visible{outline:2px solid var(--tqd);outline-offset:2px}.gtr-back{justify-self:start}.gtr-g{justify-self:start;font-weight:600;text-align:left}.gtr-stack{display:flex;height:.75rem;border-radius:.25rem;overflow:hidden;background:var(--line)}.gtr-stack span{display:block;height:100%}.gtr-c0{background:var(--tqd)}.gtr-c1{background:var(--muted)}.gtr-c2{background:repeating-linear-gradient(45deg,var(--muted) 0 3px,transparent 3px 6px)}.gtr-c3{background:var(--ink);opacity:.5}.gtr-c4{background:var(--ink)}.gtr-counts{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;margin:0}.gtr-counts div{display:flex;gap:.4rem;align-items:center}.gtr-counts dt{color:var(--muted)}.gtr-counts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}.gtr-counts i{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.35rem;vertical-align:-.05rem}.gtr-groups{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}.gtr-groups li{border:1px solid var(--line);border-radius:.4rem;padding:.55rem;display:grid;gap:.3rem;min-width:0}.gtr-m{display:grid;grid-template-columns:1.25rem minmax(0,1fr) minmax(7rem,auto);gap:.5rem;align-items:center;font-size:.85rem;font-variant-numeric:tabular-nums}.gtr-m>:last-child{text-align:right}.gtr-bar{display:block;height:.5rem;background:var(--line);border-radius:.25rem;overflow:hidden}.gtr-bar span{display:block;height:100%}.gtr-b{background:var(--muted)}.gtr-a{background:var(--tqd)}.gtr-pg{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.gtr-pg span{color:var(--muted);font-size:.85rem}.gtr table{width:100%;border-collapse:collapse;font-size:.875rem}.gtr caption{text-align:left;color:var(--muted);padding-bottom:.3rem}.gtr th,.gtr td{border-bottom:1px solid var(--line);padding:.4rem;text-align:left;vertical-align:top}.gtr thead th{color:var(--muted);font-weight:600}.gtr-path{font-weight:400;word-break:break-all}.gtr .gtr-n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.gtr-ev{display:flex;gap:.3rem}@media (max-width:600px){.gtr thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.gtr table,.gtr tbody,.gtr tr,.gtr tbody th,.gtr td{display:block}.gtr tr{border:1px solid var(--line);border-radius:.4rem;margin-bottom:.5rem;padding:.25rem}.gtr tbody th,.gtr td{border:0;padding:.2rem .4rem}.gtr .gtr-n{text-align:left;white-space:normal}.gtr [data-l]::before{content:attr(data-l) ": ";color:var(--muted)}.gtr-m{grid-template-columns:1.25rem minmax(0,1fr)}.gtr-m>:last-child{grid-column:2;text-align:left}.gtr button{min-height:2.75rem}}
 
 .ls{min-width:0;overflow-wrap:anywhere}
 .ls .ls-chart,.ls .ls-list{padding:0;margin:0;list-style:none}
@@ -25381,6 +25491,40 @@ function inventoryMatches(entries,query) {
   return {records,total};
 }
 
+// Use only an explicit byte count. Block counts, percentages, savings and
+// quota charges have different semantics and cannot substitute for allocation.
+function allocationField(header,mapping){
+ const matches=header.flatMap((name,i)=>{
+  const key=String(name).replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().trim().replace(/[_. ()-]+/g,' ').trim();
+  return /^(?:(?:allocated|physical)(?: size| space)?|size on disk|space allocated|disk usage)(?: in)? bytes$/.test(key)?[i]:[];
+ });
+ if(matches.length!==1)return null;
+ const index=matches[0];
+ if(mapping&&[mapping.path,mapping.size,mapping.bucket,mapping.kind].includes(index))return null;
+ return {index,column:header[index]};
+}
+function attachAllocation(rows,entries,field){
+ for(const entry of entries){
+  const value=rows[entry.index]?.[field.index];
+  const n=typeof value==='string'&&/^(?:0|[1-9]\d{0,39})$/.test(value)?BigInt(value):null;
+  entry.allocated=n;
+  entry.allocationKey=n==null?'unknown':n<BigInt(entry.bytes)?'less':n>BigInt(entry.bytes)?'more':'same';
+ }
+}
+function allocationTotals(records,column){
+ const groups=new Map();
+ let logical=0n,allocated=0n,known=0;
+ for(const entry of records){
+  const key=entry.allocationKey||'unknown';
+  if(!groups.has(key))groups.set(key,{key,records:[],bytes:0n,allocated:0n});
+  const g=groups.get(key),size=BigInt(entry.bytes);
+  g.records.push(entry);g.bytes+=size;
+  if(key==='unknown')continue;
+  logical+=size;allocated+=entry.allocated;g.allocated+=entry.allocated;known++;
+ }
+ const order=['less','more','same','unknown'];
+ return {column,logical,allocated,known,missing:records.length-known,groups:order.map(k=>groups.get(k)).filter(Boolean)};
+}
 function inventoryTiers(rows,reading,mapping){
  if(reading)return reading.tiers||null;
  const ids=rows[0].flatMap((v,i)=>/^(?:storage class|storage tier|access tier|blob tier)$/.test(String(v).replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().trim().replace(/[_. -]+/g,' '))?[i]:[]);
@@ -25399,11 +25543,16 @@ function inventoryBreakdown(entries,query){
     return dot>0&&dot<name.length-1?name.slice(dot).toLowerCase():null;
   }
   const matches=entries.filter(e=>(bucket==null||e.container===bucket)&&(prefix==null||e.path.startsWith(prefix))&&
+    (query.allocationKey===undefined||query.allocationKey===e.allocationKey)&&
     (query.tier===undefined||query.tier===e.tier)&&
     (query.owner===undefined||query.owner===e.owner)&&
     (extension===undefined||suffix(e.path)===extension)&&
     (!size||(size.min?BigInt(e.bytes)>=boundary:BigInt(e.bytes)<=boundary)));
   const {records,total}=inventoryMatches(matches,'');
+  if(kind==='allocation'){
+    const allocation=allocationTotals(records,query.column);
+    return {total,records,groups:allocation.groups,allocation};
+  }
   const groups=new Map();
   if(kind==='tiers'){
     for(const row of records){
@@ -25446,7 +25595,11 @@ function inventorySelection(state){
  return state.result.groups[state.group]?.records||[];
 }
 function inventoryRefine(state,q){
- if(!q||!['files','tiers','owners','buckets','folders','extensions'].includes(q.kind))return;
+ if(!q||!['files','allocation','tiers','owners','buckets','folders','extensions'].includes(q.kind))return;
+ if(q.kind==='allocation'){
+  if(!state.allocation)return;
+  q={...q,column:state.allocation.column};
+ }
  const records=inventorySelection(state);
  if(!records.length||state.depth>=10)return;
  const group=state.result.groups[state.group];
@@ -25454,15 +25607,16 @@ function inventoryRefine(state,q){
  // Retain a deeper folder boundary even if the next question names a wider path.
  if(parentPrefix&&(q.prefix==null||parentPrefix.startsWith(q.prefix)))q={...q,prefix:parentPrefix};
  const result=inventoryBreakdown(records,q);
- return {file:state.file,source:state.source,hasTier:state.hasTier,hasOwner:state.hasOwner,bucketed:state.bucketed,entries:records,excluded:state.excluded,
+ return {file:state.file,source:state.source,allocation:state.allocation,hasTier:state.hasTier,hasOwner:state.hasOwner,bucketed:state.bucketed,entries:records,excluded:state.excluded,
   page:0,group:null,q,trail:[],result,previous:state,depth:state.depth+1};
 }
 function inventoryNavigate(state,kind,n) {
  const selected=state.result.groups[state.group];
  if(kind==='invStudyChildren'){
-  if(!selected||(!selected.folder&&!['buckets','extensions','owners','tiers'].includes(state.q.kind)))return;
+  if(!selected||(!selected.folder&&!['buckets','extensions','owners','tiers','allocation'].includes(state.q.kind)))return;
   const prefix=selected.folder??state.q.prefix??'';
-  const childQuery={...state.q,kind:'folders',bucket:['extensions','owners','tiers'].includes(state.q.kind)?state.q.bucket:selected.container,prefix};
+  const childQuery={...state.q,kind:'folders',bucket:['extensions','owners','tiers','allocation'].includes(state.q.kind)?state.q.bucket:selected.container,prefix};
+  if(state.q.kind==='allocation')childQuery.allocationKey=selected.key;
   if(state.q.kind==='tiers')childQuery.tier=selected.tier;
   if(state.q.kind==='owners')childQuery.owner=selected.owner;
   if(state.q.kind==='extensions')childQuery.extension=selected.extension;
@@ -25495,7 +25649,7 @@ function inventoryNavigate(state,kind,n) {
 }
 
 if (typeof module !== "undefined" && module && module.exports) {
-  module.exports = { exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, inventoryTiers, inventoryBreakdown, inventoryNavigate, inventorySelection, inventoryRefine };
+  module.exports = { exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, allocationField, attachAllocation, allocationTotals, inventoryTiers, inventoryBreakdown, inventoryNavigate, inventorySelection, inventoryRefine };
 }
 
 // Only explicit export fields can establish access. Do not substitute the
@@ -25612,6 +25766,100 @@ function compareListings(a, b) {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { compareListings };
 }
+
+'use strict';
+
+function tierChanges(before, after) {
+  const mapA = tierIndexSide(before, 'before');
+  const mapB = tierIndexSide(after, 'after');
+
+  let moved = 0, unchanged = 0, unknown = 0, onlyA = 0, onlyB = 0;
+  const groupMap = new Map();
+  const groups = [];
+
+  for (const a of before) {
+    const b = tierLookup(mapB, a.container, a.path);
+    if (b === undefined) { onlyA++; continue; }
+    if (a.tier === null || b.tier === null) { unknown++; continue; }
+    if (a.tier === b.tier) { unchanged++; continue; }
+    moved++;
+    let byTo = groupMap.get(a.tier);
+    if (byTo === undefined) { byTo = new Map(); groupMap.set(a.tier, byTo); }
+    let g = byTo.get(b.tier);
+    if (g === undefined) {
+      g = { from: a.tier, to: b.tier, beforeBytes: 0n, afterBytes: 0n, rows: [] };
+      byTo.set(b.tier, g);
+      groups.push(g);
+    }
+    g.beforeBytes += a.bytes;
+    g.afterBytes += b.bytes;
+    g.rows.push({
+      a: a.index,
+      b: b.index,
+      container: a.container,
+      path: a.path,
+      beforeBytes: a.bytes,
+      afterBytes: b.bytes
+    });
+  }
+
+  for (const b of after) {
+    if (tierLookup(mapA, b.container, b.path) === undefined) onlyB++;
+  }
+
+  const order = new Map(groups.map((g, i) => [g, i]));
+  groups.sort((x, y) => {
+    if (x.afterBytes !== y.afterBytes) return y.afterBytes > x.afterBytes ? 1 : -1;
+    return order.get(x) - order.get(y);
+  });
+
+  return { moved, unchanged, unknown, onlyA, onlyB, groups };
+}
+
+function tierIndexSide(list, side) {
+  if (!Array.isArray(list)) throw new TypeError(side + ': expected an array');
+  const byLocation = new Map();
+  const seenIndex = new Set();
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i];
+    const at = side + '[' + i + ']';
+    if (r === null || typeof r !== 'object' || Array.isArray(r)) {
+      throw new TypeError(at + ': record must be an object');
+    }
+    if (typeof r.container !== 'string') {
+      throw new TypeError(at + ': container must be a string');
+    }
+    if (typeof r.path !== 'string' || r.path.length === 0) {
+      throw new TypeError(at + ': path must be a non-empty string');
+    }
+    if (typeof r.bytes !== 'bigint') throw new TypeError(at + ': bytes must be a BigInt');
+    if (r.bytes < 0n) throw new RangeError(at + ': bytes must be nonnegative');
+    if (r.tier !== null && (typeof r.tier !== 'string' || r.tier.length === 0)) {
+      throw new TypeError(at + ': tier must be a non-empty string or null');
+    }
+    if (!Number.isSafeInteger(r.index) || r.index < 1) {
+      throw new RangeError(at + ': index must be a positive integer');
+    }
+    if (seenIndex.has(r.index)) throw new Error(at + ': duplicate index ' + r.index);
+    seenIndex.add(r.index);
+
+    let paths = byLocation.get(r.container);
+    if (paths === undefined) { paths = new Map(); byLocation.set(r.container, paths); }
+    if (paths.has(r.path)) throw new Error(at + ': duplicate location for container/path');
+    paths.set(r.path, r);
+  }
+  return byLocation;
+}
+
+function tierLookup(map, container, path) {
+  const paths = map.get(container);
+  return paths === undefined ? undefined : paths.get(path);
+}
+
+if (typeof module !== 'undefined' && module && module.exports) {
+  module.exports = { tierChanges };
+}
+
 
 'use strict';
 
@@ -26332,6 +26580,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = { folderCh
 const listingQuestion=(()=>{
 const W = "(?:what|which (?:files|paths|items))";
 const RX = [
+  ['tierChanges', /^(?:which (?:files|paths|objects) changed (?:storage |access )?(?:tier|class)s?|(?:show |compare )?(?:storage |access )?(?:tier changes|tier transitions|class changes|tiers|classes)|what changed (?:storage |access )?(?:tier|class))$/],
   ["all", new RegExp(`^(?:what changed|what(?:'s| is) different|show (?:the )?(?:changes|differences))(?: between (?:these|the|both|the two) (?:inventories|listings|exports|snapshots))?$`)],
   ["larger", new RegExp(`^${W} (?:grew|got (?:bigger|larger)|increased(?: in size)?)(?: the most)?$`)],
   ["smaller", new RegExp(`^${W} (?:shrank|shrunk|got smaller|decreased(?: in size)?)(?: the most)?$`)],
@@ -26359,6 +26608,7 @@ function listingSize(text){
  return {core:text.slice(0,m.index),filter:{min,bytes:String(bound),label:m[0].trim()}};
 }
 const SINGLE = [
+  ['allocation', /^(?:(?:compare|show) )?(?:(?:logical(?: size| bytes)? (?:vs\.?|versus|and|with) (?:allocated|physical)(?: size| bytes)?)|(?:(?:allocated|physical)(?: size| bytes)? (?:vs\.?|versus|and|with) logical(?: size| bytes)?)|(?:storage allocation|allocated bytes|allocation by file))$/],
   ['tiers', /^(?:(?:show |rank |list )?(?:storage|space|bytes|capacity|usage) by (?:storage |access )?(?:tier|class)|(?:show |rank |list )?(?:storage |access )?(?:tiers|classes)(?: by size)?|which (?:storage |access )?(?:tier|class) uses the most (?:space|storage))$/],
   ['extensions', /^(?:(?:(?:show|list|rank|compare) )?(?:storage|space|usage|bytes|capacity)(?: used)? by (?:file )?(?:type|extension)s?|(?:show |list |rank )?(?:the )?(?:largest )?(?:file types|extensions)(?: by size)?|which (?:file types?|extensions?) (?:take up|takes up|use|uses) the most (?:storage|space))$/],
 
@@ -26580,6 +26830,30 @@ function activityPanel(state){
  return accessReviewView(data,h)+(data.owner?button('invAccess:'+(byOwner?'files':'owners'),byOwner?'List individual files':'Group by owner','secondary')+note:'');
 }
 
+function allocationChart(data,h){const d=data||{};
+const B=v=>{try{const b=BigInt(v??0);return b<0n?0n:b}catch(e){return 0n}};
+const N=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?Math.floor(n):0};
+const L=n=>n.toLocaleString('en-US');
+const bytes=b=>L(b)+(b===1n?' byte':' bytes');
+const cnt=(n,w)=>L(n)+' '+w+(n===1?'':'s');
+const META={less:['Allocated below logical',''],more:['Allocated above logical',''],same:['Allocated equals logical',''],unknown:['Allocated size unknown','The allocation is missing or invalid, so these records are left out of the matched totals.']};
+const groups=Array.isArray(d.groups)?d.groups:[];
+const known=N(d.known),missing=N(d.missing),all=known+missing;
+const cov=all?Math.floor(known/all*1000)/10:0;
+const logical=B(d.logical),alloc=B(d.allocated);let max=logical>alloc?logical:alloc;groups.forEach(g=>{const a=B(g&&g.bytes),b=B(g&&g.allocated);if(a>max)max=a;if(b>max)max=b});
+const pct=v=>{if(!max||!v)return 0;
+const p=Number(v*10000n/max)/100;return p};
+const row=(cls,k,v,na)=>'<div class="gac-row"><span class="gac-k">'+k+'</span><span class="gac-track'+(na?' gac-na':'')+'" aria-hidden="true">'+(na?'':'<span class="gac-fill '+cls+'" style="width:'+pct(v)+'%"></span>')+'</span><span class="gac-v">'+h(na?'Unavailable':bytes(v))+'</span></div>';
+const pair=(l,a,na)=>row('gac-l','Logical',l)+row('gac-a','Allocated',a,na);
+const delta=(l,a)=>{const x=a-l;return x===0n?'Allocated equals logical':(x>0n?'Allocated is '+bytes(x)+' above logical':'Allocated is '+bytes(-x)+' below logical')};
+const items=groups.map((g,i)=>{g=g||{};
+const key=String(g.key??'');
+const m=META[key]||[key||'Other',''];
+const n=Array.isArray(g.records)?g.records.length:0;
+const na=key==='unknown';
+const label=cnt(n,'record');return '<li class="gac-g'+(META[key]?' gac-'+key:'')+'"><div class="gac-gh"><span class="gac-gt">'+h(m[0])+'</span><span class="gac-n">'+h(label)+'</span></div>'+(m[1]?'<p class="gac-m">'+h(m[1])+'</p>':'')+pair(B(g.bytes),B(g.allocated),na)+'<button type="button" class="gac-btn" data-own="invStudyGroup:'+i+'" aria-label="'+h('Review '+label+': '+m[0])+'">Review '+h(label)+'</button></li>'});
+const colRaw=d.column==null?'':String(d.column);
+const col=h(colRaw);return '<section class="gac" aria-label="'+h('Logical versus allocated size'+(colRaw?' for '+colRaw:''))+'"><header class="gac-hd"><h3 class="gac-h">Logical vs allocated size'+(col?' <span class="gac-col">· '+col+'</span>':'')+'</h3><p class="gac-cov"><strong>'+h(L(cov)+'%')+' coverage</strong> · '+h(cnt(known,'record'))+' with an allocated size, '+h(L(missing))+' without.</p><div class="gac-covbar" aria-hidden="true"><span style="width:'+cov+'%"></span></div><div class="gac-legend" aria-hidden="true"><span><i class="gac-l"></i>Logical</span><span><i class="gac-a"></i>Allocated</span></div></header><div class="gac-tot"><div class="gac-gh"><span class="gac-gt">Matched records total</span><span class="gac-n">'+h(cnt(known,'record'))+'</span></div>'+(known?pair(logical,alloc,false)+'<p class="gac-m">'+h(delta(logical,alloc))+'.</p>':'<p>No usable allocation values. A comparison needs both sizes.</p>')+'</div><ol class="gac-list">'+items.join('')+'</ol><p class="gac-note">Allocated size is the per-record value in the report. Hard links and shared blocks may be counted more than once, so the difference is not a savings estimate.</p></section>'}
 function tierChart(groups,total,h){
 const G=Array.isArray(groups)?groups:[];
 const big=v=>{let b=0n;if(typeof v==='bigint')b=v;else{try{b=BigInt(v)}catch(e){b=0n}}return b<0n?0n:b};
@@ -26614,7 +26888,10 @@ if(gap>0n)foot.push(`not in any group ${esc(grp(gap))} B (${esc(pct(gap))})`);
 const warn=over>0n?`<p class="gtc-foot gtc-warn" role="note">Groups sum to ${esc(grp(sum))} B, ${esc(grp(over))} B more than the reported total; shares use the group sum.</p>`:'';
 return `<figure class="gtc"><figcaption class="gtc-cap">Storage by tier <span title="${esc(human(T))}">${esc(grp(T))} B total · ${esc(grp(rows.length))} ${rows.length===1?'group':'groups'}</span></figcaption><div class="gtc-stack" aria-hidden="true">${segs.join('')}</div><ul class="gtc-list">${items.join('')}</ul><p class="gtc-foot">${foot.join(' · ')}</p>${warn}</figure>`}
 
-function inventoryRefineBar(count, hasOwner, current, depth, hasTier) {
+function allocationLabel(key){
+ return ({less:'Allocated below logical',more:'Allocated above logical',same:'Equal sizes',unknown:'Allocation unavailable'})[key]||'';
+}
+function inventoryRefineBar(count, hasOwner, current, depth, hasTier, allocation) {
   var n = Math.max(0, Math.floor(Number(count)) || 0);
   var d = Math.max(0, Math.floor(Number(depth)) || 0);
   var cur = current == null ? '' : String(current).trim().toLowerCase();
@@ -26624,10 +26901,10 @@ function inventoryRefineBar(count, hasOwner, current, depth, hasTier) {
     ['extensions', 'By file type'],
     ['folders', 'By folder'],
     ['files', 'Largest files'],
-    ['owners', 'By owner'],['tiers', 'By storage tier']
+    ['owners', 'By owner'],['tiers', 'By storage tier'],['allocation','Compare allocation']
   ];
   var acts = n > 0 && d < 10 ? opts.filter(function (o) {
-    return o[0] !== cur && (o[0] !== 'tiers' || hasTier) && (o[0] !== 'owners' || !!hasOwner);
+    return o[0] !== cur && (o[0] !== 'allocation' || allocation) && (o[0] !== 'tiers' || hasTier) && (o[0] !== 'owners' || !!hasOwner);
   }) : [];
   if (!acts.length && d < 1) return '';
   var h = '<div class="inv-refine" role="group" aria-label="Within these results, ' + num + ' ' + noun + '">';
@@ -26771,6 +27048,7 @@ function inventoryStudyEntry(file){
   button('invStudyAsk:files','Largest files in export','link')+
   button('invStudyAsk:buckets','Buckets by size','link')+
   (tiers?button('invStudyAsk:tiers','Storage by tier','secondary'):'')+
+  (file?.rows?.[0]&&!objectReading(file)&&allocationField(file.rows[0],exportMap(file))?button('invStudyAsk:allocation','Compare allocation','secondary'):'')+
   activityControls(file)+
   '<details><summary>Ask about a location</summary>Try “Storage by file type over 1 GiB” or “Largest files under &quot;Finance/&quot; in bucket &quot;Ops&quot;”. Use the exact path prefix or bucket from your export.</details>'+
   '<div tabindex="-1" id="inventoryStudyResult"></div></section>';
@@ -26779,7 +27057,7 @@ function inventoryTrail(state){
  const steps=[];
  for(let p=state.previous;p;p=p.previous){
   const g=p.result.groups[p.group],q=p.q;
-  const filter=[g?.tier,q.tier,q.bucket,q.prefix,q.owner,q.extension,q.size?.label,g?.container,g?.folder,g?.extension,g?.owner];
+  const filter=[allocationLabel(g?.key||q.allocationKey),g?.tier,q.tier,q.bucket,q.prefix,q.owner,q.extension,q.size?.label,g?.container,g?.folder,g?.extension,g?.owner];
   if(g&&q.kind==='tiers'&&g.tier==null||q.tier===null)filter.push('Tier not reported');
   if(g&&q.kind==='owners'&&g.owner==null||q.owner===null)filter.push('Owner not listed');
   if(g&&q.kind==='extensions'&&g.extension==null||q.extension===null)filter.push('No extension');
@@ -26815,6 +27093,7 @@ function inventoryStudy(action,query){
   const q=query||{kind:arg};
   if(!q.kind)return warn('Try “Of these, which files are over 1 GiB?” The previous results are unchanged.');
   if(!prior.bucketed&&(q.kind==='buckets'||q.bucket!=null))return warn('This report has no bucket or container column.');
+  if(q.kind==='allocation'&&!prior.allocation)return warn('This needs a separate column of allocated or physical bytes.');
   if(q.kind==='tiers'&&!prior.hasTier)return warn('This report needs a Storage Class or Access Tier field.');
   const next=inventoryRefine(prior,q);
   if(!next)return warn(prior.depth>=10?'Go back one question before refining again.':'There are no matching records to narrow.');
@@ -26827,16 +27106,22 @@ function inventoryStudy(action,query){
  if(kind==='invStudyAsk'||kind==='invStudyDate'){
   panel.study=null;
   const q=query||(kind==='invStudyDate'?{kind:'files',cutoff:one('iaDate')?.value||''}:{kind:arg});
-  if(!['buckets','files','folders','extensions','owners','tiers'].includes(q.kind))return;
+  if(!['buckets','files','folders','extensions','owners','tiers','allocation'].includes(q.kind))return;
   const rows=listingRows(file),summary=rows&&inventorySummary(rows,true,false,exportMap(file));
   if(!summary||(!summary.bucketed&&(q.kind==='buckets'||q.bucket!=null))){
    panel.textContent=summary?'This export has no bucket or container column. Try Largest folders.':'Use a complete CSV or TSV listing with up to 1,500 records. Shortened previews cannot establish totals.';
    panel.focus();return;
   }
+  const allocation=!objectReading(file)&&allocationField(rows[0],exportMap(file));
+  if(allocation)attachAllocation(rows,summary.entries,allocation);
+  if(q.kind==='allocation'){
+   if(!allocation){panel.textContent='Choose an export with one separate Allocated Bytes or Physical Bytes column. Block counts cannot establish this comparison.';panel.focus();return}
+   q.column=allocation.column;
+  }
   const tiers=inventoryTiers(rows,objectReading(file),exportMap(file));
   if(!tiers&&q.kind==='tiers'){panel.textContent='No unambiguous storage class or tier was provided. Choose a report with Storage Class, Storage Tier or Access Tier.';panel.focus();return}
   if(tiers)for(const e of summary.entries)e.tier=tiers[e.index-1]??null;
-  panel.study={file,q,hasTier:!!tiers,source:{text:file.text,raw:file.file,path:file.path,map:exportMap(file),reading:objectReading(file)},bucketed:summary.bucketed,depth:0,hasOwner:listingActivityFields(rows[0]).owner>=0,trail:[],entries:summary.entries,excluded:summary.excluded,result:inventoryBreakdown(summary.entries,q),page:0,group:null};
+  panel.study={file,q,allocation,hasTier:!!tiers,source:{text:file.text,raw:file.file,path:file.path,map:exportMap(file),reading:objectReading(file)},bucketed:summary.bucketed,depth:0,hasOwner:listingActivityFields(rows[0]).owner>=0,trail:[],entries:summary.entries,excluded:summary.excluded,result:inventoryBreakdown(summary.entries,q),page:0,group:null};
   if(q.cutoff!=null||q.kind==='owners'){
    const problem=activityStart(panel.study,rows);
    if(problem){panel.study=null;panel.textContent=problem;panel.focus();return}
@@ -26857,15 +27142,19 @@ function inventoryStudy(action,query){
   return;
  }
  const fmt=value=>value.toLocaleString('en');
- const location=g=>q.kind==='tiers'?(g.tier==null?'Tier not reported':'Tier · '+g.tier):q.kind==='owners'?(g.owner==null?'Owner not listed':'Owner · '+g.owner):q.kind==='extensions'?g.extension||'No extension':[g.container,q.kind==='folders'?g.folder||'Direct files':''].filter(Boolean).join(' / ');
- const scope=[file.path,q.tier===undefined?'':q.tier===null?'Tier not reported':'Tier · '+q.tier,q.owner===undefined?'':q.owner===null?'Owner not listed':'Owner · '+q.owner,q.size?'Per file: '+q.size.label:'',q.extension!==undefined?q.extension||'No extension':'',(!active||q.kind==='extensions'||q.kind==='owners'||q.kind==='tiers')&&q.bucket?'Bucket '+q.bucket:'',q.prefix&&!active?.folder?'Path prefix '+q.prefix:'',active?location(active):''].filter(Boolean);
- const canSplit=active&&(active.folder||q.kind==='buckets'||q.kind==='extensions'||q.kind==='owners'||q.kind==='tiers')&&active.records.some(r=>/[\\/]/.test(r.path.slice((active.folder||q.prefix||'').length)));
+ const location=g=>q.kind==='allocation'?allocationLabel(g.key):q.kind==='tiers'?(g.tier==null?'Tier not reported':'Tier · '+g.tier):q.kind==='owners'?(g.owner==null?'Owner not listed':'Owner · '+g.owner):q.kind==='extensions'?g.extension||'No extension':[g.container,q.kind==='folders'?g.folder||'Direct files':''].filter(Boolean).join(' / ');
+ const scope=[file.path,allocationLabel(q.allocationKey),q.tier===undefined?'':q.tier===null?'Tier not reported':'Tier · '+q.tier,q.owner===undefined?'':q.owner===null?'Owner not listed':'Owner · '+q.owner,q.size?'Per file: '+q.size.label:'',q.extension!==undefined?q.extension||'No extension':'',(!active||q.kind==='extensions'||q.kind==='owners'||q.kind==='tiers'||q.kind==='allocation')&&q.bucket?'Bucket '+q.bucket:'',q.prefix&&!active?.folder?'Path prefix '+q.prefix:'',active?location(active):''].filter(Boolean);
+ const canSplit=active&&(active.folder||q.kind==='buckets'||q.kind==='extensions'||q.kind==='owners'||q.kind==='tiers'||q.kind==='allocation')&&active.records.some(r=>/[\\/]/.test(r.path.slice((active.folder||q.prefix||'').length)));
  const count=active?active.records.length:result.records.length,total=active?active.bytes:result.total;
- const chart=grouped&&q.kind==='tiers'&&!start&&count?tierChart(result.groups,total,h):grouped&&q.kind==='extensions'&&!start&&count?storageProfile(result,h):'';
+ const chart=grouped&&q.kind==='allocation'&&count?allocationChart(result.allocation,h):grouped&&q.kind==='tiers'&&!start&&count?tierChart(result.groups,total,h):grouped&&q.kind==='extensions'&&!start&&count?storageProfile(result,h):'';
  const entries=visible.map((r,i)=>{
   if(chart&&i<(q.kind==='tiers'?4:5))return '';
   if(!grouped){
    const line=inventoryLink(r,true,h,'invStudyRow');
+   if(state.allocation){
+    const allocation=r.allocated==null?'Allocation unavailable':fmt(r.allocated)+' bytes · '+h(state.allocation.column);
+    return line.replace('</button>',()=>'<small>'+allocation+(r.owner!=null?' · Owner '+h(r.owner):'')+(state.activity?.cutoff?' · '+h(r.day||'Date unknown'):'')+'</small></button>');
+   }
    if(!state.activity)return line;
    const info=[r.owner!=null?'Owner '+r.owner:'',state.activity.cutoff?r.day||'Date unknown':''].filter(Boolean).join(' · ');
    return line.replace('</button>',()=>'<small><bdi>'+h(info)+'</bdi></small></button>');
@@ -26875,17 +27164,68 @@ function inventoryStudy(action,query){
    '<span class="invx-bar" aria-hidden="true"><span style="width:'+share+'%"></span></span></button></li>';
  }).join('');
  panel.innerHTML=inventoryTrail(state)+activityPanel(state)+'<p>'+scope.map(s=>'<bdi>'+h(s)+'</bdi>').join(' · ')+'</p>'+
-  (active?button('invStudyBack:0',q.kind==='tiers'?'Back to storage tiers':q.kind==='extensions'?'Back to file types':q.kind==='owners'?'Back to owners':'Back to locations','link'):state.trail.length?button('invStudyUp:0','Up one level','link'):'')+
+  (active?button('invStudyBack:0',q.kind==='allocation'?'Back to allocation':q.kind==='tiers'?'Back to storage tiers':q.kind==='extensions'?'Back to file types':q.kind==='owners'?'Back to owners':'Back to locations','link'):state.trail.length?button('invStudyUp:0','Up one level','link'):'')+
   (canSplit?button('invStudyChildren:0','Break down by folder','secondary'):'')+
   (count?'<p><strong>'+fmt(total)+' logical bytes</strong> across '+fmt(count)+(count===1?' accepted record':' accepted records')+'</p>':'<p>No accepted records match this selection.</p>')+
   (excluded?'<p>'+fmt(excluded)+(excluded===1?' record excluded':' records excluded')+' across the export. '+button('invStudyExport','Review excluded records','link')+'</p>':'')+
-  inventoryRefineBar(count,state.hasOwner,active?'':q.kind,state.depth,state.hasTier)+
+  inventoryRefineBar(count,state.hasOwner,active?'':q.kind,state.depth,state.hasTier,state.allocation)+
   chart+(entries?'<ol class="invx-recs" start="'+(start+(chart?(q.kind==='tiers'?5:6):1))+'">'+entries+'</ol>':'')+
   (start?button('invStudyPage:'+(state.page-1),'Previous results','link'):'')+
   (start+size<list.length?button('invStudyPage:'+(state.page+1),'Next results','link'):'');
  panel.focus();
 }
 
+function tierChangeView(data,h,groupIndex=null,page=0){const P=8,d=data||{},gs=Array.isArray(d.groups)?d.groups:[],e=v=>h(String(v)),nf=n=>Number(n).toLocaleString('en-US'),B=v=>{if(typeof v==='bigint')return v;try{return v==null||v===''?null:BigInt(v)}catch(_){return null}},f=v=>{const b=B(v);return b==null?'unknown':String(b).replace(/\B(?=(\d{3})+(?!\d))/g,',')},pc=(a,t)=>{a=B(a)||0n;t=B(t)||0n;if(a<=0n||t<=0n)return'0%';if(a>t)a=t;const p=a*10000n/t;return p/100n+'.'+String(p%100n).padStart(2,'0')+'%'},lab=s=>s==null||s===''?'(no label)':String(s),bar=(v,m,c)=>`<span class="gtr-bar" aria-hidden="true"><span class="${c}" style="width:${pc(v,m)}"></span></span>`,btn=(k,i,t,l,c)=>`<button type="button"${c?` class="${c}"`:''} data-own="${k}:${i}"${l?` aria-label="${e(l)}"`:''}>${e(t)}</button>`,clamp=t=>{const n=Math.max(1,Math.ceil(t/P)),x=Math.trunc(Number(page));return Math.min(Math.max(0,Number.isFinite(x)?x:0),n-1)},pager=(t,p,w)=>{const n=Math.ceil(t/P);return n<2?'':`<nav class="gtr-pg" aria-label="${w} pages">${p>0?btn('listedTierPage',p-1,'‹ Previous','Previous page of '+w):''}<span>Page ${p+1} of ${n}</span>${p<n-1?btn('listedTierPage',p+1,'Next ›','Next page of '+w):''}</nav>`},mx=(...a)=>a.reduce((x,y)=>y>x?y:x,0n),sr=t=>`<span class="gtr-sr">${t}</span>`,meter=(b0,b1,m)=>`<div class="gtr-m"><span aria-hidden="true">A</span>${bar(b0,m,'gtr-b')}<span>${sr('Bytes in A: ')}${f(b0)} bytes</span></div><div class="gtr-m"><span aria-hidden="true">B</span>${bar(b1,m,'gtr-a')}<span>${sr('Bytes in B: ')}${f(b1)} bytes</span></div>`,note=`<p class="gtr-note">Compares only the tier label each inventory reports for the same bucket and path. It does not show that data was migrated, that objects are identical, or any cost change.</p>`;let gi=groupIndex==null||groupIndex===''?null:Number(groupIndex);if(!(Number.isInteger(gi)&&gi>=0&&gi<gs.length))gi=null;if(gi!==null){const g=gs[gi]||{},rows=Array.isArray(g.rows)?g.rows:[],p=clamp(rows.length),s=p*P,pg=rows.slice(s,s+P),b0=B(g.beforeBytes)||0n,b1=B(g.afterBytes)||0n,t=lab(g.from)+' → '+lab(g.to);return`<section class="gtr" aria-labelledby="gtr-h">${btn('listedTierBack',0,'← All tier changes','Back to all tier changes','gtr-back')}<h2 id="gtr-h" tabindex="-1">Reported tier ${e(t)}</h2><p class="gtr-lead">${nf(rows.length)} records reported as <b>${e(lab(g.from))}</b> in A and <b>${e(lab(g.to))}</b> in B.</p>${meter(b0,b1,mx(b0,b1))}${note}${pg.length?`<table><caption>Records ${nf(s+1)}–${nf(s+pg.length)} of ${nf(rows.length)}</caption><thead><tr><th scope="col">Path</th><th scope="col">Bucket</th><th scope="col" class="gtr-n">Bytes in A</th><th scope="col" class="gtr-n">Bytes in B</th><th scope="col">Evidence</th></tr></thead><tbody>${pg.map((r,i)=>{r=r||{};const x=s+i,pa=r.path!=null?String(r.path):'',ev=(r.a!=null?btn('listedTierA',x,'A','Inventory A evidence for '+pa):'')+(r.b!=null?btn('listedTierB',x,'B','Inventory B evidence for '+pa):'');return`<tr><th scope="row" class="gtr-path" data-l="Path">${e(pa)}</th><td data-l="Bucket">${e(r.container!=null?r.container:'')}</td><td class="gtr-n" data-l="Bytes in A">${f(r.beforeBytes)}</td><td class="gtr-n" data-l="Bytes in B">${f(r.afterBytes)}</td><td data-l="Evidence"><span class="gtr-ev">${ev||'—'}</span></td></tr>`}).join('')}</tbody></table>`:'<p>No records listed for this change.</p>'}${pager(rows.length,p,'records')}</section>`}const C=[['moved','Different tier label'],['unchanged','Same tier label'],['unknown','Tier label not comparable'],['onlyA','Only in A'],['onlyB','Only in B']].map(([k,l],i)=>{const x=Number(d[k]);return{l,c:Number.isInteger(x)&&x>0?x:0,i}}),tot=C.reduce((a,c)=>a+c.c,0),top=C.slice().sort((a,b)=>b.c-a.c)[0],ties=C.filter(c=>c.c===top.c),p=clamp(gs.length),s=p*P,pg=gs.slice(s,s+P),m=mx(...gs.map(g=>mx(B(g.beforeBytes)||0n,B(g.afterBytes)||0n))),g0=gs[0];const head=!tot?'No records to compare':ties.length>1?`${ties.map(c=>c.l).join(' and ')}: ${nf(top.c)} records each of ${nf(tot)}`:`${top.l}: ${nf(top.c)} of ${nf(tot)} records (${pc(top.c,tot)})`;const lead=g0?`<p class="gtr-lead">Largest change by bytes in B: <b>${e(lab(g0.from)+' → '+lab(g0.to))}</b>, ${nf(Array.isArray(g0.rows)?g0.rows.length:0)} records, ${f(g0.afterBytes)} bytes in B.</p>`:tot?'<p class="gtr-lead">No groups of differing tier labels were found.</p>':'';const stack=tot?`<div class="gtr-stack" aria-hidden="true">${C.filter(c=>c.c).map(c=>`<span class="gtr-c${c.i}" style="width:${pc(c.c,tot)}"></span>`).join('')}</div>`:'';const counts=`<dl class="gtr-counts">${C.map(c=>`<div><dt><i class="gtr-c${c.i}" aria-hidden="true"></i>${c.l}</dt><dd>${nf(c.c)}</dd></div>`).join('')}</dl>`;const list=gs.length?`<h3>Tier label changes <span class="gtr-note">(${nf(gs.length)} groups, largest bytes in B first)</span></h3><ol class="gtr-groups" start="${s+1}">${pg.map((g,i)=>{const n=Array.isArray(g.rows)?g.rows.length:0;return`<li>${btn('listedTierGroup',s+i,lab(g.from)+' → '+lab(g.to),`Show ${nf(n)} records reported ${lab(g.from)} in A and ${lab(g.to)} in B`,'gtr-g')}<span class="gtr-note">${nf(n)} records</span>${meter(B(g.beforeBytes)||0n,B(g.afterBytes)||0n,m)}</li>`}).join('')}</ol>${pager(gs.length,p,'tier changes')}`:'';return`<section class="gtr" aria-labelledby="gtr-h"><h2 id="gtr-h" tabindex="-1">${e(head)}</h2>${lead}${stack}${counts}${note}${list}</section>`}
+function hasReportedTiers(file){
+ const reading=objectReading(file);
+ return !!(reading?reading.tiers:file.rows?.[0]&&inventoryTiers([file.rows[0]],null,exportMap(file)));
+}
+function tierPairInputs(files,tables,inputs){
+ return files.map((file,i)=>{
+  const reading=objectReading(file),mapping=exportMap(file),text=file.text;
+  const tiers=inventoryTiers(tables[i],reading,mapping);
+  if(!tiers)return null;
+  const records=inputs[i].entries.map(e=>({...e,bytes:BigInt(e.bytes),tier:tiers[e.index-1]??null}));
+  const raw=file.file,path=file.path;
+  return {records,current:()=>file.file===raw&&file.path===path&&file.text===text&&file.coverage==='full'&&
+   (file.searchText==null||file.searchText===text)&&exportMap(file)===mapping&&objectReading(file)===reading};
+ });
+}
+function showTierChanges(panel,state,pair,order,labels,evidenceIds,kind,arg){
+ const source=state.tierSource;
+ const fail=message=>{panel.comparison=null;panel.textContent=message;panel.focus()};
+ if(!source.every(Boolean))return fail('Both reports need a Storage Class or Access Tier column to compare placement.');
+ if(!source.every(x=>x.current()))return fail('The selected reports changed. Start a new comparison.');
+ const q=state.query;
+ const subset=i=>source[i].records.filter(r=>(q?.bucket==null||r.container===q.bucket)&&(q?.prefix==null||r.path.startsWith(q.prefix)));
+ if(q?.bucket!=null&&!state.inputs[0].bucketed)return fail('This comparison needs a bucket column in both reports.');
+ if(!state.tierView){
+  try{state.tierView={data:tierChanges(subset(order[0]),subset(order[1])),group:null,page:0,listPage:0}}
+  catch{return fail('Check the two reports for incomplete or ambiguous records before comparing storage classes.')}
+ }
+ const view=state.tierView,groups=view.data.groups;
+ const index=/^(0|[1-9]\d*)$/.test(arg)?Number(arg):-1;
+ if(kind==='listedTierGroup'){
+  if(view.group!==null||!groups[index]||Math.floor(index/8)!==view.page)return;
+  view.group=index;view.listPage=view.page;view.page=0;
+ }else if(kind==='listedTierPage'){
+  const count=view.group===null?groups.length:groups[view.group].rows.length;
+  if(index<0||index*8>=count)return;
+  view.page=index;
+ }else if(kind==='listedTierBack'){
+  view.group=null;view.page=view.listPage;
+ }else if(kind==='listedTierA'||kind==='listedTierB'){
+  const record=groups[view.group]?.rows[index];
+  if(!record||Math.floor(index/8)!==view.page)return;
+  const side=kind==='listedTierA'?0:1,target=pair[side];
+  openFile(target,undefined,undefined,evidenceIds);
+  if(inventoryOpen?.file===target)inventoryRecord(side?record.b:record.a);
+  return;
+ }
+ const scope=[q?.bucket?'Bucket '+q.bucket:'',q?.prefix?'Prefix '+q.prefix:''].filter(Boolean);
+ panel.innerHTML=labels+button('listedSwap:0','Swap A and B','link')+(scope.length?'<p>'+h(scope.join(' · '))+'</p>':'')+tierChangeView(view.data,h,view.group,view.page);
+ panel.focus();
+}
 function listingCoverageNote(files){
  return unknownListingScope(files)?'<p class="cx-status">The exports omit a location or prefix. Compare only if you used the same source and filters. A path listed once does not prove a deletion.</p>':'';
 }
@@ -27015,6 +27355,7 @@ function listingComparisonEntry(files){
  if(files.length!==2||!files.every(hasInventoryHeader))return '';
  return '<section aria-label="Storage listing comparison">'+button('listedCompare:0','Compare storage listings','secondary')+
   button('listedMoves:0','Which files might have moved?','link')+
+  (files.every(hasReportedTiers)?button('listedTiers:0','Compare storage tiers','secondary'):'')+
   button('listedDrivers:0','Which folders drove the change?','link')+
   '<details><summary>Ask about a bucket or folder</summary><p>In Ask selection, try “What grew under &quot;Finance/&quot; in bucket &quot;Ops&quot;?” Substitute your exact path prefix and bucket name. Both filters are optional and case-sensitive.</p></details><div tabindex="-1" id="listedResult"></div></section>';
 }
@@ -27031,7 +27372,8 @@ function listingAction(action,query=null,initialFilter=null){
  const evidenceIds=new Set(files.map(f=>f.id));
  const [kind,arg,row]=action.split(':');
  if(kind==='listedDrivers')return listingAction('listedCompare:0',listingQuestion('Which folders drove the change?'));
- if(kind==='listedCompare'||kind==='listedMoves'){
+ const tierMode=kind==='listedTiers'||query?.kind==='tierChanges';
+ if(kind==='listedCompare'||kind==='listedMoves'||kind==='listedTiers'){
   if(typeof sameListingScope==='function'&&!sameListingScope(files)){
    panel.series=null;panel.comparison=null;
    panel.innerHTML=listingScopeNotice(files.map(file=>listingOrigin(file)),h);panel.focus();return;
@@ -27047,11 +27389,11 @@ function listingAction(action,query=null,initialFilter=null){
   const old=panel.comparison;
   const reverse=!!((query||kind==='listedMoves')&&old?.reverse&&old.files.every((file,i)=>file===files[i]));
   const filter=series&&['larger','smaller','first','second'].includes(initialFilter)?initialFilter:'all';
-  panel.comparison={files:[...files],inputs,kind:filter,page:0,reverse,query,moving:kind==='listedMoves'};
+  panel.comparison={files:[...files],inputs,tierSource:tierMode?tierPairInputs(files,tables,inputs):null,kind:filter,page:0,reverse,query,moving:kind==='listedMoves'};
  }
  const state=panel.comparison;
  if(!state||state.files.some((f,i)=>f!==files[i]))return;
- if(kind==='listedSwap'){state.reverse=!state.reverse;state.data=null;state.moves=null;state.conflict=null;state.info=null;state.group=null;state.locationPage=0;state.page=0;state.kind='all'}
+ if(kind==='listedSwap'){state.tierView=null;state.reverse=!state.reverse;state.data=null;state.moves=null;state.conflict=null;state.info=null;state.group=null;state.locationPage=0;state.page=0;state.kind='all'}
  const order=state.reverse?[1,0]:[0,1];
  const pair=order.map(i=>files[i]);
  const data=state.data??(state.data=compareListings(...order.map(i=>state.inputs[i])));
@@ -27062,6 +27404,7 @@ function listingAction(action,query=null,initialFilter=null){
   panel.innerHTML=labels+'<p>'+(data.error==='scope'?'One listing uses buckets or containers and the other does not. Choose matching export formats.':'Open each listing and review excluded or repeated records before comparing totals.')+'</p>';
   panel.focus();return;
  }
+ if(state.tierSource)return showTierChanges(panel,state,pair,order,labels,evidenceIds,kind,arg);
  if(state.moving){
   const moves=state.moves??(state.moves=listingMoves(data.rows,true));
   const validIndex=(s,n)=>/^\d+$/.test(s)&&Number(s)<n;
@@ -31023,6 +31366,7 @@ function neighborhoodGraph(nodes,edges,focus,kind){
 function neighborhoodView(nodes,edges,id,kind){
  const esc=relationshipEscape,by=new Map(nodes.map(n=>[n.id,n])),demo=kind==='demo';
  const center=by.get(id);
+ const filename=value=>esc(value).replace(/([._-])/g,'$1<wbr>');
  if(!center)return '';
  const incoming=edges.filter(x=>x.b===id),outgoing=edges.filter(x=>x.a===id);
  function side(edges,left){
@@ -31036,20 +31380,17 @@ function neighborhoodView(nodes,edges,id,kind){
   const cells=[...groups].map(([key,links])=>{
    const node=by.get(key);
    const proofs=links.map((x,j)=>relProofButton(x,kind,links.length>1?' '+(j+1):''));
-   return '<div class="rel-peer"><button type="button" data-shift="'+key+'" title="Center on '+esc(node.name)+'"><bdi>'+esc(node.name)+'</bdi><small>'+esc(node.detail)+'</small></button>'+
-    proofs.slice(0,2).join('')+(proofs.length>2?'<details><summary>'+(proofs.length-2)+' more mention'+(proofs.length===3?'':'s')+'</summary>'+proofs.slice(2).join('')+'</details>':'')+'</div>';
+   return '<div class="rel-peer"><button type="button" data-shift="'+key+'" title="Center on '+esc(node.name)+'"><bdi>'+filename(node.name)+'</bdi><small>'+esc(node.detail)+'</small></button>'+
+    proofs.slice(0,1).join('')+(proofs.length>1?'<details><summary>'+(proofs.length-1)+' more mention'+(proofs.length===2?'':'s')+'</summary>'+proofs.slice(1).join('')+'</details>':'')+'</div>';
   });
-  const wires=cells.map((_,j)=>{
-   const y=100*(j+.5)/cells.length;
-   const path=left?'M0 '+y+' C55 '+y+' 45 50 100 50':'M0 50 C55 50 45 '+y+' 100 '+y;
-   return '<path vector-effect="non-scaling-stroke" d="'+path+'"/>';
-  }).join('');
-  return '<div class="rel-bank '+(left?'rel-in':'rel-out')+'"><strong>'+name+' · '+groups.size+'</strong><div class="rel-branches">'+
-   (cells.length?cells.join('')+'<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+wires+'</svg>':'<small>No links shown</small>')+'</div></div>';
+  if(!cells.length)return '';
+  return '<div class="rel-bank '+(left?'rel-in':'rel-out')+'"><strong>'+name+' · '+groups.size+'</strong><div class="rel-branches">'+cells.join('')+'</div></div>';
  }
- return side(incoming,true)+'<div class="rel-hub"><strong><bdi>'+esc(center.name)+'</bdi></strong><small>'+esc(center.detail)+'</small>'+
+ const missing=demo?['No incoming links shown','No outgoing links shown']:['No citing files shown','No outgoing mentions shown'];
+ return side(incoming,true)+'<div class="rel-hub"><strong><bdi>'+filename(center.name)+'</bdi></strong><small>'+esc(center.detail)+'</small>'+
   '<button type="button" '+(demo?'data-to="source-'+id+'"':'data-own="open:'+id+'"')+'>'+(demo?'Inspect source':'Open file')+' ↗</button>'+
-  (kind==='study'?'<button type="button" data-own="dxImpact:'+id+'">Trace impact</button>':'')+'</div>'+side(outgoing,false)+relationshipReach(nodes,edges,id,kind)+
+  (kind==='study'?'<button type="button" data-own="dxImpact:'+id+'">Trace impact</button>':'')+
+  (!incoming.length?'<small>'+missing[0]+'</small>':'')+(!outgoing.length?'<small>'+missing[1]+'</small>':'')+'</div>'+side(outgoing,false)+relationshipReach(nodes,edges,id,kind)+
   '<small class="rel-keys">Arrow keys move between '+(demo?'sources and records':'files and quotes')+'. Enter opens one. Esc leaves trace or matrix.</small>';
 }
 // Files reached only through others, nearest first, each one step from its
@@ -31507,7 +31848,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'desktop-source-handoff-1';
+  const expectedRelease = 'allocation-and-tier-comparison-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

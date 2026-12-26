@@ -132,3 +132,9 @@ Please keep feedback public-safe. Never attach private documents, access tokens,
 **Explore storage tiers.** In Explorer, select an inventory with a Storage Class, Storage Tier or Access Tier column, or import an S3, Google Cloud Storage or Azure listing with class or tier labels via Connections. Choose **Storage by tier**. Open a tier to inspect its folders and original records. Missing labels stay separate. Reported placement alone cannot establish access frequency, billing or savings.
 
 **Compare like-for-like cloud listings.** Import saved object listings through Connections. Select two in Explorer for a comparison, or 3–12 for history. GENOME flags different providers, reported locations or prefixes before calculating changes. When scope details are missing, check your export settings. An omitted path alone cannot establish a deletion.
+
+**Compare logical and allocated size.** Select a complete CSV or TSV listing with Path, Bytes and a separate Allocated Bytes or Physical Bytes column. Choose **Compare allocation** or ask “Compare logical and allocated bytes”. The two totals use only rows with both measurements. Open a group to inspect the files and source rows. Reported allocations can overlap for shared blocks or hard links. The difference is not a reclaimable-space estimate.
+
+**Compare placement across reports.** Select two inventories with storage classes and ask “Which files changed storage tier?” Choose a class transition and inspect the matching rows in A and B. Paths are matched exactly within the same bucket. A change of label does not prove a migration or that the file contents match.
+
+In Data Atlas, choose a file to see which files cite it and which it mentions. Expand repeated mentions to inspect individual passages. A mention alone does not prove a dependency.
