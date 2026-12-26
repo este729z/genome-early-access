@@ -121,6 +121,8 @@ From an AI use case in Ask, AI Studio or the guided demo, open **Compare pilot r
 
 [Open Connections](https://este729z.github.io/genome-early-access/#connections) and search by product, vendor or protocol. For example, try **Isilon**, **AWS**, **MinIO**, **NetApp** or **CIFS**. These are source guides. The browser has no remote account sign-in, live bucket discovery or remote server assessment. It can analyze local exports and files your operating system already makes available.
 
+- **Link a folder for refresh** appears when the browser offers read-only directory access. Approve one local, mounted or synced folder with up to 1,500 files. **Refresh** compares paths, sizes and last-modified dates. A missing path does not prove deletion. A failed or stopped scan keeps the last complete reading. The link lives in this tab only. **Forget folder** discards the link but leaves already imported files in the workspace. Manage any browser-level permissions in site settings.
+- **Add files for content analysis** rechecks the folder, then opens the files in the existing workspace. This can cause your sync client to retrieve online-only files. Refreshing a link does not replace previously imported evidence. If a listing changes during setup, review it first.
 - **Use this browser** to open authorized files, mounted or synchronized folders, or CSV/TSV inventories with Path and Bytes. **Selections in this tab** shows selections in this tab, logical size and how much text was readable. Select **Check files** on a multi-file selection to filter by path or isolate files without full text. Open a row to inspect its evidence. **Investigate** starts Ask within that selection. Reopening the page requires selecting your files again.
 - **[Dell PowerScale / OneFS](https://este729z.github.io/genome-early-access/#connections-powerscale)** offers the share, inventory and simulated example alongside desktop setup. Expand **Advanced configuration** to compare acquisition methods.
 - **Set up in GENOME Desktop** for authenticated access. Start your own installed app and sign in. Choose **Open setup in running GENOME** only when your app uses 127.0.0.1:8080. **Manual setup path → Copy setup path** copies a relative path for another installed GENOME instance. Open it at the same origin as that app and choose your authorized scope there. The path contains only the source type. Choose the endpoint and enter credentials only in the trusted desktop workflow. The website cannot test your server or read your desktop connections.
@@ -156,6 +158,8 @@ Northstar Systems is a fictional company. Sentinel is an optional fictional engi
 ## Offline access
 
 At [Get desktop → Browser app](https://este729z.github.io/genome-early-access/#download), wait for **Offline copy checked** before disconnecting. If needed, choose **Prepare offline access** or **Check for updates** online. Updating the app does not save selected files or reopen them for you.
+
+For three or more ordered inventories, the comparison highlights where shrinking and growing files offset one another. Open either direction to inspect the paths. Files listed only on one side are counted separately.
 
 ## Workspace navigation
 

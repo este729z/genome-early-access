@@ -4297,6 +4297,20 @@ h2 .ldx-n{color:var(--n)}h2 .ldx-z{color:var(--mu)}
 .ls-through th button{font-weight:650;color:#00645b;text-decoration:underline;text-underline-offset:3px}
 .ls-through td:last-child{text-align:end;background:#e5f5f1;color:#153b3d}
 
+.lsOffset{border:1px solid #d9dee8;border-radius:12px;padding:14px 16px;background:linear-gradient(#fff,#f6f8fc);color:#1b2433;font:14px/1.45 system-ui,sans-serif;box-shadow:0 1px 3px rgba(20,30,60,.06)}
+.lsOffset h3{margin:0 0 6px;font-size:15px;font-weight:650}
+.lsOffset p{margin:4px 0}
+.lsOffset strong{font-variant-numeric:tabular-nums}
+.lsOffset .lsOffNote{background:#fff8e1;color:#5a4610;border-left:3px solid #d9a520;padding:6px 9px;border-radius:6px}
+.lsOffset .lsOffBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lsOffset button{font:inherit;padding:5px 11px;border:1px solid #b9c3d6;border-radius:8px;background:#fff;color:#1d3d7a;cursor:pointer}
+.lsOffset button:hover{background:#eef3fc}
+.lsOffset button:focus-visible{outline:2px solid #2f6fe0;outline-offset:2px}
+@media(prefers-color-scheme:dark){.lsOffset{background:#171c26;border-color:#323b4d;color:#e3e8f2}
+.lsOffset .lsOffNote{background:#2e2610;color:#f0dca0}
+.lsOffset button{background:#1f2633;border-color:#3b465c;color:#a9c4ff}
+}
+
 .inv-shifts{color:inherit;font:inherit;margin:1em 0}
 .inv-shifts h3{font-size:1.05em;margin:0 0 .25em}
 .inv-shifts-note{margin:0 0 .5em;opacity:.8;font-size:.9em}
@@ -4648,6 +4662,35 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 }
 
 .cxStart{background:transparent}.cxStart .cxRow .cxTitle{color:#10463f;font-weight:680}.cxStart .cxHandoff{color:#284b48}.cxGrid .cx-copy{overflow-wrap:anywhere}
+.cxLinked{--t:#0b3d3a;--m:#c8f5e4;--w:#fff;background:var(--w);color:var(--t);border:2px solid var(--t);border-radius:10px;padding:12px;font:14px/1.4 system-ui,sans-serif;max-width:100%;box-sizing:border-box}
+.cxLinked header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start}
+.cxLinked h3{margin:0;font-size:16px;word-break:break-word}
+.cxLinked .cxSub,.cxLinked .cxNote{margin:4px 0;font-size:12px;color:#134e4a}
+.cxLinked .cxState{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--m);border:1px solid var(--t)}
+.cxLinked .is-busy{background:#fff7d6}
+.cxLinked .is-err,.cxLinked .cxErr{background:#fde8e8;color:#7a1010;border-color:#7a1010}
+.cxLinked .cxErr{padding:6px 8px;border:1px solid;border-radius:6px;margin:8px 0}
+.cxLinked .cxStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:10px 0}
+.cxLinked .cxStats div{background:var(--m);border-radius:6px;padding:6px 8px}
+.cxLinked dt{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.cxLinked dd{margin:0;font-weight:700;font-size:15px}
+.cxLinked .cxList{list-style:none;margin:6px 0;padding:0;border-top:1px solid var(--m)}
+.cxLinked .cxList li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--m)}
+.cxLinked code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.cxLinked .cxTag{font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--m)}
+.cxLinked .cx-Missing .cxTag{background:#ffe9c7;color:#5c3300}
+.cxLinked .cx-Changed .cxTag{background:#dbeafe;color:#0b2a5c}
+.cxLinked .cxSz{font-size:12px;white-space:nowrap}
+.cxLinked .cxActs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cxLinked button{font:inherit;font-weight:600;padding:6px 12px;border-radius:6px;border:2px solid var(--t);background:var(--m);color:var(--t);cursor:pointer}
+.cxLinked button.cxPri{background:var(--t);color:var(--w)}
+.cxLinked button.cxGhost{background:var(--w)}
+.cxLinked button:focus-visible{outline:3px solid #0f766e;outline-offset:2px}
+@media(max-width:420px){.cxLinked .cxList li{grid-template-columns:1fr}
+.cxLinked .cxActs button{flex:1 1 100%}
+}
+
+.cxLinked .cxActs{flex-wrap:wrap}.cxLinked code{white-space:normal;overflow-wrap:anywhere}
 
 .dl{--ink:#0b2a3c;--ink2:#2f5563;--tq:#0e8f8a;--tqd:#0a6f6b;--mint:#eaf8f4;--mint2:#d3f0e8;--line:#cfe3df;--bg:#fff;container-type:inline-size;container-name:dl;box-sizing:border-box;background:var(--bg);color:var(--ink);font:500 .9375rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(.75rem,3cqi,1.5rem);display:grid;gap:clamp(.75rem,2.5cqi,1.25rem);inline-size:100%;overflow-wrap:anywhere}
 .dl *,.dl *::before,.dl *::after{box-sizing:inherit}
@@ -7871,6 +7914,145 @@ function destinationReferences(rows,findings){
  return links
 }
 
+// In-memory directory reads only. Never mix incomplete listings with the last good one.
+async function readLinkedFolder(root,signal,progress){
+ const result=new Map();
+ let seen=0;
+ const check=()=>{if(signal.aborted)throw Error('stopped')};
+ function wait(make){
+  check();
+  return new Promise((resolve,reject)=>{
+   const done=(fn,value)=>{clearTimeout(timer);signal.removeEventListener('abort',stop);fn(value)};
+   const stop=()=>done(reject,Error('stopped'));
+   const timer=setTimeout(()=>done(reject,Error('timeout')),30000);
+   signal.addEventListener('abort',stop,{once:true});
+   Promise.resolve().then(()=>{check();return make()}).then(v=>done(resolve,v),e=>done(reject,e));
+  });
+ }
+ async function walk(dir,path,depth){
+  if(depth>40)throw Error('limit');
+  const cursor=dir.values();
+  let batch=[];
+  async function flush(){
+   const entries=await Promise.all(batch.map(async ([key,entry])=>{
+    const file=await wait(()=>entry.getFile());
+    if(file.name!==entry.name||!Number.isSafeInteger(file.size)||file.size<0||!Number.isSafeInteger(file.lastModified))throw Error('invalid');
+    return [key,file];
+   }));
+   check();
+   for(const [key,file] of entries){
+    if(result.has(key))throw Error('duplicate');
+    result.set(key,file);
+   }
+   batch=[];progress(result.size);
+  }
+  for(;;){
+   const next=await wait(()=>cursor.next());
+   check();
+   if(next.done)break;
+   const entry=next.value;
+   if(++seen>5000||!entry.name||entry.name.includes('/')||entry.name==='.'||entry.name==='..')throw Error('limit');
+   const key=path+'/'+entry.name;
+   if(key.length>4096)throw Error('limit');
+   if(entry.kind==='directory'){if(batch.length)await flush();await walk(entry,key,depth+1)}
+   else if(entry.kind==='file'){
+    if(result.size+batch.length>=1500)throw Error('limit');
+    batch.push([key,entry]);if(batch.length===6)await flush();
+   }else throw Error('invalid');
+  }
+  if(batch.length)await flush();
+ }
+ await walk(root,root.name,0);check();return result;
+}
+function linkedDifference(before,after){
+ const s={count:after.size,bytes:0n,added:0,removed:0,changed:0,unchanged:0,changes:[]};
+ function record(path,kind,old,next){
+  s.changes.push({path,kind,before:old?.size??null,after:next?.size??null});
+ }
+ for(const [path,file] of after){
+  s.bytes+=BigInt(file.size);
+  if(!before)continue;
+  const old=before.get(path);
+  if(!old){s.added++;record(path,'Added',null,file)}
+  else if(old.size!==file.size||old.lastModified!==file.lastModified){s.changed++;record(path,'Changed',old,file)}
+  else s.unchanged++;
+ }
+ if(before)for(const [path,old] of before)if(!after.has(path)){s.removed++;record(path,'Missing',old,null)}
+ s.changes.sort((a,b)=>Math.abs((b.after??0)-(b.before??0))-Math.abs((a.after??0)-(a.before??0))||a.path.localeCompare(b.path));
+ return s;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={linkedDifference,readLinkedFolder};
+
+function linkedFolderView(state,h){const s=state||{},m=s.summary,sc=!!s.scanning,e=v=>h(String(v==null?'':v)),n=v=>e(Number(v||0).toLocaleString()),fb=b=>{if(b==null)return'—';let x=Number(b);if(!isFinite(x)||x<0)return'—';const u=['B','KiB','MiB','GiB','TiB'];let i=0;while(x>=1024&&i<4){x/=1024;i++}return(i?x.toFixed(1):x)+' '+u[i]},L={Added:'New since last reading',Missing:'Not seen now',Changed:'Size or date changed'},btn=(a,t,c)=>`<button type='button' class='${c||''}' data-own='${a}'>${t}</button>`;let o=`<section class='cxLinked' aria-busy='${sc}'><header><div><h3>${e(s.name||'Linked folder')}</h3><p class='cxSub'>Read-only · this tab only · metadata only</p></div><span class='cxState ${sc?'is-busy':s.error?'is-err':'is-ok'}' role='status'>${sc?'Reading…':s.error?'Needs attention':m?'Last checked '+e(s.checked)+'':'Not read yet'}</span></header>`;
+if(s.error)o+=`<p class='cxErr' role='alert'>${e(s.error)}</p>`;if(m){o+=`<dl class='cxStats'><div><dt>Files</dt><dd>${n(m.count)}</dd></div><div><dt>Total size</dt><dd>${e(fb(m.bytes))}</dd></div>`;if(s.prior)for(const[k,l]of[['added','Added'],['removed','Missing'],['changed','Changed'],['unchanged','Same metadata']])o+=`<div class='cx-${k}'><dt>${l}</dt><dd>${n(m[k])}</dd></div>`;o+='</dl>';if(!s.prior)o+=`<p class='cxNote'>First reading. Differences appear after the next refresh.</p>`;else{const all=m.changes||[],c=all.slice(0,10);if(c.length){o+=`<ul class='cxList'>`;for(const x of c){const k=L[x.kind]?x.kind:'Changed';o+=`<li class='cx-${k}'><span class='cxTag'>${e(L[k])}</span><code>${e(x.path)}</code><span class='cxSz'>${e(fb(x.before))} → ${e(fb(x.after))}</span></li>`}o+='</ul>';if(all.length>10)o+=`<p class='cxNote'>Showing 10 of ${n(all.length)} examples.</p>`}else o+=`<p class='cxNote'>No differences since the previous reading.</p>`;o+=`<p class='cxNote'>Compared by size and modified date only, not contents. Missing means a path was not seen. Deletion is unconfirmed.</p>`}}else if(!sc&&!s.error)o+=`<p class='cxNote'>No successful reading yet. Refresh to read the folder.</p>`;o+=`<div class='cxActs'>${sc?btn('cxStopScan','Stop reading'):btn('cxRefresh','Refresh')}${m?.count&&!sc&&!s.error?btn('cxOpenSnapshot','Add files for content analysis','cxPri'):''}${btn('cxDisconnect','Forget folder','cxGhost')}</div></section>`;return o}
+let linked=null;
+function forgetLinked(){
+ const prior=linked;linked=null;
+ prior?.task?.abort();
+}
+function linkPanel(){
+ if(!linked&&typeof window.showDirectoryPicker!=='function')return '';
+ return '<div id="cxLinkPanel">'+linkBody()+'</div>';
+}
+function linkBody(){
+ if(!linked)return '<div class="cx-actions">'+button('cxLink','Link a folder for refresh','secondary')+
+ '<small>Read names, sizes and dates for up to 1,500 files in a local, mounted or synced folder. Read-only access for this tab.</small></div>';
+ return linkedFolderView(linked,h)+'<small>Refreshing checks metadata only. Adding files reads content into this workspace. Forgetting the link leaves imported files in this tab.</small>';
+}
+function linkPaint(){
+ const panel=one('cxLinkPanel');if(panel)panel.innerHTML=linkBody();
+}
+async function linkedAction(what){
+ if(what==='cxDisconnect'){forgetLinked();linkPaint();return}
+ if(what==='cxStopScan'){linked?.task?.abort();return}
+ if(session||linked?.scanning)return;
+ if(what==='cxLink'){
+  if(linked||typeof window.showDirectoryPicker!=='function')return;
+  const pending=linked={name:'Choose a folder',scanning:true};
+  try{
+   const root=await window.showDirectoryPicker({mode:'read'});
+   if(linked!==pending||session||!one('cxLinkPanel')){if(linked===pending){forgetLinked();linkPaint()}return}
+   pending.root=root;pending.name=root.name;
+  }catch(error){
+   if(linked!==pending)return;
+   forgetLinked();linkPaint();
+   if(error.name!=='AbortError')one('cxLinkPanel')?.insertAdjacentHTML('beforeend','<p role="status">Folder access was unavailable. Try Choose folder or select individual files.</p>');
+   return;
+  }
+ }
+ const target=linked;
+ if(!target?.root)return;
+ const addFiles=what==='cxOpenSnapshot';
+ if(addFiles&&(!target.current||target.error))return;
+ const task=target.task=new AbortController();
+ target.scanning=true;target.error='';linkPaint();
+ try{
+  const root=target.root;
+  if(root.requestPermission&&await root.requestPermission({mode:'read'})!=='granted')throw Error('denied');
+  if(linked!==target||task.signal.aborted)throw Error('stopped');
+  const next=await readLinkedFolder(root,task.signal,count=>{
+   if(linked===target){const el=one('cxLinkPanel')?.querySelector('.cxState');if(el)el.textContent='Reading · '+count+' files'}
+  });
+  if(linked!==target||task.signal.aborted)throw Error('stopped');
+  const change=linkedDifference(target.current,next);
+  if(!addFiles||change.changes.length){
+   target.prior=!!target.current;target.current=next;target.summary=change;
+   target.checked=new Date().toLocaleTimeString();
+   if(addFiles)target.error='The folder changed. Review the differences and refresh before adding files.';
+   return;
+  }
+  if(session||!one('cxLinkPanel')||!location.hash.startsWith('#connections'))return;
+  if(next.size>1500-items.length){target.error='The folder does not fit in this workspace. Forget it and link a smaller folder.';return}
+  const paths=new Map([...next].map(([path,file])=>[file,path]));
+  cxLeave();add([...paths.keys()],paths);
+ }catch(error){
+  if(linked!==target)return;
+  target.error=task.signal.aborted?'Stopped. No reading was replaced.':error.message==='limit'?'This folder is too large or deeply nested. Forget it and choose a smaller folder.':'Could not finish reading. Check access or reconnect the folder and refresh. No partial comparison was used.';
+ }finally{
+  if(linked===target){target.task=null;target.scanning=false;linkPaint()}
+ }
+}
+
 function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Remote sign-in, live discovery and server scans are not available in the browser. <a href="#download">Get the desktop app</a></p></div>'}
 let cxTip=null,cxFilter='',cxGroup='';
 function cxIcon(kind){
@@ -7914,7 +8096,7 @@ function cxCards(){
 }
 function cxGallery(){
  return '<div class="cx-head"><div><h1>Connections</h1><p>Use files available on this device or find the desktop setup for a remote source.</p></div></div>'+
- cxStartPanel(button,controls)+
+ cxStartPanel(button,controls)+linkPanel()+
  (items.length||session?'<section aria-labelledby="cx-current"><h2 id="cx-current">Selections in this tab</h2><div id="cxLocal">'+cxCurrent()+'</div></section>':'')+
  '<section class="cx-section"><h2>Find a source guide</h2><div class="cx-tools"><input type="search" id="cxFind" autocomplete="off" spellcheck="false" aria-label="Search providers and protocols" placeholder="Search PowerScale, AWS, MinIO, NAS…" maxlength="90" value="'+h(cxFilter)+'">'+
  ['',...new Set(cxCatalog.map(p=>p.group))].map(group=>'<button type="button" aria-pressed="'+(group===cxGroup)+'" data-own="cxGroup:'+h(group)+'">'+h(group||'All')+'</button>').join('')+'</div><div id="cxCards">'+cxCards()+'</div></section>'+
@@ -7973,6 +8155,7 @@ function cxLeave(){
 }
 async function cxAction(what,key){
  if(!active()||one('cxPage')?.hidden)return;
+ if(['cxLink','cxStopScan','cxDisconnect','cxRefresh','cxOpenSnapshot'].includes(what))return linkedAction(what);
  const provider=cxCatalog.find(q=>q.id===key);
  if(what==='cxBack')return go('connections');
  if(what==='cxPick'&&provider)return go('connections-'+provider.id);
@@ -25736,6 +25919,13 @@ function listingAction(action,query=null,initialFilter=null){
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { listingDeltaView, inventoryShortcut };
 
+function offsetFinding(intervals){if(!Array.isArray(intervals))throw new TypeError('intervals must be an array');let b=null;intervals.forEach((v,i)=>{for(const k of ['larger','smaller','first','second'])if(!v||typeof v[k]!=='bigint'||v[k]<0n)throw new TypeError('interval '+i+' '+k+' must be a nonnegative BigInt');
+ const o=v.larger<v.smaller?v.larger:v.smaller;if(o>0n&&(!b||o>b.offset))b={index:i,from:i+1,to:i+2,offset:o,larger:v.larger,smaller:v.smaller,first:v.first,second:v.second,paired:v.larger-v.smaller,overall:v.larger-v.smaller+v.second-v.first,counts:v.counts||{}}});return b}
+function offsetView(intervals,control,fmt,signed){const f=offsetFinding(intervals),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');if(!f)return '';
+ const c=f.counts,q=x=>x==null?'':' ('+e(x)+')',p=q,id='lsOffH'+f.index,a='#'+f.from,z='#'+f.to;let h='<section class=lsOffset aria-labelledby='+id+'><h3 id='+id+'>Where growth and shrinkage cancel out · '+a+' → '+z+'</h3><p><strong>'+e(fmt(f.offset))+'</strong> of growth was offset by shrinking files. Across paths in both listings, the net change was <strong>'+e(signed(f.paired))+'</strong>.</p>';if(f.overall!==f.paired)h+='<p class=lsOffNote>Overall listed net is <strong>'+e(signed(f.overall))+'</strong> because it also counts paths listed only in '+a+q(c.first)+' or only in '+z+q(c.second)+'. These may reflect listing coverage differences, not size change.</p>';return h+'<div class=lsOffBtns role=group aria-label="Drill down">'+control('Driver:'+f.index+':larger','Shared paths larger in '+z+p(c.larger))+control('Driver:'+f.index+':smaller','Shared paths smaller in '+z+p(c.smaller))+'</div></section>'}
+if(typeof module!=='undefined'&&module.exports)module.exports={offsetFinding,offsetView};
+
+if(typeof module!=='undefined'&&module.exports){var {offsetView}=require('../models/listing-offset.js')}
 function intervalDrivers(model,control,fmt,signed){
  const intervals=model.intervals;
  if(!intervals?.length)return '';
@@ -25800,7 +25990,7 @@ function listingSeriesView(model, files, kind, page, esc, planControls='') {
     '<ol class="ls-chart">'+chart+'</ol>'+control('Pair:0:'+(files.length-1),'Compare first and last')+
     '<p role="status">'+(common?'<strong>'+signed(stableChange)+'</strong> across '+common+' paths present in every export. '+signed(change-stableChange)+' from all other paths.':'No paths common to all exports.')+
     ' Differences in coverage can change totals. A missing path does not prove deletion.</p>'+
-    intervalDrivers(model,control,fmt,signed)+planControls+
+    offsetView(model.intervals,control,fmt,signed)+intervalDrivers(model,control,fmt,signed)+planControls+
     (common?'<div class="ldx-f" role="group" aria-label="Path changes">'+tabs+'</div>'+
     '<p>'+steady+' stayed the same size. Ranked by total bytes of change in either direction. Open a reading for its source record.</p>'+
     (detail?'<ul class="ls-list">'+detail+'</ul>':'<p>No shared paths in this category.</p>')+
@@ -26374,7 +26564,7 @@ function folderScan(input,room,pending,o){
  const reader=entry.createReader();dirs++;
  while(!full){const batch=await call(reader,'readEntries');guard();if(!Array.isArray(batch))throw new Error('Folder batch invalid');if(!batch.length)break;
  for(const e of batch){await collect(e,base+entry.name+'/',depth+1);if(full)break}}
- }else{const f=entry.isFile?await call(entry,'file'):entry;guard();pending.push([f,f.webkitRelativePath||base+f.name])}
+ }else{const f=entry.isFile?await call(entry,'file'):entry;guard();pending.push([f,o.linkedPaths?.get(f)||f.webkitRelativePath||base+f.name])}
  }catch(e){guard();missing++}
  }
  return{
@@ -27016,13 +27206,13 @@ async function retrySelectedPreviews(){
  status='Recovered text from '+restored+' of '+files.length+' files. Search coverage has been updated.';
  scan();render()
 }
-async function add(input){
+async function add(input,linkedPaths){
  if(session||!input.length)return;
  const selection={},job=session={done:0,max:0,omitted:0,listed:false,full:false},pending=[],room=1500-items.length;let missing=0,full=false,skipped=0,lastPaint=0;cancelTasks();
  const reads=selectionReads(job,check);
  job.flow=selectionFlow(progress);
  status='Reading selected folder entries…';render();
- const listing=folderScan(input,room,pending,{flow:job.flow,check:()=>check(job),rest:()=>new Promise(r=>setTimeout(r,0)),tick:(d,n)=>{status='Reading selected folder entries… '+d+' folder'+(d===1?'':'s')+' scanned, '+n+' file'+(n===1?'':'s')+' found';progress()}}),stopScan=()=>{listing.stop()};
+ const listing=folderScan(input,room,pending,{linkedPaths,flow:job.flow,check:()=>check(job),rest:()=>new Promise(r=>setTimeout(r,0)),tick:(d,n)=>{status='Reading selected folder entries… '+d+' folder'+(d===1?'':'s')+' scanned, '+n+' file'+(n===1?'':'s')+' found';progress()}}),stopScan=()=>{listing.stop()};
  cancelRead=stopScan;
  try{
  try{({missing,full}=await listing.run())}finally{if(cancelRead===stopScan)cancelRead=null}
@@ -27543,7 +27733,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='clear'){
  detail.innerHTML='<h2 id="proof-title">Clear my workspace?</h2><p>Forget the files and results in this tab. Original files stay untouched.</p><div class="actions">'+button('erase','Clear workspace','primary')+'<button class="secondary close">Keep files</button></div>';detail.showModal();return
  }
- if(what==='erase'){clearPins();relationshipMemory.clear();folderReview=null;session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();sort='name';status='Workspace cleared. Your original files are unchanged.';detail.close();detail.replaceChildren();return render()}
+ if(what==='erase'){forgetLinked();clearPins();relationshipMemory.clear();folderReview=null;session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();sort='name';status='Workspace cleared. Your original files are unchanged.';detail.close();detail.replaceChildren();return render()}
  if(what==='pauseSelection')return session?.flow?.toggle();
  if(what==='cancel')return stop();
  if(what==='files'||what==='folder')return one(what==='files'?'choose':'dirs').click();
@@ -27569,7 +27759,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='cpFolder')ret
 window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect=active()&&!session?'copy':'none';one('drop')?.classList.add('over')}});
 window.addEventListener('dragleave',e=>{if(!e.relatedTarget)one('drop')?.classList.remove('over')});
 window.addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();if(active()){one('drop').classList.remove('over');add(dragEntries(e.dataTransfer))}});
-window.addEventListener('pagehide',()=>{clearPins();relationshipMemory.clear();session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();status='';detail.close();detail.replaceChildren();if(active())render()});
+window.addEventListener('pagehide',()=>{forgetLinked();clearPins();relationshipMemory.clear();session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();status='';detail.close();detail.replaceChildren();if(active())render()});
 
 
 document.addEventListener('submit',event=>{
@@ -28026,7 +28216,7 @@ function useAnswerStudy(action){
  return true;
 }
 
-return {start,shell,render,workspaceState,personalPlaces,personalDestination,connectionPage}
+return {start,shell,render,workspaceState,personalPlaces,personalDestination,connectionPage,forgetLinked}
 })();</script><script>
 'use strict';
 const rows=[
@@ -30108,7 +30298,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'source-access-1';
+  const expectedRelease = 'linked-folder-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -30396,6 +30586,7 @@ function show(){
  default:key='home';content=home()
  }
  const keep=mine&&document.getElementById('cxHome')?.parentElement===main;
+ if(!mine)Personal.forgetLinked();
  if(!keep)main.innerHTML=content;
  document.body.classList.remove('starting');
  if(mine&&!keep)Personal.render();
