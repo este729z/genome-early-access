@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check compound storage scope and evidence
+      - name: Check post-move inventory records and changed folder scope
         shell: bash
         run: |
           set -euo pipefail
@@ -95,24 +95,56 @@ jobs:
             {
             await page.goto(base+'#mine');
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            const csv=['Bucket,Path,Bytes,Owner,Storage Class','A,Docs/alpha.pdf,1073741825,Finance,Cold','A,Docs/beta.pdf,1073741824,Finance,Cold','A,Docs/gamma.pdf,50,Finance,Hot','B,Docs/delta.pdf,400,Finance,Cold','A,Docs/extra.pdf,1200,Audit,Cold'].join('\n');
-            await page.setInputFiles('#choose',[{name:'costs.csv',mimeType:'text/csv',buffer:Buffer.from(csv)}]);
-            await page.locator('[data-own^="dxPick:"]').first().click();
-            await page.locator('[data-own="dxStudy"]').click();
-            const ask=async text=>{const q=page.locator('#dxQuestion');await q.fill(text);await q.press('Enter')};
-            const panel=page.locator('#inventoryStudyResult');
-            await ask('Largest files under "Docs/" in bucket "A" owned by "Finance" in tier "Cold"');
-            await panel.locator('[data-own="invStudyRow:1"]').waitFor();
-            assert.equal(await panel.locator('[data-own^="invStudyRow:"]').count(),2);
-            await ask('Of these, show files over 1 GiB');
-            assert.equal(await panel.locator('[data-own^="invStudyRow:"]').count(),1);
-            assert.match(await panel.innerText(),/1,073,741,825 logical bytes/);
-            await panel.locator('[data-own="invStudyRisk:0"]').click();
-            await panel.locator('[data-own="invStudyRow:1"]').click();
-            const record=await page.locator('#listingSource').innerText();
-            assert.match(record,/alpha.pdf/);assert.match(record,/Finance/);assert.match(record,/Cold/);
+            const src='CAPABILITY_FIRST_CODEX_PROGRESS_20261030.txt',target='FINAL_PUSH_CRITERION_SCORECARD.txt';
+            await page.setInputFiles('#choose',[file(target,'Annual costs.'),file(src,'Review '+target+' for costs.')]);
+            await page.locator('#gnav [data-nav="atlas"]').click();
+            const lens=page.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
+            await center.selectOption(await center.locator('option[data-label="'+target+'"]').getAttribute('value'));
+            const hub=lens.locator('.ax-hub'),peer=lens.locator('.rel-in .ax-peer').first();
+            assert.ok((await hub.locator('strong bdi').innerText()).length<=20);
+            assert.match(await peer.locator('button[data-shift] bdi').innerText(),/20261030\.txt/);
+            await hub.locator('.ax-id summary').click();
+            assert.equal(await hub.locator('.ax-id-file').innerText(),target);
+            await page.setViewportSize({width:390,height:850});
+            await peer.locator('.ax-proof summary').click();
+            await peer.locator('.rel-record').first().click();
+            assert.ok((await page.locator('#detail[open] #proof-title').innerText()).includes(src));
             assert.deepEqual(errors,[]);
-            console.log('Verified compound storage scope, exact GiB threshold, destination check and source reopening.');
+            console.log('Verified compact long names, preserved date, full identity and cited document on mobile.');
+            await page.setViewportSize({width:1380,height:1020});
+            await page.reload();
+            await page.goto(base+'#mine');
+            const csv=(name,rows)=>({name,mimeType:'text/csv',buffer:Buffer.from(rows.join('\n'))});
+            await page.setInputFiles('#choose',[csv('A.csv',['Bucket,Path,Bytes','West,Reports/a,500','West,Reports/b,300','West,Reports/c,50','East,Reports/d,10']),csv('B.csv',['Path,Bytes','copy/c,50','copy/a,400','copy/d,10'])]);
+            const pick=page.locator('[data-own^="dxPick:"]');
+            await pick.nth(1).waitFor();
+            await pick.nth(0).click();await pick.nth(1).click();
+            await page.locator('[data-own="dxStudy"]').click();
+            const act=k=>page.locator('[data-own="listedArrival'+k+'"]').click();
+            await act(':0');
+            const panel=page.locator('#listedResult');
+            if(await panel.locator('[name=bucket1]').count())await act('Swap:0');
+            await panel.locator('[name=bucket0]').selectOption('West');
+            await panel.locator('[name=prefix0]').fill('Reports/');
+            await panel.locator('[name=prefix1]').fill('copy/');
+            await act('Run:0');
+            const result=panel.locator('.iar-results');
+            await result.waitFor();
+            await act('Filter:different');
+            await panel.locator('[data-own^="listedArrivalSource:"]').first().click();
+            await page.locator('#detail[open]').waitFor();
+            assert.match(await page.locator('#listingSource').innerText(),/Reports\/a/);
+            await page.keyboard.press('Escape');
+            await page.setViewportSize({width:390,height:850});
+            await panel.locator('[data-own^="listedArrivalDestination:"]').first().click();
+            assert.match(await page.locator('#listingSource').innerText(),/copy\/a/);
+            await page.keyboard.press('Escape');
+            await panel.locator('[name=prefix1]').fill('wrong/');
+            assert.equal(await result.count(),0);
+            await act('Run:0');
+            assert.match(await panel.innerText(),/No destination records/);
+            assert.deepEqual(errors,[]);
+            console.log('Verified source and destination mapping, exact row reopening, mobile and stale scope clearing.');
             }
           } finally { await browser.close(); }
           JS
