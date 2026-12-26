@@ -34193,6 +34193,71 @@ function axCount(map, key) {
   map.set(key, (map.get(key) || 0) + 1);
 }
 
+function axDistinguish(group) {
+  // Display labels only: never mutates group or names, so identity and evidence are unchanged.
+  var MAX = AX_LABEL_MAX, ELL = AX_ELLIPSIS, SEP = AX_SEP_RE;
+  if (!Array.isArray(group) || group.length < 2) return null;
+  var n = group.length, items = [], seen = new Set(), i, j, b, L;
+
+  for (i = 0; i < n; i++) {
+    var name = group[i] && group[i].name;
+    if (typeof name !== 'string' || seen.has(name)) return null;
+    seen.add(name);
+    var g = axGraphemes(name);
+    if (g.length <= MAX) return null;
+    var sp = axSplitExt(g), e = sp.ext.slice();
+    if (e.length && e[0] !== '.') e.unshift('.');
+    if (e.length + 3 > MAX) return null;
+    items.push({ b: sp.base, e: e });
+  }
+
+  var b0 = items[0].b, L0 = b0.length, minLen = L0;
+  for (i = 1; i < n; i++) if (items[i].b.length < minLen) minLen = items[i].b.length;
+
+  var p = minLen;
+  for (i = 1; i < n && p; i++) {
+    b = items[i].b;
+    for (j = 0; j < p && b[j] === b0[j]; j++);
+    p = j;
+  }
+  var q = minLen - p;
+  for (i = 1; i < n && q; i++) {
+    b = items[i].b; L = b.length;
+    for (j = 0; j < q && b[L - 1 - j] === b0[L0 - 1 - j]; j++);
+    q = j;
+  }
+  if (!p || !q) return null;
+
+  var out = new Array(n), used = new Set();
+  for (i = 0; i < n; i++) {
+    b = items[i].b; L = b.length;
+    var e2 = items[i].e, st = p, en = L - q;
+
+    while (st > 0 && !SEP.test(b[st - 1])) st--;
+    while (en < L && !SEP.test(b[en])) en++;
+    while (st < en && SEP.test(b[st])) st++;
+    while (en > st && SEP.test(b[en - 1])) en--;
+    if (st >= en) return null;
+
+    var lead = st > 0 ? 1 : 0;
+    if (en - st > MAX - e2.length - lead - (en < L ? 1 : 0)) {
+      var k = st + (MAX - e2.length - lead - 1), cut = -1;
+      for (j = st + 1; j <= k && j < en; j++) if (SEP.test(b[j])) cut = j;
+      if (cut < 0) return null;
+      en = cut;
+      while (en > st && SEP.test(b[en - 1])) en--;
+      if (en <= p) return null;
+    }
+
+    var label = (lead ? ELL : '') + b.slice(st, en).join('') +
+                (en < L ? ELL : '') + e2.join('');
+    if (used.has(label)) return null;
+    used.add(label);
+    out[i] = label;
+  }
+  return out;
+}
+
 function axBuild(nodes) {
   const recs = [];
   const seen = new Set();
@@ -34211,6 +34276,11 @@ function axBuild(nodes) {
   }
   for (const group of groups.values()) {
     if (group.length < 2) continue;
+    const distinct = axDistinguish(group);
+    if (distinct) {
+      group.forEach((rec,i)=>{ rec.label=distinct[i]; });
+      continue;
+    }
     const cands = new Map();
     for (const rec of group) {
       const parent = axParent(rec.node.detail);
@@ -35100,7 +35170,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-reported-checksums-1';
+  const expectedRelease = 'atlas-distinct-words-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
