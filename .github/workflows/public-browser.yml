@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check mixed-direction answers and original source reopening
+      - name: Verify shared path model in Atlas and scoped Ask
         shell: bash
         run: |
           set -euo pipefail
@@ -97,6 +97,7 @@ jobs:
             await page.setInputFiles('#choose',[file('Minutes.txt','Review Budget.txt before approval.'),file('Budget.txt','Cost basis.'),file('Proposal.txt','See Budget.txt for pricing and Terms.txt for obligations.'),file('Terms.txt','Signed conditions.')]);
             await page.locator('[data-own="dxMode:links"]').first().click();
             const lens=page.locator('#browse .rel-lens').first();
+            await page.waitForFunction(()=>!!document.querySelector('#browse .rel-lens [data-center]'),null,{timeout:10000}).catch(e=>{console.log(errors);throw e});
             const center=lens.locator('[data-center]');
             await center.selectOption(await center.locator('option').filter({hasText:'Minutes.txt'}).getAttribute('value'));
             await lens.locator('[data-trace]').click();
