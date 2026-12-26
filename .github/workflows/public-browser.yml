@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Trace missing storage labels and unmatched records to exact report rows
+      - name: Compare multiple object inventories and reopen exact JSON evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -92,40 +92,35 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#mine');
-            const reports=['A','B'].map((side,i)=>({
-              name:side+'.csv',mimeType:'text/csv',
-              buffer:Buffer.from('Bucket,Path,Bytes,Storage Class\n'+
-                Array.from({length:10},(_,n)=>'Ops,Team/report-'+n+'.pdf,'+(i?47:0)+','+(i?'Hot':'')).join('\n')+
-                '\nOps,Other/outside.pdf,100,'+(i?'Hot':'')+
-                '\nLegal,Team/outside.pdf,120,'+(i?'Hot':'')+
-                '\nOps,Team/only-'+side+'.pdf,130,Cool\n')
-            }));
-            await page.setInputFiles('#choose',reports);
-            await page.locator('#nextAction [data-own="dxInventoryStart"]').click();
-            const q=page.locator('#dxQuestion'),panel=page.locator('#listedResult');
-            await q.fill('Which files lack a storage tier under "Team/" in bucket "Ops"?');
-            await q.press('Enter');
-            const act=k=>panel.locator('[data-own="'+k+'"]').click();
-            await panel.locator('.gtc').waitFor();
-            assert.match(await panel.locator('.gtc-count').innerText(),/10 objects/);
-            assert.match(await panel.innerText(),/0 bytes/);
-            await act('listedTierPage:1');
-            assert.doesNotMatch(await panel.innerText(),/outside\.pdf/);
-            await act('listedTierBack:0');
-            await act('listedTierCoverage:4');
-            assert.equal(await panel.locator('[data-own^="listedTierA:"]').count(),0);
-            assert.match(await panel.innerText(),/only-B\.pdf/);
-            await act('listedTierBack:0');
-            await act('listedTierCoverage:2');
-            await act('listedTierPage:1');
-            await act('listedTierB:8');
+            await page.goto(base+'#connections-s3');
+            const input=page.locator('#cxObjectFile'),box=page.locator('#cxObjectReview');
+            const file=(label,data)=>({name:label+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+            const report=(n,Name='ops')=>file('export-'+n,{Name,Prefix:'Team/',IsTruncated:false,Contents:[{Key:'Team/budget.csv',Size:n,StorageClass:'STANDARD'}]});
+            await input.setInputFiles([report(10),report(15,'other')]);
+            await box.locator('[role="alert"]').waitFor();
+            assert.match(await box.innerText(),/same provider/);
+            assert.equal(await box.locator('[data-own="cxLoadObjectList"]').count(),0);
+            await input.setInputFiles([report(10),report(25)]);
+            await box.locator('[data-own="cxInspectObjectList:1"]').click();
+            assert.equal(JSON.parse(await box.locator('pre').innerText()).Contents[0].Size,25);
+            await box.locator('[data-own="cxLoadObjectList"]').click();
+            const panel=page.locator('#listedResult');
+            await panel.locator('[data-own="listedRow:b:1"]').click();
             const source=page.locator('#detail[open] #listingSource');
             await source.waitFor();
-            assert.match(await source.innerText(),/report-8\.pdf/);
-            assert.match(await source.innerText(),/B\.csv/);
+            assert.match(await source.innerText(),/export-25\.json/);
+            assert.equal(JSON.parse(await source.locator('pre').innerText()).Size,25);
+            console.log('Rejected incompatible locations. Verified report B preview, comparison and original JSON record.');
+            await page.goto(base+'#connections-gcs');
+            await page.reload();
+            const google=n=>file('google-'+n,{items:[{bucket:'archive',name:'Report.pdf',size:String(n)}]});
+            await input.setInputFiles([google(12),google(17),google(29)]);
+            await box.locator('[data-own="cxLoadObjectList"]').click();
+            await box.locator('#cxSameScope').check();
+            await box.locator('[data-own="cxLoadObjectList"]').click();
+            await panel.locator('[data-own^="listedSeries"]').first().waitFor();
             assert.deepEqual(errors,[]);
-            console.log('Scoped Ask, missing tiers, one-sided evidence and second page source record verified.');
+            console.log('Three Google Cloud reports needed explicit filter confirmation and opened history.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
