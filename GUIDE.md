@@ -2,6 +2,10 @@
 
 [Use my own data](https://este729z.github.io/genome-early-access/#mine) opens an empty workspace. Choose files, drop a folder or use the folder picker where available. Select a file type or **Extra copies** to narrow the list. Clear filters and search for a phrase, then select a match to read the highlighted text. **Clear workspace** forgets your selection without editing the originals.
 
+**Change the dashboard.** In the sample, compare storage over time as stacked areas, individual lines or a snapshot heatmap. Select a series to filter by department, then select a source to inspect it. Hover over a series or focus its label to highlight the matching group in both sample charts. In either workspace, switch composition between donut, pie, bars and heatmap. Use **Expand** for a wider panel and **Restore** to return. The buttons below a chart select the same groups as its segments. Search coverage and largest files have independent view controls. Largest-file shares use only the displayed leaders. Personal charts use the current selection and do not invent historical data.
+
+**Explore connections.** In Atlas or a personal relationship map, select a neighbor to follow its links. Use **Back** to retrace your steps. Switch to **Connection matrix** to see direct links from rows to columns. Choose a count to open the supporting records. Larger matrices show up to 16 items near the focus. The full reference list remains available. File mentions alone do not prove operational dependencies.
+
 **Explore a group.** In **Storage explorer**, choose **Data size** to see which groups occupy the most space or **File count** to see which contain the most files. Select a colored cell where a row meets a size range. Open a file by its path, or choose **Filter dashboard** to recalculate the charts for that subset. The filter appears when a group narrows the current view. **Ask about this group** opens a blank question for the selected files. When available, choose a finding such as **File-to-file links** or **Files with possible deadlines** to see the passages. **Back to dashboard** restores the chart and file page. Use the trail above the charts to go back. **Browse files** opens Explorer.
 
 **Trace a connection.** In Ask, enter `What connects "Plan.txt" and "Budget.csv"?` using two actual filenames. If names repeat, quote their paths. A chain shows who mentions whom. Open each source and check the wording before treating a mention as a dependency. Only the checked text in the question’s scope can support an answer.
@@ -13,6 +17,14 @@ The browser compares file bytes. If two selections have the same name and conten
 **Worth exploring** opens the files and passages behind a finding. Storage and exact contents are measured. Shared names, dates, references, version clues and possible sensitive information are suggestions to review, not AI decisions. The browser samples up to 32,000 preview characters per distinct file and four million in total for these suggestions.
 
 Select up to **1,500 files per browser workspace**. Comparing two folders supports **500 files total** across the pair. GENOME does not upload their contents. Reloading or leaving the page clears the selection. Use the workspace switcher to keep it while exploring the demo. **Continue this investigation on desktop** can save a local text reminder with your search and filters. Keep it private. Select the original source again in the desktop application.
+
+## Find a use for AI
+
+In Explorer, select files and choose **Explore AI uses**. Review the suggested business outcome and open a matching passage. The suggestions use local patterns in available text and links. They can miss relevant material. Confirm permissions, authority and sensitive content with the owner before using a document.
+
+Choose **Screen for this use** where offered. Inspect held files and select individual candidates only after review. Screening gives no permission to train or deploy a model. In **Compare pilot results**, enter manual and assisted totals for the same tasks, including human review time. The comparison stays in the current view and resets when the view is rebuilt.
+
+[AI adoption in the guided demo](https://este729z.github.io/genome-early-access/#ai) shows example proposals and their source records. The fictional support cohort permits internal retrieval evaluation only.
 
 ## Connect a source
 

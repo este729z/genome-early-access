@@ -12,7 +12,7 @@ Find out what you have, who owns it and what depends on it. Follow a finding fro
 
 ## Try your own files in a minute
 
-[Open an empty workspace](https://este729z.github.io/genome-early-access/#mine). Drop a few files. In **Storage explorer**, switch between **File types** and **Folders**. Choose a colored cell to open its files, filter the dashboard or ask a question about just that group. Search for a phrase and open the highlighted passage in a PDF, Word document, spreadsheet, slide deck or text file. No account or installation. Your selection stays in this tab, separate from the sample. Clearing it leaves the originals alone. [Formats and desktop connections](GUIDE.md#connect-a-source).
+[Open an empty workspace](https://este729z.github.io/genome-early-access/#mine). Drop a few files. In **Storage explorer**, switch between **File types** and **Folders**. Switch between donut, pie, bars and heatmap, or expand a panel. Choose a colored cell to open its files, filter the dashboard or ask a question about just that group. Select files in Explorer and choose **Explore AI uses** to see pilot ideas and their supporting passages. Trace document mentions in the relationship map or switch to the connection matrix for direct evidence. Search for a phrase and open the highlighted passage in a PDF, Word document, spreadsheet, slide deck or text file. No account or installation. Your selection stays in this tab, separate from the sample. Clearing it leaves the originals alone. [Formats and desktop connections](GUIDE.md#connect-a-source).
 
 ## Explore a fictional company
 
@@ -22,7 +22,7 @@ The [interactive tour](https://este729z.github.io/genome-early-access/#demo) use
 | --- | --- |
 | [Where did storage grow fastest?](https://este729z.github.io/genome-early-access/#case-9) | Compare source growth over three snapshots. |
 | [What could break during a migration?](https://este729z.github.io/genome-early-access/#case-6) | Trace order snapshots to warehouse dispatch in [Atlas](https://este729z.github.io/genome-early-access/#atlas). |
-| [Which data is ready for AI?](https://este729z.github.io/genome-early-access/#ai) | Separate cases approved for retrieval from records awaiting review. |
+| [Where could AI help?](https://este729z.github.io/genome-early-access/#ai) | Explore suggested pilots, check allowed uses and compare time and errors against manual work. |
 | [Why did net orders fall?](https://este729z.github.io/genome-early-access/#case-7) | Reconcile the sales update with returns in the ledger. |
 | [Who can see sensitive reports?](https://este729z.github.io/genome-early-access/#case-4) | Compare a sharing rule with the intended audience. |
 

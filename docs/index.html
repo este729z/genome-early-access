@@ -2458,6 +2458,51 @@ button.gsx-src:focus-visible { outline: 2px solid var(--gsx-teal); outline-offse
 .ga-rule i:last-child{background:repeating-linear-gradient(120deg,#b95613 0 3px,#f5b55d 3px 5px)}
 @media(max-width:640px){.ga-answer li>button{grid-template-columns:1fr auto;gap:6px}.ga-answer .ga-rule{grid-column:1/-1;grid-row:2}}
 
+.ga-widget{display:grid;align-items:center;gap:12px;grid-template-columns:minmax(0,1fr);margin-block:auto}
+.ga-widget [hidden]{display:none!important}
+.ga-widget .ga-tabs{grid-column:1/-1}
+.ga-widget [data-expand]{margin-inline-start:auto}
+.ga-grid>div:has([data-wide=true]){grid-column:1/-1;border-left:none;border-block:1px solid var(--g)}
+.ga-widget[data-wide=true] .ga-area{max-height:420px}
+.ga-widget:has(:is([data-plot=ring],[data-plot=pie]):not([hidden])){grid-template-columns:37% minmax(0,1fr)}
+.ga-widget .ga-ring,.ga-widget [data-plot=pie] svg{display:block;width:100%;margin:auto;max-width:265px}
+.ga-widget .ga-ring span{pointer-events:none}
+.ga-widget [data-mark]{cursor:pointer}
+.ga-widget svg [data-mark]:hover{filter:brightness(1.25)}
+.ga-widget [data-plot=bars]{display:none}
+.ga-widget:has(:is([data-plot=area],[data-plot=line]):not([hidden])) .ga-bars{display:flex;flex-wrap:wrap;gap:3px}
+.ga-widget:has(:is([data-plot=area],[data-plot=line]):not([hidden])) .ga-bars button{width:auto;padding-inline:6px}
+.ga-widget:has(:is([data-plot=area],[data-plot=line]):not([hidden])) em{display:none}
+.ga-widget:has(:is([data-plot=tiles],[data-plot=matrix]):not([hidden])) .ga-bars{display:none}
+.ga-timeheat,.ga-tiles{display:grid;gap:4px;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr));align-items:stretch}
+.ga-tiles{grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
+.ga-tiles button,.ga-timeheat button{background:rgba(8,123,115,var(--intensity));padding:10px 6px;text-align:center}
+.ga-timeheat>*{text-align:center;align-content:center;overflow-wrap:anywhere}
+.ga-timeheat strong{text-align:left;font-weight:500}
+.ga-tiles span{overflow-wrap:anywhere}
+.ga-tiles strong{display:block;font-size:17px}
+.ga-widget [data-mark]:hover{outline:1px solid var(--a)}
+@media(max-width:540px){.ga-widget:has(:is([data-plot=ring],[data-plot=pie]):not([hidden])){grid-template-columns:minmax(0,1fr)}.ga-widget .ga-ring,.ga-widget [data-plot=pie] svg{max-width:150px}}
+
+.ga-widget .ga-bars button[data-linked]{background:#245262;box-shadow:inset 3px 0 var(--a)}
+.ga-widget svg:has([data-linked]) [data-mark]:not([data-linked]){opacity:.42}
+.ga-widget svg [data-linked]{filter:brightness(1.16)}
+.ga-widget button[data-linked][data-mark]{outline:2px solid var(--a);outline-offset:-2px}
+
+.pilot{color:var(--ink);background:var(--surface);padding:18px;min-width:0;border:1px solid var(--line);border-radius:10px}
+.pilot>details{border:0;border-top:1px solid var(--line);padding:12px 0;background:transparent}
+.pilot summary{cursor:pointer;font-weight:650;color:var(--ink);padding:5px 0}
+.pilot p{font-size:14px;max-width:80ch;line-height:1.55;margin:6px 0 12px}
+.pilot-method,.pilot-eval>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:14px;margin:14px 0}
+.pilot-method>div{background:var(--paper);padding:12px;border-top:3px solid var(--teal)}
+.pilot-method>div:nth-child(2){border-color:var(--cobalt)}
+.pilot-method>div:nth-child(3){border-color:var(--amber)}
+.pilot-method p{margin:4px 0}
+.pilot .actions{margin:10px 0;overflow-wrap:anywhere}
+.pilot-eval label{display:grid;gap:6px;font-size:13px}
+.pilot-eval input{width:100%;min-width:0;padding:8px;border:1px solid var(--muted);color:var(--ink);background:var(--surface);border-radius:4px}
+.pilot-eval output{font-weight:600}
+
 .gd-check{--bg:#f2fbfa;--fg:#0b3b38;--ac:#0f766e;--bd:#99d6cf;
   display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;
   padding:.6rem .8rem;border:1px solid var(--bd);border-radius:6px;
@@ -2710,6 +2755,50 @@ button.atlas-chip:hover{border-color:var(--ink)}
 @media (max-width:720px){.atlas-map{min-width:720px}.atlas-hint{display:block}.atlas-me dl div{grid-template-columns:84px minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.atlas-n,.atlas-card{transition:none}}
 
+
+.atlas-hit{fill:none;stroke:transparent;pointer-events:stroke;stroke-width:14;cursor:pointer}
+.atlas-hit:hover+.atlas-e{stroke:var(--teal);stroke-width:5}
+.rel-lens{color:#ebf9ff;background:linear-gradient(130deg,#0c2232,#0f3037);border-radius:12px;padding:18px;min-width:0;margin-block:16px;--wire:#69dcca}
+.rel-lens header,.rel-lens label{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:inherit;font-size:14px}
+.rel-lens header{justify-content:space-between}
+.rel-lens select{font:inherit;max-width:min(100%,420px);min-width:0;color:#eefbff;background:#143541;border:1px solid #416572;padding:8px;border-radius:6px}
+.rel-lens label{min-width:0;max-width:100%}
+.rel-lens button{font:inherit;font-size:13px;background:none;border:0;cursor:pointer;text-align:left;color:#87f0d8;box-shadow:none;padding:6px;overflow-wrap:anywhere;white-space:normal}
+.rel-lens button:hover{color:#fff;background:#215362}
+.rel-lens button:disabled{opacity:.45;cursor:default}
+.rel-lens :focus-visible{outline:2px solid #87f0d8}
+.rel-stage{display:grid;grid-template-columns:36% 28% 36%;align-items:center;max-height:min(70vh,640px);overflow:auto;padding:20px 2px}
+.rel-bank{min-width:0;position:relative;--wire:#ffbd71}
+.rel-bank:last-child{--wire:#69dcca}
+.rel-bank>strong{display:block;color:var(--wire);font-weight:600;margin-bottom:8px;font-size:13px}
+.rel-bank:last-child>strong{text-align:right}
+.rel-branches{display:grid;position:relative;grid-auto-rows:1fr}
+.rel-branches svg{position:absolute;width:18%;right:0;height:100%;top:0;stroke:var(--wire);stroke-width:1.6;fill:none;overflow:visible;pointer-events:none}
+.rel-bank:last-child svg{right:auto;left:0}
+.rel-peer{background:#132f40;border:1px solid #375765;margin:5px 18% 5px 0;position:relative;border-radius:8px;padding:5px;align-content:center;min-width:0}
+.rel-bank:last-child .rel-peer{margin:5px 0 5px 18%}
+.rel-peer:after{content:"";position:absolute;right:-4px;top:calc(50% - 4px);height:8px;width:8px;background:var(--wire);border-radius:50%}
+.rel-bank:last-child .rel-peer:after{left:-4px;right:auto}
+.rel-lens small{display:block;font-size:12px;color:#b3cad4;margin-top:3px;overflow-wrap:anywhere}
+.rel-lens button[data-shift]{display:block;text-align:left;width:100%;font-size:14px;font-weight:600;color:white}
+.rel-record{color:var(--wire)!important}
+.rel-hub{background:#154846;border:1px solid #69dcca;border-radius:9px;padding:13px;overflow-wrap:anywhere;text-align:center;position:sticky;top:6px;bottom:6px}
+.rel-hub strong{font-size:16px;color:white}
+.rel-hub button{margin-top:6px}
+@media(max-width:760px){.rel-stage{grid-template-columns:100%;gap:10px}.rel-hub{position:static}.rel-branches svg,.rel-peer:after{display:none}.rel-peer,.rel-bank:last-child .rel-peer{margin:4px 0}.rel-bank:last-child>strong{text-align:left}.rel-bank:first-child:after,.rel-bank:last-child:before{display:block;text-align:center;color:var(--wire);content:"↓"}.rel-lens{padding:12px}}
+
+.rel-lens [aria-pressed=true],.rel-lens button[data-cell][aria-pressed=true]{background:#86f1da;color:#0e2432}
+.rel-matrix{grid-column:1/-1;min-width:0;font-size:13px}
+.rel-proof{padding:8px 0;overflow-wrap:anywhere}
+.rel-scroll{overflow:auto;max-height:45vh}
+.rel-scroll table{border-spacing:2px;border-collapse:separate;width:max-content;min-width:100%;color:inherit;background:transparent;font:13px var(--sans)}
+.rel-scroll td,.rel-scroll th{padding:0;text-align:center;background:#102d3d;color:#8aaab8;border:none}
+.rel-scroll thead th{position:sticky;top:0;z-index:1;background:#0f2635}
+.rel-scroll th:first-child{position:sticky;left:0;max-width:150px;background:#0f2635;text-align:left}
+.rel-scroll thead th:first-child{z-index:2}
+.rel-scroll th button{max-width:134px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.rel-scroll thead button{writing-mode:vertical-rl;max-height:128px}
+.rel-scroll button[data-cell]{background:#176659;color:#fff;font-weight:650;width:100%;text-align:center;min-width:36px}
 
 .gdelta {
   color:var(--ink);
@@ -5048,12 +5137,12 @@ export {runPdfTask};
 const GenomeCharts=(()=>{
  const colors=['#46e1bf','#75b7ff','#c1a0ff','#ffbd71','#f489a3','#a8dc78','#77d3df','#acb9c6'];
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function ring(parts,label,unit){
+ function ring(parts,label,unit,format){
   const sum=parts.reduce((n,x)=>n+x.value,0);
   let start=0;
   const arcs=parts.map((part,i)=>{
    const length=sum?100*part.value/sum:0,offset=start;start+=length;
-   return length?'<circle pathLength="100" cx="70" cy="70" r="57" stroke="'+colors[i%8]+'" stroke-dasharray="'+Math.max(length*.94,length-.7)+' 100" stroke-dashoffset="'+(-offset)+'"/>':'';
+   return length?'<circle '+(format?'data-mark="'+i+'" ':'')+'pathLength="100" cx="70" cy="70" r="57" stroke="'+colors[i%8]+'" stroke-dasharray="'+Math.max(length*.94,length-.7)+' 100" stroke-dashoffset="'+(-offset)+'">'+(format?'<title>'+esc(part.name+' · '+format(part.value))+'</title>':'')+'</circle>':'';
   }).join('');
   return '<div class="ga-ring"><svg viewBox="0 0 140 140" aria-hidden="true"><g transform="rotate(-90 70 70)" fill="none" stroke-width="15"><circle cx="70" cy="70" r="57" stroke="#244650"/>'+arcs+'</g></svg><span><b>'+esc(label)+'</b>'+esc(unit)+'</span></div>';
  }
@@ -5061,9 +5150,226 @@ const GenomeCharts=(()=>{
   const max=Math.max(1,...parts.map(x=>x.value));
   return '<div class="ga-bars">'+parts.map((p,i)=>'<button type="button" '+action(p,i)+'><span><i style="background:'+colors[i%8]+'"></i>'+esc(p.name)+'</span><b>'+esc(format(p.value))+'</b><em><i style="width:'+100*p.value/max+'%;background:'+colors[i%8]+'"></i></em></button>').join('')+'</div>';
  }
- return {colors,esc,ring,bars};
+ // Only presentation preferences survive a redraw. File names and values stay in the current view.
+ const preferences=new Map();
+ function panel(key,options,legend){
+  const {view=options[0][0],wide=false}=preferences.get(key)||{};
+  return '<section class="ga-widget" data-widget="'+key+'" data-wide="'+wide+'"><div class="ga-tabs" role="group" aria-label="Chart style">'+
+   options.map(([id,title])=>'<button type="button" data-chart="'+id+'" aria-pressed="'+(view===id)+'">'+title+'</button>').join('')+
+   '<button type="button" data-expand aria-pressed="'+wide+'">'+(wide?'Restore':'Expand')+'</button></div>'+
+   options.map(([id,title,html])=>'<div data-plot="'+id+'"'+(view===id?'':' hidden')+'>'+html+'</div>').join('')+legend+'</section>';
+ }
+ function interact(event){
+  const panel=event.target.closest('.ga-widget');
+  if(!panel)return;
+  const mark=event.target.closest('[data-mark]');
+  if(mark){
+   const item=panel.querySelectorAll('.ga-bars button')[Number(mark.dataset.mark)];
+   if(item)item.click();
+   return;
+  }
+  const control=event.target.closest('[data-chart],[data-expand]');
+  if(!control)return;
+  const view=control.dataset.chart||panel.querySelector('[data-chart][aria-pressed="true"]').dataset.chart;
+  const expand=panel.querySelector('[data-expand]');
+  const wide=(panel.dataset.wide==='true')!==(control===expand);
+  panel.dataset.wide=String(wide);
+  expand.setAttribute('aria-pressed',String(wide));
+  expand.textContent=wide?'Restore':'Expand';
+  for(const tab of panel.querySelectorAll('[data-chart]'))tab.setAttribute('aria-pressed',String(tab.dataset.chart===view));
+  for(const plot of panel.querySelectorAll('[data-plot]'))plot.hidden=plot.dataset.plot!==view;
+  preferences.set(panel.dataset.widget,{view,wide});
+ }
+ function composition(key,parts,format,action,label,unit,defaultBars=false){
+  const sum=parts.reduce((n,p)=>n+p.value,0);
+  const legend=bars(parts,format,action);
+  if(!sum)return legend;
+  let degrees=0;
+  const slices=parts.map((p,i)=>{
+   if(!p.value)return '';
+   const start=degrees,end=degrees+=p.value/sum*Math.PI*2;
+   const pt=a=>(100+94*Math.sin(a))+' '+(100-94*Math.cos(a));
+   const path='M100 100 L'+pt(start)+' A94 94 0 0 1 '+pt((start+end)/2)+' A94 94 0 0 1 '+pt(end)+' Z';
+   return '<path data-mark="'+i+'" fill="'+colors[i%8]+'" d="'+path+'"><title>'+esc(p.name+' · '+format(p.value)+' · '+(100*p.value/sum).toFixed(1)+'%')+'</title></path>';
+  }).join('');
+  const pie='<svg aria-hidden="true" viewBox="0 0 200 200">'+slices+'</svg>';
+  const donut=ring(parts,label,unit,format);
+  const max=Math.max(...parts.map(p=>p.value));
+  const tiles='<div class="ga-tiles">'+parts.map((p,i)=>'<button type="button" data-mark="'+i+'" style="--intensity:'+(0.09+0.74*Math.sqrt(p.value/max)).toFixed(3)+'"><span>'+esc(p.name)+'</span><strong>'+esc(format(p.value))+'</strong></button>').join('')+'</div>';
+  const views=[['ring','Donut',donut],['pie','Pie',pie],['bars','Bars',''],['tiles','Heatmap',tiles]];
+  if(defaultBars)views.unshift(views.splice(2,1)[0]);
+  return panel(key,views,legend);
+ }
+ function highlight(event){
+  const box=event.target.closest('.ga-widget');
+  if(!box)return;
+  const target=event.target.closest('[data-mark],.ga-bars button');
+  if(!target)return;
+  const grid=box.dataset.widget.startsWith('demo-')?box.closest('.ga-grid'):box;
+  const index=target.dataset.mark??String(Array.from(box.querySelectorAll('.ga-bars button')).indexOf(target));
+  const on=event.type==='pointerover'||event.type==='focusin';
+  if(!on&&event.relatedTarget?.nodeType&&target.contains(event.relatedTarget))return;
+  for(const panel of grid===box?[box]:grid.querySelectorAll('.ga-widget')){
+   const legend=panel.querySelectorAll('.ga-bars button');
+   for(const item of panel.querySelectorAll('[data-linked]'))item.removeAttribute('data-linked');
+   if(!on||!legend[index])continue;
+   legend[index].setAttribute('data-linked','');
+   for(const mark of panel.querySelectorAll('[data-mark]'))if(mark.dataset.mark===index)mark.setAttribute('data-linked','');
+  }
+ }
+ return {colors,esc,ring,bars,composition,panel,interact,highlight};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=GenomeCharts;
+
+// Workload suggestions are hypotheses. They never confer usage rights.
+const adoptionUses=[
+ {id:'support',title:'Support answer assistant',mode:'retrieval',
+  signals:[/\b(?:support (?:case|request|ticket)s?|service desk|customer (?:issues?|complaints?)|ticket id)\b/iu,/\b(?:resolutions?|resolved|troubleshoot\w*|workaround|escalat\w*|remed\w*)\b/iu],
+  benefit:'Help agents find a similar resolved case and the escalation rule before replying.',
+  pilot:'Use redacted cases with confirmed outcomes. Hide the resolution and have service staff check the cited answer against it.',
+  measure:'Compare time to a verified resolution and count wrong escalations against manual lookup.',
+  guard:'Exclude personal identifiers and restricted conversations. Require a human to approve replies.'},
+ {id:'finance',title:'Invoice and order exception review',mode:'search',
+  signals:[/\b(?:invoices?|purchase orders?|order id|net orders?|refunds?|receivables?)\b/iu,/\b(?:amount|balance|due|paid|returns?|total|subtotal|currency|USD|EUR|GBP)\b/iu],
+  benefit:'Surface mismatched amounts or payment status for finance staff to investigate.',
+  pilot:'Match records by ID, currency and period. Compare flagged differences with a closed ledger and open the original rows.',
+  measure:'Track confirmed discrepancies, missed exceptions and review time per batch.',
+  guard:'Use exact arithmetic. Keep payments and ledger changes under human control.'},
+ {id:'contract',title:'Renewal and obligation reminders',mode:'retrieval',
+  signals:[/\b(?:agreement|contract|lease|licen[cs]e|subscription)s?\b/iu,/\b(?:renew\w*|expir\w*|notice period|termination|effective date)\b/iu],
+  benefit:'Give contract owners a review queue of upcoming notice periods and their source clauses.',
+  pilot:'Check proposed dates against signed terms and amendments. Ask the owner to resolve any competing dates.',
+  measure:'Count correctly cited deadlines and missed notices against the contract register.',
+  guard:'Do not treat a draft, file timestamp or extracted date as a binding deadline.'},
+ {id:'procedure',title:'Guided troubleshooting',mode:'assistant',
+  signals:[/\b(?:runbooks?|procedures?|playbooks?|incidents?|recovery|troubleshoot\w*)\b/iu,/\b(?:steps?|verify|check|before|after|retry|restart|approval|restore)\b/iu],
+  benefit:'Help responders find the right recovery steps and stop at an approval boundary.',
+  pilot:'Replay resolved incidents in read-only mode. Compare the suggested sequence with the current approved guide.',
+  measure:'Track time to the correct guide and count missing prerequisites or unsafe suggestions.',
+  guard:'Require operator review. Never run a recovery command from a generated answer.'},
+ {id:'quality',title:'Release evidence review',mode:'retrieval',
+  signals:[/\b(?:test results?|trials?|validation|inspection|acceptance)\b/iu,/\b(?:requirements?|thresholds?|limits?|fail(?:ed|ure)?|pass(?:ed)?|approval)\b/iu],
+  benefit:'Help reviewers compare test outcomes with requirements and find missing approvals.',
+  pilot:'Use previously reviewed decisions. Compare units, limits and actual measurements with the original evidence.',
+  measure:'Track missed failures and unsupported approvals against the review record.',
+  guard:'Keep release authority with the reviewer. Require current approvals and test records.'},
+ {id:'links',title:'Dependency and change review',mode:'graph',
+  benefit:'Show the documents to inspect before a move or process change.',
+  pilot:'Follow references within a known project and ask the owner to check each proposed dependency.',
+  measure:'Count confirmed links, incorrect matches and dependencies missed by the review.',
+  guard:'A filename mention alone does not establish an operational dependency.'},
+ {id:'lookup',title:'Internal document search',mode:'search',
+  benefit:'Help colleagues locate the right passage without opening each document.',
+  pilot:'Prepare questions with known source passages. Test retrieval on a separate set of questions.',
+  measure:'Measure time to find the correct passage and how often the first result supports the answer.',
+  guard:'Respect source permissions. Review outdated material and exclude restricted copies.'}
+];
+// Scan both word streams once. Keep pairs in the same visible source region.
+function adoptionPassage(file,text,signals){
+ const streams=signals.map(re=>text.matchAll(new RegExp(re.source,re.flags+'g')));
+ const hits=streams.map(it=>it.next().value);
+ let region=0;
+ while(hits[0]&&hits[1]){
+  const k=hits[0].index<=hits[1].index?0:1;
+  const earlier=hits[k],later=hits[1-k],start=earlier.index,end=later.index+later[0].length;
+  if(later.index>=start+earlier[0].length&&later.index-start-earlier[0].length<=360){
+   if(file.spans?.length){
+    while(region<file.spans.length&&file.spans[region].end<=start)region++;
+    const span=file.spans[region];
+    if(!span)return null;
+    if(span.masked||span.hidden||!(span.start<=start&&span.end>=end)){
+     hits[k]=streams[k].next().value;
+     continue;
+    }
+   }
+   return {start,end,raw:text.slice(start,end),reason:earlier[0]+' + '+later[0]};
+  }
+  hits[k]=streams[k].next().value;
+ }
+ return null;
+}
+function adoptionIdeas(audit){
+ const ideas=[];
+ for(const use of adoptionUses){
+  const support=[];
+  for(const r of audit.rows){
+   if(audit.restricted.has(r.id))continue;
+   const f=r.file,text=(f.searchText??f.text??'').slice(0,32000);
+   if(!text.trim()||typeof f.text!=='string'||f.searchText!=null&&f.searchText!==f.text)continue;
+   if(use.signals){
+    const hit=adoptionPassage(f,text,use.signals);
+    if(hit)support.push({id:r.id,...hit});
+   }else if(use.id==='links'){
+    if([...r.links].some(id=>audit.by.has(id)&&!audit.restricted.has(id)))support.push({id:r.id,reason:'File link to review'});
+   }else if(r.chars>=16)support.push({id:r.id,reason:'Searchable text'});
+  }
+  if(support.length&&(use.id!=='lookup'||!ideas.length))ideas.push({use,support});
+ }
+ return ideas.sort((a,b)=>b.support.length-a.support.length);
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={adoptionIdeas,adoptionUses};
+
+function pilotOutcome(size,manual,assisted,before,after){
+ const count=v=>typeof v==='string'&&/^\d{1,7}$/.test(v);
+ const minutes=v=>typeof v==='string'&&/^\d{1,7}(?:\.\d{1,2})?$/.test(v);
+ if(![size,before,after].every(count)||!Number(size)||Number(before)>Number(size)||Number(after)>Number(size)||
+    !minutes(manual)||!minutes(assisted)||!Number(manual))return null;
+ const delta=Math.round(Number(manual)*100)-Math.round(Number(assisted)*100);
+ return {minutes:delta/100,quality:Number(before)-Number(after),tasks:Number(size)};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports.pilotOutcome=pilotOutcome;
+
+function pilotTemplate(use,esc){
+ return '<div class="pilot-method">'+[['Try first',use.pilot],['Measure',use.measure],['Protect',use.guard]].map(([key,v])=>'<div><strong>'+key+'</strong><p>'+esc(v)+'</p></div>').join('')+'</div>';
+}
+function pilotMeasure(){
+ const fields=[['tasks','Tasks reviewed'],['manual','Manual minutes'],['assisted','AI + review minutes'],['before','Manual errors'],['after','AI + review errors']];
+ return '<details class="pilot-eval"><summary>Compare pilot results</summary><p>Enter totals for the same tasks with and without AI, including human review. Count each task with errors once per method. Numbers stay in this view.</p><div>'+
+ fields.map(([key,label])=>'<label>'+label+'<input data-pilot-field="'+key+'" inputmode="'+(['manual','assisted'].includes(key)?'decimal':'numeric')+'" maxlength="10" autocomplete="off"></label>').join('')+
+ '</div><output aria-live="polite"></output></details>';
+}
+function pilotSummary(r){
+ if(!r)return 'Use a positive task count and manual time. Errors cannot exceed the number of tasks. Use up to two decimal places for minutes.';
+ return Math.abs(r.minutes)+' minutes '+(r.minutes<0?'more':'saved')+' across '+r.tasks+' tasks · '+
+  (r.quality===0?'Same number of tasks with errors':Math.abs(r.quality)+(r.quality>0?' fewer':' more')+' tasks with errors')+'. '+
+  (r.quality<0?'Review the additional errors before expanding.':r.minutes<=0?'No time saving measured. Review the workflow.':'Verify error severity, permissions and operating costs before expanding.');
+}
+if(typeof document!=='undefined')document.addEventListener('input',event=>{
+ const panel=event.target.closest?.('.pilot-eval');
+ if(!panel)return;
+ const values=[...panel.querySelectorAll('[data-pilot-field]')].map(f=>f.value.trim());
+ panel.querySelector('output').textContent=values.every(Boolean)?pilotSummary(pilotOutcome(...values)):'';
+});
+function pilotIdeasView(ideas,audit,esc,action){
+ if(!ideas.length)return '<p>No clear pilot emerged from readable, unrestricted text. Review access, extraction and document quality first.</p>';
+ return '<section class="pilot"><h3>Where could AI help?</h3><p>Ideas from local text and link patterns. Confirm rights before any pilot.</p>'+
+ ideas.map(({use,support},i)=>{
+  const reviewed=support.filter(p=>audit.by.get(p.id)?.ok).length;
+  const proof=p=>action('evidence:'+p.id,esc(audit.by.get(p.id).name)+' · '+esc(p.reason),p);
+  return '<details'+(i?'':' open')+'><summary>'+esc(use.title)+' · '+support.length+' matching '+(support.length===1?'file':'files')+'</summary>'+
+   '<p>'+esc(use.benefit)+'</p>'+pilotTemplate(use,esc)+
+   '<div class="actions">'+support.slice(0,3).map(proof).join('')+'</div>'+
+   (support.length>3?'<details><summary>All other matches</summary>'+support.slice(3).map(proof).join('')+'</details>':'')+
+   (audit.mode===use.mode?'<p>'+reviewed+' of '+support.length+' matches pass this screening. Review the sources before selecting them.</p>':action('use:'+use.mode,'Screen for this use'))+
+   '</details>';
+ }).join('')+pilotMeasure()+'</section>';
+}
+function demoPilotView(catalog,facts,esc){
+ const plans=[
+  ['support','Internal retrieval evaluation only',[2,3],'Use only the 8,400 redacted cases cleared for the service team. Keep 1,600 pending cases out. No model training.',2],
+  ['finance','Owner approval needed',[12,13],'Compare the sales headline with the returns ledger. Have Finance reconcile net orders before using any explanation.',7],
+  ['procedure','Owner approval needed',[14,15,10],'Test whether a proposed response checks the snapshot and requests warehouse approval before retrying Dispatch.',8],
+  ['quality','Owner approval needed',[4,16,5,6],'Test whether the reviewer notices both the failed trial and the expired approval. Release decisions stay with the reviewer.',3]
+ ];
+ return '<section class="pilot"><h2>Choose an AI pilot</h2><p>Suggested uses for this fictional company. Only the support example documents permission for a limited evaluation.</p>'+
+ plans.map(([id,status,refs,why,caseId],i)=>{
+  const use=catalog.find(u=>u.id===id);
+  return '<details'+(i?'':' open')+'><summary>'+esc(use.title)+' · '+status+'</summary><p>'+esc(use.benefit)+'</p><p>'+esc(why)+'</p>'+pilotTemplate(use,esc)+
+   '<div class="actions">'+refs.map(k=>'<button class="link" data-to="proof-'+k+'">'+esc(facts[k][1])+'</button>').join('')+
+   '<button class="secondary" data-to="case-'+caseId+'">Open investigation</button></div></details>';
+ }).join('')+pilotMeasure()+'</section>';
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={pilotIdeasView,demoPilotView,pilotSummary};
 
 
 /* Local, bounded preview extraction for the synthetic personal workspace.
@@ -12891,7 +13197,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={runPdfPreview,cre
 const fileCharts=typeof module!=='undefined'&&module.exports?require('./analytics.js'):GenomeCharts;
 // The dashboard uses inventory metadata only. No paths go in action attributes.
 function fileAnalytics(files,mode='bytes',dimension='type',formatSize=fmt){
- const {esc,ring,bars}=fileCharts;
+ const {esc}=fileCharts;
  const buckets=['<1 KiB','1–64 KiB','64 KiB–1 MiB','1–16 MiB','16–256 MiB','≥256 MiB'];
  const thresholds=[1024,65536,1048576,16777216,268435456,Infinity];
  const label=f=>dimension==='type'?String(f.type||'Other'):f.path.includes('/')?f.path.slice(0,f.path.lastIndexOf('/'))+'/':'Loose files';
@@ -12932,9 +13238,9 @@ function fileAnalytics(files,mode='bytes',dimension='type',formatSize=fmt){
  const kpi=(name,value,caption,list)=>'<button '+act(name,list)+(list.length?'':' disabled')+'>'+name+'<strong>'+esc(value)+'</strong>'+esc(caption)+'</button>';
  const html='<div class="ga-head"><h2>Storage explorer</h2><button data-own="dxJump:explore">Browse files ↓</button>'+tabs([['type','File types'],['folder','Folders']],dimension)+tabs([['bytes','Data size'],['count','File count']],mode)+'</div>'+
  '<div class="ga-kpis">'+kpi('Selected',files.length,'Show files',files)+kpi('Logical size',formatSize(bytes),'Largest files first',files.slice().sort((a,b)=>b.size-a.size))+kpi('Matching contents',duplicateFiles.length,'Files in duplicate groups',duplicateFiles)+kpi('Full text checked',fully.length,'Of '+files.length+' files',fully)+'</div>'+
- '<div class="ga-grid"><div><h2>Composition <small>'+ (mode==='bytes'?'Logical size':'Files')+'</small></h2><div class="ga-mix">'+ring(groups,mode==='bytes'?formatSize(bytes):files.length,mode==='bytes'?'selected':'files')+bars(groups,display,p=>act(p.name,p.list))+'</div></div>'+
- '<div><h2>Search coverage</h2>'+bars(rank(coverage),display,p=>act(p.name,p.list))+
- '<h2>Largest files <small>Logical size</small></h2>'+bars(biggest.map(f=>({name:f.file.name,value:f.size,list:[f]})),formatSize,p=>act(p.name,p.list))+'</div></div>'+
+ '<div class="ga-grid"><div><h2>Composition <small>'+ (mode==='bytes'?'Logical size':'Files')+'</small></h2>'+fileCharts.composition('personal-mix',groups,display,p=>act(p.name,p.list),mode==='bytes'?formatSize(bytes):files.length,mode==='bytes'?'selected':'files')+'</div>'+
+ '<div><h2>Search coverage</h2>'+fileCharts.composition('personal-coverage',rank(coverage),display,p=>act(p.name,p.list),mode==='bytes'?formatSize(bytes):files.length,mode==='bytes'?'selected':'files',true)+
+ '<h2>Largest files <small>Share within the top '+biggest.length+' · logical size</small></h2>'+fileCharts.composition('personal-largest',biggest.map(f=>({name:f.file.name,value:f.size,list:[f]})),formatSize,p=>act(p.name,p.list),formatSize(biggest.reduce((n,f)=>n+f.size,0)),'top '+biggest.length,true)+'</div></div>'+
  '<div class="ga-matrix"><h2>Where '+(mode==='bytes'?'storage':'file count')+' concentrates <small>Choose a cell to investigate</small></h2><div class="ga-scroll"><div class="ga-heat"><span>File size →</span>'+buckets.map(name=>'<span>'+esc(name)+'</span>').join('')+heat+'</div></div></div>'+
  '<div class="ga-inspect" tabindex="-1"></div>';
  return {html,actions};
@@ -13877,10 +14183,12 @@ function routeView(edges, esc,study=false) {
 <ul class="rv-stats"><li>${pl(files.size, 'distinct file')}</li><li>${pl(groups.size, 'citing file')}</li><li>${pl(n, 'mention')}</li></ul>
 <p class="rv-key">Lines run from a file to the names it mentions. Check the evidence before assuming a dependency. Up to 120 mentions from checked previews.</p></div>`;
   if (!n) return `<section class="rv" aria-labelledby="${study?'rv-study':'rv-h'}">${head}<p class="rv-empty">No unambiguous references found within this selection.</p></section>`;
+  const lens = neighborhoodGraph([...new Map(edges.flatMap(e=>[e.from,e.to]).map(n=>[n.id,{id:n.id,name:n.name,detail:n.path}])).values()],
+    edges.map(e=>({a:e.from.id,b:e.to.id,label:'Show mention',proof:e.index})),null,study?'study':'files');
   const rows = [...groups.values()].map(g => `<li class="rv-row">
-<div class="rv-src">${file(g.node, 'src')}<span class="rv-out">references ${pl(g.out.length, 'file')}</span></div>
+<div class="rv-src">${file(g.node, 'src')}<span class="rv-out">references ${pl(new Set(g.out.map(x=>x.to.id)).size, 'file')}</span></div>
 <ul class="rv-tg" aria-label="Files referenced by ${esc(g.node.name)}">${g.out.map(e => `<li class="rv-t">${file(e.to, 'to')}${study?button('dxImpact:'+e.to.id,'Trace impact','rv-ev'):''}<button type="button" class="rv-ev" data-own="${study?'dxStudyMention':'dxMention'}:${esc(String(e.index))}" aria-label="Evidence that ${esc(e.from.name)} references ${esc(e.to.name)}">Evidence</button></li>`).join('')}</ul></li>`).join('');
-  return `<section class="rv" aria-labelledby="${study?'rv-study':'rv-h'}">${head}<ol class="rv-rows">${rows}</ol></section>`;
+  return `<section class="rv" aria-labelledby="${study?'rv-study':'rv-h'}">${head}${lens}<details><summary>All direct references</summary><ol class="rv-rows">${rows}</ol></details></section>`;
 }
 
 
@@ -14303,7 +14611,7 @@ function directoryRoutes(list,study=false,pair=null){
  }
  const fan=study?bridgeFindings(referenceBridges(links),h)+loopView(linkedGroups(links),h)+sharedSources(links,h):'';
  const map=routeView(links,h,study);
- return (study?traceControls(list,links):'')+(fan?fan+'<details><summary>All direct references · '+links.length+'</summary>'+map+'</details>':map);
+ return (study?traceControls(list,links):'')+map+fan;
 }
 function directoryShell(){
  return '<section id="browse" aria-label="File explorer" hidden>'+
@@ -14550,6 +14858,7 @@ function selectionTray(files, esc, fmt) {
 <p class="dxt-sum" role="status" aria-live="polite"><strong>${fl}</strong> across ${fd} · <span>${Number.isSafeInteger(total)?s(fmt(total)):'Unmeasured'}</span> logical size</p>
 <div class="dxt-acts">
 <button type="button" class="dxt-btn dxt-ghost" data-own="dxUnpickAll">Clear selection</button>
+<button type="button" class="dxt-btn" data-own="dxPilot">Explore AI uses</button>
 <button type="button" class="dxt-btn dxt-primary" data-own="dxStudy" aria-expanded="${studyOpen}">${studyOpen?"Hide investigation":"Investigate selection"}</button>
 </div></div>
 <details class="dxt-rev"><summary>Review ${fl} and paths</summary>
@@ -16468,7 +16777,7 @@ function aiAudit(files,mode,now,reps){
  const rows=[...by.values()];
  for(const r of rows)r.ok=!r.issues.length;
  rows.sort((a,b)=>Number(b.ok)-Number(a.ok)||Number(restricted.has(b.id))-Number(restricted.has(a.id))||b.chars-a.chars||a.id-b.id);
- return {rows,by,use,age,min,restricted,groups,reps:applied}
+ return {rows,by,use,mode,age,min,restricted,groups,reps:applied}
 }
 function aiEstimate(rows){
  let characters=0,tokens=0,vectors=0;
@@ -16497,7 +16806,11 @@ function aiView(s){
  for(const r of rows)for(const x of r.issues)issueCounts.set(x,1+(issueCounts.get(x)||0));
  const blockers=[...issueCounts].sort((a,b)=>b[1]-a[1]).slice(0,4);
  const unpaired=s.ids.size-chosen.length;
- return '<summary>AI readiness · '+good.length+' of '+rows.length+' candidates · '+h(use[0])+'</summary>'+
+ const ideas=s.audit.ideas??=adoptionIdeas(s.audit);
+ const proofs=new Map(ideas.flatMap(idea=>idea.support).map((p,i)=>[p,i]));
+ const pilotAction=(key,label,proof)=>b(proof?'evidence:'+proofs.get(proof):key,label);
+ return '<summary>AI use cases &amp; readiness · '+good.length+' of '+rows.length+' candidates · '+h(use[0])+'</summary>'+
+ pilotIdeasView(ideas,s.audit,h,pilotAction)+
  '<div class="actions" role="group" aria-label="Intended use">'+Object.entries(aiUses).map(([key,[name]])=>b('use:'+key,h(name),s.mode===key?'primary':'secondary')).join('')+'</div>'+
  '<p>'+h(use[2])+' <strong>'+pct+'% pass the screening checks</strong> <meter min="0" max="'+rows.length+'" value="'+good.length+'">'+pct+'%</meter></p>'+
  '<p>'+restricted.size+' need a privacy review · '+rows.filter(r=>r.links.size).length+' have explicit file links. Only the selected files are assessed.</p>'+
@@ -16526,7 +16839,7 @@ function aiSame(s,files){
 function aiSignature(f){return [f.id,f.path,f.size,f.file?.size,f.file,f.file?.lastModified,f.text,f.coverage,f.group,f.searchText]}
 function aiStudio(files){
  const prev=aiReview;
- if(!files.length||session||inspector||!dateIndex){aiStudioReset();return !files.length?'':'<p>AI readiness · '+(session||inspector?'Waiting for document checks.':'Document checks unavailable. Reopen the files to retry.')+'</p>'}
+ if(!files.length||session||inspector||!dateIndex){aiStudioReset();return !files.length?'':'<p id="dxAiPending">AI use cases · '+(session||inspector?'Waiting for document checks.':'Document checks unavailable. Reopen the files to retry.')+'</p>'}
  const same=aiSame(prev,files),mode=same?prev.mode:'retrieval',now=Date.now();
  const audit=same&&now-prev.at>=0&&now-prev.at<60000?prev.audit:aiAudit(files,mode,now,same?prev.reps:null);
  if(!audit){aiStudioReset();return ''}
@@ -16536,7 +16849,7 @@ function aiStudio(files){
  return '<details id="dxAiStudio" data-ai="'+s.gen+'"'+(same&&one('dxAiStudio')?.open?' open':'')+'>'+aiView(s)+'</details>'
 }
 function aiStudioClick(action){
- const m=typeof action==='string'&&/^aiStudio:([1-9]\d{0,14}):(ask|check|clear|use|filter|pick|proof|page|keep|unkeep)(?::([a-z]+|0|[1-9]\d{0,14}))?$/.exec(action);
+ const m=typeof action==='string'&&/^aiStudio:([1-9]\d{0,14}):(ask|check|clear|use|filter|pick|proof|page|keep|unkeep|evidence)(?::([a-z]+|0|[1-9]\d{0,14}))?$/.exec(action);
  const s=aiReview,root=one('dxAiStudio'),box=one('dxSelection');
  if(!m||!s||+m[1]!==s.gen||!active()||!studyOpen||session||inspector||!root?.open||!box||box.hidden||!box.contains(root)||root.getAttribute('data-ai')!==m[1])return false;
  const b=root.querySelector('[data-own="'+action+'"]');
@@ -16546,6 +16859,14 @@ function aiStudioClick(action){
  if(op==='use'){
   if(!Object.hasOwn(aiUses,val))return false;
   if(s.mode!==val){const fresh=aiAudit(s.files,val,Date.now(),s.reps);if(!fresh)return false;s.mode=val;s.audit=fresh;s.reps=fresh.reps;s.at=Date.now();s.ids.clear();s.first=0;s.filter='all'}
+ }else if(op==='evidence'){
+  const proof=s.audit.ideas?.flatMap(i=>i.support)[id];
+  if(!proof)return false;
+  const file=s.audit.by.get(proof.id)?.file;
+  if(!file||aiRestrictedIds([file]).has(proof.id))return false;
+  if(proof.raw!=null&&(!validMentionRange(file,proof)||file.text.slice(proof.start,proof.end)!==proof.raw))return false;
+  openFile(file,proof.raw!=null?proof:undefined,undefined,new Set(s.audit.by.keys()));
+  return true;
  }else if(op==='filter'){
   if(!['all','fix','picked','eligible'].includes(val))return false;
   s.filter=val;s.first=0
@@ -22608,6 +22929,14 @@ function directoryAction(what,key,x,action=''){
   const ids=new Set(studyFiles().filter(f=>model.parentByFile.get(f.id)===parent).map(f=>f.id));
   return investigateSelection({ids,question:directoryLabel(parent,true),route:true,selected:true},'Largest files');
  }
+ if(what==='dxPilot'){
+  if(session||!studyIds.size||studyFiles().length!==studyIds.size)return;
+  if(!studyOpen){studyOpen=true;studyControls()}
+  const root=one('dxAiStudio')||one('dxAiPending');
+  if(!root)return;
+  if(root.id==='dxAiStudio')root.open=true;
+  root.tabIndex=-1;root.focus({preventScroll:true});root.scrollIntoView?.({block:'start'});return;
+ }
  if(['dxRestore','dxCurrent','dxPick','dxUnpick','dxUnpickAll','dxStudy','dxQuery','dxSelectPage'].includes(what)){
   if(session)return;
   if(what==='dxQuery'){
@@ -23806,6 +24135,8 @@ const AL=[['powerscale','onefs','dell','design archive'],['smb','operations shar
 function answer(q,ctx){const guideAnswer=productHelp(q);if(guideAnswer)return guideAnswer;
 const s=' '+String(q==null?'':q).toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9$%. -]+/g,' ').replace(/\s+/g,' ').trim()+' ',has=r=>r.test(s),wc=s.trim().split(' ').length;
 const originalContext=ctx;
+if(/^ (?:what (?:ai (?:use cases|pilots|opportunities) (?:are there|can we try|should we explore)|can we use ai for)|where (?:can|could) ai help|suggest ai (?:use cases|pilots)|how (?:can|should) we (?:use|adopt) ai)[. ]*$/.test(s))
+ return {title:'Start with service-team search',text:'8,400 redacted cases are approved for internal retrieval evaluation only. Compare cited answers with the escalation guide. Finance reconciliation, incident guidance and release review are ideas for owner review. No training or deployment rights are established.',scope:[5,8],refs:[2,3,12,13,14,15,4,16],adoption:true};
 const previousComparison = !!ctx?.comparison;
 if(!(ctx&&Array.isArray(ctx.scope)&&Array.isArray(ctx.refs)))ctx=null;
 else ctx={title:String(ctx.title||''),refs:ctx.refs.filter(r=>Number.isInteger(r)?!!facts[r]:/^s\d+$/.test(r)&&!!rows[+String(r).slice(1)]),scope:ctx.scope.filter(i=>Number.isInteger(i)&&rows[i]),topic:Number.isInteger(ctx.topic)&&cases[ctx.topic]?ctx.topic:null};
@@ -23910,7 +24241,7 @@ const { answer } = inventoryAnswers({ rows, dates, ids, sum, fmt, pct, facts, ca
 const $=s=>document.querySelector(s), main=$('main'), dialog=$('#detail');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* gnav-model:start */
-const GNAV=[['Explore',[['home','Dashboard'],['cases','Investigations'],['ask','Ask']]],['Evidence',[['sources','Sources'],['atlas','Data atlas']]],['Review',[['radar','Priorities'],['ai','AI readiness']]]];
+const GNAV=[['Explore',[['home','Dashboard'],['cases','Investigations'],['ask','Ask']]],['Evidence',[['sources','Sources'],['atlas','Data atlas']]],['Review',[['radar','Priorities'],['ai','AI adoption']]]];
 const GNAV_ALIAS={case:'cases',source:'sources',history:'sources'};
 function gnavKey(key){const k=Object.hasOwn(GNAV_ALIAS,key)?GNAV_ALIAS[key]:key;return GNAV.some(([,items])=>items.some(([to])=>to===k))?k:''}
 function gnavMarkup(){return GNAV.map(([group,items],g)=>`<div class="gnav-group"><p class="gnav-label" id="gnav-g${g}">${group}</p><ul class="gnav-list" aria-labelledby="gnav-g${g}">${items.map(([to,label])=>`<li><a class="gnav-link" href="#${to}" data-nav="${to}">${label}</a></li>`).join('')}</ul></div>`).join('')}
@@ -24078,10 +24409,21 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3){
  const layers=series.map((p,j)=>{
   const points=stack.map((n,i)=>x(i)+','+y(n));
   const ceiling=p.values.map((v,i)=>{stack[i]+=v;return x(i)+','+y(stack[i])});
-  return '<polygon points="'+points.concat(ceiling.reverse()).join(' ')+'" fill="'+colors[j%8]+'" fill-opacity=".73" stroke="#0d2633" stroke-width="1"><title>'+esc(p.name)+' · '+p.values.join(' / ')+' TB</title></polygon>';
+  return '<polygon data-mark="'+j+'" points="'+points.concat(ceiling.reverse()).join(' ')+'" fill="'+colors[j%8]+'" fill-opacity=".73" stroke="#0d2633" stroke-width="1"><title>'+esc(p.name)+' · '+p.values.join(' / ')+' TB</title></polygon>';
  }).join('');
- const trend='<svg class="ga-area" viewBox="0 0 432 191" aria-label="Storage in TB by snapshot" role="img">'+[0,.25,.5,.75,1].map(n=>'<path d="M44 '+y(n*max)+'h346" stroke="#35525d" stroke-dasharray="3 4"/>').join('')+layers+
- totals.map((v,i)=>'<g><path d="M'+x(i)+' 14V158" stroke="#c2ede7" opacity=".32"/><circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="#effffc"/><text x="'+x(i)+'" y="'+(y(v)-10)+'">'+v+' TB</text><text x="'+x(i)+'" y="180">'+esc(dates[i])+'</text></g>').join('')+'</svg>';
+ const trend='<svg class="ga-area" viewBox="0 0 432 191" aria-label="Storage in TB by snapshot" role="img">'+[0,.25,.5,.75,1].map(n=>'<path d="M44 '+y(n*max)+'h346" pointer-events="none" stroke="#35525d" stroke-dasharray="3 4"/>').join('')+layers+
+ totals.map((v,i)=>'<g pointer-events="none"><path d="M'+x(i)+' 14V158" stroke="#c2ede7" opacity=".32"/><circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="#effffc"/><text x="'+x(i)+'" y="'+(y(v)-10)+'">'+v+' TB</text><text x="'+x(i)+'" y="180">'+esc(dates[i])+'</text></g>').join('')+'</svg>';
+ const select=p=>department<0?'data-ga-dept="'+p.id+'"':'data-to="source-'+p.id+'"';
+ const peak=Math.max(1,...series.flatMap(p=>p.values));
+ const lineY=v=>158-132*v/peak;
+ const lines='<svg class="ga-area" viewBox="0 0 432 191" aria-hidden="true">'+
+  dates.map((d,i)=>'<text x="'+x(i)+'" y="180">'+esc(d)+'</text>').join('')+
+  [0,.5,1].map(t=>'<path d="M44 '+lineY(peak*t)+'h346" stroke="#35525d"/><text x="20" y="'+(lineY(peak*t)+4)+'">'+(peak*t)+'</text>').join('')+
+  series.map((p,j)=>'<g data-mark="'+j+'" fill="'+colors[j%8]+'"><title>'+esc(p.name)+' · '+p.values.join(' / ')+' TB</title><polyline fill="none" stroke="'+colors[j%8]+'" stroke-width="3" points="'+p.values.map((v,i)=>x(i)+','+lineY(v)).join(' ')+'"/>'+
+   p.values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+lineY(v)+'" r="5"><title>'+esc(p.name+' · '+dates[i]+' · '+v+' TB')+'</title></circle>').join('')+'</g>').join('')+'</svg>';
+ const heat='<div class="ga-timeheat"><span>TB</span>'+dates.map(d=>'<span>'+esc(d)+'</span>').join('')+
+  series.map((p,i)=>'<strong>'+esc(p.name)+'</strong>'+p.values.map((v,k)=>'<button type="button" data-mark="'+i+'" aria-label="'+esc(p.name+' · '+dates[k]+' · '+v+' TB')+'" style="--intensity:'+(0.08+.76*Math.sqrt(v/peak)).toFixed(3)+'">'+v+'</button>').join('')).join('')+'</div>';
+ const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat]],bars(series,p=>p+' TB',select));
  const table=sorted.map(i=>{
   const [provider,name,dept,owner,a,b,c,cap]=data[i],change=c-data[i][4+period],pct=100*c/cap;
   const points=[a,b,c].map((v,j)=>j*39+','+(28-26*v/cap)).join(' ');
@@ -24090,7 +24432,7 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3){
  const toggles=(key,labels,selected,first=0)=>'<div class="ga-tabs">'+labels.map((n,i)=>'<button data-ga-'+key+'="'+(i+first)+'" aria-pressed="'+(i+first===selected)+'">'+esc(n)+'</button>').join('')+'</div>';
  return '<section class="ga" data-ga-scope="'+department+'" data-ga-period="'+period+'" data-ga-months="'+months+'" aria-label="Demo storage analytics"><div class="ga-head">'+toggles('dept',['All departments',...names],department,-1)+toggles('range',['Since July','Since August'],period)+'</div>'+
  '<div class="ga-kpis"><div>Used<strong>'+used+' TB</strong>'+pc(used,limit)+' of '+limit+' TB</div><div>Net growth<strong>'+sign(delta)+' TB</strong>'+pc(delta,totals[period])+' since '+esc(dates[period])+'</div><div>Free capacity<strong>'+(limit-used)+' TB</strong>Across '+ids.length+' sources</div><button data-to="source-'+sorted[0]+'">Fullest source<strong>'+pc(top[6],top[7])+'</strong>'+esc(top[1])+' ↗</button></div>'+
- '<div class="ga-grid"><div><h2>Storage over time <small>TB · 2026</small></h2>'+trend+'</div><div><h2>Storage by '+(department<0?'department':'source')+' <small>15 Sep</small></h2><div class="ga-mix">'+ring(series,used,'TB')+bars(series,n=>n+' TB',p=>department<0?'data-ga-dept="'+p.id+'"':'data-to="source-'+p.id+'"')+'</div></div></div>'+
+ '<div class="ga-grid"><div><h2>Storage over time <small>TB · 2026</small></h2>'+timeline+'</div><div><h2>Storage by '+(department<0?'department':'source')+' <small>15 Sep</small></h2>'+demoCharts.composition('demo-mix',series,n=>n+' TB',select,used,'TB')+'</div></div>'+
  '<div class="ga-list"><div class="ga-source ga-label"><span>Source · fullest first</span><span>Jul–Sep</span><span>Change</span><span>Used</span><span>Free</span></div>'+table+'</div>'+capacityChart(capacityScenario(data,ids,period,months),period,months,dates,names[department])+'</section>';
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={demoAnalytics,capacityScenario,capacityChart};
@@ -24141,7 +24483,7 @@ const radar=n=>'<ol class="gn-issues">'+priorities.slice(0,n).map(gnIssue).join(
 const cards=a=>'<div class="cards">'+a.map(i=>btn(`<small>${cases[i][0]}</small><h3>${cases[i][1]}</h3><p>${cases[i][2]}</p><span class="link">Investigate →</span>`,'case-'+i,'card')).join('')+'</div>';
 
 function home(){return hero('GENOME · Guided example','Storage, risks and recent changes','Simulated inventory · 15 September 2026. Choose a department or open any source.',btn('Explore investigations','cases','primary')+btn('Download GENOME','download','secondary')+btn('How it works','how'))+
-currentDemoDashboard()+'<div class="actions">'+btn('Compare snapshots','history-2')+btn('All sources','sources')+btn('AI readiness','ai')+'</div>'+panel('Priority investigations',radar(3),btn('All '+priorities.length+' issues','radar'))+
+currentDemoDashboard()+'<div class="actions">'+btn('Compare snapshots','history-2')+btn('All sources','sources')+btn('AI adoption','ai')+'</div>'+panel('Priority investigations',radar(3),btn('All '+priorities.length+' issues','radar'))+
 growthPanel(rows,dates)+
 '<section class="gn-section" aria-labelledby="gn-explore"><div class="heading"><h2 id="gn-explore">Questions you can explore</h2>'+btn('All '+cases.length+' investigations','cases')+'</div>'+cards([7,5,8])+'</section>'}
 function gnRadarPage(s){s=priorities[s]?+s:0;const [i,status,level]=priorities[s],t=gnTone[status],[vt,vb]=gnVisual(i),c=cases[i];return hero('Discovery Radar · Guided example','Risks and opportunities','Choose a finding to see who is affected, what to do next and the original records.')+gnSample()+'<div class="gn-tally" role="group" aria-label="Issues by urgency">'+['high','medium','low','good'].map(x=>{const m=priorities.filter(p=>gnTone[p[1]]===x).length;return m?`<button type="button" class="gn-${x}" data-to="radar-${priorities.findIndex(p=>gnTone[p[1]]===x)}"><b>${m}</b>${gnToneLabel[x]}</button>`:''}).join('')+'</div><div class="gn-radar"><ol class="gn-queue" aria-label="Review queue" id="gnQueue">'+priorities.map(([k,st,l],j)=>`<li><button type="button" class="gn-q gn-${gnTone[st]}" data-to="radar-${j}"${j===s?' aria-current="true"':''}><span class="gn-rank" aria-hidden="true">${j+1}</span><strong>${cases[k][2]}</strong><small>${st} · ${l}</small></button></li>`).join('')+`</ol><section class="panel gn-detail" aria-labelledby="gn-detail-title"><div class="gn-issue-head gn-${t}"><span class="gn-rank" aria-hidden="true">${s+1}</span><span class="gn-badge">${gnToneLabel[t]} · ${status}</span><span class="gn-state">${level} · ${c[0]}</span></div><button type="button" class="link gn-return" data-to="radar">← All findings</button><h2 id="gn-detail-title" tabindex="-1">${c[2]}</h2><p class="gn-lede">${c[3]}</p>${gnBrief(i,'h3')}<h3 class="gn-sub">${vt}</h3>${vb}<h3 class="gn-sub">Evidence</h3>${gnEvidence(c[5])}<div class="actions">${btn('Open full investigation','case-'+i,'primary')}${btn('Ask about this','ask-'+i,'secondary')}${btn('View in Atlas','atlas-'+c[4][0])}</div><div class="gn-pager">${s?btn('← Previous issue','radar-'+(s-1)):'<span></span>'}${s<priorities.length-1?btn('Next issue →','radar-'+(s+1)):''}</div></section></div>`;}
@@ -24164,7 +24506,7 @@ function evidence(ref){
 function investigation(i){
  const [k,q,t,p,a,refs,action,next]=cases[i];
  const [vt,vb,ve]=gnVisual(i),r=priorities.findIndex(x=>x[0]===i);
- return hero(k+' · '+q,t,p,(i===3?'<a class="primary" href="engineering.html">Reconstruct Sentinel →</a>':btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+(r>=0?btn('See it on the Radar','radar-'+r):''))+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
+ return hero(k+' · '+q,t,p,(i===3?'<a class="primary" href="engineering.html">Reconstruct Sentinel →</a>':btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+(r>=0?btn('See it on the Radar','radar-'+r):''))+(i===2?btn('Explore AI pilots','ai','primary'):'')+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
 }
 
 
@@ -24226,7 +24568,7 @@ function atlas(i=3){
  const used=k=>fmt(rows[k][6])+' of '+fmt(rows[k][7])+' TB',share=k=>rows[k][7]?Math.min(1,rows[k][6]/rows[k][7]):0,band=k=>g.bands.findIndex(b=>b.dep===rows[k][2]);
  const dot=k=>`<span class="atlas-dot" style="background:${atlasColor(k)}" aria-hidden="true"></span>`;
  const lanes=g.bands.map(b=>{const col=colors[departments.indexOf(b.dep)%colors.length],m=byDept(b.dep);return `<rect x="10" y="${b.top}" width="${g.W-20}" height="${b.h}" rx="10" fill="${col}" fill-opacity=".045" stroke="${col}" stroke-opacity=".3"/><text class="atlas-lane-t" x="24" y="${b.top+16}" fill="${col}">${e(b.dep)} · ${atlasPlural(m.length,'source')} · ${fmt(sum(m,6))} TB</text>`}).join('');
- const arrows=g.edges.slice().sort((x,y)=>(flow(x)!=='dim')-(flow(y)!=='dim')||x.k-y.k).map(x=>{const s=flow(x);return `<path class="atlas-e is-${s}${x.a===i||x.b===i?' is-direct':''}" data-edge="${x.k}" d="${x.path}" marker-end="url(#atlas-m-${s})"><title>${e(rows[x.a][1]+' → '+rows[x.b][1]+': '+x.t)}</title></path>`}).join('');
+ const arrows=g.edges.slice().sort((x,y)=>(flow(x)!=='dim')-(flow(y)!=='dim')||x.k-y.k).map(x=>{const s=flow(x);return `<path class="atlas-hit" data-to="proof-${x.e}" d="${x.path}"><title>${e(x.t)} · Open record</title></path><path class="atlas-e is-${s}${x.a===i||x.b===i?' is-direct':''}" data-edge="${x.k}" d="${x.path}" marker-end="url(#atlas-m-${s})"><title>${e(rows[x.a][1]+' → '+rows[x.b][1]+': '+x.t)}</title></path>`}).join('');
  const node=k=>{
   const p=g.pos[k],q=rows[k],col=atlasColor(k),fl=atlasFlags(k),alone=!g.ins[k].length&&!g.outs[k].length,me=k===i,name=q[1].length>21?q[1].slice(0,20)+'…':q[1];
   const label=(me?'Selected: ':'')+q[1]+', '+q[0]+', '+q[2]+', '+used(k)+' used. '+(alone?'No documented relationships':atlasPlural(g.ins[k].length,'relationship')+' in, '+g.outs[k].length+' out')+(fl.length?'. On Discovery Radar: '+fl.map(([,s,l])=>s+' · '+l).join(', '):'')+'. '+(me?'Inspect source':'Center the map here');
@@ -24247,9 +24589,11 @@ function atlas(i=3){
  const chains=linked?`<div class="atlas-chains-wrap"><h3>Follow the chain</h3><p class="atlas-meta">Each arrow is its own documented relationship with its own record. A chain shows how records connect; it is not a separately recorded dependency.</p>${ups.length?`<h4>Leading into ${e(r[1])}</h4><ul class="atlas-chains">${ups.map(chain).join('')}</ul>`:''}${downs.length?`<h4>Leading on from ${e(r[1])}</h4><ul class="atlas-chains">${downs.map(chain).join('')}</ul>`:''}${ups.length||downs.length?'':'<p class="atlas-none">Each relationship here is a single step; no longer chains are documented.</p>'}</div>`:'';
  const mine=facts.flatMap((x,k)=>x[0]===i?[k]:[]),inv=cases.flatMap((x,j)=>x[4].includes(i)?[j]:[]);
  const pick='<label class="atlas-pick">Center on <select id="focus">'+rows.map((q,k)=>`<option value="${k}"${k===i?' selected':''}>${e(q[0])} · ${e(q[1])}</option>`).join('')+'</select></label>';
+ const neighborhood=neighborhoodGraph(ids.map(k=>({id:k,name:rows[k][1],detail:rows[k][2]+' · '+rows[k][3]})),
+  links.map(([a,b,label,proof])=>({a,b,label,proof})),i,'demo');
  const lead=linked?`${e(r[2])} · owned by ${e(r[3])}. ${atlasPlural(inc.length,'relationship')} in, ${out.length} out; following the arrows reaches ${atlasPlural(U.size+D.size,'other source')}. Select a relationship to read the record behind it.`:'No documented relationships for this source. Explore the inventory or choose another system.';
  return hero('Semantic Atlas · simulated relationships',e(r[1]),lead)+pick+
-  panel('Relationship map',`<p class="atlas-meta">All ${links.length} documented relationships are drawn. Arrows run from where a relationship starts to the system it affects; rows group sources by department and bars show used capacity. Choose a box to recenter.</p>${legend}${svg}<p class="atlas-hint">Swipe sideways to see the whole map.</p>${ledger}`,btn('Inspect '+e(r[1]),'source-'+i))+
+  panel('Relationship map',`<p class="atlas-meta">All ${links.length} documented relationships are drawn. Arrows run from where a relationship starts to the system it affects; rows group sources by department and bars show used capacity. Choose a box to recenter.</p>${legend}${svg}<p class="atlas-hint">Swipe sideways to see the whole map.</p>${ledger}${neighborhood}`,btn('Inspect '+e(r[1]),'source-'+i))+
   panel('Around '+e(r[1]),`<div class="atlas-ego">${side('atlas-in','Comes from',inc.map(x=>hop(x,'in')),'No documented relationship leads into this source.')}${card}${side('atlas-out','Leads to',out.map(x=>hop(x,'out')),'No documented relationship leads out of this source.')}</div>${chains}`)+
   panel('Records kept in '+e(r[1]),mine.length?'<div class="atlas-records">'+mine.map(k=>rec(k)).join('')+'</div>':'<p class="atlas-none">No sample records are kept in this source.</p>'+citations(['s'+i]))+
   panel('Investigations involving '+e(r[1]),inv.length?cards(inv):'<p class="atlas-none">No investigation involves this source yet.</p>',btn('All investigations','cases'));
@@ -24360,13 +24704,121 @@ function relationshipEvidence(groups){
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { relationshipEvidence };
 
+function relationshipEscape(v){return String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+// One evidence action per edge. Keep state inside the current workspace view.
+function neighborhoodGraph(nodes,edges,focus,kind){
+ const esc=relationshipEscape;
+ if(!['study','files','demo'].includes(kind)||nodes.some(n=>!Number.isSafeInteger(n.id)||n.id<0)||
+    edges.some(e=>!Number.isSafeInteger(e.proof)||e.proof<0))return '';
+ const degree=new Map(nodes.map(n=>[n.id,0]));
+ for(const {a,b} of edges){
+  if(!degree.has(a)||!degree.has(b))return '';
+  degree.set(a,degree.get(a)+1);degree.set(b,degree.get(b)+1);
+ }
+ const ranked=nodes.slice().sort((a,b)=>degree.get(b.id)-degree.get(a.id));
+ if(!ranked.length)return '';
+ const id=focus??ranked[0].id;
+ if(degree.size!==nodes.length||!degree.has(id))return '';
+ const view=neighborhoodView(nodes,edges,id,kind);
+ return '<section class="rel-lens" data-lens="'+kind+'" data-origin="'+id+'"><header><label>Explore connections <select data-center>'+
+ ranked.map(n=>'<option value="'+n.id+'" data-label="'+esc(n.name)+'" data-detail="'+esc(n.detail)+'" '+(n.id===id?'selected':'')+'>'+esc(n.name+' · '+n.detail+' ('+degree.get(n.id)+')')+'</option>').join('')+
+ '</select></label><button type="button" data-prev disabled>Back</button><button type="button" data-layout aria-pressed="false">Connection matrix</button></header>'+
+ '<template>'+edges.map(x=>'<i data-a="'+x.a+'" data-b="'+x.b+'" data-proof="'+x.proof+'">'+esc(x.label)+'</i>').join('')+'</template>'+
+ '<div class="rel-stage">'+view+'</div></section>';
+}
+function neighborhoodView(nodes,edges,id,kind){
+ const esc=relationshipEscape,by=new Map(nodes.map(n=>[n.id,n])),demo=kind==='demo';
+ const center=by.get(id);
+ if(!center)return '';
+ const incoming=edges.filter(x=>x.b===id),outgoing=edges.filter(x=>x.a===id);
+ function side(edges,left){
+  const groups=new Map();
+  for(const edge of edges){
+   const key=left?edge.a:edge.b;
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(edge);
+  }
+  const name=demo?(left?'Leads in':'Leads out'):(left?'Files citing this':'Files mentioned');
+  const cells=[...groups].map(([key,links])=>{
+   const node=by.get(key);
+   return '<div class="rel-peer"><button type="button" data-shift="'+key+'" title="Center on '+esc(node.name)+'"><bdi>'+esc(node.name)+'</bdi><small>'+esc(node.detail)+'</small></button>'+
+    links.map((x,j)=>'<button type="button" class="rel-record" '+(demo?'data-to="proof-'+x.proof+'"':'data-own="'+(kind==='study'?'dxStudyMention':'dxMention')+':'+x.proof+'"')+'>'+esc(x.label)+(links.length>1?' '+(j+1):'')+' ↗</button>').join('')+'</div>';
+  });
+  const wires=cells.map((_,j)=>{
+   const y=100*(j+.5)/cells.length;
+   const path=left?'M0 '+y+' C55 '+y+' 45 50 100 50':'M0 50 C55 50 45 '+y+' 100 '+y;
+   return '<path vector-effect="non-scaling-stroke" d="'+path+'"/>';
+  }).join('');
+  return '<div class="rel-bank"><strong>'+name+' · '+groups.size+'</strong><div class="rel-branches">'+
+   (cells.length?cells.join('')+'<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+wires+'</svg>':'<small>No links shown</small>')+'</div></div>';
+ }
+ return side(incoming,true)+'<div class="rel-hub"><strong><bdi>'+esc(center.name)+'</bdi></strong><small>'+esc(center.detail)+'</small>'+
+  '<button type="button" '+(demo?'data-to="source-'+id+'"':'data-own="open:'+id+'"')+'>'+(demo?'Inspect source':'Open file')+' ↗</button>'+
+  (kind==='study'?'<button type="button" data-own="dxImpact:'+id+'">Trace impact</button>':'')+'</div>'+side(outgoing,false);
+}
+function connectionMatrix(nodes,edges,focus){
+ const esc=relationshipEscape,linked=new Set([focus]),cells=new Map();
+ for(const x of edges){
+  if(x.a===focus)linked.add(x.b);
+  if(x.b===focus)linked.add(x.a);
+  const key=x.a+':'+x.b;
+  cells.set(key,(cells.get(key)||0)+1);
+ }
+ const shown=nodes.slice().sort((a,b)=>Number(b.id===focus)-Number(a.id===focus)||Number(linked.has(b.id))-Number(linked.has(a.id))).slice(0,16);
+ const label=n=>'<button type="button" data-shift="'+n.id+'" title="'+esc(n.name+' · '+n.detail)+'">'+esc(n.name)+'</button>';
+ const body=shown.map(a=>'<tr><th scope="row">'+label(a)+'</th>'+shown.map(b=>{
+  const key=a.id+':'+b.id,hits=cells.get(key);
+  if(!hits)return '<td aria-label="No direct link shown">·</td>';
+  const title=esc(a.name+' → '+b.name+' · '+hits+' linked records');
+  return '<td><button type="button" data-cell="'+key+'" title="'+title+'" aria-label="'+title+'">'+hits+'</button></td>';
+ }).join('')+'</tr>').join('');
+ return '<div class="rel-matrix"><div>Rows point to columns. Select a count for evidence or a name to explore.'+
+ (nodes.length>shown.length?' Showing 16 of '+nodes.length+' items, prioritizing the focus and its neighbors.':'')+
+ '</div><div class="rel-proof" aria-live="polite"></div><div class="rel-scroll"><table><thead><tr><th>From ↓ To →</th>'+shown.map(n=>'<th scope="col">'+label(n)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div></div>';
+}
+function changeNeighborhood(event){
+ const ctl=event.target.closest('[data-center],[data-shift],[data-prev],[data-layout],[data-cell]'),box=ctl?.closest('.rel-lens');
+ if(!box||((event.type==='change')!==ctl.hasAttribute('data-center')))return;
+ const pick=box.querySelector('[data-center]'),history=box.lensHistory||[];
+ const nodes=Array.from(pick.options,o=>({id:Number(o.value),name:o.dataset.label,detail:o.dataset.detail}));
+ const edges=Array.from(box.querySelector('template').content.querySelectorAll('i'),e=>({a:+e.dataset.a,b:+e.dataset.b,proof:+e.dataset.proof,label:e.textContent}));
+ const toggle=box.querySelector('[data-layout]'),stage=box.querySelector('.rel-stage'),kind=box.dataset.lens;
+ if(ctl===toggle){
+  const matrix=toggle.getAttribute('aria-pressed')!=='true';
+  toggle.setAttribute('aria-pressed',String(matrix));
+  stage.innerHTML=(matrix?connectionMatrix:neighborhoodView)(nodes,edges,Number(pick.value),kind);
+  stage.scrollTop=0;
+  return;
+ }
+ if(ctl.hasAttribute('data-cell')){
+  const matches=edges.filter(e=>e.a+':'+e.b===ctl.dataset.cell);
+  if(!matches.length)return;
+  const {a,b}=matches[0],esc=relationshipEscape;
+  stage.querySelector('.rel-proof').innerHTML=esc(nodes.find(n=>n.id===a).name+' → '+nodes.find(n=>n.id===b).name)+' '+
+   matches.map((x,i)=>'<button type="button" '+(kind==='demo'?'data-to="proof-'+x.proof+'"':'data-own="'+(kind==='study'?'dxStudyMention':'dxMention')+':'+x.proof+'"')+'>'+esc(x.label)+' '+(i+1)+' ↗</button>').join('');
+  for(const cell of stage.querySelectorAll('[data-cell]'))cell.setAttribute('aria-pressed',String(cell===ctl));
+  return;
+ }
+ const back=ctl.hasAttribute('data-prev'),id=back?history.pop():Number(ctl.dataset.shift??pick.value);
+ const previous=box.currentCenter??Number(box.dataset.origin);
+ if(!nodes.some(n=>n.id===id)||previous===id&&!ctl.hasAttribute('data-shift'))return;
+ if(!back&&previous!==id&&Number.isSafeInteger(previous))history.push(previous);
+ box.currentCenter=id;box.lensHistory=history.slice(-64);pick.value=String(id);
+ box.querySelector('[data-prev]').disabled=!history.length;
+ toggle.setAttribute('aria-pressed','false');
+ stage.innerHTML=neighborhoodView(nodes,edges,id,kind);
+ stage.scrollTop=0;
+ pick.focus({preventScroll:true});
+}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{neighborhoodGraph,neighborhoodView,changeNeighborhood,connectionMatrix});
+
 const conversations=[];
 function askView(){
  return hero('Ask GENOME','Ask about the sample','Local calculations and prepared findings from fictional records. No live AI or uploads. Questions stay in this tab.')+
  '<form class="askform"><label class="visually-hidden" for="question">Your question</label><input id="question" placeholder="Compare NFS and SMB" maxlength="360" autocomplete="off" required><button class="primary">Ask →</button></form>'+
  '<div class="pills">'+['Which sources could fill up in 3 months?','What grew fastest?','Which data is AI ready?','Who owns OneDrive?','Why did net orders fall?','Compare S3 and Azure from July to August'].map((q,j)=>`<button data-question="${q}">${q}</button>`).join('')+'</div>'+
  (conversations.length?'<div class="heading"><h2>Latest answer first</h2>'+btn('Clear conversation','clear')+'</div>':'')+
- conversations.slice().reverse().map(({q,a},position)=>`<section class="turn"><small>${esc(q)}</small><h3>${esc(a.title)}</h3>${a.scenario ? capacityAnswerView(a,rows,dates,position===0) : a.comparison ? comparisonView(a.comparison) : ''}${a.comparison || a.text.length>325?'<details><summary>Show calculation and source breakdown</summary><p>'+esc(a.text)+'</p></details>':'<p>'+esc(a.text)+'</p>'}${a.related ? relationshipEvidence(a.related) : a.scenario||a.comparison ? '' : citations(a.refs)}<div class="actions">${a.help?helpLinks(a):""}${a.topic!=null?btn('Open investigation','case-'+a.topic):''}${a.related||a.scenario ? '' : a.comparison && position === 0 ? '<button type="button" class="link" data-question="What relationships do these sources have?">Check connections</button>' : a.scope.length?btn('View related sources','atlas-'+a.scope[0]):''}</div></section>`).join('')+
+ conversations.slice().reverse().map(({q,a},position)=>`<section class="turn"><small>${esc(q)}</small><h3>${esc(a.title)}</h3>${a.scenario ? capacityAnswerView(a,rows,dates,position===0) : a.comparison ? comparisonView(a.comparison) : ''}${a.comparison || a.text.length>325?'<details><summary>Show calculation and source breakdown</summary><p>'+esc(a.text)+'</p></details>':'<p>'+esc(a.text)+'</p>'}${a.related ? relationshipEvidence(a.related) : a.scenario||a.comparison ? '' : citations(a.refs)}<div class="actions">${a.adoption?btn("Explore AI pilots","ai","primary"):""}${a.help?helpLinks(a):""}${a.topic!=null?btn('Open investigation','case-'+a.topic):''}${a.related||a.scenario ? '' : a.comparison && position === 0 ? '<button type="button" class="link" data-question="What relationships do these sources have?">Check connections</button>' : a.scope.length?btn('View related sources','atlas-'+a.scope[0]):''}</div></section>`).join('')+
  (conversations.length?'':cases.map((c,i)=>list(c[1],c[0],'ask-'+i)).join(''))}
 function addQuestion(q,idx){
  let a=idx==null?answer(q,conversations.at(-1)?.a||null):{title:cases[idx][2],text:cases[idx][3],refs:cases[idx][5],scope:cases[idx][4],topic:idx};
@@ -24468,7 +24920,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'trace-capacity-1';
+  const expectedRelease = 'interactive-investigations-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -24693,6 +25145,10 @@ function gnRestore(){
  return true;
 }
 // Keep each demo dashboard's filters through a source drill-down in this tab.
+document.addEventListener('click',GenomeCharts.interact);
+for(const type of ['pointerover','pointerout','focusin','focusout'])document.addEventListener(type,GenomeCharts.highlight);
+document.addEventListener('click',changeNeighborhood);
+document.addEventListener('change',changeNeighborhood);
 const demoDashboardFilters=new Map();
 function currentDemoDashboard(){
  const [department,period,months]=demoDashboardFilters.get(location.hash)||[-1,0,3];
@@ -24716,7 +25172,8 @@ function show(){
  case 'atlas':content=atlas(rows[i]?i:3);break;
  case 'history':content=historyView(i<=2?i:2);break;
  case 'radar':content=gnRadarPage(i);break;
- case 'ai':content=investigation(2);break;
+ case 'ai':content=hero('GENOME · Guided example','AI adoption','Choose a business problem, review the permitted data and compare the pilot with today’s process.',btn('Review case permissions','case-2','secondary')+btn('Explore my files','mine'))+
+  demoPilotView(adoptionUses,facts,esc);break;
  case 'how':content=how();break;
  case 'download':content=download();break;
  case 'ask':content=askView();break;
