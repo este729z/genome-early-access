@@ -81,7 +81,7 @@ The browser edition searches selected files locally. For connected storage, save
 
 **[Get GENOME for desktop](https://este729z.github.io/genome-early-access/#download)** · Check processor compatibility, first-launch downloads, recovery and release checksums. The two Ubuntu builds are unsigned, evaluation-only previews.
 
-**[Open GENOME in your browser](https://este729z.github.io/genome-early-access/#mine)** on Mac, Windows, Linux, ChromeOS, iPhone, iPad or Android. Choose files or select a folder where supported. [Add GENOME to your device](https://este729z.github.io/genome-early-access/#download) for quicker access.
+**[Open GENOME in your browser](https://este729z.github.io/genome-early-access/#mine)** on Mac, Windows, Linux, ChromeOS, iPhone, iPad or Android. Choose files or select a folder where supported. [Add GENOME to your device](https://este729z.github.io/genome-early-access/#download) for quicker access. Check offline availability under **Browser app** before disconnecting.
 
 The desktop app adds direct storage connections, saved assessments and local AI across documents.
 

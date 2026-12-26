@@ -29630,7 +29630,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'desktop-center-1';
+  const expectedRelease = 'desktop-center-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -29688,7 +29688,27 @@ function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
     return promise;
   }
 
-  const check = () => request('GENOME_OFFLINE_STATUS');
+  let activating=null;
+  function detach(){
+    activating?.removeEventListener?.('statechange',settled);
+    activating=null;
+  }
+  function settled(){
+    if(activating?.state==='activating')return;
+    detach();
+    if(!stopped)void check();
+  }
+  function check(){
+    const controller=serviceWorker?.controller;
+    if(controller!==activating)detach();
+    // clients.claim() may deliver controllerchange before activate finishes.
+    // Only ask the final controller to attest the cached release.
+    if(!stopped&&controller?.state==='activating'&&!activating){
+      activating=controller;
+      activating.addEventListener?.('statechange',settled);
+    }
+    return request('GENOME_OFFLINE_STATUS');
+  }
   function repair() {
     if (stopped) return Promise.resolve(false);
     if (repairPending) return repairPending;
@@ -29713,7 +29733,7 @@ function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
     check,
     repair,
     stop() {
-      stopped = true;
+      stopped = true;detach();
       observed = updateWorker = null;
       if (active) active.cancel();
       window.removeEventListener('online', check);

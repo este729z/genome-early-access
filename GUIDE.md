@@ -153,6 +153,10 @@ Choose **All 10 investigations**, select a business question, then open a suppor
 
 Northstar Systems is a fictional company. Sentinel is an optional fictional engineering project. All sources and figures are simulated. Browser answers use prepared records and local calculations. No account, model download or connection to your files is needed.
 
+## Offline access
+
+At [Get desktop → Browser app](https://este729z.github.io/genome-early-access/#download), wait for **Offline copy checked** before disconnecting. If needed, choose **Prepare offline access** or **Check for updates** online. Updating the app does not save selected files or reopen them for you.
+
 ## Workspace navigation
 
 Open **Explorer** to choose a group of files, then **Investigations**, **History** or **AI Studio** to work with that selection. **Notebook** returns to pinned questions and evidence for this session. **Assessments** explains how to start a persistent assessment on desktop. Back and Forward switch sections without putting file names or questions in the URL. Closing or reloading the browser requires selecting your files again.
