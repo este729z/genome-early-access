@@ -29,9 +29,12 @@ jobs:
             const obj='{"task":"renewal","state":"pending","case":90071992547409999,"note":"<img>"}';
             const doc='{"items":[{"task":"renewal"},{"state":"pending"},'+obj+'],"total":3}';
             await p.setInputFiles('#choose',[{name:'events.json',mimeType:'application/json',buffer:Buffer.from(doc)}]);
+            const menu=p.locator('#gnavToggle');
+            if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
             await p.locator('#gnav [data-nav="explore"]').click();
             await p.locator('#browse .dx-list').waitFor();
-            await p.evaluate(()=>location.hash='#mine-ask');
+            if(await menu.isVisible()&&await menu.getAttribute('aria-expanded')!=='true')await menu.click();
+            await p.locator('#gnav [data-nav="ask"]').click();
             const ask=p.locator('#localQuery');
             await ask.fill('Which records contain «renewal» and «pending»?');
             await ask.press('Enter');
