@@ -3392,6 +3392,9 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 @media (forced-colors:active){.agg-bar{border:1px solid CanvasText}.agg-bar>span{background:CanvasText}.agg summary::after{border-color:CanvasText}}
 .rel-lens .agg-panel{background:#0e2e39!important;color:#e4fbf6!important;border:0;padding:0;margin:6px 0;min-width:0}.rel-lens .agg-panel>summary{color:#94ede1!important;background:transparent!important;cursor:pointer;padding:8px;white-space:normal}.rel-lens .agg{max-height:min(55vh,540px);overflow:auto;overscroll-behavior:contain}.rel-lens .agg-name,.rel-lens .agg-detail,.rel-lens .agg-title{overflow-wrap:anywhere;white-space:normal}
 
+.agg-action-strip{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 8px;margin:6px 0 2px;padding:6px 8px;max-width:100%;box-sizing:border-box;background:#062a2c;border:1px solid #1f6f6c;border-radius:6px;color:#e6fffb;font-size:12px;line-height:1.3}.agg-action-strip *{box-sizing:border-box}.agg-action-main{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}.agg-action-btn{appearance:none;-webkit-appearance:none;font:inherit;cursor:pointer;min-height:28px;padding:4px 10px;border:1px solid #2fb7a8;border-radius:4px;background:#0b3b3c;color:#e6fffb;white-space:nowrap}.agg-action-btn:hover{background:#115a58;border-color:#5eead4}.agg-action-primary{background:#14b8a6;border-color:#5eead4;color:#022322;font-weight:600}.agg-action-primary:hover{background:#2dd4bf;color:#011a19}.agg-action-btn:focus-visible,.agg-action-summary:focus-visible{outline:2px solid #ffd166;outline-offset:2px}.agg-action-meta{color:#9fe3da;font-variant-numeric:tabular-nums;white-space:nowrap}.agg-action-more{min-width:0}.agg-action-summary{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:4px 8px;border:1px dashed #2fb7a8;border-radius:4px;color:#bff5ee;cursor:pointer;list-style:none;user-select:none}.agg-action-summary::-webkit-details-marker{display:none}.agg-action-summary::before{content:'\25B8';font-size:10px}.agg-action-more[open]>.agg-action-summary::before{content:'\25BE'}.agg-action-count{color:#9fe3da}.agg-action-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.agg-action-note{margin:6px 0 0;color:#9fe3da;font-size:11px}@media (max-width:480px){.agg-action-strip,.agg-action-main{flex-direction:column;align-items:stretch}.agg-action-btn{width:100%;white-space:normal;text-align:left}.agg-action-list{flex-direction:column}.agg-action-summary{width:100%}}@media (forced-colors:active){.agg-action-btn,.agg-action-summary{border:1px solid ButtonText}}
+.rel-lens .agg-action-more{background:#062a2c!important;color:#eafffb!important;padding:0;border:0;min-width:0}.rel-lens .agg-action-more>summary{background:#062a2c!important;color:#bff5ee!important;white-space:normal;box-sizing:border-box}.rel-lens .agg-action-main{min-width:0}.rel-lens .agg-action-strip .agg-action-btn{white-space:normal;max-width:100%}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -29606,6 +29609,31 @@ function directoryAction(what,key,x,action=''){
   if(typeof personalSection==='function')personalSection(key==='links'?'atlas':'explore');
   directoryFocus(one('results').querySelector('[data-own="dxMode:'+key+'"]'));return
  }
+ if(what==='dxGroupAsk'){
+  if(session||inspector||!['files','study'].includes(key))return;
+  const parts=action.split(':'),study=key==='study';
+  if(parts.length!==5||!/^\d+$/.test(parts[2])||!/^\d+(,\d+)+$/.test(parts[4]))return;
+  const allowed=study?(studyOpen?studyIds:null):(directoryMode==='links'&&visibleSearch?.key===currentSearchKey()?visibleSearch.ids:null);
+  if(!allowed)return;
+  const files=items.filter(f=>allowed.has(f.id));
+  if(files.length!==allowed.size)return;
+  const source=study?studyLinkSource(files):referenceHits;
+  if(study&&one('dxStudyRoutes')?.linkSource!==source)return;
+  const links=scopedLinks(new Map(files.map(f=>[f.id,f])),source);
+  const groups=atlasGroups(files.map(f=>({id:f.id,name:f.file.name,detail:f.path})),links.map(e=>({a:e.from.id,b:e.to.id})),Number(parts[2]));
+  const anchor=Number(parts[2]),group=groups.find(g=>g.members[0].id===anchor);
+  if(!group||group.members.map(m=>m.id).join(',')!==parts[4])return;
+  const summary=atlasGroupSelection(groups,anchor,allowed,files);
+  if(!summary)return;
+  const prompts=new Map([['ask',''],['space','Largest files'],['ranking','Which files are most referenced?'],['references',investigationPrompt('references')],['dates',investigationPrompt('deadlines')],['sensitive',investigationPrompt('sensitive')]]);
+  const question=prompts.get(parts[3]);
+  if(question==null)return;
+  const size=summary.bytes<=BigInt(Number.MAX_SAFE_INTEGER)?fmt(Number(summary.bytes)):summary.bytes.toLocaleString()+' bytes';
+  const label='Group around '+group.members[0].name+' · '+size+' logical · '+summary.linked+' link'+(summary.linked===1?'':'s');
+  const originView=study?null:{state:directorySnapshot(),files:workspaceBinding(items),label};
+  return investigateSelection({ids:summary.ids,route:true,question:label,originView,
+    linkMode:source===referenceHits?'workspace':'focused'},question);
+ }
  if(what==='dxAskPath'){
   if(session||inspector||!['study','files'].includes(key))return;
   const parts=action.split(':'),study=key==='study';
@@ -32628,7 +32656,58 @@ function atlasGroups(nodes, edges, selected) {
 }
 
 
-function atlasGroupView(groups,demo,esc){
+function atlasGroupSelection(groups, anchor, allowed, files) {
+  const isId = (v) => Number.isSafeInteger(v) && v > 0;
+  const isCount = (v) => Number.isSafeInteger(v) && v >= 0;
+  const isObj = (v) => v !== null && typeof v === 'object';
+  if (!Array.isArray(groups) || !isId(anchor) || !(allowed instanceof Set) || !Array.isArray(files)) return null;
+  let group = null;
+  const seen=new Set();
+  for (const g of groups) {
+    if (!isObj(g) || !Array.isArray(g.members)) return null;
+    if (g.members.length === 0) continue;
+    for(const member of g.members){
+      if(!isId(member?.id)||seen.has(member.id))return null;
+      seen.add(member.id);
+    }
+    const first = g.members[0];
+    if (!isObj(first) || !isId(first.id)) return null;
+    if (first.id === anchor) {
+      if (group !== null) return null;
+      group = g;
+    }
+  }
+  if (group === null || group.current !== true || !isCount(group.links)) return null;
+  const byId = new Map();
+  for (const f of files) {
+    if (!isObj(f) || !isId(f.id) || !isObj(f.file) || typeof f.file.name !== 'string' || typeof f.path !== 'string' || !isCount(f.size)) return null;
+    if (byId.has(f.id)) return null;
+    byId.set(f.id, f);
+  }
+  const ids = new Set();
+  const folders = new Set();
+  const counts = new Map();
+  let bytes = 0n;
+  for (const m of group.members) {
+    if (!isObj(m) || !isId(m.id) || typeof m.name !== 'string' || !isCount(m.incoming) || !isCount(m.outgoing)) return null;
+    if (ids.has(m.id) || !allowed.has(m.id)) return null;
+    const f = byId.get(m.id);
+    if (f === undefined || f.file.name !== m.name) return null;
+    ids.add(m.id);
+    bytes += BigInt(f.size);
+    folders.add(f.path.slice(0, f.path.lastIndexOf('/') + 1));
+    const dot = m.name.lastIndexOf('.');
+    const ext = dot > 0 ? m.name.slice(dot + 1).toLowerCase() : '';
+    counts.set(ext, (counts.get(ext) || 0) + 1);
+  }
+  const extensions = Array.from(counts).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return { ids, bytes, folders: folders.size, extensions, linked: group.links };
+}
+
+
+function atlasGroupActions(group,kind,esc){if(kind!=='files'&&kind!=='study')return '';var e=typeof esc==='function'?esc:function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');};var m=group&&Array.isArray(group.members)?group.members:[];if(!m.length||!m[0])return '';var a=m[0].id;if(typeof a!=='number'||!Number.isInteger(a))return '';var n=m.length;var p='dxGroupAsk:'+kind+':'+a+':';var noun=n===1?'file':'files';function b(op,label,title,cls){return '<button type="button" class="agg-action-btn'+(cls?' '+cls:'')+'" data-own="'+e(p+op+':'+m.map(x=>x.id).join(','))+'" title="'+e(title)+'">'+e(label)+'</button>';}var tools=[['references','Review links','Review the links between these '+noun],['dates','Find deadlines','Look for deadlines in these '+noun],['sensitive','Check sensitive data','Check these '+noun+' for sensitive data'],['space','Largest files','List the largest of these '+noun],['ranking','Most cited','Rank these '+noun+' by citations']];var list='';for(var i=0;i<tools.length;i++){list+=b(tools[i][0],tools[i][1],tools[i][2],'');}var label='Ask about these '+n+' '+noun;return '<div class="agg-action-strip" role="group" aria-label="'+e('Investigate this group')+'"><div class="agg-action-main">'+b('ask',label,label,'agg-action-primary')+'</div><details class="agg-action-more"><summary class="agg-action-summary">More tools <span class="agg-action-count">('+tools.length+')</span></summary><div class="agg-action-list">'+list+'</div></details></div>';}
+function atlasGroupView(groups,demo,esc,kind){
+if(groups?.length===1)return atlasGroupActions(groups[0],kind,esc);
 if(!Array.isArray(groups)||groups.length<2)return '';
 var e=function(v){return esc(String(v==null?'':v));};
 var n=function(v){v=Number(v);return isFinite(v)&&v>0?Math.round(v):0;};
@@ -32653,7 +32732,7 @@ var facts=[pl(links,'distinct '+W.link,'distinct '+W.link+'s')];
 if(mutual)facts.push(pl(mutual,'two-way pair','two-way pairs'));
 if(shared)facts.push(pl(shared,W.one,W.many)+' '+W.act+' by 2+ '+W.many);
 var list=c?'<ul class="agg-files" role="list">'+ms.map(function(m,j){return member(m,j,peak);}).join('')+'</ul>':'<p class="agg-hint">'+e('No '+W.many+' listed for this group.')+'</p>';
-return '<li class="agg-item"><details class="agg-group'+(cur?' agg-current':'')+'"'+(cur?' open':'')+'><summary class="agg-sum"><span class="agg-rank" aria-hidden="true">'+e(i+1)+'</span><span class="agg-head"><span class="agg-title"><span class="agg-sr">'+e('Group '+(i+1)+': ')+'</span>'+e(lead?'Around '+lead:'Group '+(i+1))+'</span>'+(cur?'<span class="agg-tag">Current focus</span>':'')+'<span class="agg-size">'+e(pl(c,W.one,W.many))+'</span></span>'+bar(step(c,biggest),'agg-bar-group')+'<span class="agg-facts">'+e(facts.join(' · '))+'</span></summary><div class="agg-body"><p class="agg-hint">'+e('Bars count the different '+W.many+' that '+(demo?'link to':'mention')+' each '+W.one+' within this group. Choose one to focus the map on it.')+'</p>'+list+'</div></details></li>';
+return '<li class="agg-item"><details class="agg-group'+(cur?' agg-current':'')+'"'+(cur?' open':'')+'><summary class="agg-sum"><span class="agg-rank" aria-hidden="true">'+e(i+1)+'</span><span class="agg-head"><span class="agg-title"><span class="agg-sr">'+e('Group '+(i+1)+': ')+'</span>'+e(lead?'Around '+lead:'Group '+(i+1))+'</span>'+(cur?'<span class="agg-tag">Current focus</span>':'')+'<span class="agg-size">'+e(pl(c,W.one,W.many))+'</span></span>'+bar(step(c,biggest),'agg-bar-group')+'<span class="agg-facts">'+e(facts.join(' · '))+'</span></summary><div class="agg-body">'+atlasGroupActions(g,kind,esc)+'<p class="agg-hint">'+e('Bars count the different '+W.many+' that '+(demo?'link to':'mention')+' each '+W.one+' within this group. Choose one to focus the map on it.')+'</p>'+list+'</div></details></li>';
 }
 var LIMIT=12,top=[],rest=[];
 groups.forEach(function(g,i){(i<LIMIT||(g&&g.current)?top:rest).push(group(g,i));});
@@ -32672,7 +32751,7 @@ function atlasOrientation(model,center,nodes,edges,kind){
   jump('out',outgoing,demo?'Lead onward':'Files named')+'</div>'+
   '<div class="av-context">'+(indirect?'<button type="button" data-atlas-jump="far">'+indirect+' more '+noun+(indirect===1?'':'s')+' via others'+' ↘</button>':'')+
   (mutual.length?'<span>'+mutual.length+' linked both ways</span>':'')+(group?'<span>'+esc(group.slice(3))+'</span>':'')+'</div>'+
-  (model.connected<model.total?atlasGroupView(atlasGroups(nodes,edges,center.id),demo,esc):'')+
+  atlasGroupView(atlasGroups(nodes,edges,center.id),demo,esc,kind)+
   (model.leaders.length>1?'<details class="av-leaders"><summary>'+(demo?'Which sources have the most incoming links?':'Which files are cited most?')+'</summary>'+atlasOverview(model,esc)+'</details>':'')+
   '</div>';
 }
@@ -33179,7 +33258,7 @@ function navigateNeighborhood(event){
  target?.focus();
  target?.scrollIntoView?.({block:'nearest',inline:'nearest'});
 }
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{atlasGroups,atlasGroupView,neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,atlasContext,matrixRegions,connectionMatrix,atlasRouteReading,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{atlasGroupSelection,atlasGroups,atlasGroupView,neighborhoodGraph,neighborhoodView,changeNeighborhood,navigateNeighborhood,atlasContext,matrixRegions,connectionMatrix,atlasRouteReading,relationshipTrail,relationshipRoutes,relationshipAlternative,originalRouteEvidence,relationshipQuote,relationshipReach,relationshipMemory});
 
 function askPathView(steps,h){const s=Array.isArray(steps)?steps:[];if(!s.length)return'';const n=s.length,e=v=>h(String(v??''));const li=s.map((x,i)=>{const c=Math.max(0,Math.floor(Number(x.count)||0)),f=e(x.from),t=e(x.to);return'<li><button type="button" class="apv-step" data-own="askPathEvidence:'+e(x.index)+'" title="'+f+' mentions '+t+'"><span class="apv-n" aria-hidden="true">'+(i+1)+'</span><span class="apv-sr">Citation '+(i+1)+' of '+n+': </span><span class="apv-rel"><span class="apv-f">'+f+'</span> <span class="apv-v">mentions</span> <span class="apv-f">'+t+'</span></span>'+(x.reverse?'<span class="apv-r"><span aria-hidden="true">\u21a9 </span>viewed in reverse</span>':'')+'<span class="apv-c">'+c+' captured passage'+(c===1?'':'s')+'</span><span class="apv-sr">. Go to supporting answer row.</span></button></li>'}).join('');const head='Evidence path \u00b7 '+n+' citation'+(n===1?'':'s');const body='<p class="apv-note">Select a link to read its supporting passages.</p><ol class="apv-list" role="list">'+li+'</ol>';return'<section class="apv" aria-label="'+head+'">'+(n>4?'<details class="apv-d"><summary class="apv-s">'+head+'</summary>'+body+'</details>':'<p class="apv-h">'+head+'</p>'+body)+'</section>'}
 
@@ -33291,7 +33370,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workspace-atlas-groups-2';
+  const expectedRelease = 'atlas-group-investigations-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
