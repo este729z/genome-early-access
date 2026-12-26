@@ -4190,6 +4190,37 @@ button.atlas-chip:hover{border-color:var(--ink)}
 @media (max-width:30rem){.inv-refine__acts{width:100%}.inv-refine__btn{flex:1 1 auto}}
 @media (forced-colors:active){.inv-refine__btn{border-color:ButtonText}.inv-refine__btn:focus-visible{outline-color:Highlight}}
 
+.gtc{--gtc-a:var(--tqd,#2a8a7a);color:var(--ink,#1d1d1f);font-size:.875rem;line-height:1.3;margin:0;min-width:0;container-type:inline-size}
+.gtc-empty{color:var(--muted,#6b6b70)}
+.gtc-cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.125rem .75rem;margin:0 0 .375rem;font-weight:600}
+.gtc-cap span{font-weight:400;color:var(--muted,#6b6b70);font-variant-numeric:tabular-nums}
+.gtc-stack{display:flex;height:.5rem;margin:0 0 .375rem;border-radius:3px;overflow:hidden;background:var(--line,#dcdce0)}
+.gtc-seg{height:100%;min-width:1px;flex:none}
+.gtc-list{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.gtc-item{display:grid;grid-template-columns:minmax(5.5rem,10rem) minmax(3rem,1fr) auto;align-items:center;gap:.5rem;width:100%;box-sizing:border-box;margin:0;padding:.25rem .375rem;border:1px solid transparent;border-radius:4px;background:none;color:inherit;font:inherit;text-align:left}
+button.gtc-item{cursor:pointer}
+button.gtc-item:hover{border-color:var(--line,#dcdce0)}
+button.gtc-item:focus-visible{outline:2px solid var(--tqd,#2a8a7a);outline-offset:1px}
+.gtc-static{color:var(--muted,#6b6b70)}
+.gtc-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.gtc-bar{display:block;height:.5rem;border-radius:2px;overflow:hidden;background:var(--line,#dcdce0)}
+.gtc-fill{display:block;height:100%;min-width:2px}
+.gtc-val{white-space:nowrap;text-align:right;color:var(--muted,#6b6b70);font-variant-numeric:tabular-nums}
+.gtc-pct{color:var(--ink,#1d1d1f);font-weight:600}
+.gtc-n::before{content:'\00b7  '}
+.gtc-c0{background:var(--gtc-a)}
+.gtc-c1{background:var(--gtc-a);opacity:.78}
+.gtc-c2{background:var(--gtc-a);opacity:.58}
+.gtc-c3{background:var(--gtc-a);opacity:.42}
+.gtc-unk{background:var(--muted,#6b6b70)}
+.gtc-oth{background:var(--muted,#6b6b70);opacity:.45}
+.gtc-gap{background:repeating-linear-gradient(45deg,var(--muted,#6b6b70) 0 2px,transparent 2px 5px)}
+.gtc-foot{margin:.375rem 0 0;color:var(--muted,#6b6b70);font-size:.8125rem;font-variant-numeric:tabular-nums}
+.gtc-warn{color:var(--ink,#1d1d1f)}
+@container (max-width:30rem){.gtc-item{grid-template-columns:minmax(0,1fr) auto;row-gap:.1875rem}.gtc-bar{grid-column:1/-1;grid-row:2}.gtc-val{white-space:normal}}
+@media (forced-colors:active){.gtc-fill,.gtc-seg{background:CanvasText;forced-color-adjust:none}.gtc-bar,.gtc-stack{border:1px solid CanvasText}}
+
+
 .iaReview{font:14px/1.45 system-ui,sans-serif;color:#e8f1f8;background:#0f2340;border-radius:12px;padding:16px;box-sizing:border-box;max-width:100%}.iaReview *{box-sizing:border-box}.iaReview h3{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7fd8c6}.iaReview .iaLead{margin:0 0 12px;font-size:16px}.iaReview .iaLead strong{color:#5fe0b7}.iaReview .iaBar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#1c3558;margin-bottom:12px}.iaReview .iaBar span{background:var(--c)}.iaReview [data-k=before]{--c:#5fe0b7}.iaReview [data-k=recent]{--c:#1fa3a3}.iaReview [data-k=unknown]{--c:#8a9bb3}.iaReview .iaGrp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}.iaReview .iaBtn{display:flex;flex-direction:column;gap:2px;min-height:44px;text-align:left;font:inherit;color:inherit;background:#16304f;border:1px solid #2a4a72;border-left:4px solid var(--c);border-radius:8px;padding:10px;cursor:pointer}.iaReview .iaBtn span{font-size:12px;color:#b5c7da}.iaReview .iaBtn:hover:not(:disabled){background:#1c3a5e}.iaReview .iaBtn:focus-visible{outline:2px solid #5fe0b7;outline-offset:2px}.iaReview .iaBtn[aria-pressed=true]{background:#1d4a5a;border-color:var(--c)}.iaReview .iaBtn:disabled{opacity:.45;cursor:not-allowed}.iaReview .iaNote{margin:12px 0 0;font-size:12px;color:#9fb3c8}
 .iaCut{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.65rem 0}.iaCut input{max-width:100%}.iaReview{overflow-wrap:anywhere}.iaReview .iaBtn{min-width:0}.iaReview .iaLead{color:#e8f1f8}
 .cxMap{--t:#0f766e;font:14px/1.45 system-ui,sans-serif;color:#1f2a2e;background:#fff;border:1px solid #cfe6e2;border-radius:10px;padding:16px;max-width:760px}.cxMap h3{margin:0 0 4px;font-size:16px;color:var(--t)}.cxMap>p{margin:0 0 12px;color:#4a5a5e}.cxMap-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.cxMap-g label{display:flex;flex-direction:column;margin-bottom:4px}.cxMap small{color:#56666a;font-size:12px}.cxMap select{width:100%;min-height:36px;padding:6px 8px;border:1px solid #b9d3cf;border-radius:6px;background:#fff;font:inherit;color:inherit}.cxMap :focus-visible{outline:2px solid var(--t);outline-offset:2px}.cxMap-c{display:flex;gap:8px;align-items:flex-start;margin:14px 0;padding:10px;background:#e6f4f2;border-radius:8px}.cxMap-c input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:var(--t)}.cxMap-a{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cxMap button{min-height:36px;padding:8px 16px;border:0;border-radius:6px;background:var(--t);color:#fff;font:inherit;font-weight:600;cursor:pointer}.cxMap button:hover{background:#115e59}.cxMap [role=status]{margin:0;font-size:13px;color:#134e4a}
@@ -8337,6 +8368,7 @@ function objectInventory(text,format){
  if(list.length>1500)reject('limit');
  if(s3&&root.KeyCount!=null&&root.KeyCount!==list.length)reject('partial');
  const bucketed=gcs||s3&&root.Name!=null;
+ const tiers=[];
  const rows=[bucketed?['Bucket','Path','Bytes']:['Path','Bytes']],seen=new Set();
  let bytes=0n;
  for(const item of list){
@@ -8344,12 +8376,15 @@ function objectInventory(text,format){
   const path=s3?item.Key:item.name,bucket=gcs?item.bucket:root.Name;
   const size=s3?item.Size:gcs?item.size:item.properties?.contentLength;
   if(!valid(path)||bucketed&&!valid(bucket)||!['string','number'].includes(typeof size)||!/^(0|[1-9]\d{0,19})$/.test(String(size)))reject('shape');
+  const tier=s3?item.StorageClass:gcs?item.storageClass:item.properties?.blobTier??item.properties?.accessTier;
+  const conflict=azure&&item.properties?.blobTier!=null&&item.properties?.accessTier!=null&&item.properties.blobTier!==item.properties.accessTier;
+  tiers.push(!conflict&&typeof tier==='string'&&tier.trim()&&tier.length<=128&&!/[\x00-\x1f\x7f]/.test(tier)?tier:null);
   const key=JSON.stringify([bucketed?bucket:null,path]);
   if(seen.has(key))reject('ambiguous');
   seen.add(key);bytes+=BigInt(size);
   rows.push(bucketed?[bucket,path,String(size)]:[path,String(size)]);
  }
- return {rows,bytes,count:list.length,format,provider:s3?'S3-compatible':gcs?'Google Cloud Storage':'Azure Blob',rootKey:s3?'Contents':gcs?'items':'',examples:rows.slice(1,4).map(row=>({path:row.at(-2),bytes:row.at(-1)}))};
+ return {rows,tiers:tiers.some(Boolean)?tiers:null,bytes,count:list.length,format,provider:s3?'S3-compatible':gcs?'Google Cloud Storage':'Azure Blob',rootKey:s3?'Contents':gcs?'items':'',examples:rows.slice(1,4).map(row=>({path:row.at(-2),bytes:row.at(-1)}))};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={objectInventory};
 
@@ -25215,6 +25250,15 @@ function inventoryMatches(entries,query) {
   return {records,total};
 }
 
+function inventoryTiers(rows,reading,mapping){
+ if(reading)return reading.tiers||null;
+ const ids=rows[0].flatMap((v,i)=>/^(?:storage class|storage tier|access tier|blob tier)$/.test(String(v).replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().trim().replace(/[_. -]+/g,' '))?[i]:[]);
+ if(ids.length!==1||mapping&&[mapping.path,mapping.bucket,mapping.kind,mapping.size].includes(ids[0]))return null;
+ return rows.slice(1).map(row=>{
+  const v=row?.[ids[0]];
+  return typeof v==='string'&&v.trim()&&v.length<=128&&!/[\x00-\x1f\x7f]/.test(v)?v:null;
+ });
+}
 function inventoryBreakdown(entries,query){
   const {kind,prefix,bucket,size,extension}=query;
   const boundary=size?BigInt(size.bytes):null;
@@ -25224,11 +25268,18 @@ function inventoryBreakdown(entries,query){
     return dot>0&&dot<name.length-1?name.slice(dot).toLowerCase():null;
   }
   const matches=entries.filter(e=>(bucket==null||e.container===bucket)&&(prefix==null||e.path.startsWith(prefix))&&
+    (query.tier===undefined||query.tier===e.tier)&&
     (query.owner===undefined||query.owner===e.owner)&&
     (extension===undefined||suffix(e.path)===extension)&&
     (!size||(size.min?BigInt(e.bytes)>=boundary:BigInt(e.bytes)<=boundary)));
   const {records,total}=inventoryMatches(matches,'');
   const groups=new Map();
+  if(kind==='tiers'){
+    for(const row of records){
+      if(!groups.has(row.tier))groups.set(row.tier,{tier:row.tier,bytes:0n,records:[]});
+      const group=groups.get(row.tier);group.bytes+=row.bytes;group.records.push(row);
+    }
+  }
   if(kind==='owners'){
     for(const row of records){
       if(!groups.has(row.owner))groups.set(row.owner,{owner:row.owner,bytes:0n,records:[]});
@@ -25264,7 +25315,7 @@ function inventorySelection(state){
  return state.result.groups[state.group]?.records||[];
 }
 function inventoryRefine(state,q){
- if(!q||!['files','owners','buckets','folders','extensions'].includes(q.kind))return;
+ if(!q||!['files','tiers','owners','buckets','folders','extensions'].includes(q.kind))return;
  const records=inventorySelection(state);
  if(!records.length||state.depth>=10)return;
  const group=state.result.groups[state.group];
@@ -25272,15 +25323,16 @@ function inventoryRefine(state,q){
  // Retain a deeper folder boundary even if the next question names a wider path.
  if(parentPrefix&&(q.prefix==null||parentPrefix.startsWith(q.prefix)))q={...q,prefix:parentPrefix};
  const result=inventoryBreakdown(records,q);
- return {file:state.file,source:state.source,hasOwner:state.hasOwner,bucketed:state.bucketed,entries:records,excluded:state.excluded,
+ return {file:state.file,source:state.source,hasTier:state.hasTier,hasOwner:state.hasOwner,bucketed:state.bucketed,entries:records,excluded:state.excluded,
   page:0,group:null,q,trail:[],result,previous:state,depth:state.depth+1};
 }
 function inventoryNavigate(state,kind,n) {
  const selected=state.result.groups[state.group];
  if(kind==='invStudyChildren'){
-  if(!selected||(!selected.folder&&!['buckets','extensions','owners'].includes(state.q.kind)))return;
+  if(!selected||(!selected.folder&&!['buckets','extensions','owners','tiers'].includes(state.q.kind)))return;
   const prefix=selected.folder??state.q.prefix??'';
-  const childQuery={...state.q,kind:'folders',bucket:['extensions','owners'].includes(state.q.kind)?state.q.bucket:selected.container,prefix};
+  const childQuery={...state.q,kind:'folders',bucket:['extensions','owners','tiers'].includes(state.q.kind)?state.q.bucket:selected.container,prefix};
+  if(state.q.kind==='tiers')childQuery.tier=selected.tier;
   if(state.q.kind==='owners')childQuery.owner=selected.owner;
   if(state.q.kind==='extensions')childQuery.extension=selected.extension;
   const child=inventoryBreakdown(state.entries,childQuery);
@@ -25312,7 +25364,7 @@ function inventoryNavigate(state,kind,n) {
 }
 
 if (typeof module !== "undefined" && module && module.exports) {
-  module.exports = { exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, inventoryBreakdown, inventoryNavigate, inventorySelection, inventoryRefine };
+  module.exports = { exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, inventoryTiers, inventoryBreakdown, inventoryNavigate, inventorySelection, inventoryRefine };
 }
 
 // Only explicit export fields can establish access. Do not substitute the
@@ -26176,6 +26228,7 @@ function listingSize(text){
  return {core:text.slice(0,m.index),filter:{min,bytes:String(bound),label:m[0].trim()}};
 }
 const SINGLE = [
+  ['tiers', /^(?:(?:show |rank |list )?(?:storage|space|bytes|capacity|usage) by (?:storage |access )?(?:tier|class)|(?:show |rank |list )?(?:storage |access )?(?:tiers|classes)(?: by size)?|which (?:storage |access )?(?:tier|class) uses the most (?:space|storage))$/],
   ['extensions', /^(?:(?:(?:show|list|rank|compare) )?(?:storage|space|usage|bytes|capacity)(?: used)? by (?:file )?(?:type|extension)s?|(?:show |list |rank )?(?:the )?(?:largest )?(?:file types|extensions)(?: by size)?|which (?:file types?|extensions?) (?:take up|takes up|use|uses) the most (?:storage|space))$/],
 
   ['buckets', /^(?:(?:show |rank |list )?(?:the )?(?:largest |biggest )?(?:buckets|containers)(?: by size)?|which (?:buckets?|containers?) (?:use|uses|take up|takes up) the most (?:space|storage))$/],
@@ -26278,8 +26331,8 @@ function listingFollowup(text){
  if(!start)return;
  let rest=text.trim().slice(start[0].length).replace(/[?.]$/,'').trim();
  if(!rest)return {error:true};
- rest=rest.replace(/^(?:break (?:it|them|this|these) down|group (?:them|these)|show (?:them|these)|by)(?: by)? (file type|folder|owner|bucket)s?$/i,
-  (_,by)=>({folder:'largest folders',bucket:'buckets by size',owner:'storage by owner','file type':'storage by file type'})[by.toLowerCase()]);
+ rest=rest.replace(/^(?:break (?:it|them|this|these) down|group (?:them|these)|show (?:them|these)|by)(?: by)? (file type|storage tier|tier|storage class|folder|owner|bucket)s?$/i,
+  (_,by)=>({tier:'storage by tier','storage tier':'storage by tier','storage class':'storage by tier',folder:'largest folders',bucket:'buckets by size',owner:'storage by owner','file type':'storage by file type'})[by.toLowerCase()]);
  rest=rest.replace(/^which (?:ones|objects) (?:are )?/i,'which files are ').replace(/^which files are (last accessed|were last accessed)/i,'files last accessed');
  const q=listingQuestion(rest,true);
  return q?{q}:{error:true};
@@ -26396,7 +26449,41 @@ function activityPanel(state){
  return accessReviewView(data,h)+(data.owner?button('invAccess:'+(byOwner?'files':'owners'),byOwner?'List individual files':'Group by owner','secondary')+note:'');
 }
 
-function inventoryRefineBar(count, hasOwner, current, depth) {
+function tierChart(groups,total,h){
+const G=Array.isArray(groups)?groups:[];
+const big=v=>{let b=0n;if(typeof v==='bigint')b=v;else{try{b=BigInt(v)}catch(e){b=0n}}return b<0n?0n:b};
+const grp=s=>String(s).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const human=b=>{const u=['B','KiB','MiB','GiB','TiB','PiB','EiB'];let k=0,p=1n;while(k<u.length-1&&b>=p*1024n){p*=1024n;k++}return k?(Number(b*100n/p)/100).toFixed(2).replace(/\.?0+$/,'')+' '+u[k]:grp(b)+' B'};
+const esc=x=>h(String(x));
+const rows=G.map((g,i)=>({i,tier:g&&g.tier!=null?String(g.tier):null,b:big(g&&g.bytes),n:g&&Array.isArray(g.records)?g.records.length:0}));
+const T=big(total);let sum=0n,unk=0n,unkN=0;
+for(const r of rows){sum+=r.b;if(r.tier===null){unk+=r.b;unkN+=r.n}}
+if(!rows.length&&T===0n)return '<p class="gtc gtc-empty">No storage recorded.</p>';
+const D=T>sum?T:sum,gap=T>sum?T-sum:0n,over=sum>T?sum-T:0n;
+const pct=b=>{if(D===0n)return '—';if(b===0n)return '0%';const t=(b*2000n+D)/(2n*D);if(t===0n)return '<0.1%';if(t>=1000n&&b<D)return '>99.9%';return (Number(t)/10).toFixed(1)+'%'};
+const w=b=>D===0n?0:Math.min(100,Number(b*10000n/D)/100);
+const recs=n=>grp(n)+(n===1?' record':' records');
+const lab=t=>t===null?'Unknown tier':'Tier · '+t;
+const items=[],segs=[];
+const add=(label,b,n,cls,own)=>{
+const by=grp(b)+' B';
+if(b>0n)segs.push(`<span class="gtc-seg ${cls}" style="width:${w(b)}%" title="${esc(label+': '+pct(b))}"></span>`);
+const inner=`<span class="gtc-name" title="${esc(label)}">${esc(label)}</span><span class="gtc-bar" aria-hidden="true">${b>0n?`<span class="gtc-fill ${cls}" style="width:${w(b)}%"></span>`:''}</span><span class="gtc-val"><span class="gtc-pct">${esc(pct(b))}</span> <span class="gtc-bytes" title="${esc(human(b))}">${esc(by)}</span>${n===null?'':` <span class="gtc-n">${esc(recs(n))}</span>`}</span>`;
+if(own===null){items.push(`<li class="gtc-item gtc-static">${inner}</li>`);return}
+const aria=`${label}: ${grp(b)} bytes (${human(b)}), ${pct(b)} of total, ${recs(n)}. Show group`;
+items.push(`<li><button type="button" class="gtc-item" data-own="invStudyGroup:${own}" aria-label="${esc(aria)}">${inner}</button></li>`)};
+rows.slice(0,4).forEach((r,k)=>add(lab(r.tier),r.b,r.n,r.tier===null?'gtc-unk':'gtc-c'+k,k));
+const rest=rows.slice(4);let ub=0n,un=0,uc=0,ob=0n,on=0,oc=0;
+for(const r of rest){if(r.tier===null){ub+=r.b;un+=r.n;uc++}else{ob+=r.b;on+=r.n;oc++}}
+if(uc)add(`Tier not reported`,ub,un,'gtc-unk',null);
+if(oc)add(`Other tiers, ${grp(oc)} ${oc===1?'group':'groups'}`,ob,on,'gtc-oth',null);
+if(gap>0n)add('Not in any group',gap,null,'gtc-gap',null);
+const foot=[`Tier known ${esc(grp(sum-unk))} B (${esc(pct(sum-unk))})`,`unknown ${esc(grp(unk))} B (${esc(pct(unk))}) in ${esc(grp(unkN))} ${unkN===1?'record':'records'}`];
+if(gap>0n)foot.push(`not in any group ${esc(grp(gap))} B (${esc(pct(gap))})`);
+const warn=over>0n?`<p class="gtc-foot gtc-warn" role="note">Groups sum to ${esc(grp(sum))} B, ${esc(grp(over))} B more than the reported total; shares use the group sum.</p>`:'';
+return `<figure class="gtc"><figcaption class="gtc-cap">Storage by tier <span title="${esc(human(T))}">${esc(grp(T))} B total · ${esc(grp(rows.length))} ${rows.length===1?'group':'groups'}</span></figcaption><div class="gtc-stack" aria-hidden="true">${segs.join('')}</div><ul class="gtc-list">${items.join('')}</ul><p class="gtc-foot">${foot.join(' · ')}</p>${warn}</figure>`}
+
+function inventoryRefineBar(count, hasOwner, current, depth, hasTier) {
   var n = Math.max(0, Math.floor(Number(count)) || 0);
   var d = Math.max(0, Math.floor(Number(depth)) || 0);
   var cur = current == null ? '' : String(current).trim().toLowerCase();
@@ -26406,10 +26493,10 @@ function inventoryRefineBar(count, hasOwner, current, depth) {
     ['extensions', 'By file type'],
     ['folders', 'By folder'],
     ['files', 'Largest files'],
-    ['owners', 'By owner']
+    ['owners', 'By owner'],['tiers', 'By storage tier']
   ];
   var acts = n > 0 && d < 10 ? opts.filter(function (o) {
-    return o[0] !== cur && (o[0] !== 'owners' || !!hasOwner);
+    return o[0] !== cur && (o[0] !== 'tiers' || hasTier) && (o[0] !== 'owners' || !!hasOwner);
   }) : [];
   if (!acts.length && d < 1) return '';
   var h = '<div class="inv-refine" role="group" aria-label="Within these results, ' + num + ' ' + noun + '">';
@@ -26546,11 +26633,13 @@ function filterInventory(page=0){
 }
 
 function inventoryStudyEntry(file){
+ const tiers=file&&(objectReading(file)?.tiers||file.rows?.[0]&&inventoryTiers([file.rows[0]],null,exportMap(file)));
  return '<section aria-label="Explore storage export">'+
   button('invStudyAsk:folders','Largest folders','secondary')+
   button('invStudyAsk:extensions','Storage by file type','secondary')+
   button('invStudyAsk:files','Largest files in export','link')+
   button('invStudyAsk:buckets','Buckets by size','link')+
+  (tiers?button('invStudyAsk:tiers','Storage by tier','secondary'):'')+
   activityControls(file)+
   '<details><summary>Ask about a location</summary>Try “Storage by file type over 1 GiB” or “Largest files under &quot;Finance/&quot; in bucket &quot;Ops&quot;”. Use the exact path prefix or bucket from your export.</details>'+
   '<div tabindex="-1" id="inventoryStudyResult"></div></section>';
@@ -26559,7 +26648,8 @@ function inventoryTrail(state){
  const steps=[];
  for(let p=state.previous;p;p=p.previous){
   const g=p.result.groups[p.group],q=p.q;
-  const filter=[q.bucket,q.prefix,q.owner,q.extension,q.size?.label,g?.container,g?.folder,g?.extension,g?.owner];
+  const filter=[g?.tier,q.tier,q.bucket,q.prefix,q.owner,q.extension,q.size?.label,g?.container,g?.folder,g?.extension,g?.owner];
+  if(g&&q.kind==='tiers'&&g.tier==null||q.tier===null)filter.push('Tier not reported');
   if(g&&q.kind==='owners'&&g.owner==null||q.owner===null)filter.push('Owner not listed');
   if(g&&q.kind==='extensions'&&g.extension==null||q.extension===null)filter.push('No extension');
   if(p.activity?.cutoff)filter.push(({unknown:'Unknown access date',before:'Access before '+p.activity.cutoff,recent:'Access on or after '+p.activity.cutoff})[p.activity.selected]);
@@ -26594,6 +26684,7 @@ function inventoryStudy(action,query){
   const q=query||{kind:arg};
   if(!q.kind)return warn('Try “Of these, which files are over 1 GiB?” The previous results are unchanged.');
   if(!prior.bucketed&&(q.kind==='buckets'||q.bucket!=null))return warn('This report has no bucket or container column.');
+  if(q.kind==='tiers'&&!prior.hasTier)return warn('This report needs a Storage Class or Access Tier field.');
   const next=inventoryRefine(prior,q);
   if(!next)return warn(prior.depth>=10?'Go back one question before refining again.':'There are no matching records to narrow.');
   if(q.cutoff!=null||q.kind==='owners'){
@@ -26605,13 +26696,16 @@ function inventoryStudy(action,query){
  if(kind==='invStudyAsk'||kind==='invStudyDate'){
   panel.study=null;
   const q=query||(kind==='invStudyDate'?{kind:'files',cutoff:one('iaDate')?.value||''}:{kind:arg});
-  if(!['buckets','files','folders','extensions','owners'].includes(q.kind))return;
+  if(!['buckets','files','folders','extensions','owners','tiers'].includes(q.kind))return;
   const rows=listingRows(file),summary=rows&&inventorySummary(rows,true,false,exportMap(file));
   if(!summary||(!summary.bucketed&&(q.kind==='buckets'||q.bucket!=null))){
    panel.textContent=summary?'This export has no bucket or container column. Try Largest folders.':'Use a complete CSV or TSV listing with up to 1,500 records. Shortened previews cannot establish totals.';
    panel.focus();return;
   }
-  panel.study={file,q,source:{text:file.text,raw:file.file,path:file.path,map:exportMap(file),reading:objectReading(file)},bucketed:summary.bucketed,depth:0,hasOwner:listingActivityFields(rows[0]).owner>=0,trail:[],entries:summary.entries,excluded:summary.excluded,result:inventoryBreakdown(summary.entries,q),page:0,group:null};
+  const tiers=inventoryTiers(rows,objectReading(file),exportMap(file));
+  if(!tiers&&q.kind==='tiers'){panel.textContent='No unambiguous storage class or tier was provided. Choose a report with Storage Class, Storage Tier or Access Tier.';panel.focus();return}
+  if(tiers)for(const e of summary.entries)e.tier=tiers[e.index-1]??null;
+  panel.study={file,q,hasTier:!!tiers,source:{text:file.text,raw:file.file,path:file.path,map:exportMap(file),reading:objectReading(file)},bucketed:summary.bucketed,depth:0,hasOwner:listingActivityFields(rows[0]).owner>=0,trail:[],entries:summary.entries,excluded:summary.excluded,result:inventoryBreakdown(summary.entries,q),page:0,group:null};
   if(q.cutoff!=null||q.kind==='owners'){
    const problem=activityStart(panel.study,rows);
    if(problem){panel.study=null;panel.textContent=problem;panel.focus();return}
@@ -26632,13 +26726,13 @@ function inventoryStudy(action,query){
   return;
  }
  const fmt=value=>value.toLocaleString('en');
- const location=g=>q.kind==='owners'?(g.owner==null?'Owner not listed':'Owner · '+g.owner):q.kind==='extensions'?g.extension||'No extension':[g.container,q.kind==='folders'?g.folder||'Direct files':''].filter(Boolean).join(' / ');
- const scope=[file.path,q.owner===undefined?'':q.owner===null?'Owner not listed':'Owner · '+q.owner,q.size?'Per file: '+q.size.label:'',q.extension!==undefined?q.extension||'No extension':'',(!active||q.kind==='extensions'||q.kind==='owners')&&q.bucket?'Bucket '+q.bucket:'',q.prefix&&!active?.folder?'Path prefix '+q.prefix:'',active?location(active):''].filter(Boolean);
- const canSplit=active&&(active.folder||q.kind==='buckets'||q.kind==='extensions'||q.kind==='owners')&&active.records.some(r=>/[\\/]/.test(r.path.slice((active.folder||q.prefix||'').length)));
+ const location=g=>q.kind==='tiers'?(g.tier==null?'Tier not reported':'Tier · '+g.tier):q.kind==='owners'?(g.owner==null?'Owner not listed':'Owner · '+g.owner):q.kind==='extensions'?g.extension||'No extension':[g.container,q.kind==='folders'?g.folder||'Direct files':''].filter(Boolean).join(' / ');
+ const scope=[file.path,q.tier===undefined?'':q.tier===null?'Tier not reported':'Tier · '+q.tier,q.owner===undefined?'':q.owner===null?'Owner not listed':'Owner · '+q.owner,q.size?'Per file: '+q.size.label:'',q.extension!==undefined?q.extension||'No extension':'',(!active||q.kind==='extensions'||q.kind==='owners'||q.kind==='tiers')&&q.bucket?'Bucket '+q.bucket:'',q.prefix&&!active?.folder?'Path prefix '+q.prefix:'',active?location(active):''].filter(Boolean);
+ const canSplit=active&&(active.folder||q.kind==='buckets'||q.kind==='extensions'||q.kind==='owners'||q.kind==='tiers')&&active.records.some(r=>/[\\/]/.test(r.path.slice((active.folder||q.prefix||'').length)));
  const count=active?active.records.length:result.records.length,total=active?active.bytes:result.total;
- const chart=grouped&&q.kind==='extensions'&&!start&&count?storageProfile(result,h):'';
+ const chart=grouped&&q.kind==='tiers'&&!start&&count?tierChart(result.groups,total,h):grouped&&q.kind==='extensions'&&!start&&count?storageProfile(result,h):'';
  const entries=visible.map((r,i)=>{
-  if(chart&&i<5)return '';
+  if(chart&&i<(q.kind==='tiers'?4:5))return '';
   if(!grouped){
    const line=inventoryLink(r,true,h,'invStudyRow');
    if(!state.activity)return line;
@@ -26650,12 +26744,12 @@ function inventoryStudy(action,query){
    '<span class="invx-bar" aria-hidden="true"><span style="width:'+share+'%"></span></span></button></li>';
  }).join('');
  panel.innerHTML=inventoryTrail(state)+activityPanel(state)+'<p>'+scope.map(s=>'<bdi>'+h(s)+'</bdi>').join(' · ')+'</p>'+
-  (active?button('invStudyBack:0',q.kind==='extensions'?'Back to file types':q.kind==='owners'?'Back to owners':'Back to locations','link'):state.trail.length?button('invStudyUp:0','Up one level','link'):'')+
+  (active?button('invStudyBack:0',q.kind==='tiers'?'Back to storage tiers':q.kind==='extensions'?'Back to file types':q.kind==='owners'?'Back to owners':'Back to locations','link'):state.trail.length?button('invStudyUp:0','Up one level','link'):'')+
   (canSplit?button('invStudyChildren:0','Break down by folder','secondary'):'')+
   (count?'<p><strong>'+fmt(total)+' logical bytes</strong> across '+fmt(count)+(count===1?' accepted record':' accepted records')+'</p>':'<p>No accepted records match this selection.</p>')+
   (excluded?'<p>'+fmt(excluded)+(excluded===1?' record excluded':' records excluded')+' across the export. '+button('invStudyExport','Review excluded records','link')+'</p>':'')+
-  inventoryRefineBar(count,state.hasOwner,active?'':q.kind,state.depth)+
-  chart+(entries?'<ol class="invx-recs" start="'+(start+(chart?6:1))+'">'+entries+'</ol>':'')+
+  inventoryRefineBar(count,state.hasOwner,active?'':q.kind,state.depth,state.hasTier)+
+  chart+(entries?'<ol class="invx-recs" start="'+(start+(chart?(q.kind==='tiers'?5:6):1))+'">'+entries+'</ol>':'')+
   (start?button('invStudyPage:'+(state.page-1),'Previous results','link'):'')+
   (start+size<list.length?button('invStudyPage:'+(state.page+1),'Next results','link'):'');
  panel.focus();
@@ -31207,7 +31301,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-followup-1';
+  const expectedRelease = 'storage-tier-drilldown-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

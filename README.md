@@ -127,3 +127,5 @@ The desktop app can assess a local folder, network storage or supported cloud so
 Please keep feedback public-safe. Never attach private documents, access tokens, customer names or unredacted logs.
 
 **Ask a follow-up about a storage report.** Select one inventory in Explorer and ask for the largest folders. Open a folder in the results, then ask “Of these, which files are over 1 GiB?” Choose **By file type** or **By owner** (when available) to regroup just those records. **Back** restores the previous answer. Follow-ups use the full matching selection across pages. A new standalone question starts from the report again.
+
+**Explore storage tiers.** In Explorer, select an inventory with a Storage Class, Storage Tier or Access Tier column, or import an S3, Google Cloud Storage or Azure listing with class or tier labels via Connections. Choose **Storage by tier**. Open a tier to inspect its folders and original records. Missing labels stay separate. Reported placement alone cannot establish access frequency, billing or savings.
