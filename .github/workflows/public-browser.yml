@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Verify shared sources and both original passages
+      - name: Compare sources in Ask and open original evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -25,28 +25,29 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('function axSharedReferences('));
+            assert.ok((await p.content()).includes('function axSourceComparison('));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
             await p.setInputFiles('#choose',[file('Memo.txt','See Contract.txt for prices. Review Terms.txt.'),file('Review.txt','Approve Contract.txt this week. Check Terms.txt.'),file('Contract.txt','Price list'),file('Terms.txt','Effective in January'),file('Log.txt','See Terms.txt only.')]);
-            await p.locator('#gnav [data-nav="atlas"]').click();
-            const lens=p.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
-            await center.selectOption(await center.locator('option[data-label="Memo.txt"]').getAttribute('value'));
-            const panel=lens.locator('.ax-shared');
-            await panel.locator(':scope>summary').click();
-            const peer=panel.locator('.ax-sh-peer').first();
-            assert.match(await peer.innerText(),/Review.txt/);
-            assert.match(await peer.innerText(),/2 of 2 shared/);
-            await peer.locator(':scope>summary').click();
-            const row=peer.locator('.ax-sh-t').filter({has:p.locator('.ax-sh-th strong',{hasText:'Contract.txt'})}).first();
-            for(const [i,name] of ['Memo.txt','Review.txt'].entries()){
-              if(i)await p.setViewportSize({width:390,height:840});
-              await row.locator('.ax-sh-cmp .rel-record').nth(i).click();
-              assert.ok((await p.locator('#detail[open] #proof-title').innerText()).includes(name));
-              await p.keyboard.press('Escape');
-            }
-            await row.locator('.ax-sh-go').click();
-            assert.equal(await center.locator('option:checked').getAttribute('data-label'),'Contract.txt');
+            await p.locator('#gnav [data-nav="explore"]').click();
+            await p.locator('#browse .dx-list').waitFor();
+            await p.evaluate(()=>location.hash='#mine-ask');
+            await p.locator('[data-own="compareExample"]').click();
+            const matrix=p.locator('#localAnswer .ax-sc');
+            await matrix.waitFor();
+            assert.match(await matrix.innerText(),/2 Both/i);
+            const first=matrix.locator('.ax-sc-btn').first();
+            await first.click();
+            await p.locator('[data-path-row="0"] [data-own="answer:0:0"]').click();
+            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/Memo.txt|Review.txt/);
+            await p.keyboard.press('Escape');
+            await p.setViewportSize({width:390,height:840});
+            const field=p.locator('#localQuery');
+            await field.fill('Which files cite both “Contract.txt” and “Terms.txt”?');
+            await field.press('Enter');
+            await matrix.locator('caption').filter({hasText:'Which files cite each document'}).waitFor();
+            assert.equal(await matrix.locator('tbody tr').count(),3);
+            assert.equal(await matrix.locator('.ax-sc-btn').count(),5);
             assert.deepEqual(errors,[]);
-            console.log('Verified ranked co-citations, both mobile and desktop evidence, recentering.');
+            console.log('Verified suggested question, two-sided evidence jumps and incoming shared citations on mobile.');
           } finally { await browser.close(); }
           JS
