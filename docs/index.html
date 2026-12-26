@@ -15444,16 +15444,28 @@ function referencePassages(row,files,valid){
 // Only consume an entire relationship question. A phrase search or extra
 // condition must never silently become a different investigation.
 function askRouteQuery(question) {
- const q=String(question).trim().replace(/[?？]$/u,'').trim();
- const names=q.match(/^(?:how (?:is|are)|is|are)\s+("[^"]+"|“[^”]+”|.+?)\s+(?:connected|linked|related)\s+to\s+(.+)$/iu) ||
-   q.match(/^(?:what (?:connects|links)|(?:show |trace )?(?:the )?(?:relationship|connection|links?|path) between|how are)\s+("[^"]+"|“[^”]+”|.+?)\s+and\s+(.+?)(?:\s+(?:connected|linked|related))?$/iu);
+ const text=String(question).trim().replace(/[?？]$/u,'').trim();
+ if(/[\0\r\n]/.test(text))return null;
+ const literals=typeof module!=='undefined'&&module.exports?require('../intelligence/passages.js').scanLiterals:scanLiterals;
+ const spans=literals(text);
+ if(!spans||spans.length>2)return null;
+ // Protect filename punctuation and words like "and" from the question grammar.
+ let q='',offset=0;
+ for(const [i,span] of spans.entries()){
+  q+=text.slice(offset,span.index)+'\0'+i;
+  offset=span.end;
+ }
+ q+=text.slice(offset);
+ const names=q.match(/^(?:how (?:is|are)|is|are)\s+(.+?)\s+(?:connected|linked|related)\s+to\s+(.+)$/iu) ||
+   q.match(/^(?:what (?:connects|links)|(?:show |trace )?(?:the )?(?:relationship|connection|links?|path) between|how are)\s+(.+?)\s+and\s+(.+?)(?:\s+(?:connected|linked|related))?$/iu);
  if(!names)return null;
  const pair=names.slice(1).map(v=>{
-  const quoted=v.trim().match(/^(?:"([^"]+)"|“([^”]+)”)$/u);
-  if(quoted)return quoted[1]||quoted[2];
-  return /^[^"“”]+\.[\p{L}\d]{1,16}$/u.test(v.trim())?v.trim():null;
+  const value=v.trim();
+  if(/^\0[01]$/.test(value))return spans[Number(value[1])].value;
+  if(/\s+(?:and|or)\s+/iu.test(value)&&/\.[\p{L}\d]{1,16}\s+(?:and|or)\s+/iu.test(value))return null;
+  return /^[^\0"“”]+\.[\p{L}\d]{1,16}$/u.test(value)?value:null;
  });
- return pair.every(Boolean)?pair:null;
+ return pair.every(v=>v&&v.trim())?pair:null;
 }
 
 // Keep the chosen endpoints separate from the universe of files searched.
@@ -15632,9 +15644,12 @@ function askRouteSuggestion(files,links,valid){
  }
  const label=f=>names.get(key(f.file.name))===1?f.file.name:f.path;
  function question(a,b){
-  if(!b||a===b||/["“”\r\n]/u.test(label(a)+label(b)))return '';
-  const q='What connects "'+label(a)+'" and "'+label(b)+'"?';
-  return q.length<=200?q:'';
+  if(!b||a===b)return '';
+  const quote=typeof module!=='undefined'&&module.exports?require('../intelligence/passages.js').quoteSearchTerm:quoteSearchTerm;
+  const q='What connects '+quote(label(a))+' and '+quote(label(b))+'?';
+  if(q.length>200)return '';
+  const pair=askRouteQuery(q);
+  return pair&&pair[0]===label(a)&&pair[1]===label(b)?q:'';
  }
  for(const [a,b] of edges){const q=question(a,out.get(b));if(q)return q}
  for(const [a,b] of edges){const q=question(a,b);if(q)return q}
@@ -16823,8 +16838,10 @@ function showPersonalAsk(chosenEndpoints=null){
   const sources=row.hits.map((hit,j)=>{
    const f=byFileId.get(hit.id);
    const place=f&&(sourcePosition(f,hit.start,hit.end)||(row.unit==='row'&&hit.row&&hit.column?'Row '+hit.row+' · '+hit.column:''));
-   if(f&&intent.k==='route'&&row.kind==='reference'&&hit.end>hit.start&&row.hits.length>2)
-    return button('answer:'+(first+i)+':'+j,'Mention '+(j+1)+' · '+h(f.path)+(place?' · '+h(place):''));
+   if(f&&intent.k==='route'&&row.kind==='reference'&&mapName){
+    const caption=hit.end>hit.start?(row.hits.length>2?'Mention '+(j+1):'Open mention'):'Referenced file';
+    return button('answer:'+(first+i)+':'+j,caption+' · '+h(mapName(f))+(place&&hit.end>hit.start?' · '+h(place):''));
+   }
    if(hit.subject){
     if(!pairedDeadlineLive(f,hit))return '';
     return '<span><bdi>'+h(f.path)+'</bdi> '+
@@ -34772,7 +34789,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-route-choices-1';
+  const expectedRelease = 'ask-quoted-route-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -299,3 +299,5 @@ In an investigation of one inventory, ask `Storage by file type owned by "Financ
 **How are two files connected?** In **Find a file**, choose **Trace** beside a result to follow the shortest chain of mentions in either direction from the selected file. Check each passage and its direction. **No path shown** means the current map has no connecting chain.
 
 **Choose the right copy in Ask.** Ask what connects two filenames. If more than one file matches, compare how many files mention each copy and how many it mentions. When the other file is known, Ask shows the shortest distance through checked mentions in either direction. Inspect the exact location or open the file before choosing. Missing links can reflect incomplete coverage. Expand **Full filenames and folders** in the answer to check each file.
+
+**Trace names with punctuation.** Try “What connects «Research and Design.txt» and 「Plan.txt」?” with your own files. Keep each full filename inside its quotes. **Open mention** takes you to the passage, while **Referenced file** opens the file it names.
