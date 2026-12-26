@@ -277,3 +277,5 @@ Move previews keep links between added files available for review, even when no 
 **Compare destinations** in an Atlas move preview to see which Windows, macOS and Linux naming rules affect your proposed files. Inspect flagged paths, choose a destination and enter a copy window capacity to plan the order. If another investigation is open, confirm before replacing it. These checks do not test permissions or free space, and no files are copied.
 
 In **Data Atlas**, choose a file to see which files mention it and which files it mentions. Long names are shortened for display. Select **File details** for the full name and location. Amber arrows point into the selected file and turquoise arrows point out. Open a mention to check the original passage before treating a reference as a dependency.
+
+For busy maps, Atlas shows up to five files on each side first, ranked by mentions in the displayed evidence. Expand either side to see the remaining connections and open their source passages.

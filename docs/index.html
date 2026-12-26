@@ -3465,6 +3465,26 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 
 .rel-lens .rel-stage details.ax-id>summary,.rel-lens .rel-stage details.ax-id>summary .ax-id-short{color:var(--ax-ink,#d9f4ef)}
 
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest{margin:8px 0 0;min-width:0;background:transparent;border:none;padding:0}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary{position:relative;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:0 var(--mr,0) 0 var(--ml,0);min-height:32px;padding:4px 10px;border:1px dashed var(--c);border-radius:10px;background:rgba(9,32,42,.55);color:var(--c);font-size:12px;font-weight:600;cursor:pointer;box-sizing:border-box}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary::-webkit-details-marker{display:none}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary::before{content:'▸';display:inline-block;transition:transform .15s}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest[open]>summary::before{transform:rotate(90deg)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary:is(:hover,:focus-visible){border-style:solid;background:var(--ax-card)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary>small{font-size:11px;font-weight:400;color:inherit;opacity:.75}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest:not([open]) .ax-rest-hide,.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest[open] .ax-rest-show{display:none}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>.ax-list-rest{margin-top:8px}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank:has(>.ax-rest)>.ax-list>.ax-peer:last-child>.ax-wire::before{bottom:-4px}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-list-rest>.ax-peer:first-child>.ax-wire::before{top:-4px}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-wire.ax-wire-rest{background-image:repeating-linear-gradient(90deg,var(--c) 0 3px,transparent 3px 6px)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-wire.ax-wire-rest::after{display:none}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-rest:not([open])>summary>.ax-wire-rest::before{bottom:calc(50% - 1px)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub):has(>.rel-bank>.ax-rest[open]){align-items:start}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub):has(>.rel-bank>.ax-rest[open])>.ax-hub{position:sticky;top:82px;align-self:start;z-index:1}
+@container relmap (max-width:680px){.rel-lens .rel-stage:has(>.ax-hub.rel-hub):has(>.rel-bank>.ax-rest[open])>.ax-hub{position:relative;top:auto}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary{margin:0}}
+@media (prefers-reduced-motion:reduce){.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary::before{transition:none}}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -33469,20 +33489,24 @@ function axPeers(edges,id,left){
 function neighborhoodView(nodes,edges,id,kind){
  const esc=relationshipEscape,by=new Map(nodes.map(n=>[n.id,n])),demo=kind==='demo',center=by.get(id);
  if(!center)return '';
- const model=atlasContext(nodes,edges,id,kind),noun=demo?'source':'file',key=v=>esc(String(v));
+ const model=atlasContext(nodes,edges,id,kind),noun=demo?'source':'file',key=v=>esc(String(v)),PEEK=5;
  const label=n=>esc(atlasLabel(n,nodes));
  const type=n=>demo?'':esc(n.name.match(/\.([a-z0-9]{1,8})$/i)?.[1].toUpperCase()||'File');
  const plural=(n,w)=>n+' '+w+(n===1?'':'s');
  const ins=axPeers(edges,id,true),outs=axPeers(edges,id,false);
+ const row=([k,links])=>{
+  const node=by.get(k),both=model.mutual.includes(k),m=links.length,note=[type(node),both?'↔ both ways':''].filter(Boolean).join(' · ');
+  return '<div class="rel-peer ax-peer'+(both?' ax-both':'')+'"><button type="button" data-shift="'+key(k)+'" title="'+esc(node.name+' · '+node.detail)+'" aria-label="'+esc('Center on '+node.name)+'"><bdi>'+label(node)+'</bdi>'+(note?'<small>'+note+'</small>':'')+'</button><i class="ax-wire" aria-hidden="true"></i>'+
+   '<details class="ax-proof"><summary>'+plural(m,'mention')+'</summary>'+links.map((x,j)=>relProofButton(x,kind,m>1?' '+(j+1):'')).join('')+'</details>'+atlasIdentity(node)+'</div>';
+ };
  function side(list,left){
   const n=list.length;
   if(!n)return '<div class="ax-empty ax-empty-'+(left?'in':'out')+'">'+(left?(demo?'No sources lead here':'No file cites this'):(demo?'No onward leads':'Names no other files'))+'</div>';
   const head=left?(demo?'Reached from '+plural(n,'source'):'Cited by '+plural(n,'file')):(demo?'Leads to '+plural(n,'source'):'Names '+plural(n,'file'));
-  return '<div tabindex="-1" class="rel-bank '+(left?'rel-in':'rel-out')+'"><strong>'+head+'</strong><div class="rel-branches ax-list">'+list.map(([k,links])=>{
-   const node=by.get(k),both=model.mutual.includes(k),m=links.length,note=[type(node),both?'↔ both ways':''].filter(Boolean).join(' · ');
-   return '<div class="rel-peer ax-peer'+(both?' ax-both':'')+'"><button type="button" data-shift="'+key(k)+'" title="'+esc(node.name+' · '+node.detail)+'" aria-label="'+esc('Center on '+node.name)+'"><bdi>'+label(node)+'</bdi>'+(note?'<small>'+note+'</small>':'')+'</button><i class="ax-wire" aria-hidden="true"></i>'+
-    '<details class="ax-proof"><summary>'+plural(m,'mention')+'</summary>'+links.map((x,j)=>relProofButton(x,kind,m>1?' '+(j+1):'')).join('')+'</details>'+atlasIdentity(node)+'</div>';
-  }).join('')+'</div></div>';
+  const rest=list.slice(PEEK),r=rest.length;
+  const more=left?(demo?(r===1?'more source leads here':'more sources lead here'):(r===1?'more file cites this':'more files cite this')):(demo?'more onward '+(r===1?'source':'sources'):'more named '+(r===1?'file':'files'));
+  const tail=r?'<details class="ax-rest"><summary><i class="ax-wire ax-wire-rest" aria-hidden="true"></i><span><span class="ax-rest-show">Show</span><span class="ax-rest-hide">Hide</span> <b>'+r+'</b> '+more+'</span><small>'+esc('Top '+PEEK+' shown · ranked by mentions')+'</small></summary><div class="rel-branches ax-list ax-list-rest">'+rest.map(row).join('')+'</div></details>':'';
+  return '<div tabindex="-1" class="rel-bank '+(left?'rel-in':'rel-out')+'"><strong>'+head+'</strong><div class="rel-branches ax-list">'+list.slice(0,PEEK).map(row).join('')+'</div>'+tail+'</div>';
  }
  const jump=(dir,n,text)=>'<button type="button" data-atlas-jump="'+dir+'"'+(n?'':' disabled')+'>'+text+'</button>';
  const hub='<div class="rel-hub ax-hub">'+(ins.length?'<i class="ax-trunk ax-trunk-in" aria-hidden="true"></i>':'')+(outs.length?'<i class="ax-trunk ax-trunk-out" aria-hidden="true"></i>':'')+
@@ -33951,7 +33975,7 @@ function navigateNeighborhood(event){
   event.preventDefault();open.click();open.focus({preventScroll:true});return;
  }
  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key)||!stage.querySelector(':scope>.rel-hub'))return;
- const reachable=el=>!el.disabled&&(el.tagName==='SUMMARY'||!el.closest('details:not([open])'));
+ const reachable=el=>!el.disabled&&!(el.tagName==='SUMMARY'?el.parentElement.parentElement:el).closest('details:not([open])');
  const columns=Array.from(stage.querySelectorAll(':scope>.rel-bank,:scope>.rel-hub,:scope>.rel-ring'),c=>Array.from(c.querySelectorAll('button,summary')).filter(reachable)).filter(c=>c.length);
  const col=columns.findIndex(c=>c.includes(event.target));
  if(col<0)return;
@@ -34081,7 +34105,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-compact-map-2';
+  const expectedRelease = 'atlas-branch-focus-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
