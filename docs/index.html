@@ -5964,6 +5964,19 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .out-impact li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .out-impact li div{flex:1 1 14rem;overflow-wrap:anywhere}
 .out-impact li small{display:block}
+
+.mvb{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;color:var(--ink);font-size:13px;line-height:1.4}.mvb-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.mvb-title{font-size:14px;font-weight:600}.mvb-tag{border:1px dashed var(--line);border-radius:999px;padding:0 8px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.mvb-acts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.mvb-note{color:var(--muted);margin:4px 0 8px;font-size:12px}.mvb-meter{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;margin:6px 0}.mvb-lbl{color:var(--muted);font-size:12px}.mvb-track{height:8px;border-radius:4px;background:var(--line);overflow:hidden;min-width:60px}.mvb-fill{display:block;height:100%;background:var(--ink);opacity:.35}.mvb-fill.mvb-now{opacity:.75}.mvb-num{font-variant-numeric:tabular-nums;text-align:right;min-width:3ch}.mvb-delta{font-weight:600;margin:2px 0 6px}.mvb-sub{font-size:12px;font-weight:600;color:var(--muted);margin:8px 0 2px}.mvb-key{font-weight:400;margin-left:6px}.mvb-list{list-style:none;margin:2px 0;padding:0}.mvb-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:5px 0;border-top:1px solid var(--line)}.mvb-name{flex:1 1 12em;min-width:0;overflow-wrap:anywhere}.mvb-eff,.mvb-size{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.mvb-btn{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:2px 10px;min-height:28px;cursor:pointer}.mvb-btn:hover{border-color:var(--ink)}.mvb-btn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}.mvb-more>summary{cursor:pointer;color:var(--muted);font-size:12px;padding:4px 0}.mvb-more>summary:focus-visible{outline:2px solid var(--ink);outline-offset:1px}@media (max-width:480px){.mvb-acts{margin-left:0;width:100%}.mvb-btn{min-height:32px}}
+.mvb .mvb-eff{white-space:normal;font-size:13px}.mvb .mvb-name{white-space:normal}.mvb .mvb-row{min-width:0}.mvb .mvb-btn{min-height:36px}
+
+[data-move-preview]{min-width:0;max-width:100%;overflow-wrap:anywhere}
+[data-move-preview]:empty{display:none}
+.mvb-proof{margin:6px 0;color:var(--ink);font-size:.9rem}
+.mvb-proof summary{cursor:pointer;font-weight:600}
+.mvb-proof ul{list-style:none;padding:0;margin:6px 0}
+.mvb-proof li{padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-bottom:1px solid var(--line)}
+.mvb-proof li small{grid-column:1;color:var(--muted);white-space:normal}
+.mvb-proof li button{grid-area:1/2/3/3;align-self:center}
+@media(max-width:680px){.mvb-proof li{display:flex;flex-direction:column;align-items:start}.mvb-proof li button{align-self:start}}
 </style></head>
 <body class="starting simple"><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#start" aria-label="GENOME home"><img src="genome.svg" alt=""><span>GENOME</span></a><button type="button" class="gnav-toggle" id="gnavToggle" aria-expanded="false" aria-controls="gnav"><span class="gnav-burger" aria-hidden="true"></span><span class="gnav-toggle-label">Menu</span><span class="gnav-current" id="gnavCurrent"></span></button><nav id="gnav" class="gnav" aria-label="Explore GENOME"></nav><div class="asidefoot" id="activeSpace"></div></aside>
 <div class="workspace"><header><a class="wordmark" href="#start"><img alt="" src="genome.svg"> GENOME</a><button id="railSize" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="gnav" aria-expanded="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg></button><div class="switcher" role="group" aria-label="Switch workspace"><a href="#demo">Demo workspace</a><a href="#mine">My workspace</a></div><div id="spaceTools"><button id="spaceFind" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"></button><button id="spaceAsk" type="button">Ask GENOME</button><button id="spaceConnect" type="button">Connections</button></div><a href="#download" class="download">Download GENOME</a></header>
@@ -9748,7 +9761,7 @@ function download(id){
   <small>${['Apple M-series','Intel or AMD','Arm processor'][i]}</small>
   <h3>${r.platform} · ${r.arch}</h3>
   <a class="dlGet" href="${r.url}">Download ${r.arch} .${r.file.split('.').pop()}</a>
-  <p>${r.size} MB installer · about ${r.gb} GB during setup</p>
+  <p>${r.size} MB installer · about ${r.gb} GB to download during setup</p>
   <p>Full first launch remains unverified. If blocked, keep security settings enabled and <a href="#mine">open GENOME in the browser</a>.</p>
   <details><summary>Verify download and review terms</summary><p>${r.file} · SHA-256</p><code>${r.sha}</code>
   <p><a href="${base}SHA256SUMS.txt">Checksums</a> · <a href="${base}EVALUATION-LICENSE.md">Terms</a> · <a href="${base}THIRD-PARTY-NOTICES.md">Notices</a> · <a href="${r.tagURL}">Release and sources</a></p></details></article>`;
@@ -9781,6 +9794,8 @@ function download(id){
  <details><summary>Installation and restart</summary><p>Open the matching installer. Setup downloads WSL from Microsoft and Ubuntu from Canonical if needed. If Windows requests a restart, restart normally and reopen the same installer. Open GENOME from Start.</p></details></section>
  <section class="dlPlatform" data-os="mac" tabindex="-1"><h2>macOS</h2>
  <p>Requires macOS 13 or later and an Apple M-series chip. Check Apple menu → About This Mac. Intel Macs can <a href="#mine">use the browser edition</a>.</p>
+ <p><strong>Fresh setup requires 28.19 GiB free (30.27 GB).</strong> This includes space to unpack the download and prepare the private virtual machine. Actual disk use varies.</p>
+ <p>For local search and Data Atlas, <a href="#mine">open the browser workspace</a> without the virtual machine or AI downloads.</p>
  ${nativeBuild(0)}
  <p>Open the disk image, drag GENOME to Applications and open it there. This evaluation preview has an ad hoc signature, without Apple Developer ID signing or notarization.</p></section>
  <section class="dlInfo" data-os="other" tabindex="-1"><h2>Browser app · All platforms</h2>
@@ -19870,7 +19885,80 @@ function folderImpact(edges,selected){
  }
  return {direct,indirect,citing:outside.size,mentioned:outbound.size};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={folderImpact};
+function moveBoundary(edges, base, extra, files) {
+  const isId = (v) => Number.isSafeInteger(v) && v > 0;
+  const isObj = (v) => v !== null && typeof v === 'object';
+  if (!Array.isArray(edges) || !(base instanceof Set) || !(extra instanceof Set) || !(files instanceof Map)) return null;
+  for (const id of base) if (!isId(id)) return null;
+  for (const id of extra) if (!isId(id) || base.has(id)) return null;
+  for (const [key, entry] of files) if (!isId(key) || !isObj(entry) || entry.id !== key) return null;
+  const pairs = new Map();
+  for (let pos = 0; pos < edges.length; pos++) {
+    const edge = edges[pos];
+    if (!isObj(edge) || !isObj(edge.from) || !isObj(edge.to)) return null;
+    const a = edge.from.id;
+    const b = edge.to.id;
+    if (!isId(a) || !isId(b) || !Number.isSafeInteger(edge.index) || edge.index < 0) return null;
+    if (a === b) continue;
+    const key = a + '>' + b;
+    const cur = pairs.get(key);
+    if (!cur || edge.index < cur.edge.index) pairs.set(key, { a, b, edge, pos });
+  }
+  const proposed = new Set(base);
+  for (const id of extra) proposed.add(id);
+  let before = 0;
+  let after = 0;
+  const internal = [];
+  const newLinks = [];
+  const stats = new Map();
+  for (const p of pairs.values()) {
+    const crossBefore = base.has(p.a) !== base.has(p.b);
+    const crossAfter = proposed.has(p.a) !== proposed.has(p.b);
+    if (crossBefore) before++;
+    if (crossAfter) {
+      after++;
+      const out = proposed.has(p.a) ? p.b : p.a;
+      const s = stats.get(out);
+      if (s) s.close++;
+      else stats.set(out, { close: 1, open: 0 });
+    }
+    if (crossBefore && !crossAfter) internal.push(p);
+    if (crossAfter && !crossBefore) newLinks.push(p);
+  }
+  for (const p of pairs.values()) {
+    if (proposed.has(p.a) || proposed.has(p.b)) continue;
+    const sa = stats.get(p.a);
+    if (sa) sa.open++;
+    const sb = stats.get(p.b);
+    if (sb) sb.open++;
+  }
+  const candidates = [];
+  for (const [id, s] of stats) candidates.push({ id, close: s.close, open: s.open, after: after - s.close + s.open });
+  candidates.sort((x, y) => (y.close - y.open) - (x.close - x.open) || y.close - x.close || x.id - y.id);
+  const byIndex = (x, y) => x.edge.index - y.edge.index || x.pos - y.pos;
+  internal.sort(byIndex);
+  newLinks.sort(byIndex);
+  let bytes = 0n;
+  for (const id of extra) {
+    const entry = files.get(id);
+    const size = entry ? entry.size : undefined;
+    if (typeof size === 'bigint' && size >= 0n) bytes += size;
+    else if (Number.isSafeInteger(size) && size >= 0) bytes += BigInt(size);
+    else if (typeof size === 'string' && /^[0-9]+$/.test(size)) bytes += BigInt(size);
+    else { bytes = null; break; }
+  }
+  return {
+    before,
+    after,
+    added: [...extra],
+    bytes,
+    candidates,
+    internal: internal.map((p) => p.edge),
+    newLinks: newLinks.map((p) => p.edge)
+  };
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={folderImpact,moveBoundary};
 
 function outsideViewControl(list){
  if(!visibleSearch||!list.length||list.length===items.length||session||inspector||!dateIndex)return '';
@@ -19892,6 +19980,50 @@ function outsideImpactView(model,files,esc,prefix){
   '</div><p>Check citing files for paths that may need updating. A filename mention alone does not prove an application would break.</p>'+
   (rows?'<details><summary>Follow indirect references ('+indirect.length+')</summary><p>Each route follows named references toward this view. Open it in Ask to check every step.</p><ul>'+rows+'</ul></details>':'')+'</section>';
 }
+function moveBoundaryView(model,files,prefix,esc,fmt){
+const m=model||{},added=Array.isArray(m.added)?m.added:[],num=v=>{const x=Number(v);return Number.isFinite(x)?x:0},before=num(m.before),after=num(m.after);
+if(!before&&!added.length)return'';
+const e=v=>esc(String(v)),info=id=>(files&&typeof files.get==='function'&&files.get(id))||{},nm=id=>{const f=info(id);return(f.file&&f.file.name)||f.path||String(id)},pt=id=>info(id).path||nm(id),own=(a,id)=>e(prefix+a+':'+id);
+const MAX=BigInt(Number.MAX_SAFE_INTEGER),sz=(v,u)=>typeof v==='bigint'?(v>=BigInt(0)&&v<=MAX?e(fmt(Number(v))):e(v)+' B'):(typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?e(fmt(v)):u);
+const counts=new Map();for(const id of [...added,...(m.candidates||[]).map(c=>c.id)])counts.set(nm(id),(counts.get(nm(id))||0)+1);
+const display=id=>counts.get(nm(id))>1?pt(id)+' · #'+id:nm(id);
+const d=after-before,delta=d<0?`${e(-d)} fewer crossing`:d>0?`${e(d)} more crossing`:'No change',max=Math.max(before,after,1),w=v=>Math.round(Math.max(0,v)/max*100);
+const bar=(l,v,c)=>`<span class="mvb-lbl">${l}</span><span class="mvb-track"><span class="mvb-fill${c}" style="width:${w(v)}%"></span></span><span class="mvb-num">${e(v)}</span>`;
+const has=new Set(added),cands=(Array.isArray(m.candidates)?m.candidates:[]).filter(c=>c&&!has.has(c.id));
+const row=c=>`<li class="mvb-row"><span class="mvb-name" title="${e(pt(c.id))}">${e(display(c.id))}</span><span class="mvb-eff" >${e(num(c.close))} inside · ${e(num(c.open))} new · ${e(num(c.after))} crossing</span><button type="button" class="mvb-btn" data-own="${own('Try',c.id)}" aria-label="Try including ${e(display(c.id))}">Try</button></li>`;
+const top=cands.slice(0,3),rest=cands.slice(3);
+const sug=cands.length?`<p class="mvb-sub">Try including another file</p><ul class="mvb-list">${top.map(row).join('')}</ul>${rest.length?`<details class="mvb-more"><summary>${e(rest.length)} more</summary><ul class="mvb-list">${rest.map(row).join('')}</ul></details>`:''}`:'<p class="mvb-sub">No other files linked across this selection in the checked previews.</p>';
+const acts=added.length?`<div class="mvb-acts"><button type="button" class="mvb-btn" data-own="${own('Undo',0)}">Undo</button><button type="button" class="mvb-btn" data-own="${own('Reset',0)}">Reset</button></div>`:'';
+const add=added.length?`<details class="mvb-more"><summary>Included in preview (${e(added.length)}) · ${sz(m.bytes,'size unknown')} logical</summary><ul class="mvb-list">${added.map(id=>`<li class="mvb-row"><span class="mvb-name" title="${e(pt(id))}">${e(display(id))}</span><span class="mvb-size">${sz(info(id).size,'?')}</span></li>`).join('')}</ul></details>`:'';
+return `<section class="mvb" aria-label="Move boundary preview"><div class="mvb-head"><strong class="mvb-title">Links across the move</strong><span class="mvb-tag">Preview only</span>${acts}</div><p class="mvb-note">Count of file references between the group and other loaded files. No files move.</p><div class="mvb-meter" role="img" aria-label="Crossing links: ${e(before)} current, ${e(after)} proposed">${bar('Current',before,' mvb-now')}${bar('Proposed',after,'')}</div><p class="mvb-delta">${delta}</p>${add}${sug}</section>`;
+}
+function paintMovePreview(panel,review,files,prefix,extras,refocus){
+ if(review.edges.some(e=>!files.has(e.from.id)||!files.has(e.to.id))||[...extras].some(id=>!files.has(id)))return false;
+ const scenario=moveBoundary(review.edges,review.ids,extras,files);
+ if(!scenario)return false;
+ const box=panel.querySelector('[data-move-preview]');
+ if(!box)return false;
+ const proof=(links,title)=>{
+  if(!links.length)return '';
+  return '<details class="mvb-proof"><summary>'+h(title)+' ('+links.length+')</summary><ul>'+
+   links.map(edge=>{
+    const from=files.get(edge.from.id),to=files.get(edge.to.id);
+    const name=f=>'<bdi title="'+h(f.path)+'">'+h(f.file.name)+'</bdi>';
+    return '<li><div>'+name(from)+' mentions '+name(to)+'</div>'+
+     '<small>'+h(from.path)+' → '+h(to.path)+'</small>'+
+     button(prefix+'Proof:'+edge.index,'Read mention','secondary')+'</li>';
+   }).join('')+'</ul></details>';
+ };
+ review.preview=scenario;
+ box.innerHTML=moveBoundaryView(scenario,files,prefix,h,fmt)+
+  proof(scenario.newLinks,'New links to check')+proof(scenario.internal,'Links now inside the group');
+ if(refocus){
+  const point=box.querySelector('[data-own^="'+prefix+'Undo:"], [data-own^="'+prefix+'Try:"]')||box;
+  point.focus({preventScroll:true});
+  box.scrollIntoView({block:'nearest'});
+ }
+ return true;
+}
 function outsideReferences(what,key){
  if(session||inspector||!dateIndex)return;
  const study=what.startsWith('dxCross'),prefix=study?'dxCross':'dxOutside';
@@ -19904,8 +20036,9 @@ function outsideReferences(what,key){
  if(!action){
   const edges=scopedLinks(files),model=folderImpact(edges,ids);
   const participants=new Set(edges.flatMap(e=>[e.from.id,e.to.id]));
-  panel.review={scan:captureLinkScan(items,participants),source:referenceHits,ids:new Set(ids),model};
-  panel.innerHTML=outsideImpactView(model,files,h,prefix)+boundaryView(model.direct,ids,h,prefix);
+  panel.review={scan:captureLinkScan(items,participants),source:referenceHits,ids:new Set(ids),model,edges};
+  panel.innerHTML=outsideImpactView(model,files,h,prefix)+'<div data-move-preview tabindex="-1"></div>'+boundaryView(model.direct,ids,h,prefix);
+  paintMovePreview(panel,panel.review,files,prefix,new Set(),false);
   directoryFocus(panel);return;
  }
  const review=panel.review;
@@ -19916,6 +20049,29 @@ function outsideReferences(what,key){
  };
  if(!currentLinkScan(review.scan,items)||review.source!==referenceHits||review.ids.size!==ids.size||
     [...ids].some(id=>!review.ids.has(id)))return stale();
+ if(['Try','Undo','Reset','Proof'].includes(action)){
+  const preview=review.preview;
+  if(!preview)return;
+  const id=Number(key);
+  if(!Number.isSafeInteger(id))return;
+  if(action==='Proof'){
+   const pair=preview.newLinks.concat(preview.internal).find(e=>e.index===id);
+   if(!pair)return;
+   const witness=referencePassages(referenceHits[id],files,validMentionRange);
+   if(!witness||witness.from.id!==pair.from.id||witness.to.id!==pair.to.id)return stale();
+   return openFile(witness.from,witness.mentions[0],undefined,new Set([pair.from.id,pair.to.id]));
+  }
+  const proposed=new Set(preview.added);
+  if(action==='Try'){
+   if(!preview.candidates.some(entry=>entry.id===id))return;
+   proposed.add(id);
+  }else{
+   if(id!==0||!proposed.size)return;
+   if(action==='Undo')proposed.delete(preview.added.at(-1));else proposed.clear();
+  }
+  if(!paintMovePreview(panel,review,files,prefix,proposed,true))return stale();
+  return;
+ }
  let path;
  if(action==='Trail'){
   path=review.model.indirect[Number(key)]?.path;
@@ -29497,7 +29653,7 @@ function directoryAction(what,key,x,action=''){
   answerPage=Math.floor(index/8);showPersonalAsk();directoryFocus(one('gdmp-date-'+index));return
  }
  if(['dxIds','dxIdPage','dxIdLeft','dxIdRight'].includes(what))return actOnTables(what,key);
- if(/^dx(?:Outside|Cross)(?:Pair|Mention|Trail)?$/.test(what))return outsideReferences(what,key);
+ if(/^dx(?:Outside|Cross)(?:Pair|Mention|Trail|Try|Undo|Reset|Proof)?$/.test(what))return outsideReferences(what,key);
  if(what==='dxChain'){
   if(!studyOpen||session||inspector||!['fwd','rev'].includes(key))return;
   const start=Number(one('dxTraceStart')?.value||NaN),end=Number(one('dxTraceEnd')?.value||NaN);
@@ -33496,7 +33652,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-pane-56788ccdc16106f9';
+  const expectedRelease = 'atlas-pane-7833a477e532f89b';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

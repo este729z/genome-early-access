@@ -29,9 +29,11 @@
 
 [Open your workspace](https://este729z.github.io/genome-early-access/#mine) and choose a folder or a few documents. Your selection stays in this tab. Clearing the workspace leaves the originals alone.
 
-- **Find what takes up space.** In **Storage explorer**, switch between file types and folders. Select **Modified** to group files by the year they last changed. Use **Inside each folder** to drill into subfolders. Choose a bar, slice or heatmap cell to inspect the files or ask about that group.
+**Home** shows a summary and suggested next steps. Choose **Explorer**, **Data Atlas**, **Ask GENOME** or **Analytics** in the sidebar to open one view at a time. On a phone, use **Menu**. Switching views keeps your selection in this tab.
+
+- **Find what takes up space.** Open **Analytics**. In **Storage explorer**, switch between file types and folders. Select **Modified** to group files by the year they last changed. Use **Inside each folder** to drill into subfolders. Choose a bar, slice or heatmap cell to inspect the files or ask about that group.
 - **Ask about just one folder.** Choose a folder in Explorer, filter the results and select **Ask about** with the file count. Try `Show deadlines` or `Find "renewal"`. Open the source to check your answer, or investigate the matching files together.
-- **Follow a reference.** Select a file in the relationship map to see direct and indirect links. Open the highlighted reference to verify the passage. In a personal map, choose **Trace paths**, then **Ask about these files** on a route to review the exact chain, read the cited passages and ask follow-ups within those files.
+- **Follow a reference.** Open **Data Atlas** for a full-width map. Use **Folders** or **Details** to open a panel, then press **Escape** to close it. Select a file in the relationship map to see direct and indirect links. Open the highlighted reference to verify the passage. In a personal map, choose **Trace paths**, then **Ask about these files** on a route to review the exact chain, read the cited passages and ask follow-ups within those files.
 - **Explore AI uses.** Select files in Explorer to see suggested pilots and the passages behind them. Compare your trial times and errors with manual work, then enter costs to estimate how many tasks would cover them in the first year.
 
 [Browse connections](https://este729z.github.io/genome-early-access/#connections) · [Browser guide](GUIDE.md) · [Supported formats and connections](GUIDE.md#connect-a-source)
@@ -93,7 +95,7 @@ The desktop app adds direct storage connections, saved assessments and local AI 
 | --- | --- |
 | Ubuntu 24.04 Desktop · Intel or AMD | **Download [x64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb) .deb** · 3.87 MB installer · 4.91 GB first launch · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) |
 | Ubuntu 24.04 Desktop · Arm | **Download [ARM64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb) .deb** · 3.60 MB installer · 4.89 GB first launch · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1) |
-| macOS · Apple Silicon | **[Download Apple Silicon .dmg](https://github.com/este729z/genome-early-access/releases/download/early-access-macos-arm64-1/GENOME-macOS-AppleSilicon.dmg)** · 3.47 MB installer · ~5.80 GB setup · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-macos-arm64-1) |
+| macOS · Apple Silicon | **[Download Apple Silicon .dmg](https://github.com/este729z/genome-early-access/releases/download/early-access-macos-arm64-1/GENOME-macOS-AppleSilicon.dmg)** · 3.47 MB installer · 5.80 GB download on first launch · **28.19 GiB free required for fresh setup** · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-macos-arm64-1) |
 | Windows · x64 | **[Download x64 .exe](https://github.com/este729z/genome-early-access/releases/download/early-access-windows-x64-1/GENOME-Windows-x64.exe)** · 7.04 MB installer · ~5.53 GB setup · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-x64-1) |
 | Windows · ARM64 | **[Download ARM64 .exe](https://github.com/este729z/genome-early-access/releases/download/early-access-windows-arm64-1/GENOME-Windows-ARM64.exe)** · 6.41 MB installer · ~5.57 GB setup · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-arm64-1) |
 
@@ -152,3 +154,15 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 **Read Data Atlas.** The selected file sits between files that cite it and files it names. The compact map previews up to three files per side, ordered by captured mentions. Choose a count to jump to the full list, or open **Which files are cited most?** to see what to review before making changes. Each citing file counts once, even if it mentions the same document repeatedly. Select a name to refocus, a quote for evidence or **Trace paths** for indirect links.
 
 In **Trace paths**, follow the arrows to distinguish a chain of references from two files mentioning the same source. Select a step to jump to the supporting records. Repeated mentions expand separately for each direction.
+
+**Ask about a path.** Ask “What connects "A.txt" and "B.txt"?” using your filenames, or choose **Ask about these files** in Trace paths. If there is no directed chain or immediate shared reference, Ask can follow a longer path in either direction using the same links as Atlas. Select a link to check who mentions whom. Mentions alone do not prove dependency.
+
+When several shortest paths connect two items, **Trace paths** counts all of them, including paths beyond the first six examples. Check which links appear on every shortest path, then temporarily exclude one to see whether a longer route exists. This only changes the view.
+
+In **Trace paths**, expand **Same excerpt** to open each occurrence of repeated wording. **Test without** compares the number of links before and after a temporary exclusion. If a file becomes unreachable, expand the list to inspect its original path. A missing route in this view doesn’t establish a business outage.
+
+In **Data Atlas**, open **Explore … separate groups** when the visible map has disconnected sets of files. Compare their sizes and select a file to inspect its links. Back returns to your previous focus. Only references shown on this map count. Ask also finds embedded quotation marks in complete CSV and TSV records. For example, ask `Which documents mention “Project "Mars"”?` and open the original field to inspect the stored wording.
+
+**Ask about these files** in Data Atlas keeps questions within one linked group, even when other groups contain the same phrase. Choose **More tools** to review references, deadlines, potential sensitive information, file sizes or the most cited files. Use **Back to Data Atlas** after starting from the folder map. Group size counts each file separately and does not measure physical space used.
+
+**Preview a move in Data Atlas.** Filter the map to the files you plan to move, then choose **Check links outside this view**. Try including another file to compare links that would stay inside the group with new ones to check. Open a mention for the original wording. Undo or reset the preview at any time. This uses checked filename references in loaded files. It cannot prove application dependencies, change your filters or move data.

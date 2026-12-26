@@ -48,6 +48,11 @@ async function run() {
     }), panels);
     assert.deepEqual(visible, [pages[key]], key + ' must not stack other workspaces');
     if (key === 'atlas') await $('#browse [data-own="dxMode:links"][aria-pressed="true"]').waitFor();
+    if (key === 'download') {
+      const mac = $('#cxPage [data-os="mac"]');
+      assert.match(await mac.textContent(), /28\.19 GiB free/);
+      assert.equal(await mac.locator('a[href="#mine"]').filter({hasText:'open the browser workspace'}).count(),1);
+    }
     await fit(key);
     const name=key+page.viewportSize().width;
     if(process.env.PREVIEW_SHOTS && ['home1280','explore1280','pilot1280','ask1280','home390','explore390'].includes(name)&&!seen.has(name)){
