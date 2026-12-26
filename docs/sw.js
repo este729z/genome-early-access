@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'atlas-directed-story-1';
+const RELEASE = 'workspace-cb17de629e4f4dc4';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

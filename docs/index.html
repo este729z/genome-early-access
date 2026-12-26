@@ -804,7 +804,7 @@ body.simple.mine main:has(#browse:not([hidden])){max-width:1512px;gap:18px}
 .dx-box[data-resizing]{user-select:none;cursor:col-resize}
 @media(min-width:1081px){#browse .dx-grid{grid-template-columns:var(--dx-nav,21%) minmax(0,1fr) var(--dx-insp,22%)}}
 @media(max-width:1080px){#browse .dx-h{display:none}}
-#browse[data-focus]{position:relative;width:min(97vw,1900px);left:50%;transform:translateX(-50%);scroll-margin-top:6rem}
+#browse[data-focus]{position:relative;width:100%;scroll-margin-top:6rem}
 #browse[data-focus] .dx-main{max-height:calc(100dvh - 14rem);overflow:auto;min-height:20rem}
 #browse .dx-box[data-density=compact] .dx-entry{padding-block:5px;gap:8px;font-size:.82rem}
 #browse .dx-box[data-density=compact] .dx-fileIcon{width:24px;height:25px}
@@ -4962,9 +4962,89 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 }
 @media(forced-colors:active){#gnav .gnav-link[aria-current=page]{outline:2px solid Highlight}}
 
-@media(min-width:901px){body.mine #gnav .gnav-link{padding-block:.42rem}body.mine .app>aside{overflow-y:auto}body.mine #gnav .gnav-group{margin-block:.55rem}}
+@media(min-width:901px){body.mine #gnav .gnav-link{padding-block:.42rem}body.mine .app>aside{overflow-y:auto}}
 .mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
 .mine #cxHome{display:contents}
+/* The shell owns navigation. A document can grow inside the selected view. */
+body.mine #cxHome > [data-inactive-view]{display:none!important}
+body.mine #cxHome > *{flex-shrink:0;min-width:0}
+body.mine .workspace #main{gap:16px;padding-block:clamp(16px,2.7vh,30px) 28px}
+body.mine #myHeading:not([hidden]) h1{font-size:clamp(23px,2vw,30px);line-height:1.2}
+body.mine #myHeading .actions{gap:8px}
+body.mine #workspaceHelp,body.mine #handoffBox{border:1px solid var(--line);border-radius:12px}
+body.mine #drop:not(.populated) ~ #workspaceHelp,
+body.mine #drop:not(.populated) ~ #work{width:min(100%,44rem);margin-inline:auto}
+body.mine #drop .gn-welcome{border:1px solid #cee6e1;border-radius:16px;padding:clamp(22px,4.6vh,44px) clamp(18px,3.6vw,50px)}
+body.mine #drop .gn-lede{margin:0 auto 1.2rem;max-width:34rem;text-wrap:pretty}
+body.mine #drop .gn-note{margin-top:1rem}
+body.mine #drop .gn-title{text-wrap:balance}
+body.mine #workspaceHelp>summary{font-size:14px}
+body.mine #workspaceHelp>p{max-width:80ch}
+body.mine #workspaceShortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:12px}
+body.mine #workspaceShortcuts a{display:flex;align-items:center;justify-content:flex-start;gap:10px;border:1px solid #d1e1e2;border-radius:12px;padding:16px 14px;text-decoration:none;font-weight:630;color:var(--ink);background:white}
+body.mine #workspaceShortcuts a:hover{border-color:var(--teal);background:#edf9f6}
+body.mine #workspaceShortcuts svg{fill:none;stroke:var(--teal);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.mine #workspaceShortcuts a::after{content:'→';color:var(--teal);margin-left:auto}
+body.mine #nextAction .gn-finding{margin:0;padding:1rem 1.25rem}
+body.mine #nextAction .gn-finding .gn-title{font-size:1.2rem}
+body.mine #nextAction .gn-finding :is(.gn-kicker,.gn-title,.gn-lede){margin-bottom:.45rem}
+body.mine #nextAction .gn-finding .gn-lede{max-width:85ch}
+body.mine #cxHome[data-view=explore] #nextAction:not(:has([data-own=dxInventoryStart])){display:none}
+body.mine #cxHome[data-view=explore] #nextAction{order:-1}
+body.mine #cxHome #myHeading{order:-4}
+body.mine #cxHome #drop{order:-3}
+body.mine #cxHome #work{order:-2}
+body.mine #cxHome #totals{order:-1}
+body.mine #cxHome[data-view=ask] #localAsk{width:min(100%,1080px);margin-inline:auto}
+body.mine #cxHome[data-view=pilot] #browse > :not(.dx-box),
+body.mine #cxHome[data-view=pilot] #browse .dx-box > :not(#dxSelection),
+body.mine #cxHome[data-view=pilot] #dxSelection > :not(.dx-study),
+body.mine #cxHome[data-view=pilot] #dxSelection > .dx-study > :not(#dxAiStudio,#dxAiPending){display:none!important}
+body.mine #cxHome[data-view=pilot] #dxSelection{margin:0}
+@media(min-width:861px){
+ body.mine .app{height:100vh;height:100dvh;min-height:0;grid-template-rows:minmax(0,1fr)}
+ body.mine .app>.workspace{min-height:0}
+ body.mine .workspace>header{flex:none}
+ body.mine .workspace #main{min-height:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+ body.mine .workspace #main > *{flex-shrink:0}
+ body.mine #main :is(section,details,input,select,#myHeading,#work,#dxHeading){scroll-margin-block-start:18px}
+ body.mine .app>aside{height:100%;min-height:0;gap:clamp(8px,1.5vh,20px);padding:clamp(10px,1.8vh,18px) 12px;overflow-y:auto;overscroll-behavior:contain}
+ body.mine .app>aside>.brand{padding-bottom:clamp(8px,1.5vh,18px)}
+ body.mine .app>aside #gnav{gap:clamp(9px,1.8vh,22px);flex:none}
+ body.mine .app>aside #gnav .gnav-group{margin:0;gap:4px}
+ body.mine .app>aside #gnav .gnav-list{gap:1px}
+ body.mine .app>aside #gnav .gnav-link{padding-block:4px;min-height:clamp(30px,calc((100dvh - 256px)/15),43px)}
+ body.mine .app>aside #activeSpace{padding-top:8px}
+ body.mine #browse .dx-side,body.mine #browse .dx-rail{top:0;max-height:calc(100dvh - 90px)}
+ body.mine #main:has(#cxHome:not([hidden])[data-view=explore] #browse[data-focus]){max-width:none;padding-inline:12px}
+}
+@media(min-width:861px) and (max-height:699px){
+ body.mine .app>aside #activeSpace{display:none}
+ body.mine .app>aside #gnav{gap:8px}
+ body.mine .app>aside #gnav .gnav-group{gap:2px}
+ body.mine .app>aside #gnav .gnav-link{min-height:clamp(28px,calc((100dvh - 160px)/15),35px)}
+}
+@media(max-width:860px){
+ body.mine .app{grid-template-rows:auto minmax(0,1fr);min-height:100dvh}
+ body.mine .app>aside{align-self:start}
+ body.mine .workspace #main{padding-block:14px 24px;gap:12px}
+}
+@media(max-width:540px){
+ body.mine #drop .gn-welcome{padding:22px 16px 16px}
+ body.mine #drop .gn-controls{padding:12px;gap:8px}
+ body.mine #drop .gn-note{padding:8px;display:flex;align-items:center;flex-direction:column;font-size:14px}
+ body.mine #drop .gn-note span[aria-hidden]{display:none}
+ body.mine #drop .gn-note .gn-link{font-size:14px}
+ body.mine #drop .gn-note .gn-link:first-of-type{border-bottom:1px solid #e7e0d2}
+ body.mine #drop .gn-note .gn-link{padding-inline:2px}
+ body.mine #workspaceHelp{padding:12px 14px}
+ body.mine #workspaceShortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body.mine #workspaceShortcuts a{padding:12px 10px;font-size:13px;gap:6px}
+ body.mine #workspaceShortcuts a:after{display:none}
+ body.mine #myHeading{gap:8px}
+ body.mine #myHeading .actions button{padding:8px 10px;font-size:13px}
+}
+
 .cx{container-type:inline-size;min-width:0;display:grid;gap:1.45rem;color:var(--ink);overflow-wrap:anywhere;--cx-bg:white;--cx-wash:#def5ef;--cx-accent:#00665c}
 .cx h1,.cx h2,.cx h3,.cx p{margin:0}
 .cx h2{font:670 1.16rem/1.3 var(--sans);letter-spacing:-.02em}
@@ -8129,8 +8209,8 @@ function welcome(controls) {
   <p class="gn-lede">Drop files or a folder here. Your files stay in this tab. No account or upload required.</p>
   <div class="gn-controls">${controls()}</div>
   <p class="gn-note">
-    Using shared storage?
-    <button type="button" class="gn-link" data-own="powerScaleGuide">Dell PowerScale / OneFS</button> ·
+    <span>Using shared storage?</span>
+    <button type="button" class="gn-link" data-own="powerScaleGuide">Dell PowerScale / OneFS</button> <span aria-hidden="true">·</span>
     <button type="button" class="gn-link" data-own="sourceGuide">Choose a source</button>
   </p>
 </div>`;
@@ -9045,12 +9125,13 @@ function connectionPage(show,id,downloads=false){
  if(!home||!page)return;
  delete page.reportFiles;delete page.invScope;
  home.hidden=show||downloads;page.hidden=!home.hidden;
+ main.scrollTop=0;
  if(downloads){
   page.innerHTML=download(id);document.title='Get GENOME · Desktop';personalSection('download');setupDownloads();return;
  }
  if(!show){
   cxTip=null;cxFilter=cxGroup=cxMode='';page.replaceChildren();
-  document.title='GENOME · My workspace';personalSection('home');return;
+  document.title='GENOME · My workspace';personalSection('home',false);return;
  }
  const p=cxCatalog.find(q=>q.id===id);
  page.innerHTML=(cxTip?'<aside class="cx-status"><strong>'+h(cxTip.title)+'</strong><p>'+h(cxTip.text)+'</p></aside>':'')+(p?cxSteps(p):cxGallery());
@@ -10652,6 +10733,7 @@ function sameIdSet(a,list){return !!a&&typeof a.has==='function'&&a.size===list.
 function compareBackOk(){const c=previousScope&&compareBacks.get(previousScope);if(!c||session||!folderReview||folderReview!==c.review||folderReview.filter!==c.filter||!Array.isArray(c.rows)||!Array.isArray(folderReview.rows)||folderReview.rows!==c.rows||!folderReview.rows.length)return false;return sameIdSet(reviewIds(folderReview),c.ids)&&sameIdSet(previousScope.ids,c.ids)}
 function compareBack(){return compareBackOk()?' <button type="button" id="compareBack" class="secondary" data-own="backToComparison">Back to comparison</button>':''}
 function backToComparison(){const out=one('compareOutput'),q=one('reviewQuestions');if(!compareBackOk()||!out||!q||typeof out.contains!=='function'||!out.contains(q)){if(previousScope)compareBacks.delete(previousScope);const b=one('compareBack');if(b){b.disabled=true;b.textContent='Comparison changed — rerun it to return'}return false}
+personalSection('compare');
 for(let d=q.closest?.('details'),n=0;d&&n<20;n++){d.open=true;d=d.parentElement?.closest?.('details')||null}
 q.tabIndex=-1;q.focus?.();q.scrollIntoView?.({block:'start'});return true}
 function investigateSelection(selection,question){
@@ -11641,10 +11723,11 @@ document.addEventListener('input',e=>{
 
 function shell(){
 return '<div id="cxPage" class="cx" hidden></div><div id="cxHome"><div class="minehead" id="myHeading"><h1>My workspace</h1><div class="actions">'+button('add','Add data','primary')+button('clear','Clear workspace')+'</div></div>'+
+'<nav id="workspaceShortcuts" aria-label="Workspace shortcuts" data-inactive-view></nav>'+
 '<section class="drop" id="drop">'+welcome(controls)+'<input hidden id="choose" type="file" multiple><input hidden id="dirs" type="file" webkitdirectory multiple></section>'+
 '<div id="work" role="status" aria-live="polite"></div><section class="ga" id="fileAnalytics" aria-label="Personal storage analytics" hidden></section>'+directoryShell()+'<section id="nextAction" hidden></section><section id="totals"></section><details id="folderReview" hidden></details><section id="localAsk" hidden>'+button('dxJump:explore','Back to files','dx-link')+'<h2><label id="dxAskLabel" for="localQuery">Ask about all files</label></h2><div id="dxAskMode"></div><div class="actions"><input type="search" id="localQuery" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Show deadlines or find “budget”">'+button('askLocal:manual','Ask','primary')+'</div><div id="localSuggestions" class="actions"></div><div id="pinnedQuestions"></div><div id="evidenceShelf" tabindex="-1" hidden></div><div id="localAnswer" aria-live="polite"></div></section><section id="findings" hidden></section>'+
 handoff+
-'<details><summary>What can I search? How are files handled?</summary><p>Combine conditions with AND and put alternatives in parentheses. Try <strong>Find “contract” and (“renewal” or “extension”)</strong>. Each matching file must satisfy both conditions in its text.</p><p>Text, Markdown, CSV, TSV, JSON, JSON Lines, PDF text, Word (.docx), Excel (.xlsx) and PowerPoint (.pptx) up to 8 MiB. Search covers the extracted preview (up to 131,072 characters per file). Larger, unsupported or unreadable files still count toward storage. PDF previews check the first 40 pages at most. For OCR and deeper analysis use <a href="#download">GENOME desktop</a>.</p><p>Up to 1,500 files per workspace. Text analysis shares the same total budget across all files. Duplicate checks compare actual bytes, even when names differ. Sizes reflect selected file contents, not physical space saved. Folders come from the paths your browser supplies. Empty folders and unselected files are omitted. Repeated selections are not proof of separate disk copies. <a href="./pdfjs/LICENSE" target="_blank" rel="noopener">PDF.js license</a>.</p><p>Selections stay in memory while you switch between My workspace and the demo. No saved browser database, server processing or external AI. Removing a file here never changes the original.</p></details></div>';
+'<details id="workspaceHelp"><summary>What can I search? How are files handled?</summary><p>Combine conditions with AND and put alternatives in parentheses. Try <strong>Find “contract” and (“renewal” or “extension”)</strong>. Each matching file must satisfy both conditions in its text.</p><p>Text, Markdown, CSV, TSV, JSON, JSON Lines, PDF text, Word (.docx), Excel (.xlsx) and PowerPoint (.pptx) up to 8 MiB. Search covers the extracted preview (up to 131,072 characters per file). Larger, unsupported or unreadable files still count toward storage. PDF previews check the first 40 pages at most. For OCR and deeper analysis use <a href="#download">GENOME desktop</a>.</p><p>Up to 1,500 files per workspace. Text analysis shares the same total budget across all files. Duplicate checks compare actual bytes, even when names differ. Sizes reflect selected file contents, not physical space saved. Folders come from the paths your browser supplies. Empty folders and unselected files are omitted. Repeated selections are not proof of separate disk copies. <a href="./pdfjs/LICENSE" target="_blank" rel="noopener">PDF.js license</a>.</p><p>Selections stay in memory while you switch between My workspace and the demo. No saved browser database, server processing or external AI. Removing a file here never changes the original.</p></details></div>';
 }
 const active=()=>!!one('drop');
 let interruptedListing=false,excluded=0,overflow=false,promptSelection=null,observations=[],inspector=null,scanState='',cancelRead=null;
@@ -16777,7 +16860,7 @@ function fileAnalytics(files,mode='bytes',dimension='type',formatSize=fmt,direct
  if(others.length)largest.push({name:'All other '+others.length+' file'+(others.length===1?'':'s'),value:others.reduce((n,f)=>n+f.size,0),list:others});
  const tabs=(pairs,key)=>'<div class="ga-tabs">'+pairs.map(([id,title])=>'<button data-own="gaMode:'+id+'" aria-pressed="'+(id===key)+'">'+title+'</button>').join('')+'</div>';
  const kpi=(name,value,caption,list)=>'<button '+act(name,list)+(list.length?'':' disabled')+'>'+name+'<strong>'+esc(value)+'</strong>'+esc(caption)+'</button>';
- const html='<div class="ga-head"><h2>Storage explorer</h2><button data-own="dxJump:explore">Browse files ↓</button>'+tabs([['type','File types'],['folder','Folders'],['age','Modified']],dimension)+tabs([['bytes','Data size'],['count','File count']],mode)+'</div>'+
+ const html='<div class="ga-head"><h2>Storage explorer</h2><button data-own="dxJump:explore">Browse files →</button>'+tabs([['type','File types'],['folder','Folders'],['age','Modified']],dimension)+tabs([['bytes','Data size'],['count','File count']],mode)+'</div>'+
  '<div class="ga-kpis">'+kpi('Selected',files.length,'Show files',files)+kpi('Logical size',formatSize(bytes),'Largest files first',files.slice().sort((a,b)=>b.size-a.size))+kpi('Matching contents',duplicateFiles.length,'Files in duplicate groups',duplicateFiles)+kpi('Full text checked',fully.length,'Of '+files.length+' files',fully)+'</div>'+
  '<div class="ga-selection" aria-live="polite" hidden></div>'+
  '<div class="ga-grid"><div><h2>Composition <small>'+(mode==='bytes'?'Logical size':'Files')+(dimension==='folder'?' · folders include subfolders · within <bdi>'+esc(base||'top level')+'</bdi>':dimension==='age'?' · by year last modified, UTC · newest first':'')+'</small></h2>'+fileCharts.composition('personal-mix',groups,display,p=>act(p.name,p.list),mode==='bytes'?formatSize(bytes):files.length,mode==='bytes'?'selected':'files')+'</div>'+
@@ -17125,6 +17208,7 @@ function updateFileDashboard(action,{items,session,one,fmt,h,button,active,inves
  if(action&&kind!=='gaReturn'&&kind!=='gaUnpin'&&kind!=='gaClear'&&
    (previous.anchor&&!chartSelectionLive(previous.anchor,previous.scope)||previous.other&&!chartSelectionLive(previous.other,previous.scope)))return;
  if(kind==='gaReturn'&&!currentDashboardOrigin(origin,items))return;
+ if(kind==='gaReturn')personalSection('analytics');
  if(!action||kind==='gaReturn'||kind==='gaMode'||kind==='gaFocus'||kind==='gaBack'){
   let trail=history;
   const restored=kind==='gaReturn'?origin:!action?resume:null;
@@ -17479,6 +17563,10 @@ function render(){
  }
  one('handoffBox').hidden=!items.length||!!session;
  comparisonSetup();findings();one('browse').hidden=!items.length;
+ if(!one('cxHome').hidden){
+  if(!items.length&&!session&&personalPage!=='home')personalSection('home');
+  else syncMinePane(personalPage);
+ }
  if(typeof refreshPersonalNavigation==='function')refreshPersonalNavigation(workspaceState());
  if(items.length)mountPanels(one('browse'));
 
@@ -17762,6 +17850,10 @@ function directoryClear(){
 }
 function directoryFocus(el){
  if(!el)return;
+ const panel=el.closest?.('#cxHome > [data-inactive-view]');
+ if(panel?.id==='browse')personalSection(directoryMode==='links'?'atlas':'explore');
+ if(panel?.id==='localAsk')personalSection('ask');
+ if(panel?.id==='folderReview')personalSection('compare');
  el.focus?.({preventScroll:true});el.scrollIntoView?.({block:'nearest',inline:'nearest'})
 }
 const savedFolders=new Map();let savedFolderSerial=0;
@@ -18680,6 +18772,7 @@ function directoryCompareOpen(){
  const n=directoryCurrent(),plan=directoryCompareReady()&&directoryComparePlan(n,directoryCompareKeep(),true);
  if(!plan){if(n)directoryPath(n);return false}
  const panel=one('folderReview');
+ personalSection('compare');
  if(!panel.open)panel.open=true;
  for(const id of ['checkFromFilter','checkToFilter']){const el=one(id);if(el)el.value=''}
  resetComparison();
@@ -28949,6 +29042,7 @@ function directoryAction(what,key,x,action=''){
   if(!studyOpen){studyOpen=true;studyControls()}
   const root=one('dxAiStudio')||one('dxAiPending');
   if(!root)return;
+  personalSection('pilot');
   if(root.id==='dxAiStudio')root.open=true;
   root.tabIndex=-1;root.focus({preventScroll:true});root.scrollIntoView?.({block:'start'});return;
  }
@@ -28990,6 +29084,7 @@ function directoryAction(what,key,x,action=''){
       !items.every((f,i)=>offered[i]===f&&model.parentByFile.has(f.id))){
      updateNext();return;
    }
+   personalSection('explore');
    for(const f of items)studyIds.add(f.id);
    reviewOffset=0;reviewTerm='';studyOpen=true;
    inventoryRoute=shortcut.action;
@@ -29015,6 +29110,7 @@ function directoryAction(what,key,x,action=''){
     return;
    }
    notice.hidden=true;notice.pending=null;notice.replaceChildren();
+   personalSection('explore');
    for(const id of plan.ids)studyIds.add(id);
    reviewOffset=0;reviewTerm='';studyOpen=true;
   }else if(what==='dxRestore'||what==='dxCurrent'){
@@ -29158,7 +29254,7 @@ function directoryAction(what,key,x,action=''){
   count=50;results();directoryFocus(one('dxHeading'));return
  }
  if(what==='dxJump'){
-  const el=one(({analytics:'fileAnalytics',insights:'totals',ask:'localAsk',compare:'folderReview',explore:'browse'})[key]);
+  const el=one(({analytics:'fileAnalytics',insights:'findings',ask:'localAsk',compare:'folderReview',explore:'browse'})[key]);
   if(!el||el.hidden)return;
   if(key==='ask'){
    if(!visibleSearch||visibleSearch.key!==currentSearchKey()){results();return}
@@ -29166,8 +29262,7 @@ function directoryAction(what,key,x,action=''){
    if(typeof personalSection==='function')personalSection('ask');
    if(previousScope?.bound||previousScope?.selected)return click('resetLocal');
   }
-  if(key==='compare')el.open=true;
-  el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start'})
+  return visitPersonal(key)
  }
 }
 
@@ -29276,7 +29371,7 @@ async function retrySelectedPreviews(){
  status='Recovered text from '+restored+' of '+files.length+' files. Search coverage has been updated.';
  scan();render()
 }
-async function add(input,linkedPaths){
+async function add(input,linkedPaths,openFiles=false){
  if(session||!input.length)return;
  const selection={},job=session={done:0,max:0,omitted:0,listed:false,full:false},pending=[],room=1500-items.length;let missing=0,full=false,skipped=0,lastPaint=0;cancelTasks();
  const reads=selectionReads(job,check);
@@ -29316,7 +29411,8 @@ async function add(input,linkedPaths){
  if(root.children.length===1&&!root.files.length&&added===items.length){
   const start=root.children[0];directoryId=start.id;folder=start.path;directoryOpen.add(start.id);directoryBack.push({...directorySnapshot(),id:'root',pick:null})
  }
- scan();render()
+ scan();render();
+ if(added&&openFiles&&location.hash==='#mine'&&active())visitPersonal('explore');
  }catch(e){if(session===job){preservePartial(job);status='Reading stopped. You can explore the completed files or try adding a smaller selection.';render()}}
  finally{job.flow.stop();reads.clear()}
 }
@@ -29420,7 +29516,7 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
     if(!detail.open||evidenceScope?.file!==x||!evidenceScope.ids.has(x.id))return;
     next={ids:new Set(evidenceScope.ids),question:'Evidence selection',bound:true,route:true,dashboard:evidenceScope.dashboard};
    }
-   if(detail.open)detail.close();previousScope=next;focusedFile=x.id;personalQuestion='Connections for “'+x.path+'”';answerPage=0;answered=null;one('localQuery').value=personalQuestion;showPersonalAsk();const result=one('localAnswer');result.tabIndex=-1;result.focus();return
+   if(detail.open)detail.close();personalSection('ask');previousScope=next;focusedFile=x.id;personalQuestion='Connections for “'+x.path+'”';answerPage=0;answered=null;one('localQuery').value=personalQuestion;showPersonalAsk();const result=one('localAnswer');result.tabIndex=-1;result.focus();return
  }
  if(['pinQuestion','runQuestion','forgetQuestion'].includes(what))return pinAction(what,+n);
  if(what==='pathPage'&&answered){
@@ -29793,6 +29889,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  const extra=n==='manual'&&locationFollowup(typed);
  if(extra&&(extra.kind||answered?.passages?.unit))return refineMatchedLocation(extra,field);
  if(n==='manual'&&offerConnectionHelp(typed))return;
+ personalSection('ask');
  const paired=n==='jointDue'&&deadlineFollowUp(answered);
  if(n==='jointDue'&&(!paired||answered.question!==personalQuestion||answered.events!==events||!liveAnswerScope(answered,items,previousScope)))return;
  focusedFile=null;answerPage=0;personalQuestion=paired?paired:what==='resetLocal'?'':n==='wordingHere'?'Compare shared wording in these files':n==='moveHere'?'Show move groups in these files':n==='insideHere'?'Show references between these files':n==='sizeHere'?'How big are those files?':n==='ledgerHere'?'Compare amounts and statuses in these files':n==='statusesHere'?'Compare statuses in these files':n==='conflictsHere'?'Compare conflicting dates in these files':n==='dueHere'?'Check deadlines in these files':n==='datesHere'?'Timeline for these files':(Object.prototype.hasOwnProperty.call(prompts,n)?prompts[n]:typed);
@@ -29827,7 +29924,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='cancel')return stop();
  if(what==='files'||what==='folder')return one(what==='files'?'choose':'dirs').click();
  if(what==='sourceGuide'||what==='powerScaleGuide')return go(what==='sourceGuide'?'connections':'connections-powerscale');
- if(what==='showQuestions'){one('localQuery').focus();one('localQuery').scrollIntoView?.({block:'center'});return}
+ if(what==='showQuestions'){personalSection('ask');one('localQuery').focus();one('localQuery').scrollIntoView?.({block:'center'});return}
  if(what==='add'){const drop=one('drop');drop.classList.toggle('chooseMore');if(drop.classList.contains('chooseMore'))drop.querySelector('[data-own=files]').focus();return}
  if(what==='remove'&&x){relationshipMemory.clear();if(session)stop();if(x.selection)x.selection.removed=true;if(focusedFile===x.id){focusedFile=null;personalQuestion='';one('localQuery').value=''}items=items.filter(t=>t!==x);scan();status='Removed from this tab only.';if(!items.length){clearPins();relationshipMemory.clear();resetFilters()}}
  if(what==='duplicates'){const next=!dups;resetFilters();dups=next}
@@ -29836,18 +29933,20 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='more'){count+=50;return results()}
  if(what==='type'){resetFilters();kind=['',...new Set(items.map(t=>t.type))][Number(n)]||'';count=50}
  render();
- if(['all','duplicates','largest','type'].includes(what))directoryFocus(one('dxHeading'))
+ if(['all','duplicates','largest','type'].includes(what)){
+  personalSection('explore');directoryFocus(one('dxHeading'));
+ }
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-own]');if(b&&active())click(b.dataset.own)});
 detail.addEventListener('close',()=>{if(!detail.open){inventoryOpen=null;evidenceScope=null;if(promptSelection)promptSelection(false);detail.replaceChildren()}});
 document.addEventListener('input',e=>{if(e.target.id==='inventoryFilter')return filterInventory();if(e.target.id==='cpRate')return cpInput(e.target);if(['dxTraceStart','dxTraceEnd'].includes(e.target.id)&&active()){
  const panel=one('dxPairResult');if(panel){panel.replaceChildren();delete panel.dataset.pair}return
 }if(e.target.id==='dxReviewFilter'&&active()){showBasket(e.target.value,0);return}if(e.target.id==='find'){searchOffsets=new WeakMap();query=e.target.value.trim();count=50;clearTimeout(timer);timer=setTimeout(results,100)}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='cpFolder')return cpInput(t);if(t.id==='choose'||t.id==='dirs'){const files=Array.from(t.files);t.value='';if(files.length)cxLeave();add(files)}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='cpFolder')return cpInput(t);if(t.id==='choose'||t.id==='dirs'){const files=Array.from(t.files);t.value='';const openFiles=location.hash==='#mine';if(files.length)cxLeave();add(files,undefined,openFiles)}
  if(t.id==='order'){sort=t.value;results()}});
 window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect=active()&&!session?'copy':'none';one('drop')?.classList.add('over')}});
 window.addEventListener('dragleave',e=>{if(!e.relatedTarget)one('drop')?.classList.remove('over')});
-window.addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();if(active()){one('drop').classList.remove('over');add(dragEntries(e.dataTransfer))}});
+window.addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();if(active()){one('drop').classList.remove('over');add(dragEntries(e.dataTransfer),undefined,location.hash==='#mine')}});
 window.addEventListener('pagehide',()=>{forgetLinked();clearPins();relationshipMemory.clear();session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();status='';detail.close();detail.replaceChildren();if(active())render()});
 
 
@@ -30994,23 +31093,65 @@ function workspaceShell(key){
   gnavSync(key);
  }
 }
-function personalSection(target){
+// Each route owns a pane. Keep the existing nodes, file objects, and form state
+// mounted. The hidden property still belongs to each feature's readiness logic.
+const minePanes={
+ home:['totals','workspaceShortcuts','nextAction','handoffBox','workspaceHelp'],
+ explore:['browse','nextAction'],atlas:['browse'],pilot:['browse'],
+ analytics:['fileAnalytics'],ask:['localAsk'],insights:['findings'],compare:['folderReview']
+};
+function syncMinePane(target){
+ const home=spaceEl('cxHome');
+ if(!home||home.hidden)return;
+ const view=Object.hasOwn(minePanes,target)?target:'home';
+ const active=new Set(minePanes[view]);
+ const state=Personal.workspaceState();
+ home.dataset.view=view;
+ const shortcuts=spaceEl('workspaceShortcuts');
+ if(shortcuts&&!shortcuts.children.length){
+  const links=[['explore','Explorer'],['ask','Ask GENOME'],['atlas','Data Atlas'],['analytics','Analytics']];
+  shortcuts.innerHTML=links.map(([key,label])=>'<a href="#mine-'+key+'">'+spaceIcon(key)+label+'</a>').join('');
+ }
+ for(const el of home.children){
+  const visible=el.id==='myHeading'||el.id==='drop'||
+   (el.id==='work'&&(state.busy||!state.loaded||view==='explore'||view==='home'))||
+   (active.has(el.id)&&(el.id!=='workspaceShortcuts'||state.loaded&&!state.busy));
+  el.toggleAttribute('data-inactive-view',!visible);
+ }
+ const title=spaceEl('myHeading')?.querySelector('h1');
+ const label=spaceEl('gnav')?.querySelector('[data-nav="'+view+'"]')?.textContent;
+ if(title)title.textContent=view==='home'?'My workspace':label||'My workspace';
+}
+function personalSection(target,syncRoute=true){
  if(!inPersonal()||!target)return;
+ const changed=personalPage!==target;
  personalPage=target;
+ if(syncRoute&&Object.hasOwn(minePanes,target)&&location.hash.startsWith('#mine')){
+  const route=target==='home'?'#mine':'#mine-'+target;
+  if(location.hash!==route)history.pushState(null,'',route);
+ }
  gnavSync(target,true);
+ syncMinePane(target);
+ const label=document.querySelector('#gnav [aria-current="page"]')?.textContent;
+ if(label&&target!=='connect'&&target!=='download')document.title='GENOME · '+(target==='home'?'My workspace':label);
+ if(changed){
+  main.scrollTop=0;
+  window.scrollTo(0,0);
+ }
 }
 function visitPersonal(target,place={}){
  if(!inPersonal())return;
- if(target!=='connect'){
-  const route=target==='home'?'#mine':'#mine-'+target;
-  if(location.hash!==route)history.pushState(null,'',route);
-  Personal.connectionPage(false);
- }
+ if(target==='connect')return Personal.personalDestination({...place,target});
+ const route=target==='home'?'#mine':'#mine-'+target;
+ if(location.hash!==route)history.pushState(null,'',route);
+ Personal.connectionPage(false);
+ personalSection(target,false);
+ main.scrollTop=0;
+ window.scrollTo(0,0);
  const success=Personal.personalDestination({...place,target});
- if(success){
-  personalSection(target);
-  const label=document.querySelector('#gnav [aria-current="page"]')?.textContent;
-  if(label)document.title='GENOME · '+label;
+ if(success&&!place.file&&!place.node){
+  main.scrollTop=0;
+  window.scrollTo(0,0);
  }
 }
 function* demoPlaces(){
@@ -32589,7 +32730,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-directed-story-1';
+  const expectedRelease = 'workspace-cb17de629e4f4dc4';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -1,0 +1,32 @@
+name: Workspace layout
+on:
+  push:
+    branches:
+      - codex/compact-genome-workspace
+    paths:
+      - docs/index.html
+      - docs/sw.js
+      - .github/workflows/workspace-layout.yml
+      - .github/check-workspace.cjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the workspace with synthetic files on desktop and phone
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          export CHROME="$(command -v google-chrome)"
+          python3 -m http.server 8333 --bind 127.0.0.1 --directory docs > "$RUNNER_TEMP/preview.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          node .github/check-workspace.cjs http://127.0.0.1:8333/
