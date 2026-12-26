@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Verify installer choices and preserve workspace across navigation
+      - name: Check offline reopening, device choices and workspace retention
         shell: bash
         run: |
           set -euo pipefail
@@ -40,7 +40,6 @@ jobs:
             await page.locator('.dlGet').first().waitFor();
             assert.deepEqual(await page.locator('.dlGet').evaluateAll(nodes=>nodes.map(n=>n.href)),["https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb","https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb"]);
             assert.equal(await page.locator('#gnav a').count(),14);
-            await page.waitForFunction(()=>document.querySelector('#installState')?.textContent.includes('Offline copy checked'),null,{timeout:35000});
             await capture('desktop');
             await page.click('[data-platform=win]');
             assert.equal(await page.locator('[data-os=win]').getAttribute('data-picked'),'true');
@@ -68,6 +67,12 @@ jobs:
             await page.locator('.dlGet').first().waitFor();
             await capture('mobile');
             assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+            const state=await page.evaluate(async()=>[navigator.serviceWorker?.controller?.state,await caches.keys(),document.querySelector('#installState')?.textContent]);
+            console.log('Offline status',state);
+            await page.waitForFunction(()=>document.querySelector('#installState')?.textContent.includes('Offline copy checked'),null,{timeout:35000});
+            await page.context().setOffline(true);
+            await page.reload();
+            await page.locator('.dlGet').first().waitFor();
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
