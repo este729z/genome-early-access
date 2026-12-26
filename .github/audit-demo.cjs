@@ -3,7 +3,7 @@
 // Use a fresh rendering before each action. Never send selected files or submit forms to other origins.
 const {chromium}=require('playwright-core');
 const fs=require('node:fs');
-const base=process.argv[2],out=process.env.AUDIT_OUT;
+const source=process.argv[2],out=process.env.AUDIT_OUT;
 const offline=process.env.CHECK_DEMO_OFFLINE==='1', phone=process.env.CHECK_DEMO_PHONE==='1';
 async function main(){
  const browser=await chromium.launch({executablePath:process.env.CHROME});
@@ -15,10 +15,26 @@ async function main(){
  for(const i of [...Array(10).keys()])queue.push('#ask|case'+i);
  for(const i of [...Array(7).keys()])queue.push('#ask|prompt'+i);
  for(const hash of ['#demo','#home'])queue.push(hash+'|bars',hash+'|matrix');
- for(const i of [...Array(5).keys()])queue.push('#home|dept'+i);
+ for(const i of [...Array(5).keys()])queue.push('#home|dept'+i,'#home|source'+i);
  const summary=()=>Object.fromEntries(['passed','review','blocked','error','inactive','linked'].map(state=>[state,records.filter(x=>x.state===state).length]));
  const save=()=>fs.writeFileSync(out,JSON.stringify({summary:summary(),coverage,records,errors,external:[...external]}));
  async function work(id){
+  let base=source,disconnect=null;
+  if(offline&&new URL(source).hostname==='127.0.0.1'){
+   const server=require('node:http').createServer(async(req,res)=>{
+     try{
+      const url=new URL(req.url,source);
+      if(url.origin!==new URL(source).origin)return res.writeHead(400).end();
+      const r=await fetch(url,{redirect:'error'});
+      res.writeHead(r.status,{'content-type':r.headers.get('content-type')});
+      res.end(Buffer.from(await r.arrayBuffer()));
+     }catch{res.writeHead(502).end()}
+   });
+   server.listen(0,'127.0.0.1');
+   await require('node:events').once(server,'listening');server.unref();
+   base='http://127.0.0.1:'+server.address().port+'/';
+   disconnect=()=>{server.close();server.closeAllConnections();console.log('Worker transport closed',id)};
+  }
   const ctx=await browser.newContext({serviceWorkers:offline?'allow':'block',viewport:phone?{width:390,height:844}:{width:1360,height:900},reducedMotion:'reduce'});
   await ctx.route('**/*',r=>{
    const u=new URL(r.request().url());
@@ -32,6 +48,7 @@ async function main(){
   if(offline){
     await page.evaluate(()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>true));
     await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==='activated');
+    if(disconnect)disconnect();
     await ctx.setOffline(true);
     const pageLoad=await page.reload();
     if(!pageLoad.fromServiceWorker()||pageLoad.status()!==200)throw Error('Missing offline document');
@@ -61,7 +78,7 @@ async function main(){
       if(variant.startsWith('case')){
         const i=Number(variant.slice(4));addQuestion(cases[i][1],i);
       }
-      if(variant.startsWith('dept'))demoDashboardFilters.set(route,[Number(variant.slice(4)),0,3]);
+      if(variant.startsWith('dept')||variant.startsWith('source'))demoDashboardFilters.set(route,[Number(variant.at(-1)),0,3]);
       history.replaceState(null,'',route);
       window.dispatchEvent(new HashChangeEvent('hashchange'));
       if(variant.startsWith('prompt'))click(document.querySelectorAll('main .pills [data-question]')[Number(variant.slice(6))]);

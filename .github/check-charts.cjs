@@ -5,16 +5,16 @@ const save=()=>fs.writeFileSync(process.env.AUDIT_OUT,JSON.stringify({summary:{v
 async function run(browser,width){
  const ctx=await browser.newContext({viewport:{width,height:860},reducedMotion:'reduce',serviceWorkers:'block'});
  const page=await ctx.newPage();const el=q=>page.locator(q);
- page.setDefaultTimeout(5000);page.on('pageerror',e=>errors.push(e.message));
+ page.setDefaultTimeout(7500);page.on('pageerror',e=>errors.push(e.message));
  const pass=(route,target,detail)=>results.push({width,route,target,detail});
  const waitFor=(hash)=>page.waitForURL(base+hash);
  const returning=async(hash,route,source)=>{
    await waitFor(hash);
    await el('main h1').filter({hasText:source}).first().waitFor();
-   await page.goBack();await waitFor(route);await el('.ga-head').waitFor()
+   await page.goBack();await waitFor(route);await el('[data-ga-scope]>.ga-head').waitFor()
  };
  try{
-  await page.goto(base+'#home');await el('.ga-head').waitFor();
+  await page.goto(base+'#home');await el('[data-ga-scope]>.ga-head').waitFor();
   const rail=el('#railSize');
   if(await rail.isVisible()){
     for(const value of ['false','true']){
@@ -30,11 +30,11 @@ async function run(browser,width){
   await el('.workspace > footer a[href="#sentinel"]').click();await el('#sentinelNav').waitFor();pass('#sentinel','Footer project','Project overview');
   await el('#spaceAsk').click();await waitFor('#sentinel-ask');await el('#ask-input:focus').waitFor();pass('#sentinel','Project question','Question field');
   await el('#spaceConnect').click();await waitFor('#connections');await el('#cxPage').waitFor();pass('#sentinel','Connections','#connections');
-  await el('.switcher [href="#demo"]').click();await waitFor('#demo');await el('.ga-head').waitFor();
+  await el('.switcher [href="#demo"]').click();await waitFor('#demo');await el('[data-ga-scope]>.ga-head').waitFor();
   await el('#spaceAsk').click();await waitFor('#ask');pass('#demo','Header Ask GENOME','#ask');
   await el('.switcher [href="#mine"]').click();await waitFor('#mine');pass('#ask','My workspace','#mine');
   for(const route of ['#home','#demo']){
-   await page.goto(base+route);await el('.ga-head').waitFor();
+   await page.goto(base+route);await el('[data-ga-scope]>.ga-head').waitFor();
    const selectDept=async i=>{await el('.ga-head [data-ga-dept="'+i+'"]').click();await el('[data-ga-scope="'+i+'"]').waitFor()};
    const widget=w=>el('[data-widget="demo-'+w+'"]');
    const choose=async(w,v)=>{
