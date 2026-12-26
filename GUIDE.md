@@ -269,3 +269,7 @@ In **Data Atlas**, open **Explore … separate groups** when the visible map has
 **Ask about these files** in Data Atlas keeps questions within one linked group, even when other groups contain the same phrase. Choose **More tools** to review references, deadlines, potential sensitive information, file sizes or the most cited files. Use **Back to Data Atlas** after starting from the folder map. Group size counts each file separately and does not measure physical space used.
 
 **Preview a move in Data Atlas.** Filter the map to the files you plan to move, then choose **Check links outside this view**. Try including another file to compare links that would stay inside the group with new ones to check. Open a mention for the original wording. Undo or reset the preview at any time. This uses checked filename references in loaded files. It cannot prove application dependencies, change your filters or move data.
+
+Ask uses the same visible reference boundaries as Data Atlas for citation rankings, move groups and file impact. A filename split across separate extracted passages does not count as a single mention.
+
+Move previews keep links between added files available for review, even when no references cross the proposed boundary.

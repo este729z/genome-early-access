@@ -9968,6 +9968,13 @@ function saveBrief(includePaths=false){
 
 if(typeof module!=='undefined'&&module.exports)module.exports={completeAskInput,liveDeadlinePage,captureAnswerScope,answerPageStart,liveAnswerScope,evidenceReminder,reminderField};
 
+function validMentionRange(file,hit){
+ if(!file||typeof file.text!=='string'||file.id!==hit?.id||!Number.isSafeInteger(hit.start)||!Number.isSafeInteger(hit.end)||hit.start<0||hit.end<=hit.start||hit.end>file.text.length)return false;
+ const quote=file.text.slice(hit.start,hit.end);
+ return (hit.raw==null||hit.raw===quote)&&!!quote.trim()&&(file.searchText??file.text).slice(hit.start,hit.end)===quote&&
+  (!file.spans?.length||file.spans.some(span=>span&&Number.isSafeInteger(span.start)&&Number.isSafeInteger(span.end)&&span.start>=0&&!span.hidden&&!span.masked&&!/^generated$/i.test(span.label)&&span.start<=hit.start&&hit.end<=span.end));
+}
+
 function groupWork(ids, links) {
   const list = Array.isArray(ids) ? ids : [];
   const index = new Map();
@@ -10037,7 +10044,7 @@ function moveGroupsAnswer(files, references, ready) {
   };
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { groupWork, moveGroupsAnswer, referenceRanking, referenceReachQuestion };
+if (typeof module !== 'undefined' && module.exports) module.exports = { validMentionRange, groupWork, moveGroupsAnswer, referenceRanking, referenceReachQuestion };
 
 function verifiedMentions(files, references, includeRepeats=false) {
   const byId = new Map(files.map(f => [f.id, f]));
@@ -10045,18 +10052,13 @@ function verifiedMentions(files, references, includeRepeats=false) {
   const touched = new Set();
   for (const row of references) {
     // Never discard other candidates to force an ambiguous reference into scope.
-    if (row.kind !== 'reference' || row.hits?.length !== 2) continue;
+    if (row?.kind !== 'reference' || !Array.isArray(row.hits) || row.hits.length !== 2 || !row.hits[0] || !row.hits[1]) continue;
     const [from, to] = row.hits;
     const src = byId.get(from.id), dst = byId.get(to.id);
     if (!src || !dst || src === dst || typeof src.text !== 'string') continue;
     const repeat=includeRepeats&&Array.isArray(row.moreMentions)?row.moreMentions.slice(0,7):[];
     for(const hit of [from,...repeat]){
-      if(hit?.id!==from.id)continue;
-      const { start, end } = hit;
-      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
-          start < 0 || end <= start || end > src.text.length) continue;
-      const quote = src.text.slice(start, end);
-      if (!quote.trim() || (src.searchText ?? src.text).slice(start, end) !== quote) continue;
+      if(!validMentionRange(src,hit))continue;
       edges.push([hit, to]);
       touched.add(from.id);
       touched.add(to.id);
@@ -16986,6 +16988,7 @@ function selectedReferences(review,files){
 }
 // Retain only directed file ID pairs in pinned questions. Multiple mentions
 // and repeated paths do not count as additional relationships.
+const visiblePairRange=typeof module!=='undefined'&&module.exports?require('./move-groups.js').validMentionRange:validMentionRange;
 function linkPairs(rows,files) {
  const current=new Map(files.map(f=>[f.id,f])),pairs=new Map();
  if(current.size!==files.length)return null;
@@ -17000,17 +17003,9 @@ function linkPairs(rows,files) {
   if(row.hits.length>2){
    if(row.hits.length>9||typeof source.text!=='string')return;
    const parts=row.hits.slice(0,-1);
-   if(parts.some((p,i)=>!p||p.id!==source.id||!Number.isSafeInteger(p.start)||!Number.isSafeInteger(p.end)||
-     p.start<0||p.end<=p.start||p.end>source.text.length||(i&&p.start<parts[i-1].end)||
-     typeof p.raw!=='string'||!p.raw.trim()||source.text.slice(p.start,p.end)!==p.raw||
-     (source.searchText??source.text).slice(p.start,p.end)!==p.raw))return;
+   if(parts.some((p,i)=>!visiblePairRange(source,p)||typeof p.raw!=='string'||(i&&p.start<parts[i-1].end)))return;
   }
-  const {start,end}=from;
-  if(!Number.isInteger(start)||!Number.isInteger(end)||start<0||end<=start||
-     typeof source.text!=='string'||end>source.text.length)return;
-  const quote=source.text.slice(start,end);
-  if(from.raw!=null&&from.raw!==quote)return;
-  if((source.searchText??source.text).length!==source.text.length||!quote.trim()||quote!==(source.searchText??source.text).slice(start,end))return;
+  if(!visiblePairRange(source,from)||(source.searchText??source.text).length!==source.text.length)return;
   const key=source.id+':'+target.id;
   if(!pairs.has(key))pairs.set(key,{source,target,index});
  });
@@ -18978,12 +18973,6 @@ function traceControls(list,links){
   '<label>Second file<select id="dxTraceEnd"><option value="">Choose another</option>'+options+'</select></label>'+
   button('dxTrace','Find path','secondary')+'</div><div id="dxPairResult" tabindex="-1" aria-live="polite"></div></details>'
 }
-function validMentionRange(file,hit){
- if(!file||typeof file.text!=='string'||file.id!==hit?.id||!Number.isSafeInteger(hit.start)||!Number.isSafeInteger(hit.end)||hit.start<0||hit.end<=hit.start||hit.end>file.text.length)return false;
- const quote=file.text.slice(hit.start,hit.end);
- return !!quote.trim()&&(file.searchText??file.text).slice(hit.start,hit.end)===quote&&
-  (!file.spans?.length||file.spans.some(span=>!span.hidden&&!span.masked&&!/^generated$/i.test(span.label)&&span.start<=hit.start&&hit.end<=span.end));
-}
 function studyLinkSource(files){
  if(!linkReview?.scan||!currentLinkScan(linkReview.scan,items)||files.length<2||
   !files.every(file=>linkReview.files.has(file)))return referenceHits;
@@ -19953,6 +19942,7 @@ function moveBoundary(edges, base, extra, files) {
     added: [...extra],
     bytes,
     candidates,
+    betweenAdded: Array.from(pairs.values()).filter(p=>extra.has(p.a)&&extra.has(p.b)).sort(byIndex).map(p=>p.edge),
     internal: internal.map((p) => p.edge),
     newLinks: newLinks.map((p) => p.edge)
   };
@@ -20016,7 +20006,8 @@ function paintMovePreview(panel,review,files,prefix,extras,refocus){
  };
  review.preview=scenario;
  box.innerHTML=moveBoundaryView(scenario,files,prefix,h,fmt)+
-  proof(scenario.newLinks,'New links to check')+proof(scenario.internal,'Links now inside the group');
+  proof(scenario.newLinks,'New links to check')+proof(scenario.internal,'Original links now inside the group')+
+  proof(scenario.betweenAdded,'Links between files added to the preview');
  if(refocus){
   const point=box.querySelector('[data-own^="'+prefix+'Undo:"], [data-own^="'+prefix+'Try:"]')||box;
   point.focus({preventScroll:true});
@@ -20055,7 +20046,7 @@ function outsideReferences(what,key){
   const id=Number(key);
   if(!Number.isSafeInteger(id))return;
   if(action==='Proof'){
-   const pair=preview.newLinks.concat(preview.internal).find(e=>e.index===id);
+   const pair=preview.newLinks.concat(preview.internal,preview.betweenAdded).find(e=>e.index===id);
    if(!pair)return;
    const witness=referencePassages(referenceHits[id],files,validMentionRange);
    if(!witness||witness.from.id!==pair.from.id||witness.to.id!==pair.to.id)return stale();
@@ -33652,7 +33643,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-pane-7833a477e532f89b';
+  const expectedRelease = 'atlas-full-width-move-evidence-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

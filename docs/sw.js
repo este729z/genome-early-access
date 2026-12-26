@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'atlas-pane-7833a477e532f89b';
+const RELEASE = 'atlas-full-width-move-evidence-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
