@@ -178,3 +178,5 @@ In **Data Atlas**, choose a file to see which files mention it and which files i
 For busy maps, Atlas shows up to five files on each side first, ranked by mentions in the displayed evidence. Expand either side to see the remaining connections and open their source passages.
 
 In **Ask GENOME**, try `Find "renewal" and "budget"`. When a file or folder name contributes to the answer, filter by where the phrases were found. A path match alone does not establish what the document says. Open each highlighted passage to verify it.
+
+**Find storage concentrations.** Select one complete storage export in Explorer, investigate the selection and choose **Largest files in export**. When two categories vary, open the heatmap and choose a cell to inspect its records. Compare owners, tiers, buckets, folders or file types when present. Totals use reported logical bytes and exclude rejected records. They do not measure reclaimable space.
