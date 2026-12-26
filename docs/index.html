@@ -3510,6 +3510,9 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 
 .rel-lens .ax-find{margin:.5rem 0;border:1px solid #1f4a55;border-radius:8px;background:#0d1b2e;color:#d8e6ec;font-size:.9rem}.rel-lens .ax-find>summary{cursor:pointer;padding:.6rem .75rem;font-weight:600;color:#7ff0c8;border-radius:8px}.rel-lens .ax-find>summary:hover{color:#b5f7df}.rel-lens .ax-find>summary:focus-visible{outline:2px solid #f5b942;outline-offset:2px}.rel-lens .ax-find-body{display:grid;gap:.4rem;padding:0 .75rem .75rem;container:ax-find/inline-size}.rel-lens .ax-find-label{display:grid;gap:.25rem}.rel-lens .ax-find-label>span{font-size:.75rem;color:#8fb3bf}.rel-lens .ax-find input{box-sizing:border-box;width:100%;min-height:2.5rem;padding:.4rem .6rem;font:inherit;font-size:16px;color:inherit;background:#081424;border:1px solid #2a6573;border-radius:6px}.rel-lens .ax-find input:focus-visible{outline:2px solid #f5b942;outline-offset:1px;border-color:#f5b942}.rel-lens .ax-find-count{margin:0;min-height:1em;font-size:.75rem;color:#8fb3bf}.rel-lens .ax-find-results{max-height:min(50vh,22rem);overflow:auto;overscroll-behavior:contain}.rel-lens .ax-find-list{display:grid;gap:2px;margin:0;padding:0;list-style:none}.rel-lens .ax-find-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px .25rem;align-items:center;min-width:0}.rel-lens .ax-find-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .5rem;align-items:center;box-sizing:border-box;width:100%;min-width:0;min-height:2.5rem;padding:.4rem .55rem;font:inherit;color:inherit;text-align:left;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer}.rel-lens .ax-find-row:hover{background:#13304a;border-color:#1f4a55}.rel-lens .ax-find-row:focus-visible{outline:2px solid #f5b942;outline-offset:1px;background:#13304a}.rel-lens .ax-find-name,.rel-lens .ax-find-folder,.rel-lens .ax-find-match{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rel-lens .ax-find-name{color:#e6f4f1}.rel-lens .ax-find-folder{max-width:14ch;font-size:.75rem;color:#7ff0c8}.rel-lens .ax-find-match{grid-column:1/-1;font-size:.75rem;font-family:ui-monospace,monospace;color:#f5b942}.rel-lens .ax-find-route{box-sizing:border-box;min-height:2.5rem;padding:.3rem .6rem;font:inherit;font-size:.75rem;font-variant-numeric:tabular-nums;white-space:nowrap;color:#7ff0c8;background:#081424;border:1px solid #2a6573;border-radius:6px;cursor:pointer}.rel-lens .ax-find-route:hover{color:#b5f7df;background:#13304a;border-color:#7ff0c8}.rel-lens .ax-find-route:focus-visible{outline:2px solid #f5b942;outline-offset:1px;border-color:#f5b942}.rel-lens .ax-find-route-state{padding:.3rem .6rem;font-size:.75rem;white-space:nowrap;color:#8fb3bf}.rel-lens .ax-find-route-selected{color:#f5b942;font-weight:600}.rel-lens .ax-find-route-none{font-style:italic}@container ax-find (max-width:30rem){.rel-lens .ax-find-row{grid-template-columns:minmax(0,1fr)}.rel-lens .ax-find-folder{max-width:none}}@container ax-find (max-width:20rem){.rel-lens .ax-find-item{grid-template-columns:minmax(0,1fr);gap:0;padding-bottom:2px;border-bottom:1px solid #13304a}.rel-lens .ax-find-route{justify-self:stretch;text-align:left;padding-left:.55rem}.rel-lens .ax-find-route-state{padding:0 .55rem .3rem}}@supports not (container-type:inline-size){@media (max-width:480px){.rel-lens .ax-find-row{grid-template-columns:minmax(0,1fr)}.rel-lens .ax-find-folder{max-width:none}}}@media (forced-colors:active){.rel-lens .ax-find-row,.rel-lens .ax-find-route{border-color:ButtonText}.rel-lens .ax-find-row:focus-visible,.rel-lens .ax-find-route:focus-visible{outline-color:Highlight}.rel-lens .ax-find-route-state{color:CanvasText}}
 
+.ax-choice{list-style:none;margin:0 0 .5rem;padding:.75rem;border:1px solid var(--border,#d8dde3);border-radius:var(--radius,8px);background:var(--surface,#fff);color:var(--text,#1b1f24);font-size:.95rem;line-height:1.4}.ax-choice .ax-choice-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .5rem}.ax-choice .ax-choice-name{font-weight:600;overflow-wrap:anywhere}.ax-choice .ax-choice-folder{color:var(--muted,#5b6570);font-size:.875rem;overflow-wrap:anywhere}.ax-choice .ax-choice-facts{margin:.375rem 0 0;color:var(--muted,#5b6570);font-size:.875rem}.ax-choice .ax-choice-facts span+span::before{content:' · ';color:var(--border,#b8c0c8)}.ax-choice .ax-choice-more{margin-top:.375rem;font-size:.8125rem;color:var(--muted,#5b6570)}.ax-choice .ax-choice-more summary{cursor:pointer;padding:.375rem 0;min-height:44px;display:flex;align-items:center;width:fit-content}.ax-choice .ax-choice-more summary:focus-visible{outline:2px solid var(--focus,#2563eb);outline-offset:2px;border-radius:4px}.ax-choice .ax-choice-more code{display:block;padding:.5rem;background:var(--code-bg,#f4f6f8);border-radius:4px;word-break:break-all;color:var(--text,#1b1f24)}.ax-choice .ax-choice-more p{margin:.25rem 0 0}.ax-choice .ax-choice-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}.ax-choice .ax-choice-actions>*{min-height:44px}@media (max-width:480px){.ax-choice .ax-choice-actions>*{flex:1 1 auto}}@media (prefers-reduced-motion:reduce){.ax-choice *{transition:none!important;animation:none!important}}
+.ask-route-files dd{margin:0 0 .5rem;overflow-wrap:anywhere}.ask-route-files dt{font-weight:600;overflow-wrap:anywhere}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -15467,7 +15470,7 @@ function routeChoiceIds(answer,side,id,files,prior,liveScope){
  ids[side]=id;
  return ids;
 }
-function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
+function routeAnswer(pair,files,links,shortest,valid,choiceIds=null,compact=null) {
  const empty=(title,next)=>({title,next,rows:[]});
  const normalize=s=>s.normalize('NFC').replace(/\\/g,'/').toLowerCase();
  const ids=new Map(files.map(f=>[f.id,f]));
@@ -15484,8 +15487,11 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
   if(!found.length)return empty('No match for “'+name+'” in this selection','Check the filename, extension and folder.');
   if(found.length>1&&chosen==null){
    const choices=found.filter(f=>f!==endpoints[0]);
-   return {title:'Which “'+name+'” do you mean?',next:'Choose the location to trace. You can open each file first.',
-    chooseSide:side,routeIds,rows:choices.map(f=>({kind:'routeChoice',title:f.path,
+   const target=normalize(pair[1-side]);
+   const otherFiles=side?[endpoints[0]]:files.filter(f=>normalize(target.includes('/')?f.path:f.file.name)===target);
+   const context=routeChoiceContext(files,links,valid,otherFiles.length===1?otherFiles[0]:null);
+   return {title:'Which “'+name+'” do you mean?',next:'Choose a file to trace. Counts use checked mentions in this selection, in either direction.',
+    chooseSide:side,routeIds,rows:choices.map(f=>({kind:'routeChoice',title:f.path,context:context(f),
      reason:'Selection '+f.id,hits:[{id:f.id,start:0,end:0}]}))};
   }
   const endpoint=chosen==null?found[0]:ids.get(chosen);
@@ -15519,11 +15525,11 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
   return path;
  }
  const rows=[],pathSteps=[];
- const display=f=>files.some(x=>x!==f&&x.file.name===f.file.name)?f.path+' (#'+f.id+')':f.file.name;
+ const display=f=>compact?compact(f):files.some(x=>x!==f&&x.file.name===f.file.name)?f.path+' (#'+f.id+')':f.file.name;
  function show({from,to,mentions},reason,reverse=false){
   pathSteps.push({from:display(from),to:display(to),index:rows.length,reverse,count:mentions.length});
   const proof=mentions.map(hit=>({id:from.id,start:hit.start,end:hit.end,raw:from.text.slice(hit.start,hit.end)}));
-  rows.push({kind:'reference',title:from.file.name+' → '+to.file.name,
+  rows.push({kind:'reference',title:compact?display(from)+' → '+display(to):from.file.name+' → '+to.file.name,
    reason:reason+(proof.length>1?' · '+proof.length+' cited passages':''),
    hits:[...proof,{id:to.id,start:0,end:0}]});
  }
@@ -15531,10 +15537,10 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
  const limit='Based on unambiguous filename mentions in checked text. A mention alone does not prove a dependency.';
  if(forward.length||reverse.length){
   for(const path of [forward,reverse])path.forEach((edge,i)=>show(edge,
-   path.length===1?'Direct mention':path[0].from.file.name+' · Step '+(i+1)+' of '+path.length));
+   path.length===1?'Direct mention':display(path[0].from)+' · Step '+(i+1)+' of '+path.length));
   const path=forward.length?forward:reverse;
   return {...identity,rows,pathSteps,title:forward.length&&reverse.length?'References run in both directions':
-   path[0].from.file.name+(path.length===1?' names ':' links through '+(path.length-1)+' other '+(path.length===2?'file':'files')+' to ')+path.at(-1).to.file.name,
+   display(path[0].from)+(path.length===1?' names ':' links through '+(path.length-1)+' other '+(path.length===2?'file':'files')+' to ')+display(path.at(-1).to),
    next:'Showing a shortest path for each direction found. '+limit};
  }
  for(const map of [outgoing,incoming]){
@@ -15542,7 +15548,7 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
   if(!right)continue;
   for(const [id,edge] of map.get(a.id)||[]){
    if(!right.has(id))continue;
-   const reason=map===outgoing?'Both name '+edge.to.file.name:edge.from.file.name+' names both files';
+   const reason=map===outgoing?'Both name '+display(edge.to):display(edge.from)+' names both files';
    show(edge,reason,map===incoming);show(right.get(id),reason,map===outgoing);
   }
  }
@@ -15559,7 +15565,7 @@ function routeAnswer(pair,files,links,shortest,valid,choiceIds=null) {
     const from=path[i],forward=outgoing.get(from)?.has(to),reverse=outgoing.get(to)?.has(from);
     return forward?(reverse?'b':'f'):'r';
    }).join('');
-   const answer=atlasRouteAnswer({path,directions},path.map(id=>ids.get(id)),links,valid);
+   const answer=atlasRouteAnswer({path,directions},path.map(id=>ids.get(id)),links,valid,compact);
    if(answer.rows.length)return {...identity,...answer,next:'One shortest path across mentions in either direction. '+answer.next};
   }
  }
@@ -15573,7 +15579,7 @@ function scopedReferenceSource(mode,files,review,workspace,select){
  const stale=mode==='focused'&&!focused;
  return {focused,stale,links:stale?[]:focused??workspace};
 }
-function atlasRouteAnswer(route,files,links,valid){
+function atlasRouteAnswer(route,files,links,valid,compact=null){
  const unavailable={title:'This route can no longer be verified',next:'Reopen the relationship map and select a current route.',rows:[]};
  if(!Array.isArray(files)||!Array.isArray(links)||!Array.isArray(route?.path)||
     typeof route.directions!=='string'||!/^[frb]+$/.test(route.directions)||
@@ -15589,7 +15595,7 @@ function atlasRouteAnswer(route,files,links,valid){
  const rows=[],pathSteps=[],steps=[{direction:'start'}];
  const names=new Map();
  for(const f of files)names.set(f.file.name,(names.get(f.file.name)||0)+1);
- const label=f=>names.get(f.file.name)>1?f.path+' (#'+f.id+')':f.file.name;
+ const label=f=>compact?compact(f):names.get(f.file.name)>1?f.path+' (#'+f.id+')':f.file.name;
  let bytes=0n;
  for(const file of files){
   if(!Number.isSafeInteger(file.size)||file.size<0)return unavailable;
@@ -15635,6 +15641,29 @@ function askRouteSuggestion(files,links,valid){
  return '';
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={routeChoiceIds,scopedReferenceSource,atlasRouteAnswer,referencePassages,askRouteQuery,routeAnswer,askRouteSuggestion};
+
+
+function routeChoiceContext(files,links,valid,other){
+ const byId=new Map(files.map(file=>[file.id,file]));
+ const incoming=new Map(),outgoing=new Map(),pairs=[];
+ const hasOther=other!=null&&byId.get(other.id)===other;
+ for(const link of links){
+  const edge=referencePassages(link,byId,valid);
+  if(!edge)continue;
+  const a=edge.from.id,b=edge.to.id;
+  if(!outgoing.has(a))outgoing.set(a,new Set());
+  if(outgoing.get(a).has(b))continue;
+  if(!incoming.has(b))incoming.set(b,new Set());
+  incoming.get(b).add(a);outgoing.get(a).add(b);pairs.push({a,b});
+ }
+ const distance=hasOther?askRouteModel.relationshipRoutes(files,pairs,other.id,'both',other.id)?.depth:null;
+ return file=>({
+  incoming:incoming.get(file.id)?.size||0,
+  outgoing:outgoing.get(file.id)?.size||0,
+  depth:distance?distance.get(file.id)??null:undefined,
+  otherId:hasOther?other.id:null
+ });
+}
 
 if(typeof module!=='undefined'&&module.exports){
  var {referenceReachQuestion}=require('./move-groups.js');
@@ -16608,6 +16637,7 @@ function showPersonalAsk(chosenEndpoints=null){
  if(range?.term&&intent.k==='deadlines')intent.term=range.term;
  if(intent.term&& !['impact','search','deadlines','timeline','references','connections'].includes(intent.k))intent.k='unsupported';
  const scope=follow&&previousScope?items.filter(f=>previousScope.ids.has(f.id)):items;
+ const mapName=intent.k==='route'?askMapLabels(scope):null;
  const {focused:focusedLinks,links:scopeLinks,stale}=scopedReferenceSource(locked?previousScope.linkMode:'workspace',scope,linkReview,referenceHits,selectedReferences);
  const linkAnswer=['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k);
  if(linkAnswer&&stale){
@@ -16653,8 +16683,8 @@ function showPersonalAsk(chosenEndpoints=null){
    {title:inspector?'Checking your files…':'AI pilot screening unavailable',next:inspector?'Suggestions will appear when the document checks finish.':'Retry the document checks before screening.',rows:[]}:
    screenPilotQuestion(scope)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
    {title:inspector?'Checking file references…':'Reference check unavailable',next:inspector?'This answer will update when the check finishes.':'Retry with a smaller selection.',rows:[]}:
-   atlas?atlasRouteAnswer(atlas,scope,scopeLinks,validMentionRange):
-   routeAnswer(routePair,scope,scopeLinks,shortestReferences,validMentionRange,chosenEndpoints)):intent.k==='invoiceAging'?invoiceAging(scope,dateIndex,agingQuery):intent.k==='wording'?sharedWordingAnswer(scope,dateIndex):intent.k==="reconcile"?reconcileSheets(scope,dateIndex,scoped?.sheetPair,personalQuestion):intent.k==='referenceRank'?referenceRanking(scope,scopeLinks,!!dateIndex&&!inspector,referenceReachQuestion(personalQuestion)?shortestReferences:null):intent.k==='moveGroups'?moveGroupsAnswer(scope,scopeLinks,!!dateIndex&&!inspector):intent.k==='recordReview'?recordMentionAsk(presenceAsk(reviewRecordAsk(recordReviewModel(scope,dateIndex),intent.record),typeof recordPresence==='function'?recordPresence(scope,dateIndex,intent.record):null),scope,intent.record):intent.k==='ledger'?reconcileLedgers(dateIndex,scope):['amounts','statuses'].includes(intent.k)?compareRecords(dateIndex,scope,intent.k==='statuses'):phrases&&intent.k==='search'?(phrases.gap?gapAnswer(phrases,scope,phraseAnswer):phraseAnswer(phrases,scope)):intent.k==='sensitive'&&!intent.term&&dateIndex?sensitivityAnswer(dateIndex,scope):sizeQuery&&intent.k==='size'?sizeAnswer(sizeQuery,scope):range&&intent.k==='deadlines'?{
+   atlas?atlasRouteAnswer(atlas,scope,scopeLinks,validMentionRange,mapName):
+   routeAnswer(routePair,scope,scopeLinks,shortestReferences,validMentionRange,chosenEndpoints,mapName)):intent.k==='invoiceAging'?invoiceAging(scope,dateIndex,agingQuery):intent.k==='wording'?sharedWordingAnswer(scope,dateIndex):intent.k==="reconcile"?reconcileSheets(scope,dateIndex,scoped?.sheetPair,personalQuestion):intent.k==='referenceRank'?referenceRanking(scope,scopeLinks,!!dateIndex&&!inspector,referenceReachQuestion(personalQuestion)?shortestReferences:null):intent.k==='moveGroups'?moveGroupsAnswer(scope,scopeLinks,!!dateIndex&&!inspector):intent.k==='recordReview'?recordMentionAsk(presenceAsk(reviewRecordAsk(recordReviewModel(scope,dateIndex),intent.record),typeof recordPresence==='function'?recordPresence(scope,dateIndex,intent.record):null),scope,intent.record):intent.k==='ledger'?reconcileLedgers(dateIndex,scope):['amounts','statuses'].includes(intent.k)?compareRecords(dateIndex,scope,intent.k==='statuses'):phrases&&intent.k==='search'?(phrases.gap?gapAnswer(phrases,scope,phraseAnswer):phraseAnswer(phrases,scope)):intent.k==='sensitive'&&!intent.term&&dateIndex?sensitivityAnswer(dateIndex,scope):sizeQuery&&intent.k==='size'?sizeAnswer(sizeQuery,scope):range&&intent.k==='deadlines'?{
     title:'Possible deadlines '+range.label+(range.term?' near “'+range.term+'”':''),
     next:dateIndex?'Only dates in the checked previews are included. Confirm obligations in the original sources.':inspector?'Checking dates…':'Date analysis unavailable. Try a smaller selection.',
     rows:indexed||[]
@@ -16728,10 +16758,11 @@ function showPersonalAsk(chosenEndpoints=null){
  const currentRows=answered.passages?.unit==='row'&&liveAnswerScope(answered,items,previousScope);
  const showRow=(row,i)=>{
   if(row.kind==='routeChoice'){
-   const id=row.hits[0].id;
-   return '<li><strong><bdi>'+h(row.title)+'</bdi></strong> · '+h(row.reason)+
-    '<div class="actions">'+button('chooseRoute:'+answered.chooseSide+':'+id,'Use this file','secondary')+
-    button('answer:'+(first+i)+':0','Open to check')+'</div></li>';
+   const id=row.hits[0].id,file=byFileId.get(id),other=byFileId.get(row.context?.otherId);
+   if(!file||file.path!==row.title||!mapName)return '';
+   const label=mapName(file),parent=axParent(file.path.slice(0,-file.file.name.length));
+   return axRouteChoice({...row.context,id,label,folder:label.endsWith(' · '+parent)?'':parent,path:file.path,other:other?mapName(other):''},
+    'chooseRoute:'+answered.chooseSide+':'+id,'answer:'+(first+i)+':0',h,button);
   }
   if(row.unit==='row'&&answered.passages?.unit==='row'){
    const file=byFileId.get(row.hits[0].id);
@@ -16851,12 +16882,12 @@ function showPersonalAsk(chosenEndpoints=null){
   (fileSet?.ids.size?fileConditionForm():'')+
   '<small>Try <em>Find “payment” and “approval” in the same passage in these files</em>.</small>':'';
  const routeSelection=answered.routeLocations?
-  '<div class="actions"><span>'+answered.routeLocations.map(loc=>'<bdi>'+h(loc)+'</bdi>').join(' ↔ ')+'</span>'+(answered.canReselect===false?'':button('resetRouteChoice','Choose different files'))+'</div>':
+  '<div class="actions"><details><summary>Selected locations</summary>'+answered.routeLocations.map(loc=>'<p><bdi>'+h(loc)+'</bdi></p>').join('')+'</details>'+(answered.canReselect===false?'':button('resetRouteChoice','Choose different files'))+'</div>':
   answered.chooseSide===1&&answered.routeIds?.[0]!=null?'<div class="actions">'+button('resetRouteChoice','Start with the first file again')+'</div>':'';
  one('localAnswer').innerHTML='<small>'+h(personalQuestion)+'</small>'+routeSelection
   +(currentPairOrigin()?'<button type="button" class="secondary" data-own="phraseReturn">← Back to original search</button>':'')
   +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
-  +(intent.k==='route'&&answered.pathSteps?askPathView(answered.pathSteps,h):'')
+  +(intent.k==='route'&&answered.pathSteps?askPathView(answered.pathSteps,h)+askRouteFiles(rows,byFileId,mapName,h):'')
   +(finding?'<small>'+h(focusedLinks&&['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='route'||intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
   +(['conflicts','deadlines'].includes(intent.k)&&scope.some(x=>/\.(csv|tsv)$/i.test(x.path))?
    '<small>Comparisons use up to 500 complete CSV or TSV rows with one record ID column and one YYYY-MM-DD deadline column. Recognized status fields must indicate an active record. You can still search notes.</small>':'')
@@ -30649,7 +30680,7 @@ function directoryAction(what,key,x,action=''){
   const source=study?studyLinkSource(studyFiles()):referenceHits;
   if(study&&one('dxStudyRoutes')?.linkSource!==source)return;
   const ids=new Set(route.path),files=items.filter(f=>ids.has(f.id));
-  const answer=atlasRouteAnswer(route,files,source,validMentionRange);
+  const answer=atlasRouteAnswer(route,files,source,validMentionRange,askMapLabels(files));
   if(!answer.rows.length)return;
   return investigateSelection({ids,route:true,atlas:route,selected:study,linkMode:source===referenceHits?'workspace':'focused',
     question:answer.title},'Explain this Atlas route');
@@ -34615,6 +34646,24 @@ function axFindRefresh(box){
 
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{axFindDepth});
 
+
+function askMapLabels(files){
+ const nodes=files.map(f=>({id:f.id,name:f.file.name,detail:f.path.endsWith(f.file.name)?f.path.slice(0,-f.file.name.length).replace(/[\\/]+$/,''):''}));
+ const byId=new Map(nodes.map(n=>[n.id,n]));
+ return file=>atlasLabel(byId.get(file.id),nodes);
+}
+function askRouteFiles(rows,byId,label,esc){
+ const ids=new Set();
+ for(const row of rows)for(const hit of row.hits)ids.add(hit.id);
+ return '<details class="ask-route-files"><summary>Full filenames and folders</summary><dl>'+Array.from(ids,id=>{
+  const f=byId.get(id);
+  return f?'<dt><bdi>'+esc(label(f))+'</bdi></dt><dd><bdi>'+esc(f.path)+'</bdi> · #'+id+'</dd>':'';
+ }).join('')+'</dl></details>';
+}
+
+function axRouteChoice(c,choose,open,esc,button){const n=(v,one,many)=>{const k=Number(v)||0;return k+' '+(k===1?one:many)};const d=c.depth;const other=c.other?esc(c.other):'the other file';const strand=d===undefined?`Choose both files to see the path`:d===0?'Same file as the other endpoint':d===null?`No path found to ${other}`:`${n(d,'step','steps')} to ${other}`;return `<li class='ax-choice'><div class='ax-choice-head'><span class='ax-choice-name'>${esc(c.label)}</span>${c.folder?`<span class='ax-choice-folder'>in ${esc(c.folder)}</span>`:''}</div><p class='ax-choice-facts'><span>Named by ${n(c.incoming,'file','files')}</span><span>Names ${n(c.outgoing,'file','files')}</span><span>${strand}</span></p><details class='ax-choice-more'><summary>Exact path</summary><code>${esc(c.path)}</code><p>Selection #${esc(String(c.id))}</p></details><div class='ax-choice-actions'>${button(choose,'Use this file')}${button(open,'Open to check','secondary')}</div></li>`}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{askMapLabels,axRouteChoice,askRouteFiles});
+
 const conversations=[];
 function askView(){
  return hero('Ask GENOME','Ask about the sample','Local calculations and prepared findings from fictional records. No live AI or uploads. Questions stay in this tab.')+
@@ -34723,7 +34772,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-find-route-1';
+  const expectedRelease = 'ask-route-choices-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
