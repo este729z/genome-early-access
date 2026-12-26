@@ -190,7 +190,7 @@ In **Notebook**, search pinned questions and passages, then choose **Review** or
 
 From a connection guide choose **Get GENOME** to keep the provider selected. After starting your installed app from Applications and signing in, use **Open setup in running GENOME** only if your own instance is running at 127.0.0.1:8080. This link carries the connection type only. Select your files again on desktop.
 
-[Ubuntu 24.04 Desktop downloads](README.md#desktop-availability) are available now. Other platforms remain in preparation. Use the installer that matches your processor. Keep an internet connection available for the first launch while GENOME retrieves its runtime and local AI.
+[Desktop downloads](README.md#desktop-availability) are available for Ubuntu 24.04 Desktop, Windows and Apple Silicon. Use the installer that matches your processor. Keep an internet connection available for the first launch while GENOME retrieves its runtime and local AI.
 
 > **Stop** if a file is reported as malware, damaged, altered or blocked by policy. Do not override those alerts. An unrecognized publisher is a different warning. Continue only for a verified official download on a device where installation is permitted.
 
@@ -206,7 +206,15 @@ These Ubuntu packages are unsigned and remain [evaluation only](EVALUATION-LICEN
 
 ### macOS and Windows
 
-Installers are in preparation. Use the [browser tour](https://este729z.github.io/genome-early-access/) in the meantime. Follow your organization’s security policies.
+These are evaluation previews. The launchers and packaged inputs passed automated checks. Full first launch of the virtual environment remains unverified. Keep security protections enabled. If blocked, [use the browser edition](https://este729z.github.io/genome-early-access/#mine).
+
+- macOS · Apple Silicon · **[Download Apple Silicon .dmg](https://github.com/este729z/genome-early-access/releases/download/early-access-macos-arm64-1/GENOME-macOS-AppleSilicon.dmg)** · 3.47 MB installer · ~5.80 GB setup · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-macos-arm64-1)
+- Windows · x64 · **[Download x64 .exe](https://github.com/este729z/genome-early-access/releases/download/early-access-windows-x64-1/GENOME-Windows-x64.exe)** · 7.04 MB installer · ~5.53 GB setup · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-x64-1)
+- Windows · ARM64 · **[Download ARM64 .exe](https://github.com/este729z/genome-early-access/releases/download/early-access-windows-arm64-1/GENOME-Windows-ARM64.exe)** · 6.41 MB installer · ~5.57 GB setup · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-arm64-1)
+
+**macOS** · Check Apple menu → About This Mac for an M-series chip and macOS 13 or later. Open the DMG, drag GENOME to Applications and open it there. The preview is ad hoc signed, without Developer ID signing or notarization. Intel Macs use the browser edition.
+
+**Windows** · Check Settings → System → About → System type. Choose x64 for Intel or AMD and ARM64 for Arm. Open the matching unsigned installer. Virtualization and WSL 2.6.3 or later are required. Setup downloads WSL from Microsoft and Ubuntu from Canonical if needed. If prompted to restart, restart normally and reopen the same installer. Launch GENOME from Start. The isolated workspace may be called GENOME Development.
 
 ## First launch and recovery
 

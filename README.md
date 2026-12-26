@@ -83,11 +83,9 @@ The browser edition searches selected files locally. For connected storage, save
 
 ## Desktop availability
 
-**[Get GENOME for desktop](https://este729z.github.io/genome-early-access/#download)** · Check processor compatibility, first-launch downloads, recovery and release checksums. The two Ubuntu builds are unsigned, evaluation-only previews.
+**[Get GENOME for desktop](https://este729z.github.io/genome-early-access/#download)** · Check processor compatibility, first-launch downloads, recovery and release checksums. Desktop releases are evaluation-only previews. Windows and macOS first launch remains unverified.
 
 **[Open GENOME in your browser](https://este729z.github.io/genome-early-access/#mine)** on Mac, Windows, Linux, ChromeOS, iPhone, iPad or Android. Choose files or select a folder where supported. [Add GENOME to your device](https://este729z.github.io/genome-early-access/#download) for quicker access. Check offline availability under **Browser app** before disconnecting.
-
-[![Get GENOME with Ubuntu installer choices and desktop compatibility](images/workspace-downloads.jpg)](https://este729z.github.io/genome-early-access/#download)
 
 The desktop app adds direct storage connections, saved assessments and local AI across documents.
 
@@ -95,10 +93,13 @@ The desktop app adds direct storage connections, saved assessments and local AI 
 | --- | --- |
 | Ubuntu 24.04 Desktop · Intel or AMD | **Download [x64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb) .deb** · 3.87 MB installer · 4.91 GB first launch · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) |
 | Ubuntu 24.04 Desktop · Arm | **Download [ARM64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb) .deb** · 3.60 MB installer · 4.89 GB first launch · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1) |
-| macOS · Apple Silicon | In preparation · No public disk image yet |
-| Windows · x64 and ARM64 | In preparation · No public installers yet |
+| macOS · Apple Silicon | **[Download Apple Silicon .dmg](https://github.com/este729z/genome-early-access/releases/download/early-access-macos-arm64-1/GENOME-macOS-AppleSilicon.dmg)** · 3.47 MB installer · ~5.80 GB setup · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-macos-arm64-1) |
+| Windows · x64 | **[Download x64 .exe](https://github.com/este729z/genome-early-access/releases/download/early-access-windows-x64-1/GENOME-Windows-x64.exe)** · 7.04 MB installer · ~5.53 GB setup · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-x64-1) |
+| Windows · ARM64 | **[Download ARM64 .exe](https://github.com/este729z/genome-early-access/releases/download/early-access-windows-arm64-1/GENOME-Windows-ARM64.exe)** · 6.41 MB installer · ~5.57 GB setup · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-arm64-1) |
 
 Intel Macs, other Linux distributions, Chromebooks and mobile devices use the browser edition. Adding the browser app to your device does not install the desktop runtime.
+
+**Windows and macOS** · [Choose the right installer and complete setup](GUIDE.md#macos-and-windows). Windows requires virtualization and WSL. Mac requires Apple Silicon and macOS 13 or later. Download just the installer and stay online for setup.
 
 **Ubuntu installation** · Open the downloaded package with Ubuntu App Center, install it, then open **GENOME** from Applications. First launch retrieves about 4.9 GB of checked components. Keep your internet connection active. Start with the sample or choose a small folder you’re authorized to inspect.
 

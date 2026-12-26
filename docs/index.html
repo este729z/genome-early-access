@@ -8645,6 +8645,61 @@ const desktopReleases=[
 function download(id){
  const provider=cxCatalog.find(p=>p.id===id&&p.kind);
  const workspace=['assessments','reports'].includes(id)?id:'estate';
+ const previews=[
+  {
+    "id": "darwin/arm64",
+    "file": "GENOME-macOS-AppleSilicon.dmg",
+    "tag": "early-access-macos-arm64-1",
+    "sha": "9c86a7088ee2e53efac254f25c4919c2ee3ea47becf27493ea64a9fc53fdf901",
+    "bytes": 3473541,
+    "payload": 5796136217,
+    "url": "https://github.com/este729z/genome-early-access/releases/download/early-access-macos-arm64-1/GENOME-macOS-AppleSilicon.dmg",
+    "platform": "macOS",
+    "arch": "Apple Silicon",
+    "size": "3.47",
+    "gb": "5.80",
+    "tagURL": "https://github.com/este729z/genome-early-access/releases/tag/early-access-macos-arm64-1"
+  },
+  {
+    "id": "windows/amd64",
+    "file": "GENOME-Windows-x64.exe",
+    "tag": "early-access-windows-x64-1",
+    "sha": "685d140ec77d3823a5dfda0b0c30a9f0de44f3de19377911a36d91dbef936f24",
+    "bytes": 7037440,
+    "payload": 4889999302,
+    "url": "https://github.com/este729z/genome-early-access/releases/download/early-access-windows-x64-1/GENOME-Windows-x64.exe",
+    "platform": "Windows",
+    "arch": "x64",
+    "size": "7.04",
+    "gb": "5.53",
+    "tagURL": "https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-x64-1"
+  },
+  {
+    "id": "windows/arm64",
+    "file": "GENOME-Windows-ARM64.exe",
+    "tag": "early-access-windows-arm64-1",
+    "sha": "0ee052b0dd25e53b2f4ad854ef796f14a69919dc780ce3bbfa5ca1592f85e4a0",
+    "bytes": 6406656,
+    "payload": 4927610847,
+    "url": "https://github.com/este729z/genome-early-access/releases/download/early-access-windows-arm64-1/GENOME-Windows-ARM64.exe",
+    "platform": "Windows",
+    "arch": "ARM64",
+    "size": "6.41",
+    "gb": "5.57",
+    "tagURL": "https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-arm64-1"
+  }
+];
+ function nativeBuild(i){
+  const r=previews[i],base=r.url.slice(0,r.url.lastIndexOf('/')+1);
+  return `<article class="dlBuild" data-chip="${r.arch}">
+  <small>${['Apple M-series','Intel or AMD','Arm processor'][i]}</small>
+  <h3>${r.platform} · ${r.arch}</h3>
+  <a class="dlGet" href="${r.url}">Download ${r.arch} .${r.file.split('.').pop()}</a>
+  <p>${r.size} MB installer · about ${r.gb} GB during setup</p>
+  <p>Full first launch remains unverified. If blocked, keep security settings enabled and <a href="#mine">open GENOME in the browser</a>.</p>
+  <details><summary>Verify download and review terms</summary><p>${r.file} · SHA-256</p><code>${r.sha}</code>
+  <p><a href="${base}SHA256SUMS.txt">Checksums</a> · <a href="${base}EVALUATION-LICENSE.md">Terms</a> · <a href="${base}THIRD-PARTY-NOTICES.md">Notices</a> · <a href="${r.tagURL}">Release and sources</a></p></details></article>`;
+ }
  const builds=desktopReleases.map(r=>`<article class="dlBuild" data-chip="${r.arch}">
  <small>${r.arch==='x64'?'Intel or AMD':'Arm processor'}</small><h3>Ubuntu · ${r.arch}</h3>
  <a class="dlGet" href="${r.base+r.file}">Download ${r.arch} .deb</a>
@@ -8654,7 +8709,7 @@ function download(id){
  <p><a href="${r.base}SHA256SUMS.txt">Checksums</a> · <a href="${r.base}EVALUATION-LICENSE.md">Terms</a> · <a href="${r.base}THIRD-PARTY-NOTICES.md">Notices</a> · <a href="${r.release}">Release and sources</a></p></details></article>`).join('');
  return `<div class="dl">
  <div class="dlHero"><small>GENOME / Desktop</small><h1>Get GENOME</h1>
- <p>Connect directly to storage, keep assessments and ask local AI about your documents.</p>
+ <p>Choose your system. Download just the installer and stay online while GENOME retrieves and verifies its components. Desktop previews are for evaluation only.</p>
  <nav aria-label="Find your platform">${[['linux','Ubuntu'],['win','Windows'],['mac','macOS'],['other','Browser app']].map(([key,label])=>'<button type="button" aria-pressed="false" data-platform="'+key+'">'+label+'</button>').join('')}</nav>
  <p id="platformHint" role="status">Select your system to jump to its options.</p></div>
  ${provider?'<section class="dlInfo"><h2>Continue with '+h(provider.name)+'</h2><p>Start GENOME from Applications and sign in. If your own GENOME is running at 127.0.0.1:8080, open setup below. Otherwise choose Connections in the app.</p><a target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:8080/genome/connections?create='+encodeURIComponent(provider.kind)+'">Open setup in running GENOME ↗</a><p>Only the connection type carries over. Select your source again on desktop.</p><a href="#connections-'+provider.id+'">Back to connection guide</a></section>':`<section class="dlInfo dlResume"><details><summary>Already installed? Open GENOME Desktop</summary><p>Start GENOME from Applications and sign in. Use this link only if your own GENOME is running on 127.0.0.1:8080. Your files and questions stay in the browser.</p><a rel="noopener noreferrer" target="_blank" href="http://127.0.0.1:8080/genome/${workspace}">Open ${workspace==='estate'?'workspace':workspace} ↗</a></details></section>`}
@@ -8667,9 +8722,14 @@ function download(id){
  <li>Allow space for the download, an assembled copy, unpacked files and a 2 GiB reserve. The app checks available space. RAM needs depend on your data and local AI workload.</li>
  <li>Choose the sample or connect a folder you can access. To resume interrupted setup, restore connectivity or free space and choose Retry GENOME. Completed downloads are reused.</li></ol>
  <a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md">Installation and recovery guide</a></details></section>
- <div class="dlPair">
- <section class="dlPlatform" data-os="win" tabindex="-1"><h2>Windows · x64 / ARM64</h2><p>No public installer yet. Desktop requires virtualization and WSL 2.</p><a href="#mine">Use GENOME in your browser →</a></section>
- <section class="dlPlatform" data-os="mac" tabindex="-1"><h2>macOS · Apple Silicon / Intel</h2><p>Apple Silicon installer in preparation. Intel Macs use the browser edition.</p><a href="#mine">Use GENOME in your browser →</a></section></div>
+ <section class="dlPlatform" data-os="win" tabindex="-1"><h2>Windows</h2>
+ <p>Check Settings → System → About → System type. Unsigned evaluation previews require virtualization and WSL 2.6.3 or later.</p>
+ <div class="dlPair">${nativeBuild(1)}${nativeBuild(2)}</div>
+ <details><summary>Installation and restart</summary><p>Open the matching installer. Setup downloads WSL from Microsoft and Ubuntu from Canonical if needed. If Windows requests a restart, restart normally and reopen the same installer. Open GENOME from Start.</p></details></section>
+ <section class="dlPlatform" data-os="mac" tabindex="-1"><h2>macOS</h2>
+ <p>Requires macOS 13 or later and an Apple M-series chip. Check Apple menu → About This Mac. Intel Macs can <a href="#mine">use the browser edition</a>.</p>
+ ${nativeBuild(0)}
+ <p>Open the disk image, drag GENOME to Applications and open it there. This evaluation preview has an ad hoc signature, without Apple Developer ID signing or notarization.</p></section>
  <section class="dlInfo" data-os="other" tabindex="-1"><h2>Browser app · All platforms</h2>
  <p>Explore files on this device, including on mobile, ChromeOS and other Linux systems. Reselect files after closing. Free for personal use and internal evaluation. Business production requires a separate agreement. <a href="https://github.com/este729z/genome-early-access/blob/main/GENOME-LICENSE.md">Browser license</a></p>
  <a href="#mine">Open my workspace →</a><button hidden id="installBrowser">Install browser app</button>
@@ -29519,7 +29579,7 @@ function productHelp(q){
  if(!install&&!(m&&/^(?:why|which|what|can|is|does) .*(?:connect|credential|permission|sign in|set up|access denied)/.test(s))&&!(m&&/^(?:what is|what’s|what's|do you support|does genome support|can genome access)\b/.test(s))&&!(setup&&(how||explicit||/^(which|what) (permissions?|credentials?|authentication)/.test(s)||s.split(' ').length<=4))&&!(how&&m&&/\b(use|start|access my|bring|choose|open my|search my|browse my)\b/.test(s))&&!/^(?:help(?: me)?|how (?:do i use|does) genome(?: work)?|what can genome do|how do i get started)[?.!]*$/.test(s))return null;
  const local=m&&m[1]==='Files and folders';
  const title=install?'Install GENOME':m?'Set up '+m[1]:'Get started with GENOME';
- const text=install?'Choose your platform on the download page. Ubuntu Desktop is available now. On other systems, explore your own files here while desktop installers are in preparation.':local||m?.[1]==='Database export'?m[2]:m&&m[1]==='Collector metadata ZIP'?'In the desktop app, open Connections. '+m[2]:m?'In the desktop app, open Connections. '+m[2]+' Test access before starting an assessment. Never enter credentials on this website.':'Open My workspace for local files. For connected sources, open Connections in the desktop app, choose a source and test access. This tour uses simulated records.';
+ const text=install?'Choose your platform on the download page. Desktop evaluation downloads are available for Apple Silicon, Windows x64 and ARM64, and Ubuntu 24.04 Desktop x64 and ARM64. Other systems can use the browser edition.':local||m?.[1]==='Database export'?m[2]:m&&m[1]==='Collector metadata ZIP'?'In the desktop app, open Connections. '+m[2]:m?'In the desktop app, open Connections. '+m[2]+' Test access before starting an assessment. Never enter credentials on this website.':'Open My workspace for local files. For connected sources, open Connections in the desktop app, choose a source and test access. This tour uses simulated records.';
  return {title,text,refs:[],scope:[],connector:cx?.id,help:install?'install':local?'local':'source'}
 }
 function helpLinks(a){
@@ -31301,7 +31361,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'storage-tier-drilldown-1';
+  const expectedRelease = 'desktop-downloads-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -31542,8 +31602,8 @@ function setupDownloads(){
   const device=({ios:'iPhone or iPad',android:'Android',chromeos:'Chromebook',mac:'Mac',win:'Windows',linux:'Linux'})[os];
   if(!device)return;
   const chip=arch==='arm64'?'ARM64':arch==='x64'?'x64':'';
-  if(os==='linux'&&chip)document.querySelector('.dl [data-chip="'+chip+'"]')?.setAttribute('data-picked','true');
-  label.textContent=os==='linux'?'Linux detected. Confirm Ubuntu 24.04 Desktop'+(chip?' and '+chip:'')+' before installing.':device+' detected · Use the browser app today.';
+  if((os==='linux'||os==='win')&&chip)document.querySelector('.dl [data-os="'+os+'"] [data-chip="'+chip+'"]')?.setAttribute('data-picked','true');
+  label.textContent=os==='linux'?'Linux detected. Confirm Ubuntu 24.04 Desktop'+(chip?' and '+chip:'')+' before installing.':os==='win'?'Windows detected. Confirm '+(chip||'your processor')+' in Settings → System → About.':os==='mac'?'Mac detected. Check About This Mac for an Apple M-series chip.':device+' detected · Use the browser app today.';
  }).catch(()=>{});
 }
 // Returning from a drill-down puts focus back on the control that opened it, not the top of the page.
