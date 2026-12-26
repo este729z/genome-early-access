@@ -87,6 +87,8 @@ async function run() {
       ['Forecast.txt', 'Review Minutes.txt before approval.'],
     ].map(([name, text]) => ({name, mimeType:'text/plain', buffer:Buffer.from(text)})));
     await check('explore');
+    await $('#browse .dx-map-toggle svg').waitFor();
+    await $('#browse .dx-list').waitFor();
     const icon = await $('#browse .dx-map-toggle svg').boundingBox();
     assert(icon && icon.height<=24,'Size map icon must not inherit the file grid minimum height');
     const list=await $('#browse .dx-list').boundingBox();
