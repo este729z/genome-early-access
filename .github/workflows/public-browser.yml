@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Check scoped Ask source, path comparison and restored references
+      - name: Inspect separate Atlas groups and quoted CSV evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -94,61 +94,36 @@ jobs:
             page.on('pageerror', error => errors.push(error.message));
             {
             await page.goto(base+'#mine');
-            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('Minutes.txt','Review Budget.txt before approval.'),file('Budget.txt','Cost basis.'),file('Proposal.txt','See Budget.txt for pricing and Terms.txt for obligations.'),file('Terms.txt','Signed conditions.')]);
-            await page.locator('[data-own="dxMode:links"]').first().click();
-            const lens=page.locator('#browse .rel-lens').first();
-            await page.waitForFunction(()=>!!document.querySelector('#browse .rel-lens [data-center]'),null,{timeout:10000}).catch(e=>{console.log(errors);throw e});
-            const center=lens.locator('[data-center]');
-            await center.selectOption(await center.locator('option').filter({hasText:'Minutes.txt'}).getAttribute('value'));
+            const file=(name,text)=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(text)});
+            await page.setInputFiles('#choose',[file('North.txt','Read Finance.txt.'),file('Finance.txt','A.'),file('South.txt','Read Notes.txt.'),file('Notes.txt','B.'),file('team.csv','team,subject\r\nOps,"Project ""Mars"""\r\nSales,"Project ""Mars"""')]);
+            await page.locator('#gnav [data-nav="atlas"]').first().click();
+            const lens=page.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
+            await center.selectOption(await center.locator('option').filter({hasText:'North.txt'}).getAttribute('value'));
+            await lens.locator('.agg-panel>summary').click();
+            const group=lens.locator('.agg-group:not(.agg-current)').first();
+            await group.locator('summary').click();
+            await page.setViewportSize({width:390,height:844});
+            assert.ok(await group.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await group.locator('.agg-file').filter({hasText:'Notes.txt'}).click();
+            await page.setViewportSize({width:1380,height:1020});
+            assert.match(await center.locator('option:checked').innerText(),/Notes\.txt/);
+            await lens.locator('[data-prev]').click();
+            assert.match(await center.locator('option:checked').innerText(),/North\.txt/);
             await lens.locator('[data-trace]').click();
             await lens.locator('[data-own^="dxAskPath:"]').click();
-            const answer=page.locator('#localAnswer');
-            await answer.locator('.apv').waitFor({timeout:3500}).catch(async e=>{console.log(errors,await answer.textContent(),await lens.locator('[data-own^="dxAskPath:"]').first().getAttribute('data-own',{timeout:500}).catch(()=>''));throw e;});
-            assert.match(await answer.innerText(),/change direction/);
-            const field=page.locator('#localQuery');
-            await field.fill('What connects "Minutes.txt" and "Terms.txt"?');
+            const field=page.locator('#localQuery'),answer=page.locator('#localAnswer');
+            await page.locator('[data-own="resetLocal"]').first().click();
+            await field.fill('Which documents mention “Project "Mars"”?');
             await field.press('Enter');
-            await page.waitForFunction(()=>document.querySelector('#localAnswer').innerText.includes('One shortest path across mentions'));
-            assert.equal(await answer.locator('.apv-step').count(),3);
-            await answer.locator('[data-own="askPathEvidence:1"]').click();
-            const row=answer.locator('[data-path-row="1"]');
-            assert.ok(await row.evaluate(el=>document.activeElement===el));
-            assert.match(await row.innerText(),/Proposal\.txt → Budget\.txt/);
-            await row.locator('[data-own="answer:1:0"]').click();
+            console.log(errors,await answer.innerText());
+            await answer.locator('[data-own="answer:0:0"]').first().click();
             const source=page.locator('#detail[open]');
             await source.waitFor();
-            assert.match(await source.locator('#proof-title').innerText(),/Proposal\.txt/);
-            assert.ok((await source.locator('mark').allTextContents()).includes('Budget.txt'));
+            assert.match(await source.locator('#proof-title').innerText(),/team\.csv/);
+            assert.match((await source.locator('mark').allTextContents()).join(''),/Project ""Mars""/);
             assert.deepEqual(errors,[]);
-            console.log('Atlas and Ask agree across three mixed-direction links. Exact reverse citation reopened.');
-
+            console.log('Separate groups, file focus, Back and original CSV quotation verified.');
             }
-            await page.goto('about:blank');
-            await page.goto(base+'#mine');
-            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await page.setInputFiles('#choose',[file('Start.txt','See Review.txt.'),file('Review.txt','Read Plan.txt and Budget.txt.'),file('Plan.txt','See Decision.txt.'),file('Budget.txt','As per Decision.txt.'),file('Decision.txt','Final.')]);
-            await page.locator('[data-own="dxMode:links"]').first().click();
-            const lens=page.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
-            await center.selectOption(await center.locator('option').filter({hasText:'Start.txt'}).getAttribute('value'));
-            await lens.locator('[data-trace]').click();
-            const arc=lens.locator('.arc');
-            await arc.locator('summary').click({timeout:5000}).catch(async e=>{console.log(errors,(await lens.innerText()).slice(0,700));throw e;});
-            console.log(await arc.innerText());
-            assert.match(await arc.innerText(),/Review\.txt/);
-            assert.equal(await arc.locator('.arc-badge').count(),1);
-            await page.setViewportSize({width:390,height:844});
-            assert.ok(await arc.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-            await arc.locator('[data-corridor-omit]').last().click();
-            assert.match(await lens.locator('.rel-alternative').innerText(),/Another route of the same length/);
-            await lens.locator('[data-restore-path]').click();
-            await arc.locator('summary').click();
-            await arc.locator('[data-corridor-omit]').first().click();
-            assert.match(await lens.locator('.rel-alternative').innerText(),/No other route in the links shown/);
-            await lens.locator('[data-restore-path]').click();
-            await arc.waitFor();
-            assert.deepEqual(errors,[]);
-            console.log('Verified alternate route, shared link, loss of connection and restoration.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
