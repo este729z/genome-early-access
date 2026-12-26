@@ -214,3 +214,5 @@ In an investigation of one inventory, ask `Storage by file type owned by "Financ
 **Reading similar filenames in Data Atlas.** When compact names would look identical, Atlas shows the distinguishing words where possible. An ellipsis marks omitted text. Expand **File details** on the map to check the full filename and folder. This only changes labels.
 
 **Which connections would get harder to follow?** In Data Atlas, use **Trace paths** and **Test another route** to leave out a step or connection. Expand the longer paths to compare link counts and open evidence for both routes. The comparison uses only the links shown in the selected direction. It changes no files and cannot establish operational impact.
+
+**Find files that cite the same sources.** In your Data Atlas, choose a file and expand **Files citing the same sources** when available. Compare the original mentions side by side or center the map on a shared file. Counts use distinct referenced files in the map, so repeated mentions count once. Overlap alone does not establish a dependency.

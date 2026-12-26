@@ -3517,6 +3517,8 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 
 .ax-detours{background:#0c2a2a;color:#c4f5e1;border:1px solid #1f5050;border-radius:6px;margin:.5rem 0}.ax-detours summary{cursor:pointer;padding:.5rem .75rem;font-weight:600}.ax-detours ul{list-style:none;margin:0;padding:0 .5rem .5rem}.ax-detours li+li{border-top:1px solid #1a4444}.ax-detours [data-prior-route]{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:.5rem;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.ax-detours [data-prior-route]:hover,.ax-detours [data-prior-route][aria-expanded=true]{background:#123838}.ax-detours :focus-visible{outline:2px solid #e0b46a;outline-offset:2px}.ax-detours-name{overflow-wrap:anywhere;min-width:0}.ax-detours-n{color:#e0b46a;font-variant-numeric:tabular-nums;white-space:nowrap}.ax-detours-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.ax-detours li>div{padding:.25rem .5rem .75rem}@media (forced-colors:active){.ax-detours :focus-visible{outline-color:Highlight}}
 
+.ax-shared{background:#102b35;color:#eafff7;border:1px solid #1f5560;border-radius:8px;padding:.5rem .75rem;font-size:.9rem;max-width:100%;box-sizing:border-box}.ax-shared summary{cursor:pointer;padding:.35rem 0;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem}.ax-shared summary:focus-visible,.ax-shared button:focus-visible{outline:2px solid #3ee0d0;outline-offset:2px}.ax-sh-c{background:#3ee0d0;color:#102b35;border-radius:999px;padding:0 .5rem;font-weight:700}.ax-sh-note,.ax-sh-meta{color:#b9e8dc;margin:.4rem 0;font-size:.82rem}.ax-sh-peer,.ax-sh-more{border-top:1px solid #1f5560;padding:.25rem 0}.ax-sh-name{font-weight:600;overflow-wrap:anywhere;flex:1 1 10rem}.ax-sh-n{color:#3ee0d0;font-size:.82rem}.ax-shared meter{width:6rem;height:.6rem}.ax-sh-body{padding:.25rem 0 .5rem .5rem;border-left:2px solid #3ee0d0}.ax-sh-ph,.ax-sh-th{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;justify-content:space-between}.ax-sh-list{list-style:none;margin:0;padding:0}.ax-sh-t{padding:.5rem 0;border-top:1px dashed #1f5560}.ax-sh-th strong{overflow-wrap:anywhere}.ax-sh-cmp{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem}.ax-sh-cmp>div{background:#0b1f27;border-radius:6px;padding:.4rem;min-width:0}.ax-sh-f{display:block;font-size:.75rem;color:#3ee0d0;overflow-wrap:anywhere;margin-bottom:.25rem}.ax-sh-go{background:transparent;color:#eafff7;border:1px solid #3ee0d0;border-radius:6px;padding:.35rem .6rem;min-height:36px;cursor:pointer;font:inherit;font-size:.8rem}.ax-sh-go:hover{background:#3ee0d0;color:#102b35}.ax-sh-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media(max-width:30rem){.ax-sh-cmp{grid-template-columns:1fr}.ax-shared meter{width:100%}}.ax-shared summary:before{content:"+"}.ax-shared details[open]>summary:before,.ax-shared[open]>summary:before{content:"−"}.ax-shared .rel-record{max-width:100%;overflow-wrap:anywhere;white-space:normal}.ax-shared{container-type:inline-size}@container(max-width:28rem){.ax-sh-cmp{grid-template-columns:1fr}}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -34674,6 +34676,42 @@ function atlasIdentity(node) {
     '</dl></details>';
 }
 
+function axSharedReferences(nodes,edges,center){
+ const by=new Map(nodes.map(n=>[n.id,n])),out=new Map();
+ if(!by.has(center))return null;
+ for(const e of edges){
+  if(e.a===e.b||!by.has(e.a)||!by.has(e.b))continue;
+  if(!out.has(e.a))out.set(e.a,new Map());
+  const targets=out.get(e.a);
+  if(!targets.has(e.b))targets.set(e.b,[]);
+  targets.get(e.b).push(e);
+ }
+ const refs=out.get(center);
+ if(!refs)return null;
+ const label=id=>({id,label:atlasLabel(by.get(id),nodes)});
+ const peers=[];
+ for(const [id,targets] of out){
+  if(id===center)continue;
+  const shared=[];
+  for(const [target,right] of targets){
+   const left=refs.get(target);
+   if(left)shared.push({...label(target),left,right});
+  }
+  if(shared.length)peers.push({...label(id),total:targets.size,shared});
+ }
+ peers.sort((a,b)=>b.shared.length-a.shared.length||a.total-b.total||a.id-b.id);
+ return {center:label(center),total:refs.size,peers};
+}
+function axSharedPanel(nodes,edges,center,kind){
+ if(kind==='demo')return '';
+ const model=axSharedReferences(nodes,edges,center);
+ if(!model?.peers.length)return '';
+ const by=new Map(nodes.map(n=>[n.id,n]));
+ const proof=links=>relProofButton(links[0],kind)+(links.length>1?
+  '<details><summary>'+ (links.length-1)+' more</summary>'+links.slice(1).map((e,i)=>relProofButton(e,kind,' '+(i+2))).join('')+'</details>':'');
+ return axSharedView(model,relationshipEscape,proof,id=>atlasIdentity(by.get(id)));
+}
+function axSharedView(model,esc,proof,identity){if(!model||!model.peers||!model.peers.length)return'';var c=model.center||{},t=Math.max(0,+model.total||0),ps=model.peers;function e(v){return esc(String(v==null?'':v))}function go(id,l){var n=Number(id);if(!isFinite(n))return'';return'<button type="button" class="ax-sh-go" data-shift="'+e(n)+'">Center here<span class="ax-sh-vh"> on '+e(l)+'</span></button>'}function peer(p){var s=p.shared||[],n=s.length,m=Math.max(t,n,1);return'<details class="ax-sh-peer"><summary><span class="ax-sh-name">'+e(p.label)+'</span><span class="ax-sh-n">'+e(n)+' of '+e(t)+' shared</span><meter min="0" max="'+e(m)+'" value="'+e(n)+'" aria-label="'+e(n)+' of '+e(t)+' references shared"></meter></summary><div class="ax-sh-body"><div class="ax-sh-ph">'+identity(p.id)+go(p.id,p.label)+'</div><p class="ax-sh-meta">'+e(p.label)+' cites '+e(p.total)+(p.total===1?' source':' sources')+' in total.</p><ul class="ax-sh-list">'+s.map(function(x){return'<li class="ax-sh-t"><div class="ax-sh-th"><strong>'+e(x.label)+'</strong>'+go(x.id,x.label)+'</div>'+identity(x.id)+'<div class="ax-sh-cmp"><div><span class="ax-sh-f">'+e(c.label)+'</span>'+proof(x.left)+'</div><div><span class="ax-sh-f">'+e(p.label)+'</span>'+proof(x.right)+'</div></div></li>'}).join('')+'</ul></div></details>'}var r=ps.slice(5);return'<details class="ax-shared"><summary>Files citing the same sources <span class="ax-sh-c">'+e(ps.length)+'</span></summary><p class="ax-sh-note">'+e(c.label)+' cites '+e(t)+(t===1?' source':' distinct sources')+'. Shared mentions do not prove dependency.</p>'+ps.slice(0,5).map(peer).join('')+(r.length?'<details class="ax-sh-more"><summary>Show '+e(r.length)+' more files</summary>'+r.map(peer).join('')+'</details>':'')+'</details>'}
 function atlasOrientation(model,center,nodes,edges,kind){
  const groups=atlasGroups(nodes,edges,center.id);
  const esc=relationshipEscape,{demo,indirect,mutual}=model,noun=demo?'source':'file';
@@ -34681,6 +34719,7 @@ function atlasOrientation(model,center,nodes,edges,kind){
   (mutual.length?'<span>'+esc(mutual.length+' linked both ways')+'</span>':'')+
   (model.connected<model.total?'<span>'+esc(model.connected+' of '+model.total+' in this group')+'</span>':'');
  return '<div class="av-overview ax-more">'+(ctx?'<div class="av-context ax-context">'+ctx+'</div>':'')+
+  axSharedPanel(nodes,edges,center.id,kind)+
   (demo?'':axHingeView(atlasSeparation(nodes,edges,center.id,groups),esc))+
   atlasGroupView(groups,demo,esc,kind)+
   (model.leaders.length>1?'<details class="av-leaders"><summary>'+(demo?'Which sources have the most incoming links?':'Which files are cited most?')+'</summary>'+atlasOverview(demo?model:{...model,leaders:model.leaders.map(n=>({...n,name:atlasLabel(n,nodes),detail:''}))},esc)+'</details>':'')+'</div>';
@@ -35417,7 +35456,7 @@ function atlasSeparation(nodes,edges,id,groups){
 }
 
 function axHingeView(m,esc){var c=(m&&m.choices)||[],s=m&&m.selected;if(!c.length)return '';var n=function(v){return esc(String(+v||0))};var btn=function(x){var on=!!(s&&s.id===x.id);return '<li><button type="button" class="ax-h-pick'+(on?' is-on':'')+'" data-shift="'+esc(x.id)+'" aria-pressed="'+on+'"><span class="ax-h-name">'+esc(x.label)+'</span><span class="ax-h-meta">'+n(x.groups)+' groups · '+n(x.pairs)+' pairs</span></button></li>'};var rest=c.slice(5);var h='<details class="ax-hinge"><summary><span class="ax-h-title">Files holding groups together</span> <span class="ax-h-count">'+n(c.length)+'</span></summary><div class="ax-h-body"><p class="ax-h-note">Choose a file to see how the map splits without it. Mentions count in either direction. This preview changes no files and cannot predict outages.</p><ol class="ax-h-list">'+c.slice(0,5).map(btn).join('')+'</ol>';if(rest.length)h+='<details class="ax-h-more"><summary>'+n(rest.length)+' more files</summary><ol class="ax-h-list" start="6">'+rest.map(btn).join('')+'</ol></details>';if(s){var p=s.parts||[],tot=p.reduce(function(a,q){return a+(q.members||[]).length},0);h+='<section class="ax-h-sel" tabindex="-1" aria-label="'+esc('Without '+s.label)+'"><h4><span class="ax-h-key ax-h-chosen">Preview</span> Without '+esc(s.label)+'</h4><p class="ax-h-stat"><strong>'+n(s.groups)+'</strong> separate groups · <strong>'+n(s.pairs)+'</strong> '+(s.pairs===1?'file pair':'file pairs')+' no longer linked</p><ul class="ax-h-parts">'+p.map(function(q,i){var mm=q.members||[],k=mm.length,lab='Group '+(i+1);return '<li><details><summary><span class="ax-h-gname">'+esc(lab)+'</span><meter min="0" max="'+n(tot||1)+'" value="'+n(k)+'" aria-label="'+esc(lab+': '+k+' of '+tot+' files')+'"></meter><span class="ax-h-num">'+n(k)+'</span></summary><ul class="ax-h-members">'+mm.map(function(x){return '<li><button type="button" class="ax-h-reach" data-reach="'+esc(x.id)+'" aria-label="'+esc('Trace original path from '+s.label+' to '+x.label)+'">'+esc(x.label)+'</button></li>'}).join('')+'</ul></details></li>'}).join('')+'</ul><p class="ax-h-legend">Open a group and select a file to trace its original path.</p></section>'}return h+'</div></details>'}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{atlasSeparation,axHingeView});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{axSharedReferences,axSharedPanel,atlasSeparation,axHingeView});
 
 const conversations=[];
 function askView(){
@@ -35527,7 +35566,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'sentinel-f71f4eb26a10';
+  const expectedRelease = 'atlas-shared-sources-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
