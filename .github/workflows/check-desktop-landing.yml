@@ -1,4 +1,4 @@
-name: Test shared Atlas graph with both workspace views
+name: Check published installers and updated Atlas on the live site
 on:
   push:
     branches: [codex/genome109-compact-public-smoke-20261226]
@@ -12,16 +12,22 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Exercise navigation, Atlas references and desktop release links at phone and laptop sizes
+      - name: Verify public GitHub README, live sample and release links without an account
         shell: bash
         run: |
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
           export NODE_PATH="$RUNNER_TEMP/check/node_modules"
           export CHROME="$(command -v google-chrome)"
-          python3 -m http.server 8047 --bind 127.0.0.1 --directory docs >/dev/null 2>&1 &
-          srv=$!
-          trap 'kill "$srv"' EXIT
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8047/ -o "$RUNNER_TEMP/index.html"
-          grep -q 'atlas-shared-' "$RUNNER_TEMP/index.html"
-          node .github/check-render.cjs http://127.0.0.1:8047/
+          url=https://este729z.github.io/genome-early-access/
+          for i in {1..18}; do
+            curl -fsSL --max-time 15 "$url" -o "$RUNNER_TEMP/deployed.html" && grep -q 'compact-desktop-2-json-records-1' "$RUNNER_TEMP/deployed.html" && break
+            sleep 6
+          done
+          node .github/desktop-landing.cjs
+      - name: Check the workspace and desktop downloads on desktop and mobile
+        if: always()
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          export CHROME="$(command -v google-chrome)"
+          node .github/check-render.cjs https://este729z.github.io/genome-early-access/

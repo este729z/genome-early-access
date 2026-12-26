@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'atlas-shared-b1574a742ea8';
+const RELEASE = 'compact-desktop-2-json-records-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

@@ -309,3 +309,5 @@ In an investigation of one inventory, ask `Storage by file type owned by "Financ
 **Trace names with punctuation.** Try “What connects «Research and Design.txt» and 「Plan.txt」?” with your own files. Keep each full filename inside its quotes. **Open mention** takes you to the passage, while **Referenced file** opens the file it names.
 
 **Which files hold a group together?** In Data Atlas, expand **Files holding groups together** when the current group has such a file. Choose one to preview how the remaining files split without it. Open a group and select a member to trace the original path. Counts use checked mentions in either direction and exclude the selected file. This changes no files and does not establish a business dependency.
+
+**Check JSON Lines exports.** Select a `.jsonl` or `.ndjson` file and ask “Which records contain «renewal» and «pending»?” Ask checks original text, including keys, within one complete JSON object per line. Select a hit to open the evidence. Each preview covers up to 501 physical lines. Skipped or truncated records can hide other matches.
