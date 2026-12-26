@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Check Notebook search, source identity and return to the pinned question
+      - name: Verify Reports selection and reopen the exact largest file
         shell: bash
         run: |
           set -euo pipefail
@@ -28,45 +28,23 @@ jobs:
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(base+'#mine');
-            const data=[
-              ['Report.txt','Budget approval arrived before renewal.'],
-              ['Order.txt','Approval pending on the budget.'],
-              ['Outside.txt','Renewal only.'],
-              ['budget approval.txt','No matching terms in this document.'],
-              ['Notes.txt','Budget request.']
-            ];
+            const data=[['Alpha.txt','A small file'],['Bravo.txt','This is the larger file of the pair.'],['Charlie.txt','A large third file that is outside the two-file scope and must not appear.']];
             await page.setInputFiles('#choose',data.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
-            const answer=page.locator('#localAnswer');
-            async function ask(q){
-              await page.fill('#localQuery',q);
-              await page.locator('[data-own="askLocal:manual"]').click();
-              return answer.innerText();
-            }
-            await page.locator('#localQuery').waitFor();
-            await page.click('#gnav [data-nav=history]');
-            await page.locator('.gh-m').nth(1).click();
-            assert.equal(await page.locator('.gh-f button').count(),data.length);
-            await page.locator('.gh-f button').first().click();
+            await page.waitForFunction(()=>document.body.textContent.includes('Discovery used 3 files'));
+            const pick=page.locator('[data-own^="dxPick:"]');
+            assert.equal(await pick.count(),3);
+            await pick.nth(0).click();
+            await pick.nth(1).click();
+            await page.click('#gnav [data-nav=reports]');
+            await page.locator('.rpDesk').waitFor();
+            const files=await page.locator('.rpDesk .rpName').allTextContents();
+            assert.equal(files.length,2);
+            const sizes=files.map(n=>data.find(([name])=>n===name)[1].length);
+            assert(sizes[0]>sizes[1]);
+            assert.match(await page.locator('.rpStats').innerText(),new RegExp((sizes[0]+sizes[1])+' B'));
+            await page.locator('.rpLink').first().click();
             await page.locator('#detail[open]').waitFor();
-            await page.keyboard.press('Escape');
-            await page.click('#gnav [data-nav=ask]');
-            await ask('Which files mention both “budget” and “approval”?');
-            await answer.locator('[data-own="pinQuestion"]').click();
-            await answer.locator('[data-own^="evidencePin:"]').first().click();
-            await page.click('#gnav [data-nav=saved]');
-            await page.locator('#nbSearch').fill('approval');
-            assert(await page.locator('.nbRow:visible').count()>=1);
-            await page.locator('#nbSearch').fill('');
-            assert.equal(await page.locator('.nbRow:visible').count(),2);
-            await page.locator('[data-own^="nbEvidence:"]').click();
-            await page.locator('#evidenceShelf [data-own^="evidenceOpen:"]').first().click();
-            await page.locator('#detail[open]').waitFor();
-            assert.match(await page.locator('#detail').innerText(),/Report\.txt|Order\.txt/);
-            await page.keyboard.press('Escape');
-            await page.goBack();
-            await page.locator('[data-own^="nbPin:"]').click();
-            await page.locator('[data-own^="runQuestion:"]').click();
-            assert.match(await answer.innerText(),/approval/i);
+            assert((await page.locator('#detail').innerText()).includes(files[0]));
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
