@@ -219,3 +219,5 @@ If preparation stops, check disk space, connectivity and permissions. Reopen the
 To remove the desktop app, use Applications on macOS, Installed apps on Windows or App Center on Ubuntu. Removing an app may leave local assessments and runtime data behind. Keep any saved workspace you still need. Do not manually remove database, virtual machine or source directories.
 
 [Report an issue](https://github.com/este729z/genome-early-access/issues/new) with the platform, version and steps to reproduce. Omit secrets, private paths and personal data.
+
+**Ask a follow-up about a storage report.** Select one inventory in Explorer and ask for the largest folders. Open a folder in the results, then ask “Of these, which files are over 1 GiB?” Choose **By file type** or **By owner** (when available) to regroup just those records. **Back** restores the previous answer. Follow-ups use the full matching selection across pages. A new standalone question starts from the report again.

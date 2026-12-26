@@ -4177,6 +4177,19 @@ button.atlas-chip:hover{border-color:var(--ink)}
 #inventoryStudyResult .invx-bar{flex:1 0 100%}
 #inventoryStudyResult bdi{overflow-wrap:anywhere;white-space:pre-wrap}
 
+.inv-refine{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem .75rem;margin:.5rem 0 0;padding:.5rem 0 0;border-top:1px solid var(--line);color:inherit;font-size:clamp(.75rem,.72rem + .2vw,.875rem);line-height:1.35}
+.inv-refine__label{color:var(--muted);font-weight:600}
+.inv-refine__count{margin-left:.5em;font-weight:400;font-variant-numeric:tabular-nums}
+.inv-refine__acts{display:flex;flex-wrap:wrap;gap:.375rem}
+.inv-refine__btn{appearance:none;margin:0;min-height:2rem;padding:.25rem .625rem;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:inherit;line-height:1.2;cursor:pointer;white-space:nowrap}
+.inv-refine__btn:hover{border-color:var(--tqd);color:var(--tqd)}
+.inv-refine__btn:focus-visible{outline:2px solid var(--tqd);outline-offset:2px}
+.inv-refine__btn--back{color:var(--muted)}
+.inv-refine__hint{flex-basis:100%;margin:0;color:var(--muted);font-size:.92em}
+.inv-refine__hint q{color:var(--ink);font-style:italic}
+@media (max-width:30rem){.inv-refine__acts{width:100%}.inv-refine__btn{flex:1 1 auto}}
+@media (forced-colors:active){.inv-refine__btn{border-color:ButtonText}.inv-refine__btn:focus-visible{outline-color:Highlight}}
+
 .iaReview{font:14px/1.45 system-ui,sans-serif;color:#e8f1f8;background:#0f2340;border-radius:12px;padding:16px;box-sizing:border-box;max-width:100%}.iaReview *{box-sizing:border-box}.iaReview h3{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7fd8c6}.iaReview .iaLead{margin:0 0 12px;font-size:16px}.iaReview .iaLead strong{color:#5fe0b7}.iaReview .iaBar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#1c3558;margin-bottom:12px}.iaReview .iaBar span{background:var(--c)}.iaReview [data-k=before]{--c:#5fe0b7}.iaReview [data-k=recent]{--c:#1fa3a3}.iaReview [data-k=unknown]{--c:#8a9bb3}.iaReview .iaGrp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}.iaReview .iaBtn{display:flex;flex-direction:column;gap:2px;min-height:44px;text-align:left;font:inherit;color:inherit;background:#16304f;border:1px solid #2a4a72;border-left:4px solid var(--c);border-radius:8px;padding:10px;cursor:pointer}.iaReview .iaBtn span{font-size:12px;color:#b5c7da}.iaReview .iaBtn:hover:not(:disabled){background:#1c3a5e}.iaReview .iaBtn:focus-visible{outline:2px solid #5fe0b7;outline-offset:2px}.iaReview .iaBtn[aria-pressed=true]{background:#1d4a5a;border-color:var(--c)}.iaReview .iaBtn:disabled{opacity:.45;cursor:not-allowed}.iaReview .iaNote{margin:12px 0 0;font-size:12px;color:#9fb3c8}
 .iaCut{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.65rem 0}.iaCut input{max-width:100%}.iaReview{overflow-wrap:anywhere}.iaReview .iaBtn{min-width:0}.iaReview .iaLead{color:#e8f1f8}
 .cxMap{--t:#0f766e;font:14px/1.45 system-ui,sans-serif;color:#1f2a2e;background:#fff;border:1px solid #cfe6e2;border-radius:10px;padding:16px;max-width:760px}.cxMap h3{margin:0 0 4px;font-size:16px;color:var(--t)}.cxMap>p{margin:0 0 12px;color:#4a5a5e}.cxMap-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.cxMap-g label{display:flex;flex-direction:column;margin-bottom:4px}.cxMap small{color:#56666a;font-size:12px}.cxMap select{width:100%;min-height:36px;padding:6px 8px;border:1px solid #b9d3cf;border-radius:6px;background:#fff;font:inherit;color:inherit}.cxMap :focus-visible{outline:2px solid var(--t);outline-offset:2px}.cxMap-c{display:flex;gap:8px;align-items:flex-start;margin:14px 0;padding:10px;background:#e6f4f2;border-radius:8px}.cxMap-c input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:var(--t)}.cxMap-a{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cxMap button{min-height:36px;padding:8px 16px;border:0;border-radius:6px;background:var(--t);color:#fff;font:inherit;font-weight:600;cursor:pointer}.cxMap button:hover{background:#115e59}.cxMap [role=status]{margin:0;font-size:13px;color:#134e4a}
@@ -25246,6 +25259,22 @@ function inventoryBreakdown(entries,query){
   return {total,records,groups:[...groups.values()].sort((a,b)=>a.bytes===b.bytes?0:a.bytes>b.bytes?-1:1)};
 }
 
+function inventorySelection(state){
+ if(state.group===null)return state.result.records;
+ return state.result.groups[state.group]?.records||[];
+}
+function inventoryRefine(state,q){
+ if(!q||!['files','owners','buckets','folders','extensions'].includes(q.kind))return;
+ const records=inventorySelection(state);
+ if(!records.length||state.depth>=10)return;
+ const group=state.result.groups[state.group];
+ const parentPrefix=group?.folder||state.q.prefix;
+ // Retain a deeper folder boundary even if the next question names a wider path.
+ if(parentPrefix&&(q.prefix==null||parentPrefix.startsWith(q.prefix)))q={...q,prefix:parentPrefix};
+ const result=inventoryBreakdown(records,q);
+ return {file:state.file,source:state.source,hasOwner:state.hasOwner,bucketed:state.bucketed,entries:records,excluded:state.excluded,
+  page:0,group:null,q,trail:[],result,previous:state,depth:state.depth+1};
+}
 function inventoryNavigate(state,kind,n) {
  const selected=state.result.groups[state.group];
  if(kind==='invStudyChildren'){
@@ -25283,7 +25312,7 @@ function inventoryNavigate(state,kind,n) {
 }
 
 if (typeof module !== "undefined" && module && module.exports) {
-  module.exports = { exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, inventoryBreakdown, inventoryNavigate };
+  module.exports = { exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, inventoryBreakdown, inventoryNavigate, inventorySelection, inventoryRefine };
 }
 
 // Only explicit export fields can establish access. Do not substitute the
@@ -26241,7 +26270,21 @@ function listingInsights(data, query) {
     ...out(total),
   };
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = { listingInsights, listingQuestion };
+// Only explicit references to the previous result can narrow it. Never silently
+// run an unsupported continuation as a search of the whole export.
+function listingFollowup(text){
+ if(typeof text!=='string')return;
+ const start=/^(?:of (?:these|those)|within (?:these|those|the) results|among (?:them|these|those)|from these results)(?:\s*,\s*|\s+|$)/i.exec(text.trim());
+ if(!start)return;
+ let rest=text.trim().slice(start[0].length).replace(/[?.]$/,'').trim();
+ if(!rest)return {error:true};
+ rest=rest.replace(/^(?:break (?:it|them|this|these) down|group (?:them|these)|show (?:them|these)|by)(?: by)? (file type|folder|owner|bucket)s?$/i,
+  (_,by)=>({folder:'largest folders',bucket:'buckets by size',owner:'storage by owner','file type':'storage by file type'})[by.toLowerCase()]);
+ rest=rest.replace(/^which (?:ones|objects) (?:are )?/i,'which files are ').replace(/^which files are (last accessed|were last accessed)/i,'files last accessed');
+ const q=listingQuestion(rest,true);
+ return q?{q}:{error:true};
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = { listingInsights, listingQuestion, listingFollowup };
 
 function storageProfile(result,h){const g=Array.isArray(result&&result.groups)?result.groups:[],T=result&&typeof result.total==='bigint'?result.total:0n,n=x=>x.toLocaleString('en-US'),c=x=>Array.isArray(x.records)?x.records.length:0,f=k=>n(k)+(k===1?' file':' files'),p=b=>{if(T<=0n||b<=0n)return'0%';const v=Number(b*10000n/T)/100;return v<.01?'&lt;0.01%':v+'%'},B=b=>`<span class='is-t' aria-hidden='true'><span class='is-f${b>0n?' is-on':''}' style='width:${T>0n?Number(b*1000n/T)/10:0}%'></span></span>`,V=(b,k)=>`<span class='is-v'>${n(b)} bytes · ${f(k)} · ${p(b)}</span>`,S=`<section class='invSuffix' aria-label='Storage by filename suffix'><h3>Storage by file type</h3>`;if(!g.length)return S+`<p class='is-n'>No files to compare.</p></section>`;const t=g.slice(0,5),r=g.slice(5),a=t[0],sb=x=>x.reduce((s,y)=>s+y.bytes,0n),sk=x=>x.reduce((s,y)=>s+c(y),0);let o=t.map((x,i)=>`<li><button type='button' class='is-r' data-own='invStudyGroup:${i}'><span class='is-l'><span class='is-s'>Show files ending in </span><bdi>${x.extension==null?'(no suffix)':h(x.extension)}</bdi></span>${V(x.bytes,c(x))}${B(x.bytes)}</button></li>`).join('');if(r.length)o+=`<li class='is-r is-x'><span class='is-l'>Other ${n(r.length)} suffix${r.length===1?'':'es'}</span>${V(sb(r),sk(r))}${B(sb(r))}</li>`;const d=T>0n?`${a.extension==null?'Files with no suffix':`Files ending <bdi>${h(a.extension)}</bdi>`} use ${p(a.bytes)} of ${n(T)} bytes.`:`All ${f(sk(g))} total 0 bytes.`;return S+`<p class='is-d'>${d}</p><ol>${o}</ol><p class='is-n'>Grouped by filename ending, ignoring case. File contents were not used to identify types.</p></section>`}
 if(typeof module!=='undefined')module.exports={storageProfile};
@@ -26353,6 +26396,38 @@ function activityPanel(state){
  return accessReviewView(data,h)+(data.owner?button('invAccess:'+(byOwner?'files':'owners'),byOwner?'List individual files':'Group by owner','secondary')+note:'');
 }
 
+function inventoryRefineBar(count, hasOwner, current, depth) {
+  var n = Math.max(0, Math.floor(Number(count)) || 0);
+  var d = Math.max(0, Math.floor(Number(depth)) || 0);
+  var cur = current == null ? '' : String(current).trim().toLowerCase();
+  var num = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  var noun = n === 1 ? 'item' : 'items';
+  var opts = [
+    ['extensions', 'By file type'],
+    ['folders', 'By folder'],
+    ['files', 'Largest files'],
+    ['owners', 'By owner']
+  ];
+  var acts = n > 0 && d < 10 ? opts.filter(function (o) {
+    return o[0] !== cur && (o[0] !== 'owners' || !!hasOwner);
+  }) : [];
+  if (!acts.length && d < 1) return '';
+  var h = '<div class="inv-refine" role="group" aria-label="Within these results, ' + num + ' ' + noun + '">';
+  h += '<span class="inv-refine__label">Within these results<span class="inv-refine__count">' + num + ' ' + noun + '</span></span>';
+  h += '<span class="inv-refine__acts">';
+  if (d > 0) {
+    h += '<button type="button" class="inv-refine__btn inv-refine__btn--back" data-own="invStudyUndo:0" aria-label="Back to previous results">Back</button>';
+  }
+  acts.forEach(function (o) {
+    h += '<button type="button" class="inv-refine__btn" data-own="invStudyRefine:' + o[0] + '">' + o[1] + '</button>';
+  });
+  h += '</span>';
+  if (n > 0 && d < 10) {
+    h += '<p class="inv-refine__hint">Try <q>Of these, which files are over 1 GiB?</q></p>';
+  }
+  h += '</div>';
+  return h;
+}
 function listingReason(reason){
  return ({directory:'Folder total excluded',non_file:'Not a recognized file or object entry',malformed_width:'Unexpected number of fields',malformed_cell:'Unreadable field',blank_path:'Missing path',blank_container:'Missing bucket or container',duplicate_identity:'Repeated path in this location',negative_size:'Negative byte count',noncanonical_size:'Use a whole byte count without separators or units'})[reason]||'Check record';
 }
@@ -26480,12 +26555,53 @@ function inventoryStudyEntry(file){
   '<details><summary>Ask about a location</summary>Try “Storage by file type over 1 GiB” or “Largest files under &quot;Finance/&quot; in bucket &quot;Ops&quot;”. Use the exact path prefix or bucket from your export.</details>'+
   '<div tabindex="-1" id="inventoryStudyResult"></div></section>';
 }
+function inventoryTrail(state){
+ const steps=[];
+ for(let p=state.previous;p;p=p.previous){
+  const g=p.result.groups[p.group],q=p.q;
+  const filter=[q.bucket,q.prefix,q.owner,q.extension,q.size?.label,g?.container,g?.folder,g?.extension,g?.owner];
+  if(g&&q.kind==='owners'&&g.owner==null||q.owner===null)filter.push('Owner not listed');
+  if(g&&q.kind==='extensions'&&g.extension==null||q.extension===null)filter.push('No extension');
+  if(p.activity?.cutoff)filter.push(({unknown:'Unknown access date',before:'Access before '+p.activity.cutoff,recent:'Access on or after '+p.activity.cutoff})[p.activity.selected]);
+  steps.unshift([...new Set(filter.filter(Boolean))].map(x=>'<bdi>'+h(x)+'</bdi>').join(' · ')||inventorySelection(p).length+' records');
+ }
+ return steps.length?'<p class="inv-refine__hint">Within '+steps.join(' → ')+'</p>':'';
+}
 function inventoryStudy(action,query){
  const panel=one('inventoryStudyResult');
  if(!panel||session||!studyOpen||studyIds.size!==1)return;
  const files=studyFiles(),file=files[0];
  if(files.length!==1||!studyIds.has(file.id)||!hasInventoryHeader(file))return;
  const [kind,arg]=action.split(':'), n=/^\d+$/.test(arg)?Number(arg):-1;
+ const warn=msg=>{
+  let note=panel.querySelector('[role="alert"]');
+  if(!note){note=document.createElement('p');note.setAttribute('role','alert');panel.prepend(note)}
+  note.textContent=msg;panel.focus();
+ };
+ const prior=panel.study;
+ if(prior&&kind!=='invStudyAsk'&&kind!=='invStudyDate'){
+  const s=prior.source;
+  if(prior.file!==file||s.text!==file.text||s.raw!==file.file||s.path!==file.path||s.map!==exportMap(file)||s.reading!==objectReading(file)||file.coverage!=='full'||file.searchText!=null&&file.searchText!==file.text){
+   panel.study=null;panel.textContent='The report changed. Start a new storage question.';return;
+  }
+ }
+ if(kind==='invStudyUndo'){
+  if(!prior?.previous)return;
+  panel.study=prior.previous;
+ }
+ if(kind==='invStudyRefine'){
+  if(!prior)return warn('Ask about the report first, then narrow those results.');
+  const q=query||{kind:arg};
+  if(!q.kind)return warn('Try “Of these, which files are over 1 GiB?” The previous results are unchanged.');
+  if(!prior.bucketed&&(q.kind==='buckets'||q.bucket!=null))return warn('This report has no bucket or container column.');
+  const next=inventoryRefine(prior,q);
+  if(!next)return warn(prior.depth>=10?'Go back one question before refining again.':'There are no matching records to narrow.');
+  if(q.cutoff!=null||q.kind==='owners'){
+   const problem=activityStart(next,listingRows(file));
+   if(problem)return warn(problem);
+  }
+  panel.study=next;
+ }
  if(kind==='invStudyAsk'||kind==='invStudyDate'){
   panel.study=null;
   const q=query||(kind==='invStudyDate'?{kind:'files',cutoff:one('iaDate')?.value||''}:{kind:arg});
@@ -26495,7 +26611,7 @@ function inventoryStudy(action,query){
    panel.textContent=summary?'This export has no bucket or container column. Try Largest folders.':'Use a complete CSV or TSV listing with up to 1,500 records. Shortened previews cannot establish totals.';
    panel.focus();return;
   }
-  panel.study={file,q,trail:[],entries:summary.entries,excluded:summary.excluded,result:inventoryBreakdown(summary.entries,q),page:0,group:null};
+  panel.study={file,q,source:{text:file.text,raw:file.file,path:file.path,map:exportMap(file),reading:objectReading(file)},bucketed:summary.bucketed,depth:0,hasOwner:listingActivityFields(rows[0]).owner>=0,trail:[],entries:summary.entries,excluded:summary.excluded,result:inventoryBreakdown(summary.entries,q),page:0,group:null};
   if(q.cutoff!=null||q.kind==='owners'){
    const problem=activityStart(panel.study,rows);
    if(problem){panel.study=null;panel.textContent=problem;panel.focus();return}
@@ -26533,11 +26649,12 @@ function inventoryStudy(action,query){
   return '<li><button type="button" class="inventory-link" data-own="invStudyGroup:'+(start+i)+'"><bdi>'+h(location(r))+'</bdi><span>'+fmt(r.bytes)+' bytes · '+r.records.length+(r.records.length===1?' record':' records')+'</span>'+
    '<span class="invx-bar" aria-hidden="true"><span style="width:'+share+'%"></span></span></button></li>';
  }).join('');
- panel.innerHTML=activityPanel(state)+'<p>'+scope.map(s=>'<bdi>'+h(s)+'</bdi>').join(' · ')+'</p>'+
+ panel.innerHTML=inventoryTrail(state)+activityPanel(state)+'<p>'+scope.map(s=>'<bdi>'+h(s)+'</bdi>').join(' · ')+'</p>'+
   (active?button('invStudyBack:0',q.kind==='extensions'?'Back to file types':q.kind==='owners'?'Back to owners':'Back to locations','link'):state.trail.length?button('invStudyUp:0','Up one level','link'):'')+
   (canSplit?button('invStudyChildren:0','Break down by folder','secondary'):'')+
   (count?'<p><strong>'+fmt(total)+' logical bytes</strong> across '+fmt(count)+(count===1?' accepted record':' accepted records')+'</p>':'<p>No accepted records match this selection.</p>')+
   (excluded?'<p>'+fmt(excluded)+(excluded===1?' record excluded':' records excluded')+' across the export. '+button('invStudyExport','Review excluded records','link')+'</p>':'')+
+  inventoryRefineBar(count,state.hasOwner,active?'':q.kind,state.depth)+
   chart+(entries?'<ol class="invx-recs" start="'+(start+(chart?6:1))+'">'+entries+'</ol>':'')+
   (start?button('invStudyPage:'+(state.page-1),'Previous results','link'):'')+
   (start+size<list.length?button('invStudyPage:'+(state.page+1),'Next results','link'):'');
@@ -27679,6 +27796,8 @@ function directoryAction(what,key,x,action=''){
   if(what==='dxQuery'){
    const q=key==='ask'?one('dxQuestion').value.trim():investigationPrompt(key),files=studyFiles();
    if(key==='ask'&&q&&q.length<=600&&studyOpen&&files.length===1&&studyIds.size===1&&hasInventoryHeader(files[0])){
+    const follow=listingFollowup(q);
+    if(follow)return inventoryStudy('invStudyRefine:ask',follow.q||{});
     const query=listingQuestion(q,true);
     if(query)return inventoryStudy('invStudyAsk',query);
    }
@@ -31088,7 +31207,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'connection-methods-1';
+  const expectedRelease = 'inventory-followup-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

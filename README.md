@@ -125,3 +125,5 @@ The desktop app can assess a local folder, network storage or supported cloud so
 [Installation and recovery](GUIDE.md) · [Usage rights, privacy and notices](NOTICE.md)
 
 Please keep feedback public-safe. Never attach private documents, access tokens, customer names or unredacted logs.
+
+**Ask a follow-up about a storage report.** Select one inventory in Explorer and ask for the largest folders. Open a folder in the results, then ask “Of these, which files are over 1 GiB?” Choose **By file type** or **By owner** (when available) to regroup just those records. **Back** restores the previous answer. Follow-ups use the full matching selection across pages. A new standalone question starts from the report again.
