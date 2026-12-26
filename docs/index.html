@@ -3896,6 +3896,19 @@ button.atlas-chip:hover{border-color:var(--ink)}
 .matched-label{font-size:.8rem;opacity:.85}
 .matched-fields mark{background:#a8eddb;color:#092c32;font-weight:650}
 @media(max-width:42rem){.matched-record{grid-template-columns:1fr;gap:.25rem}.matched-fields{grid-template-columns:1fr}}
+
+.ur-narrow{display:grid;gap:.35rem;max-width:36rem;color:var(--ink);font:inherit}
+.ur-narrow .ur-terms{display:flex;flex-wrap:wrap;gap:.25rem;margin:0;padding:0;list-style:none}
+.ur-narrow .ur-terms li{padding:.1rem .45rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:.8125rem;overflow-wrap:anywhere}
+.ur-narrow label{font-size:.875rem;font-weight:600}
+.ur-narrow .ur-row{display:flex;gap:.4rem}
+.ur-narrow input{flex:1;min-width:0;min-height:2.25rem;padding:.35rem .55rem;border:1px solid var(--line);border-radius:.375rem;background:var(--surface);color:var(--ink);font:inherit}
+.ur-narrow button{min-height:2.25rem;padding:.35rem .8rem;border:1px solid var(--teal);border-radius:.375rem;background:var(--teal);color:var(--surface);font:inherit;font-weight:600;cursor:pointer}
+.ur-narrow input:focus-visible,.ur-narrow button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.ur-narrow .ur-error{margin:0;padding-left:.5rem;border-left:3px solid var(--teal);color:var(--ink);font-size:.8125rem}
+.ur-narrow .ur-error:empty,.ur-narrow .ur-error[hidden]{display:none}
+@media (max-width:30rem){.ur-narrow .ur-row{flex-direction:column}.ur-narrow button{width:100%}}
+@media (forced-colors:active){.ur-narrow button,.ur-narrow input,.ur-narrow .ur-terms li{border:1px solid CanvasText}}
 .phraseGroups{--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569;background:white;color:var(--tx);padding:12px;font:14px/1.45 system-ui,sans-serif}@media(prefers-color-scheme:dark){.phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}}[data-theme=dark] .phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}[data-theme=light] .phraseGroups{background:white;--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569}.phraseGroups ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phraseGroups li,.phraseGroups .pgAll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}.phraseGroups .pgT{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}.phraseGroups .pgK{color:var(--mu);font-size:.85em}.phraseGroups .pgBar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--tr);overflow:hidden}.phraseGroups .pgBar i{display:block;height:100%;background:var(--a);border-radius:inherit}.phraseGroups .pgN{color:var(--mu);font-variant-numeric:tabular-nums}.phraseGroups .pgLow .pgN{color:var(--a);font-weight:600}.phraseGroups .pgAll{margin-top:10px;padding-top:8px;border-top:1px solid var(--tr)}@media(max-width:480px){.phraseGroups .pgBar{flex-basis:100%}}.ev-tray {
   color: inherit;
   font: inherit;
@@ -13081,6 +13094,48 @@ function currentPhraseEvidence(row,file,passages){
   return passageStillVisible({...hit,hits:[hit]},file);
  });
 }
+
+// A follow-up can only add a literal to the existing AND query. Keep
+// the unit kind and every original term, including punctuation.
+function locationFollowup(text){
+ const q=String(text??'').trim();
+ const head=/^(?:which of (?:those|these) (rows|pages|slides) (?:also )?(?:mention|contain|include)|(?:show|keep|find)(?: only)? (?:those|these) (rows|pages|slides) (?:with|containing|mentioning)|(?:and )?also (?:include|find|require))\s+/i.exec(q);
+ if(!head)return null;
+ const rest=q.slice(head[0].length);
+ const literals=scanLiterals(rest);
+ const kind=(head[1]||head[2]||'').toLowerCase().replace(/s$/,'');
+ if(literals?.length!==1||literals[0].index!==0||!/^\s*[?.!]?$/.test(rest.slice(literals[0].end)))return {error:'Use one quoted phrase without additional filters.'};
+ return {kind,term:literals[0].value};
+}
+function narrowLocation(answer,extra,files,prior,liveScope){
+ const fail=error=>({error});
+ const p=answer?.passages;
+ if(!p?.unit||!answer.rows?.length||answer.kind!=='search')return fail('Start with a search that matches a row, page or slide.');
+ if(extra.error)return extra;
+ if(extra.kind&&extra.kind!==p.unit)return fail('These matches are grouped by '+p.unit+'. Use the same location type.');
+ const term=extra.term;
+ if(!term?.trim()||/[\u0000-\u001f\u007f]/.test(term))return fail('Enter one more phrase to find.');
+ if(p.terms.length>=6)return fail('A search supports up to six phrases.');
+ if(p.terms.some(t=>passageKey(t)===passageKey(term)))return fail('This phrase is already included.');
+ const terms=[...p.terms,term];
+ const query='Find '+terms.map(quoteSearchTerm).join(' and ')+(p.unit==='row'?' in':' on')+' the same '+p.unit;
+ if(query.length>200)return fail('Shorten the phrase so the combined question fits in 200 characters.');
+ const parsed=phraseQuery(query);
+ if(!parsed?.all||parsed.unit!==p.unit||parsed.terms.length!==terms.length||parsed.terms.some((t,i)=>t!==terms[i]))return fail('Use a simpler phrase. No search was run.');
+ const scope=liveScope(answer,files,prior);
+ const byId=new Map(files.map(f=>[f.id,f])),ids=new Set();
+ const stale='The source selection changed. Run your original question again.';
+ if(!scope||byId.size!==files.length)return fail(stale);
+ for(const row of answer.rows){
+  const file=byId.get(row.hits?.[0]?.id);
+  if(!file||scope.ids&&!scope.ids.has(file.id)||!currentPhraseEvidence(row,file,p))return fail(stale);
+  const state=unitBindings.get(row);
+  if(!state||!state.matches.every((m,i)=>checkedUnit(state,p,i)))return fail(stale);
+  ids.add(file.id);
+ }
+ return {ids,query};
+}
+
 function unitFollowup(answer,kind,files,scope){
  const p=answer?.passages;
  if(!p||p.unit||p.terms.length<2||!['page','slide','row'].includes(kind)||!answer.rows.length)return null;
@@ -13170,7 +13225,7 @@ function passageExcerpt(row,file,escape){
  }
  return '<div class="snippet" dir="auto">'+(lo?'…':'')+out+escape(source.slice(at,hi))+(hi<source.length?'…':'')+'</div>';
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={groupedPhraseQuery,passageStillVisible,matchedRecordSource,matchingRecordWindow,unitPosition,moveUnitMatch,unitFollowup,pageOccurrences,gapQuery,gapAnswer,selectGapView,scanLiterals,quoteSearchTerm,searchClarification,expandPassages,selectPassage,phraseQuery,phraseAnswer,passageExcerpt,currentPhraseEvidence,phraseSelection};
+if(typeof module!=='undefined'&&module.exports)module.exports={locationFollowup,narrowLocation,groupedPhraseQuery,passageStillVisible,matchedRecordSource,matchingRecordWindow,unitPosition,moveUnitMatch,unitFollowup,pageOccurrences,gapQuery,gapAnswer,selectGapView,scanLiterals,quoteSearchTerm,searchClarification,expandPassages,selectPassage,phraseQuery,phraseAnswer,passageExcerpt,currentPhraseEvidence,phraseSelection};
 
 // A pair is a drill-down, not a new permanent selection. Keep a single
 // return path in memory only. A newly added file must never enter the
@@ -13473,6 +13528,22 @@ function unitNavigator(row,key,state,button){
   (index+1<count?jump(index+1,'Next '+word+' →'):'')+'</div>';
 }
 if(typeof module!=="undefined"&&module.exports)module.exports={unitNavigator,passageNavigator,passageView};
+
+function locationRefineView(unit, terms, h) {
+  terms = Array.isArray(terms) ? terms : [];
+  if (terms.length >= 6) return '';
+  var u = h(String(unit || 'record'));
+  var items = terms.map(function (t) { return '<li>' + h(String(t)) + '</li>'; }).join('');
+  return '<div class="ur-narrow" role="group" aria-labelledby="unitExtraLabel">' +
+    (items ? '<ul class="ur-terms" aria-label="Current terms">' + items + '</ul>' : '') +
+    '<label id="unitExtraLabel" for="unitExtra">Also in the same ' + u + '</label>' +
+    '<div class="ur-row">' +
+      '<input id="unitExtra" type="text" maxlength="160" autocomplete="off" spellcheck="false" aria-describedby="unitExtraError">' +
+      '<button type="button" data-own="unitRefine">Narrow</button>' +
+    '</div>' +
+    '<p id="unitExtraError" class="ur-error" role="alert" hidden></p>' +
+  '</div>';
+}
 
 function groupedPhraseView(data,esc){var g=data.groups||[],t=+data.total||0,m=+data.matched||0,p=function(n){return t?Math.min(100,n/t*100):0},s=function(v){return esc(String(v))},min=Math.min.apply(null,g.map(function(x){return +x.count||0})),bar=function(n){return '<span class="pgBar" aria-hidden="true"><i style="width:'+p(n)+'%"></i></span>'};var r=g.map(function(x,i){var c=+x.count||0,b=c===min&&g.some(y=>y.count>min);return '<li'+(b?' class="pgLow"':'')+'><span class="pgT"><span class="pgK">Condition '+(i+1)+'</span> '+(x.terms||[]).map(function(w){return '<q><bdi>'+s(w)+'</bdi></q>'}).join(' or ')+'</span>'+bar(c)+'<span class="pgN">'+s(c)+' of '+s(t)+' files'+(b?' · narrowest':'')+'</span></li>'}).join('');return '<section class="phraseGroups" aria-label="Coverage by condition"><ol>'+r+'</ol><p class="pgAll"><span class="pgT">All conditions together</span>'+bar(m)+'<span class="pgN"><b>'+s(m)+' of '+s(t)+'</b> files in scope</span></p></section>'}
 // Compare only matching cells. Row buttons change the active hit for saved
@@ -15905,6 +15976,7 @@ function showPersonalAsk(chosenEndpoints=null){
   +(finding?'<small>'+h(focusedLinks&&['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='route'||intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
   +(['conflicts','deadlines'].includes(intent.k)&&scope.some(x=>/\.(csv|tsv)$/i.test(x.path))?
    '<small>Comparisons use up to 500 complete CSV or TSV rows with one record ID column and one YYYY-MM-DD deadline column. Recognized status fields must indicate an active record. You can still search notes.</small>':'')
+  +(answered.passages?.unit&&answered.rows.length?locationRefineView(answered.passages.unit,answered.passages.terms,h):'')
   +(answered.gaps?gapSummary(answered.gaps,answered.gaps.active,h):'')
   +(answered.passages?.terms.length===2?'<div class="actions">'+[0,1].map(i=>button('gapStart:'+i,h('Find “'+answered.passages.terms[i]+'” without “'+answered.passages.terms[1-i]+'”'),'secondary')).join('')+'</div>':'')
   +(answered.grouped?groupedPhraseView(answered.grouped,h):answered.passages&&answered.passages.terms.length>1?passageView(answered.passages,h)+(!answered.passages.unit?['page','slide','row'].map(k=>{
@@ -15926,7 +15998,7 @@ function showPersonalAsk(chosenEndpoints=null){
   +(rows.length?'<details><summary>Continue this answer on desktop</summary><p>Save the question, filters and a source map for each result on this page, including collapsed groups, to a private text file. Paths, page numbers, slide and sheet labels, and row locations may be sensitive. No excerpts or cell values are added.</p><div class="actions">'+button('saveAnswer','Save with source locations','secondary')+'<span id="answerSaveStatus" role="status"></span><a href="#download">Desktop options</a></div></details>':'')+pinControl()+button('resetLocal','Clear answer');
 }
 
-document.addEventListener('keydown',e=>{if(active()&&e.target.id==='reviewPhrase'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();openReviewQuestion('search');return}if(active()&&e.target.id==='localQuery'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();click('askLocal:manual')}});
+document.addEventListener('keydown',e=>{if(active()&&e.target.id==='reviewPhrase'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();openReviewQuestion('search');return}if(active()&&e.target.id==='unitExtra'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();click('unitRefine');return}if(active()&&e.target.id==='localQuery'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();click('askLocal:manual')}});
 function findings(){
  if(!active())return;
  reviewDependencies();if(folderReview?.rows.length&&folderReview.dateSource!==dateIndex)renderReviewRows();else reviewQuestions();
@@ -29095,7 +29167,23 @@ async function add(input,linkedPaths){
  finally{job.flow.stop();reads.clear()}
 }
 function resetFilters(){releaseDirectories();clearTimeout(timer);searchOffsets=new WeakMap();kind=folder=query='';dups=false;count=50}
+function refineMatchedLocation(extra,field){
+ if(session||!field)return;
+ const next=answered?.question===personalQuestion&&answered?.events===events?
+  narrowLocation(answered,extra,items,previousScope,liveAnswerScope):{error:'Run the original search again before narrowing its results.'};
+ const notice=one('unitExtraError');
+ if(next.error){
+  if(notice&&field.id==='unitExtra'){notice.textContent=next.error;notice.hidden=false;field.focus()}
+  else{field.setCustomValidity(next.error);field.reportValidity();field.setCustomValidity('')}
+  return;
+ }
+ investigateSelection({ids:next.ids,selected:true,question:personalQuestion,dashboard:previousScope?.dashboard,originView:previousScope?.originView},next.query);
+}
 function click(action){
+ if(action==='unitRefine'){
+  const field=one('unitExtra');
+  return refineMatchedLocation({term:field?.value},field);
+ }
  if(/^as(?:File|Page):\d+$/.test(action)){
   const [kind,id]=action.split(':');
   return one('dxAskMode')?.querySelector('.asScope')?.scopeAction?.(kind,Number(id));
@@ -29547,7 +29635,10 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='askLocal'||what==='resetLocal'){
  const field=one('localQuery');if(session||!items.length||!field)return;
  const typed=n==='manual'?completeAskInput(field):'';
- if(typed===null||n==='manual'&&offerConnectionHelp(typed))return;
+ if(typed===null)return;
+ const extra=n==='manual'&&locationFollowup(typed);
+ if(extra&&(extra.kind||answered?.passages?.unit))return refineMatchedLocation(extra,field);
+ if(n==='manual'&&offerConnectionHelp(typed))return;
  const paired=n==='jointDue'&&deadlineFollowUp(answered);
  if(n==='jointDue'&&(!paired||answered.question!==personalQuestion||answered.events!==events||!liveAnswerScope(answered,items,previousScope)))return;
  focusedFile=null;answerPage=0;personalQuestion=paired?paired:what==='resetLocal'?'':n==='wordingHere'?'Compare shared wording in these files':n==='moveHere'?'Show move groups in these files':n==='insideHere'?'Show references between these files':n==='sizeHere'?'How big are those files?':n==='ledgerHere'?'Compare amounts and statuses in these files':n==='statusesHere'?'Compare statuses in these files':n==='conflictsHere'?'Compare conflicting dates in these files':n==='dueHere'?'Check deadlines in these files':n==='datesHere'?'Timeline for these files':(Object.prototype.hasOwnProperty.call(prompts,n)?prompts[n]:typed);
@@ -32140,7 +32231,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-location-quotations-1';
+  const expectedRelease = 'narrow-matching-locations-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
