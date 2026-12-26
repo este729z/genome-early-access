@@ -13287,6 +13287,21 @@ function updateNext(){
  const panel=one('nextAction');if(!panel)return;
  const key=items.length&&!session&&!inspector&&!personalQuestion?recommend():null;
  const result=!key?null:['amounts','statuses'].includes(key)?tableInsight(dateIndex,items):suggestedFinding(items,observations,events,key);
+ const shortcut=key&&inventoryShortcut(items,studyIds);
+ panel.inventory=shortcut?items.slice():null;
+ if(shortcut){
+  const count=items.length;
+  panel.hidden=false;
+  panel.innerHTML='<article class="gn gn-finding" aria-labelledby="gn-finding-title">'+
+   '<p class="gn-kicker">'+count+' storage '+(count===1?'inventory':'inventories')+'</p>'+
+   '<h2 class="gn-title" id="gn-finding-title">'+h(shortcut.title)+'</h2>'+
+   '<p class="gn-lede">'+(count===1?'Inspect the paths and byte counts in your export.':
+    count===2?'Check larger files, unmatched paths and possible moves. Confirm which export came first.':
+    'Order your snapshots, trace growth to individual paths and estimate expansion costs.')+'</p>'+
+   '<div class="gn-actions">'+button('dxInventoryStart',shortcut.label,'primary')+
+   (result?button('askLocal:'+result.key,h(result.action),'link'):'')+'</div></article>';
+  return;
+ }
  panel.hidden=!result;panel.innerHTML=result?nextFinding(result,h,button):''
 }
 function recommend(){
@@ -24840,6 +24855,15 @@ ${items?`<ul class="ldx-rows">${items}</ul>`:'<p class="ldx-e">No rows in this c
 <button type="button" data-own="listedPage:${page+1}" ${page<pages-1?'':'disabled'}>Next ›</button></div>
 <p class="ldx-n">A path listed on only one side does not prove it was deleted or created — the inventories may differ in scope or timing. Equal size does not prove equal content.</p></section>`}
 
+// Only offer this shortcut when the whole workspace is unambiguously
+// inventory exports. Mixed collections keep their explicit Explorer selection.
+function inventoryShortcut(files,selected,recognize=hasInventoryHeader){
+ if(!files.length||files.length>12||selected.size||!files.every(f=>recognize(f)&&
+    f.coverage==='full'&&(f.searchText==null||f.searchText===f.text)))return null;
+ if(files.length===1)return {title:'Where is storage concentrated?',label:'Explore largest folders',action:'invStudyAsk:folders'};
+ if(files.length===2)return {title:'What changed between these exports?',label:'Compare both inventories',action:'listedCompare:0'};
+ return {title:'How fast is storage growing?',label:'Compare storage over time',action:'listedSeriesStart:all'};
+}
 function listingComparisonEntry(files){
  if(files.length===1&&hasInventoryHeader(files[0]))return inventoryStudyEntry();
  if(files.length>2&&files.length<=12&&files.every(hasInventoryHeader))return '<section aria-label="Storage history">'+
@@ -24951,7 +24975,7 @@ function listingAction(action,query=null,initialFilter=null){
  panel.focus();
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { listingDeltaView };
+if (typeof module !== 'undefined' && module.exports) module.exports = { listingDeltaView, inventoryShortcut };
 
 function intervalDrivers(model,control,fmt,signed){
  const intervals=model.intervals;
@@ -25909,7 +25933,7 @@ function directoryAction(what,key,x,action=''){
   if(root.id==='dxAiStudio')root.open=true;
   root.tabIndex=-1;root.focus({preventScroll:true});root.scrollIntoView?.({block:'start'});return;
  }
- if(['dxAnswerStudy','dxAnswerReplace','dxAnswerCancel','dxChartStudy','dxChartMerge','dxRestore','dxCurrent','dxPick','dxUnpick','dxUnpickAll','dxStudy','dxQuery','dxSelectPage'].includes(what)){
+ if(['dxInventoryStart','dxAnswerStudy','dxAnswerReplace','dxAnswerCancel','dxChartStudy','dxChartMerge','dxRestore','dxCurrent','dxPick','dxUnpick','dxUnpickAll','dxStudy','dxQuery','dxSelectPage'].includes(what)){
   if(session)return;
   if(what==='dxQuery'){
    const q=key==='ask'?one('dxQuestion').value.trim():investigationPrompt(key),files=studyFiles();
@@ -25937,7 +25961,18 @@ function directoryAction(what,key,x,action=''){
    return
   }
   const fromAnswer=what==='dxAnswerStudy'||what==='dxAnswerReplace'||what==='dxAnswerCancel';
-  if(fromAnswer){
+  let inventoryRoute=null;
+  if(what==='dxInventoryStart'){
+   const offered=one('nextAction')?.inventory;
+   const shortcut=inventoryShortcut(items,studyIds);
+   if(!shortcut||!offered||personalQuestion||inspector||offered.length!==items.length||
+      !items.every((f,i)=>offered[i]===f&&model.parentByFile.has(f.id))){
+     updateNext();return;
+   }
+   for(const f of items)studyIds.add(f.id);
+   reviewOffset=0;reviewTerm='';studyOpen=true;
+   inventoryRoute=shortcut.action;
+  }else if(fromAnswer){
    if(!useAnswerStudy(what))return;
   }else if(what==='dxChartStudy'||what==='dxChartMerge'){
    const area=one('fileAnalytics'),chart=area?.model,notice=area?.querySelector('.ga-combine');
@@ -25982,6 +26017,11 @@ function directoryAction(what,key,x,action=''){
    const picked=studyIds.has(Number(control.dataset.own.split(':')[1]));
    control.setAttribute('aria-pressed',String(picked));
    control.querySelector('[aria-hidden]').textContent=picked?'✓':'+';
+  }
+  if(what==='dxPick'||what==='dxUnpick'||what==='dxUnpickAll'||what==='dxSelectPage'||one('nextAction')?.inventory)updateNext();
+  if(inventoryRoute){
+   if(inventoryRoute.startsWith('invStudy'))return inventoryStudy(inventoryRoute);
+   return listingAction(inventoryRoute);
   }
   if(what!=='dxPick'){
    const box=one('dxSelection');
@@ -28928,7 +28968,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'storage-expansion-costs-1';
+  const expectedRelease = 'inventory-start-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

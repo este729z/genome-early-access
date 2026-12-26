@@ -34,7 +34,7 @@
 
 [Browser guide](GUIDE.md) · [Supported formats and connections](GUIDE.md#connect-a-source)
 
-**Plan a storage expansion.** Select 3–12 inventory exports with paths and byte counts. In **Compare storage over time**, enter a planning date, your quoted storage price and an optional monthly budget. See which growth scenarios fit and open the file changes behind each one.
+**Plan a storage expansion.** Open a fresh workspace with only CSV or TSV exports listing paths and byte counts. One export offers **Explore largest folders**, two offer **Compare both inventories**, and 3–12 offer **Compare storage over time**. For a forecast, enter a planning date, your quoted storage price and an optional monthly budget. See which growth scenarios fit and open the file changes behind each one.
 
 ## Explore a fictional company
 
