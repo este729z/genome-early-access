@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check independent destinations and exact original listing records
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
@@ -75,7 +76,6 @@ jobs:
           } finally { await browser.close(); }
           JS
       - name: Verify literal Ask evidence and follow-up scope
-        if: github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
@@ -108,12 +108,12 @@ jobs:
               return answer.innerText();
             }
             const any=await ask('Which files mention either “budget” or “approval”?');
-            assert.match(any,/3 files match at least one phrase/i);
+            console.log('Either:',any.slice(0,240));assert.match(any,/3 files match at least one phrase/i);
             const both=await ask('Which documents mention both “budget” and “approval”?');
-            assert.match(both,/2 files match all phrases/i);
+            console.log('Both:',both.slice(0,240));assert.match(both,/2 files match all phrases/i);
             assert.doesNotMatch(both,/budget approval\.txt/i);
             const follow=await ask('Which of those also mention “renewal”?');
-            assert.match(follow,/1 file matching/i);
+            console.log('Follow:',follow.slice(0,240));assert.match(follow,/1 file matching/i);
             assert.doesNotMatch(follow,/Outside\.txt/i);
             await answer.locator('[data-own="answer:0:0"]').first().click();
             const detail=page.locator('#detail[open]');
