@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Ask a scoped question through Investigations and review the included files
+      - name: Check browser access boundaries and desktop handoff for source guides
         shell: bash
         run: |
           set -euo pipefail
@@ -27,34 +27,40 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#mine');
-            const data=[['Alpha.txt','Amber renewal pending'],['Bravo.txt','Budget renewal pending'],['Charlie.txt','Renewal pending outside the scope.']];
-            await page.setInputFiles('#choose',data.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
-            await page.waitForFunction(()=>document.body.textContent.includes('Discovery used 3 files'));
-            const pick=page.locator('[data-own^="dxPick:"]');
-            assert.equal(await pick.count(),3);
-            await pick.nth(0).click();
-            await pick.nth(1).click();
-            await page.click('#gnav [data-nav=investigations]');
-            await page.locator('.invDesk').waitFor();
-            assert.match(await page.locator('.invHead').innerText(),/2 files selected/);
-            await page.click('[data-own="invGo:ask"]');
-            await page.fill('#dxQuestion','Which files mention “renewal”?');
-            await page.locator('#dxAskSelected [type=submit]').click();
-            await page.locator('#localAnswer').waitFor();
-            assert.match(await page.locator('#dxAskLabel').innerText(),/2 chosen files/);
-            await page.click('.asScope summary');
-            const sources=page.locator('#askScopeList [data-own^="asFile:"]');
-            assert.equal(await sources.count(),2);
-            const answer=await page.locator('#localAnswer').innerText();
-            for(const [name] of data)assert.equal(answer.includes(name),(await page.locator('#askScopeList').innerText()).includes(name));
-            await sources.first().click();
-            await page.locator('#detail[open]').waitFor();
-            await page.keyboard.press('Escape');
-            await page.goBack();
-            await page.locator('.invDesk').waitFor();
-            await page.click('[data-own="invGo:preflight"]');
-            assert(await page.locator('#preflight').evaluate(el=>el.open));
+            const capture = async name => {
+              if (process.env.GITHUB_EVENT_NAME !== 'push') return;
+              await page.evaluate(()=>document.fonts.ready);
+              const bytes=await page.screenshot({type:'jpeg',quality:90,animations:'disabled'});
+              console.log('::group::Public demo screenshot '+name);
+              for (const chunk of bytes.toString('base64').match(/.{1,6000}/g))
+                console.log('GENOME-'+name+' '+chunk);
+              console.log('::endgroup::');
+            };
+            const remote=[];
+            page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base))remote.push(new URL(r.url()).origin)});
+            await page.goto(base+'#connections');
+            await page.locator('.cxStart').waitFor();
+            await capture('connections');
+            assert.equal(await page.locator('.cx-card').count(),20);
+            for(const [id,kind,method] of [['s3','universal','Local export'],['powerscale','powerscale','Mounted folder'],['drive','drive','Synced files'],['postgres','postgres','Exported records']]){
+              const item=page.locator('[data-own="cxPick:'+id+'"]');
+              assert((await item.innerText()).toLowerCase().includes(method.toLowerCase()));
+              await item.click();
+              const link=page.locator('#cxPage a[href^="http://127.0.0.1:"]');
+              assert.equal(await link.getAttribute('href'),'http://127.0.0.1:8080/genome/connections?create='+kind);
+              assert.equal(await link.getAttribute('rel'),'noopener noreferrer');
+              assert.match(await page.locator('#cxPage').innerText(),/No remote sign-in/);
+              await page.goBack();
+              await page.locator('.cxStart').waitFor();
+            }
+            const picker=page.waitForEvent('filechooser');
+            await page.locator('.cxStart .cxPrimary [data-own="files"]').click();
+            await (await picker).setFiles([{name:'Review.txt',mimeType:'text/plain',buffer:Buffer.from('Workshop renewal')}]);
+            await page.locator('#localQuery').waitFor();
+            await page.click('#gnav [data-nav=connect]');
+            await page.locator('#cxLocal [data-own^="cxAsk:"]').first().click();
+            assert.match(await page.locator('#dxAskLabel').innerText(),/1 chosen file/);
+            assert.deepEqual(remote,[]);
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
