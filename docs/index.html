@@ -9105,6 +9105,12 @@ function shortestCorridor(layers, links, path) {
 
 if(typeof module!=='undefined'&&module.exports)module.exports={relationshipRoutes,routeConclusion,shortestCorridor};
 
+function comparisonEntries(m,key){
+ if(!m||!Array.isArray(m.entries)||!['all','both','left','right'].includes(key))return [];
+ return m.entries.filter(e=>key==='all'||(e.left==null?'right':e.right==null?'left':'both')===key);
+}
+if(typeof module!=='undefined'&&module.exports)module.exports.comparisonEntries=comparisonEntries;
+
 // Find articulation points across observed references. Keep direction on evidence only.
 // Iterative depth-first search keeps long chains off the JS call stack.
 function referenceBridges(links) {
@@ -15969,7 +15975,7 @@ function fileConditionForm(){
 <small role="alert"></small></form><small>Dates and sizes include both limits. Files without a known modification date are excluded when you filter by date.</small></details>`;
 }
 
-const askRouteModel=typeof module!=='undefined'&&module.exports?require('./relationship-path.js'):{relationshipRoutes,routeConclusion};
+const askRouteModel=typeof module!=='undefined'&&module.exports?require('./relationship-path.js'):{relationshipRoutes,routeConclusion,comparisonEntries};
 // Worker output represents one directed pair, with up to seven additional
 // locations in its source. Never turn a multi-target match into a single edge.
 function referencePassages(row,files,valid){
@@ -16262,12 +16268,9 @@ function routeChoiceContext(files,links,valid,other){
  });
 }
 
-function comparisonEntries(m,key){
- if(!m||!Array.isArray(m.entries)||!['all','both','left','right'].includes(key))return [];
- return m.entries.filter(e=>key==='all'||(e.left==null?'right':e.right==null?'left':'both')===key);
-}
+
 function comparisonSubset(answer,key,files,links,valid){
- const m=answer?.sourceComparison,entries=comparisonEntries(m,key);
+ const m=answer?.sourceComparison,entries=askRouteModel.comparisonEntries(m,key);
  if(!entries.length||!Array.isArray(links)||!Array.isArray(m.endpoints)||m.endpoints.length!==2)return null;
  const ids=new Set(),by=new Map(files.map(f=>[f.id,f]));
  if(by.size!==files.length||m.endpoints[0]===m.endpoints[1]||!m.endpoints.every(id=>by.has(id)))return null;
@@ -16301,7 +16304,7 @@ function comparisonSubset(answer,key,files,links,valid){
  for(const entry of entries)ids.add(entry.id);
  return ids;
 }
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{comparisonEntries,comparisonSubset});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{comparisonEntries:askRouteModel.comparisonEntries,comparisonSubset});
 
 if(typeof module!=='undefined'&&module.exports){
  var {referenceReachQuestion}=require('./move-groups.js');
@@ -35677,7 +35680,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-reference-subsets-1';
+  const expectedRelease = 'ask-reference-subsets-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
