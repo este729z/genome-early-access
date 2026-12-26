@@ -5230,6 +5230,76 @@ body.mine #cxHome #myHeading [data-own=clear]{font-size:13px;color:#49616b}
 body.mine #cxHome #myHeading [data-own=clear]:hover{color:#8c3930}
 body.mine #cxHome #myHeading .actions{align-items:center}
 body.mine #cxHome #browse:focus{outline:none}
+
+/* Atlas shares Explorer's scope, not its split-pane dimensions. */
+#browse [data-atlas-toggle]{display:none}
+body.mine #main:has(#cxHome[data-view=atlas]:not([hidden])){max-width:none}
+#cxHome[data-view=atlas] #browse .dx-grid{
+ display:grid; grid-template-columns:minmax(0,1fr); min-height:0; align-items:start;
+}
+#cxHome[data-view=atlas] #browse .dx-grid>.dx-main{
+ grid-column:1;grid-row:2;width:100%;min-width:0;padding:0 clamp(10px,1vw,18px) 12px;
+ max-height:none;min-height:0;overflow:visible
+}
+#cxHome[data-view=atlas] #browse :is(.dx-h,#dxToggle,.dx-nav,#order),
+#cxHome[data-view=atlas] #browse .dx-grid>:is(#dxNav,#dxInspector),
+#cxHome[data-view=atlas] #browse:not([data-atlas-panel="selection"]) #dxSelection{display:none}
+#cxHome[data-view=atlas] #browse[data-atlas-panel="folders"] .dx-grid>#dxNav,
+#cxHome[data-view=atlas] #browse[data-atlas-panel="details"] .dx-grid>#dxInspector{
+ display:block;grid-column:1;grid-row:1;position:static;max-height:clamp(160px,40dvh,370px);
+ overflow:auto;padding:14px 18px;border:0;border-bottom:1px solid var(--dx-border);border-radius:0;
+ background:#f4f9f9
+}
+#cxHome[data-view=atlas] #browse .dx-tools{padding:10px 14px;gap:8px}
+#cxHome[data-view=atlas] #browse [data-atlas-toggle]{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;
+ padding:7px 12px;font-size:14px;font-weight:600;color:var(--dx-accent);background:#fff;
+ border:1px solid #c5dada;border-radius:8px
+}
+#cxHome[data-view=atlas] #browse [data-atlas-toggle]:hover{background:#eff9f8}
+#cxHome[data-view=atlas] #browse [data-atlas-toggle][aria-expanded=true]{color:#fff;background:#075f58;border-color:#075f58}
+#cxHome[data-view=atlas] #browse:has(#dxSelection[hidden]) [data-atlas-toggle="selection"]{display:none}
+#cxHome[data-view=atlas] #browse #dxPath{padding:6px 0}
+#cxHome[data-view=atlas] #browse #dxPath:has(.dx-history):not(:has(button:enabled)){display:none}
+#cxHome[data-view=atlas] #browse #results{display:flex;flex-direction:column;min-width:0;gap:10px}
+#cxHome[data-view=atlas] #browse .dx-title{padding:12px 0 0;gap:8px}
+#cxHome[data-view=atlas] #browse .dx-title>div:first-child{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:baseline}
+#cxHome[data-view=atlas] #browse #dxHeading{font-size:17px;margin:0}
+#cxHome[data-view=atlas] #browse #results>:is(.dx-outside,.dx-investigate){order:2;margin:0}
+#cxHome[data-view=atlas] #browse #results>.rv{
+ width:100%;max-width:none;min-width:0;margin:0;grid-template-columns:minmax(0,1fr);
+ padding:0;gap:10px;background:none;border:0
+}
+#cxHome[data-view=atlas] #results>.rv>div:first-child{
+ display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-width:0
+}
+#cxHome[data-view=atlas] #results>.rv>div:first-child .rv-stats{margin:0}
+#cxHome[data-view=atlas] #results>.rv .rv-key{font-size:13px;line-height:1.45;color:#496374;flex-basis:100%}
+#cxHome[data-view=atlas] #results>.rv>.rel-lens{
+ width:100%;max-width:none;min-width:0;margin:0;padding:clamp(12px,1.25vw,22px)
+}
+#cxHome[data-view=atlas] #results .rel-route{max-width:none;width:100%}
+#cxHome[data-view=atlas] #results .rel-lens>header{gap:8px}
+#cxHome[data-view=atlas] #results .rel-lens>header label{flex:1 1 300px;min-width:0;align-items:center}
+#cxHome[data-view=atlas] #results .rel-lens select[data-center]{flex:1 1 190px;max-width:min(100%,36rem);text-overflow:ellipsis}
+#cxHome[data-view=atlas] #results .rel-lens>header button{border-color:#416572;min-height:40px}
+#cxHome[data-view=atlas] #results .rel-lens>header button[aria-pressed=true]{color:#082f34;background:#8fead5}
+#cxHome[data-view=atlas] #results .rel-lens .rel-stage{padding-block:14px;min-width:0}
+#cxHome[data-view=atlas] #results .rel-lens .rel-stage>*{min-width:0}
+@media(max-width:700px){
+ #cxHome[data-view=atlas] #browse .dx-grid>.dx-main{padding:0 6px 8px}
+ #cxHome[data-view=atlas] #browse .dx-tools{padding:8px;gap:6px}
+ #cxHome[data-view=atlas] #browse [data-atlas-toggle]{flex:1 1 auto;padding-inline:6px;font-size:13px}
+ #cxHome[data-view=atlas] #browse .dx-title{padding:8px 4px 0}
+ #cxHome[data-view=atlas] #browse .dx-title .dx-modes{gap:2px}
+ #cxHome[data-view=atlas] #browse #results>.rv>div:first-child{padding-inline:4px}
+ #cxHome[data-view=atlas] #browse #results>.rv .rv-stats{gap:4px}
+ #cxHome[data-view=atlas] #browse #results>.rv .rv-stats li{font-size:12px;padding:3px 7px}
+ #cxHome[data-view=atlas] #results>.rv>.rel-lens{padding:10px}
+ #cxHome[data-view=atlas] #results .rel-lens>header label{flex-basis:100%;gap:5px}
+ #cxHome[data-view=atlas] #results .rel-lens>header button{flex:auto;padding:6px;font-size:13px;text-align:center}
+}
+
 body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outline-offset:3px;border-radius:6px}
 
 .cx{container-type:inline-size;min-width:0;display:grid;gap:1.45rem;color:var(--ink);overflow-wrap:anywhere;--cx-bg:white;--cx-wash:#def5ef;--cx-accent:#00665c}
@@ -18293,6 +18363,10 @@ function directoryGo(id,history=true,reveal=null,restore=null){
   directoryPick=n.ids.has(restore.pick)?restore.pick:null;
   one('find').value=query;one('order').value=sort;
  }
+ if(one('cxHome')?.dataset.view==='atlas'){
+  atlasPanel(one('browse'),null);
+  if(directoryMode!=='links')personalSection('explore');
+ }else if(directoryMode==='links'&&one('cxHome')?.dataset.view==='explore')personalSection('atlas');
  if(reveal&&n.files.includes(reveal)){
   directoryPick=reveal.id;
   count=Math.max(50,Math.ceil((n.children.length+n.files.slice().sort(directorySort).indexOf(reveal)+1)/50)*50)
@@ -18390,11 +18464,30 @@ function mountFolderKeys(tree) {
   return () => tree.removeEventListener('keydown', onKey);
 }
 
+function atlasPanel(root,key){
+ if(!root)return;
+ if(key)root.dataset.atlasPanel=key;
+ else delete root.dataset.atlasPanel;
+ for(const button of root.querySelectorAll('[data-atlas-toggle]')){
+  button.setAttribute('aria-expanded',String(button.dataset.atlasToggle===key));
+ }
+}
 function mountPanels(root){
   const box=root.querySelector('.dx-box'),L=box&&box.querySelector('.dx-grid');
   if(!L||box.dataset.dxMounted)return;box.dataset.dxMounted='1';
   const nav=L.querySelector('#dxNav'),ins=L.querySelector('#dxInspector'),MIN=180,MAIN=365;
 
+  root.addEventListener('click',e=>{
+   const control=e.target.closest('[data-atlas-toggle]');
+   if(!control||one('cxHome')?.dataset.view!=='atlas')return;
+   const key=control.dataset.atlasToggle;
+   atlasPanel(root,root.dataset.atlasPanel===key?null:key);
+  });
+  root.addEventListener('keydown',e=>{
+   if(e.key!=='Escape'||!root.dataset.atlasPanel||one('cxHome')?.dataset.view!=='atlas')return;
+   const control=root.querySelector('[data-atlas-toggle][aria-expanded="true"]');
+   atlasPanel(root,null);control?.focus();e.stopImmediatePropagation();
+  });
   mountFolderKeys(nav);
   box.dataset.density='comfortable';
   const st={n:nav.getBoundingClientRect().width||240,i:ins.getBoundingClientRect().width||288},H={};
@@ -18417,7 +18510,7 @@ function mountPanels(root){
     h.addEventListener('pointermove',e=>{if(x0!=null)set(k,w0+(e.clientX-x0)*dir);});
     ['pointerup','pointercancel','lostpointercapture'].forEach(t=>h.addEventListener(t,end));
   });
-  const sync=()=>{if(!L.clientWidth||L.clientWidth<740)return;set('n',st.n);set('i',st.i);H.n.setAttribute('aria-valuemax',max('n'))};
+  const sync=()=>{if(one('cxHome')?.dataset.view==='atlas'||!L.clientWidth||L.clientWidth<740)return;set('n',st.n);set('i',st.i);H.n.setAttribute('aria-valuemax',max('n'))};
   sync();
   if(typeof ResizeObserver==='function'){
    const ro=new ResizeObserver(()=>{if(!L.isConnected){ro.disconnect();return}sync()});ro.observe(L);
@@ -19061,6 +19154,9 @@ function directoryShell(){
  '<button type="button" data-own="dxJump:ask" class="dx-jump" id="dxAsk">Ask all files</button>'+
  '<button type="button" data-own="dxJump:compare" class="dx-jump" id="dxCompare">Compare folders</button></div></div>'+
  '<div class="dx-box"><div class="dx-tools">'+
+ '<button type="button" data-atlas-toggle="folders" aria-controls="dxNav" aria-expanded="false">'+directoryIcon('folder')+'Folders</button>'+
+ '<button type="button" data-atlas-toggle="details" aria-controls="dxInspector" aria-expanded="false">'+directoryIcon('info')+'Details</button>'+
+ '<button type="button" data-atlas-toggle="selection" aria-controls="dxSelection" aria-expanded="false">Selection</button>'+
  '<button type="button" data-own="dxTree" id="dxToggle" aria-controls="dxNav" class="dx-mobile">'+directoryIcon('tree')+' Folders</button>'+
  '<label class="dx-search">'+directoryIcon('search')+'<input id="find" type="search" placeholder="Search names and contents" aria-label="Search this folder and its subfolders" spellcheck="false" autocomplete="off" maxlength="200"></label>'+
  '<select id="order" aria-label="Sort files"><option value="name">Name A–Z</option><option value="size">Largest first</option><option value="date">Newest files first</option></select>'+
@@ -29535,6 +29631,10 @@ function directoryAction(what,key,x,action=''){
   if(!studyOpen||fromAnswer||inventoryRoute||['dxRestore','dxCurrent','dxChartStudy','dxChartMerge'].includes(what))collapseStudy(false);
   if(!fromAnswer)impactId=null;
   studyControls(fromAnswer);showRecordRoute();
+  if(one('cxHome')?.dataset.view==='atlas'){
+   if(what==='dxSelectPage'&&studyIds.size)atlasPanel(one('browse'),'selection');
+   if(!studyIds.size)atlasPanel(one('browse'),null);
+  }
   for(const control of one('results').querySelectorAll('[data-own^="dxPick:"]')){
    const picked=studyIds.has(Number(control.dataset.own.split(':')[1]));
    control.setAttribute('aria-pressed',String(picked));
@@ -29581,6 +29681,7 @@ function directoryAction(what,key,x,action=''){
  if(what==='dxTree'){directoryMobile=!directoryMobile;directoryTree(n);return}
  if(what==='dxReveal'&&x){
   directoryMode='list';
+  if(one('cxHome')?.dataset.view==='atlas')personalSection('explore');
   if(detail.open)detail.close();
   return directoryGo(model.parentByFile.get(x.id).id,true,x)
  }
@@ -29636,11 +29737,13 @@ function directoryAction(what,key,x,action=''){
  }
  if(what==='dxMap'){
   directoryMode='list';
+  if(one('cxHome')?.dataset.view==='atlas')personalSection('explore');
   directoryMapOpen=!(directoryMapOpen&&(!(directoryFlat||query||kind||dups||yearScope)||mapScope===currentSearchKey()));mapScope=currentSearchKey();results();
   directoryFocus(one('results').querySelector('[data-own="dxMap"]'));return
  }
  if(what==='dxList'){
   directoryMode='list';
+  if(one('cxHome')?.dataset.view==='atlas')personalSection('explore');
   directoryMapOpen=false;sort='size';one('order').value=sort;results();
   directoryFocus(one('results').querySelector('.dx-entry'));return
  }
@@ -31531,6 +31634,14 @@ function syncMinePane(target){
  const view=Object.hasOwn(minePanes,target)?target:'home';
  const active=new Set(minePanes[view]);
  const state=Personal.workspaceState();
+ if(home.dataset.view!==view){
+  const pane=spaceEl('browse');
+  if(pane){
+   delete pane.dataset.atlasPanel;
+   for(const toggle of pane.querySelectorAll('[data-atlas-toggle]'))toggle.setAttribute('aria-expanded','false');
+   pane.setAttribute('aria-label',view==='atlas'?'Data Atlas':'File explorer');
+  }
+ }
  home.dataset.view=view;
  const shortcuts=spaceEl('workspaceShortcuts');
  if(shortcuts&&!shortcuts.children.length){
@@ -33291,7 +33402,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workspace-atlas-groups-2';
+  const expectedRelease = 'atlas-pane-e468afe2106f3002';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -22,6 +22,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   ['Approval.txt','Use Design.txt along with Budget.txt.']
  ].map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
  await page.waitForURL('**/#mine-explore');
+ const before=await $('#browse .dx-grid').evaluate(e=>[e.querySelector('#dxNav').clientWidth,e.querySelector('#dxInspector').clientWidth]);
  await $('#gnav [data-nav="atlas"]').click();
  const lens=$('#results .rel-lens').first();
  await lens.waitFor();
@@ -32,8 +33,24 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    console.log('WIDTH',width,JSON.stringify(size));
    if([1280,390].includes(width)){await shots('start'+width);await lens.evaluate(e=>e.scrollIntoView({block:'start'}));await shots('map'+width)}
    await page.evaluate(()=>{document.querySelector('main').scrollTop=0;window.scrollTo(0,0)});
+   assert(size['#results .rel-lens'][2]>=0.90*size['.dx-grid'][2], 'Atlas width at '+width);
+   assert(size.main[4]<=size.main[2]+2,'Horizontal main overflow at '+width);
+   assert(size['#results .rel-lens'][4]<=size['#results .rel-lens'][2]+2,'Map controls overflow at '+width);
+   for(const [panel,id] of [['folders','dxNav'],['details','dxInspector']]){
+    const toggle=$('[data-atlas-toggle="'+panel+'"]');
+    await toggle.click();
+    await $('#'+id).waitFor();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    await toggle.press('Escape');
+    assert(!await $('#'+id).isVisible());
+   }
  }
  await page.setViewportSize({width:1280,height:780});
+ await $('#gnav [data-nav="explore"]').click();
+ await $('#dxNav').waitFor();
+ const after=await $('#browse .dx-grid').evaluate(e=>[e.querySelector('#dxNav').clientWidth,e.querySelector('#dxInspector').clientWidth]);
+ assert.deepEqual(after,before);
+ console.log('Verified full-width Atlas, folder and detail switches, Escape, Explorer restoration.');
  await page.goto(base+'#atlas');
  await $('.atlas-map').waitFor();
  await shots('demo');

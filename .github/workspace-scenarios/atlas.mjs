@@ -39,7 +39,8 @@ try {
   console.log('Atlas and Ask agree across three mixed-direction links. Exact reverse citation reopened.');
 
   }
-  await page.reload();
+  await page.goto('about:blank');
+  await page.goto(base+'#mine');
   const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
   await page.setInputFiles('#choose',[file('Start.txt','See Review.txt.'),file('Review.txt','Read Plan.txt and Budget.txt.'),file('Plan.txt','See Decision.txt.'),file('Budget.txt','As per Decision.txt.'),file('Decision.txt','Final.')]);
   await page.locator('[data-own="dxMode:links"]').first().click();
@@ -47,7 +48,7 @@ try {
   await center.selectOption(await center.locator('option').filter({hasText:'Start.txt'}).getAttribute('value'));
   await lens.locator('[data-trace]').click();
   const arc=lens.locator('.arc');
-  await arc.locator('summary').click();
+  await arc.locator('summary').click({timeout:5000}).catch(async e=>{console.log(errors,(await lens.innerText()).slice(0,700));throw e;});
   console.log(await arc.innerText());
   assert.match(await arc.innerText(),/Review\.txt/);
   assert.equal(await arc.locator('.arc-badge').count(),1);
