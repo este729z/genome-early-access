@@ -163,6 +163,9 @@ Open **Explorer** to choose a group of files, then **Investigations**, **History
 
 ## Desktop preview guide
 
+- Ubuntu 24.04 Desktop [x64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb) · 2026-12-20 · 3.87 MB installer · 4.91 GB first launch · [Checksums](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/SHA256SUMS.txt)
+- Ubuntu 24.04 Desktop [ARM64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb) · 2026-12-20 · 3.60 MB installer · 4.89 GB first launch · [Checksums](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/SHA256SUMS.txt)
+
 [Get desktop](https://este729z.github.io/genome-early-access/#download) shows both Ubuntu installers and their verification links. Release 1 (20 December 2026) downloads about 4.9 GB on first launch, roughly seven minutes of transfer at 100 Mbps before extraction and AI startup. Keep room for the download, assembled archive, unpacked files and 2 GiB reserve. Restore connectivity or free space and choose **Retry GENOME** to reuse completed downloads.
 
 From a connection guide choose **Get GENOME** to keep the provider selected. After starting your installed app from Applications and signing in, use **Open setup in running GENOME** only if your own instance is running at 127.0.0.1:8080. This link carries the connection type only. Select your files again on desktop.

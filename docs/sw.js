@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'desktop-center-2';
+const RELEASE = 'desktop-center-3';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
@@ -26,7 +26,10 @@ function shellURL(request) {
   if (request.method !== 'GET' || request.headers.has('authorization') ||
       request.headers.has('range')) return null;
   const url = new URL(request.url);
-  if (url.origin !== scope.origin || url.search || url.hash) return null;
+  if (url.origin !== scope.origin || url.search) return null;
+  // A fragment is a client-side route, never part of the cached request.
+  if (request.mode === 'navigate') url.hash = '';
+  if (url.hash) return null;
   if (url.href === scope.href) return indexURL;
   return staticURLs.has(url.href) ? url.href : null;
 }

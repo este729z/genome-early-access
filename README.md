@@ -83,12 +83,14 @@ The browser edition searches selected files locally. For connected storage, save
 
 **[Open GENOME in your browser](https://este729z.github.io/genome-early-access/#mine)** on Mac, Windows, Linux, ChromeOS, iPhone, iPad or Android. Choose files or select a folder where supported. [Add GENOME to your device](https://este729z.github.io/genome-early-access/#download) for quicker access. Check offline availability under **Browser app** before disconnecting.
 
+[![Get GENOME with Ubuntu installer choices and desktop compatibility](images/workspace-downloads.jpg)](https://este729z.github.io/genome-early-access/#download)
+
 The desktop app adds direct storage connections, saved assessments and local AI across documents.
 
 | Native installer | Availability |
 | --- | --- |
-| Ubuntu 24.04 Desktop · Intel or AMD (x64) | **[Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb)** · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) |
-| Ubuntu 24.04 Desktop · Arm (ARM64) | **[Download .deb](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb)** · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1) |
+| Ubuntu 24.04 Desktop · Intel or AMD | **Download [x64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb) .deb** · 3.87 MB installer · 4.91 GB first launch · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-x64-1) |
+| Ubuntu 24.04 Desktop · Arm | **Download [ARM64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb) .deb** · 3.60 MB installer · 4.89 GB first launch · [Checksums and notices](https://github.com/este729z/genome-early-access/releases/tag/early-access-ubuntu-arm64-1) |
 | macOS · Apple Silicon | In preparation · No public disk image yet |
 | Windows · x64 and ARM64 | In preparation · No public installers yet |
 
