@@ -152,3 +152,5 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 **Read Data Atlas.** The selected file sits between files that cite it and files it names. The compact map previews up to three files per side, ordered by captured mentions. Choose a count to jump to the full list, or open **Which files are cited most?** to see what to review before making changes. Each citing file counts once, even if it mentions the same document repeatedly. Select a name to refocus, a quote for evidence or **Trace paths** for indirect links.
 
 In **Trace paths**, follow the arrows to distinguish a chain of references from two files mentioning the same source. Select a step to jump to the supporting records. Repeated mentions expand separately for each direction.
+
+**Ask about a path.** Ask “What connects "A.txt" and "B.txt"?” using your filenames, or choose **Ask about these files** in Trace paths. If there is no directed chain or immediate shared reference, Ask can follow a longer path in either direction. Select a link to check who mentions whom. Mentions alone do not prove dependency.
