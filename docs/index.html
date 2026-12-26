@@ -3485,6 +3485,29 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 @container relmap (max-width:680px){.rel-lens .rel-stage:has(>.ax-hub.rel-hub):has(>.rel-bank>.ax-rest[open])>.ax-hub{position:relative;top:auto}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary{margin:0}}
 @media (prefers-reduced-motion:reduce){.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>.ax-rest>summary::before{transition:none}}
 
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub){--ax-in:#f2b35e;--ax-out:#7ce8c2;--ax-mint:#7ce8c2;--ax-focus:#5fdc7e;--ax-muted:#9fbec6;--ax-card:rgba(9,32,42,.9);--ax-edge:rgba(124,232,194,.18)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.ax-hub{border:1.5px solid var(--ax-focus);background:linear-gradient(160deg,#123f3c,#0b2430);box-shadow:0 0 0 4px rgba(95,220,126,.12),0 6px 18px rgba(0,0,0,.25)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-hub>.av-kind{color:var(--ax-focus);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-hub>strong{font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-trunk-in{background:var(--ax-in)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-trunk-out{background:var(--ax-out)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-jumps>[data-atlas-jump=out]{color:var(--ax-out)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>strong{color:var(--c);font-size:11px}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .rel-bank .ax-peer{gap:4px 6px;padding:4px 6px;border-color:var(--ax-edge);transition:border-color .15s}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .rel-in .ax-peer{border-right:3px solid var(--ax-in)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .rel-out .ax-peer{border-left:3px solid var(--ax-out)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-peer.ax-both{--c:var(--ax-focus);border-image:linear-gradient(90deg,var(--ax-in),var(--ax-out)) 1;border-radius:0}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-peer:has(>button:is(:hover,:focus-visible)){border-color:var(--c)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-peer>button[data-shift]{flex:1 1 8rem;padding:2px 4px}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-peer>button[data-shift]:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-peer>button>bdi{font-size:13px;line-height:1.3;font-weight:600;color:#f2fbff;-webkit-line-clamp:2;max-width:100%}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-peer>button>small{font-size:11px;line-height:1.3;color:var(--ax-muted);opacity:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-hub,.ax-peer)>details>summary{font-size:11px;min-height:24px;padding:2px 8px;color:var(--ax-muted);border-color:var(--ax-edge)}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-hub,.ax-peer)>details>summary:hover{color:#e6f6fa}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-hub,.ax-peer)>details[open]{color:#cfe6ec;line-height:1.45;overflow-wrap:anywhere;word-break:break-word}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-hub,.ax-peer)>details[open] :is(code,kbd,samp){font-size:11px;color:var(--ax-muted);overflow-wrap:anywhere}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-wire{background-size:100% 2px} @container relmap (max-width:640px){.rel-lens .rel-stage:has(>.ax-hub.rel-hub){grid-template-columns:100%;grid-template-areas:'in' 'hub' 'out';gap:10px}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>:is(.rel-in,.ax-empty-in,.rel-out,.ax-empty-out){--mr:0;--ml:0}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank{padding-bottom:4px}.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-trunk,.ax-wire){display:none}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank>strong{text-align:left}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank.rel-in::after{display:block;content:'↓';text-align:center;color:var(--ax-in)}.rel-lens .rel-stage:has(>.ax-hub.rel-hub)>.rel-bank.rel-out::before{display:block;content:'↓';text-align:center;color:var(--ax-out)}} @media (prefers-reduced-motion:reduce){.rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-peer{transition:none}} @media (forced-colors:active){.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-hub,.ax-peer){border-color:CanvasText;border-image:none}}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -4822,6 +4845,8 @@ h2 .ldx-n{color:var(--n)}h2 .ldx-z{color:var(--mu)}
 @media (prefers-reduced-motion:no-preference){.gtc-btn{transition:background-color .15s,color .15s}}
 
 .gtr-counts dt button{font:inherit;color:var(--teal);background:transparent;padding:.25rem;border:none;text-decoration:underline;text-underline-offset:.2em;text-align:start}
+
+.iar-root{gap:14px;--iar-w:#9a5b00;--iar-x:#5458c2}@media(prefers-color-scheme:dark){.iar-root{--iar-w:#e5a94f;--iar-x:#a9adff}}.iar-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start}.iar-t{margin:0;font-size:17px;line-height:1.3}.iar-sub{margin:2px 0 0;color:var(--mu);font-size:13px}.iar-map{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}.iar-side{margin:0;min-width:0;border:1px solid var(--ln);border-top-width:3px;border-radius:10px;padding:8px 12px 12px;display:grid;gap:8px;align-content:start;background:var(--bg)}.iar-side-0{border-top-color:var(--mu)}.iar-side-1{border-top-color:var(--ac)}.iar-lab{padding:0 4px;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;max-width:100%}.iar-role{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}.iar-name{font-weight:600;overflow-wrap:anywhere}.iar-origin{font-size:12px;color:var(--mu);overflow-wrap:anywhere;margin-top:-4px}.iar-none{margin:0;font-size:13px;color:var(--mu)}.iar-f{display:grid;gap:3px;font-size:12px;color:var(--mu);min-width:0}.iar-f em{font-style:normal;opacity:.75}.iar-hint{font-size:11px;color:var(--mu)}.iar-f select,.iar-f input{font:inherit;font-size:14px;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;width:100%;min-width:0}.iar-f input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}.iar-f select:hover,.iar-f input:hover{border-color:var(--ac)}.iar-f select:focus-visible,.iar-f input:focus-visible{outline:2px solid var(--ac);outline-offset:1px;border-color:var(--ac)}.iar-root .iar-swap{align-self:center;width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1;color:var(--ac)}.iar-bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}.iar-note{margin:0;font-size:12px;color:var(--mu)}.iar-root .iar-run{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600;padding:7px 16px}.iar-root .iar-run:hover:not(:disabled){filter:brightness(1.08)}.iar-err{border:1px solid var(--n);color:var(--n);background:color-mix(in srgb,var(--n) 8%,transparent);border-radius:8px;padding:8px 10px;font-size:13px;overflow-wrap:anywhere}.iar-results{display:grid;gap:10px;min-width:0}.iar-empty{margin:0;color:var(--mu);font-size:13px;border:1px dashed var(--ln);border-radius:10px;padding:14px;text-align:center}.iar-verdict{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-weight:600;font-size:15px}.iar-ok{color:var(--p)}.iar-bad{color:var(--n)}.iar-meta{font-weight:400;font-size:12px;color:var(--mu)}.iar-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.iar-stat{--k:var(--mu);border:1px solid var(--ln);border-left:3px solid var(--k);border-radius:8px;padding:8px 10px;background:var(--ch);display:grid;gap:2px;align-content:start;min-width:0}.iar-stat b{font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--k)}.iar-stat span{font-size:12px;font-weight:600}.iar-stat small{font-size:11px;color:var(--mu);line-height:1.35}.iar-stat .iar-bytes{color:var(--fg);font-variant-numeric:tabular-nums}.iar-stat.iar-zero{border-left-color:var(--ln)}.iar-stat.iar-zero b{color:var(--mu)}.iar-k-missing{--k:var(--n)}.iar-k-different{--k:var(--iar-w)}.iar-k-extra{--k:var(--iar-x)}.iar-k-matched{--k:var(--p)}.iar-filters{display:flex;flex-wrap:wrap;gap:6px}.iar-root .iar-fb{font-size:12px;padding:3px 11px;border-radius:999px;display:inline-flex;gap:6px;align-items:baseline}.iar-fb i{font-style:normal;opacity:.7;font-variant-numeric:tabular-nums}.iar-root .iar-fb[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}.iar-root .iar-fb[aria-pressed=true] i{opacity:.9}@media(prefers-color-scheme:dark){.iar-root .iar-run,.iar-root .iar-fb[aria-pressed=true]{color:var(--bg)}}.iar-wrap{border:1px solid var(--ln);border-radius:10px;overflow:hidden}.iar-tbl{width:100%;border-collapse:collapse;font-size:13px}.iar-tbl th{text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);background:var(--ch);padding:6px 10px;vertical-align:bottom}.iar-tbl th small{display:block;font-size:10px;text-transform:none;letter-spacing:0;font-weight:400}.iar-tbl td{padding:7px 10px;border-top:1px solid var(--ln);vertical-align:top}.iar-tbl tbody tr:hover{background:var(--ch)}.iar-tbl .iar-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.iar-path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;overflow-wrap:anywhere;word-break:break-all}.iar-badge{--k:var(--mu);display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;color:var(--k);background:color-mix(in srgb,var(--k) 12%,transparent);border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}.iar-k-missing .iar-badge{--k:var(--n)}.iar-k-different .iar-badge{--k:var(--iar-w)}.iar-k-extra .iar-badge{--k:var(--iar-x)}.iar-k-matched .iar-badge{--k:var(--p)}.iar-k-matched td{color:var(--mu)}.iar-delta{display:block;font-size:11px;color:var(--iar-w)}.iar-na{color:var(--mu)}.iar-evs{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.iar-root .iar-ev{font-size:12px;padding:2px 8px}.iar-pg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mu)}.iar-pg div{display:flex;align-items:center;gap:6px}.iar-pn{font-variant-numeric:tabular-nums}.iar-root .iar-pg button{font-size:12px}.iar-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}@media(max-width:760px){.iar-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.iar-map{grid-template-columns:minmax(0,1fr)}.iar-root .iar-swap{justify-self:center;transform:rotate(90deg)}.iar-bar{flex-direction:column-reverse;align-items:stretch}.iar-tbl,.iar-tbl tbody,.iar-tbl tr,.iar-tbl td{display:block}.iar-tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.iar-tbl tr{border-top:1px solid var(--ln);padding:8px 10px;display:grid;gap:3px}.iar-tbl tbody tr:first-child{border-top:0}.iar-tbl td{border:0;padding:0}.iar-tbl .iar-num{text-align:left;white-space:normal}.iar-tbl td.iar-num::before{content:attr(data-l) ': ';color:var(--mu);font-size:12px}.iar-delta{display:inline;margin-left:6px}.iar-evs{justify-content:flex-start;margin-top:2px}}
 
 .ls{min-width:0;overflow-wrap:anywhere}
 .ls .ls-chart,.ls .ls-list{padding:0;margin:0;list-style:none}
@@ -27444,6 +27469,42 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = { compareListings };
 }
 
+
+function inventoryArrival(sides){
+ if(!Array.isArray(sides)||sides.length!==2)return {error:'Select a source and a destination report.'};
+ const mapped=[];
+ for(const [i,s] of sides.entries()){
+  const where=i?'destination':'source',table=s?.table;
+  if(!table||table.excluded!==0||!Array.isArray(table.entries)||!table.entries.length)
+   return {error:'Check the '+where+' report for missing, excluded or repeated records before comparing.'};
+  if(table.bucketed&&!s.selected)return {error:'Choose the '+where+' bucket.'};
+  if(typeof s.prefix!=='string'||s.prefix&&(!s.prefix.endsWith('/')||/[\x00-\x1f\x7f]/.test(s.prefix)))
+   return {error:'End the '+where+' folder with / or leave it empty to include all listed paths.'};
+  const entries=[];
+  for(const e of table.entries){
+   if(table.bucketed&&e.container!==s.selected||!e.path.startsWith(s.prefix))continue;
+   const path=e.path.slice(s.prefix.length);
+   if(!path)return {error:'A '+where+' record equals the folder itself. Choose its parent to preserve the full name.'};
+   entries.push({...e,container:'',path});
+  }
+  if(!entries.length)return {error:'No '+where+' records match. Check the exact folder spelling, bucket and report scope.'};
+  mapped.push({entries,excluded:0,bucketed:false});
+ }
+ const comparison=compareListings(...mapped);
+ if(comparison.error)return {error:'A relative path occurs more than once. Check both reports.'};
+ const rows=comparison.rows.map((r,id)=>({...r,id,kind:({equal:'matched',first:'missing',second:'extra'})[r.kind]||'different'}));
+ const c=comparison.counts;
+ return {total:mapped[0].entries.length,matched:c.equal,missing:c.first,different:c.larger+c.smaller,extra:c.second,
+  expected:comparison.from,matchedBytes:String(rows.reduce((n,r)=>r.kind==='matched'?n+BigInt(r.from):n,0n)),rows};
+}
+function arrivalSlice(result,filter,page){
+ if(!result?.rows||!['all','issues','missing','extra','different','matched'].includes(filter)||!Number.isSafeInteger(page)||page<0)return;
+ const selected=result.rows.filter(r=>filter==='all'||(filter==='issues'?r.kind!=='matched':r.kind===filter));
+ if(page>0&&page*8>=selected.length)return;
+ return {...result,filter,page,filtered:selected.length,rows:selected.slice(page*8,page*8+8)};
+}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{inventoryArrival,arrivalSlice});
+
 'use strict';
 
 function tierChanges(before, after) {
@@ -29225,6 +29286,7 @@ function listingComparisonEntry(files){
   '<div tabindex="-1" id="listedResult"></div></section>';
  if(files.length!==2||!files.every(hasInventoryHeader))return '';
  return '<section aria-label="Storage listing comparison">'+button('listedCompare:0','Compare storage listings','secondary')+
+  button('listedArrival:0','Check a destination report','secondary')+
   button('listedMoves:0','Which files might have moved?','link')+
   (files.every(hasReportedTiers)?button('listedTiers:0','Compare storage tiers','secondary'):'')+
   button('listedDrivers:0','Which folders drove the change?','link')+
@@ -29242,6 +29304,11 @@ function listingAction(action,query=null,initialFilter=null){
  const files=series?series.pair.map(i=>series.files[i]):selected;
  const evidenceIds=new Set(files.map(f=>f.id));
  const [kind,arg,row]=action.split(':');
+ if(kind.startsWith('listedArrival')){
+  if(!series&&selected.length===2)return inventoryArrivalAction(panel,files,kind,arg);
+  return;
+ }
+ panel.arrival=null;
  if(kind==='listedDrivers')return listingAction('listedCompare:0',listingQuestion('Which folders drove the change?'));
  const tierMode=kind==='listedTiers'||query?.kind==='tierChanges';
  if(kind==='listedCompare'||kind==='listedMoves'||kind==='listedTiers'){
@@ -29336,6 +29403,80 @@ function listingAction(action,query=null,initialFilter=null){
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { listingDeltaView, inventoryShortcut };
+
+function inventoryArrivalAction(panel,files,kind,arg){
+ if(files.length!==2||new Set(files.map(f=>f.id)).size!==2)return;
+ const reset=msg=>{panel.arrival=null;panel.textContent=msg;panel.focus()};
+ if(kind==='listedArrival'){
+  panel.comparison=null;
+  const sides=files.map(file=>{
+   const rows=listingRows(file),map=exportMap(file),reading=objectReading(file);
+   const table=rows&&inventorySummary(rows,true,false,map);
+   if(!table||table.excluded||!table.entries.length)return null;
+   const buckets=table.bucketed?[...new Set(table.entries.map(r=>r.container))].sort():[];
+   if(buckets.some(x=>/[\r\n\0]/.test(x)))return null;
+   const origin=listingOrigin(file);
+   return {file,id:file.id,name:file.path+(files[0].path===files[1].path?' · selection #'+file.id:''),text:file.text,path:file.path,raw:file.file,map,reading,table,
+    origin:reading?[origin.provider,origin.location??'Location unknown',origin.prefix==null?'Source filter unknown':origin.prefix?'Source prefix '+JSON.stringify(origin.prefix):'No source prefix'].join(' · '):'Local export',
+    buckets,selected:buckets.length===1?buckets[0]:'',prefix:''};
+  });
+  if(!sides.every(Boolean))return reset('Open each report and resolve incomplete, excluded or duplicate records. Use two complete reports with up to 1,500 records each.');
+  panel.arrival={sides,filter:'issues',page:0,result:null,error:''};
+ }
+ const state=panel.arrival;
+ if(!state)return;
+ const sides=state.sides;
+ if(!sides.every(s=>files.includes(s.file)&&s.file.id===s.id&&s.file.path===s.path&&s.file.file===s.raw&&
+    s.file.text===s.text&&s.file.coverage==='full'&&(s.file.searchText??s.text)===s.text&&
+    exportMap(s.file)===s.map&&objectReading(s.file)===s.reading))
+   return reset('The selection changed. Choose the two reports again.');
+ if(kind!=='listedArrival'){
+  const fields=sides.map((s,i)=>({prefix:panel.querySelector('[name="prefix'+i+'"]')?.value,
+   selected:s.buckets.length?panel.querySelector('[name="bucket'+i+'"]')?.value:''}));
+  if(fields.some(f=>typeof f.prefix!=='string'||typeof f.selected!=='string'))return;
+  if(kind==='listedArrivalRun'||kind==='listedArrivalSwap'){
+   fields.forEach((f,i)=>Object.assign(sides[i],f));state.result=null;state.error='';state.page=0;
+   if(kind==='listedArrivalSwap')sides.reverse();
+   else{
+    const answer=inventoryArrival(sides);
+    if(answer.error)state.error=answer.error;
+    else{state.result=answer;state.filter=answer.rows.some(r=>r.kind!=='matched')?'issues':'matched'}
+   }
+  }else{
+   if(!state.result||fields.some((f,i)=>f.prefix!==sides[i].prefix||f.selected!==sides[i].selected))return;
+   if(kind==='listedArrivalFilter'){
+    if(!arrivalSlice(state.result,arg,0))return;
+    state.filter=arg;state.page=0;
+   }else if(kind==='listedArrivalPage'){
+    if(!/^\d+$/.test(arg)||!arrivalSlice(state.result,state.filter,+arg))return;
+    state.page=+arg;
+   }else if(kind==='listedArrivalSource'||kind==='listedArrivalDestination'){
+    const item=arrivalSlice(state.result,state.filter,state.page)?.rows.find(r=>String(r.id)===arg);
+    const dst=kind==='listedArrivalDestination',index=item?.[dst?'b':'a'];
+    if(!Number.isSafeInteger(index)||index<1)return;
+    const file=sides[dst?1:0].file;
+    openFile(file,undefined,undefined,new Set(files.map(f=>f.id)));
+    if(inventoryOpen?.file===file)inventoryRecord(index);
+    return;
+   }else return;
+  }
+ }
+ const result=arrivalSlice(state.result,state.filter,state.page);
+ panel.innerHTML=inventoryArrivalView({sides,error:state.error,result},h);
+ const invalidate=()=>{
+  if(panel.arrival!==state)return;
+  state.result=null;state.error='';
+  panel.querySelector('.iar-results')?.remove();
+  panel.querySelector('[role=alert]')?.remove();
+ };
+ for(const field of panel.querySelectorAll('input,select')){
+  field.addEventListener('input',invalidate);field.addEventListener('change',invalidate);
+ }
+ const focus=panel.querySelector('.iar-results')||panel;
+ focus.tabIndex=-1;focus.focus({preventScroll:true});focus.scrollIntoView({block:'nearest'});
+}
+
+function inventoryArrivalView(m,h){m=m||{};var E=function(v){return h(String(v==null?'':v)).replaceAll("'",'&#39;')};var S=m.sides||[];var N=function(v){var n=Number(v);return isFinite(n)&&n>0?Math.floor(n):0};var K={missing:['Missing','Missing in destination','In source report, not in the selected destination report. Not evidence of deletion.'],different:['Size differs','Size differs','Same relative path, different logical size.'],extra:['Extra','Extra in destination','Only in the destination report.'],matched:['Matched','Matched','Same relative path and logical size. Not a content check.']};var side=function(i){var s=S[i]||{};var b=s.buckets||[];var sel=s.selected==null?'':String(s.selected);var has=b.some(function(x){return String(x)===sel});var role=i?'Destination':'Source';var o=b.map(function(x){x=String(x);return `<option value='${E(x)}'${has&&x===sel?' selected':''}>${E(x)}</option>`}).join('');return `<fieldset class='iar-side iar-side-${i}'><legend class='iar-lab'><span class='iar-role'>${role}</span>${s.name?`<span class='iar-name'>${E(s.name)}</span>`:''}</legend>${s.origin?`<div class='iar-origin'>${E(s.origin)}</div>`:''}${b.length?`<label class='iar-f'><span>${role} bucket</span><select name='bucket${i}'><option value=''${has?'':' selected'}>Choose bucket…</option>${o}</select></label>`:`<p class='iar-none'>No bucket column in this report.</p>`}<label class='iar-f'><span>Folder prefix <em>optional</em></span><input name='prefix${i}' type='text' value='${E(s.prefix==null?'':s.prefix)}' placeholder='e.g. archive/2024/' autocomplete='off' spellcheck='false'><small class='iar-hint'>Exact prefix ending in /. Stripped before comparing. Empty compares everything.</small></label></fieldset>`};var head=`<header class='iar-h'><div><h2 class='iar-t'>Check what arrived</h2><p class='iar-sub'>Map a source inventory to a destination inventory, then compare listings by relative path and logical size.</p></div></header>`;var map=`<div class='iar-map'>${side(0)}<button type='button' class='iar-swap' data-own='listedArrivalSwap:0' aria-label='Swap source and destination' title='Swap source and destination'>⇄</button>${side(1)}</div>`;var bar=`<div class='iar-bar'><p class='iar-note'>Read-only comparison of inventory reports. Nothing is copied, moved or deleted.</p><button type='button' class='iar-run' data-own='listedArrivalRun:0'>Compare inventories</button></div>`;var err=m.error?`<div class='iar-err' role='alert'>${E(m.error)}</div>`:'';var r=m.result,out;if(!r){out=''}else{var t=N(r.total),mi=N(r.missing),di=N(r.different),ex=N(r.extra),ma=N(r.matched),is=mi+di+ex;var cur=String(r.filter||'all');var meta=`<span class='iar-meta'>${E(t)} listings compared${r.expected?' · expected '+E(r.expected):''}</span>`;var verdict=is?`<div class='iar-verdict iar-bad' role='status'><span>${E(is)} ${is===1?'listing needs':'listings need'} review</span>${meta}</div>`:`<div class='iar-verdict iar-ok' role='status'><span>No mismatches between these reports</span>${meta}</div>`;var stats=`<div class='iar-stats'>`+[['missing',mi],['different',di],['extra',ex],['matched',ma]].map(function(a){var k=a[0],n=a[1];return `<div class='iar-stat iar-k-${k}${n?'':' iar-zero'}'><b>${E(n)}</b><span>${K[k][1]}</span>${k==='matched'&&r.matchedBytes?`<small class='iar-bytes'>${E(r.matchedBytes)} logical</small>`:''}<small>${K[k][2]}</small></div>`}).join('')+`</div>`;var filters=`<div class='iar-filters' role='group' aria-label='Filter results'>`+[['issues','Issues',is],['missing','Missing',mi],['different','Size differs',di],['extra','Extra',ex],['matched','Matched',ma],['all','All',t]].map(function(f){return `<button type='button' class='iar-fb' data-own='listedArrivalFilter:${f[0]}' aria-pressed='${cur===f[0]?'true':'false'}'>${f[1]} <i>${E(f[2])}</i></button>`}).join('')+`</div>`;var P=8,fl=N(r.filtered),pc=Math.max(1,Math.ceil(fl/P)),pg=Math.min(N(r.page),pc-1),rows=r.rows||[];if(rows.length>P)rows=rows.slice(pg*P,pg*P+P);var st=pg*P;var fmt=function(v){if(v==null)return `<span class='iar-na' aria-label='none'>—</span>`;var s=String(v);return /^\d+$/.test(s)?E(s.replace(/\B(?=(\d{3})+(?!\d))/g,','))+' B':E(s)};var body=rows.map(function(x){x=x||{};var k=Object.prototype.hasOwnProperty.call(K,x.kind)?x.kind:null;var dl='';if(k==='different'&&x.from!=null&&x.to!=null){try{var d=BigInt(String(x.to))-BigInt(String(x.from));var z=BigInt(0);dl=`<span class='iar-delta'>${d>z?'+':d<z?'−':''}${fmt(String(d<z?-d:d))}</span>`}catch(_){}}var ev='';if(x.from!=null)ev+=`<button type='button' class='iar-ev' data-own='listedArrivalSource:${E(x.id)}' aria-label='Source listing evidence for ${E(x.path)}'>Source</button>`;if(x.to!=null)ev+=`<button type='button' class='iar-ev' data-own='listedArrivalDestination:${E(x.id)}' aria-label='Destination listing evidence for ${E(x.path)}'>Destination</button>`;return `<tr${k?` class='iar-k-${k}'`:''}><td><span class='iar-badge'>${k?K[k][0]:E(x.kind)}</span></td><td class='iar-path'>${E(x.path)}</td><td class='iar-num' data-l='Source'>${fmt(x.from)}</td><td class='iar-num' data-l='Destination'>${fmt(x.to)}${dl}</td><td><div class='iar-evs'>${ev}</div></td></tr>`}).join('');var table=rows.length?`<div class='iar-wrap'><table class='iar-tbl'><caption class='iar-sr'>Compared listings, page ${E(pg+1)} of ${E(pc)}</caption><thead><tr><th scope='col'>Status</th><th scope='col'>Relative path</th><th scope='col' class='iar-num'>Source size <small>logical bytes</small></th><th scope='col' class='iar-num'>Destination size <small>logical bytes</small></th><th scope='col' class='iar-num'>Evidence</th></tr></thead><tbody>${body}</tbody></table></div>`:`<p class='iar-empty'>No listings in this view.</p>`;var pager=`<nav class='iar-pg' aria-label='Result pages'><span>${fl&&rows.length?E(st+1)+'–'+E(st+rows.length):'0'} of ${E(fl)} shown</span>${pc>1?`<div><button type='button' data-own='listedArrivalPage:${E(Math.max(0,pg-1))}'${pg<=0?' disabled':''}>Previous</button><span class='iar-pn'>Page ${E(pg+1)} / ${E(pc)}</span><button type='button' data-own='listedArrivalPage:${E(Math.min(pc-1,pg+1))}'${pg>=pc-1?' disabled':''}>Next</button></div>`:''}</nav>`;out=verdict+stats+filters+table+pager}return `<section class='ldx iar-root' aria-label='Inventory arrival check'>${head}${map}${bar}${err}${out?"<div class='iar-results'>"+out+"</div>":""}</section>`}
 
 function offsetFinding(intervals){if(!Array.isArray(intervals))throw new TypeError('intervals must be an array');let b=null;intervals.forEach((v,i)=>{for(const k of ['larger','smaller','first','second'])if(!v||typeof v[k]!=='bigint'||v[k]<0n)throw new TypeError('interval '+i+' '+k+' must be a nonnegative BigInt');
  const o=v.larger<v.smaller?v.larger:v.smaller;if(o>0n&&(!b||o>b.offset))b={index:i,from:i+1,to:i+2,offset:o,larger:v.larger,smaller:v.smaller,first:v.first,second:v.second,paired:v.larger-v.smaller,overall:v.larger-v.smaller+v.second-v.first,counts:v.counts||{}}});return b}
@@ -33585,9 +33726,9 @@ return '<details class="agg-panel"><summary>Explore '+e(groups.length)+' separat
 }
 // GENOME Atlas: compact plain-text file labels (render via textContent) + native identity disclosure.
 // Labels are cached per nodes array (WeakMap); treat arrays passed to atlasLabel as immutable.
-const AX_LABEL_MAX = 26;
+const AX_LABEL_MAX = 18;
 const AX_LABEL_SLACK = 2;
-const AX_PARENT_MAX = 12;
+const AX_PARENT_MAX = 10;
 const AX_ELLIPSIS = '\u2026';
 const AX_INNER_EXT = new Set(['tar', 'd', 'min', 'test', 'spec']);
 const AX_SEP_RE = /^[\s._\-+·–—,;:()\[\]{}~]$/u;
@@ -33706,14 +33847,14 @@ function axShortName(text, max, slack, splitExt) {
   const budget = max - ext.length - 1;
   const len = base.length;
   const tail = axTail(base.join(''));
-  const cap = Math.floor(budget / 2);
+  const cap = Math.max(Math.floor(budget / 2), budget - 4);
   const tailG = Math.min(axSuffixCount(base, tail.length), cap);
   const coreG = Math.min(axSuffixCount(base, tail.replace(/^[\s._-]+/u, '').length), cap);
   let h = axSnapHead(base, budget - Math.max(tailG, Math.floor(budget * 0.4)), budget - tailG);
   while (h > 1 && AX_HEAD_TRIM_RE.test(base[h - 1])) h--;
   const start = len - (budget - h);
   let e = axSnapEnd(base, start, len - coreG);
-  if (e === start) while (e < len - coreG && AX_LEAD_RE.test(base[e])) e++;
+  if (e === start) while (e < len - 1 && AX_LEAD_RE.test(base[e])) e++;
   return base.slice(0, h).join('') + AX_ELLIPSIS + base.slice(e).join('') + ext.join('');
 }
 
@@ -33756,7 +33897,7 @@ function axBuild(nodes) {
     const cands = new Map();
     for (const rec of group) {
       const parent = axParent(rec.node.detail);
-      const room = Math.max(14, AX_LABEL_MAX - axGraphemes(parent).length - 3);
+      const room = Math.max(16, AX_LABEL_MAX - axGraphemes(parent).length - 3);
       rec.cand = parent ? axShortName(rec.name || rec.label, room, 0, true) + ' · ' + parent : '';
       if (rec.cand) axCount(cands, rec.cand);
     }
@@ -34449,7 +34590,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-owner-tier-1';
+  const expectedRelease = 'inventory-arrival-check-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
