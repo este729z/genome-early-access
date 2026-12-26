@@ -106,6 +106,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 ## Using your own data
 
+**Ask a compound question.** Try `Which files mention “contract” and (“renewal” or “extension”)?` Compare matches by condition and open each supporting phrase in its original file.
+
 **Already have a storage report?** [Match your columns](https://este729z.github.io/genome-early-access/#connections-inventory) to analyze logical bytes by path without editing the original CSV or TSV. Use the same column picker when checking a copy plan against a destination export.
 
 **Where is storage concentrated?** Open a storage inventory and choose **Storage by file type** in the selected-file investigation. Follow a filename ending into folders and inspect the original records.

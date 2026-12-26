@@ -3829,7 +3829,7 @@ button.atlas-chip:hover{border-color:var(--ink)}
 .matched-label{font-size:.8rem;opacity:.85}
 .matched-fields mark{background:#a8eddb;color:#092c32;font-weight:650}
 @media(max-width:42rem){.matched-record{grid-template-columns:1fr;gap:.25rem}.matched-fields{grid-template-columns:1fr}}
-.ev-tray {
+.phraseGroups{--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569;background:white;color:var(--tx);padding:12px;font:14px/1.45 system-ui,sans-serif}@media(prefers-color-scheme:dark){.phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}}[data-theme=dark] .phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}[data-theme=light] .phraseGroups{background:white;--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569}.phraseGroups ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phraseGroups li,.phraseGroups .pgAll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}.phraseGroups .pgT{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}.phraseGroups .pgK{color:var(--mu);font-size:.85em}.phraseGroups .pgBar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--tr);overflow:hidden}.phraseGroups .pgBar i{display:block;height:100%;background:var(--a);border-radius:inherit}.phraseGroups .pgN{color:var(--mu);font-variant-numeric:tabular-nums}.phraseGroups .pgLow .pgN{color:var(--a);font-weight:600}.phraseGroups .pgAll{margin-top:10px;padding-top:8px;border-top:1px solid var(--tr)}@media(max-width:480px){.phraseGroups .pgBar{flex-basis:100%}}.ev-tray {
   color: inherit;
   font: inherit;
   display: grid;
@@ -10771,7 +10771,7 @@ return '<div id="cxPage" class="cx" hidden></div><div id="cxHome"><div class="mi
 '<section class="drop" id="drop">'+welcome(controls)+'<input hidden id="choose" type="file" multiple><input hidden id="dirs" type="file" webkitdirectory multiple></section>'+
 '<div id="work" role="status" aria-live="polite"></div><section class="ga" id="fileAnalytics" aria-label="Personal storage analytics" hidden></section>'+directoryShell()+'<section id="nextAction" hidden></section><section id="totals"></section><details id="folderReview" hidden></details><section id="localAsk" hidden>'+button('dxJump:explore','Back to files','dx-link')+'<h2><label id="dxAskLabel" for="localQuery">Ask about all files</label></h2><div id="dxAskMode"></div><div class="actions"><input type="search" id="localQuery" spellcheck="false" autocomplete="off" autocorrect="off" placeholder="Show deadlines or find “budget”">'+button('askLocal:manual','Ask','primary')+'</div><div id="localSuggestions" class="actions"></div><div id="pinnedQuestions"></div><div id="evidenceShelf" tabindex="-1" hidden></div><div id="localAnswer" aria-live="polite"></div></section><section id="findings" hidden></section>'+
 handoff+
-'<details><summary>What can I search? How are files handled?</summary><p>Text, Markdown, CSV, TSV, JSON, JSON Lines, PDF text, Word (.docx), Excel (.xlsx) and PowerPoint (.pptx) up to 8 MiB. Search covers the extracted preview (up to 131,072 characters per file). Larger, unsupported or unreadable files still count toward storage. PDF previews check the first 40 pages at most. For OCR and deeper analysis use <a href="#download">GENOME desktop</a>.</p><p>Up to 1,500 files per workspace. Text analysis shares the same total budget across all files. Duplicate checks compare actual bytes, even when names differ. Sizes reflect selected file contents, not physical space saved. Folders come from the paths your browser supplies. Empty folders and unselected files are omitted. Repeated selections are not proof of separate disk copies. <a href="./pdfjs/LICENSE" target="_blank" rel="noopener">PDF.js license</a>.</p><p>Selections stay in memory while you switch between My workspace and the demo. No saved browser database, server processing or external AI. Removing a file here never changes the original.</p></details></div>';
+'<details><summary>What can I search? How are files handled?</summary><p>Combine conditions with AND and put alternatives in parentheses. Try <strong>Find “contract” and (“renewal” or “extension”)</strong>. Each matching file must satisfy both conditions in its text.</p><p>Text, Markdown, CSV, TSV, JSON, JSON Lines, PDF text, Word (.docx), Excel (.xlsx) and PowerPoint (.pptx) up to 8 MiB. Search covers the extracted preview (up to 131,072 characters per file). Larger, unsupported or unreadable files still count toward storage. PDF previews check the first 40 pages at most. For OCR and deeper analysis use <a href="#download">GENOME desktop</a>.</p><p>Up to 1,500 files per workspace. Text analysis shares the same total budget across all files. Duplicate checks compare actual bytes, even when names differ. Sizes reflect selected file contents, not physical space saved. Folders come from the paths your browser supplies. Empty folders and unselected files are omitted. Repeated selections are not proof of separate disk copies. <a href="./pdfjs/LICENSE" target="_blank" rel="noopener">PDF.js license</a>.</p><p>Selections stay in memory while you switch between My workspace and the demo. No saved browser database, server processing or external AI. Removing a file here never changes the original.</p></details></div>';
 }
 const active=()=>!!one('drop');
 let interruptedListing=false,excluded=0,overflow=false,promptSelection=null,observations=[],inspector=null,scanState='',cancelRead=null;
@@ -11884,7 +11884,7 @@ function searchClarification(text) {
   }
   if (spans.length > 6) return 'Search for up to six phrases at once.';
   const masked = maskLiterals(text);
-  if (/\band\b/i.test(masked) && /\bor\b/i.test(masked)) return 'Choose AND for all phrases or OR for any phrase. Run separate searches to use both.';
+  if (/\band\b/i.test(masked) && /\bor\b/i.test(masked)) return 'Put alternatives in parentheses. Try Find “contract” and (“renewal” or “extension”).';
   return null;
 }
 function quoteSearchTerm(term) {
@@ -11897,7 +11897,64 @@ function quoteSearchTerm(term) {
 }
 
 
+// Only consume the whole question. An OR must be inside a group and
+// different required groups are always joined by an explicit AND.
+function groupedPhraseQuery(question){
+ const text=String(question).trim();
+ if(text.length>600||!text.includes('('))return null;
+ const literals=scanLiterals(text);
+ if(!literals||literals.length<3||literals.length>6)return null;
+ const terms=literals.map(x=>x.value);
+ if(terms.some(t=>!t.trim())||new Set(terms.map(passageKey)).size!==terms.length)return null;
+ let syntax='',start=0;
+ for(const literal of literals){
+  syntax+=text.slice(start,literal.index)+'\x01';
+  start=literal.end;
+ }
+ syntax+=text.slice(start);
+ if(text.includes('\x01'))return null;
+ syntax=syntax.toLowerCase().replace(/\s+/g,' ').replace(/[?.!]$/,'').trim();
+ const lead=/^(?:please )?(?:(?:which|what) (of (?:these|those)(?: files| documents| results)?|files|documents) (?:also )?(?:mention|contain|include)|find|show files (?:containing|mentioning)|search for) /.exec(syntax);
+ if(!lead)return null;
+ const leading=!!lead[1]?.startsWith('of ');
+ if(!leading&&/\balso\b/.test(lead[0]))return null;
+ const tail=/ (?:within|among|in) (?:these|those) (?:files|documents|results)$/.exec(syntax);
+ if(leading&&tail)return null;
+ const parts=syntax.slice(lead[0].length,tail?.index).trim().split(' and ');
+ if(parts.length<2||parts.length>3)return null;
+ const groups=[];
+ let at=0;
+ for(const part of parts){
+  if(part==='\x01'){groups.push([terms[at++]]);continue}
+  if(!/^\( ?\x01(?: or \x01)+ ?\)$/.test(part))return null;
+  const n=part.split(' or ').length;
+  groups.push(terms.slice(at,at+n));at+=n;
+ }
+ if(at!==terms.length||!groups.some(g=>g.length>1))return null;
+ return {terms,groups,contentOnly:true,scoped:leading||!!tail};
+}
+
+function groupedPhraseAnswer(query,files){
+ // One scan for all terms, using the same original-text and span checks
+ // as quoted search. Never count filenames or pair terms across documents.
+ const result=phraseAnswer({terms:query.terms,textOnly:true,contentOnly:true,all:false},files);
+ const groups=query.groups.map(terms=>({terms,count:0}));
+ result.rows=result.rows.filter(row=>{
+  const found=new Set(row.hits.map(hit=>hit.phrase));
+  let matched=0;
+  for(const group of groups)if(group.terms.some(t=>found.has(t))){group.count++;matched++}
+  return matched===groups.length;
+ });
+ const matched=result.rows.length;
+ result.title=matched+' '+(matched===1?'file meets':'files meet')+' all '+groups.length+' conditions';
+ result.next='Each matching file contains at least one phrase from every group in its available text. Phrases can occur in different passages. Unread content may contain other matches.';
+ result.passages.allRows=result.rows;result.passages.matched=matched;
+ result.grouped={groups,matched,total:files.length};
+ return result;
+}
+
 function phraseQuery(question){
+ const grouped=groupedPhraseQuery(question);if(grouped)return grouped;
  const gap=gapQuery(question);if(gap)return gap;
  const text=String(question).trim();
  const quoted=scanLiterals(text)||[];
@@ -12002,6 +12059,7 @@ function passageTextIndex(raw){
  return {text,seek:i=>starts[i]??text.length,offset:i=>positions[i]};
 }
 function phraseAnswer(query,files,expand=false,occurrenceStart=0){
+ if(query.groups)return groupedPhraseAnswer(query,files);
  const terms=query.terms.filter((t,i,a)=>a.findIndex(x=>passageKey(x)===passageKey(t))===i),counts=terms.map(()=>0),rows=[];
  if(!terms.length||terms.some(t=>!t.trim()))return {title:'Enter a phrase',rows:[],next:'Choose words to search for.'};
  const patterns=terms.map(t=>new RegExp(t.normalize('NFC').replace(/[.*+?^$()|[\]\\]/g,'\\$&'),'giu'));
@@ -12373,7 +12431,7 @@ function passageExcerpt(row,file,escape){
  }
  return '<div class="snippet" dir="auto">'+(lo?'…':'')+out+escape(source.slice(at,hi))+(hi<source.length?'…':'')+'</div>';
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={passageStillVisible,matchedRecordSource,matchingRecordWindow,unitPosition,moveUnitMatch,unitFollowup,pageOccurrences,gapQuery,gapAnswer,selectGapView,scanLiterals,quoteSearchTerm,searchClarification,expandPassages,selectPassage,phraseQuery,phraseAnswer,passageExcerpt,currentPhraseEvidence,phraseSelection};
+if(typeof module!=='undefined'&&module.exports)module.exports={groupedPhraseQuery,passageStillVisible,matchedRecordSource,matchingRecordWindow,unitPosition,moveUnitMatch,unitFollowup,pageOccurrences,gapQuery,gapAnswer,selectGapView,scanLiterals,quoteSearchTerm,searchClarification,expandPassages,selectPassage,phraseQuery,phraseAnswer,passageExcerpt,currentPhraseEvidence,phraseSelection};
 
 // A pair is a drill-down, not a new permanent selection. Keep a single
 // return path in memory only. A newly added file must never enter the
@@ -12677,6 +12735,7 @@ function unitNavigator(row,key,state,button){
 }
 if(typeof module!=="undefined"&&module.exports)module.exports={unitNavigator,passageNavigator,passageView};
 
+function groupedPhraseView(data,esc){var g=data.groups||[],t=+data.total||0,m=+data.matched||0,p=function(n){return t?Math.min(100,n/t*100):0},s=function(v){return esc(String(v))},min=Math.min.apply(null,g.map(function(x){return +x.count||0})),bar=function(n){return '<span class="pgBar" aria-hidden="true"><i style="width:'+p(n)+'%"></i></span>'};var r=g.map(function(x,i){var c=+x.count||0,b=c===min&&g.some(y=>y.count>min);return '<li'+(b?' class="pgLow"':'')+'><span class="pgT"><span class="pgK">Condition '+(i+1)+'</span> '+(x.terms||[]).map(function(w){return '<q><bdi>'+s(w)+'</bdi></q>'}).join(' or ')+'</span>'+bar(c)+'<span class="pgN">'+s(c)+' of '+s(t)+' files'+(b?' · narrowest':'')+'</span></li>'}).join('');return '<section class="phraseGroups" aria-label="Coverage by condition"><ol>'+r+'</ol><p class="pgAll"><span class="pgT">All conditions together</span>'+bar(m)+'<span class="pgN"><b>'+s(m)+' of '+s(t)+'</b> files in scope</span></p></section>'}
 // Compare only matching cells. Row buttons change the active hit for saved
 // evidence, while every value can be opened in its own source immediately.
 function recordWindowView(data,key,esc,button){
@@ -15109,7 +15168,7 @@ function showPersonalAsk(chosenEndpoints=null){
    '<small>Comparisons use up to 500 complete CSV or TSV rows with one record ID column and one YYYY-MM-DD deadline column. Recognized status fields must indicate an active record. You can still search notes.</small>':'')
   +(answered.gaps?gapSummary(answered.gaps,answered.gaps.active,h):'')
   +(answered.passages?.terms.length===2?'<div class="actions">'+[0,1].map(i=>button('gapStart:'+i,h('Find “'+answered.passages.terms[i]+'” without “'+answered.passages.terms[1-i]+'”'),'secondary')).join('')+'</div>':'')
-  +(answered.passages&&answered.passages.terms.length>1?passageView(answered.passages,h)+(!answered.passages.unit?['page','slide','row'].map(k=>{
+  +(answered.grouped?groupedPhraseView(answered.grouped,h):answered.passages&&answered.passages.terms.length>1?passageView(answered.passages,h)+(!answered.passages.unit?['page','slide','row'].map(k=>{
    const followup=unitFollowup(answered,k,items,previousScope?.ids);
    if(!followup)return '';
    const count=followup.ids.size;
@@ -30670,7 +30729,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'destination-records-1';
+  const expectedRelease = 'grouped-ask-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
