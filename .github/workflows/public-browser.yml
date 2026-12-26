@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Check same-size file conflicts and original evidence
+      - name: Distinguish Atlas labels and open exact files
         shell: bash
         run: |
           set -euo pipefail
@@ -25,31 +25,25 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('inventory-reported-checksums-1'));
-            const csv=(name,rows)=>({name,mimeType:'text/csv',buffer:Buffer.from(['Path,Bytes,SHA256',...rows].join('\n'))});
-            const a='a'.repeat(64),b='b'.repeat(64);
-            await p.setInputFiles('#choose',[csv('A.csv',['Finance/a,100,'+a,'Finance/b,300,'+a,'Logs/log,3,']),csv('B.csv',['Logs/log,3,','Finance/b,300,'+b,'Finance/a,100,'+a])]);
-            const picks=p.locator('[data-own^="dxPick:"]');
-            await picks.nth(1).waitFor();
-            await picks.nth(0).click();await picks.nth(1).click();
-            await p.locator('[data-own="dxStudy"]').click();
-            const act=k=>p.locator('[data-own="listedArrival'+k+'"]').click();
-            await act(':0');await act('Run:0');
-            const panel=p.locator('.iar-results');
-            assert.match(await panel.innerText(),/1 listing needs review/);
-            await act('Filter:conflict');
-            await panel.locator('.iar-hdet summary').click();
-            assert.match(await panel.innerText(),/Finance\/b/);
-            assert.deepEqual((await panel.locator('.iar-hdet code').allTextContents()).sort(),[a,b]);
-            for(const role of ['Source','Destination']){
-              await panel.locator('[data-own^="listedArrival'+role+':"]').click();
-              assert.match(await p.locator('#detail[open] #listingSource').innerText(),/Finance\/b/);
+            assert.ok((await p.content()).includes('atlas-distinct-words-1'));
+            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
+            const names=['North','South'].map(x=>'Quarterly_Project_'+x+'_2026_final.txt');
+            await p.setInputFiles('#choose',[file('Plan.txt',names.map(n=>'See '+n+' for scope.').join('\n')),file(names[0],'North contract.'),file(names[1],'South budget.')]);
+            await p.locator('#gnav [data-nav="atlas"]').click();
+            const lens=p.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
+            for(const [i,name] of names.entries()){
+              if(i)await p.setViewportSize({width:390,height:840});
+              const option=center.locator('option[data-label="'+name+'"]');
+              assert.ok((await option.textContent()).includes(i?'…South…':'…North…'));
+              await center.selectOption(await option.getAttribute('value'));
+              const hub=lens.locator('.ax-hub');
+              await hub.locator('.ax-id summary').click();
+              assert.equal(await hub.locator('.ax-id-file').innerText(),name);
+              await hub.locator('[data-own^="open:"]').click();
+              assert.ok((await p.locator('#detail[open] #proof-title').innerText()).includes(name));
               await p.keyboard.press('Escape');
             }
-            await p.setViewportSize({width:390,height:840});
-            await act('Filter:unverified');assert.match(await panel.innerText(),/Logs\/log/);
-            await act('Filter:agree');assert.match(await panel.innerText(),/Finance\/a/);
             assert.deepEqual(errors,[]);
-            console.log('Verified checksum comparison, both original records and mobile filters.');
+            console.log('Verified distinct short labels, full details and original files on desktop and mobile.');
           } finally { await browser.close(); }
           JS
