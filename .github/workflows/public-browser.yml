@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Verify literal Ask evidence and follow-up scope
+      - name: Check grouped Ask alternatives, evidence and follow-up scope
         shell: bash
         run: |
           set -euo pipefail
@@ -94,11 +94,11 @@ jobs:
             page.on('pageerror', error => errors.push(error.message));
             await page.goto(base+'#mine');
             const data=[
-              ['Report.txt','Budget approval arrived before renewal.'],
-              ['Order.txt','Approval pending on the budget.'],
-              ['Outside.txt','Renewal only.'],
-              ['budget approval.txt','No matching terms in this document.'],
-              ['Notes.txt','Budget request.']
+              ['Order.txt','Contract signed. Extension under review. Approved.'],
+              ['Policy.txt','Contract renewal next month.'],
+              ['Outside.txt','Renewal approved.'],
+              ['contract extension.txt','Approval only'],
+              ['Outside2.txt','Contract alone. Approved.']
             ];
             await page.setInputFiles('#choose',data.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
             const answer=page.locator('#localAnswer');
@@ -107,21 +107,24 @@ jobs:
               await page.locator('[data-own="askLocal:manual"]').click();
               return answer.innerText();
             }
-            const any=await ask('Which files mention either “budget” or “approval”?');
-            console.log('Either:',any.slice(0,240));assert.match(any,/3 files match at least one phrase/i);
-            const both=await ask('Which documents mention both “budget” and “approval”?');
-            console.log('Both:',both.slice(0,240));assert.match(both,/2 files match all phrases/i);
-            assert.doesNotMatch(both,/budget approval\.txt/i);
-            const follow=await ask('Which of those also mention “renewal”?');
-            console.log('Follow:',follow.slice(0,240));assert.match(follow,/1 file matching/i);
-            assert.doesNotMatch(follow,/Outside\.txt/i);
-            await answer.locator('[data-own="answer:0:0"]').first().click();
+            const grouped=await ask('Which files mention “contract” and (“renewal” or “extension”)?');
+            assert.match(grouped,/2 files meet all 2 conditions/i);
+            assert.doesNotMatch(grouped,/Outside|contract extension\.txt/);
+            const chart=answer.locator('.phraseGroups');
+            assert.equal(await chart.locator('li').count(),2);
+            assert.match(await chart.innerText(),/2 of 5/i);
+            await answer.locator('[data-own^="answer:"]').filter({hasText:/extension/i}).first().click();
             const detail=page.locator('#detail[open]');
-            await detail.waitFor();
-            assert.equal(await detail.locator('#proof-title').innerText(),'Report.txt');
-            assert.equal(await detail.locator('pre mark').first().textContent(),'renewal');
+            assert.match(await detail.locator('#proof-title').innerText(),/Order\.txt/);
+            assert.equal(await detail.locator('pre mark').first().textContent(),'Extension');
+            await detail.locator('.close').click();
+            const follow=await ask('Which of those also mention “approved” and (“signed” or “renewal”)?');
+            assert.match(follow,/1 file meets all 2 conditions/i);
+            assert.doesNotMatch(follow,/Outside/);
+            await answer.locator('[data-own^="answer:"]').filter({hasText:/approved/i}).first().click();
+            assert.equal(await detail.locator('pre mark').first().textContent(),'Approved');
             assert.deepEqual(errors,[]);
-            console.log('Verified quoted operators, excluded path-only hit, scoped follow-up and exact source.');
+            console.log('Verified grouped Ask, exclusion of filename matches, per-condition counts, original passages and scoped follow-up.');
           } finally { await browser.close(); }
           JS
       - name: Verify coverage isolation between selections with matching filenames
