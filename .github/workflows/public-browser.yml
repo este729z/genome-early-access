@@ -75,7 +75,7 @@ jobs:
             console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
-      - name: Compare multiple object inventories and reopen exact JSON evidence
+      - name: Check comparison survives background discovery and reopens JSON evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -105,7 +105,10 @@ jobs:
             assert.equal(JSON.parse(await box.locator('pre').innerText()).Contents[0].Size,25);
             await box.locator('[data-own="cxLoadObjectList"]').click();
             const panel=page.locator('#listedResult');
-            await panel.locator('[data-own="listedRow:b:1"]').click();
+            const row=panel.locator('[data-own="listedRow:b:1"]');
+            await row.waitFor();
+            await page.waitForTimeout(450);
+            await row.click();
             const source=page.locator('#detail[open] #listingSource');
             await source.waitFor();
             assert.match(await source.innerText(),/export-25\.json/);
