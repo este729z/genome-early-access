@@ -4142,6 +4142,8 @@ button.atlas-chip:hover{border-color:var(--ink)}
 
 #waveBucketChoice select{max-width:100%}.wc-export bdi{overflow-wrap:anywhere;white-space:pre-wrap}
 
+.wc-evidence{--de-bg:#f8fafc;--de-bd:#d0d7de;--de-fg:#1f2328;--de-mut:#59636e;--de-acc:#0b716c;font:inherit;color:var(--de-fg);max-width:100%;min-width:0}.wc-evidence>summary{cursor:pointer;color:var(--de-acc);font-weight:600;padding:.15em 0;list-style-position:inside}.wc-evidence>summary:focus-visible{outline:2px solid var(--de-acc);outline-offset:2px;border-radius:3px}.wc-evidence-meta,.wc-evidence-col{color:var(--de-mut);font-weight:400;font-size:.85em}.wc-evidence-list{margin:.4em 0 0;padding:.5em .65em;background:var(--de-bg);border:1px solid var(--de-bd);border-radius:6px;display:grid;gap:.4em}.wc-evidence-row{display:grid;grid-template-columns:minmax(7em,10em) 1fr;gap:.15em .75em;align-items:baseline}.wc-evidence-row dt{margin:0;font-weight:600}.wc-evidence-row dd{margin:0;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap}@media (max-width:36em){.wc-evidence-row{grid-template-columns:1fr}}@media (prefers-color-scheme:dark){.wc-evidence{--de-bg:#161b22;--de-bd:#30363d;--de-fg:#e6edf3;--de-mut:#9198a1;--de-acc:#7fe5d4}}
+.wc-evidence-row dt{overflow-wrap:anywhere}
 .invx { font: inherit; color: inherit; max-width: 100%; }
 .invx ul { list-style: none; margin: 0; padding: 0; }
 .invx-total { margin: 0 0 .25em; }
@@ -21614,6 +21616,7 @@ function waveReport(result, files, detailed) {
       checks[i].nearestReferencedException={path:root.path,wave:root.wave,status:root.kind,steps:link.depth};
     });
   }
+  if(!content&&result.directoryRows)report.limits+=' '+result.directoryRows+' directory records across the export were excluded from file comparisons.';
   if (scope === null) report.unplannedDestinationPaths = result.extra;
   if(content&&result.attempts>1){
     report.startedAt=result.startedAt;
@@ -21766,8 +21769,59 @@ function waveRootAlternative(rows, targets, root, mode) {
   return count ? {mode:mode === 'inside' ? 'include' : 'inside', count, sameSize, total:scheduled.length} : null;
 }
 
+// The comparison model accepts a dense, fully checked file sequence.
+// Only explicitly typed directories can be set aside. Bind every match
+// back to its original data-row number before exposing it to reports.
+function destinationListing(rows,map,summarize=inventorySummary,identify=exportFields,kindOf=exportFileKind){
+ if(!Array.isArray(rows)||rows.length<2||rows.length>1501||!Array.isArray(rows[0]))throw Error('table');
+ const head=rows[0];
+ if(head.length<2||head.length>32||head.some(h=>typeof h!=='string'))throw Error('table');
+ const byRole=role=>head.flatMap((h,i)=>identify([h])[role]===0?[i]:[]);
+ const locations=byRole('bucket');
+ if(locations.length>1||locations.length&&map.bucket!==locations[0])throw Error('location');
+ const types=byRole('kind');
+ if(types.length>1||types.length&&map.kind!==types[0])throw Error('type');
+ const complete=summarize(rows,false,true,map);
+ if(!complete||!complete.entries.length)throw Error('mapping');
+ if(complete.excluded.some(e=>e.reason!=='directory'))throw Error('incomplete');
+ const identities=new Set();
+ for(const row of rows.slice(1)){
+  const path=row[map.path],location=map.bucket<0?'':row[map.bucket];
+  if(!path.trim()||map.bucket>=0&&!location.trim())throw Error('incomplete');
+  const identity=JSON.stringify([location,path]);
+  if(identities.has(identity))throw Error('duplicate');
+  identities.add(identity);
+ }
+ if(complete.entries.length+complete.excluded.length!==rows.length-1||
+   complete.excluded.some(r=>map.kind<0||kindOf(rows[r.index][map.kind])!=='directory'))throw Error('incomplete');
+ const inventory={bucketed:map.bucket>=0,excluded:0,entries:complete.entries.map((entry,i)=>({...entry,index:i+1}))};
+ const fields=new Map();
+ for(const entry of complete.entries){
+  const record=rows[entry.index];
+  const columns=[['Location',map.bucket],['Path',map.path],['Logical bytes',map.size],['Type',map.kind]];
+  fields.set(entry.index,columns.filter(([,i])=>i>=0).map(([role,i])=>({role,column:i+1,label:head[i],value:record[i]})));
+ }
+ return {inventory,fields,original:complete.entries.map(e=>e.index),directories:complete.excluded.length};
+}
+
+function checkDestination(files,plan,selection,bucket){
+ const {inventory,original,fields,directories}=selection;
+ const result=inventory.bucketed?reconcileWaveBucket(files,plan,inventory,bucket):reconcileWaveListing(files,plan,inventory);
+ const evidence=new Map();
+ for(const r of result.rows){
+  if(r.index==null)continue;
+  const index=original[r.index-1],row=fields.get(index),get=role=>row?.find(v=>v.role===role)?.value;
+  if(!Number.isSafeInteger(index)||index<1||get('Path')!==r.path||get('Logical bytes')!==r.actual||
+     inventory.bucketed&&get('Location')!==bucket)throw Error('source');
+  r.index=index;
+  evidence.set(index,row);
+ }
+ result.directoryRows=directories;
+ return {result,evidence};
+}
+
 if (typeof module !== 'undefined' && module && module.exports) {
-  module.exports = { reconcileWaveListing, waveListingBuckets, reconcileWaveBucket, waveRootAlternative };
+  module.exports = { destinationListing,checkDestination,reconcileWaveListing, waveListingBuckets, reconcileWaveBucket, waveRootAlternative };
 }
 
 function createWaveReader({ active, wait, retrying }) {
@@ -23512,6 +23566,8 @@ if(typeof module!=='undefined'&&module.exports){
  module.exports={relocationPanel};
 }
 
+function destinationEvidence(index,fields,esc){const s=v=>esc(String(v??''));const rows=(fields||[]).map(f=>`<div class='wc-evidence-row'><dt><bdi>${s(f.role)} · ${s(f.label)}</bdi> <span class='wc-evidence-col'>col ${s(f.column)}</span></dt><dd><bdi>${s(f.value)}</bdi></dd></div>`).join('');return `<details class='wc-evidence'><summary>Evidence <span class='wc-evidence-meta'>row ${s(index)} · record ${s(index+1)}</span></summary><dl class='wc-evidence-list'>${rows}</dl></details>`}
+const checkedDestinationFields=new WeakMap();
 function waveOutcomeLabels(content) {
   return { identical:'Same bytes',mismatch:'Content differs',unreadable:'Could not verify', different: 'Size differs', missing: content?'Not in selection':'Not listed', ambiguous: 'Ambiguous path',
     held: 'Held but present', omitted: content?'Held, not selected':'Held, not listed', match: 'Size match' };
@@ -23612,13 +23668,17 @@ function renderWaveCheck(result, kind, page, esc) {
     alternate.count+' of '+alternate.total+' scheduled paths. '+alternate.sameSize+' also match by size. Contents still need checking.</p>'+
     '<button type="button" data-own="waveCheckRoot:'+alternate.mode+'">'+
     (alternate.mode==='inside'?'Compare inside this folder':'Include the outer folder name')+' and recheck</button></div>' : '';
+  const destination=index=>{
+    const fields=checkedDestinationFields.get(result.rows)?.get(index);
+    return fields?destinationEvidence(index,fields,esc):val(index);
+  };
   const body = shown.length ? shown.map(r => `<tr>
 <td data-l="File"><button type="button" class="wc-src" data-own="waveCheckSource:${esc(String(r.id))}">` +
 `<code>${esc(String(r.path))}</code></button>${r.wave!=null&&exceptions.includes(r.kind)?`<button type="button" class="secondary" data-own="waveImpactOpen:${esc(String(r.id))}">Trace possible impact${countsById.has(r.id)?' · '+countsById.get(r.id)+' direct':''}</button>`:trace(r)}</td>
 <td data-l="Plan">${wave(r)}${before(r)}</td>
 <td data-l="Expected">${fmtBytes(r.expected)}</td>
 <td data-l="Actual">${fmtBytes(r.actual)}${content && r.kind==='mismatch' && Number.isSafeInteger(r.firstDifference) ? '<br>First difference at byte '+(r.firstDifference+1).toLocaleString('en')+' (counting from 1)' : ''}</td>
-${content?'':'<td data-l="Listing #">'+val(r.index)+'</td>'}</tr>`).join('')
+${content?'':'<td data-l="Listing #">'+destination(r.index)+'</td>'}</tr>`).join('')
     : `<tr><td colspan="5" class="wc-empty">No ${esc(caption.toLowerCase())} records.</td></tr>`;
 
   const nav = pages > 1 ? `<nav class="wc-pg" aria-label="Pages">${
@@ -23629,6 +23689,7 @@ ${content?'':'<td data-l="Listing #">'+val(r.index)+'</td>'}</tr>`).join('')
   return `<section class="wave-check" aria-labelledby="wc-h">
 <h2 id="wc-h">Copy plan vs. ${content?'selected folder':'target listing'}</h2>
 ${result.exportName?'<p class="wc-export"><bdi>'+esc(result.exportName)+'</bdi>'+(result.bucket!=null?' · Bucket <bdi>'+esc(JSON.stringify(result.bucket))+'</bdi> · '+result.outside+(result.outside===1?' record':' records')+' in other locations excluded':'')+'</p>':''}
+${result.directoryRows?'<p>'+result.directoryRows+' folder total'+(result.directoryRows===1?'':'s')+' in the export excluded from file comparisons.</p>':''}
 ${folder}${choose}${retry}${resumeReads}${comparePicker}${comparison}
 ${content&&result.attempts>1?'<p>Retry results combined with earlier comparisons of the same selection. Check started '+esc(result.startedAt)+'.</p>':''}
 <p class="wc-sum"><strong>${checked} of ${scheduled.length} scheduled file${scheduled.length===1?'':'s'} ${content?'matched byte for byte':'matched by path and size'}</strong>
@@ -23647,7 +23708,7 @@ ${groupAction}<div class="wc-tw"><table>
 <p id="waveReportStatus" role="status"></p></details>
 <p class="wc-note" role="note">${content?'Only scheduled files with matching paths and sizes are compared byte for byte. This cannot establish a separate backup, permissions or copy history. Held files are checked by path only.':`Paths are compared literally. A matching size does not prove
 identical contents or a completed copy. “Held but present” only means the listing has a file the
-plan excluded; it is not proof of any unauthorized action. Listing # counts data records, excluding the header.`}</p>
+plan excluded; it is not proof of any unauthorized action. Listing rows count data records. Record numbers include the header.`}</p>
 </section>`;
 }
 
@@ -23680,7 +23741,7 @@ function attachWavePriorities(result, files) {
 
 function waveCheckPicker(){
  return waveFolderControls()+'<details><summary>Check this plan against a destination listing</summary>'+
- '<p>Choose a complete UTF-8 CSV or TSV with Path and Bytes columns. Use the same relative paths, including folders and capitalization, separated by /. Up to 1,500 entries and 128 KiB. This check stays in your browser.</p>'+
+ '<p>Choose a complete UTF-8 CSV or TSV with file paths and logical byte counts. Match custom columns when prompted. For mixed reports, identify the entry type to exclude folder totals. Use the same relative paths, including folders and capitalization, separated by /. Up to 1,500 entries and 128 KiB. This check stays in your browser.</p>'+
  '<p>If the export includes buckets or containers, choose one after opening it. Each location is checked separately.</p>'+
  '<label>Destination listing <input id="waveListing" type="file" accept=".csv,.tsv"></label>'+
  '</details><div id="waveBucketChoice"></div><div id="waveCheckResults" role="status" tabindex="-1"></div>';
@@ -23709,16 +23770,40 @@ async function compareWaveFile(file){
  if(ticket!==snap.checkTicket||out!==one('waveCheckResults'))return;
  if(!waveCheckCurrent(panel,snap,plan)){out.textContent=stale;return}
  const rows=text&&!text.includes('\0')&&window.GenomeListingRows(text,/\.tsv$/i.test(file.name)?'\t':',');
- const inventory=rows&&inventorySummary(rows,true);
- if(!inventory||inventory.excluded||!inventory.entries.length){
-  out.textContent='Use one complete listing with a unique Path and whole-number Bytes for each file. Repeated paths must be in separate buckets. No comparison was made.';return
+ if(!rows||rows.length<2||rows[0].length<2){
+  out.textContent='Choose a complete CSV or TSV with at least a path and a logical byte count. No comparison was made.';return;
  }
+ const suggest=exportFields(rows[0]);
+ const ordinary=inventorySummary([rows[0]],true);
+ if(ordinary&&suggest.kind<0&&suggest.path>=0&&suggest.size>=0&&ordinary.bucketed===(suggest.bucket>=0)){
+  return proceed(suggest);
+ }
+ out.innerHTML=columnForm(rows[0],[],suggest,h,true);
+ const field=id=>out.querySelector('#destMap'+id);
+ const notice=field('Status'),confirm=field('Confirm'),apply=out.querySelector('[data-destination-apply]');
+ const read=id=>Number(field(id).value);
+ out.querySelectorAll('select').forEach(select=>select.onchange=()=>{confirm.checked=false;notice.textContent=''});
+ apply.onclick=()=>{
+  if(ticket!==snap.checkTicket||out!==one('waveCheckResults')||!out.contains(apply))return;
+  if(!waveCheckCurrent(panel,snap,plan)){out.textContent=stale;return}
+  if(!confirm.checked){notice.textContent='Confirm the unit and entry types before comparing.';return}
+  proceed({path:read('Path'),size:read('Size'),bucket:read('Bucket'),kind:read('Kind')},notice);
+ };
+ field('Path').focus();
+ function proceed(map,message=out){
+ let selection;
+ try{selection=destinationListing(rows,map)}catch(error){
+  const reason=exportProblem(rows[0],map)||({location:'Keep a single, unambiguous location column.',type:'Choose the entry type column. Include only file records and explicit folders.'})[error.message];
+  message.textContent=(reason||'Use a unique path and whole logical bytes for every file. Resolve repeated paths, incomplete rows or unknown entry types in the export.')+' No comparison was made.';return;
+ }
+ const {inventory}=selection;
  const show=name=>{
   if(ticket!==snap.checkTicket||out!==one('waveCheckResults'))return;
   snap.checkResult=null;
   if(!waveCheckCurrent(panel,snap,plan)){out.textContent=stale;return}
   try{
-   const result=inventory.bucketed?reconcileWaveBucket(snap.files,plan,inventory,name):reconcileWaveListing(snap.files,plan,inventory);
+   const {result,evidence}=checkDestination(snap.files,plan,selection,name);
+   checkedDestinationFields.set(result.rows,evidence);
    result.exportName=file.name;
    attachWavePriorities(result,snap.files);
    snap.checkResult=result;
@@ -23743,6 +23828,7 @@ async function compareWaveFile(file){
   show(bucket.name);
  });
  select.focus();
+ }
 }
 document.addEventListener('change',event=>{
  if(event.target.id==='waveCheckScope'&&event.target===one('waveCheckScope')){
@@ -24887,7 +24973,7 @@ function inventoryNavigate(state,kind,n) {
 }
 
 if (typeof module !== "undefined" && module && module.exports) {
-  module.exports = { exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, inventoryBreakdown, inventoryNavigate };
+  module.exports = { exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, inventoryBreakdown, inventoryNavigate };
 }
 
 function compareListings(a, b) {
@@ -25796,7 +25882,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { listingI
 function storageProfile(result,h){const g=Array.isArray(result&&result.groups)?result.groups:[],T=result&&typeof result.total==='bigint'?result.total:0n,n=x=>x.toLocaleString('en-US'),c=x=>Array.isArray(x.records)?x.records.length:0,f=k=>n(k)+(k===1?' file':' files'),p=b=>{if(T<=0n||b<=0n)return'0%';const v=Number(b*10000n/T)/100;return v<.01?'&lt;0.01%':v+'%'},B=b=>`<span class='is-t' aria-hidden='true'><span class='is-f${b>0n?' is-on':''}' style='width:${T>0n?Number(b*1000n/T)/10:0}%'></span></span>`,V=(b,k)=>`<span class='is-v'>${n(b)} bytes · ${f(k)} · ${p(b)}</span>`,S=`<section class='invSuffix' aria-label='Storage by filename suffix'><h3>Storage by file type</h3>`;if(!g.length)return S+`<p class='is-n'>No files to compare.</p></section>`;const t=g.slice(0,5),r=g.slice(5),a=t[0],sb=x=>x.reduce((s,y)=>s+y.bytes,0n),sk=x=>x.reduce((s,y)=>s+c(y),0);let o=t.map((x,i)=>`<li><button type='button' class='is-r' data-own='invStudyGroup:${i}'><span class='is-l'><span class='is-s'>Show files ending in </span><bdi>${x.extension==null?'(no suffix)':h(x.extension)}</bdi></span>${V(x.bytes,c(x))}${B(x.bytes)}</button></li>`).join('');if(r.length)o+=`<li class='is-r is-x'><span class='is-l'>Other ${n(r.length)} suffix${r.length===1?'':'es'}</span>${V(sb(r),sk(r))}${B(sb(r))}</li>`;const d=T>0n?`${a.extension==null?'Files with no suffix':`Files ending <bdi>${h(a.extension)}</bdi>`} use ${p(a.bytes)} of ${n(T)} bytes.`:`All ${f(sk(g))} total 0 bytes.`;return S+`<p class='is-d'>${d}</p><ol>${o}</ol><p class='is-n'>Grouped by filename ending, ignoring case. File contents were not used to identify types.</p></section>`}
 if(typeof module!=='undefined')module.exports={storageProfile};
 
-function columnForm(headers,example,suggestions,h){headers=headers||[];example=example||[];suggestions=suggestions||{};var n=headers.length,clip=function(v){v=v==null?'':String(v);return v.length>36?v.slice(0,35)+'…':v},sel=function(k,id,l,t,z){var s=suggestions[k];s=Number.isInteger(s)&&s>=0&&s<n?s:-1;var o=`<option value='-1'${s<0?' selected':''}>${z}</option>`;headers.forEach(function(x,i){var e=clip(example[i]);o+=`<option value='${i}'${i===s?' selected':''}>${i+1}. ${h(String(x==null?'':x))}${e?' — '+h(e):''}</option>`});return `<div><label for='${id}'><b>${l}</b><small>${t}</small></label><select id='${id}'>${o}</select></div>`};return `<section class='cxMap' aria-label='Storage export column mapping'><h3>Map storage export columns</h3><p>Totals use <strong>logical bytes</strong>. For mixed listings, choose the entry type column to exclude folder totals.</p><div class='cxMap-g'>${sel('path','mapPath','Full path','Object key or file path','— Choose column —')}${sel('size','mapSize','Logical size (bytes)','Raw byte count, not allocated or compressed','— Choose column —')}${sel('bucket','mapBucket','Bucket / namespace','Optional','— None —')}${sel('kind','mapKind','Entry type','Accept file, regular, object or blob entries','— None: file rows only —')}</div><label class='cxMap-c'><input type='checkbox' id='mapConfirm'><span>Size is in logical bytes, and the export lists file records only or the entry type column above excludes folders.</span></label><div class='cxMap-a'><button type='button' data-own='cxMapApply'>Apply mapping</button><p role='status' id='mapStatus' aria-live='polite'></p></div></section>`}
+function columnForm(headers,example,suggestions,h,dest=false){const key=dest?'destMap':'map';headers=headers||[];example=example||[];suggestions=suggestions||{};var n=headers.length,clip=function(v){v=v==null?'':String(v);return v.length>36?v.slice(0,35)+'…':v},sel=function(k,id,l,t,z){var s=suggestions[k];s=Number.isInteger(s)&&s>=0&&s<n?s:-1;var o=`<option value='-1'${s<0?' selected':''}>${z}</option>`;headers.forEach(function(x,i){var e=clip(example[i]);o+=`<option value='${i}'${i===s?' selected':''}>${i+1}. ${h(String(x==null?'':x))}${e?' — '+h(e):''}</option>`});return `<div><label for='${id}'><b>${l}</b><small>${t}</small></label><select id='${id}'>${o}</select></div>`};return `<section class='cxMap' aria-label='Storage export column mapping'><h3>Map storage export columns</h3><p>Totals use <strong>logical bytes</strong>. For mixed listings, choose the entry type column to exclude folder totals.</p><div class='cxMap-g'>${sel('path',key+'Path','Full path','Object key or file path','— Choose column —')}${sel('size',key+'Size','Logical size (bytes)','Raw byte count, not allocated or compressed','— Choose column —')}${sel('bucket',key+'Bucket','Bucket / namespace','Optional','— None —')}${sel('kind',key+'Kind','Entry type','Accept file, regular, object or blob entries','— None: file rows only —')}</div><label class='cxMap-c'><input type='checkbox' id='${key}Confirm'><span>Size is in logical bytes, and the export lists file records only or the entry type column above excludes folders.</span></label><div class='cxMap-a'><button type='button' ${dest?'data-destination-apply':"data-own='cxMapApply'"}>${dest?'Compare destination':'Apply mapping'}</button><p role='status' id='${key}Status' aria-live='polite'></p></div></section>`}
 const exportMappings=new WeakMap();
 function mappedColumns(file){
  const saved=exportMappings.get(file);
@@ -30584,7 +30670,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'storage-export-map-1';
+  const expectedRelease = 'destination-records-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
