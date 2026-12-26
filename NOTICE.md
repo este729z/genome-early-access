@@ -4,7 +4,7 @@ Copyright © 2026 Estifanos Zerai-Misgun. All rights reserved.
 
 **Browser edition** · Free for personal use and internal evaluation. Business production use requires a separate agreement. [Read the license](GENOME-LICENSE.md).
 
-**Ubuntu x64 and ARM64 release 1** · These installers retain the [Early Access Evaluation License](EVALUATION-LICENSE.md). They are for evaluation only. Share the official links rather than redistributing the software.
+**[Desktop installers](README.md#desktop-availability)** for macOS and Windows (release 2) and Ubuntu (release 1) use the [Early Access Evaluation License](EVALUATION-LICENSE.md). They are for evaluation only. Share the official links to the installers.
 
 ## Browser workspaces
 

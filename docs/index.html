@@ -9849,44 +9849,50 @@ function download(id){
   {
     "id": "darwin/arm64",
     "file": "GENOME-macOS-AppleSilicon.dmg",
-    "tag": "early-access-macos-arm64-1",
-    "sha": "9c86a7088ee2e53efac254f25c4919c2ee3ea47becf27493ea64a9fc53fdf901",
-    "bytes": 3473541,
+    "tag": "early-access-macos-arm64-2",
+    "sha": "6257f4e0ef4393009a9ffe08819c2d5c40452b684507550de356650f10f1b247",
+    "bytes": 3503827,
     "payload": 5796136217,
-    "url": "https://github.com/este729z/genome-early-access/releases/download/early-access-macos-arm64-1/GENOME-macOS-AppleSilicon.dmg",
+    "url": "https://github.com/este729z/genome-early-access/releases/download/early-access-macos-arm64-2/GENOME-macOS-AppleSilicon.dmg",
     "platform": "macOS",
     "arch": "Apple Silicon",
-    "size": "3.47",
+    "size": "3.50",
     "gb": "5.80",
-    "tagURL": "https://github.com/este729z/genome-early-access/releases/tag/early-access-macos-arm64-1"
+    "tagURL": "https://github.com/este729z/genome-early-access/releases/tag/early-access-macos-arm64-2",
+    "setupDownloadGiB": "5.40",
+    "setupFreeGiB": "17.46"
   },
   {
     "id": "windows/amd64",
     "file": "GENOME-Windows-x64.exe",
-    "tag": "early-access-windows-x64-1",
-    "sha": "685d140ec77d3823a5dfda0b0c30a9f0de44f3de19377911a36d91dbef936f24",
-    "bytes": 7037440,
+    "tag": "early-access-windows-x64-2",
+    "sha": "e9ff661eb60d1da1f0132ae9988d111c267ce51edf9772430eb17ade89d68d20",
+    "bytes": 7051264,
     "payload": 4889999302,
-    "url": "https://github.com/este729z/genome-early-access/releases/download/early-access-windows-x64-1/GENOME-Windows-x64.exe",
+    "url": "https://github.com/este729z/genome-early-access/releases/download/early-access-windows-x64-2/GENOME-Windows-x64.exe",
     "platform": "Windows",
     "arch": "x64",
-    "size": "7.04",
+    "size": "7.05",
     "gb": "5.53",
-    "tagURL": "https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-x64-1"
+    "tagURL": "https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-x64-2",
+    "setupDownloadGiB": "5.15",
+    "setupFreeGiB": "12.89"
   },
   {
     "id": "windows/arm64",
     "file": "GENOME-Windows-ARM64.exe",
-    "tag": "early-access-windows-arm64-1",
-    "sha": "0ee052b0dd25e53b2f4ad854ef796f14a69919dc780ce3bbfa5ca1592f85e4a0",
-    "bytes": 6406656,
+    "tag": "early-access-windows-arm64-2",
+    "sha": "d250ba0f2e62450fce2ab6cbcd21aeb317aa4c621ce5eb590064f3c9927e118e",
+    "bytes": 6420480,
     "payload": 4927610847,
-    "url": "https://github.com/este729z/genome-early-access/releases/download/early-access-windows-arm64-1/GENOME-Windows-ARM64.exe",
+    "url": "https://github.com/este729z/genome-early-access/releases/download/early-access-windows-arm64-2/GENOME-Windows-ARM64.exe",
     "platform": "Windows",
     "arch": "ARM64",
-    "size": "6.41",
+    "size": "6.42",
     "gb": "5.57",
-    "tagURL": "https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-arm64-1"
+    "tagURL": "https://github.com/este729z/genome-early-access/releases/tag/early-access-windows-arm64-2",
+    "setupDownloadGiB": "5.18",
+    "setupFreeGiB": "12.97"
   }
 ];
  function nativeBuild(i){
@@ -9895,7 +9901,8 @@ function download(id){
   <small>${['Apple M-series','Intel or AMD','Arm processor'][i]}</small>
   <h3>${r.platform} · ${r.arch}</h3>
   <a class="dlGet" href="${r.url}">Download ${r.arch} .${r.file.split('.').pop()}</a>
-  <p>${r.size} MB installer · about ${r.gb} GB to download during setup</p>
+  <p>${r.size} MB installer · ${r.setupDownloadGiB} GiB download</p>
+  <p><strong>${r.setupFreeGiB} GiB free ${i === 0 ? 'for setup' : 'for preparation'}</strong></p>
   <p>Full first launch remains unverified. If blocked, keep security settings enabled and <a href="#mine">open GENOME in the browser</a>.</p>
   <details><summary>Verify download and review terms</summary><p>${r.file} · SHA-256</p><code>${r.sha}</code>
   <p><a href="${base}SHA256SUMS.txt">Checksums</a> · <a href="${base}EVALUATION-LICENSE.md">Terms</a> · <a href="${base}THIRD-PARTY-NOTICES.md">Notices</a> · <a href="${r.tagURL}">Release and sources</a></p></details></article>`;
@@ -9909,7 +9916,8 @@ function download(id){
  <p><a href="${r.base}SHA256SUMS.txt">Checksums</a> · <a href="${r.base}EVALUATION-LICENSE.md">Terms</a> · <a href="${r.base}THIRD-PARTY-NOTICES.md">Notices</a> · <a href="${r.release}">Release and sources</a></p></details></article>`).join('');
  return `<div class="dl">
  <div class="dlHero"><small>GENOME / Desktop</small><h1>Get GENOME</h1>
- <p>Choose your system. Download just the installer and stay online while GENOME retrieves and verifies its components. Desktop previews are for evaluation only.</p>
+ <p>Choose your system and download the matching installer. Stay online while GENOME verifies the app, database and all required local AI models. Desktop previews are for evaluation only.</p>
+ <p>The release 2 installers for Mac and Windows clear temporary files after verification. Keep an offline repair copy to reuse the downloaded archive. All AI models install either way.</p>
  <nav aria-label="Find your platform">${[['linux','Ubuntu'],['win','Windows'],['mac','macOS'],['other','Browser app']].map(([key,label])=>'<button type="button" aria-pressed="false" data-platform="'+key+'">'+label+'</button>').join('')}</nav>
  <p id="platformHint" role="status">Select your system to jump to its options.</p></div>
  ${provider?'<section class="dlInfo"><h2>Continue with '+h(provider.name)+'</h2><p>Start GENOME and sign in. Choose the port shown in your running app. If neither matches, use Connections in the app.</p><p>'+desktopShortcuts('/genome/connections?create='+encodeURIComponent(provider.kind),'Open setup')+'</p><p>Only the connection type carries over. Select your source again on desktop.</p><a href="#connections-'+provider.id+'">Back to connection guide</a></section>':`<section class="dlInfo dlResume"><details><summary>Already installed? Open GENOME Desktop</summary><p>Start GENOME and sign in. Use only the port shown in your running app. Your files and questions stay in the browser.</p><p>${desktopShortcuts('/genome/'+workspace,'Open '+(workspace==='estate'?'workspace':workspace))}</p></details></section>`}
@@ -9924,11 +9932,12 @@ function download(id){
  <a href="https://github.com/este729z/genome-early-access/blob/main/GUIDE.md">Installation and recovery guide</a></details></section>
  <section class="dlPlatform" data-os="win" tabindex="-1"><h2>Windows</h2>
  <p>Check Settings → System → About → System type. Unsigned evaluation previews require virtualization and WSL 2.6.3 or later.</p>
+ <p>Windows, WSL and the private Linux workspace need additional space after preparation. The installer checks again before continuing.</p>
  <div class="dlPair">${nativeBuild(1)}${nativeBuild(2)}</div>
  <details><summary>Installation and restart</summary><p>Open the matching installer. Setup downloads WSL from Microsoft and Ubuntu from Canonical if needed. If Windows requests a restart, restart normally and reopen the same installer. Open GENOME from Start.</p></details></section>
  <section class="dlPlatform" data-os="mac" tabindex="-1"><h2>macOS</h2>
  <p>Requires macOS 13 or later and an Apple M-series chip. Check Apple menu → About This Mac. Intel Macs can <a href="#mine">use the browser edition</a>.</p>
- <p><strong>Fresh setup requires 28.19 GiB free (30.27 GB).</strong> This includes space to unpack the download and prepare the private virtual machine. Actual disk use varies.</p>
+ <p>Setup includes a 12 GiB reserve for the private engine. Keeping an offline repair copy raises the free space requirement to 22.86 GiB. Installed size varies.</p>
  <p>For local search and Data Atlas, <a href="#mine">open the browser workspace</a> without the virtual machine or AI downloads.</p>
  ${nativeBuild(0)}
  <p>Open the disk image, drag GENOME to Applications and open it there. This evaluation preview has an ad hoc signature, without Apple Developer ID signing or notarization.</p></section>
@@ -34835,7 +34844,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-separation-1';
+  const expectedRelease = 'compact-desktop-2-aa9ba26010';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
