@@ -48,6 +48,7 @@ jobs:
             assert.ok(source.includes('Finance/May/Plan.PDF')&&source.includes('1073741825'),source);
             await page.locator('#detail .close').click();
             await page.setViewportSize({width:390,height:844});
+            await result.locator('[data-own="invStudyBack:0"]').click();
             await result.locator('[data-own="invStudyUp:0"]').click();
             await result.locator('[data-own="invStudyBack:0"]').click();
             await group.waitFor();
