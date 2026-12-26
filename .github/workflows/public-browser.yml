@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Map a mixed storage report and open its exact records
+      - name: Check independent destinations and exact original listing records
         shell: bash
         run: |
           set -euo pipefail
@@ -27,35 +27,51 @@ jobs:
             page.setDefaultTimeout(15000);
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
-            await page.goto(base+'#connections-powerscale');
-            const contents='Share Name,Absolute Path,Logical Size (Bytes),Entry Kind,Allocated Bytes\nOps,/ifs,800,directory,4096\nOps,/ifs/a,800,file,4096\nTeam,/ifs/a,128,regular,1024\nOps,/ifs/link,800,symlink,0\n';
-            await page.setInputFiles('#cxReport',{name:'report.csv',mimeType:'text/csv',buffer:Buffer.from(contents)});
-            const apply=page.locator('[data-own=cxMapApply]');
-            await apply.click();
-            assert.match(await page.locator('#mapStatus').innerText(),/Confirm/);
-            await page.selectOption('#mapSize','4');
-            await page.check('#mapConfirm');
-            await apply.click();
-            assert.match(await page.locator('#mapStatus').innerText(),/Allocated space/);
-            await page.selectOption('#mapSize','2');
-            assert.equal(await page.isChecked('#mapConfirm'),false);
-            await page.check('#mapConfirm');
-            await apply.click();
-            const review=page.locator('#detail[open] #listingReview');
-            assert.match(await review.innerText(),/928 logical bytes across 2 accepted/);
-            await review.locator('.invx-ex summary').click();
-            assert.match(await review.innerText(),/Folder total excluded/);
-            await review.locator('[data-own="inventoryRow:1"]').click();
-            assert.match(await page.locator('#listingSource').innerText(),/directory/);
-            await page.fill('#inventoryFilter','Team');
-            await page.locator('#inventoryMatches [data-own="inventoryRow:3"]').click();
-            const row=await page.locator('#listingSource').innerText();
-            assert.ok(row.includes('Team')&&row.includes('128')&&row.includes('Allocated Bytes')&&row.includes('1024'),row);
-            await page.locator('#detail .close').click();
-            await page.locator('#nextAction [data-own=dxInventoryStart]').click();
-            assert.match(await page.locator('#inventoryStudyResult').innerText(),/928 logical bytes/);
+            await page.goto(base+'#mine');
+            const files=[
+              ['Ledger.txt','Settlement reference data.'],
+              ['Monthly.txt','See "Ledger.txt" for settlement details.'],
+              ['Annual.txt','Read "Monthly.txt" for each closing period.'],
+              ['Unrelated.txt','A separate set of records.']
+            ];
+            await page.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
+            await page.waitForFunction(()=>document.body.textContent.includes('Discovery used 4 files'));
+            const pick=page.locator('[data-own^="dxPick:"]');
+            assert.equal(await pick.count(),4);
+            for(let i=0;i<4;i++)await pick.nth(i).click();
+            await page.locator('[data-own="dxStudy"]').click();
+            await page.locator('#preflight > summary').click();
+            await page.locator('[data-own="destTarget:linux"]').click();
+            await page.fill('#waveForm [name=capacity]','1');
+            await page.click('#waveForm button[type=submit]');
+            await page.getByText('Check this plan against a destination listing',{exact:true}).click();
+            const result=page.locator('#waveCheckResults');
+            const listing=['Share,File path,Logical bytes,Kind,Comment','Ops,old,500,dir,irrelevant','Team,Ledger.txt,1,file,other',...files.map(([path,text])=>'Ops,'+path+','+Buffer.byteLength(text)+',file,unused')].join('\n');
+            const upload=async data=>{
+              await page.setInputFiles('#waveListing',{name:'target.csv',mimeType:'text/csv',buffer:Buffer.from(data)});
+              await page.check('#destMapConfirm');
+              await result.locator('[data-destination-apply]').click();
+            };
+            await upload(listing);
+            await page.selectOption('#waveBucketSelect','1');
+            await result.locator('.wc-sum').waitFor();
+            assert.match(await result.innerText(),/4 of 4 scheduled files matched/);
+            assert.match(await result.innerText(),/1 folder total/);
+            const proof=result.locator('tr').filter({hasText:'Ledger.txt'}).locator('.wc-evidence');
+            await proof.locator('summary').click();
+            const text=await proof.innerText();
+            assert.ok(text.includes('row 3')&&text.includes('record 4')&&text.includes('Ops')&&text.includes('Logical bytes'),text);
+            assert.doesNotMatch(text,/Team|Comment|unused/);
+            await page.selectOption('#waveBucketSelect','0');
+            await result.locator('[data-own="waveCheckFilter:different"]').click();
+            assert.doesNotMatch(await result.innerText(),/Ops/);
+            await result.locator('.wc-evidence summary').click();
+            assert.match(await result.locator('.wc-evidence').innerText(),/Team/);
+            await upload(listing+'\nTeam,Ledger.txt,10,file,repeated');
+            assert.equal(await page.locator('#waveBucketSelect').count(),0);
+            assert.match(await result.innerText(),/No comparison was made/);
             assert.deepEqual(errors,[]);
-            console.log('Verified capacity, units, folder exclusions, separate shares, source fields and Explorer handoff.');
+            console.log('Verified original row and field identity, folder exclusions, location switching and duplicate refusal.');
           } finally { await browser.close(); }
           JS
       - name: Verify literal Ask evidence and follow-up scope
