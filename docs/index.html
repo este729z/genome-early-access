@@ -24347,6 +24347,32 @@ function listingRunway(model, dates, limit, unit, sameScope, options={}) {
     const affordable=budget===null?null:budget*scale/micros;
     deadline.pricing={rateText,priceUnit,budget,affordable,micros,scale};
   }
+  const leadText=options.lead??'';
+  if(leadText!==''){
+    if(typeof leadText!=='string'||!/^\d{1,4}$/.test(leadText)||Number(leadText)>3650)
+      return {error:'Use a lead time of 0 to 3,650 whole calendar days.'};
+    const lead=Number(leadText),from=days[last];
+    const stamp=day=>day<RUNWAY_END+1 && day>=Date.UTC(1000,0,1)/86400000 ? new Date(day*86400000).toISOString().slice(0,10) : null;
+    const extra=deadline.pricing?.affordable??null;
+    const funded=extra===null?null:(cap+extra)*act/10000n;
+    function timing(label,r){
+      // First daily reading strictly above the allowance. At equality
+      // no expansion is needed, even if the action threshold is reached.
+      const firstAbove=ceiling=>used>ceiling?0n:r.gain>0n?(ceiling-used)*r.span/r.gain+1n:null;
+      const first=firstAbove(target),extended=funded===null?null:firstAbove(funded);
+      const calendar=offset=>offset!==null&&offset<=BigInt(RUNWAY_END-from)?from+Number(offset):null;
+      const hit=calendar(first),order=hit===null?null:hit-lead;
+      return {label,a:r.a,b:r.b,first,extended,by:order===null?null:stamp(order),
+        needs:hit===null?null:stamp(hit),remaining:today===null||order===null?null:order-today,
+        stale:today!==null&&hit!==null&&hit<today,
+        fundedUntil:calendar(extended)===null?null:stamp(calendar(extended)),
+        gained:extended===null||first===null?null:extended-first};
+    }
+    const rows=[timing('Full period',observed),timing('Recent interval',recent)];
+    if(fastest!==recent&&fastest.gain>0n)rows.push(timing('Fastest interval',fastest));
+    if(gross)rows.push(timing('Increases only',gross));
+    deadline.order={lead,funded,rows};
+  }
   if(horizon!==null){
     const duration=BigInt(horizon-days[last]);
     const estimate=rate=>{
@@ -24415,7 +24441,8 @@ function runwayForm(files,esc,open=false) {
     '<label>Unit<select data-ls-unit><option>GB</option><option>TB</option><option>GiB</option><option>TiB</option></select></label>'+
     '<label>Other data counted against this limit (optional, same unit)<input type="text" inputmode="decimal" maxlength="25" data-ls-other></label>'+
     '<label>Plan to act at this share of the limit (%)<input type="text" inputmode="decimal" maxlength="6" value="100" data-ls-act></label>'+
-    '<label>Plan through (optional)<input type="date" data-ls-through></label></div>'+
+    '<label>Plan through (optional)<input type="date" data-ls-through></label>'+
+    '<label>Days to add capacity (optional)<input type="text" inputmode="numeric" maxlength="4" placeholder="Calendar days" data-ls-lead></label></div>'+
     '<details data-ls-costs><summary>Compare expansion costs (optional)</summary>'+
     '<p>Set a planning date above. Use a flat monthly price for extra capacity and an optional budget for that increase.</p>'+
     '<div class="ls-fields"><label>Monthly price per unit (USD)<input type="text" inputmode="decimal" maxlength="19" data-ls-price></label>'+
@@ -24526,6 +24553,31 @@ function runwayView(plan,esc) {
   const reached=[observed,recent,showFast?fastest:null,gross].filter(r=>r?.passed&&r.date).sort((a,b)=>a.date<b.date?-1:1)[0];
   if (room>0n && reached) html+='<p><strong>Check current usage first.</strong> At '+(reached===observed?'the full-period':reached===recent?'the most recent':reached===gross?'the additions-only':'the fastest measured')+
     ' rate, usage would have reached '+planned+' on '+reached.date+', before today.</p>';
+  if(plan.order){
+    const {rows,lead,funded}=plan.order;
+    const dated=rows.filter(r=>r.by).sort((a,b)=>a.by.localeCompare(b.by));
+    const first=dated[0];
+    const message=used>target?'Already above the threshold at the last export':
+      !first?rows.some(r=>r.first!==null)?'No start date in the supported calendar':'No increase projected':
+      first.stale?'Check current usage before ordering':
+      first.remaining<0?'The earliest start date has passed':
+      first.remaining===0?'The earliest start date is today':'Earliest start deadline · '+first.by+' ('+first.label+')';
+    const timing=r=>r.first===0n?'Already above':r.first===null?'No growth projected':
+      !r.by?'Outside calendar':esc(r.by)+(r.remaining===null?'':'<small>'+(r.remaining===0?'Today':dayword(BigInt(Math.abs(r.remaining)))+(r.remaining<0?' ago':' left'))+'</small>');
+    const extension=r=>r.extended===0n?'Still above at last export':r.extended===null?'No crossing projected':
+      (r.fundedUntil?esc(r.fundedUntil):'Outside calendar')+'<small>'+dayword(r.gained)+' longer</small>';
+    html+='<section class="ls-order"><h3>'+message+'</h3><p>'+dayword(BigInt(lead))+
+      ' to add capacity. Each row estimates the first day above '+planned+
+      ', counting from the last export. Start dates include weekends.'+
+      (funded!==null?' The budget column assumes the full expansion is available in time, allowing '+exact(funded)+' of logical usage.':'')+'</p>'+
+      '<div class="ls-hscroll" tabindex="0" role="region" aria-label="Capacity lead times"><table class="ls-periods"><thead><tr>'+
+      '<th scope="col">Compare evidence</th><th scope="col">Start by</th><th scope="col">First day above</th>'+
+      (funded===null?'':'<th scope="col">First day above with budget</th>')+'</tr></thead><tbody>'+
+      rows.map(r=>'<tr><th scope="row"><button type="button" data-own="listedSeriesPair:'+r.a+':'+r.b+'">'+r.label+' ↗</button></th>'+
+        '<td>'+timing(r)+'</td><td>'+(r.first===0n?'By '+esc(plan.dates.at(-1)):r.needs||'—')+'</td>'+
+        (funded===null?'':'<td>'+extension(r)+'</td>')+'</tr>').join('')+
+      '</tbody></table></div><small>Scenarios are alternatives. Falling usage is held flat. Validate export coverage before committing funds.</small></section>';
+  }
   if (plan.planBy) {
     const {through,duration,full,recent:last,fast,gross:additions}=plan.planBy;
     const scenarios=[['Full period',full],['Recent interval',last],['Fastest interval',fast],['Increases only',additions]].filter(([,r])=>r);
@@ -25315,6 +25367,7 @@ function listingSeriesAction(action,files,panel) {
     s.plan={open:form.open,dates:new Map(s.files.map((f,i)=>[f,fields[i].value])),
       limit:form.querySelector('[data-ls-limit]').value.trim(),unit:form.querySelector('[data-ls-unit]').value,
       other:form.querySelector('[data-ls-other]').value.trim(),act:form.querySelector('[data-ls-act]').value.trim(),
+      lead:form.querySelector('[data-ls-lead]')?.value.trim()||'',
       through:form.querySelector('[data-ls-through]')?.value||'',
       price:form.querySelector('[data-ls-price]')?.value.trim()||'',
       priceUnit:form.querySelector('[data-ls-price-unit]')?.value||'GB',
@@ -25325,7 +25378,7 @@ function listingSeriesAction(action,files,panel) {
     if(!form||s.pair||!s.plan||!s.model||s.model.error)return;
     const p=s.plan,answer=form.querySelector('[data-ls-answer]');
     const now=new Date(),today=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
-    const plan=listingRunway(s.model,s.files.map(f=>p.dates.get(f)),p.limit,p.unit,p.confirmed,{today,other:p.other,act:p.act,through:p.through,price:p.price,priceUnit:p.priceUnit,budget:p.budget});
+    const plan=listingRunway(s.model,s.files.map(f=>p.dates.get(f)),p.limit,p.unit,p.confirmed,{today,other:p.other,act:p.act,lead:p.lead,through:p.through,price:p.price,priceUnit:p.priceUnit,budget:p.budget});
     answer.innerHTML=runwayView(plan,h);answer.focus();return;
   }
   if(op==='listedSeriesShift'){
@@ -25383,6 +25436,7 @@ function listingSeriesAction(action,files,panel) {
       next.querySelector('[data-ls-unit]').value=s.plan.unit;
       next.querySelector('[data-ls-other]').value=s.plan.other;
       next.querySelector('[data-ls-act]').value=s.plan.act;
+      const lead=next.querySelector('[data-ls-lead]');if(lead)lead.value=s.plan.lead||'';
       const through=next.querySelector('[data-ls-through]');if(through)through.value=s.plan.through||'';
       for(const [key,field] of [['price','price'],['budget','budget'],['priceUnit','price-unit']]){
         const input=next.querySelector('[data-ls-'+field+']');
@@ -29285,7 +29339,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-quoted-evidence-1';
+  const expectedRelease = 'capacity-lead-time-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
