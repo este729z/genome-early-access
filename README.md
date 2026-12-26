@@ -6,13 +6,26 @@
 
 <p align="center">No account or installation needed for the browser edition. Choose your own files or explore the sample.</p>
 
-Find out what you have, who owns it and what depends on it. Follow a finding from the business question to the supporting passage or measurement. Check dates, conflicting records and access requirements before making a decision.
+[Open the dashboard](https://este729z.github.io/genome-early-access/#home) · [Trace PowerScale growth](https://este729z.github.io/genome-early-access/#atlas-0) · [Explore AI use cases](https://este729z.github.io/genome-early-access/#ai) · [Read the guide](GUIDE.md)
 
-[![GENOME interactive overview showing simulated storage, growth and access risks](images/enterprise-overview.jpg)](https://este729z.github.io/genome-early-access/)
+[![GENOME sample dashboard showing 164 TB across twelve simulated sources, monthly growth and storage by department](images/genome-dashboard.png)](https://este729z.github.io/genome-early-access/#home)
+
+[Open the interactive dashboard](https://este729z.github.io/genome-early-access/#home) to compare departments, change the chart type or investigate a source approaching capacity. The figures come from a fictional company.
+
+| [Follow order history through Atlas](https://este729z.github.io/genome-early-access/#atlas) | [Check the evidence for duplicate files](https://este729z.github.io/genome-early-access/#case-1) |
+| --- | --- |
+| [![Relationship map showing the systems that feed and use order history](images/genome-relationship-map.png)](https://este729z.github.io/genome-early-access/#atlas) | [![Design archive investigation showing 6 TB for review and 2 TB under legal hold](images/genome-finding-evidence.png)](https://este729z.github.io/genome-early-access/#case-1) |
+| Select a system to trace incoming and outgoing connections. | Open the audit and retention policy to see why only some copies qualify for review. |
 
 ## Try your own files in a minute
 
-[Open an empty workspace](https://este729z.github.io/genome-early-access/#mine). Drop a few files. In **Storage explorer**, switch between **File types** and **Folders**. Switch between donut, pie, bars and heatmap, or expand a panel. Choose a colored cell to open its files, filter the dashboard or ask a question about just that group. Select files in Explorer and choose **Explore AI uses** to see pilot ideas and their supporting passages. Trace document mentions in the relationship map or switch to the connection matrix for direct evidence. Search for a phrase and open the highlighted passage in a PDF, Word document, spreadsheet, slide deck or text file. No account or installation. Your selection stays in this tab, separate from the sample. Clearing it leaves the originals alone. [Formats and desktop connections](GUIDE.md#connect-a-source).
+[Open your workspace](https://este729z.github.io/genome-early-access/#mine) and choose a folder or a few documents. Your selection stays in this tab. Clearing the workspace leaves the originals alone.
+
+- **Find what takes up space.** In **Storage explorer**, switch between file types and folders. Select **Modified** to group files by the year they last changed. Use **Inside each folder** to drill into subfolders. Choose a bar, slice or heatmap cell to inspect the files or ask about that group.
+- **Follow a reference.** Select a file in the relationship map to see direct and indirect links. Open the highlighted reference to verify the passage. In a personal map, choose **Trace paths**, then **Ask about these files** on a route to review the exact chain, read the cited passages and ask follow-ups within those files.
+- **Explore AI uses.** Select files in Explorer to see suggested pilot projects and the passages behind them. Check owner approvals, separate setup files from validation files, and compare time, errors and operating costs before expanding a pilot.
+
+[Browser guide](GUIDE.md) · [Supported formats and connections](GUIDE.md#connect-a-source)
 
 ## Explore a fictional company
 
@@ -20,6 +33,7 @@ The [interactive tour](https://este729z.github.io/genome-early-access/#demo) use
 
 | Start with a question | Follow the evidence |
 | --- | --- |
+| [Why did the PowerScale archive grow?](https://este729z.github.io/genome-early-access/#atlas-0) | Inspect folder measurements, follow the dependency into the test runner and check the internal cost estimate. |
 | [Where did storage grow fastest?](https://este729z.github.io/genome-early-access/#case-9) | Compare source growth over three snapshots. |
 | [What could break during a migration?](https://este729z.github.io/genome-early-access/#case-6) | Trace order snapshots to warehouse dispatch in [Atlas](https://este729z.github.io/genome-early-access/#atlas). |
 | [Where could AI help?](https://este729z.github.io/genome-early-access/#ai) | Explore suggested pilots, check allowed uses and compare time and errors against manual work. |
@@ -30,7 +44,10 @@ The [interactive tour](https://este729z.github.io/genome-early-access/#demo) use
 
 ## Inside the desktop application
 
-These screenshots show the bundled fictional engineering example. [Reconstruct the Sentinel project](https://este729z.github.io/genome-early-access/engineering.html) to see how a test exceeded a requirement and affected a release decision.
+<details>
+<summary>View the desktop example · Home, Atlas and a cited finding</summary>
+
+These images show the desktop application with fictional engineering data. [Reconstruct the Sentinel project](https://este729z.github.io/genome-early-access/engineering.html) to see how a test exceeded a requirement and affected a release decision.
 
 ![GENOME Home showing a 211 ms result against a 200 ms limit in a fictional engineering project](images/sample-home.jpg)
 
@@ -38,6 +55,8 @@ These screenshots show the bundled fictional engineering example. [Reconstruct t
 | --- | --- |
 | [![Atlas maps a controller pipeline to the event export and its supporting documents](images/sample-atlas.jpg)](images/sample-atlas.jpg) | [![GENOME highlights the exact line reporting the third trial and required limit](images/sample-cited-finding.jpg)](images/sample-cited-finding.jpg) |
 | Explore a dependency and see whether the source describes it as planned, disputed or established. | Open a citation to compare the conclusion with the passage in context. |
+
+</details>
 
 ## Choose your edition
 

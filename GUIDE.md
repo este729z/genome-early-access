@@ -2,9 +2,55 @@
 
 [Use my own data](https://este729z.github.io/genome-early-access/#mine) opens an empty workspace. Choose files, drop a folder or use the folder picker where available. Select a file type or **Extra copies** to narrow the list. Clear filters and search for a phrase, then select a match to read the highlighted text. **Clear workspace** forgets your selection without editing the originals.
 
+[Dashboard](https://este729z.github.io/genome-early-access/#home) · [Storage and folders](#storage-and-folders) · [Compare business records](#compare-business-records) · [AI pilots](#find-a-use-for-ai) · [Connections](#connect-a-source) · [Desktop](#desktop-preview-guide)
+
+In the sample dashboard, expand **Compare growth periods** to see how each source’s capacity warning changes with the growth assumption. Ask can compare the same estimates and identify who owns affected sources.
+
 **Change the dashboard.** In the sample, compare storage over time as stacked areas, individual lines or a snapshot heatmap. Select a series to filter by department, then select a source to inspect it. Hover over a series or focus its label to highlight the matching group in both sample charts. In either workspace, switch composition between donut, pie, bars and heatmap. Use **Expand** for a wider panel and **Restore** to return. The buttons below a chart select the same groups as its segments. Search coverage and largest files have independent view controls. Largest-file shares use only the displayed leaders. Personal charts use the current selection and do not invent historical data.
 
-**Explore connections.** In Atlas or a personal relationship map, select a neighbor to follow its links. Use **Back** to retrace your steps. Switch to **Connection matrix** to see direct links from rows to columns. Choose a count to open the supporting records. Larger matrices show up to 16 items near the focus. The full reference list remains available. File mentions alone do not prove operational dependencies.
+**Check a larger preview.** In a selection of at least two files, use **Check selected links** when available. Ask and the selection map use the same results, including links found beyond the initial preview. Filenames outside your selection still help rule out ambiguous matches. If a workspace scan stops, **Retry links in these files** checks the selection independently. This recovers reference searches only. A failed focused check leaves earlier results intact.
+
+**Compare chart selections.** Choose a chart segment, then **Compare with another group**. Select a second segment, even on a different chart. Switch between types and folders to compare across dimensions. Select **Only A**, **In both**, **Only B** or **Combined once** to inspect exact files and ask about that subset. The overlap counts the same selected items. Matching contents compares distinct files outside that overlap. Neither figure establishes physical savings. When a file only in A mentions a file only in B or vice versa, **View evidence** opens a list of confirmed references from checked previews. Choose a pair to open the citing passage. Missing links can reflect limited text coverage. Filtering to a new scope ends the comparison.
+
+**Refresh a focused check.** If Ask can no longer verify the selected files’ links, choose **Recheck** to repeat the scan for those files and answer the original question. Other filenames are used to detect ambiguous references.
+
+**Explore connections.** In Atlas or a personal relationship map, select a neighbor to follow its links. Use **Back** to retrace your steps. Switch to **Connection matrix** to see direct links from rows to columns. Choose a count to open the supporting records. When a file names the same target repeatedly, the dashboard counts one link. The matrix counts evidence locations and offers up to eight passages per link. Ask can follow that link through intermediate files. Larger matrices show up to 16 items near the focus. The full reference list remains available. In the sample, expand **Which sources are filling fastest?** to compare how full each source is with how quickly it is using its own capacity. Select a point or source row to inspect the readings, then change the date range or forecast horizon to see how the projection changes.
+
+In **Trace paths**, choose an indirectly linked file to inspect the chain of references. When the preview supports it, the map shows a highlighted quotation. Open it to verify the source. A mention alone does not prove a business dependency. Press Escape outside a selector to leave Trace or the matrix.
+
+Select a chart group and choose **Investigate files** to open it in the selection tray. If the tray contains other files, GENOME asks before combining the groups. In the investigation, choose **Trace relocation impact across loaded files** → **Preview a folder move**. Enter a destination and choose **Preview changes**, then **Compare moving linked files together**. Inspect the extra files, their logical size and the passages behind each changed outcome. This read-only simulation checks explicit relative paths in the workspace scan. It cannot establish application behavior or access rights.
+
+Quoted searches in personal Ask match equivalent Unicode spellings, including accents stored separately from their letters. Open a match to see the original text. Accents still matter.
+
+When checking copied files against a destination folder, **Retry unreadable files** repeats only failed reads for the same selection. Earlier byte comparisons remain in the report. After changes, use **Check again after repairs** and select the same destination. Open any change count to see the files, filter by wave or save both outcomes in the detailed report. Choose **Ask about** to investigate all source files in the displayed group across pages, within the selected wave. A matching folder name cannot verify the same physical location.
+
+In personal Ask, try **How could I use AI with these files?** GENOME matches local text and references to potential uses, ranks them by files passing each screening, and shows evidence, review steps and a way to measure results. The suggestions use local rules. They do not train a model or grant permission to use the data.
+
+In your **Storage explorer**, choose a chart segment to see its files highlighted across charts. Switch to folders or file counts without losing the selection. **Show files** opens the matching list, **Ask about selection** scopes a question to those files, and **Filter dashboard** recalculates the charts for that group alone.
+
+In **Trace paths**, choose a destination to compare up to six shortest routes through the links shown. Follow mentions, find citing files or explore either direction. Arrows always follow the source record. Open a passage at any step or select a file name to center the map there. File mentions alone do not prove operational dependencies.
+
+In **Trace paths**, pick a destination and select an intermediate file to see a shortest route through it. Highlighted files form the selected route. Open the records below to check each connection. Shared steps apply only to the shortest routes in the displayed data. Use **Test another route** to leave out an intermediate file or all links between two adjacent items. Compare the new path length, open its evidence and see what becomes unreachable from the starting point. Expand a disconnected item with **Show original route** to inspect the excluded step and its supporting records. **Restore original map** returns to your route. In a personal map, choose **Trace paths**, then **Ask about these files** on a route to review the exact chain, read the cited passages and ask follow-ups within those files. This explores recorded connections only. It does not change files or establish operational impact.
+
+## Storage and folders
+
+Ask **Which folders use the most space?** or filter by size and modification date. Select a folder in the breakdown to investigate its matching files. The figures count each file location once, excluding nested folders from their parents. They do not estimate disk space you can reclaim.
+
+**Explain a storage change.** Select 3–12 complete CSV or TSV inventories in Explorer and choose **Compare storage over time**. Put them in observation order. Each export needs a path and bytes column, with the same bucket or container convention throughout. Under **What drove the change?**, choose a value to see exactly which records grew, shrank or appeared on just one side of that interval. Select a size to open its source record. A path missing from one export could reflect different coverage.
+
+Enter observation dates in **When could we reach a storage limit?** Set the capacity, any other usage and the percentage at which you want to act. Compare net growth with increases alone. Open the records behind a forecast to check for changes in coverage.
+
+**Find terms on one page or slide.** Try `Find "invoice" and "overdue" on the same page` for PDFs or `Find "launch" and "risk" on the same slide` for PowerPoint. When a multi-phrase search returns indexed PDFs or presentations, use **Check for all phrases** to narrow those results. Add `in those files` to narrow a previous result. Use **Next page** or **Next slide** to visit the other matching locations in a file. Open each quoted term to check the original location. Repeated mentions on one page or slide count once for that location. Only visible extracted text with a recorded location is searched. Different slide objects can match separately.
+
+For Excel, try `Find "renewal" and "pending" in the same row`. Use **Next row** to compare matches. GENOME checks extracted XLSX values within the same worksheet and row, even across different columns. Each term opens its own cell. Formula cells, clipped values and hidden worksheets are excluded. Row matches indicate shared location, not a verified business relationship.
+
+**Narrow a result.** In Ask, try “Files modified between 2024-01-01 and 2024-12-31 and between 5 MB and 1 GiB”. Or open **Filter these results by date or size** on an answer to choose both bounds. Each limit includes the value you enter. MB uses decimal units and MiB uses binary units.
+
+**Check older files.** In **Storage explorer**, choose **Modified** and switch between **Data size** and **File count**. Select a year to see the files and their UTC modification dates. Older years may be grouped together. Unknown dates stay separate. Modification dates cannot establish last use or whether a file can be deleted.
+
+**Follow storage into subfolders.** Choose **Folders** to start at the deepest folder shared by the selected files. **Inside each folder** shows the largest branches, including files nested inside them. Percentages use the entire current selection. Bar lengths compare folders to the largest one. Select a segment, choose **Open folder**, then use the trail to return. Files directly inside a folder are counted separately from subfolders.
+
+**Revisit an answer.** Choose **Pin in this tab** on a relationship answer and run it again after changing your selection of files. A direct reference may now appear only through other files, or the current evidence may point in the opposite direction. Expand the earlier links and open each current mention. Pinned comparisons describe the results shown, not proof of a changed dependency.
 
 **Explore a group.** In **Storage explorer**, choose **Data size** to see which groups occupy the most space or **File count** to see which contain the most files. Select a colored cell where a row meets a size range. Open a file by its path, or choose **Filter dashboard** to recalculate the charts for that subset. The filter appears when a group narrows the current view. **Ask about this group** opens a blank question for the selected files. When available, choose a finding such as **File-to-file links** or **Files with possible deadlines** to see the passages. **Back to dashboard** restores the chart and file page. Use the trail above the charts to go back. **Browse files** opens Explorer.
 
@@ -18,15 +64,29 @@ The browser compares file bytes. If two selections have the same name and conten
 
 Select up to **1,500 files per browser workspace**. Comparing two folders supports **500 files total** across the pair. GENOME does not upload their contents. Reloading or leaving the page clears the selection. Use the workspace switcher to keep it while exploring the demo. **Continue this investigation on desktop** can save a local text reminder with your search and filters. Keep it private. Select the original source again in the desktop application.
 
+## Compare business records
+
+In your workspace, select complete invoice CSV or TSV exports and ask **Which invoices are overdue?** If another export marks the same ID paid, open that status and confirm the invoice identity before following up. Repeated IDs are excluded from totals.
+
+Ask **Which records are missing?** to find IDs absent from one or more complete CSV or TSV tables. For three to twelve comparable exports, choose **Reconcile records** and select a field under **Largest disagreements**. Check the source rows before deciding which record to trust. Gaps use the highest and lowest observed values in the same unit, without treating missing entries as zeros.
+
 ## Find a use for AI
 
 In Explorer, select files and choose **Explore AI uses**. Review the suggested business outcome and open a matching passage. The suggestions use local patterns in available text and links. They can miss relevant material. Confirm permissions, authority and sensitive content with the owner before using a document.
 
-Choose **Screen for this use** where offered. Inspect held files and select individual candidates only after review. Screening gives no permission to train or deploy a model. In **Compare pilot results**, enter manual and assisted totals for the same tasks, including human review time. The comparison stays in the current view and resets when the view is rebuilt.
+Choose **Screen for this use** to isolate matching files. Duplicate and conflict checks still include the original selection. Open a passage to see why it matched. **All AI uses** restores the wider view, keeping reviewed picks. Clear picks before starting another pilot. Inspect held files and select individual candidates only after review. Screening gives no permission to train or deploy a model. In **Compare pilot results**, enter manual and assisted totals for the same tasks, including human review time. The comparison stays in the current view and resets when the view is rebuilt.
+
+Ask **How could I use AI with these files?** to explore possible uses. Review owner decisions and data issues before testing. For a trial, use the setup files to develop your approach and reserve the held-out files for evaluation. Screening does not grant permission or measure accuracy.
+
+Open **Decision note for owners** to review and copy the proposed AI trial. File names and paths are excluded by default. Choose **Include file names and paths** only when recipients are authorized to see them.
+
+In **Compare pilot results**, enter totals for the same tasks, including human review. Open **Would this trial pay off?** to compare projected time value against monthly running costs and one-time setup. If more tasks had errors, GENOME withholds the payback estimate. No prices or task volumes are assumed.
 
 [AI adoption in the guided demo](https://este729z.github.io/genome-early-access/#ai) shows example proposals and their source records. The fictional support cohort permits internal retrieval evaluation only.
 
 ## Connect a source
+
+Choose **Dell PowerScale / OneFS** in the personal workspace for a mounted folder, a Path and Bytes inventory, or instructions for desktop assessment. The browser never asks for cluster credentials.
 
 For connected storage, [download GENOME](README.md#desktop-availability), open **Connections** in the installed application and choose the source type. Use only authorized, read-only access. Start with a small scope, test access, run an assessment and inspect a finding against its evidence.
 
@@ -42,7 +102,9 @@ Never enter infrastructure credentials on the public demo page. Provider configu
 
 # Start with a finding
 
-**[Open the interactive tour](https://este729z.github.io/genome-early-access/#demo)**. Select a department, then compare **Since July** and **Since August**. Under **Which sources could fill up?**, choose a time horizon. The scenario extends the average monthly change from the selected baseline to September, with usage floored at zero. Each source has its own limit. A source exactly at its limit counts as full and contributes zero excess. Space on one system cannot offset another system’s shortfall in this calculation. Open any row to inspect its source.
+**[Open the interactive tour](https://este729z.github.io/genome-early-access/#demo)**. Select a department, then compare **Since July** and **Since August**. Under **Which sources could fill up?**, choose a time horizon. The scenario extends the average monthly change from the selected baseline to September, with usage floored at zero. Each source has its own limit. A source exactly at its limit counts as full and contributes zero excess. Space on one system cannot offset another system’s shortfall in this calculation. Open any row to inspect its source. Expand **Compare growth periods** to see which warnings change when the estimate uses August instead of July. In Ask, follow a capacity estimate with `Compare growth periods`, then `Who owns them?` or `What could be affected?` to review sources reaching their limits in either estimate.
+
+[Trace the PowerScale design archive](https://este729z.github.io/genome-early-access/#atlas-0). Select a directory to check the measurements, follow the test runner into the Engineering vault or inspect the planning rate. These fictional allocations are separate from actual storage bills.
 
 Choose **Investigate this estimate in Ask**. The answer keeps the same department, baseline and time horizon. Open **Calculation** for the monthly rate or select a source to check its original measurements. **Who owns them?** and **What could be affected?** focus on sources that could reach their limits. Changing the number of months recalculates the full original selection, including systems that still had space in the previous scenario. The estimate assumes unchanged allocations. A documented connection alone cannot establish an outage.
 
