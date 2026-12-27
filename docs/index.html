@@ -6486,6 +6486,8 @@ html[data-theme=dark] .cut-ref{--cut-ref-bg:#14161c;--cut-ref-row:#1b1e26;--cut-
 .rel-t-pos{background:var(--rel-warn,#b26a00)}
 .rel-platforms .rel-tcards>*{min-width:0;white-space:normal;overflow-wrap:anywhere}.rel-platforms .rel-tbar{width:100%}
 
+.rel-platforms .rel-tcards button small{color:inherit!important;opacity:1}.rel-platforms .rel-tcards button.primary{outline-offset:2px}
+
 .wave-check{font:14px/1.4 system-ui,sans-serif;color:inherit;max-width:60rem}
 .wave-check h2{font-size:1.1rem;margin:0 0 .25rem}
 .wave-check .wc-sum,.wave-check .wc-note{color:inherit;margin:.25rem 0}
@@ -34497,7 +34499,7 @@ function relocationPanel(state,make,esc){
    const content='<strong>'+labels[t.target]+' · '+t.affected+' of '+total+' flagged</strong>'+bar+
     '<span>'+t.definite+' definite · '+(t.affected-t.definite)+' conditional</span>'+
     '<small>'+t.added+' newly flagged · '+t.cleared+' cleared</small>'+
-    '<small>'+BigInt(t.bytes).toLocaleString()+' logical bytes'+(t.unknown?' + '+t.unknown+' unknown sizes':'')+' · '+t.neighbors+' outside files</small>';
+    '<small>'+BigInt(t.bytes).toLocaleString()+' logical bytes'+(t.unknown?' + '+t.unknown+' unknown sizes':'')+' · '+t.neighbors+' outside '+(t.neighbors===1?'file':'files')+'</small>';
    return t.groups.length?make('scenarioTab',content,group===key?'primary':'secondary',{group}):'<div>'+content+'</div>';
   };
   return '<section class="rel-platforms"><h4>Destination name checks</h4><div class="rel-tcards">'+targets.map(card).join('')+'</div><small>Each previewed file counts once per platform. Open a flagged platform for details. Case and Unicode behavior depend on the volume.</small></section>';

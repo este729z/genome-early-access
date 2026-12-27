@@ -45,7 +45,7 @@ jobs:
             await selectFiles({'guide.txt':'Read manual.txt and terms.txt.','archive':'Existing standalone file.','manual.txt':'See guide.txt for information.','terms.txt':'Requirements overview.'},['manual.txt','terms.txt']);
             const box=p.locator('#bizImpact');await p.getByText('Trace relocation impact across loaded files',{exact:true}).click();await snap();await box.getByText('Preview a folder move',{exact:true}).first().click();
             await p.fill('#relDestination','Archive');await box.getByText('Preview changes',{exact:true}).click();await snap();
-            const comp=box.locator('.rel-platforms');await comp.scrollIntoViewIfNeeded();await photo('move');
+            const comp=box.locator('.rel-platforms');await comp.scrollIntoViewIfNeeded();await photo('move');assert(await comp.locator('button.primary').first().evaluate(b=>getComputedStyle(b).color===getComputedStyle(b.querySelector('small')).color));
             assert.match(await comp.innerText(),/Windows/);assert.match(await comp.innerText(),/macOS/);assert.match(await comp.innerText(),/Linux/);
             await comp.locator('button').first().click();await snap();assert.match(await box.innerText(),/file and folder/);
             await box.locator('li button').filter({hasText:'archive'}).first().click();await snap();assert.match(await p.locator('#detail').innerText(),/Existing standalone file/);assert.deepEqual(errors,[]);
