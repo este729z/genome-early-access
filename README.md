@@ -118,6 +118,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 ## Using your own data
 
+**Check for missing terms.** In [Ask GENOME](https://este729z.github.io/genome-early-access/#mine-ask), try `Which documents mention “renewal” but are missing at least one of “owner”, “notice” and “approval”?` Replace the words with terms from your records. **Missing phrases** lists fully searched files and the terms absent from their extracted text. **Incomplete text** separates files that need review. Select a term’s bar to see which fully searched files lack it. Each count uses only fully searched files mentioning the first phrase. One file may lack several terms. Open a match to check the original wording.
+
 **Start with data you already have.** These [step-by-step instructions](GUIDE.md) include example questions, supported file formats and limits.
 
 | If you have… | Start here |
