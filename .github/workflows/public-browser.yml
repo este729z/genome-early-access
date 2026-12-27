@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Check verified queue errors and cost sensitivity
+      - name: Check direct Replay arrival and actual sample run
         shell: bash
         run: |
           set -euo pipefail
@@ -28,50 +28,18 @@ jobs:
             const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            function fixture(){
-             const utc=(i,m)=>new Date(Date.UTC(2024,0,i+1,10,m)).toISOString().replace('.000','');
-             const intake=['Ticket ID,Incident ID,Captured At,Initial Subject'],outcomes=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
-             const suffix=['alpha','bravo','charlie','delta','echo','foxtrot','golf','hotel','india','juliet','kilo','lima','mike','november','oscar','papa','quebec','romeo','sierra','tango'];
-             for(let i=0;i<20;i++){
-              const net='VPN gateway connection timeout',mail='inbox mailbox email delay';
-              let subject=(i%2?mail:net)+' '+suffix[i],actual=i%2?'Messaging':'Network',human=actual;
-              if(i===12)human='Messaging';
-              if(i===13)actual=human='Network';
-              if(i===14)subject='Frozen laptop BIOS';
-              if(i===15)subject=net+' alpha';
-              if(i===16)actual='Messaging';
-              intake.push(['T'+i,'G'+(i===17?3:i),utc(i,0),subject].join(','));
-              outcomes.push(['T'+i,utc(i,1),'A',human,utc(i===1?14:i,2),'V',actual,6].join(','));
-             }
-             return [['intake.csv',intake.join('\n')],['outcomes.csv',outcomes.join('\n')]];
-            }
-            const inputs=fixture();
-            p.on('pageerror',e=>console.log('Replay error',e.message));
-            await p.goto(base+'#mine');
-            await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:'text/csv',buffer:Buffer.from(v)})));
-            await p.waitForTimeout(1400);
-            console.log('Offer',await p.locator('#nextAction').innerText(),errors);
-            await p.click('[data-own="dxReplayStart"]');
-            
-            await p.click('[data-own="oppReplay:run"]');
-            assert(await p.locator('#rpConfirm').isVisible());
-            await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();
-            const box=p.locator('#rpByQueue');
-            assert.equal(await box.locator('.rq153-row').count(),2);
-            await box.getByRole('button',{name:/^Network:/}).click();
-            await p.locator('#rpCases [data-own="rpFilter:introduced"]').click();
-            const list=p.locator('#rpCases');assert.equal(await list.locator('.rpc-i').count(),1);assert.match(await list.innerText(),/T13/);
-            await list.locator('.rpc-i summary').click();
-            await p.click('[data-own="rpOutcome:1"]');
-            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/T13,.*Network/);await p.keyboard.press('Escape');
-            await list.locator('[data-own="rpQueue:all"]').click();
-            assert.equal(await list.locator('.rpc-i').count(),5);
-            for(const [name,v] of Object.entries({volume:600,hourly:60,monthly:300,setup:1200,review:1}))await p.fill('#rp-'+name,String(v));
-            await p.click('#rpBudget button[type=submit]');
-            const results=await p.innerText('#rpEstimate');console.log('Thresholds',results.slice(0,415));
-            assert.match(results,/5.19 min/);assert.match(results,/97 tickets/);
-            await p.setViewportSize({width:390,height:840});await snap();
-            const size=await box.evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',size);assert(size[1]<=size[0]+2);assert.deepEqual(errors,[]);
-            
+            await p.goto(base+'#mine-pilot');await snap();
+            console.log('Arrival',p.url(),(await p.locator('body').innerText()).slice(-460),errors);
+            await p.locator('[data-own="practiceTrial"]').click();await snap();
+            const box=p.locator('#rpPractice');assert.match(await box.innerText(),/fictional tickets/);
+            assert.match(await box.innerText(),/Insufficient evidence/);
+            assert.equal(await box.locator('details').count(),8);
+            await box.locator('summary').first().click();
+            assert.match(await box.innerText(),/Verified route/);
+            await p.setViewportSize({width:390,height:880});await snap();
+            await p.locator('[data-own="practiceHelp"]').click();await snap();
+            assert.match(await p.innerText('#rpGuide'),/Verified Route/);
+            const size=await p.locator('#replayWelcome').evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',size);assert(size[1]<=size[0]+2);
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
