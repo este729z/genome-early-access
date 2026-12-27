@@ -37,14 +37,24 @@ jobs:
             
             
             
-            await p.goto(base+'#mine');await snap();
-            const topic='Supplier license termination';
-            await p.setInputFiles('#choose',[{name:'Agreement.txt',mimeType:'text/plain',buffer:Buffer.from((topic+' index.\n').repeat(18)+topic+' requires approval.\n'+(topic+' index.\n').repeat(9))}]);
-            await p.waitForTimeout(1100);await p.goto(base+'#mine-ask');await snap();
-            await p.fill('#localQuery','What does “Supplier license termination” require?');await p.click('[data-own="askLocal:manual"]');await snap();
-            const active=p.locator('.pn-item[aria-current="true"]').first();
-            await photo('answer');assert.match(await active.innerText(),/19\//);
-            await p.click('[data-own="occurrencePage:0:next"]');assert.match(await active.innerText(),/25\//);
-            await p.click('[data-own="occurrencePage:0:prev"]');await p.click('[data-own="occurrencePage:0:prev"]');assert.match(await active.innerText(),/16\//);assert.deepEqual(errors,[]);
+            async function selectFiles(files,chosen){
+             await p.goto(base+'#mine');await snap();await p.setInputFiles('#choose',Object.entries(files).map(([name,v])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(v)})));await p.waitForTimeout(1050);await p.goto(base+'#mine-explore');await snap();
+             for(const name of chosen)await p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first().click();
+             if(!await p.locator('#dxSelection .dx-study:visible').count())await p.click('[data-own=dxStudy]');await snap();
+            }
+            const reports={"Dispatch.csv":"Case ID,Stage,Timestamp,Team\nJob-1,Open,2024-05-01T10:00:00Z,Support\nJob-1,Investigate,2024-05-01T11:00:00Z,Engineering\nJob-1,Check,2024-05-01T12:00:00Z,Engineering\nJob-1,Reply,2024-05-01T13:00:00Z,Support\nJob-2,Open,2024-05-02T10:00:00Z,Support\nJob-2,Investigate,2024-05-02T11:00:00Z,Engineering\nJob-2,Check,2024-05-02T12:00:00Z,Engineering\nJob-2,Reply,2024-05-02T14:00:00Z,Support\nJob-3,Open,2024-05-03T10:00:00Z,Support\nJob-3,Investigate,2024-05-03T11:00:00Z,Engineering\nJob-3,Check,2024-05-03T12:00:00Z,Engineering\nJob-3,Reply,2024-05-03T15:00:00Z,Support\nJob-4,Open,2024-05-04T10:00:00Z,Support\nJob-4,Investigate,2024-05-04T11:00:00Z,Engineering\nJob-4,Check,2024-05-04T12:00:00Z,Engineering"};
+            await selectFiles(reports,Object.keys(reports));
+            const studio=p.locator('#dxAiStudio');
+            if(!await studio.evaluate(el=>el.open))await studio.locator('summary').first().click();
+            await p.locator('[data-own^="oppPick:"]').filter({hasText:/Review handoffs/}).first().click();
+            
+            const list=p.locator('.route-trip-list');
+            assert.match(await list.innerText(),/Job-3/);
+            assert.equal(await list.locator('button').count(),6);
+            await list.scrollIntoViewIfNeeded();await photo('trips');
+            await p.click('[data-own="oppPage:1"]');await snap();
+            assert.match(await list.innerText(),/Job-1/);
+            await p.click('[data-own="oppProof:2"]');await snap();
+            assert.match(await p.locator('mark:visible').allTextContents().then(a=>a.join('')),/Job-1,Reply/);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
