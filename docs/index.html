@@ -2804,6 +2804,54 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
   .gd-check.gd-err{--bd:#f2b84b}}
 @media (prefers-reduced-motion:reduce){.gd-check *{transition:none!important}}
 
+.wg-panel{--wg-bg:#0b1628;--wg-s1:#11203a;--wg-s2:#172a4a;--wg-line:#2a4068;--wg-tx:#eef3fb;--wg-mu:#a9b8d0;--wg-blue:#6cb4ff;--wg-amber:#ffc65c;--wg-mint:#5fe0b5;
+  color-scheme:dark;box-sizing:border-box;width:100%;min-width:0;max-width:1250px;margin:0 0 14px;padding:16px;border:1px solid var(--wg-line);border-radius:10px;background:var(--wg-bg);color:var(--wg-tx);
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wg-panel *,.wg-panel *::before,.wg-panel *::after{box-sizing:border-box}
+.wg-panel .wg-title{margin:0 0 4px;font-size:15px;font-weight:650;letter-spacing:.01em}
+.wg-panel .wg-sub{font-weight:400;color:var(--wg-mu);font-size:13px}
+.wg-panel .wg-finding{margin:0 0 12px;color:var(--wg-mu);max-width:75ch}
+.wg-panel .wg-finding strong{color:var(--wg-tx);font-weight:600}
+.wg-panel .wg-trunc{margin:-4px 0 12px;padding:6px 10px;border-left:3px solid var(--wg-amber);background:var(--wg-s1);color:var(--wg-tx);font-size:13px}
+.wg-panel .wg-groups{display:flex;flex-direction:column;gap:6px}
+.wg-panel .wg-group{border:1px solid var(--wg-line);border-radius:8px;background:var(--wg-s1)}
+.wg-panel .wg-group[open]{border-color:var(--wg-blue)}
+.wg-panel .wg-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none;border-radius:8px}
+.wg-panel .wg-sum::-webkit-details-marker{display:none}
+.wg-panel .wg-sum::before{content:"\\25B8";color:var(--wg-mu);width:1em;flex:none}
+.wg-panel .wg-group[open]>.wg-sum::before{content:"\\25BE";color:var(--wg-blue)}
+.wg-panel .wg-sum:hover{background:var(--wg-s2)}
+.wg-panel .wg-sum:focus-visible,.wg-panel .wg-btn:focus-visible{outline:2px solid var(--wg-amber);outline-offset:2px}
+.wg-panel .wg-kind{flex:none;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}
+.wg-panel .wg-kind-ticket{color:var(--wg-blue);border-color:var(--wg-blue)}
+.wg-panel .wg-kind-name{color:var(--wg-mint);border-color:var(--wg-mint)}
+.wg-panel .wg-label{flex:1 1 12ch;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.wg-panel .wg-count{flex:none;color:var(--wg-mu);font-size:13px;font-variant-numeric:tabular-nums}
+.wg-panel .wg-body{padding:4px 12px 12px}
+.wg-panel .wg-note{margin:0 0 10px;color:var(--wg-mu);font-size:13px}
+.wg-panel .wg-files{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.wg-panel .wg-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid var(--wg-line);border-radius:6px;background:var(--wg-s2)}
+.wg-panel .wg-fhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.wg-panel .wg-fname{flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:anywhere;word-break:break-word}
+.wg-panel .wg-sig{flex:none;padding:0 6px;border:1px solid var(--wg-line);border-radius:4px;color:var(--wg-tx);font-size:12px}
+.wg-panel .wg-path{color:var(--wg-mu);font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.wg-panel .wg-ex{flex:1;margin:0;padding:8px 10px;border-left:3px solid var(--wg-line);background:var(--wg-bg);color:var(--wg-tx);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.wg-panel .wg-mark{background:var(--wg-amber);color:#1a1200;padding:0 2px;border-radius:2px}
+.wg-panel .wg-btn{align-self:flex-start;min-height:36px;padding:6px 12px;border:1px solid var(--wg-blue);border-radius:6px;background:transparent;color:var(--wg-blue);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.wg-panel .wg-btn:hover{background:var(--wg-blue);color:#06101f}
+.wg-panel .wg-btn-ask{border-color:var(--wg-mint);color:var(--wg-mint)}
+.wg-panel .wg-btn-ask:hover{background:var(--wg-mint);color:#04140e}
+@media (max-width:480px){.wg-panel{padding:12px}.wg-panel .wg-body{padding:4px 8px 10px}.wg-panel .wg-btn{width:100%}}
+@media (forced-colors:active){.wg-panel .wg-mark{forced-color-adjust:none;background:Mark;color:MarkText}.wg-panel .wg-btn,.wg-panel .wg-group{border-color:ButtonText}}
+#dxProjects .wg-panel .wg-title,#dxProjects .wg-panel .wg-label,#dxProjects .wg-panel .wg-sum,#dxProjects .wg-panel .wg-fname{color:var(--wg-tx)}
+#dxProjects .wg-panel .wg-sum{background:var(--wg-s1)}
+#dxProjects .wg-panel .wg-sum:hover{background:var(--wg-s2)}
+#dxProjects .wg-panel .wg-card{background:var(--wg-s2);color:var(--wg-tx);margin:0}
+#dxProjects .wg-panel .wg-ex{color:var(--wg-tx);background:transparent;overflow-wrap:anywhere}
+#dxProjects .wg-panel .wg-btn{align-self:start;min-height:36px;margin-top:auto}
+#dxProjects .wg-panel .wg-files{padding:0}
+#dxProjects .wg-panel .wg-path{overflow-wrap:anywhere}
+
 /* Explorer consolidation scenario */
 #browse .cp-launch,#dxConsolidation .cp-btn,#dxConsolidation .cp-quiet,#dxConsolidation .cp-protected{
  border:1px solid #bdcfce;padding:8px 12px;border-radius:8px;font-size:.82rem;font-weight:600;
@@ -7584,7 +7632,102 @@ function* tableRows(text,sep,cut,withEnds=false){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={tableRows};
 
+function workSignals(text) {
+  const src = typeof text === 'string' ? text.slice(0, 48000) : '';
+  const found = [];
+  if (!src) return found;
+  const W = "\\p{Lu}[\\p{L}\\p{M}\\p{N}'\u2019&-]*";
+  const NOUNS = 'rollout|migration|cutover|launch|upgrade|renewal|refresh|rebuild|redesign|' +
+    'modernization|modernisation|consolidation|integration|expansion|transformation|replatforming|pilot';
+  const TICKET = /(?<![\p{L}\p{M}\p{N}_\-./\\@#+$€£])([A-Z]{2,10})(?:-(\d{2,9})|(\d{4,12}))(?![\p{L}\p{M}\p{N}_\-])/gu;
+  const MARK = new RegExp(
+    '(?<![\\p{L}\\p{M}\\p{N}])(?:[Ii]nitiative|[Pp]rogramme|[Pp]rogram|[Ww]ork[ -]?[Ss]tream|[Cc]ampaign)' +
+    '(?:[ \\t]*:[ \\t]*|[ \\t]+)(' + W + '(?:[ \\t]+(?:' + W + '|\\p{N}+)){0,4})' +
+    '(?:[ \\t]+(' + NOUNS + '))?(?![\\p{L}\\p{M}\\p{N}])', 'dgu');
+  const ACT = new RegExp(
+    "(?<![\\p{L}\\p{M}\\p{N}'\u2019&-])(" + W + '(?:[ \\t]+' + W + '){0,3})[ \\t]+' +
+    '(rollout|migration|cutover|launch)(?![\\p{L}\\p{M}\\p{N}])', 'dgu');
+  const BAD_PREFIX = new Set(('ISO IEC EN DIN ANSI UTF SHA MD AES RSA HTTP HTTPS TLS SSL IPV IP COVID FY CY ' +
+    'VER VERSION REV ED EDN EDITION REL RELEASE BUILD SP PATCH TEL FAX PH PHONE MOB EXT ' +
+    'JAN FEB MAR APR MAY JUN JUL AUG SEP SEPT OCT NOV DEC MON TUE WED THU FRI SAT SUN WK WEEK ' +
+    'USD EUR GBP JPY CAD AUD CHF UTC GMT PST PDT EST EDT CET CEST RFC CVE MP PDF DOC DOCX XLS XLSX ' +
+    'IMG DSC JPG PNG GPT RTX GTX USB HDMI DDR LTE GB MB KB TB AM PM NO NR PAGE PG STEP ROOM UNIT ' +
+    'ID PIN ZIP PO BOX SN SKU').split(' '));
+  const STOP = new Set(('the a an our their your my its this that these those next new upcoming planned proposed ' +
+    'current final initial major minor full big small phase stage q1 q2 q3 q4 fy h1 h2 program programme ' +
+    'initiative workstream work stream campaign project status update updates review team plan planning meeting ' +
+    'notes report kickoff budget timeline owner lead manager management office director summary overview ' +
+    'agenda action actions item items risk risks issue issues data database system systems cloud server ' +
+    'servers platform email product feature software app application site website release customer global ' +
+    'company internal external successful pending complete completed after before during for with and or ' +
+    'of in on to from by at re fw fwd note please see per via monday tuesday wednesday thursday friday ' +
+    'saturday sunday january february march april may june july august september october november december ' +
+    'today tomorrow yesterday weekly monthly quarterly annual general test testing support service change changeover production pilot main default secure security deployment first second third last file storage infrastructure operations release client network environment standard process code resource annual training daily weekly business finance approved blocked delayed cancelled rejected postponed completed started').split(' '));
+  const add = (kind, s, e) => {
+    if (s < e && found.length<400) found.push({ label: src.slice(s, e), kind, start: s, end: e });
+  };
+  const precededByProject = s => /[Pp]roject[ \t]*:?[ \t]*$/.test(src.slice(Math.max(0, s - 16), s));
+  const trim = (str, base, trailing) => {
+    const ws = [...str.matchAll(/[^ \t]+/gu)];
+    if (ws.some(w => /^project$/i.test(w[0]))) return null;
+    let i = 0, j = ws.length;
+    while (i < j && STOP.has(ws[i][0].toLowerCase())) i++;
+    if (trailing) while (j > i && STOP.has(ws[j - 1][0].toLowerCase())) j--;
+    if (i >= j) return null;
+    const kept = ws.slice(i, j);
+    if (!kept.some(w => /\p{Lu}[\p{Ll}\p{M}]/u.test(w[0]))) return null;
+    const last = ws[j - 1];
+    let end = base + last.index + last[0].length;
+    if (trailing) end -= (last[0].match(/[-'\u2019&]+$/u) || [''])[0].length;
+    return [base + ws[i].index, end];
+  };
+
+  let m;
+  TICKET.lastIndex = 0;
+  while ((m = TICKET.exec(src))) {
+    const s = m.index, e = s + m[0].length;
+    if (BAD_PREFIX.has(m[1]) || (m[3]&&!/^(?:CRQ|INC|RITM|CHG|REQ|TASK|SR|PRB|SCTASK|CASE|WO)$/.test(m[1]))) continue;
+    if (e===src.length && text.length>src.length) continue;
+    if (src[e] === '.' && /[\p{L}\p{N}]/u.test(src[e + 1] || '')) continue;
+    if (src[e] === ':' && /\d/.test(src[e + 1] || '')) continue;
+    add('ticket', s, e);
+  }
+  MARK.lastIndex = 0;
+  while ((m = MARK.exec(src))) {
+    const [ns] = m.indices[1];
+    const span = trim(m[1], ns, !m[2]);
+    if (!span) continue;
+    const end = m[2] && !/^(rollout|migration|cutover|launch)$/.test(m[2]) ? m.indices[2][1] : span[1];
+    add('name', span[0], end);
+  }
+  ACT.lastIndex = 0;
+  while ((m = ACT.exec(src))) {
+    const [ns] = m.indices[1];
+    const span = trim(m[1], ns, false);
+    if (!span || precededByProject(span[0])) continue;
+    add('name', span[0], span[1]);
+  }
+
+  found.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+  const result = [], seen = new Set();
+  let lastEnd = -1;
+  for (const f of found) {
+    if (f.start < lastEnd) continue;
+    if (/[\n\r\u0000\u2028\u2029]/.test(f.label)) continue;
+    if(f.end-f.start>100 || f.end===src.length && text.length>src.length)continue;
+    const key = f.kind + '\u0000' + f.label;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    lastEnd = f.end;
+    result.push(f);
+    if (result.length >= 100) break;
+  }
+  return result;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={workSignals};
+
 if (typeof module !== 'undefined' && module.exports) {
+  var { workSignals } = require('../intelligence/work-signals.js');
   var { tableRows } = require('../intelligence/table-rows.js');
   var { topicTerms,topicFindings } = require('../intelligence/topics.js');
   var { describeConflict } = require('../intelligence/date-conflicts.js');
@@ -7899,9 +8042,10 @@ F.forEach((f,i)=>{
 for(let i=0;i<T.length;i++){
  const file=F[i],terms=T[i];
  for(const token of terms.values())token.raw=file.t.slice(token.i,token.i+token.len);
- if(includeIndex&&terms.size){
+ const work=includeIndex?workSignals(file.t).filter(hit=>!file.cut||hit.end<file.t.length).map(({kind,start,end})=>({kind,start,end})):[];
+ if(includeIndex&&(terms.size||work.length)){
   const entry=byFile.get(file.id)??{records:new Uint32Array(0)};
-  byFile.set(file.id,{...entry,topicTerms:terms});
+  byFile.set(file.id,{...entry,...(terms.size?{topicTerms:terms}:{}),...(work.length?{work}:{})});
  }
 }
 out.push(...topicFindings(F,T));
@@ -23750,6 +23894,191 @@ function outsideReferences(what,key){
   question:answer.title},'Explain this Atlas route');
 }
 
+function workExcerpt(text, start, end) {
+  const MAX = 240;
+  if (typeof text !== 'string' || !Number.isInteger(start) || !Number.isInteger(end)) return null;
+  if (start < 0 || end > text.length || start >= end || end - start > MAX) return null;
+  const cu = i => text.charCodeAt(i);
+  const isHi = c => c >= 0xD800 && c <= 0xDBFF, isLo = c => c >= 0xDC00 && c <= 0xDFFF;
+  if (start > 0 && isLo(cu(start)) && isHi(cu(start - 1))) return null;
+  if (end < text.length && isLo(cu(end)) && isHi(cu(end - 1))) return null;
+  const BRK = /[\n\r\u0000\u2028\u2029]/, WS = /\s/, END_P = /[.!?]/;
+  if (BRK.test(text.slice(start, end))) return null;
+  let lo = start, hi = end;
+  const floor = Math.max(0, start - MAX), ceil = Math.min(text.length, end + MAX);
+  while (lo > floor && !BRK.test(text[lo - 1])) lo--;
+  while (hi < ceil && !BRK.test(text[hi])) hi++;
+  let s = start;
+  while (s > lo && !(END_P.test(text[s - 1]) && WS.test(text[s]))) s--;
+  let e = end;
+  while (e < hi && !(END_P.test(text[e]) && (e + 1 >= hi || WS.test(text[e + 1])))) e++;
+  if (e < hi) e++;
+  let a = s, b = e;
+  if (b - a > MAX) {
+    const room = MAX - (end - start);
+    a = Math.max(s, start - Math.floor(room / 2));
+    b = Math.min(e, end + room - (start - a));
+    a = Math.min(start, Math.max(s, b - MAX));
+    if (a > s && !WS.test(text[a - 1])) {
+      let k = a; while (k < start && !WS.test(text[k])) k++;
+      if (k < start) a = k;
+    }
+    if (b < e && !WS.test(text[b])) {
+      let k = b; while (k > end && !WS.test(text[k - 1])) k--;
+      if (k > end) b = k;
+    }
+  }
+  while (a < start && WS.test(text[a])) a++;
+  while (b > end && WS.test(text[b - 1])) b--;
+  if (a < start && isLo(cu(a))) a++;
+  if (b > end && isHi(cu(b - 1))) b--;
+  const excerpt = text.slice(a, b);
+  return { excerpt, markStart: start - a, markEnd: end - a, signal: e-s>MAX||s===floor&&floor>0||e===ceil&&ceil<text.length?'':workLanguage(excerpt) };
+}
+
+function workLanguage(ex) {
+  const M = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?';
+  const DATE = new RegExp('\\b(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}/\\d{2,4}|' + M +
+    '\\s+\\d{1,2}(?:st|nd|rd|th)?(?:,?\\s+\\d{4})?|\\d{1,2}\\s+' + M + '(?:\\s+\\d{4})?|Q[1-4]\\s*\\d{4}|' +
+    '(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)\\b', 'g');
+  const plain = ex.replace(DATE, ' ');
+  const HEDGE = /\b(?:not|never|no|cannot|unless|if|whether|maybe|perhaps|possibly|probably|likely|may|might|could|would|should|will|shall|plan(?:s|ned)? to|going to|expect(?:s|ed)? to|hope(?:s|d)?|request(?:s|ed|ing)?|seek(?:s|ing)?|ask(?:s|ed|ing)? for|pending|tbd|unclear|unconfirmed|once)\b|n['’]t\b|\?/i;
+  const CATS = [
+    ['Approval language', /\b(?:approved|signed[- ]off|greenlit|green-lighted)\b/i],
+    ['Rejection language', /\b(?:rejected|declined|denied|vetoed)\b/i],
+    ['Blocker language', /\b(?:blocked|blocker|blocking)\b/i],
+    ['Postponement language', /\b(?:postponed|deferred|delayed|pushed back|on hold)\b/i],
+    ['Waiting language', /\b(?:waiting (?:on|for)|awaiting)\b/i]
+  ];
+  const hits = CATS.filter(([, re]) => re.test(plain));
+  if (hits.length > 1) return '';
+  if (hits.length === 1) {
+    const [label] = hits[0];
+    return HEDGE.test(plain) ? '' : label;
+  }
+  DATE.lastIndex = 0;
+  return DATE.test(ex) ? 'Date mentioned' : '';
+}
+
+// Build only from the active selection. The worker retains positions rather than
+// excerpts. Require every displayed character to be in the same readable span.
+function relatedWork(files,index){
+ const grouped=new Map(),counts=new Map(),view={groups:[],truncated:false};
+ if(!(index instanceof Map))return view;
+ for(const f of files)counts.set(f.id,(counts.get(f.id)||0)+1);
+ const candidates=new Set();
+ for(const f of files){
+  if(counts.get(f.id)!==1||!Number.isSafeInteger(f.id)||!f.path)continue;
+  const hits=index.get(f.id)?.work;
+  if(!Array.isArray(hits)||!hits.length)continue;
+  if(hits.length===100)view.truncated=true;
+  for(const {start,end,kind} of hits){
+   if(kind!=='name'&&kind!=='ticket'||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||
+      start<0||end<=start||end-start>100||end>f.text.length)continue;
+   const label=f.text.slice(start,end);
+   if(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(label))continue;
+   const key=kind+'|'+label.normalize('NFC').replace(/ +/g,' ');
+   let group=grouped.get(key);
+   if(!group){
+    if(grouped.size>=12000){view.truncated=true;continue}
+    group={key,label,kind,byId:new Map()};grouped.set(key,group);
+   }
+   if(group.byId.has(f.id))continue;
+   group.byId.set(f.id,{f,start,end});
+   if(group.byId.size>1)candidates.add(group);
+  }
+ }
+ const ordered=Array.from(candidates).sort((a,b)=>b.byId.size-a.byId.size);
+ for(const {key,label,kind,byId} of ordered){
+  if(view.groups.length>=10){view.truncated=true;break}
+  const files=[];
+  for(const {f,start,end} of byId.values()){
+   if(files.length>=10){view.truncated=true;break}
+   const raw=f.raw??f.text;
+   // Isolate the containing cell/page before taking sentence context.
+   let lo=0,hi=f.text.length;
+   if(f.spans){
+    let a=0,b=f.spans.length;
+    while(a<b){const i=(a+b)>>1;if(f.spans[i].start<=start)a=i+1;else b=i}
+    const span=f.spans[a-1];
+    if(!span||span.end<end)continue;
+    lo=span.start;hi=span.end;
+   }
+   lo=Math.max(lo,start-240);hi=Math.min(hi,end+240);
+   const context=workExcerpt(f.text.slice(lo,hi),start-lo,end-lo);
+   if(!context)continue;
+   const from=start-context.markStart;
+   if(raw.slice(from,from+context.excerpt.length)!==context.excerpt||
+      context.excerpt.slice(context.markStart,context.markEnd)!==f.text.slice(start,end))continue;
+   const name=f.path.split(/[\\/]/).pop()||f.path;
+   files.push({id:f.id,path:f.path,name,start,end,...context});
+  }
+  if(files.length>=2)view.groups.push({key,label,kind,files});
+ }
+ return view;
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={workExcerpt,relatedWork};
+
+function workGroupsView(model, seq, h) {
+  const all = model && Array.isArray(model.groups) ? model.groups : [];
+  const groups = all.map((g, gi) => ({ g, gi })).filter(x => x.g && Array.isArray(x.g.files) && x.g.files.length);
+  if (!groups.length||!Number.isSafeInteger(seq)||seq<1) return '';
+  const sq = String(Math.max(0, Math.trunc(Number(seq)) || 0));
+  const esc = v => h(String(v ?? ''));
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const isLow = c => c >= 0xDC00 && c <= 0xDFFF;
+  const excerpt = f => {
+    const t = String(f.excerpt ?? '');
+    let a = Number(f.markStart), b = Number(f.markEnd);
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b <= a || b > t.length) return esc(t);
+    if (a > 0 && isLow(t.charCodeAt(a))) a--;
+    if (b < t.length && isLow(t.charCodeAt(b))) b++;
+    return esc(t.slice(0, a)) + '<mark class="wg-mark">' + esc(t.slice(a, b)) + '</mark>' + esc(t.slice(b));
+  };
+  const tickets = groups.filter(x => x.g.kind === 'ticket').length;
+  const names = groups.length - tickets;
+  const uniq = new Set();
+  groups.forEach(x => x.g.files.forEach(f => uniq.add(f.id)));
+  const parts = [];
+  if (tickets) parts.push(plural(tickets, 'ticket ID', 'ticket IDs'));
+  if (names) parts.push(plural(names, 'recurring name', 'recurring names'));
+  const tid = 'wg-t-' + sq;
+  const body = groups.map(({ g, gi }) => {
+    const kind = g.kind === 'ticket' ? 'ticket' : 'name';
+    const files = g.files.map((f, fi) => {
+      f = f || {};
+      const name = String(f.name || f.path || 'Untitled file');
+      const sig = String(f.signal || '').trim();
+      return '<li class="wg-card">'
+        + '<div class="wg-fhead"><span class="wg-fname" title="'+esc(f.path)+'">' + esc(name) + '</span>'
+        + (sig ? '<span class="wg-sig" title="Text tag found in this file">' + esc(sig) + '</span>' : '') + '</div>'
+        + (f.path && f.path !== name ? '<span class="wg-path" title="'+esc(f.path)+'">'+(g.files.filter(x=>x.name===name).length>1?esc(f.path):'')+'</span>' : '')
+        + '<blockquote class="wg-ex">' + excerpt(f) + '</blockquote>'
+        + '<button type="button" class="wg-btn" data-own="workHit:' + sq + ':' + gi + ':' + fi + '" aria-label="Open exact passage in ' + esc(name) + '">Open passage</button>'
+        + '</li>';
+    }).join('');
+    const n = g.files.length;
+    return '<details class="wg-group">'
+      + '<summary class="wg-sum"><span class="wg-kind wg-kind-' + kind + '">' + (kind === 'ticket' ? 'Ticket' : 'Name') + '</span>'
+      + '<span class="wg-label">' + esc(g.label) + '</span>'
+      + '<span class="wg-count">' + plural(n, 'file', 'files') + '</span></summary>'
+      + '<div class="wg-body"><p class="wg-note">Check the wording in each file. The timeline uses dates from the whole files.</p>'
+      + '<ol class="wg-files">' + files + '</ol>'
+      + '<button type="button" class="wg-btn wg-btn-ask" data-own="workAsk:' + sq + ':' + gi + '" aria-label="Build a timeline of the ' + plural(n, 'file', 'files') + ' mentioning ' + esc(g.label) + '">Timeline of these ' + plural(n, 'file', 'files') + '</button>'
+      + '</div></details>';
+  }).join('');
+  return '<section class="wg-panel" aria-labelledby="' + tid + '">'
+    + '<h3 class="wg-title" id="' + tid + '">Related work to check</h3>'
+    + '<p class="wg-finding"><strong>' + esc(parts.join(' and ')) + '</strong> across ' + plural(uniq.size, 'file', 'files')
+    + '. Shared wording in previews suggests a possible connection.</p>'
+    + (model.truncated ? '<p class="wg-trunc" role="note">Showing a limited set of files and mentions.</p>' : '')
+    + '<div class="wg-groups">' + body + '</div></section>';
+}
+
+
+if(typeof module!=='undefined'&&module.exports)module.exports={workGroupsView};
+
 function projectRowsFrom(payload){
  if(!payload||typeof payload!=='object')return null;
  const raw=Array.isArray(payload.projectRows)?payload.projectRows:Array.isArray(payload.summary)?payload.summary:[],rows=[];
@@ -23783,8 +24112,9 @@ function refreshProjectLens(){
  model.projects.forEach((p,i)=>asks.set(`dxProjectAsk:${seq}:${i}`,{key:p.key,ids:[...p.fileIds].sort((a,b)=>a-b).join(',')}));
  const caps=typeof dateIndex!=='undefined'&&dateIndex?plxCompareCaps(model.projects,dateIndex):[],compares=new Map();
  caps.forEach((c,i)=>{if(i>999)return;const p=model.projects[i],ids=[...p.fileIds].sort((a,b)=>a-b).join(',');for(const kind of ['statuses','amounts'])if(c[kind]===true)compares.set(`dxProjectCompare:${seq}:${i}:${kind}`,{key:p.key,ids,kind})});
- slot.innerHTML=projectLensRender(model,plxEscaper(h),plxInt(seq)&&seq>0?seq:0,caps);
- projectView={key:s.key,items:s.items,rows:s.rows,refs:s.refs,actions,asks,seq,compares};
+ const work=relatedWork(s.files,dateIndex);
+ slot.innerHTML=workGroupsView(work,seq,h)+projectLensRender(model,plxEscaper(h),plxInt(seq)&&seq>0?seq:0,caps);
+ projectView={work,workIndex:dateIndex,key:s.key,items:s.items,rows:s.rows,refs:s.refs,actions,asks,seq,compares};
  slot.onclick=e=>{const b=e.target?.closest?.('button[data-own]');if(!b||!slot.contains(b))return;e.preventDefault();e.stopPropagation();click(b.getAttribute('data-own'))};
 }
 // Ask a file timeline for one rendered project: revalidates scope, render counter, index, key and exact membership.
@@ -24256,6 +24586,32 @@ function rrvArr(a){return Array.isArray(a)?a:[];}
 function rrvStr(v){return v==null?'':String(v);}
 function rrvPlural(n,w){return n+' '+w+(n===1?'':'s');}
 function rrvBase(p){var s=rrvStr(p).split(String.fromCharCode(92)).join('/'),i=s.lastIndexOf('/');return i>=0&&i<s.length-1?s.slice(i+1):s;}
+
+
+function investigateWork(action){
+ const match=/^work(Hit|Ask):([1-9]\d{0,8}):(\d)(?::(\d))?$/.exec(action);
+ const v=projectView,s=projectScope(),slot=one('dxProjects'),box=one('dxSelection');
+ if(!match||!s||!v||v.seq!==+match[2]||v.key!==s.key||v.rows!==s.rows||v.refs!==s.refs||
+    v.items!==s.items||v.workIndex!==dateIndex||!box||box.hidden||!slot||!box.contains(slot))return;
+ const button=slot.querySelector('[data-own="'+action+'"]');
+ if(!button||!button.closest('details.wg-group[open]'))return;
+ const gi=+match[3],current=relatedWork(s.files,dateIndex).groups[gi],saved=v.work?.groups[gi];
+ if(!current||!saved||saved.key!==current.key||saved.files.length!==current.files.length)return;
+ const ids=new Set(),sources=new Map(s.items.map(f=>[f.id,f]));
+ for(let i=0;i<current.files.length;i++){
+  const a=saved.files[i],b=current.files[i],file=sources.get(b.id);
+  if(!file||!studyIds.has(b.id)||a.id!==b.id||a.path!==b.path||a.excerpt!==b.excerpt||
+     a.start!==b.start||a.end!==b.end||a.markStart!==b.markStart||
+     file.text.slice(b.start,b.end)!==b.excerpt.slice(b.markStart,b.markEnd))return;
+  ids.add(b.id);
+ }
+ if(match[1]==='Ask'&&!match[4])return investigateSelection({ids,question:current.label},'Timeline for these files');
+ const hit=current.files[Number(match[4])];
+ if(match[1]==='Hit'&&hit){
+  const {id,start,end}=hit;
+  return openFile(sources.get(id),{id,start,end},undefined,studyIds);
+ }
+}
 
 function rrvIndex(model){var ok=!!model&&typeof model==='object';if(ok&&RRV_CACHE&&RRV_CACHE.has(model))return RRV_CACHE.get(model);var recs=ok?rrvArr(model.records):[],byId=Object.create(null),ids=[],hay=[],keys=[],r,f,h;for(r=0;r<recs.length;r++){var rec=recs[r]||{},parts=[rrvStr(rec.label)],seen=Object.create(null),key='|',fields=rrvArr(rec.fields);for(f=0;f<fields.length;f++){var fd=fields[f]||{},hits=rrvArr(fd.hits);parts.push(rrvStr(fd.column));for(h=0;h<hits.length;h++){var hit=hits[h]||{},id=rrvInt(hit.id,0);parts.push(rrvStr(hit.raw));if(id<0)continue;if(!byId[id]){byId[id]={id:id,path:rrvStr(hit.path),records:0};ids.push(id);}if(!seen[id]){seen[id]=1;byId[id].records++;key+=id+'|';parts.push(byId[id].path);}}}hay.push(parts.join(' ').toLowerCase());keys.push(key);}var nb=Object.create(null),nn=Object.create(null);ids.forEach(function(id){var s=byId[id];s.base=rrvBase(s.path)||'file';nb[s.base]=(nb[s.base]||0)+1;});ids.forEach(function(id){var s=byId[id];s.name=nb[s.base]>1&&s.path?s.path:s.base;nn[s.name]=(nn[s.name]||0)+1;});ids.forEach(function(id){var s=byId[id];if(nn[s.name]>1)s.name+=' #'+id;});ids.sort(function(a,b){var x=byId[a].name,y=byId[b].name;return x<y?-1:x>y?1:a-b;});var out={byId:byId,ids:ids,hay:hay,keys:keys};if(ok&&RRV_CACHE)RRV_CACHE.set(model,out);return out;}
 function rrvTokens(q){var s=rrvStr(q).slice(0,200).toLowerCase(),out=[],cur='';for(var i=0;i<s.length;i++){if(s.charCodeAt(i)<=32){if(cur)out.push(cur);cur='';}else cur+=s.charAt(i);}if(cur)out.push(cur);return out.slice(0,12);}
@@ -34806,6 +35162,7 @@ function click(action){
  if(typeof action==='string'&&action.startsWith('dxReviewTables:'))return openRecordRoute(action);
  if(typeof action==='string'&&action.startsWith('dxPlan:'))return cpHandle(action);
  if(typeof action==='string'&&action.startsWith('dxRecords:')){dxRrcAction(action);return}if(typeof action==='string'&&action.startsWith('dxGaps:')){dxGapAction(action);return}if(action==='backToComparison')return backToComparison();if(/^diffMap(?:Open|Up|Inspect|Rows):/.test(action))return diffMapClick(action);
+ if(typeof action==='string'&&/^work(?:Hit|Ask):/.test(action))return investigateWork(action);
  if(typeof action==='string'&&/^dxProjectAsk:/.test(action))return projectAsk(action);
  if(typeof action==='string'&&/^dxProjectCompare:/.test(action))return projectCompare(action);
  if(typeof action==='string'&&/^dxProjectFile:/.test(action))return projectTargetAction(action);
@@ -35676,7 +36033,7 @@ var f=root.querySelector('#dxAskSelected'),q=root.querySelector('#dxAskSelected 
 panel('preflight','#preflight','Plan a move','Check destination names, copy order and migration risks.');
 var n=0,qs=root.querySelectorAll('[data-own^="dxQuery:"]');for(var i=0;i<qs.length;i++){var b=qs[i],t=txt(b),id=t.toLowerCase();if(off(b)||!t||names.has(id)||seen.has(b))continue;names.add(id);n++;add('q'+n,t.length>72?t.slice(0,69)+'…':t,attr(b,'title')||({timeline:"Review dates mentioned in the files.",deadlines:"Find dates tied to commitments.",sensitive:"Look for possible sensitive information.",copies:"Find files with matching contents.",references:"Inspect document references.",conflicts:"Compare dates for possible disagreements.",ledger:"Check amounts and statuses."})[String(attr(b,"data-own")).slice(8)]||'Run this check on the selected files.',b)}
 panel('decision','#dxDecision','Weigh a decision','Compare options against what your files say.');
-panel('projects','#dxProjects','Explore projects','Inspect connections grouped by project.');
+panel('projects','#dxProjects','Projects and related work','Compare recurring tickets, initiatives and project names.');
 panel('brief','#bizBrief','Read the project brief','Review project evidence across the selection.');
 panel('routes','#dxStudyRoutes','Trace references','Check which selected files refer to each other.');
 panel('cross','[data-own="dxCross"]','Check outside the selection','Open the option to check links to other loaded files.');
@@ -39488,7 +39845,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-matched-records-132';
+  const expectedRelease = 'related-work-133';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

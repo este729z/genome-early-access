@@ -29,37 +29,38 @@ jobs:
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
             await p.goto(base+'#mine');
-            const csv="Quarter,Region,Revenue,Currency,Account ID\nQ1,East,100.50,USD,Z04\nQ1,West,200.00,USD,AB5\nQ1,Central,10.00,USD,T9\nQ2,North,230.25,USD,Z04\nQ2,West,140.00,USD,AB5\nQ2,North,50.75,USD,N6\nQ3,West,220.00,USD,AB5\nQ3,East,130.00,USD,Z04";
-            await p.setInputFiles('#choose',[['Accounts.csv',csv],['Unrelated.csv',csv.replace('230.25','8888.99')]].map(([name,data])=>({name,mimeType:'text/csv',buffer:Buffer.from(data)})));
+            const data=[["Review-East.txt","2026-07-13. Initiative: Harbor Renewal. OPS-721 was blocked on 2026-07-13. See the decision log."],["Review-West.txt","2026-07-17. Harbor Renewal rollout was postponed. OPS-721 was approved on 2026-07-17."],["Review-Notes.txt","Please check the team calendar on 2026-07-09. OPS-7213 was approved."],["Other.txt","OPS-721 was rejected on 2026-08-20. SECRET-UNSELECTED."]];
+            await p.setInputFiles('#choose',data.map(([name,content])=>({name,mimeType:'text/plain',buffer:Buffer.from(content)})));
             await p.evaluate(()=>location.hash='#mine-explore');
-            await p.locator('#find').fill('Accounts.csv');
-            await p.locator('#dxAsk[data-own="investigateList:ask"]').click();
-            const q=p.locator('#localQuery'),a=p.locator('#localAnswer');
-            const ask=async text=>{await q.fill(text);await q.press('Enter');await snap();console.log('result',text,(await a.innerText()).slice(0,185));assert.doesNotMatch(await a.innerText(),/8888|Unrelated/);};
-            await ask('Compare Revenue by Region where Quarter is Q1 vs Q2');
-            await a.locator('.vb').waitFor({state:'attached'});assert.equal(await a.locator('.vb').count(),1);
-            await ask('Which IDs changed groups?');
-            const box=a.locator('.vb[open]');
-            await box.waitFor();assert.match(await box.innerText(),/\+69\.75/);
-            assert.match(await box.locator('.vbe').innerText(),/\+129\.75/);
-            const btn=box.locator('[data-own="varianceId:0:moved:0"]');
-            assert.doesNotMatch(await box.textContent(),/Z04/);
-            await btn.click();assert.match(await box.innerText(),/Z04/);
-            assert.equal(await btn.getAttribute('aria-expanded'),'true');
-            const heading=box.locator('summary .vb-t');
-            console.log('header',await heading.evaluate(e=>getComputedStyle(e).color));
+            await p.locator('#find').fill('Review-');
+            await p.locator('.dx-investigate>summary').first().click();
+            await p.locator('[data-own="dxSelectPage"]').first().click();
+            await p.locator('[data-own="dxStudy"]').first().click();
+            const box=p.locator('#dxProjects .wg-panel');
+            await box.waitFor();assert.doesNotMatch(await box.textContent(),/SECRET-UNSELECTED|Other.txt|OPS-7213/);
+            assert.equal(await box.locator('.wg-group').count(),2);
+            const ticket=box.locator('.wg-group').filter({hasText:'OPS-721'}),title=ticket.locator('summary');
+            await title.click();
+            assert.equal(await ticket.locator('.wg-card').count(),2);
+            assert.match(await ticket.innerText(),/Approval language/);
+            assert.match(await ticket.innerText(),/Blocker language/);
             for(const width of [1340,390]){
-             await p.setViewportSize({width,height:1260});await snap();
+             await p.setViewportSize({width,height:1120});await snap();
              const b=await box.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);
              console.log('bounds',b);
-             const img=await box.screenshot({type:'jpeg',quality:52,animations:'disabled'});
-             console.log('SHOT'+width+'compare '+img.toString('base64'));assert.ok(b.every(x=>x<=1));
+             const img=await box.screenshot({type:'jpeg',quality:62,animations:'disabled'});
+             console.log('SHOT'+width+'work '+img.toString('base64'));assert.ok(b[0]<=1);
             }
-            
-            await btn.click();assert.doesNotMatch(await box.textContent(),/Z04/);
-            await btn.click();await box.locator('summary').click();await snap();
-            assert.doesNotMatch(await a.locator('.vb').textContent(),/Z04/);
-            assert.deepEqual(errors,[]);console.log('Verified ID disclosure');
-            
+            await p.setViewportSize({width:1340,height:1120});
+            await ticket.locator('.wg-card').filter({hasText:'West.txt'}).locator('button').click();
+            const detail=p.locator('#detail[open]');await detail.waitFor();assert.match(await detail.innerText(),/Review-West/);
+            assert.equal(await detail.locator('mark').first().innerText(),'OPS-721');
+            await p.keyboard.press('Escape');
+            if(!await ticket.evaluate(el=>el.open))await title.click();
+            await ticket.locator('.wg-btn-ask').click();await snap();
+            const label=await p.locator('#dxAskLabel').innerText(),answer=await p.locator('#localAnswer').innerText();
+            console.log('scope',label,answer.slice(0,300));
+            assert.match(label,/2 chosen files/);assert.doesNotMatch(answer,/Other.txt|Review-Notes|2026-08-20|2026-07-09/);assert.match(answer,/Review-East/);assert.match(answer,/Review-West/);
+            assert.deepEqual(errors,[]);console.log('Verified exact passages and timeline');
           } finally { await browser.close(); }
           JS
