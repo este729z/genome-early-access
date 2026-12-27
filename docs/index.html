@@ -2785,6 +2785,260 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
 @media(max-width:520px){.qc-sum{flex-direction:column}.qc-btn{flex-direction:column;align-items:flex-start}.qc-seq{flex-direction:column}}
 .ga .qc-sum::before{content:"▸"}.ga .qc[open] .qc-sum::before{content:"▾"}.ga .qc-counts{margin-left:auto}.ga .qc-sum{justify-content:flex-start}.ga .rt-row{color:var(--fg);text-align:left;line-height:1.35}.ga .rt-row[aria-pressed=true]{background:#1b4256}.ga .rt-row:hover{background:#163445}.ga .rt-sub{color:var(--m)}.ga .rt-list{margin:0;padding:0}.ga .rt-list li{margin:0}.ga [data-plot=relative]:not([hidden])~.ga-bars{display:none}
 
+.ga-area .ga-s{text-anchor:start}
+.ga-area .ga-e{text-anchor:end}
+.ga-area .ga-tick{font:500 11px var(--sans);fill:#b0c0c9;font-variant-numeric:tabular-nums}
+.ga-area .ga-unit{font-weight:600;fill:#a8bac4;letter-spacing:.04em}
+.ga-area .ga-date{fill:#daedf3}
+.ga-area .ga-val{font:600 12px var(--sans);fill:#effffc;font-variant-numeric:tabular-nums}
+.ga-area .ga-end{font:600 11px var(--sans);font-variant-numeric:tabular-nums;pointer-events:none}
+.ga-area .ga-gridline{fill:none;stroke:#35525d;stroke-dasharray:2 4}
+.ga-area .ga-base{stroke:#4f707c;stroke-dasharray:none}
+.ga-area .ga-guide{fill:none;stroke:#c2ede7;opacity:.22}
+.ga-area .ga-dot{fill:#effffc;stroke:#0d2633;stroke-width:1.5}
+.ga[data-ga-scope]{
+  color-scheme:dark;
+  --ga-bg:#16191c;
+  --ga-bg-raised:#1a1e22;
+  --ga-plot:#111316;
+  --ga-line:#2b3137;
+  --ga-line-soft:#22272c;
+  --ga-hover:#232930;
+  --ga-press:#1e3430;
+  --ga-press-line:#5fe3c64d;
+  --ga-track:#2a3036;
+  --ga-dim:#a3afb9;
+  --a:#5fe3c6;
+  --g:var(--ga-line);
+  --m:#a8b2ba;
+  --fg:#eef1f3;
+  color:var(--fg);
+  background:var(--ga-bg);
+  border:1px solid var(--ga-line);
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 #ffffff0a,0 10px 28px -20px #000a;
+  font-size:13px;
+  line-height:1.45;
+  font-feature-settings:"tnum" 1,"cv11" 1;
+  -webkit-font-smoothing:antialiased;
+}
+.ga[data-ga-scope] button{
+  border-radius:6px;
+  transition:background-color .12s ease,color .12s ease,box-shadow .12s ease,border-color .12s ease;
+}
+.ga[data-ga-scope] button:hover:not(:disabled){
+  background:var(--ga-hover);
+  color:var(--fg);
+}
+.ga[data-ga-scope] button:focus-visible,
+.ga[data-ga-scope] summary:focus-visible{
+  outline:2px solid var(--a);
+  outline-offset:-2px;
+  box-shadow:0 0 0 4px #5fe3c626;
+}
+.ga[data-ga-scope] button:disabled{opacity:.55}
+.ga[data-ga-scope] .ga-head{
+  padding:8px 14px;
+  gap:8px 12px;
+  background:var(--ga-bg-raised);
+}
+.ga[data-ga-scope] .ga-tabs{
+  gap:2px;
+  color:var(--m);
+  font-size:12.5px;
+}
+.ga[data-ga-scope] .ga-tabs button{
+  min-height:34px;
+  padding:5px 10px;
+  color:var(--m);
+  font-weight:500;
+  border:1px solid transparent;
+  white-space:normal;
+}
+.ga[data-ga-scope] .ga-tabs button[aria-pressed=true]{
+  background:var(--ga-press);
+  color:#8ff5dc;
+  font-weight:600;
+  border-color:var(--ga-press-line);
+  box-shadow:inset 0 -2px 0 var(--a);
+}
+.ga[data-ga-scope] .ga-tabs button[aria-pressed=true]:hover:not(:disabled){
+  background:#22403a;
+  color:#a9fbe7;
+}
+.ga[data-ga-scope] .ga-head>button,
+.ga[data-ga-scope] .ga-widget [data-expand]{
+  min-height:34px;
+  padding:5px 10px;
+  color:var(--m);
+  font-weight:500;
+  border:1px solid var(--ga-line);
+}
+.ga[data-ga-scope] .ga-head>button{color:var(--a)}
+.ga[data-ga-scope] .ga-head>button:hover:not(:disabled),
+.ga[data-ga-scope] .ga-widget [data-expand]:hover:not(:disabled){
+  border-color:#3a424a;
+  color:var(--fg);
+}
+.ga[data-ga-scope] .ga-kpis{border-top:1px solid var(--ga-line)}
+.ga[data-ga-scope] .ga-kpis>div,
+.ga[data-ga-scope] .ga-kpis>button{
+  padding:10px 16px;
+  color:var(--m);
+  font-size:12px;
+  font-weight:500;
+}
+.ga[data-ga-scope] .ga-kpis>*+*{border-left:1px solid var(--ga-line)}
+.ga[data-ga-scope] .ga-kpis strong{
+  font-size:clamp(22px,2.2vw,30px);
+  font-weight:600;
+  letter-spacing:-.028em;
+  line-height:1.15;
+  margin:6px 0 10px;
+}
+.ga[data-ga-scope] .ga-kpis small{color:var(--m)}
+.ga[data-ga-scope] details{border-top:1px solid var(--ga-line)}
+.ga[data-ga-scope] summary{
+  min-height:40px;
+  padding:9px 18px;
+  cursor:pointer;
+  font-weight:600;
+  transition:background-color .12s ease;
+}
+.ga[data-ga-scope] summary:hover{background:#1c2025}
+.ga[data-ga-scope] .ga-grid{border-top:1px solid var(--ga-line)}
+.ga[data-ga-scope] .ga-grid>div{
+  padding:16px 18px 18px;
+  gap:10px;
+}
+.ga[data-ga-scope] .ga-grid>div+div{border-left:1px solid var(--ga-line)}
+.ga[data-ga-scope] h2{
+  font:600 14px/1.35 var(--sans);
+  letter-spacing:-.01em;
+  gap:6px 12px;
+}
+.ga[data-ga-scope] h2 small{color:var(--ga-dim);font-weight:500}
+.ga[data-ga-scope] .ga-area{
+  background:var(--ga-plot);
+  border:1px solid var(--ga-line-soft);
+  border-radius:8px;
+}
+.ga[data-ga-scope] .ga-bars button{
+  min-height:34px;
+  padding:4px 6px;
+  gap:4px 10px;
+  border:1px solid transparent;
+  color:var(--m);
+  font-size:12.5px;
+}
+.ga[data-ga-scope] .ga-bars button span{
+  color:var(--fg);
+  font-weight:500;
+  white-space:normal;
+  overflow:visible;
+  text-overflow:clip;
+  overflow-wrap:anywhere;
+}
+.ga[data-ga-scope] .ga-bars span i{
+  width:8px;
+  height:8px;
+  border-radius:2px;
+  margin-right:7px;
+  vertical-align:.05em;
+}
+.ga[data-ga-scope] .ga-bars b{color:var(--fg);font-weight:600}
+.ga[data-ga-scope] .ga-bars b small{color:var(--ga-dim);font-weight:450}
+.ga[data-ga-scope] em{background:var(--ga-track);height:4px;border-radius:2px}
+.ga[data-ga-scope] .ga-bars button:hover:not(:disabled){border-color:var(--ga-line)}
+.ga[data-ga-scope] .ga-widget .ga-bars button[data-linked]{
+  background:var(--ga-press);
+  color:var(--fg);
+  border-color:var(--ga-press-line);
+  box-shadow:inset 3px 0 0 var(--a);
+}
+.ga[data-ga-scope] .ga-widget .ga-bars button[data-linked] span{color:#a9fbe7}
+.ga[data-ga-scope] .ga-widget[data-widget="demo-trend"]:has(:is([data-plot=area],[data-plot=line]):not([hidden])) .ga-bars{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));
+  gap:4px 8px;
+  padding-top:4px;
+  border-top:1px solid var(--ga-line-soft);
+}
+.ga[data-ga-scope] .ga-widget[data-widget="demo-trend"] .ga-bars button{
+  width:100%;
+  min-height:44px;
+  padding:4px 6px;
+  align-content:center;
+}
+.ga[data-ga-scope] .ga-widget[data-widget="demo-trend"] .ga-bars button b{padding-inline-start:15px}
+.ga[data-ga-scope] .ga-widget[data-widget="demo-mix"] .ga-bars button{padding-block:8px}
+.ga[data-ga-scope] .ga-list{scrollbar-color:#3d454d var(--ga-bg)}
+.ga[data-ga-scope] .ga-label{
+  background:var(--ga-bg-raised);
+  color:var(--ga-dim);
+  font-weight:500;
+  box-shadow:0 1px 0 var(--ga-line);
+}
+.ga[data-ga-scope] .ga-source{
+  min-height:44px;
+  border-top:1px solid var(--ga-line-soft);
+  border-radius:0;
+}
+.ga[data-ga-scope] .ga-source small{color:var(--ga-dim)}
+@media (max-width:1040px){
+  .ga[data-ga-scope] .ga-grid>div+div{border-left:0;border-top:1px solid var(--ga-line)}
+}
+@media (max-width:660px){
+  .ga[data-ga-scope] .ga-head{padding:10px 12px}
+  .ga[data-ga-scope] .ga-tabs button{min-height:36px;padding:7px 11px}
+  .ga[data-ga-scope] .ga-kpis>div,
+  .ga[data-ga-scope] .ga-kpis>button{padding:12px 14px}
+  .ga[data-ga-scope] .ga-kpis>:nth-child(odd){border-left:0}
+  .ga[data-ga-scope] .ga-kpis>:nth-child(n+3){border-top:1px solid var(--ga-line)}
+  .ga[data-ga-scope] .ga-grid>div{padding:14px 12px}
+  .ga[data-ga-scope] summary{padding:10px 12px}
+  .ga[data-ga-scope] .ga-source{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:4px 12px;
+    padding:10px 12px;
+    text-align:left;
+  }
+  .ga[data-ga-scope] .ga-source>:nth-child(2),
+  .ga[data-ga-scope] .ga-source>:nth-child(5){display:block}
+  .ga[data-ga-scope] .ga-source>:first-child{grid-column:1/-1}
+  .ga[data-ga-scope] .ga-source span{white-space:normal;overflow-wrap:anywhere}
+  .ga[data-ga-scope] .ga-source svg{justify-self:start}
+}
+@media (max-width:420px){
+  .ga[data-ga-scope] .ga-tabs button{flex:1 1 auto;text-align:center}
+  .ga[data-ga-scope] .ga-kpis strong{font-size:22px}
+}
+@container (max-width:420px){
+  .ga[data-ga-scope] .ga-widget[data-widget="demo-trend"]:has(:is([data-plot=area],[data-plot=line]):not([hidden])) .ga-bars{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@container (max-width:260px){
+  .ga[data-ga-scope] .ga-widget[data-widget="demo-trend"]:has(:is([data-plot=area],[data-plot=line]):not([hidden])) .ga-bars{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media (pointer:coarse){
+  .ga[data-ga-scope] .ga-tabs button,
+  .ga[data-ga-scope] .ga-head>button,
+  .ga[data-ga-scope] .ga-widget [data-expand],
+  .ga[data-ga-scope] .ga-bars button,
+  .ga[data-ga-scope] summary{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ga[data-ga-scope] button,
+  .ga[data-ga-scope] summary{transition:none}
+}
+@media (forced-colors:active){
+  .ga[data-ga-scope] .ga-tabs button[aria-pressed=true],
+  .ga[data-ga-scope] .ga-widget .ga-bars button[data-linked]{outline:2px solid CanvasText;outline-offset:-2px}
+}
+
 .wo{--wo-fg:#1c2430;--wo-mu:#5b6676;--wo-bd:#d7dde5;--wo-bg:#fff;--wo-hv:#f3f6fa;--wo-trk:#e4e8ee;--wo-bar:#7d93b2;--wo-ov:#c2410c;--wo-fc:#2563eb;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--wo-fg);min-width:0;max-width:620px}
 html[data-theme=dark] .wo,body[data-theme=dark] .wo{--wo-fg:#e6ebf2;--wo-mu:#9aa6b6;--wo-bd:#2e3846;--wo-bg:#161c25;--wo-hv:#1e2632;--wo-trk:#2a3340;--wo-bar:#6f87a8;--wo-ov:#fb923c;--wo-fc:#60a5fa}
 .wo-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -16853,29 +17107,45 @@ function* jsonRecordSpans(file,stats){
 }
 
 function gapQuery(question) {
-  if (typeof question !== 'string') return null;
-  const q = question.trim(), lits = scanLiterals(q);
-  if (!lits || lits.length !== 2) return null;
-  const [x, y] = lits, a = x.value, b = y.value;
-  if (!a.trim() || !b.trim() || passageKey(a) === passageKey(b)) return null;
-  const pre = q.slice(0, x.index), mid = q.slice(x.end, y.index), post = q.slice(y.end);
-  const p = /^\s*(?:please\s+)?(?:(find)|show\s+files\s+containing|which\s+(of\s+(?:these|those)\s+)?files\s+mention)\s*$/i.exec(pre);
-  const m = /^\s*(?:but\s+not|(without)|but\s+(?:do\s+not|don['’]t)\s+mention)\s*$/i.exec(mid);
-  const s = /^\s*((?:in|within|among)\s+(?:these|those)\s+(?:files|results|documents))?\s*[?.!]?\s*$/i.exec(post);
-  if (!p || !m || !s) return null;
+  if(typeof question!=='string')return null;
+  const q=question.trim(),lits=scanLiterals(q);
+  if(!lits||lits.length<2||lits.length>6)return null;
+  const terms=lits.map(x=>x.value);
+  if(terms.some(t=>!t.trim())||new Set(terms.map(passageKey)).size!==terms.length)return null;
+  const prefix=q.slice(0,lits[0].index).trim().replace(/\s+/g,' ');
+  const lead=/^(?:please )?(?:find|(?:find|show(?: me)?|list) (?:all )?(?:files|documents) (?:containing|mentioning|that (?:mention|contain))|(?:which|what) (of (?:these|those) )?(?:files|documents) (?:mention|contain))$/i.exec(prefix);
+  const suffix=/^\s*((?:in|within|among)\s+(?:these|those)\s+(?:files|results|documents))?\s*[?.!]?\s*$/i.exec(q.slice(lits.at(-1).end));
+  if(!lead||!suffix||(lead[1]&&suffix[1]))return null;
+  const joins=lits.slice(1).map((t,i)=>q.slice(lits[i].end,t.index).trim().toLowerCase().replace(/\s+/g,' '));
+  if(terms.length===2){
+    if(!/^(?:but not|without|but (?:do not|don['’]t) (?:mention|contain))$/.test(joins[0]))return null;
+    if(/(?:mention|contain)$/.test(joins[0])&&!/(?:mention|contain)$/.test(prefix.toLowerCase()))return null;
+  }else{
+    // Require an explicit missing-item condition. "A but not B or C" is ambiguous.
+    if(!/^(?:(?:but (?:are )?|and (?:are )?)?missing (?:any|at least one) of|but lack (?:any|at least one) of)$/.test(joins[0]))return null;
+    const rest=joins.slice(1);
+    if(!rest.every(s=>s==='and')&&!(rest.slice(0,-1).every(s=>s===',')&&/^(?:, ?)?and$/.test(rest.at(-1))))return null;
+  }
+  return {terms,gap:true,scoped:!!(lead[1]||suffix[1])};
+}
 
-  if (/mention\s*$/i.test(mid) && !/mention\s*$/i.test(pre)) return null;
-  if (p[2] && s[1]) return null;                         // duplicate scope
-  return { terms: [a, b], gap: true, scoped: !!(p[2] || s[1]) };
+function completeGapSpans(spans,text){
+  if(spans==null)return true;
+  if(!Array.isArray(spans))return false;
+  if(!spans.length)return true;
+  let pos=0;
+  for(const span of spans){
+    if(!eligiblePassageSpan(span)||span.start<pos||span.end>text.length||/\S/.test(text.slice(pos,span.start)))return false;
+    pos=span.end;
+  }
+  return !/\S/.test(text.slice(pos));
 }
 
 function gapAnswer(query, files, phraseAnswer) {
-  const t = query && query.gap === true && Array.isArray(query.terms) ? query.terms : null;
-  if (!t || t.length !== 2 || !Array.isArray(files) || typeof phraseAnswer !== 'function') return null;
-  const [A, B] = t;
-  if (typeof A !== 'string' || typeof B !== 'string' || !A.trim() || !B.trim() ||
-      passageKey(A) === passageKey(B)) return null;
-
+  const t=query?.gap===true&&Array.isArray(query.terms)?query.terms:null;
+  if(!t||t.length<2||t.length>6||!Array.isArray(files)||typeof phraseAnswer!=='function')return null;
+  if(t.some(term=>typeof term!=='string'||!term.trim())||new Set(t.map(passageKey)).size!==t.length)return null;
+  const [A,B]=t,checks=t.slice(1),multi=t.length>2;
   const res=phraseAnswer({terms:t,all:false,textOnly:true}, files);
   const byId=new Map(res.rows.map(row=>[row.hits[0]?.id,row]));
   const isInt = n => Number.isInteger(n) && n >= 0;
@@ -16883,7 +17153,7 @@ function gapAnswer(query, files, phraseAnswer) {
 
   const validHit = (h, f, text, masks) =>
     h && h.id === f.id && !h.pathOnly &&
-    (h.phrase === A || h.phrase === B) &&
+    t.includes(h.phrase) &&
     isInt(h.start) && isInt(h.end) && h.start < h.end && h.end <= text.length &&
     typeof h.raw === 'string' && text.slice(h.start, h.end) === h.raw &&
     (f.searchText??text).slice(h.start,h.end)===h.raw &&
@@ -16895,16 +17165,22 @@ function gapAnswer(query, files, phraseAnswer) {
     const ok = f && typeof f.text === 'string' && f.file && typeof f.file.name === 'string';
     const text = ok ? f.text : '';
     const masks = ok ? maskedSpans(f) : [];
-    const complete = ok && f.coverage === 'full' && text.length>0 && (f.searchText??text)===text && masks.length === 0;
+    const complete = ok && f.coverage === 'full' && text.length>0 && (f.searchText??text)===text &&
+      masks.length === 0 && completeGapSpans(f.spans,text);
     const row = byId.get(f.id);
     const hits = ok && row && Array.isArray(row.hits)
       ? row.hits.filter(h => validHit(h, f, text, masks)) : [];
     const hasA = hits.some(h => h.phrase === A);
-    const hasB = hits.some(h => h.phrase === B);
+    const missing=checks.filter(term=>!hits.some(h=>h.phrase===term));
     const name = ok ? f.file.name : String(f && f.file && f.file.name || '');
 
     if (!hasA) { complete ? out.noAnchor++ : out.unknown++; return; }
-    if (hasB) {
+    if(multi){
+      const list=missing.map(term=>'“'+term+'”').join(', ');
+      if(!missing.length)out.both.push({title:name,reason:'All '+t.length+' phrases found in extracted text',hits});
+      else if(complete)out.rows.push({title:name,reason:'Not found in extracted text · '+list,hits});
+      else out.review.push({title:name,reason:'Check the remaining text for '+list,hits});
+    }else if (!missing.length) {
       out.both.push({ title: name, reason: `Mentions "${A}" and "${B}" in extracted text`, hits });
     } else if (complete) {
       out.rows.push({ title: name, reason: `“${B}” not found in extracted text`,
@@ -16916,11 +17192,11 @@ function gapAnswer(query, files, phraseAnswer) {
   });
 
   return {
-    title: 'Second phrase not found in '+out.rows.length+' fully searched '+(out.rows.length===1?'file':'files'),
+    title: (multi?'Missing at least one requested phrase in ':'Second phrase not found in ')+out.rows.length+' fully searched '+(out.rows.length===1?'file':'files'),
     next:'Only searchable text counts. Check the original before relying on a missing phrase.',
     rows: out.rows,
     gaps: {
-      sources:new Set(files), terms: [A, B], gaps:out.rows, active:"gaps",
+      sources:new Set(files), terms: t.slice(), gaps:out.rows, active:"gaps",
       review: out.review,
       both: out.both,
       noAnchor: out.noAnchor,
@@ -16934,7 +17210,8 @@ function selectGapView(answer,active){
  const groups=answer?.gaps;
  if(!groups||!['gaps','review','both'].includes(active))return;
  answer.rows=groups[active];groups.active=active;
- answer.title=active==='both'?'Both phrases found':active==='review'?'Incomplete text to review':'Second phrase not found in '+answer.rows.length+' fully searched '+(answer.rows.length===1?'file':'files');
+ const multi=groups.terms.length>2;
+ answer.title=active==='both'?(multi?'All phrases found':'Both phrases found'):active==='review'?'Incomplete text to review':(multi?'Missing at least one requested phrase in ':'Second phrase not found in ')+answer.rows.length+' fully searched '+(answer.rows.length===1?'file':'files');
 }
 function scanLiterals(text) {
   const PAIRS = {'『':'』','„':'”',
@@ -19115,7 +19392,7 @@ function occurrenceRail(row, index, file, esc) {
 
 function gapSummary(gaps, active, esc) {
   const g = gaps || {};
-  const [a, b] = (g.terms || []).map(String);
+  const [a, b] = (g.terms || []).map(String),multi=g.terms?.length>2;
   const n = v => Math.max(0, Number(v) || 0);
   const review = n(g.review && g.review.length);
   const both = n(g.both && g.both.length);
@@ -19123,9 +19400,9 @@ function gapSummary(gaps, active, esc) {
   const gap = Math.max(0, total - review - both - noAnchor - unknown);
   const files = c => c + (c === 1 ? ' file' : ' files');
   const views = [
-    ['gaps', gap, 'Second phrase not found'],
+    ['gaps', gap, multi?'Missing phrases':'Second phrase not found'],
     ['review', review, 'Incomplete text'],
-    ['both', both, 'Both found']
+    ['both', both, multi?'All found':'Both found']
   ];
   const btns = views.map(([key, count, label]) =>
     `<button type="button" class="gap-btn" data-own="gapView:${esc(key)}"` +
@@ -19138,7 +19415,7 @@ function gapSummary(gaps, active, esc) {
   return `<div class="gap-sum">` +
     `<div role="group" aria-label="${esc(`Filter ${files(total)} checked`)}" class="gap-btns">${btns}</div>` +
     (notes.length ? `<p class="gap-note">${esc(notes.join(' '))}</p>` : '') +
-    `<p class="gap-note">${esc(`Text only · First phrase “${a}” · Second phrase “${b}”`)}</p>` +
+    `<p class="gap-note">${esc(multi?`In files mentioning “${a}” · Check for ${g.terms.slice(1).map(t=>`“${t}”`).join(", ")}`:`Text only · First phrase “${a}” · Second phrase “${b}”`)}</p>` +
     `</div>`;
 }
 
@@ -22136,7 +22413,7 @@ function pinList(){
  const activeIds=new Set(items.map(f=>f.id));
  return [...pinnedQuestions.values()].map(entry=>({...entry,
   missing:[...new Set(entry.ids.concat(entry.routeIds||[]))].filter(id=>!activeIds.has(id)).length,
-  scopeLabel:(entry.routeIds?'Selections '+entry.routeIds.join(' ↔ ')+' · ':'')+(entry.focused?'Focused link check · ':'')+(entry.gap?({gaps:'Missing phrase',both:'Both found',review:'Incomplete text'})[entry.gap]+' · ':'')+(entry.nearby?'Together in one passage · ':entry.proof?({text:'Text matches',mixed:'Text and path',path:'Path only'})[entry.proof]+' · ':'')+(entry.focus!=null?'Original file · '+(items.find(f=>f.id===entry.focus)?.path||'removed'):
+  scopeLabel:(entry.routeIds?'Selections '+entry.routeIds.join(' ↔ ')+' · ':'')+(entry.focused?'Focused link check · ':'')+(entry.gap?({gaps:'Missing text',both:'All phrases found',review:'Incomplete text'})[entry.gap]+' · ':'')+(entry.nearby?'Together in one passage · ':entry.proof?({text:'Text matches',mixed:'Text and path',path:'Path only'})[entry.proof]+' · ':'')+(entry.focus!=null?'Original file · '+(items.find(f=>f.id===entry.focus)?.path||'removed'):
    entry.prior?entry.ids.length+' original locations'+(entry.prior.question?' · '+entry.prior.question:''):'All files in this workspace, including later additions')
  }));
 }
@@ -42491,7 +42768,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
    const g=answered.gaps;
    if(session||answered.events!==events||answered.question!==personalQuestion||!g.sources.has(f)||previousScope&&!previousScope.ids.has(f.id))return;
    const fresh=gapAnswer({gap:true,terms:g.terms},[f],phraseAnswer)?.gaps[g.active]?.[0];
-   if(!fresh||!row.hits.every((old,i)=>{const now=fresh.hits[i];return now&&old.raw===now.raw&&old.start===now.start&&old.end===now.end}))return;
+   if(!fresh||fresh.hits.length!==row.hits.length||!row.hits.every((old,i)=>{const now=fresh.hits[i];return now&&old.phrase===now.phrase&&old.raw===now.raw&&old.start===now.start&&old.end===now.end}))return;
    return openFile(f,hit,undefined,previousScope?.ids??new Set([...g.sources].map(file=>file.id)));
   }
   if(row.kind==='dateConflict'&&((previousScope&&!previousScope.ids.has(hit.id))||!dateIndex||inspector||answered.events!==events||answered.question!==personalQuestion||hit.raw!=null&&(f.text.slice(hit.start,hit.end)!==hit.raw||(f.searchText??f.text).slice(hit.start,hit.end)!==hit.raw)))return;
@@ -44443,6 +44720,65 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = { growthBySource, growthPanel, growthPace };
 }
 
+function storagePlots(series,dates,totals,colors,esc){
+ const L=44,R=388,T=28,B=164,W=R-L,H=B-T,n=dates.length,VB='0 0 432 192';
+ const fmt=v=>String(Math.round(v*100)/100);
+ const scale=max=>{
+  const m=Math.max(max,1),raw=m/4,mag=10**Math.floor(Math.log10(raw)),r=raw/mag;
+  const step=(r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*mag,top=Math.ceil(m/step-1e-9)*step,ticks=[];
+  for(let i=0;i*step<=top+1e-9;i++)ticks.push(+(i*step).toFixed(6));
+  return{top,ticks,y:v=>+(B-H*v/top).toFixed(2)};
+ };
+ const x=i=>+(n>1?L+i*W/(n-1):(L+R)/2).toFixed(2);
+ const anchor=i=>n<2?'':i===0?' ga-s':i===n-1?' ga-e':'';
+ const span=(i,len)=>{const w=len*7,c=x(i);return n<2?[c-w/2,c+w/2]:i===0?[c,c+w]:i===n-1?[c-w,c]:[c-w/2,c+w/2]};
+ const pick=texts=>{
+  for(let k=1;k<=Math.max(n,1);k++){
+   const idx=[];for(let i=n-1;i>=0;i-=k)idx.unshift(i);
+   if(idx.every((i,m)=>!m||span(idx[m-1],texts[idx[m-1]].length)[1]+8<=span(i,texts[i].length)[0]))return new Set(idx);
+  }
+  return new Set([n-1]);
+ };
+ const dateSet=pick(dates.map(String));
+ const axis=s=>s.ticks.map(t=>'<path class="ga-gridline'+(t?'':' ga-base')+'" d="M'+L+' '+s.y(t)+'H'+R+'" pointer-events="none"/><text class="ga-tick ga-e" x="'+(L-8)+'" y="'+(s.y(t)+4)+'">'+fmt(t)+'</text>').join('')+
+  '<text class="ga-tick ga-unit ga-e" x="'+(L-8)+'" y="16">TB</text>'+
+  dates.map((d,i)=>dateSet.has(i)?'<text class="ga-date'+anchor(i)+'" x="'+x(i)+'" y="184">'+esc(d)+'</text>':'').join('');
+ const guides=dates.map((_,i)=>'<path class="ga-guide" d="M'+x(i)+' '+T+'V'+B+'" pointer-events="none"/>').join('');
+
+ const ts=scale(Math.max(0,...totals));
+ const stack=dates.map(()=>0);
+ const layers=series.map((p,j)=>{
+  const floor=stack.map((v,i)=>x(i)+','+ts.y(v));
+  const ceiling=p.values.map((v,i)=>{stack[i]+=v;return x(i)+','+ts.y(stack[i])});
+  return '<polygon data-mark="'+j+'" points="'+floor.concat(ceiling.reverse()).join(' ')+'" fill="'+colors[j%colors.length]+'" fill-opacity=".73" stroke="#13191f" stroke-width="1"><title>'+esc(p.name)+' · '+p.values.join(' / ')+' TB</title></polygon>';
+ }).join('');
+ const totalText=totals.map(v=>fmt(v)+' TB'),totalSet=pick(totalText);
+ const markers=totals.map((v,i)=>'<g pointer-events="none"><circle class="ga-dot" cx="'+x(i)+'" cy="'+ts.y(v)+'" r="3.5"/>'+
+  (totalSet.has(i)?'<text class="ga-val'+anchor(i)+'" x="'+x(i)+'" y="16">'+totalText[i]+'</text>':'')+'</g>').join('');
+ const trend='<svg class="ga-area" viewBox="'+VB+'" aria-label="Storage by snapshot. '+esc(dates.map((d,i)=>d+' '+totalText[i]).join(', '))+'" role="img">'+axis(ts)+layers+guides+markers+'</svg>';
+
+ const peak=Math.max(1,...series.flatMap(p=>p.values));
+ const ls=scale(peak);
+ const ends={};
+ if(n){
+  const gap=13,items=series.map((p,j)=>({j,v:p.values[n-1],y:ls.y(p.values[n-1])})).sort((a,b)=>a.y-b.y);
+  if(items.length*gap<=H+gap){
+   items.forEach((it,i)=>{it.ly=Math.max(it.y,i?items[i-1].ly+gap:T)});
+   for(let i=items.length-1;i>=0;i--)items[i].ly=Math.max(T,Math.min(items[i].ly,i===items.length-1?B:items[i+1].ly-gap));
+   items.forEach(it=>{ends[it.j]='<text class="ga-end ga-s" x="'+(R+8)+'" y="'+(+(it.ly+4).toFixed(2))+'" style="fill:'+colors[it.j%colors.length]+'">'+fmt(it.v)+'</text>'});
+  }
+ }
+ const lines='<svg class="ga-area" viewBox="'+VB+'" aria-label="Storage in TB by series and snapshot" role="img">'+axis(ls)+guides+
+  series.map((p,j)=>'<g data-mark="'+j+'" fill="'+colors[j%colors.length]+'"><title>'+esc(p.name)+' · '+p.values.join(' / ')+' TB</title>'+
+   '<polyline fill="none" stroke="'+colors[j%colors.length]+'" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" points="'+p.values.map((v,i)=>x(i)+','+ls.y(v)).join(' ')+'"/>'+
+   p.values.map((v,i)=>'<circle data-snapshot="'+i+'" cx="'+x(i)+'" cy="'+ls.y(v)+'" r="4" stroke="#0d2633" stroke-width="1.5"><title>'+esc(p.name+' · '+dates[i]+' · '+v+' TB')+'</title></circle>').join('')+
+   (ends[j]||'')+'</g>').join('')+'</svg>';
+
+ return{trend,lines,peak};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={storagePlots};
+
+const demoPlots=typeof module!=='undefined'&&module.exports?require('../views/storage-plots.js').storagePlots:storagePlots;
 const demoCharts=typeof module!=='undefined'&&module.exports?require('../views/analytics.js'):GenomeCharts;
 // Compare each source with its own allocation. Work in scaled units so
 // threshold tests don't depend on rounded, displayed monthly rates.
@@ -44756,24 +45092,8 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3,order='fill',t
  const used=totals[2];
  const sign=n=>n>0?'+'+n:String(n);
  const series=trendSeries(data,dates,department,names,ids);
- const max=Math.max(1,...totals)*1.14;
- const y=n=>+(158-142*n/max).toFixed(2),x=i=>44+i*173;
- const stack=[0,0,0];
- const layers=series.map((p,j)=>{
-  const points=stack.map((n,i)=>x(i)+','+y(n));
-  const ceiling=p.values.map((v,i)=>{stack[i]+=v;return x(i)+','+y(stack[i])});
-  return '<polygon data-mark="'+j+'" points="'+points.concat(ceiling.reverse()).join(' ')+'" fill="'+colors[j%8]+'" fill-opacity=".73" stroke="#0d2633" stroke-width="1"><title>'+esc(p.name)+' · '+p.values.join(' / ')+' TB</title></polygon>';
- }).join('');
- const trend='<svg class="ga-area" viewBox="0 0 432 191" aria-label="Storage in TB by snapshot" role="img">'+[0,.25,.5,.75,1].map(n=>'<path d="M44 '+y(n*max)+'h346" pointer-events="none" stroke="#35525d" stroke-dasharray="3 4"/>').join('')+layers+
- totals.map((v,i)=>'<g pointer-events="none"><path d="M'+x(i)+' 14V158" stroke="#c2ede7" opacity=".32"/><circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="#effffc"/><text x="'+x(i)+'" y="'+(y(v)-10)+'">'+v+' TB</text><text x="'+x(i)+'" y="180">'+esc(dates[i])+'</text></g>').join('')+'</svg>';
+ const {trend,lines,peak}=demoPlots(series,dates,totals,colors,esc);
  const select=p=>department<0?'data-ga-dept="'+p.id+'"':'data-to="source-'+p.id+'"';
- const peak=Math.max(1,...series.flatMap(p=>p.values));
- const lineY=v=>158-132*v/peak;
- const lines='<svg class="ga-area" viewBox="0 0 432 191" aria-hidden="true">'+
-  dates.map((d,i)=>'<text x="'+x(i)+'" y="180">'+esc(d)+'</text>').join('')+
-  [0,.5,1].map(t=>'<path d="M44 '+lineY(peak*t)+'h346" stroke="#35525d"/><text x="20" y="'+(lineY(peak*t)+4)+'">'+(peak*t)+'</text>').join('')+
-  series.map((p,j)=>'<g data-mark="'+j+'" fill="'+colors[j%8]+'"><title>'+esc(p.name)+' · '+p.values.join(' / ')+' TB</title><polyline fill="none" stroke="'+colors[j%8]+'" stroke-width="3" points="'+p.values.map((v,i)=>x(i)+','+lineY(v)).join(' ')+'"/>'+
-   p.values.map((v,i)=>'<circle data-snapshot="'+i+'" cx="'+x(i)+'" cy="'+lineY(v)+'" r="5"><title>'+esc(p.name+' · '+dates[i]+' · '+v+' TB')+'</title></circle>').join('')+'</g>').join('')+'</svg>';
  const heat='<div class="ga-timeheat"><span>TB</span>'+dates.map(d=>'<span>'+esc(d)+'</span>').join('')+
   series.map((p,i)=>'<strong>'+esc(p.name)+'</strong>'+p.values.map((v,k)=>'<button type="button" data-mark="'+i+'" data-snapshot="'+k+'" aria-pressed="false" aria-label="'+esc(p.name+' · '+dates[k]+' · '+v+' TB')+'" style="--intensity:'+(0.08+.76*Math.sqrt(v/peak)).toFixed(3)+'">'+v+'</button>').join('')).join('')+'</div>';
  const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat],['relative','Growth %',relativeTrend(series,dates,period,colors,esc)]],'<div class="ga-snapshot" aria-live="polite" hidden></div>'+bars(series,p=>p+' TB',select,p=>sign(p.value-p.values[period])+' TB'));
@@ -46964,7 +47284,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workspace-search-165';
+  const expectedRelease = 'storage-evidence-166';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
