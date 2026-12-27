@@ -14794,6 +14794,53 @@ function investigatePhrasePair(action){
  investigateSelection({ids,selected:true,question:personalQuestion},q);
 }
 
+function questionEvidence(q,files){
+if(typeof q!='string'||!Array.isArray(files))return null;q=q.trim();if(/\b(?:smallest|largest|biggest|oldest|newest|folder|bucket|median|scoped|these|those|them|under|over|above|below|sorted|excluding)\b/i.test(q)||/[『「]/u.test(q))return null;
+if(!q||q.length>300||/["“”«»„]|(^|\s)['‘][^'’]+['’](?=[\s?.!,]|$)/.test(q)||/[<>=≠≤≥]|\b(not|no|never|without|except|exclud\w*|none|neither|nor|\w+n['’]t|cannot|more|less|fewer|most|least|greater|higher|lower|than|versus|vs|compar\w*|difference|between|before|after|since|until|only|all|every|count|many|much|total|sum|average|filter\w*|top)\b/i.test(q))return null;
+const SW=new Set('a an the of to in on at by for from with and or is are was were be been being do does did has have had who whom whose what which when where why how i me my we our us you your it its this that these those there here can could would should will shall may might must please tell show find give about any some get got'.split(' ')),
+WR=/[\p{L}\p{N}]+(?:['’]\p{L}+)?/gu,
+BR=/(?<!(?:^|[\s(])\p{Lu}|\b(?:Mr|Mrs|Ms|Dr|St|vs|etc|e\.g|i\.e))[.!?]+(?=\s|$)|\n+/gu,
+st=w=>{w=w.toLowerCase().replace(/['’]s$/,'');if(/\d/.test(w))return w;const n=w.length;if(n>4&&w.endsWith('ies'))return w.slice(0,-3)+'y';for(const x of['ing','ed','es','al','s','e'])if(w.endsWith(x)&&n-x.length>=4&&!(x=='s'&&w.endsWith('ss')))return w.slice(0,-x.length);return w},
+ed1=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>1)return false;let i=0;while(i<m&&i<n&&a[i]==b[i])i++;if(m==n)return a.slice(i+1)==b.slice(i+1)||a[i]==b[i+1]&&a[i+1]==b[i]&&a.slice(i+2)==b.slice(i+2);return m>n?a.slice(i+1)==b.slice(i):a.slice(i)==b.slice(i+1)},
+elig=typeof eligiblePassageSpan=='function'?eligiblePassageSpan:s=>!s.hidden&&!s.masked&&!/^generated$/i.test(s.label),
+T=[],seen=new Set(),QL=240;
+for(const w of q.match(WR)||[]){const l=w.toLowerCase().replace(/['’]s$/,''),s=st(w),d=/\d/.test(s);if(SW.has(l)||l.length<2&&!d||seen.has(s))continue;seen.add(s);T.push({w,s,d,fz:!d&&s.length>=5&&l.length>=6})}
+if(!T.length||T.length>12)return null;
+const W=T.reduce((a,t)=>a+(t.d?1.5:1),0),need=Math.min(2,T.length);
+let bud=2e6,lim=files.length>400,rows=[];
+for(const f of files.slice(0,400)){
+if(!f||!f.text||f.coverage==='name'||f.coverage==='unreadable'||f.searchText!=null&&(typeof f.searchText!=='string'||f.searchText.length!==f.text.length)){lim=true;continue}if(bud<=0){lim=true;break}
+const t=String(f.text||''),L=t.length,src=typeof f.searchText=='string'&&f.searchText.length==L?f.searchText:t,sp=Array.isArray(f.spans)&&f.spans.length?f.spans:null,c=f.coverage;
+let fl=c!=null&&c!==1&&c!==true&&c!='full'&&c!='complete',R=[],best=null,cap=Math.min(2e5,bud);
+if(sp){if(sp.length>10000){lim=true;continue}const bl=sp.filter(s=>s&&!elig(s));if(bl.length>100){lim=true;continue}for(const s of sp){if(!s||s.hidden||s.masked||!elig(s))continue;let g=[[Math.max(0,s.start|0),Math.min(L,s.end|0)]];for(const k of bl)g=g.flatMap(([x,y])=>k.end<=x||k.start>=y?[[x,y]]:[[x,Math.min(y,k.start)],[Math.max(x,k.end),y]]).filter(([x,y])=>y>x);R.push(...g.filter(([x,y])=>y>x))}}else R=[[0,L]];
+for(const[a,b0]of R){
+if(cap<=0){fl=true;break}const b=Math.min(b0,a+cap);if(b<b0)fl=true;cap-=b-a;bud-=b-a;
+const seg=src.slice(a,b),S0=[];let p=0,m;BR.lastIndex=0;
+while((m=BR.exec(seg))){S0.push([p,m.index+m[0].length]);p=BR.lastIndex}if(p<seg.length)S0.push([p,seg.length]);
+for(const[x,y]of S0){
+const h=[],ss=seg.slice(x,y);WR.lastIndex=0;
+while((m=WR.exec(ss))){const s=st(m[0]);let k=T.findIndex(e=>e.s==s),z=0;if(k<0&&s.length>=5&&!/\d/.test(s)){k=T.findIndex(e=>e.fz&&e.s[0]==s[0]&&ed1(s,e.s));z=1}if(k>=0){const o=a+x+m.index;h.push([k,o,o+m[0].length,z])}}
+if(!h.length)continue;
+const K=new Set(h.map(e=>e[0]));let cov=0;K.forEach(k=>cov+=T[k].d?1.5:1);cov/=W;
+if(K.size<need||cov<.5||T.some((e,i)=>e.d&&!K.has(i)))continue;
+let wa=h[0][1],wb=h[h.length-1][2],cn=new Map(),j=0,hv=0;
+for(let i=0;i<h.length;i++){const ki=h[i][0];cn.set(ki,(cn.get(ki)||0)+1);if(cn.get(ki)==1)hv++;while(hv==K.size){if(h[i][2]-h[j][1]<wb-wa){wa=h[j][1];wb=h[i][2]}const v=cn.get(h[j][0])-1;cn.set(h[j][0],v);if(!v)hv--;j++}}
+if(wb-wa>QL)continue;
+const fz=[...K].some(k=>!h.some(e=>e[0]==k&&!e[3])),sc=cov*100-(fz?15:0)-(wb-wa)/30;
+if(best&&sc<=best.sc)continue;
+const S=a+x,E=a+y;let qa=S,qb=E;
+if(E-S>QL){qa=Math.max(S,wa-((QL-(wb-wa))/2|0));qb=Math.min(E,qa+QL);qa=Math.max(S,Math.min(qa,qb-QL));let i=t.indexOf(' ',qa);if(qa>S&&i>=0&&i<wa)qa=i+1;i=t.lastIndexOf(' ',qb);if(qb<E&&i>=wb)qb=i}
+while(qa<qb&&/\s/.test(t[qa]))qa++;while(qb>qa&&/\s/.test(t[qb-1]))qb--;
+if(t.slice(qa,qb)!==src.slice(qa,qb)){lim=true;continue}
+best={sc,cov,fz,K,qa,qb}}}
+if(fl)lim=true;
+if(best){const g=!best.fz&&(best.cov==1||T.length>3&&best.cov>=.75);
+rows.push({sc:best.sc,g,title:String(f.file?.name||f.path||f.id),reason:'“'+t.slice(best.qa,best.qb)+'” · '+(g?'Relevant passage':'Weak match')+': matches '+[...best.K].map(k=>T[k].w).join(', ')+' ('+best.K.size+' of '+T.length+' terms'+(best.fz?', approximate spelling':'')+')'+(fl?'; file only partly searched':''),hits:[{id:f.id,start:best.qa,end:best.qb,raw:t.slice(best.qa,best.qb)}]})}}
+rows.sort((a,b)=>b.sc-a.sc);rows=rows.slice(0,8);
+return{title:rows.length?(rows.some(r=>r.g)?'Relevant passages':'Weak matches only'):'No matching passages',next:(rows.length?'Open a passage to check the context. Keyword matches alone cannot confirm an answer.':'No visible passage covers enough of the question terms; try other keywords.')+(lim?' Search coverage was limited; some text was not searched.':''),rows:rows.map(({title,reason,hits})=>({title,reason,hits}))}}
+
+if(typeof module!=='undefined'&&module.exports)module.exports.questionEvidence=questionEvidence;
+
 function phrasePairsView(pairs, terms, esc, alternatives=false) {
   if (!Array.isArray(pairs) || !Array.isArray(terms)) return '';
   const valid = pairs.filter(p => p && Number.isInteger(p.i) && Number.isInteger(p.j) &&
@@ -16077,6 +16124,92 @@ function resultFilterQuestion({from='',through='',minimum='',maximum='',unit='MB
  return spec?.scoped&&!spec.invalid?{query}:{error:'Check the dates and size.'};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={measuredQuery,parseSizeQuery,modifiedStamp,modificationQuery,resultFilterQuestion};
+
+function fileMetricRequest(text){
+ if(typeof text!=='string'||text.length>320)return null;
+ let q=text.trim().replace(/[?!.]+$/,'').trim();
+ const folder=/\s+(?:in|under) (?:the )?folder (?:"([^"]+)"|“([^”]+)”|'([^']+)')$/i.exec(q);
+ const prefix=folder?(folder[1]??folder[2]??folder[3]):null;
+ if(folder)q=q.slice(0,folder.index);
+ if(prefix!==null&&!prefix.trim())return null;
+ q=q.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').replace(/^(what|which)'s /,'$1 is ');
+ if(/^(?:how many|average|median|total|size|how many do i have)$/i.test(q))return null;
+ const scoped=/^which ones (?:are|were) /.test(q)||/ (?:of|in|among|from) (?:these|those)(?: files| results)?$/.test(q)||/^which of (?:these|those)(?: files)? /.test(q);
+ q=q.replace(/ (?:of|in|among|from) (?:these|those)(?: files| results)?$/,'').replace(/^which of (?:these|those)(?: files)? /,'which file ').replace(/ (?:in|of|across|from) (?:all )?(?:(?:the|my|this) )?(?:workspace|selection|collection|files|dataset|data set)$/,'');
+ q=q.replace(/\bavg\b/g,'average').replace(/\b(?:fle|fil|fie|flie)\b/g,'file').replace(/\b(?:whats|wats|whatss)\b/g,'what is').replace(/\b(?:files|documents) (?:sorted )?by size(?: (ascending|descending))?$/,(_,dir)=>(dir==='ascending'?'smallest':'largest')+' files');
+ const vocab='what which show find give tell smallest largest biggest heaviest lightest newest oldest latest earliest recent empty average median total count size files file documents document modified many'.split(' ');
+ const nearby=(a,b)=>{
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  if(a.length!==b.length)return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
+  return a.slice(i+1)===b.slice(i+1)||a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2);
+ };
+ const corrections=[];
+ q=q.split(' ').map(w=>{
+  if(vocab.includes(w)||!/^[a-z]{4,13}$/.test(w)||/^(?:that|with|have|this|when|where|type|time|same|mine|last|list|date|name|them|most|from|used|than|free|over|only|into|less|more|much|take|they|data|large|small|first|each|does|zero|byte|bytes|sort|rank|ones|your|want|total|please|tell|about|filed)$/.test(w))return w;
+  const possible=vocab.filter(t=>nearby(w,t));
+  if(possible.length!==1)return w;
+  corrections.push(possible[0]);return possible[0];
+ }).join(' ');
+ if(corrections.length>3)return null;
+ q=q.replace(/^which ones (are|were) /,'which files $1 ').replace(/^please /,'').replace(/^(?:(?:can|could|would) you )?(?:show|tell|give|find|list|get)(?: me)? /,'').replace(/^how many files (?:do i have|are there)$/,'file count').replace(/^how (?:big|large) (?:is|are) (?:all )?(?:my |the )?files(?: combined)?$/,'total size').replace(/^(?:what|which) (?:is|are) /,'').replace(/^(?:what|which) (?:one|files?|documents?) (?:is|are|has|have|was|were) /,'').replace(/^(?:the |my |our )/,'').replace(/^(?:name|size|name and size) of (?:the |my )?/,'').replace(/^(?:what|which) /,'').replace(/^(?:the |my )/,'').replace(/ by size$/,'');
+ q=q.replace(/^(?:files? )?(?:takes?|uses?) (?:up )?(?:the )?(most|least) (?:space|storage)$/,'$1 space').replace(/^least space$/,'smallest').replace(/^most space$/,'largest');
+ const type=/\b(pdf|csv|xlsx|xls|pptx|docx|txt|png|jpg|jpeg|json|tsv|zip|md|mp4|mp3)s?\b/.exec(q);
+ if(type)q=(q.slice(0,type.index)+' '+q.slice(type.index+type[0].length)).trim().replace(/\s+/g,' ');
+ q=q.replace(/^how many(?: files| documents)?(?: do i have| are there)?$/,'file count').replace(/^(?:number|count) of (?:my |the )?files$/,'file count').replace(/^(?:files? )?(?:takes?|uses?) (?:up )?(?:the )?most (?:space|storage)$/,'largest').replace(/^(?:files? )?(?:takes?|uses?) (?:up )?(?:the )?least (?:space|storage)$/,'smallest');
+ const m=/^(?:(?:top )?([1-9]\d{0,2}) )?(smallest|lightest|largest|heaviest|biggest|newest|most recently modified|latest|oldest|earliest|empty|zero[- ]byte|average|median|total|file count)(?: files?| documents?)?(?: size)?(?: and (?:the )?(largest|biggest|smallest)(?: files?)?)?$/.exec(q);
+ if(!m)return null;
+ let kind=m[2];
+ if(m[3]){
+  if(m[1]||!(/^(?:smallest|largest|biggest)$/.test(kind))||((kind==='smallest')===(m[3]==='smallest')))return null;
+  kind='range';
+ }
+ if(m[1]&&/^(?:average|median|total|file count|empty|zero[- ]byte)$/.test(kind))return null;
+ return {kind,limit:m[1]?Number(m[1]):/files|documents/.test(q)||type?.[0].endsWith('s')?5:1,scoped,prefix,ext:type?.[1],corrections};
+}
+
+function fileMetricAnswer(spec,files){
+ const {kind,prefix,ext,limit}=spec;
+ const dated=/^(?:oldest|earliest|latest|newest|most recently modified)$/.test(kind);
+ const asc=/^(?:smallest|lightest|oldest|earliest)$/.test(kind);
+ const agg=/^(?:file count|total|average|median)$/.test(kind);
+ const empty=/^(?:empty|zero[- ]byte)$/.test(kind);
+ const scope=files.filter(f=>(!ext||f.file.name.toLowerCase().endsWith('.'+ext))&&(!prefix||f.path.startsWith(prefix)&&f.path!==prefix&&(/[\\/]$/.test(prefix)||/^[\\/]/.test(f.path.slice(prefix.length)))));
+ const note=[spec.corrections.length?'Read as “'+kind+'”.':'',ext?ext.toUpperCase()+' files.':'',prefix?'Folder “'+prefix+'”.':'',scope.length+' of '+files.length+' files in scope.',dated?'Using reported modification times in UTC.':''].filter(Boolean).join(' ');
+ const value=f=>dated?f.file.lastModified:f.size;
+ const valid=scope.filter(f=>dated?modifiedStamp(f):Number.isSafeInteger(f.size)&&f.size>=0);
+ if(!scope.length)return {title:'No matching files',next:note,rows:[]};
+ if(valid.length!==scope.length&&kind!=='file count')return {title:'Some '+(dated?'dates':'sizes')+' are unavailable',next:note+' No complete comparison is possible.',rows:[]};
+ const sorted=scope.slice().sort((a,b)=>(asc?1:-1)*(value(a)-value(b))||a.path.localeCompare(b.path));
+ const amount=n=>n.toLocaleString('en-US')+(n===1||n===1n?' byte':' bytes');
+ const metric=f=>dated?modifiedStamp(f):amount(f.size);
+ let result=sorted,title='',next=note;
+ if(agg){
+  if(kind==='file count')title=scope.length+' file'+(scope.length===1?'':'s');
+  else{
+   const mid=Math.floor(sorted.length/2),median=kind==='median';
+   const sum=median?BigInt(sorted[mid].size)+BigInt(sorted[sorted.length-1-mid].size):sorted.reduce((n,f)=>n+BigInt(f.size),0n);
+   const div=median?2n:kind==='total'?1n:BigInt(scope.length);
+   title=kind[0].toUpperCase()+kind.slice(1)+' size · '+(sum%div===0n?amount(sum/div):median?(sum/2n).toLocaleString('en-US')+'.5 bytes':amount(sum)+' ÷ '+scope.length+' ≈ '+amount((sum*2n+div)/(2n*div)));
+   if(median)result=sorted.slice(sorted.length-1-mid,mid+1);
+   next+=' Logical file sizes. Each selected location counts separately.';
+  }
+ }else if(empty){
+  result=sorted.filter(f=>!f.size);title=result.length+' zero-byte file'+(result.length===1?'':'s');
+ }else if(kind==='range'){
+  const hi=sorted[0].size,lo=sorted.at(-1).size;
+  result=sorted.filter(f=>f.size===lo||f.size===hi).reverse();
+  title='Smallest · '+amount(lo)+' · Largest · '+amount(hi);
+ }else{
+  const cutoff=value(sorted[Math.min(sorted.length,limit)-1]);
+  result=sorted.filter(f=>asc?value(f)<=cutoff:value(f)>=cutoff);
+  const word=dated?(asc?'Earliest modified':'Most recently modified'):(asc?'Smallest':'Largest');
+  title=word+' · '+(result.length===1?result[0].file.name+' · ':'')+metric(result[0]);
+  if(result.length>limit)next+=' All ties included.';
+ }
+ return {title,next,rows:result.map(f=>({title:f.file.name,reason:(kind==='file count'&&!Number.isSafeInteger(f.size)?'Size unavailable':metric(f))+(f.path!==f.file.name?' · '+f.path:''),hits:[{id:f.id,start:0,end:0}]}))};
+}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{fileMetricRequest,fileMetricAnswer});
 
 function fileConditionForm(){
  const units=['bytes','KB','MB','GB','TB','KiB','MiB','GiB','TiB'].map(unit=>'<option'+(unit==='MB'?' selected':'')+'>'+unit+'</option>').join('');
@@ -17381,16 +17514,19 @@ function showPersonalAsk(chosenEndpoints=null){
  const impactName=!pilot&&!routePair&&impactTarget(personalQuestion);
  const agingQuery=!routePair&&!impactName&&focusedFile==null&&invoiceQuestion(personalQuestion);
  const recordAsk=!routePair&&!agingQuery&&!impactName&&focusedFile==null&&recordAskQuery(personalQuestion);
- const sizeQuery=!routePair&&!impactName&&focusedFile==null&&!recordAsk&&measuredQuery(personalQuestion);
+ const metric=!routePair&&!impactName&&focusedFile==null&&!recordAsk&&fileMetricRequest(personalQuestion);
+ const sizeQuery=metric||!routePair&&!impactName&&focusedFile==null&&!recordAsk&&measuredQuery(personalQuestion);
  const jointDue=!routePair&&!impactName&&focusedFile==null&&!recordAsk&&!sizeQuery&&fileDeadlineWindow(personalQuestion,calendarWindow);
- const phrases=!jointDue&&!routePair&&!impactName&&focusedFile==null&&!recordAsk&&phraseQuery(personalQuestion);
+ const phrases=!metric&&!jointDue&&!routePair&&!impactName&&focusedFile==null&&!recordAsk&&phraseQuery(personalQuestion);
  const range=agingQuery?{label:agingQuery.date}:jointDue||!routePair&&!impactName&&focusedFile==null&&!sizeQuery&&!phrases&&!recordAsk&&dueWindow(personalQuestion);
  let follow=pilot?(locked||pilot.scoped||pilot.contextual&&previousScope?'aiPilots':''):routePair?(locked?'route':''):impactName?'':agingQuery?(agingQuery.scoped?'invoiceAging':''):recordAsk?(recordAsk.scoped?'recordReview':''):phrases?(phrases.scoped?'search':''):sizeQuery?(sizeQuery.scoped?'size':''):range?(range.scoped?(range.invalid?'clarify':'deadlines'):''):focusedFile==null&&followIntent(personalQuestion);
  const intent=pilot?{k:pilot.scoped&&!previousScope?'unsupported':'aiPilots'}:routePair?{k:'route'}:impactName?{k:'impact',term:impactName,fileId:focusedFile}:agingQuery?{k:follow&&!previousScope?'unsupported':'invoiceAging'}:recordAsk?{k:follow&&!previousScope?'unsupported':'recordReview',record:recordAsk}:phrases&&!follow?{k:'search'}:sizeQuery&&!follow?{k:'size'}:range&&!follow?{k:range.invalid?'unsupported':'deadlines'}:follow?{k:previousScope&&follow!=='clarify'?follow:'unsupported',term:follow==='search'?followSearch(personalQuestion):follow==='connections'?connectionFollowTarget(personalQuestion):''}:focusedFile!=null?{k:'connections',fileId:focusedFile,term:''}:localIntent(personalQuestion);
+ const passagesFallback=!session&&!follow&&!phrases&&!sizeQuery&&!range&&!routePair&&intent.k==='unsupported'&&!searchClarification(personalQuestion);
+ if(passagesFallback)intent.k='excerpt';
  if(locked&&intent.k==='connections')follow='connections';
  if(locked&&!follow){
   // Only route operations whose inputs can be fully bounded by file identity.
-  if(!['wording','search','timeline','deadlines','references','copies','size','largest','statuses','amounts','ledger','sensitive','conflicts','recordReview','moveGroups','referenceRank','impact','reconcile','invoiceAging'].includes(intent.k))intent.k='unsupported';
+  if(!['excerpt','wording','search','timeline','deadlines','references','copies','size','largest','statuses','amounts','ledger','sensitive','conflicts','recordReview','moveGroups','referenceRank','impact','reconcile','invoiceAging'].includes(intent.k))intent.k='unsupported';
   follow=intent.k==='unsupported'?'clarify':intent.k;
  }
  if(range?.term&&intent.k==='deadlines')intent.term=range.term;
@@ -17438,7 +17574,8 @@ function showPersonalAsk(chosenEndpoints=null){
   const evidence=scoped&&['connections','impact'].includes(intent.k)?connectionEvidence(scope,observations,scopeLinks):intent.k==='impact'?scopeLinks:internal?scopeLinks.filter(row=>row.kind==='reference'&&row.hits.length===2&&row.hits.every(hit=>previousScope.ids.has(hit.id))):!scoped&&scopeLinks.length&&(intent.k==='connections'||intent.k==='references')?
    [...observations.filter(row=>row.kind!=='reference'),...scopeLinks]:observations;
 
-  const result=intent.k==='aiPilots'?(inspector||!dateIndex?
+  const result=intent.k==='excerpt'?(questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
+   metric&&intent.k==='size'?fileMetricAnswer(metric,scope):intent.k==='aiPilots'?(inspector||!dateIndex?
    {title:inspector?'Checking your files…':'AI pilot screening unavailable',next:inspector?'Suggestions will appear when the document checks finish.':'Retry the document checks before screening.',rows:[]}:
    screenPilotQuestion(scope)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
    {title:inspector?'Checking file references…':'Reference check unavailable',next:inspector?'This answer will update when the check finishes.':'Retry with a smaller selection.',rows:[]}:
@@ -17619,7 +17756,7 @@ function showPersonalAsk(chosenEndpoints=null){
   }).join('')+pathPages('trails',trailStart,trails.length,5)+'</details>':'';
  const linkedStart=answered.linkedStart||0;
  const linkedPanel=answered.linked?.length?'<details id="answer-linked"'+(linkedStart?' open':'')+'><summary>Check possible deadlines in referenced or referring files ('+answered.linked.length+')</summary>'+answered.linked.slice(linkedStart,linkedStart+12).map((row,offset)=>{const i=linkedStart+offset;return '<p><strong>'+h(row.title)+'</strong> · '+h(row.reason)+'</p>'+changeLinks(row,i,'trace')+'<div class="actions">'+row.hits.map((hit,j)=>button('trace:'+i+':'+j,h(['Date in ','Reference in ','Named file · '][j]+byFileId.get(hit.id).path))).join('')+'</div>'}).join('')+pathPages('linked',linkedStart,answered.linked.length,12)+'</details>':'';
- const finding=!['invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
+ const finding=!['excerpt','invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
  const scopeLabel=follow&&previousScope&&!previousScope.dashboard&&!previousScope.originView?
   '<p>Using only '+scope.length+(scope.length===1?' file':' files')+(previousScope.route?' from <em>':previousScope.comparison?' from the folder comparison, <em>':previousScope.key?' from your filtered list, <em>':' from your previous question, <em>')+h(previousScope.question)+'</em>.</p>':'';
  const canNarrow=(jointDue&&rows.length>0)||(intent.k==='route'&&rows[0]?.kind==='reference')||(follow==='clarify'&&previousScope)||
@@ -17669,7 +17806,7 @@ function showPersonalAsk(chosenEndpoints=null){
   +(answered.file&&answered.kind==='connections'?button('impactFile:'+answered.file.id,'Check before moving or renaming','secondary'):'')
   +(intent.k==='referenceRank'?referenceOverview(answered.ranks,h,answered.rankPage):'')
   +(intent.k==='moveGroups'?moveOverview(answered.groups,h,fmt):'')
-  +(answered.file&&followScope(answered)?button('askLocal:insideHere','Investigate direct filename links','secondary'):'')+(intent.k==='deadlines'?deadlinePlot(rows,h):'')+trailPanel+linkedPanel+(map|| (preview?'<ol start="'+(first+1)+'">'+preview+'</ol>':['aiPilots','route','unsupported','impact','referenceRank','moveGroups','invoiceAging','reconcile'].includes(intent.k)?'':'<p>'+(inspector?'Checking previews…':'No matches in the checked material. This does not rule out other content.')+'</p>'))
+  +(answered.file&&followScope(answered)?button('askLocal:insideHere','Investigate direct filename links','secondary'):'')+(intent.k==='deadlines'?deadlinePlot(rows,h):'')+trailPanel+linkedPanel+(map|| (preview?'<ol start="'+(first+1)+'">'+preview+'</ol>':['excerpt','aiPilots','route','unsupported','impact','referenceRank','moveGroups','invoiceAging','reconcile'].includes(intent.k)?'':'<p>'+(inspector?'Checking previews…':'No matches in the checked material. This does not rule out other content.')+'</p>'))
   +(rows.length>8?'<div class="actions">'+(first?button('answerPage:'+(first/8-1),'Previous'):'')+'<span>'+(first+1)+'–'+Math.min(first+8,rows.length)+' of '+rows.length+'</span>'+(first+8<rows.length?button('answerPage:'+(first/8+1),'Next'):'')+'</div>':'')
   +coverage(scope,intent.k==='search'?'Search coverage':'Available text in this scope',coverageAllowed())+studyAction+narrowActions
   +(rows.length?'<details><summary>Continue this answer on desktop</summary><p>Save the question, filters and a source map for each result on this page, including collapsed groups, to a private text file. Paths, page numbers, slide and sheet labels, and row locations may be sensitive. No excerpts or cell values are added.</p><div class="actions">'+button('saveAnswer','Save with source locations','secondary')+'<span id="answerSaveStatus" role="status"></span><a href="#download">Desktop options</a></div></details>':'')+pinControl()+button('resetLocal','Clear answer');
@@ -32416,6 +32553,14 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   const pos=Number(action.split(':')[2]),row=answered?.rows[Number(n)],hit=row?.hits[pos],lock=(previousScope?.bound||previousScope?.selected)?(previousScope.ids instanceof Set?previousScope.ids:new Set()):null;if(lock&&!lock.has(hit?.id))return;
   const f=items.find(t=>t.id===hit?.id);if(!f)return;
   if(answered.focusedLinks&&(!linkReview?.scan||answered.reviewToken!==linkReview.token||!currentLinkScan(linkReview.scan,items)))return;
+  if(answered.kind==='excerpt'){
+   const current=liveAnswerScope(answered,items,previousScope);
+   if(!current||session||answered.events!==events||answered.question!==personalQuestion||current.ids&&!current.ids.has(f.id))return;
+   const {start,end,raw}=hit;
+   if(!raw||f.text?.slice(start,end)!==raw||(f.searchText??f.text)?.slice(start,end)!==raw)return;
+   if(f.spans?.length&&(!f.spans.some(s=>eligiblePassageSpan(s)&&s.start<=start&&s.end>=end)||f.spans.some(s=>!eligiblePassageSpan(s)&&s.start<end&&s.end>start)))return;
+   return openFile(f,hit,undefined,current.ids||undefined);
+  }
   if(answered.kind==='aiPilots'){
    if(session||inspector||!dateIndex||dateIndex!==answered.pilotIndex||answered.events!==events||
       answered.question!==personalQuestion||!liveAnswerScope(answered,items,previousScope)||
@@ -33549,6 +33694,13 @@ const guided=cases.findIndex(c=>c[1].toLowerCase().replace(/[^a-z0-9 ]/g,'').tri
 if(guided>=0){const c=cases[guided];return {title:c[2],text:c[3],refs:c[5],scope:c[4],topic:guided}}
 const keep=ctx?ctx.scope:[],R=(title,text,refs=[],scope=keep,topic=null)=>({title,text,refs:[...refs],scope:[...scope],topic});
 const nm=i=>rows[i][1]+' ('+rows[i][0]+')',S=a=>a.map(i=>'s'+i),U=a=>[...new Set(a)],u=(i,k)=>rows[i][4+k],sg=x=>(x>=0?'+':'')+fmt(x),$=x=>(x<0?'−$':'$')+Math.abs(x).toLocaleString('en-US');
+const metric=/^(?:what(?:s| is)|which is|show me|find)?\s*(?:the |my )?(smallest|smalest|smallset|largest|biggest) (file|source|share|storage source)[.!]?$/.exec(s.trim());
+if(metric){
+ if(metric[2]==='file')return R('The sample has source totals only','Open My workspace, choose your files and ask the same question there. This sample has no individual file sizes.',[],[]);
+ const values=ids.map(i=>u(i,2)),amount=metric[1].startsWith('s')?Math.min(...values):Math.max(...values);
+ const winners=ids.filter(i=>u(i,2)===amount);
+ return R(winners.map(nm).join(', ')+' · '+fmt(amount)+' TB used','Across sample sources on '+dates[2]+'. This is used storage, not quota.',S(winners),winners);
+}
 const ev=r=>typeof r==='string'?(i=>nm(i)+': '+dates.map((d,k)=>d+' '+u(i,k)+' TB').join(', ')+', quota '+rows[i][7]+' TB')(+r.slice(1)):facts[r][1]+' · '+facts[r][2]+': '+facts[r][3];
 const help='Ask about: where data is concentrated, recoverable storage, AI-ready data, the controller hold, benefits access, order dependencies, the snapshot migration, net orders, pick-list recovery or storage growth. Name sources (e.g. NFS, S3) or a department to filter.';
 const C=c=>R(cases[c][2],cases[c][3],cases[c][5],cases[c][4],c);
@@ -36358,7 +36510,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-citation-direction-1';
+  const expectedRelease = 'ask-natural-files-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
