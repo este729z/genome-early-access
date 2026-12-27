@@ -251,7 +251,7 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 
 ### AI Adoption from your own records
 
-**What should we build with these files?** Select a group in **Explorer**, choose **Explore AI uses**, and open the **Opportunity shortlist** in AI Studio. Select a proposal to see the evidence, a sample task, staffing needs and how to test it. GENOME distinguishes potential model applications from simpler options like a routing rule or a historical forecast comparison.
+**What should we build with these files?** Select a group in **Explorer**, choose **Explore AI uses**, and open the **Opportunity shortlist** in AI Studio. Select a proposal to see the evidence, a sample task, staffing needs and how to test it. GENOME distinguishes potential model applications from simpler options like a routing rule or a moving average.
 
 - **Ticket history** — Paired intake and independently reviewed outcomes show actual routing effort and disagreements. Move from the suggestion to **GENOME AI Replay** to confirm the historical inputs and run a local test. One verified queue calls for a rule review first.
 - **Reviewed answers** — Use Question and Approved Answer. Conflicting answers for the same normalized question trigger a reconciliation review. Repeated replies can favor a response library. Diverse pairs may support retrieval. For a Prompt and Target Output export, 100 or more distinct conflict-free examples can prompt a comparison with fine-tuning. This count is a screening rule, not a sufficiency guarantee or permission to train.
@@ -262,7 +262,15 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 - **Historical metrics** — Use one consistently defined series per measure with a Date column in YYYY-MM-DD format and at least 12 regular observations. For measures such as shipments or demand, GENOME compares the last value, three-period mean and three-point linear trend. Each forecast in the final third uses earlier observations only. Lower mean absolute error is better. Validate on a fresh period before investing.
 - **Related texts** — Repeated shared terms suggest topics for cited search. A directed path through three documents on the same topic can suggest retrieval along a reference graph (GraphRAG). Check the cited mentions and confirm their meaning. These proposals do not prove dependency or authorize training.
 
-The shortlist shows up to eight suggestions. It screens up to 100 qualifying files and 1.2 million text characters in the selection, using the first 16,000 characters per document for shared vocabulary. It skips restricted sources, incomplete text and unresolved duplicates. Its ordering favors observed work or exceptions, distinct source support and lower estimated effort, with a penalty for outstanding source checks. Compare the business relevance of each proposal before choosing one. Only the routing test runs a trained classifier here. Suggested applications remain proposals.
+The shortlist shows up to eight suggestions. It screens up to 100 qualifying files and 1.2 million text characters in the selection, using the first 16,000 characters per document for shared vocabulary. It skips restricted sources, incomplete text and unresolved duplicates. Its ordering favors observed work or exceptions, distinct source support and lower estimated effort, with a penalty for outstanding source checks. Compare the business relevance of each proposal before choosing one. Ticket routing and forecasting support local model tests. Other suggestions remain proposals.
+
+### GENOME AI Replay for forecasts
+
+Select a CSV in Explorer and choose **Explore AI uses**. Try columns named `Date` and `Units`, with one row per period and 24–500 regular observations. Select **Units planning** in the opportunity shortlist. Confirm the units are consistent and earlier values were available at the time, then choose **Test against my historical data**.
+
+GENOME picks a simple benchmark using the earlier part of the series. For each period in the final third it fits a local regression using only past observations and predicts one step ahead. Compare average absolute error, inspect the largest miss, and open the original rows for the outcome and the three recent inputs. To include your own recorded forecasts, supply `Forecast Units` and `Forecast Issued At`. Each test forecast must have been issued on or after the previous observation and before the target. Check that the dates are authentic and the series has no later revisions.
+
+Enter the cost of overestimating and underestimating each unit, setup and per-period costs to compare scenarios against the simple benchmark. Results cover the test periods only. Confirm findings on fresh data before committing resources.
 
 ### GENOME AI Replay for ticket routing
 
