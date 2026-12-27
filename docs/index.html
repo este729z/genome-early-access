@@ -7189,6 +7189,65 @@ function matchReferences(files,limits,tick) {
   const isWord = c => c < 0x80
     ? (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95
     : WORD.test(String.fromCodePoint(c));
+  const NON_ASCII_RE = /[^\x00-\x7f]/;
+  const BACKSLASH_RE = /\\/g;
+  function lowerAsciiSlash(s) {
+    if (s.indexOf('\\') !== -1) s = s.replace(BACKSLASH_RE, '/');
+    return s.toLowerCase();
+  }
+  
+  function referenceText(text) {
+  
+  
+    // Fast path: pure ASCII text is identity-mapped.
+    if (!NON_ASCII_RE.test(text)) return { norm: lowerAsciiSlash(text), offsets: null };
+  
+    const L = text.length;
+    let norm = '';
+    let oStart = null, oEnd = null, gStart = null; // allocated on first non-identity cluster
+    let i = 0;
+  
+    while (i < L) {
+      // Handle a run of ASCII in bulk. An ASCII char is a standalone 1:1 cluster
+      // unless a continuation follows. Only the last char of the run can have one.
+      let j = i;
+      while (j < L && text.charCodeAt(j) < 0x80) j++;
+      if (j > i) {
+        let runEnd = j;
+        if (j < L && isCont(text.codePointAt(j))) runEnd = j - 1;
+        if (runEnd > i) {
+          norm += lowerAsciiSlash(text.slice(i, runEnd));
+          if (oStart !== null) {
+            for (let k = i; k < runEnd; k++) { oStart.push(k); oEnd.push(k + 1); gStart.push(1); }
+          }
+          i = runEnd;
+        }
+        if (i >= L) break;
+      }
+  
+      // A cluster that is non-ASCII: either a non-ASCII base, or an ASCII base
+      // followed by continuations.
+      const a = i;
+      i += text.codePointAt(i) > 0xFFFF ? 2 : 1;
+      while (i < L) {
+        const c = text.codePointAt(i);
+        if (!isCont(c)) break;
+        i += c > 0xFFFF ? 2 : 1;
+      }
+      const g = text.slice(a, i).normalize('NFC').toLowerCase();
+      norm += g;
+  
+      const gl = g.length;
+      if (oStart === null) {
+        if (i - a === 1 && gl === 1) continue; // still identity
+        oStart = []; oEnd = []; gStart = [];
+        for (let k = 0; k < a; k++) { oStart.push(k); oEnd.push(k + 1); gStart.push(1); }
+      }
+      for (let k = 0; k < gl; k++) { oStart.push(a); oEnd.push(i); gStart.push(k === 0 ? 1 : 0); }
+    }
+  
+    return { norm, offsets: oStart === null ? null : { oStart, oEnd, gStart } };
+  }
   const normKey = s => Array.from(s.normalize('NFC').replace(/\\/g,'/'),c=>c.toLowerCase()).join('');
   const list = [];
   for (let i = 0; i < files.length && list.length < MAX_FILES; i++) {
@@ -7294,29 +7353,11 @@ function matchReferences(files,limits,tick) {
     const clipped=f.cut===true||text.length<f.t.length;
     budget -= text.length;
 
-    // ---- NFC-normalize per cluster with an offset map back to the original ----
-    const parts = [], oStart = [], oEnd = [], gStart = [];
-    for (let i = 0, L = text.length; i < L;) {
-      const a = i;
-      i += text.codePointAt(i) > 0xFFFF ? 2 : 1;
-      let ascii = text.charCodeAt(a) < 0x80;
-      while (i < L) {
-        const c = text.codePointAt(i);
-        if (!isCont(c)) break;
-        ascii = false;
-        i += c > 0xFFFF ? 2 : 1;
-      }
-      let g = text.slice(a, i);
-      if (!ascii) g = g.normalize('NFC');
-      else if (g === '\\') g = '/';
-      g = g.toLowerCase(); parts.push(g);
-      for (let k = 0; k < g.length; k++) { oStart.push(a); oEnd.push(i); gStart.push(k === 0 ? 1 : 0); }
-    }
-    const norm = parts.join('');
+    const {norm,offsets}=referenceText(text);
     const N = norm.length;
 
     const startOk = ns => {
-      if (gStart[ns] !== 1) return false;
+      if (offsets && offsets.gStart[ns] !== 1) return false;
       if (ns === 0) return true;
       const p = cpBefore(norm, ns);
       return !(isWord(p) || p === 45 || p === 46);
@@ -7328,7 +7369,7 @@ function matchReferences(files,limits,tick) {
         limits.add('clippedReference');
         return false;
       }
-      if (ne < N && gStart[ne] !== 1) return false;
+      if (offsets && ne < N && offsets.gStart[ne] !== 1) return false;
       if (ne >= N) return true;
       const c = norm.codePointAt(ne);
       if (isWord(c) || c === 45 || c === 47) return false;
@@ -7409,13 +7450,17 @@ function matchReferences(files,limits,tick) {
         let best=-1,qualified=[];
         for(const id of candidates){
           const path=paths.get(id);
-          const parts=path.split('/');
-          // Include the filename itself so ./name, ../name and /name
-          // are checked against the actual source folder or selection root.
-          // The prefix check below still rejects an unknown directory.
-          for(let j=0;j<parts.length;j++){
-            const suffix=parts.slice(j).join('/'),pos=m.ne-suffix.length;
-            if(pos<0||!norm.startsWith(suffix,pos)||!startOk(pos))continue;
+          // Walk back once to the earliest matching component. A suffix
+          // that already differs cannot match by prepending more folders.
+          let common=0;
+          while(common<path.length&&common<m.ne&&path.charCodeAt(path.length-1-common)===norm.charCodeAt(m.ne-1-common))common++;
+          const first=common===path.length?0:path.indexOf('/',path.length-common-1)+1;
+          if(!first&&common!==path.length)continue;
+          for(let j=first;j<path.length;){
+            const pos=m.ne-path.length+j,suffix=path.slice(j),root=j===0;
+            const slash=path.indexOf('/',j);
+            j=slash===-1?path.length:slash+1;
+            if(!startOk(pos))continue;
             let begin=pos;
             if(norm[pos-1]==='/'){
               const relative=norm.slice(Math.max(0,pos-128),pos).match(/(?:^|[\s"'“‘«(])((?:\.\.?\/)+|\/)$/u);
@@ -7429,7 +7474,7 @@ function matchReferences(files,limits,tick) {
                 let valid=true;
                 for(const part of relative[1].split('/'))if(part==='..'&&!dirs.pop())valid=false;
                 if(!valid||[...dirs,suffix].join('/')!==path)continue;
-              }else if(j!==0)continue;
+              }else if(!root)continue;
             }
             if(begin<best||best===-1){best=begin;qualified=[id]}
             else if(begin===best)qualified.push(id);
@@ -7444,7 +7489,7 @@ function matchReferences(files,limits,tick) {
       if(f.inScope===true&&(candidates.length!==1||outside.has(candidates[0])))continue;
       const key=candidates.join(',');
       if(candidates.length===1&&candidates[0]===f.id)continue;
-      const start=oStart[at],end=oEnd[m.ne-1];
+      const start=offsets?offsets.oStart[at]:at,end=offsets?offsets.oEnd[m.ne-1]:m.ne;
       // Preserve separate passages without letting repeated mentions crowd out other targets.
       const prior=seen.get(key);
       if(prior){
@@ -37378,7 +37423,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'comparison-brief-1';
+  const expectedRelease = 'reference-scan-compact-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

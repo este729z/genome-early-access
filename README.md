@@ -266,3 +266,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Ask about a comparison.** Filter the results, then choose source, destination or both sides. Ask uses the matching files across all pages. Choose Back to comparison to return to the same filtered results.
 
 **Printable comparison report.** Open Save this comparison and choose Save printable report. Open the downloaded HTML offline to review or print all pages of the filtered results. It includes filenames and paths, so check it before sharing. Keep the JSON file for machine-readable details.
+
+**File references.** Atlas checks visible preview text locally in a background worker. Opening a reference returns to its original wording, including Unicode names and relative paths. Large selections still have preview and link limits.
