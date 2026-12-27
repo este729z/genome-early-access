@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'dashboard-capacity-crossings-136';
+const RELEASE = 'solutions-1e9adae14bff';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
