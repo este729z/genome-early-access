@@ -29,32 +29,35 @@ jobs:
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
             await p.goto(base+'#mine');
-            const csv="Quarter,Region,Revenue,Currency,Account ID\nQ1,East,100.50,USD,Z04\nQ1,West,200.00,USD,AB5\nQ1,Central,10.00,USD,T9\nQ2,East,230.25,USD,Z04\nQ2,West,140.00,USD,AB5\nQ2,North,30.75,USD,N6";
-            const open=async raw=>{
-             await p.setInputFiles('#choose',[{name:'Regions.csv',mimeType:'text/csv',buffer:Buffer.from(raw)}]);
-             await p.evaluate(()=>location.hash='#mine-ask');await p.locator('#localQuery').waitFor();
-            };
-            await open(csv);
-            const picker=p.locator('.vcpick');
-            await picker.locator('summary').click();
-            const shot=async (name,el)=>console.log('SHOT'+name+' '+(await el.screenshot({type:'jpeg',quality:61,animations:'disabled'})).toString('base64'));
-            await shot('1360picker',picker);
-            await p.locator('[data-own="runVariance"]').click();
-            const result=p.locator('#localAnswer .gdelta');
-            await result.locator('.gd-row summary').first().click();
-            assert.equal(await result.locator('.gd-row').first().locator('.gd-evidence').count(),2);
-            for(const width of [1350,390]){
-             await p.setViewportSize({width,height:1140});await snap();
-             await shot(width+'panel',result);
-             const d=await result.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth,...[...el.querySelectorAll('.gd-evidence')].filter(n=>n.offsetHeight).map(n=>n.offsetHeight-76)]);
-             console.log('bounds',d);assert.ok(d.every(x=>x<=1));
+            const csv="Quarter,Region,Revenue,Currency,Account ID\nQ1,East,100.50,USD,Z04\nQ1,West,200.00,USD,AB5\nQ1,Central,10.00,USD,T9\nQ2,North,230.25,USD,Z04\nQ2,West,140.00,USD,AB5\nQ2,North,50.75,USD,N6\nQ3,West,220.00,USD,AB5\nQ3,East,130.00,USD,Z04";
+            await p.setInputFiles('#choose',[['Accounts.csv',csv],['Unrelated.csv',csv.replace('230.25','8888.99')]].map(([name,data])=>({name,mimeType:'text/csv',buffer:Buffer.from(data)})));
+            await p.evaluate(()=>location.hash='#mine-explore');
+            await p.locator('#find').fill('Accounts.csv');
+            await p.locator('#dxAsk[data-own="investigateList:ask"]').click();
+            const q=p.locator('#localQuery'),a=p.locator('#localAnswer');
+            const ask=async text=>{await q.fill(text);await q.press('Enter');await snap();console.log('result',text,(await a.innerText()).slice(0,185));assert.doesNotMatch(await a.innerText(),/8888|Unrelated/);};
+            await ask('Compare Revenue by Region where Quarter is Q1 vs Q2');
+            await a.locator('.vb').waitFor({state:'attached'});assert.equal(await a.locator('.vb').count(),1);
+            await ask('Which IDs changed groups?');
+            const box=a.locator('.vb[open]');
+            await box.waitFor();assert.match(await box.innerText(),/\+69\.75/);
+            assert.match(await box.locator('.vbe').innerText(),/\+129\.75/);
+            for(const width of [1340,390]){
+             await p.setViewportSize({width,height:1260});await snap();
+             const b=await box.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);
+             console.log('bounds',b);
+             const img=await box.screenshot({type:'jpeg',quality:52,animations:'disabled'});
+             console.log('SHOT'+width+'compare '+img.toString('base64'));assert.ok(b.every(x=>x<=1));
             }
-            await result.locator('[data-own^="tablePeer:"]').first().click();
-            await p.locator('#detail[open]').waitFor();
-            console.log('exact peer', (await p.locator('#detail').innerText()).slice(0,315));
-            await p.goto(base+'#mine');await p.reload();await open(csv.replace('USD','EUR'));
-            const q=p.locator('#localQuery');await q.fill('Compare Revenue by Region where Quarter is Q1 vs Q2');await q.press('Enter');
-            await p.locator('.ask-table-error').filter({hasText:'different units'}).waitFor();assert.equal(await p.locator('.gdelta-title').count(),0);
-            assert.deepEqual(errors,[]);
+            await a.locator('[data-own="varianceSet:0:left:0"]').click();
+            assert.match(await box.locator('.vbe').innerText(),/−10\.00/);
+            await box.locator('[data-own="varianceSet:0:moved:0"]').click();
+            await box.locator('[data-own="varianceCell:0:moved:0:1"]').click();
+            await p.locator('#detail[open]').waitFor();assert.match(await p.locator('#detail').innerText(),/Row 5 · Column 3/);
+            await p.keyboard.press('Escape');
+            await ask('and Q3?');assert.match(await a.locator('.gdelta-title').innerText(),/−71\.00/);
+            await ask('reverse that');assert.match(await a.locator('.gdelta-title').innerText(),/\+71\.00/);
+            assert.match(await p.locator('#dxAskLabel').innerText(),/1 chosen file/);
+            assert.deepEqual(errors,[]);console.log('Matched identifiers verified in scoped Ask');
           } finally { await browser.close(); }
           JS
