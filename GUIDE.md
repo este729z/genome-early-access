@@ -44,6 +44,10 @@ Under **My files**, choose the task that fits the evidence you have. The results
 
 ## Open your files
 
+Ask **What does “Supplier license termination” require?** using an exact phrase from your files. GENOME shows matching text and prioritizes nearby wording such as “must” or “required”. Expand the passage or open the original file to check its meaning. Ranking uses up to eight matches per file. Unread text may contain additional evidence.
+
+When comparing two object listings, open a change with more than six paths and filter by key or bucket. For example, `north -archive` keeps paths containing “north” and excludes “archive”. Open the original record on either side to verify the change.
+
 [Use my own data](https://este729z.github.io/genome-early-access/#mine) opens an empty workspace. Choose files, drop a folder or use the folder picker where available. Select a file type or **Extra copies** to narrow the list. Clear filters and search for a phrase, then select a match to read the highlighted text. **Clear workspace** forgets your selection without editing the originals.
 
 **Getting started.** In My workspace, use the blue **Choose files** button for individual files or **Choose folder** for a directory where supported. The highlighted sidebar item marks your current view in both themes.

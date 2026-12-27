@@ -34,6 +34,10 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 ## Try your own files in a minute
 
+Ask **What does “Supplier license termination” require?** using an exact phrase from your files. GENOME shows matching text and prioritizes nearby wording such as “must” or “required”. Expand the passage or open the original file to check its meaning. Ranking uses up to eight matches per file. Unread text may contain additional evidence.
+
+When comparing two object listings, open a change with more than six paths and filter by key or bucket. For example, `north -archive` keeps paths containing “north” and excludes “archive”. Open the original record on either side to verify the change.
+
 In **Connections**, choose **Files and folders**, **File inventory**, **Cloud storage** or **Remote source**. **Help me choose** explains which route fits. On HTTPS, the S3 and Azure guides can open a separate reader for a temporary listing link. Review the names and sizes before importing. If the reader disconnects, reopen it or choose a saved JSON export. Direct account sign-in requires GENOME Desktop.
 
 In **Data Atlas**, trace a path and expand **Check the direction of each link** for routes with multiple links. The arrows show which file mentions which. A reference alone cannot establish a dependency.
