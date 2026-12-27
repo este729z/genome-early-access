@@ -61,6 +61,10 @@ jobs:
             const chart=p.locator('[data-widget="demo-mix"]').first();
             const center=chart.locator('.ga-inspect'),row=chart.locator('.ga-bars button').first();
             await row.focus();assert.match(await center.innerText(),/83 TB/);assert.match(await center.innerText(),/50.6%/);await photo('linked');
+            await p.locator('[data-widget="demo-mix"] [data-chart=ring]').focus();
+            assert.equal(await center.isVisible(),false);assert.match(await chart.locator('.ga-ring').innerText(),/164/);
+            await p.setViewportSize({width:390,height:844});await chart.locator('[data-plot=ring]').scrollIntoViewIfNeeded();await row.focus();await photo('mixPhone');
+            await p.setViewportSize({width:1380,height:960});
             await chart.locator('[data-chart=pie]').click();await chart.locator('[data-plot=pie] path').first().click();await snap();
             assert.equal(await p.locator('[data-ga-dept="0"]').first().getAttribute('aria-pressed'),'true');
             await p.setViewportSize({width:360,height:780});await p.goto(base+'#mine');await snap();
@@ -70,6 +74,10 @@ jobs:
             if(await p.locator('[data-own="useWorkspace:ask"]').isVisible())await p.click('[data-own="useWorkspace:ask"]');
             
             await photo('askPhone');
+            assert.equal(await p.locator('#spaceAsk').isVisible(),false);
+            const title=p.locator('#gnavCurrent');assert(await title.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+            await p.goto(base+'#start');await snap();assert.equal(await more.isVisible(),false);
+            await photo('landing');
             assert.deepEqual(errors,[]);
             
           } finally { await browser.close(); }
