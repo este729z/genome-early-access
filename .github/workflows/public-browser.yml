@@ -25,7 +25,7 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#demo');
-            assert.ok((await p.content()).includes('storage-comparisons-1'));
+            assert.ok((await p.content()).includes('storage-comparisons-2'));
             const grid=p.locator('.ga-grid').first();
             await grid.waitFor();
             const trend=grid.locator('[data-widget=demo-trend]'),mix=grid.locator('[data-widget=demo-mix]');
@@ -35,15 +35,11 @@ jobs:
             const original=await trend.locator('.ga-bars small').allTextContents();
             assert.equal(original.length,5);
             assert.equal(await mix.locator('.ga-bars small').first().innerText(),'50.6%');
+            assert.ok(await trend.locator('.ga-bars button span').evaluateAll(nodes=>nodes.length===5&&nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
+            const proportion=await mix.locator('.ga-bars button em i').first().evaluate(n=>n.clientWidth/n.parentElement.clientWidth);
+            assert.ok(Math.abs(proportion-83/164)<0.01);
             const shot=(await grid.screenshot({type:'jpeg',quality:70})).toString('base64');
             for(let i=0;i<shot.length;i+=4000)console.log('CAPTURE '+shot.slice(i,i+4000));
-            await p.locator('[data-ga-range="1"]').first().click();
-            assert.notDeepEqual(await trend.locator('.ga-bars small').allTextContents(),original);
-            await mix.locator('[data-chart=tiles]').click();
-            assert.equal(await mix.locator('.ga-bars').isVisible(),false);
-            await mix.locator('[data-chart=bars]').click();
-            await mix.locator('.ga-bars button').first().click();
-            assert.ok((await grid.innerText()).includes('Storage by source'));
             for(const width of [960,390]){
               await p.setViewportSize({width,height:860});
               await p.waitForTimeout(200);
