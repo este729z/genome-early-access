@@ -28721,7 +28721,7 @@ function folderImpact(edges,selected){
  const loops=boundaryLoops(edges,selected);
  return {direct,indirect,citing:outside.size,mentioned:outbound.size,...(loops.length?{loops}:{})};
 }
-function moveBoundary(edges, base, extra, files) {
+function folderMoveBoundary(edges, base, extra, files) {
   const isId = (v) => Number.isSafeInteger(v) && v > 0;
   const isObj = (v) => v !== null && typeof v === 'object';
   if (!Array.isArray(edges) || !(base instanceof Set) || !(extra instanceof Set) || !(files instanceof Map)) return null;
@@ -28795,7 +28795,7 @@ function moveBoundary(edges, base, extra, files) {
   };
 }
 
-if(typeof module!=='undefined'&&module.exports)module.exports={folderImpact,moveBoundary};
+if(typeof module!=='undefined'&&module.exports)module.exports={folderImpact,moveBoundary:folderMoveBoundary};
 
 function outsideViewControl(list){
  if(!visibleSearch||!list.length||list.length===items.length||session||inspector||!dateIndex)return '';
@@ -28848,7 +28848,7 @@ return `<section class="mvb" aria-label="Move boundary preview"><div class="mvb-
 }
 function paintMovePreview(panel,review,files,prefix,extras,refocus){
  if(review.edges.some(e=>!files.has(e.from.id)||!files.has(e.to.id))||[...extras].some(id=>!files.has(id)))return false;
- const scenario=moveBoundary(review.edges,review.ids,extras,files);
+ const scenario=folderMoveBoundary(review.edges,review.ids,extras,files);
  if(!scenario)return false;
  const box=panel.querySelector('[data-move-preview]');
  if(!box)return false;

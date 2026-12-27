@@ -45,6 +45,10 @@ jobs:
             if(await p.locator('[data-own="dxStudy"]:visible').count())await p.locator('[data-own="dxStudy"]:visible').first().click();
             await snap();console.log((await p.locator('#dxSelection').innerText()).slice(0,650),errors);
             await p.click('[data-own="dxCross"]');await snap();
+            assert.match(await p.locator('.mvb-meter').getAttribute('aria-label'),/3 current, 3 proposed/);
+            await p.locator('[data-own^="dxCrossTry:"]').first().click();await snap();
+            assert.equal(await p.locator('[data-own^="dxCrossUndo:"]').count(),1);
+            await p.locator('[data-own^="dxCrossUndo:"]').click();await snap();
             const group=p.locator('.impact-loop');await group.locator('summary').first().click();
             assert.match(await group.innerText(),/1 selected.*2 outside/);assert.doesNotMatch(await group.innerText(),/extra.txt/);
             await group.scrollIntoViewIfNeeded();await photo('loop');
