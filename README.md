@@ -1,6 +1,6 @@
 <p align="center"><img src="images/genome.svg" width="64" alt=""></p>
 <h1 align="center">GENOME</h1>
-<p align="center"><strong>Find out what changed, what depends on it and which records explain it.</strong></p>
+<p align="center"><strong>Data intelligence for storage, risk and AI</strong></p>
 
 <p align="center"><a href="https://este729z.github.io/genome-early-access/#solutions"><strong>Explore solutions</strong></a> · <a href="https://este729z.github.io/genome-early-access/#mine">Open GENOME with my files</a> · <a href="https://este729z.github.io/genome-early-access/#home">Try sample data</a> · <a href="#desktop-availability">Get the desktop app</a></p>
 

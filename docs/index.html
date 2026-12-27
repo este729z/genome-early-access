@@ -13615,7 +13615,7 @@ function nextFinding(result, h, button) {
 </article>`;
 }
 
-const start='<section class="intro"><h1>What can your files tell you?</h1><p>GENOME helps you find duplicate files, explain changes in business reports and see which documents a project depends on. Open the source behind each finding.</p><div class="intro-actions"><button type="button" class="gs-prompt" data-gs-open>Explore business solutions →</button><a class="intro-replay" href="#mine-pilot">Try AI Replay with sample tickets →</a></div></section>'+
+const start='<section class="intro"><h1>Data intelligence for storage, risk and AI</h1><p>See what’s driving storage growth, trace which projects depend on your files and test AI opportunities against historical records.</p><div class="intro-actions"><button type="button" class="gs-prompt" data-gs-open>Explore business solutions →</button><a class="intro-replay" href="#mine-pilot">Try AI Replay with sample tickets →</a></div></section>'+
 '<div class="paths choices"><a class="path" href="#mine">'+svg('<path d="M3 32V8H16L20 12H37V32ZM14 22H26M20 16V28"/>')+'<strong>Use my own data</strong><small>Choose files to find duplicates, dates and connections. Your files stay on this device.</small><b>Choose files →</b></a>'+
 '<a class="path" href="#demo">'+svg('<circle cx="17" cy="17" r="12"/><path d="M26 26L36 36M11 18L15 14L19 18L24 12"/>')+'<strong>Explore a guided example</strong><small>Follow a business question from a finding to its source using fictional data.</small><b>Explore the example →</b></a>'+
 '<a class="path" href="#download">'+svg('<path d="M4 6H36V28H4ZM20 28V35M12 35H28M20 10V23M14 17L20 23L26 17"/>')+'<strong>Download the desktop app</strong><small>Connect storage, save investigations and use local AI. Check availability for your device.</small><b>See downloads →</b></a></div>'+
@@ -51184,7 +51184,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'queue-readiness-212';
+  const expectedRelease = 'data-intelligence-214';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
