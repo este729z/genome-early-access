@@ -14,6 +14,11 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 **Need a live connection or local AI?** Install the [desktop preview](#desktop-preview-guide). The first time you open it, GENOME downloads everything it needs, including the local AI models. The browser runs searches and calculations locally. It can read files and reports you choose, but it cannot sign in to your storage provider or run a live AI model.
 
+
+**Explore storage changes in the demo.** Open [Design archive](https://este729z.github.io/genome-early-access/#source-0), choose two dates and switch between Usage and Change. Select a bar to see the recorded value or a folder to trace its contribution and dependencies. Sources without folder snapshots show the recorded totals only.
+
+**Which approach is more accurate on the same tickets?** In AI Replay, open **Compare the same tickets and inspect evidence**. The chart compares AI, the keyword rule and the original staff decision only where both automated methods suggested a route. Select an outcome to review the tickets behind it. Tickets where only one method suggested a route, or neither did, are shown separately. The overall comparison still includes staff decisions when automation deferred.
+
 ## Choose a business question
 
 | Goal | Example to explore | Decision the records help you make |

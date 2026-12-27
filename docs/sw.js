@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'policy-history-225';
+const RELEASE = 'source-drilldown-229';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

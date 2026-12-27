@@ -32,6 +32,11 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 | [![Relationship map showing the systems that feed and use order history](images/workspace-atlas.jpg)](https://este729z.github.io/genome-early-access/#atlas-3-impact) | [![Design archive investigation showing 6 TB for review and 2 TB under legal hold](images/genome-finding-evidence.png)](https://este729z.github.io/genome-early-access/#case-1) |
 | Dispatch needs the 02:00 order export at 03:00 UTC. Check the two records in Data Atlas to see why a missed export could delay warehouse pick lists. | Open the audit and retention policy to see why only some copies qualify for review. |
 
+
+**Explore storage changes in the demo.** Open [Design archive](https://este729z.github.io/genome-early-access/#source-0), choose two dates and switch between Usage and Change. Select a bar to see the recorded value or a folder to trace its contribution and dependencies. Sources without folder snapshots show the recorded totals only.
+
+**Which approach is more accurate on the same tickets?** In AI Replay, open **Compare the same tickets and inspect evidence**. The chart compares AI, the keyword rule and the original staff decision only where both automated methods suggested a route. Select an outcome to review the tickets behind it. Tickets where only one method suggested a route, or neither did, are shown separately. The overall comparison still includes staff decisions when automation deferred.
+
 ## Try your own files in a minute
 
 1. [Open your workspace](https://este729z.github.io/genome-early-access/#mine). Choose a folder or a few related files you have permission to read. Use **Menu** on a phone.
