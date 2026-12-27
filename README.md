@@ -182,6 +182,8 @@ Ask **What AI solutions could we build with our data?** to find opportunities wi
 
 **Which old paths might still matter?** In a copy plan, select a wave to review copied files still mentioned by later or held files. Open a mention to read its source. Keep originals available while checking real applications and permissions. A mention alone cannot establish an outage or prove an original can be retired.
 
+**Comparing reports with folders and files** — GENOME excludes explicit folder rows from file totals so folder sizes don’t count twice. Expand the excluded rows in a comparison to inspect the original records. Reports need file rows with unique locations and valid byte counts. Unknown object types and ambiguous rows can block a comparison.
+
 **Do these storage reports overlap?** Select 2–12 complete exports in Explorer and choose **Investigate selection → Check report overlap**. Use the same source and filters. Review repeated paths with matching sizes separately from conflicting readings. Select a report to inspect the original row. Matching names and sizes cannot establish identical content or physical savings.
 
 **Which projects grew most?** Select 2–12 complete CSV or TSV storage reports in Explorer. Choose **Investigate selection → Growth by business area** and check the export order. Select a project, department or other reported group to open the files and original byte counts behind its net change.
