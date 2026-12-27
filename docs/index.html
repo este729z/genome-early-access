@@ -5180,6 +5180,110 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 #targetDetails li{overflow-wrap:anywhere;margin-block:.6rem}
 #targetDetails button{white-space:normal;overflow-wrap:anywhere}
 
+
+.cut-root{--cut-bg:#fff;--cut-ink:#0f172a;--cut-muted:#64748b;--cut-line:#e2e8f0;--cut-line-strong:#cbd5e1;--cut-bar:#64748b;--cut-bar-hover:#475569;--cut-bar-sel:#1e293b;--cut-sel-bg:#f1f5f9;--cut-held:#d97706;--cut-focus:#b45309;--cut-h:180px;container-type:inline-size;box-sizing:border-box;margin:0;padding:16px;background:var(--cut-bg);color:var(--cut-ink);border:1px solid var(--cut-line);border-radius:8px;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-width:0}
+.cut-root *,.cut-root *::before,.cut-root *::after{box-sizing:border-box}
+.cut-cap{display:flex;flex-direction:column;gap:2px;margin:0 0 10px}
+.cut-title{font-weight:600;font-size:15px}
+.cut-sub{font-size:12.5px;color:var(--cut-muted)}
+.cut-summary{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.cut-summary span+span{color:var(--cut-muted)}
+.cut-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;font-size:12px;color:var(--cut-muted)}
+.cut-key{display:inline-flex;align-items:center;gap:6px}
+.cut-sw{display:inline-block;width:12px;height:12px;border-radius:2px}
+.cut-sw-paths{background:var(--cut-bar)}
+.cut-sw-held,.cut-held{background-color:var(--cut-held);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 2px,transparent 2px 5px)}
+.cut-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.cut-range{font-size:12.5px;color:var(--cut-muted);font-variant-numeric:tabular-nums}
+.cut-nav{display:flex;flex-wrap:wrap;gap:6px}
+.cut-btn{min-height:32px;padding:4px 10px;border:1px solid var(--cut-line-strong);border-radius:6px;background:var(--cut-bg);color:var(--cut-ink);font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;cursor:pointer}
+.cut-btn:hover:not(:disabled){background:var(--cut-sel-bg);border-color:var(--cut-bar)}
+.cut-btn:disabled{opacity:.45;cursor:default}
+.cut-btn:focus-visible,.cut-bar:focus-visible{outline:2px solid var(--cut-focus);outline-offset:1px}
+.cut-plot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin:0 0 12px}
+.cut-ycol{display:flex;flex-direction:column;align-items:flex-end}
+.cut-yunit{font-size:10.5px;color:var(--cut-muted);height:0;transform:translateY(-14px);white-space:nowrap}
+.cut-yaxis{position:relative;height:var(--cut-h);min-width:2.4em;font-size:10.5px;color:var(--cut-muted);font-variant-numeric:tabular-nums}
+.cut-yaxis span{position:absolute;right:0;transform:translateY(50%);white-space:nowrap}
+.cut-area{position:relative;min-width:0;padding-top:0}
+.cut-grid{position:absolute;left:0;right:0;top:0;height:var(--cut-h);pointer-events:none}
+.cut-gl{position:absolute;left:0;right:0;border-top:1px dashed var(--cut-line)}
+.cut-gl0{border-top:1px solid var(--cut-line-strong)}
+.cut-bars{position:relative;display:flex;justify-content:center;gap:2px;min-width:0}
+.cut-bar{flex:1 1 0;min-width:0;max-width:56px;display:flex;flex-direction:column;margin:0;padding:0;border:0;border-radius:3px;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cut-col{position:relative;display:block;height:var(--cut-h);border-radius:3px 3px 0 0}
+.cut-fill{position:absolute;left:12%;right:12%;bottom:0;height:var(--h);min-height:2px;background:var(--cut-bar);border-radius:2px 2px 0 0;overflow:hidden}
+.cut-held{position:absolute;left:0;right:0;bottom:0;height:var(--k);min-height:1px}
+.cut-zero .cut-fill{height:2px;background:var(--cut-line-strong)}
+.cut-peak .cut-fill{box-shadow:inset 0 2px 0 var(--cut-ink)}
+.cut-bar:hover .cut-fill{background-color:var(--cut-bar-hover)}
+.cut-bar[aria-pressed="true"] .cut-col{background:var(--cut-sel-bg);box-shadow:inset 0 0 0 1px var(--cut-line-strong)}
+.cut-bar[aria-pressed="true"] .cut-fill{background-color:var(--cut-bar-sel)}
+.cut-bar[aria-pressed="true"].cut-zero .cut-fill{background-color:var(--cut-bar-sel)}
+.cut-tick{display:flex;justify-content:center;height:20px;line-height:20px;font-size:10.5px;color:var(--cut-muted);white-space:nowrap;font-variant-numeric:tabular-nums;visibility:hidden}
+.cut-tick-w{visibility:visible}
+.cut-bar[aria-pressed="true"] .cut-tick{color:var(--cut-ink);font-weight:700}
+.cut-xunit{display:block;margin-top:2px;font-size:10.5px;color:var(--cut-muted);text-align:center}
+.cut-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0;padding:10px;border:1px solid var(--cut-line);border-radius:6px;background:var(--cut-sel-bg)}
+.cut-kv{margin:0;min-width:0}
+.cut-kv dt{font-size:11px;color:var(--cut-muted);margin:0}
+.cut-kv dd{margin:0;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cut-kv-held dt::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:2px;background:var(--cut-held);vertical-align:0}
+.cut-note,.cut-empty{margin:8px 0 0;font-size:12.5px;color:var(--cut-muted)}
+.cut-empty{padding:24px 8px;text-align:center;border:1px dashed var(--cut-line-strong);border-radius:6px}
+@container (max-width:520px){.cut-tick-w{visibility:hidden}.cut-tick-n{visibility:visible}.cut-bars{gap:1px}.cut-fill{left:8%;right:8%}.cut-toolbar{flex-direction:column;align-items:stretch}.cut-btn{flex:1 1 auto;padding:4px 6px}}
+@container (max-width:360px){.cut-root{--cut-h:150px}.cut-detail{grid-template-columns:1fr 1fr}}
+@media (max-width:400px){.cut-root{padding:12px}}
+@media (forced-colors:active){.cut-fill{background:CanvasText}.cut-held{background:Highlight}.cut-bar[aria-pressed="true"] .cut-col{outline:2px solid Highlight}}
+html[data-theme=dark] .cut-root{--cut-bg:#0f172a;--cut-ink:#e2e8f0;--cut-muted:#94a3b8;--cut-line:#1e293b;--cut-line-strong:#334155;--cut-bar:#64748b;--cut-bar-hover:#94a3b8;--cut-bar-sel:#cbd5e1;--cut-sel-bg:#172033;--cut-held:#f59e0b;--cut-focus:#fbbf24}
+html[data-theme=dark] .cut-sw-held,html[data-theme=dark] .cut-held{background-image:repeating-linear-gradient(135deg,rgba(15,23,42,.3) 0 2px,transparent 2px 5px)}
+
+
+.cut-ref{--cut-ref-bg:#fff;--cut-ref-row:#f8f9fb;--cut-ref-row-hover:#f1f3f7;--cut-ref-border:#e3e6ec;--cut-ref-text:#151821;--cut-ref-muted:#626a7a;--cut-ref-accent:#3b5bdb;--cut-ref-accent-hover:#2f4bc2;--cut-ref-accent-text:#fff;--cut-ref-chip:#e8edff;--cut-ref-chip-text:#2f44a8;--cut-ref-held:#fff3dc;--cut-ref-held-text:#8a5300;--cut-ref-held-edge:#e9a13b;--cut-ref-focus:#4c6ef5;display:flex;flex-direction:column;gap:10px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--cut-ref-text);background:var(--cut-ref-bg)}
+html[data-theme=dark] .cut-ref{--cut-ref-bg:#14161c;--cut-ref-row:#1b1e26;--cut-ref-row-hover:#222632;--cut-ref-border:#2c313d;--cut-ref-text:#e7e9ee;--cut-ref-muted:#99a1b2;--cut-ref-accent:#6c8cff;--cut-ref-accent-hover:#87a0ff;--cut-ref-accent-text:#0d1020;--cut-ref-chip:#232b48;--cut-ref-chip-text:#b5c3ff;--cut-ref-held:#3a2c12;--cut-ref-held-text:#f4c27a;--cut-ref-held-edge:#c98a2e;--cut-ref-focus:#8ea4ff}
+.cut-ref *{box-sizing:border-box}
+.cut-ref-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;color:var(--cut-ref-muted)}
+.cut-ref-empty{margin:0;padding:12px;border:1px dashed var(--cut-ref-border);border-radius:10px;color:var(--cut-ref-muted);text-align:center}
+.cut-ref-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cut-ref-summary{font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--cut-ref-muted);font-variant-numeric:tabular-nums}
+.cut-ref-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cut-ref-row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--cut-ref-row);border:1px solid var(--cut-ref-border);border-left:3px solid var(--cut-ref-accent);border-radius:10px;transition:background-color .15s ease}
+.cut-ref-row:hover{background:var(--cut-ref-row-hover)}
+.cut-ref-row--held{border-left-color:var(--cut-ref-held-edge)}
+.cut-ref-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cut-ref-line{display:flex;align-items:center;gap:8px;min-width:0}
+.cut-ref-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cut-ref-meta{font-size:12px;color:var(--cut-ref-muted);font-variant-numeric:tabular-nums}
+.cut-ref-chip{flex:none;display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--cut-ref-chip);color:var(--cut-ref-chip-text);white-space:nowrap}
+.cut-ref-chip--held{background:var(--cut-ref-held);color:var(--cut-ref-held-text)}
+.cut-ref-path{font-size:12px;color:var(--cut-ref-muted)}
+.cut-ref-path summary{cursor:pointer;width:max-content;border-radius:4px}
+.cut-ref-path summary:hover{color:var(--cut-ref-text)}
+.cut-ref-path code{display:block;margin-top:4px;padding:4px 6px;border-radius:6px;background:var(--cut-ref-bg);border:1px solid var(--cut-ref-border);font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--cut-ref-text);word-break:break-all}
+.cut-ref-open{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:0;border-radius:8px;background:var(--cut-ref-accent);color:var(--cut-ref-accent-text);font:inherit;font-weight:600;cursor:pointer;transition:background-color .15s ease,transform .15s ease}
+.cut-ref-open:hover{background:var(--cut-ref-accent-hover)}
+.cut-ref-open:hover .cut-ref-arrow{transform:translateX(2px)}
+.cut-ref-arrow{transition:transform .15s ease}
+.cut-ref-pager{display:inline-flex;align-items:center;gap:4px}
+.cut-ref-page{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--cut-ref-border);border-radius:7px;background:var(--cut-ref-row);color:var(--cut-ref-text);font:inherit;font-size:15px;cursor:pointer}
+.cut-ref-page:hover:not(:disabled){background:var(--cut-ref-row-hover)}
+.cut-ref-page:disabled{opacity:.4;cursor:default}
+.cut-ref-count{min-width:44px;text-align:center;font-size:12px;color:var(--cut-ref-muted);font-variant-numeric:tabular-nums}
+.cut-ref-open:focus-visible,.cut-ref-page:focus-visible,.cut-ref-path summary:focus-visible{outline:2px solid var(--cut-ref-focus);outline-offset:2px}
+.cut-ref-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:520px){.cut-ref-row{flex-direction:column;align-items:stretch;gap:8px}.cut-ref-open{justify-content:center;width:100%}}
+@media (prefers-reduced-motion:reduce){.cut-ref-row,.cut-ref-open,.cut-ref-arrow{transition:none}.cut-ref-open:hover .cut-ref-arrow{transform:none}}
+
+#cutPanel{min-width:0;max-width:100%;margin-block:1rem;overflow-wrap:anywhere}
+#cutPanel .cut-root{margin-inline:0}
+#cutPanel .cut-ref-path{background:transparent;color:inherit}
+#cutPanel .cut-ref-path summary{color:inherit}
+#cutPanel .cut-case>summary{font-size:1rem}
+#cutPanel .cut-case button.link{white-space:normal;text-align:left;overflow-wrap:anywhere}
+#cutPanel .cut-case{padding:.55rem;margin-block:.5rem}
+#cutPanel .cut-links{margin-top:.7rem}
+#cutPanel .cut-detail{grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr))}
+
 .wi{--bg:#f4fbfa;--fg:#0f2e2c;--mut:#4a6b68;--ac:#0f766e;--bd:#b6dcd8;--card:#fff;
   background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;
   padding:1rem;max-width:48rem;font:15px/1.45 system-ui,sans-serif}
@@ -28764,6 +28868,98 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { compareT
 
 'use strict';
 
+function cutoverExposure(plan, edges) {
+  const waves = plan.waves;
+  const n = waves.length;
+  const waveIndex = new Map();
+  for (let i = 0; i < n; i++) {
+    const ids = waves[i].ids;
+    for (let j = 0; j < ids.length; j++) waveIndex.set(ids[j], i);
+  }
+  const heldIds = new Set();
+  const excluded = plan.excluded || [];
+  for (let i = 0; i < excluded.length; i++) {
+    const ids = excluded[i].ids;
+    for (let j = 0; j < ids.length; j++) heldIds.add(ids[j]);
+  }
+
+  const seenPairs = new Set();
+  const byTarget = new Map();
+  for (let k = 0; k < edges.length; k++) {
+    const edge = edges[k];
+    const from = edge.from;
+    const to = edge.to;
+    if (from === to) continue;
+    const ti = waveIndex.get(to);
+    if (ti === undefined) continue;
+    let si = waveIndex.get(from);
+    if (si !== undefined) {
+      if (si <= ti) continue;
+    } else if (heldIds.has(from)) {
+      si = null;
+    } else {
+      continue;
+    }
+    const key = from + ',' + to;
+    if (seenPairs.has(key)) continue;
+    seenPairs.add(key);
+    let rec = byTarget.get(to);
+    if (!rec) {
+      rec = { links: [], held: false, maxIdx: -1 };
+      byTarget.set(to, rec);
+    }
+    if (si === null) {
+      rec.held = true;
+      rec.links.push({ edge, wave: null });
+    } else {
+      if (si > rec.maxIdx) rec.maxIdx = si;
+      rec.links.push({ edge, wave: waves[si].wave });
+    }
+  }
+
+  const pathDiff = new Array(n + 1).fill(0);
+  const heldDiff = new Array(n + 1).fill(0);
+  const targets = [];
+  for (let i = 0; i < n; i++) {
+    const ids = waves[i].ids;
+    for (let j = 0; j < ids.length; j++) {
+      const id = ids[j];
+      const rec = byTarget.get(id);
+      if (!rec) continue;
+      let last;
+      if (rec.held) {
+        last = null;
+        pathDiff[i] += 1;
+        pathDiff[n] -= 1;
+        heldDiff[i] += 1;
+        heldDiff[n] -= 1;
+      } else {
+        last = waves[rec.maxIdx].wave;
+        pathDiff[i] += 1;
+        pathDiff[rec.maxIdx] -= 1;
+      }
+      targets.push({ id, wave: waves[i].wave, last, links: rec.links });
+    }
+  }
+
+  const windows = new Array(n);
+  let paths = 0;
+  let held = 0;
+  for (let i = 0; i < n; i++) {
+    paths += pathDiff[i];
+    held += heldDiff[i];
+    windows[i] = { wave: waves[i].wave, paths, held };
+  }
+
+  return { windows, targets };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { cutoverExposure };
+}
+
+'use strict';
+
 const WAVE_IMPACT_ROOT_KINDS = new Set(['missing', 'different', 'mismatch', 'unreadable', 'ambiguous']);
 
 function waveExceptionSelection(rows) {
@@ -30671,6 +30867,7 @@ function preflightClick(action){
   const cap=/^\d{1,7}(?:\.\d{1,9})?$/.test(raw)?BigInt(raw.split('.')[0])*1000000000n+BigInt((raw.split('.')[1]||'').padEnd(9,'0')):0n;
   if(cap<=0n||cap>BigInt(Number.MAX_SAFE_INTEGER)){box.textContent='Enter a positive capacity in GB with up to nine decimal places.';return}
   const inputs=migrationReferences(files,referenceHits);
+  snap.cutBinding=workspaceBinding(files);
   snap.sourceObjects=files.map(f=>f.file);
   snap.inputs=inputs;snap.plan=planDependencies(files,inputs.edges,Number(cap),snap.held,inputs.unresolved);
   snap.explanations=explainHolds(snap.plan,files,inputs.edges);snap.refs=referenceHits;
@@ -30682,6 +30879,7 @@ function preflightClick(action){
  }
  if(!snap.plan||snap.refs!==referenceHits||inspector)return;
  if(snap.capacity!==one('waveForm').elements.capacity.value.trim()){box.textContent='Capacity changed. Plan the copy order again.';return}
+ if(kind.startsWith('waveCut'))return cutoverAction(action,panel,snap,files);
  if(kind.startsWith('waveImpact'))return waveImpactAction(kind,arg,panel,snap,files);
  if(kind.startsWith('waveCheck')){
   snap.impact=null;
@@ -30739,7 +30937,7 @@ function preflightClick(action){
   list.focus();return;
  }
  if(kind.startsWith('hold'))return inspectHold(snap,files,kind,Number(arg),Number(action.split(':')[2]));
- box.innerHTML='<div id="holdDetail" tabindex="-1"></div>'+(referenceScanLimited?'<p>Reference scanning was limited. Other files may also be affected.</p>':'')+(snap.timing?'<p>Timed schedule · '+snap.plan.waves.length+' windows at '+h(snap.timing.rate)+' Mbps · '+snap.timing.minutes+' min limit · '+snap.timing.delay+' ms per file. '+button('forecastRestore:base','Restore capacity-only order and clear checks','link')+'</p>':'')+capacityView(snap.windowBytes,snap.alternatives,h)+waveView(snap.plan,files,h,kind==='wavePage'?Number(arg):0);
+ box.innerHTML='<div id="holdDetail" tabindex="-1"></div>'+(referenceScanLimited?'<p>Reference scanning was limited. Other files may also be affected.</p>':'')+(snap.timing?'<p>Timed schedule · '+snap.plan.waves.length+' windows at '+h(snap.timing.rate)+' Mbps · '+snap.timing.minutes+' min limit · '+snap.timing.delay+' ms per file. '+button('forecastRestore:base','Restore capacity-only order and clear checks','link')+'</p>':'')+capacityView(snap.windowBytes,snap.alternatives,h)+cutoverPanel(snap,files)+waveView(snap.plan,files,h,kind==='wavePage'?Number(arg):0);
  box.focus();
 }
 document.addEventListener('submit',event=>{
@@ -30825,6 +31023,353 @@ function targetDrilldown(snap,action,files,esc){
   '<span>Page '+(page+1)+' of '+Math.ceil(ids.length/limit)+'</span>'+
   ((page+1)*limit<ids.length?controls(page+1,'Next'):'')+'</div>'};
 }
+function cutoverChart(windows, selected, esc) {
+  const e = (v) => esc(String(v));
+  const nf = new Intl.NumberFormat();
+  const cf = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+  const pf = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 1 });
+  const num = (v) => nf.format(v);
+  const plural = (v, one, many) => `${num(v)} ${v === 1 ? one : many}`;
+  const isCount = (v) => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+  const FEW = 24;
+  const PAGE = 20;
+
+  const rows = [];
+  let omitted = 0;
+  for (const w of Array.isArray(windows) ? windows : []) {
+    if (w && isCount(w.wave) && w.wave > 0 && isCount(w.paths) && isCount(w.held) && w.held <= w.paths) {
+      rows.push({ wave: w.wave, paths: w.paths, held: w.held });
+    } else {
+      omitted++;
+    }
+  }
+  rows.sort((a, b) => a.wave - b.wave);
+  const data = [];
+  for (const r of rows) {
+    if (data.length && data[data.length - 1].wave === r.wave) omitted++;
+    else data.push(r);
+  }
+
+  const omittedNote = omitted
+    ? `<p class="cut-note">${e(plural(omitted, 'record', 'records'))} omitted: missing, duplicate, or inconsistent values (held files cannot exceed paths).</p>`
+    : '';
+  const caption =
+    `<figcaption class="cut-cap">` +
+    `<span class="cut-title">Which original paths might still be needed?</span>` +
+    `<span class="cut-sub">After each wave, later or held files may still need the originals. Amber marks paths cited by held files.</span>` +
+    `</figcaption>`;
+  const ariaRoot = 'Which original paths might still be needed?';
+
+  if (!data.length) {
+    return `<figure class="cut-root" aria-label="${e(ariaRoot)}">${caption}<p class="cut-empty">No copy-window projections available.</p>${omittedNote}</figure>`;
+  }
+
+  const n = data.length;
+  const selNum =
+    typeof selected === 'number' ? selected
+      : typeof selected === 'string' && selected.trim() !== '' ? Number(selected)
+        : NaN;
+  const selIdx = Number.isInteger(selNum) ? data.findIndex((r) => r.wave === selNum) : -1;
+
+  let lower = -1;
+  let upper = -1;
+  if (selIdx >= 0) {
+    lower = selIdx - 1;
+    upper = selIdx + 1 < n ? selIdx + 1 : -1;
+  } else if (Number.isFinite(selNum)) {
+    for (let i = 0; i < n; i++) {
+      if (data[i].wave < selNum) lower = i;
+      else if (upper < 0 && data[i].wave > selNum) upper = i;
+    }
+  } else {
+    upper = 0;
+  }
+  const base = selIdx >= 0 ? selIdx : upper >= 0 ? upper : lower >= 0 ? lower : 0;
+
+  let peakIdx = 0;
+  for (let i = 1; i < n; i++) if (data[i].paths > data[peakIdx].paths) peakIdx = i;
+  const peak = data[peakIdx].paths;
+
+  const niceMax = (m) => {
+    if (m <= 0) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(m)));
+    const f = m / p;
+    const step = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+    return Math.max(step * p, 2);
+  };
+  const scale = niceMax(peak);
+  const ticks = peak > 0 ? [0, scale / 2, scale].filter((t) => Number.isInteger(t)) : [0];
+
+  const paged = n > FEW;
+  const start = paged ? Math.min(Math.max(base - Math.floor(PAGE / 2), 0), n - PAGE) : 0;
+  const end = paged ? start + PAGE : n;
+  const count = end - start;
+  const step = count <= 12 ? 1 : Math.ceil(count / 6);
+
+  const barLabel = (r, i) =>
+    `Wave ${num(r.wave)}: ${plural(r.paths, 'old path', 'old paths')} to check, ${plural(r.held, 'involves a held file', 'involve held files')}` +
+    (i === peakIdx && peak > 0 ? ', peak window' : '');
+
+  let bars = '';
+  for (let i = start; i < end; i++) {
+    const r = data[i];
+    const isSel = i === selIdx;
+    const isPeak = i === peakIdx && peak > 0;
+    const h = (r.paths / scale) * 100;
+    const k = r.paths ? (r.held / r.paths) * 100 : 0;
+    const rel = i - start;
+    const wide = i === start || i === end - 1 || isSel || rel % step === 0;
+    const nearSel = selIdx >= 0 && Math.abs(i - selIdx) <= 2;
+    const narrow = isSel || ((i === start || i === end - 1) && !nearSel);
+    const tickCls = ['cut-tick', wide ? 'cut-tick-w' : '', narrow ? 'cut-tick-n' : ''].filter(Boolean).join(' ');
+    const cls = ['cut-bar', isPeak ? 'cut-peak' : '', r.paths === 0 ? 'cut-zero' : ''].filter(Boolean).join(' ');
+    const label = barLabel(r, i);
+    bars +=
+      `<button type="button" class="${cls}" data-own="waveCutWindow:${e(r.wave)}" aria-pressed="${isSel ? 'true' : 'false'}" aria-label="${e(label)}" title="${e(label)}">` +
+      `<span class="cut-col" aria-hidden="true"><span class="cut-fill" style="--h:${e(h.toFixed(3))}%">` +
+      (r.held > 0 ? `<span class="cut-held" style="--k:${e(k.toFixed(3))}%"></span>` : '') +
+      `</span></span>` +
+      `<span class="${tickCls}" aria-hidden="true">${e(r.wave)}</span>` +
+      `</button>`;
+  }
+
+  const grid = ticks
+    .map((t) => `<span class="${t === 0 ? 'cut-gl cut-gl0' : 'cut-gl'}" style="bottom:${e(((t / scale) * 100).toFixed(3))}%"></span>`)
+    .join('');
+  const yLabels = ticks
+    .map((t) => `<span style="bottom:${e(((t / scale) * 100).toFixed(3))}%">${e(cf.format(t))}</span>`)
+    .join('');
+
+  const firstW = data[start].wave;
+  const lastW = data[end - 1].wave;
+  const range = paged
+    ? `Showing waves ${num(firstW)}–${num(lastW)} · windows ${num(start + 1)}–${num(end)} of ${num(n)}`
+    : `${plural(n, 'window', 'windows')} · waves ${num(firstW)}–${num(lastW)}`;
+
+  const navBtn = (text, idx, aria) => {
+    const off = idx < 0 || idx >= n || idx === selIdx;
+    if (off) return `<button type="button" class="cut-btn" disabled aria-label="${e(aria)}">${e(text)}</button>`;
+    const w = data[idx].wave;
+    return `<button type="button" class="cut-btn" data-own="waveCutWindow:${e(w)}" aria-label="${e(`${aria}: wave ${num(w)}`)}" title="${e(`Wave ${num(w)}`)}">${e(text)}</button>`;
+  };
+  let nav = navBtn('First', 0, 'First window');
+  if (paged) nav += navBtn(`−${PAGE}`, Math.max(base - PAGE, 0), `Back ${PAGE} windows`);
+  nav += navBtn('‹ Prev', lower, 'Previous window');
+  nav += navBtn('Next ›', upper, 'Next window');
+  if (paged) nav += navBtn(`+${PAGE}`, Math.min(base + PAGE, n - 1), `Ahead ${PAGE} windows`);
+  nav += navBtn(peak > 0 ? `Peak · ${num(data[peakIdx].wave)}` : 'Peak', peak > 0 ? peakIdx : -1, 'Most paths window');
+  nav += navBtn('Last', n - 1, 'Last window');
+
+  let detail;
+  if (selIdx >= 0) {
+    const r = data[selIdx];
+    let delta = 'First window';
+    if (selIdx > 0) {
+      const prev = data[selIdx - 1];
+      const d = r.paths - prev.paths;
+      delta = (d === 0 ? 'No change' : `${d > 0 ? '+' : '−'}${plural(Math.abs(d), 'path', 'paths')}`) + ` vs wave ${num(prev.wave)}`;
+    }
+    const item = (k, v, cls) => `<div class="cut-kv${cls ? ' ' + cls : ''}"><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`;
+    detail =
+      `<dl class="cut-detail" aria-label="${e(`Selected wave ${num(r.wave)}`)}">` +
+      item('Selected wave', num(r.wave), 'cut-kv-sel') +
+      item('Paths to check', plural(r.paths, 'path', 'paths')) +
+      item('Involving held files', `${plural(r.held, 'path', 'paths')}${r.paths ? ` (${pf.format(r.held / r.paths)})` : ''}`, 'cut-kv-held') +
+      `</dl>`;
+  } else {
+    detail = `<p class="cut-note">${e(
+      Number.isFinite(selNum)
+        ? `Wave ${num(selNum)} has no projection data. Choose a bar or use the controls.`
+        : 'Select a wave to see its breakdown.'
+    )}</p>`;
+  }
+
+  const last = data[n - 1];
+  const summary =
+    `<p class="cut-summary">` +
+    `<span>${e(plural(n, 'copy window', 'copy windows'))}</span>` +
+    `<span>Peak ${e(plural(peak, 'path', 'paths'))}${peak > 0 ? ` at wave ${e(num(data[peakIdx].wave))}` : ''}</span>` +
+    `<span>Final ${e(plural(last.paths, 'path', 'paths'))} at wave ${e(num(last.wave))}</span>` +
+    `</p>`;
+
+  return (
+    `<figure class="cut-root" aria-label="${e(ariaRoot)}">` +
+    caption +
+    summary +
+    `<div class="cut-legend" aria-hidden="true"><span class="cut-key"><span class="cut-sw cut-sw-paths"></span>Paths to check</span><span class="cut-key"><span class="cut-sw cut-sw-held"></span>Involving held files</span></div>` +
+    `<div class="cut-toolbar"><span class="cut-range" aria-live="polite">${e(range)}</span><div class="cut-nav" role="group" aria-label="Wave navigation">${nav}</div></div>` +
+    `<div class="cut-plot">` +
+    `<div class="cut-ycol"><span class="cut-yunit">paths</span><div class="cut-yaxis" aria-hidden="true">${yLabels}</div></div>` +
+    `<div class="cut-area"><div class="cut-grid" aria-hidden="true">${grid}</div>` +
+    `<div class="cut-bars" role="group" aria-label="${e(`Copy windows, waves ${num(firstW)} to ${num(lastW)}. Select a bar for details.`)}">${bars}</div>` +
+    `<span class="cut-xunit">Copy window (wave)</span></div>` +
+    `</div>` +
+    detail +
+    omittedNote +
+    `</figure>`
+  );
+}
+
+
+function cutoverDetails(target, links, byId, page, esc) {
+  const PER_PAGE = 4;
+  const s = (v) => esc(String(v == null ? '' : v));
+  const isId = (v) => Number.isSafeInteger(v) && v >= 0;
+  const isWave = (v) => Number.isSafeInteger(v) && v > 0;
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const baseName = (p) => {
+    const parts = String(p || '').split(/[\\/]/).filter(Boolean);
+    return parts.length ? parts[parts.length - 1] : '';
+  };
+
+  const tid = target && isId(target.id) ? target.id : null;
+  const targetHeld = !target || target.last == null;
+  const map = byId instanceof Map ? byId : new Map();
+
+  const groups = new Map();
+  for (const link of Array.isArray(links) ? links : []) {
+    const edge = link && link.edge;
+    if (!edge || !isId(edge.from)) continue;
+    let g = groups.get(edge.from);
+    if (!g) {
+      const file = map.get(edge.from) || null;
+      const path = file && typeof file.path === 'string' ? file.path : '';
+      const name = (file && typeof file.name === 'string' && file.name.trim()) || baseName(path) || 'File #' + edge.from;
+      g = { id: edge.from, name, path, count: 0, wave: Infinity };
+      groups.set(edge.from, g);
+    }
+    g.count += 1;
+    if (isWave(link.wave) && link.wave < g.wave) g.wave = link.wave;
+  }
+
+  const rows = Array.from(groups.values()).sort((a, b) =>
+    (a.wave - b.wave) ||
+    a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }) ||
+    a.id - b.id
+  );
+
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  let p = Math.trunc(Number(page));
+  if (!Number.isFinite(p) || p < 0) p = 0;
+  if (p > pages - 1) p = pages - 1;
+
+  const mentions = rows.reduce((n, r) => n + r.count, 0);
+  const heldFiles = rows.filter((r) => !Number.isFinite(r.wave)).length;
+
+  let status;
+  if (targetHeld) {
+    status = '<span class="cut-ref-chip cut-ref-chip--held">Held</span><span>Keep the original available. At least one referring file is on hold.</span>';
+  } else {
+    const last = isWave(target.last) ? target.last : null;
+    status = '<span class="cut-ref-chip">' + (last ? 'Through wave ' + s(last) : 'Scheduled') + '</span><span>' +
+      (last ? 'Recheck the references after wave ' + s(last) + '.' : 'References remain in later waves.') + '</span>';
+  }
+
+  if (!total) {
+    return '<section class="cut-ref" aria-label="Remaining referring files">' +
+      '<p class="cut-ref-status">' + status + '</p>' +
+      '<p class="cut-ref-empty">No remaining files refer to this path.</p></section>';
+  }
+
+  const summary = plural(total, 'file', 'files') +
+    (heldFiles ? ' · ' + heldFiles + ' held' : '');
+
+  const items = rows.slice(p * PER_PAGE, p * PER_PAGE + PER_PAGE).map((r) => {
+    const held = !Number.isFinite(r.wave);
+    const chip = held
+      ? '<span class="cut-ref-chip cut-ref-chip--held">Held</span>'
+      : '<span class="cut-ref-chip">Wave ' + s(r.wave) + '</span>';
+    const showPath = r.path && r.path !== r.name;
+    const pathHtml = showPath
+      ? '<details class="cut-ref-path"><summary>Full path<span class="cut-ref-sr"> for ' + s(r.name) + '</span></summary><code>' + s(r.path) + '</code></details>'
+      : '';
+    const label = r.count > 1 ? 'Open mentions' : 'Open mention';
+    const action = tid !== null
+      ? '<button type="button" class="cut-ref-open" data-own="waveCutEvidence:' + r.id + ':' + tid + '" aria-label="' +
+        s(label + ' in ' + r.name + (held ? ' (held)' : ' (wave ' + r.wave + ')')) + '">' + label +
+        '<span class="cut-ref-arrow" aria-hidden="true">→</span></button>'
+      : '';
+    return '<li class="cut-ref-row' + (held ? ' cut-ref-row--held' : '') + '">' +
+      '<div class="cut-ref-main">' +
+        '<div class="cut-ref-line"><span class="cut-ref-name" title="' + s(r.path || r.name) + '">' + s(r.name) + '</span>' + chip + '</div>' +
+        
+        pathHtml +
+      '</div>' + action + '</li>';
+  }).join('');
+
+  let pager = '';
+  if (pages > 1) {
+    const btn = (to, text, dir) => {
+      const ok = tid !== null && to >= 0 && to < pages && to !== p;
+      return '<button type="button" class="cut-ref-page"' +
+        (ok ? ' data-own="waveCutLinks:' + tid + ':' + to + '"' : ' disabled') +
+        ' aria-label="' + dir + ' page">' + text + '</button>';
+    };
+    pager = '<nav class="cut-ref-pager" aria-label="Referring files pages">' +
+      btn(p - 1, '‹', 'Previous') +
+      '<span class="cut-ref-count" aria-live="polite">' + (p + 1) + ' / ' + pages + '</span>' +
+      btn(p + 1, '›', 'Next') + '</nav>';
+  }
+
+  return '<section class="cut-ref" aria-label="Remaining referring files">' +
+    '<p class="cut-ref-status">' + status + '</p>' +
+    '<div class="cut-ref-bar"><span class="cut-ref-summary">' + summary + '</span>' + pager + '</div>' +
+    '<ul class="cut-ref-list">' + items + '</ul></section>';
+}
+
+
+
+function cutoverPanel(snap,files){
+ if(snap.cutPlan!==snap.plan){
+  snap.cutPlan=snap.plan;
+  const data=cutoverExposure(snap.plan,snap.inputs.edges);
+  const peak=data.windows.reduce((best,x)=>!best||x.paths>best.paths?x:best,null);
+  snap.cut={data,selected:peak?.wave,page:0};
+ }
+ if(!snap.cut.data.targets.length)return '';
+ return '<section id="cutPanel" tabindex="-1">'+cutoverBody(snap.cut,files)+'</section>';
+}
+function cutoverBody(state,files){
+ const {data,selected,page}=state;
+ const paths=data.targets.filter(x=>x.wave<=selected&&(x.last===null||x.last>selected));
+ const byId=new Map(files.map(f=>[f.id,f])),start=page*4;
+ const cards=paths.slice(start,start+4).map((x,i)=>{
+  const f=byId.get(x.id),links=x.links.filter(l=>l.wave===null||l.wave>selected);
+  return '<details class="cut-case"'+(i?'':' open')+'><summary>'+h(f.file.name)+' · '+links.length+' referring '+(links.length===1?'file':'files')+'</summary>'+
+    button('waveFile:'+x.id,h(f.path),'link')+
+    '<div class="cut-links" tabindex="-1" id="cutLinks'+x.id+'">'+cutoverDetails(x,links,byId,0,h)+'</div></details>';
+ }).join('');
+ return cutoverChart(data.windows,selected,h)+
+ '<p>Only exact mentions in the selected previews count. A mention does not prove a live dependency. Check links and permissions before retiring any original.</p>'+
+ '<p><strong>After wave '+selected+'</strong> · '+(paths.length?'Showing '+(start+1)+'–'+Math.min(start+4,paths.length)+' of '+paths.length+' paths':'No later or held references identified in these previews.')+'</p>'+
+ cards+'<div class="actions">'+(page?button('waveCutPage:'+(page-1),'Previous paths'):'')+(start+4<paths.length?button('waveCutPage:'+(page+1),'More paths'):'')+'</div>';
+}
+function cutoverAction(action,panel,snap,files){
+ const out=one('cutPanel'),state=snap.cut;
+ if(!out||!state||snap.cutPlan!==snap.plan||!waveCheckCurrent(panel,snap,snap.plan)||!sameWorkspaceFiles(snap.cutBinding,files)||
+    !/^waveCut(Window|Page|Links|Evidence):\d+(:\d+)?$/.test(action)||!out.querySelector('[data-own="'+action+'"]'))return;
+ const [op,a,b]=action.split(':'),n=Number(a),m=Number(b);
+ const paths=state.data.targets.filter(x=>x.wave<=state.selected&&(x.last===null||x.last>state.selected));
+ if(op==='waveCutWindow'&&state.data.windows.some(w=>w.wave===n)){state.selected=n;state.page=0}
+ else if(op==='waveCutPage'&&n*4<paths.length)state.page=n;
+ else{
+  const x=paths.slice(state.page*4,state.page*4+4).find(t=>t.id===(op==='waveCutLinks'?n:m));
+  if(!x)return;
+  const links=x.links.filter(l=>l.wave===null||l.wave>state.selected),byId=new Map(files.map(f=>[f.id,f]));
+  if(op==='waveCutLinks'){
+   const slot=one('cutLinks'+n);
+   if(slot&&m*4<links.length){slot.innerHTML=cutoverDetails(x,links,byId,m,h);slot.focus()}
+   return;
+  }
+  const e=links.find(l=>l.edge.from===n)?.edge;
+  if(!e||!migrationReferences(files,referenceHits).edges.some(k=>k.from===n&&k.to===m&&k.start===e.start&&k.end===e.end&&k.raw===e.raw))return;
+  return openFile(byId.get(n),{id:n,start:e.start,end:e.end},undefined,new Set(byId.keys()));
+ }
+ out.innerHTML=cutoverBody(state,files);
+ (out.querySelector('.cut-bar[aria-pressed="true"]')||out).focus({preventScroll:true});
+}
+
 function waveImpactView(rows, rootId, affected, page, esc) {
   const byId = new Map((rows || []).map(r => [r.id, r]));
   const root = byId.get(rootId);
@@ -31817,6 +32362,86 @@ if(typeof module!=='undefined'&&module.exports)module.exports={topicTerms,...req
 
 return topicTerms;
 })();
+function derivePairs(transactions) {
+  const Z = 1.96, MAX_BASKET = 25, MAX_ROWS = 500;
+  if (!Array.isArray(transactions) || transactions.length>MAX_ROWS) return null;
+  const rows = transactions.slice(0, MAX_ROWS).filter(r =>
+    r && Number.isInteger(r.id) && typeof r.receipt === "string" && typeof r.sku === "string" && r.receipt && r.sku);
+  if (rows.length !== transactions.length || rows.some(r=>r.sku.includes("\u0000")))return null;
+  const baskets = new Map();
+  for (const r of rows) {
+    if (!baskets.has(r.receipt)) baskets.set(r.receipt, new Set());
+    baskets.get(r.receipt).add(r.sku);
+  }
+  const N = baskets.size;
+  if (N < 20) return null;
+  const single = new Map(), pair = new Map();
+  for (const set of baskets.values()) {
+    const items = [...set].sort();
+    for (const s of items) single.set(s, (single.get(s) || 0) + 1);
+    if (items.length > MAX_BASKET) return null;
+    for (let i = 0; i < items.length; i++)
+      for (let j = i + 1; j < items.length; j++) {
+        const k = items[i] + "\u0000" + items[j];
+        pair.set(k, (pair.get(k) || 0) + 1);
+      }
+  }
+  const wilson = (x, n) => {
+    const p = x / n, d = 1 + Z * Z / n, c = p + Z * Z / (2 * n);
+    const m = Z * Math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n));
+    return [(c - m) / d, (c + m) / d];
+  };
+  let best = null;
+  const consider = (a, b, both) => {
+    const withA = single.get(a), withB = single.get(b), noA = N - withA, otherB = withB - both;
+    if (both < 5 || withA < 8 || noA < 5) return;
+    const p1 = both / withA, p0 = otherB / noA;
+    if (!(p1 > p0)) return;
+    const lo = wilson(both, withA)[0], hi = wilson(otherB, noA)[1];
+    if (!(lo > hi)) return;
+    const c = { a, b, orders: N, both, withA, withB, otherB, gap: p1 - p0, margin: lo - hi };
+    if (!best || c.margin > best.margin ||
+      (c.margin === best.margin && (c.both > best.both ||
+        (c.both === best.both && (c.a < best.a || (c.a === best.a && c.b < best.b)))))) best = c;
+  };
+  for (const [k, both] of pair) {
+    const [x, y] = k.split("\u0000");
+    consider(x, y, both);
+    consider(y, x, both);
+  }
+  if (!best) return null;
+  const ids = rows.filter(r => r.sku === best.a || r.sku === best.b).map(r => r.id).sort((p, q) => p - q);
+  const { margin, ...out } = best;
+  return { ...out, ids };
+}
+
+
+function pairApplication(table,add){
+ const {keys,rows,file}=table;
+ const order=keys.findIndex(k=>/^(order|receipt|basket|transaction) id$/.test(k));
+ const item=keys.findIndex(k=>/^(product id|sku|item id|product|item sku)$/.test(k));
+ if(order<0||item<0||rows.some(r=>!r.cells[item]||r.cells[item].length>80||!r.cells[order]))return;
+ const status=keys.findIndex(k=>/^(order )?status$/.test(k));
+ if(status>=0&&rows.some(r=>!/^(completed|complete|fulfilled|paid|delivered)$/i.test(r.cells[status])))return;
+ const pair=derivePairs(rows.map(({cells},id)=>({id,receipt:cells[order],sku:cells[item]})));
+ if(!pair)return;
+ const {a,b,orders,withA,both,otherB,ids}=pair;
+ const selected=new Set(ids);
+ const metric=both+' of '+withA+' vs '+otherB+' of '+(orders-withA)+' orders';
+ add({name:'Test '+b+' alongside '+a,tech:'Item recommendation',effort:'Medium',
+  metric,traditional:false,readiness:'Validate on fresh orders',
+  value:'A buying pattern worth checking across '+orders+' orders. No additional sales or profit can be attributed to a suggestion without a controlled test.',
+  problem:file.file.name+' · '+b+' appears more often in the orders containing '+a+'.',
+  mechanism:'Count a product once per order. Compare orders with and without '+a+'. Try a simple pairing rule before personalizing recommendations.',
+  why:'The observed gap is '+(pair.gap*100).toFixed(1)+' percentage points. The two 95% Wilson intervals are separate, but the pair was selected from multiple comparisons. This is an exploratory association.',
+  example:'Does suggesting '+b+' when someone selects '+a+' improve margin after returns?',
+  output:'A proposed pairing to compare against no suggestion and existing bundles.',
+  gaps:'Confirm completed orders and check bundles, promotions, substitutions, customer concentration and returns. The export may cover a biased population.',
+  resources:'A merchandising owner, one analyst and an order-level batch query. No customer profile or hosted model is needed for the first test.',
+  steps:['Check the original receipts and rule out forced bundles.','Repeat on a later period before showing any suggestions.','Randomize exposure and compare incremental margin, including returns and cost.'],
+  reach:both,impact:3,proofs:[...ids.map(i=>rows[i].ref),...rows.filter((_,i)=>!selected.has(i)).map(r=>r.ref)]});
+}
+
 function deriveSeries(points) {
   if (!Array.isArray(points) || points.length < 12) return null;
 
@@ -32124,7 +32749,7 @@ function opportunityDiscovery(audit,refs){
   });
   candidates.push(item);
  }
- for(const table of tables)tableApplications(table,add);
+ for(const table of tables){tableApplications(table,add);pairApplication(table,add)}
  if(files.length===2&&files.length===audit.rows.length&&tables.length===2){
   const intake=tickets(files,audit.restricted);
   if(intake.rows?.length){
@@ -32153,7 +32778,7 @@ function opportunityDiscovery(audit,refs){
  const ranked=candidates.sort((a,b)=>b.priority-a.priority||b.reach-a.reach||a.name.localeCompare(b.name));
  return {rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess};
+if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess,derivePairs};
 
 // Only frozen intake subjects cross the inference boundary. Outcome records stay with the evaluator.
 function replayTickets(files,restricted){
@@ -38896,7 +39521,7 @@ function click(action){
  if(action==='refreshAskLinks')return refreshAskLinks();
  if(action==='retryPreviews')return retrySelectedPreviews();
  if(action==='retryDiscovery'||action==='stopDiscovery')return discoveryCommand(action);
- if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close|Linked)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse):/.test(action))return preflightClick(action);
+ if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close|Linked)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse|waveCut(?:Window|Evidence|Links|Page)):/.test(action))return preflightClick(action);
  if(typeof action==='string'&&action.startsWith('opp'))return opportunityClick(action);
  if(typeof action==='string'&&action.startsWith('rp'))return replayClick(action);
  if(typeof action==='string'&&action.startsWith('aiStudio:'))return aiStudioClick(action);
@@ -43915,7 +44540,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'adoption-discovery-150';
+  const expectedRelease = 'copy-window-safety-151';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Inspect the opportunity shortlist in AI Studio
+      - name: Check copy wave boundaries and order evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -28,14 +28,7 @@ jobs:
             const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            function signals(){
-             return [['ceramics.csv',['Case ID,Step,Event Time',...['A','B','C','D'].flatMap((id,i)=>['Kiln','Polish','Inspect','Polish'].map((step,j)=>[id,step,'2024-03-0'+(i+1)+'T12:0'+j+':00Z'].join(',')))].join('\n')],
-              ['plant.csv',['Date,Porcelain Shipments',...Array.from({length:12},(_,i)=>'2024-'+String(i+1).padStart(2,'0')+'-01,'+(20+i*5))].join('\n')],
-              ['intake.txt','Check turbine alignment. Confirm turbine alignment before handoff. Consult method.txt.'],
-              ['method.txt','The turbine alignment manual. Record turbine alignment on the line. See final.txt.'],
-              ['final.txt','Verify turbine alignment with a gauge. Sign the turbine alignment form at the machine.']];
-            }
-            const inputs=signals();
+            const inputs=[['orders.csv',['Order ID,SKU',...Array.from({length:30},(_,i)=>i<10?'O'+i+',spool\nO'+i+',nozzle':'O'+i+',case')].join('\n')],['guide.txt','Use ledger.csv for the transfer.'],['ledger.csv','Asset,Owner\nPrinter,Services'],['policy.txt','See ledger.csv before signing any proposed annual inventory transfer statement.']];
             p.on('pageerror',e=>console.log('Discovery error',e.message));
             await p.goto(base+'#mine');
             await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(v)})));
@@ -44,24 +37,29 @@ jobs:
             for(const [name] of inputs){
              const row=p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first();if((await row.getAttribute('aria-pressed'))!=='true')await row.click();
             }
-            await p.click('[data-own="dxPilot"]');await snap();
-            console.log('Studio',(await p.locator('#dxAiStudio').innerText()).slice(0,530),errors);
-            const cards=p.locator('#oppStudio');
-            assert.match(await cards.innerText(),/GraphRAG/);
-            await cards.getByRole('button',{name:'Route Kiln → Polish'}).click();
-            assert.match(await cards.innerText(),/4 of 4 transitions/);
-            await cards.getByRole('button',{name:/Porcelain Shipments planning/}).click();
-            assert.match(await cards.innerText(),/trend 0/);
-            await cards.locator('[data-own="oppProof:0"]').click();
-            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/2024-01-01,20/);await p.keyboard.press('Escape');
-            await cards.getByRole('button',{name:/change review/}).click();
-            await cards.locator('[data-own="oppProof:0"]').click();
-            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/final.txt|method.txt/);await p.keyboard.press('Escape');
-            const list=cards.locator('.oa150');
-            console.log('SHOT840ideas '+(await list.screenshot({type:'jpeg',quality:72})).toString('base64'));
-            await p.setViewportSize({width:390,height:820});await snap();
-            const size=await cards.evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',size);
-            assert(size[1]<=size[0]+2);assert.deepEqual(errors,[]);
             
+            if(!(await p.locator('#preflight').count()))await p.click('[data-own="dxStudy"]');await snap();
+            const panel=p.locator('#preflight');if(!(await panel.evaluate(el=>el.open)))await panel.locator('summary').first().click();
+            await p.click('[data-own="destTarget:linux"]');
+            await p.fill('#waveForm input[name=capacity]','0.00000004');
+            await p.click('#waveForm button[type=submit]');await snap();
+            const cut=p.locator('#cutPanel');
+            console.log('Cutover',(await p.innerText('#waveResult')).slice(0,800),errors);
+            assert.equal(await cut.locator('.cut-ref-row').count(),2);
+            await cut.locator('.cut-bar[data-own="waveCutWindow:2"]').click();
+            assert.equal(await cut.locator('.cut-ref-row').count(),1);
+            assert.match(await cut.locator('.cut-ref-row').innerText(),/policy.txt/);
+            await cut.locator('[data-own^="waveCutEvidence:"]').click();
+            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/ledger.csv/);await p.keyboard.press('Escape');
+            await p.setViewportSize({width:390,height:850});await snap();
+            const size=await cut.evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',size);
+            assert(size[1]<=size[0]+2);
+            await p.setViewportSize({width:1380,height:960});await snap();await p.fill('#waveForm input[name=capacity]','1');
+            await p.click('#waveForm button[type=submit]');assert.equal(await cut.count(),0);
+            assert.deepEqual(errors,[]);
+            await p.click('[data-own="dxPilot"]');await snap();
+            const brief=p.locator('#oppStudio');assert.match(await brief.innerText(),/10 of 10 vs 0 of 20 orders/);
+            await brief.locator('[data-own="oppProof:0"]').click();assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/O0,spool/);await p.keyboard.press('Escape');
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
