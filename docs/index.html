@@ -20213,17 +20213,26 @@ function statementQuestion(text){
  return {subject,verb,field:date?'date':'name'};
 }
 function qualifiedStatementAnswer(query,rows,history,limited){
- const same=(a,b)=>!a||!b||a.normalize('NFC').toLowerCase()===b.normalize('NFC').toLowerCase();
- const positive=history.filter(e=>!e.qualifiedVerb);
- const conflicts=[];
+ const norm=v=>v==null||v===''?null:String(v).normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+ // 'match' = both stated and equal, or both unstated; 'unknown' = only one side states it; 'differs' otherwise
+ const compare=(a,b)=>{a=norm(a);b=norm(b);return a===b?'match':a&&b?'differs':'unknown'};
+ const positive=history.filter(e=>!e.negated&&!e.hedge);
+ const conflicts=[],possible=[];
  for(const denial of history){
   if(!denial.negated||denial.hedge)continue;
-  const claim=positive.find(e=>same(e.actor,denial.actor)&&same(e.day,denial.day));
-  if(claim)conflicts.push([claim.index,denial.index]);
+  let strict=null,loose=null;
+  for(const claim of positive){
+   if(compare(claim.qualifiedVerb||claim.verb,denial.qualifiedVerb||denial.verb)!=='match')continue;
+   const fields=[compare(claim.actor,denial.actor),compare(claim.day,denial.day)];
+   if(fields.includes('differs'))continue;
+   if(claim.actor&&claim.day&&!fields.includes('unknown')){strict=[claim.index,denial.index];break}
+   loose??=[claim.index,denial.index];
+  }
+  if(strict)conflicts.push(strict);else if(loose)possible.push(loose);
  }
- const title=conflicts.length?'Conflicting accounts':positive.length?'Review separate statements':'No confirmed answer in these passages';
- const next=conflicts.length?'One account reports the action and another denies it. Check both sources before relying on a name or date.':positive.length?'These statements differ in who, when or how certain the source is. Review each in context.':'These passages deny the action or describe it as uncertain.';
- return {title:title+' · '+query.subject,next:next+(limited?' Only part of the selection was checked.':''),rows,statements:{context:query,history,conflicts}};
+ const title=conflicts.length?'Conflicting accounts':possible.length?'Possible conflict':positive.length?'Review separate statements':'No confirmed answer in these passages';
+ const next=conflicts.length?'One account reports the action and another denies it. Check both sources before relying on a name or date.':possible.length?'A report and a denial may describe different events. Check the missing name or date in the original passages.':positive.length?'These statements differ in who, when or how certain the source is. Review each in context.':'These passages deny the action or describe it as uncertain.';
+ return {title:title+' · '+query.subject,next:next+(limited?' Only part of the selection was checked.':''),rows,statements:{context:query,history,conflicts,possible}};
 }
 
 function statedAnswer(query,files){
@@ -20259,7 +20268,7 @@ function statedAnswer(query,files){
    for(const m of segment.matchAll(/[^\r\n]+/g)){
     if(m[0].length>4096){limited=true;continue}
     const line=m[0],offset=span.start+m.index;
-    for(const sentence of line.matchAll(/(?:^|(?<=[.!?])\s+)(.*?)(?:[.!?](?=\s|$)|$)/g)){
+    for(const sentence of line.matchAll(/(?:^|(?<=[.!?])\s+|(?<=\?[)”"\]])\s+)(.*?)(?:[.!?](?=\s|$)|\?[)”"\]](?=\s|$)|$)/g)){
      const raw=sentence[0].trim();
      if(/[!?]/.test(raw))continue;
      if(!raw||raw.length>300){if(raw.length>300)limited=true;continue;}
@@ -45494,7 +45503,7 @@ function metricSummary(parts,active,esc){parts=(Array.isArray(parts)?parts:[]).s
 function statementView(data,esc){var v=(data&&data.values)||[],s=Object.create(null),u=[];v.forEach(function(x){var k=String(x&&x.label||'').trim().toLowerCase();if(k&&!s[k]){s[k]=1;u.push(x)}});if(u.length<2)return'';function li(x){var n=+x.sources||0,i=parseInt(x.index,10),l=esc(String(x.label));return'<li><span class="ask-stated-v">'+l+'</span> <span class="ask-stated-n">'+esc(String(n))+' source'+(n==1?'':'s')+'</span>'+(i>=0?' <button type="button" data-own="answer:'+i+':0" aria-label="Open passage stating '+l+'">View passage</button>':'')+'</li>'}var f=esc(String(data.field||'values')),b=esc(String(data.subject||'this subject')),h='<div class="ask-stated"><p>Each count shows how many files mention that value. More than one answer may be correct.</p><ul>'+u.slice(0,4).map(li).join('')+'</ul>';if(u.length>4)h+='<details><summary>'+(u.length-4)+' more</summary><ul>'+u.slice(4).map(li).join('')+'</ul></details>';return h+'</div>'}
 
 function statementEvidence(data,esc){
- const pair=data.conflicts?.[0],history=data.history;
+ const pair=data.conflicts?.[0]||data.possible?.[0],history=data.history;
  if(!pair)return statementTimeline(history,esc);
  const cell=i=>{
   const r=history[i],f=r.file||'View passage';
@@ -49922,7 +49931,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'pilot-evidence-184';
+  const expectedRelease = 'decision-context-185';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
