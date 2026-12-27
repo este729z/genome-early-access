@@ -2804,6 +2804,43 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
   .gd-check.gd-err{--bd:#f2b84b}}
 @media (prefers-reduced-motion:reduce){.gd-check *{transition:none!important}}
 
+
+#localAnswer .it-item{--it-bg:var(--panel-bg,#0b1426);--it-fg:var(--panel-text,var(--panel-fg,#e6ecf7));--it-mute:var(--panel-muted,#b3c3d9);--it-line:var(--panel-border,rgba(148,170,210,.18));--it-acc:var(--panel-accent,#7aa7ff);--it-pos:var(--panel-positive,#3ecf9a);--it-neg:var(--panel-negative,#ff7a85);--it-warn:var(--panel-warning,#f2b84b);--it-mk:var(--panel-highlight,rgba(122,167,255,.22));--it-dot:var(--it-acc)}
+#localAnswer .it-item,#localAnswer .it-item *{box-sizing:border-box;margin:0;padding:0;border:0;background:none;text-shadow:none;letter-spacing:normal;text-transform:none;float:none}
+#localAnswer .it-item{list-style:none !important;display:grid !important;grid-template-columns:5rem minmax(0,1fr);column-gap:1rem;position:relative;padding:.9rem .9rem 1.1rem;color:var(--it-fg);background:var(--it-bg);font:400 .9375rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border-bottom:1px solid var(--it-line)}
+#localAnswer .it-item.it-pos{--it-dot:var(--it-pos)}#localAnswer .it-item.it-neg{--it-dot:var(--it-neg)}
+#localAnswer .it-item .it-rail{position:relative;display:flex;flex-direction:column;align-items:flex-end;padding-right:1rem;text-align:right;font-variant-numeric:tabular-nums}
+#localAnswer .it-item .it-rail::after{content:"";position:absolute;top:.2rem;bottom:-1.1rem;right:0;width:1px;background:var(--it-line)}
+#localAnswer .it-item .it-rail::before{content:"";position:absolute;top:.55rem;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--it-dot);box-shadow:0 0 0 3px var(--it-bg);z-index:1}
+#localAnswer .it-item .it-day{font-size:1.5rem;font-weight:700;line-height:1.1;color:var(--it-fg);letter-spacing:-.02em}
+#localAnswer .it-item .it-my{font-size:.72rem;font-weight:600;color:var(--it-mute);text-transform:uppercase;letter-spacing:.06em}
+#localAnswer .it-item .it-undated .it-day{font-size:1rem;color:var(--it-mute)}
+#localAnswer .it-item .it-body{min-width:0;display:flex;flex-direction:column;gap:.45rem}
+#localAnswer .it-item .it-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .75rem;font-size:.75rem;font-weight:600;color:var(--it-mute)}
+#localAnswer .it-item .it-sig{color:var(--it-dot);letter-spacing:.03em;text-transform:uppercase}
+#localAnswer .it-item .it-ten{color:var(--it-warn);display:inline-flex;align-items:center;gap:.3rem}
+#localAnswer .it-item .it-ten::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:currentColor}
+#localAnswer .it-item .it-q{margin:0;padding-left:.75rem;border-left:2px solid var(--it-dot);color:var(--it-fg);font-size:.95rem;overflow-wrap:anywhere;white-space:pre-wrap;quotes:none}
+#localAnswer .it-item .it-mark{background:var(--it-mk);color:inherit;font-weight:650;border-radius:2px;padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#localAnswer .it-item .it-foot{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.5rem 1rem}
+#localAnswer .it-item .it-src{min-width:0;flex:1 1 12rem;font-size:.8rem;color:var(--it-mute)}
+#localAnswer .it-item .it-src summary{cursor:pointer;list-style:none;font-weight:600;color:var(--it-fg);overflow-wrap:anywhere;word-break:break-word;border-radius:3px}
+#localAnswer .it-item .it-src summary::-webkit-details-marker{display:none}
+#localAnswer .it-item .it-src summary::after{content:" ›";color:var(--it-mute);display:inline-block;transition:transform .15s}
+#localAnswer .it-item .it-src[open] summary::after{transform:rotate(90deg)}
+#localAnswer .it-item .it-path{display:block;margin-top:.25rem;font:500 .75rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;word-break:break-all;user-select:all}
+#localAnswer .it-item .it-go{flex:none;display:inline-flex;align-items:center;min-height:2.25rem;padding:.35rem .85rem;border:1px solid var(--it-line);border-radius:6px;background:transparent;color:var(--it-acc);font:600 .85rem/1.2 system-ui;cursor:pointer;transition:background .15s,border-color .15s}
+#localAnswer .it-item .it-go:hover{border-color:var(--it-acc);background:color-mix(in srgb,var(--it-acc) 10%,transparent)}
+#localAnswer .it-item .it-go:focus-visible,#localAnswer .it-item summary:focus-visible{outline:2px solid var(--it-acc);outline-offset:2px}
+@media (max-width:540px){#localAnswer .it-item{grid-template-columns:3.4rem minmax(0,1fr);column-gap:.75rem}#localAnswer .it-item .it-rail{padding-right:.75rem}#localAnswer .it-item .it-day{font-size:1.2rem}#localAnswer .it-item .it-go{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){#localAnswer .it-item *{transition:none !important}}
+@media (forced-colors:active){#localAnswer .it-item .it-mark{outline:1px solid CanvasText}#localAnswer .it-item .it-rail::before{forced-color-adjust:none;background:CanvasText}}
+
+#localAnswer .it-item .it-src summary{background:transparent;color:var(--it-fg);padding:4px 0}
+#localAnswer .it-item .it-go{border-color:var(--it-acc)}
+#localAnswer .it-item .it-src[open]{background:transparent}
+#localAnswer .it-item .it-body{overflow-wrap:anywhere}
+
 .wg-panel{--wg-bg:#0b1628;--wg-s1:#11203a;--wg-s2:#172a4a;--wg-line:#2a4068;--wg-tx:#eef3fb;--wg-mu:#a9b8d0;--wg-blue:#6cb4ff;--wg-amber:#ffc65c;--wg-mint:#5fe0b5;
   color-scheme:dark;box-sizing:border-box;width:100%;min-width:0;max-width:1250px;margin:0 0 14px;padding:16px;border:1px solid var(--wg-line);border-radius:10px;background:var(--wg-bg);color:var(--wg-tx);
   font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -19235,6 +19272,400 @@ function localIntent(question) {
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={localIntent};
 
+function workSignals(text) {
+  const src = typeof text === 'string' ? text.slice(0, 48000) : '';
+  const found = [];
+  if (!src) return found;
+  const W = "\\p{Lu}[\\p{L}\\p{M}\\p{N}'\u2019&-]*";
+  const NOUNS = 'rollout|migration|cutover|launch|upgrade|renewal|refresh|rebuild|redesign|' +
+    'modernization|modernisation|consolidation|integration|expansion|transformation|replatforming|pilot';
+  const TICKET = /(?<![\p{L}\p{M}\p{N}_\-./\\@#+$€£])([A-Z]{2,10})(?:-(\d{2,9})|(\d{4,12}))(?![\p{L}\p{M}\p{N}_\-])/gu;
+  const MARK = new RegExp(
+    '(?<![\\p{L}\\p{M}\\p{N}])(?:[Ii]nitiative|[Pp]rogramme|[Pp]rogram|[Ww]ork[ -]?[Ss]tream|[Cc]ampaign)' +
+    '(?:[ \\t]*:[ \\t]*|[ \\t]+)(' + W + '(?:[ \\t]+(?:' + W + '|\\p{N}+)){0,4})' +
+    '(?:[ \\t]+(' + NOUNS + '))?(?![\\p{L}\\p{M}\\p{N}])', 'dgu');
+  const ACT = new RegExp(
+    "(?<![\\p{L}\\p{M}\\p{N}'\u2019&-])(" + W + '(?:[ \\t]+' + W + '){0,3})[ \\t]+' +
+    '(rollout|migration|cutover|launch)(?![\\p{L}\\p{M}\\p{N}])', 'dgu');
+  const BAD_PREFIX = new Set(('ISO IEC EN DIN ANSI UTF SHA MD AES RSA HTTP HTTPS TLS SSL IPV IP COVID FY CY ' +
+    'VER VERSION REV ED EDN EDITION REL RELEASE BUILD SP PATCH TEL FAX PH PHONE MOB EXT ' +
+    'JAN FEB MAR APR MAY JUN JUL AUG SEP SEPT OCT NOV DEC MON TUE WED THU FRI SAT SUN WK WEEK ' +
+    'USD EUR GBP JPY CAD AUD CHF UTC GMT PST PDT EST EDT CET CEST RFC CVE MP PDF DOC DOCX XLS XLSX ' +
+    'IMG DSC JPG PNG GPT RTX GTX USB HDMI DDR LTE GB MB KB TB AM PM NO NR PAGE PG STEP ROOM UNIT ' +
+    'ID PIN ZIP PO BOX SN SKU').split(' '));
+  const STOP = new Set(('the a an our their your my its this that these those next new upcoming planned proposed ' +
+    'current final initial major minor full big small phase stage q1 q2 q3 q4 fy h1 h2 program programme ' +
+    'initiative workstream work stream campaign project status update updates review team plan planning meeting ' +
+    'notes report kickoff budget timeline owner lead manager management office director summary overview ' +
+    'agenda action actions item items risk risks issue issues data database system systems cloud server ' +
+    'servers platform email product feature software app application site website release customer global ' +
+    'company internal external successful pending complete completed after before during for with and or ' +
+    'of in on to from by at re fw fwd note please see per via monday tuesday wednesday thursday friday ' +
+    'saturday sunday january february march april may june july august september october november december ' +
+    'today tomorrow yesterday weekly monthly quarterly annual general test testing support service change changeover production pilot main default secure security deployment first second third last file storage infrastructure operations release client network environment standard process code resource annual training daily weekly business finance approved blocked delayed cancelled rejected postponed completed started').split(' '));
+  const add = (kind, s, e) => {
+    if (s < e && found.length<400) found.push({ label: src.slice(s, e), kind, start: s, end: e });
+  };
+  const precededByProject = s => /[Pp]roject[ \t]*:?[ \t]*$/.test(src.slice(Math.max(0, s - 16), s));
+  const trim = (str, base, trailing) => {
+    const ws = [...str.matchAll(/[^ \t]+/gu)];
+    if (ws.some(w => /^project$/i.test(w[0]))) return null;
+    let i = 0, j = ws.length;
+    while (i < j && STOP.has(ws[i][0].toLowerCase())) i++;
+    if (trailing) while (j > i && STOP.has(ws[j - 1][0].toLowerCase())) j--;
+    if (i >= j) return null;
+    const kept = ws.slice(i, j);
+    if (!kept.some(w => /\p{Lu}[\p{Ll}\p{M}]/u.test(w[0]))) return null;
+    const last = ws[j - 1];
+    let end = base + last.index + last[0].length;
+    if (trailing) end -= (last[0].match(/[-'\u2019&]+$/u) || [''])[0].length;
+    return [base + ws[i].index, end];
+  };
+
+  let m;
+  TICKET.lastIndex = 0;
+  while ((m = TICKET.exec(src))) {
+    const s = m.index, e = s + m[0].length;
+    if (BAD_PREFIX.has(m[1]) || (m[3]&&!/^(?:CRQ|INC|RITM|CHG|REQ|TASK|SR|PRB|SCTASK|CASE|WO)$/.test(m[1]))) continue;
+    if (e===src.length && text.length>src.length) continue;
+    if (src[e] === '.' && /[\p{L}\p{N}]/u.test(src[e + 1] || '')) continue;
+    if (src[e] === ':' && /\d/.test(src[e + 1] || '')) continue;
+    add('ticket', s, e);
+  }
+  MARK.lastIndex = 0;
+  while ((m = MARK.exec(src))) {
+    const [ns] = m.indices[1];
+    const span = trim(m[1], ns, !m[2]);
+    if (!span) continue;
+    const end = m[2] && !/^(rollout|migration|cutover|launch)$/.test(m[2]) ? m.indices[2][1] : span[1];
+    add('name', span[0], end);
+  }
+  ACT.lastIndex = 0;
+  while ((m = ACT.exec(src))) {
+    const [ns] = m.indices[1];
+    const span = trim(m[1], ns, false);
+    if (!span || precededByProject(span[0])) continue;
+    add('name', span[0], span[1]);
+  }
+
+  found.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+  const result = [], seen = new Set();
+  let lastEnd = -1;
+  for (const f of found) {
+    if (f.start < lastEnd) continue;
+    if (/[\n\r\u0000\u2028\u2029]/.test(f.label)) continue;
+    if(f.end-f.start>100 || f.end===src.length && text.length>src.length)continue;
+    const key = f.kind + '\u0000' + f.label;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    lastEnd = f.end;
+    result.push(f);
+    if (result.length >= 100) break;
+  }
+  return result;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={workSignals};
+
+if(typeof module!=='undefined'&&module.exports){
+ var {workSignals}=require('./work-signals.js');
+ var {workExcerpt}=require('../models/related-work.js');
+}
+function issueQuery(text) {
+  if (typeof text !== 'string' || text.length > 240) return null;
+  const s = text.normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (!s || s.length > 160) return null;
+  if (/["“”„«»`;|<>{}\[\]\\=*~^$%&+]/.test(s)) return null;
+  if (/(^|[\s(,:])['‘’]|['‘’]($|[\s?.!,:)])/.test(s)) return null;
+  const re = /(?<![\w.\/@#:'’-])([a-z][a-z0-9]{1,9}-\d{1,8}|[a-z]{2,6}\d{4,10})(?![\w\/@#:-]|\.\w)/gi;
+  const hits = [];
+  let m;
+  while ((m = re.exec(s))) hits.push(m);
+  if (hits.length !== 1 || (s.match(/\d+/g) || []).length !== 1) return null;
+  const raw = hits[0][0], key = raw.toUpperCase();
+  if (!/^[A-Z][A-Z0-9]{1,9}-\d{1,8}$|^[A-Z]{2,6}\d{4,10}$/.test(key)) return null;
+  const prefix = key.match(/^[A-Z]+/)[0];
+  const deny = new Set(['ISO', 'IEC', 'IEEE', 'RFC', 'FY', 'CY', 'ANSI', 'NIST', 'SOC', 'PCI', 'GDPR',
+    'HIPAA', 'ASTM', 'EN', 'DIN', 'BS', 'SP', 'UTC', 'GMT', 'ITIL', 'COBIT', 'SOX', 'ECMA', 'IETF', 'W3C']);
+  if (deny.has(prefix)) return null;
+  let sig;
+  try { sig = typeof workSignals === 'function' ? workSignals(key) : null; } catch (e) { return null; }
+  if (!Array.isArray(sig) || !sig.some(x => x && x.kind === 'ticket' && x.label === key)) return null;
+  let rest = (s.slice(0, hits[0].index) + '@' + s.slice(hits[0].index + raw.length))
+    .toLowerCase().replace(/[‘’]/g, "'").replace(/@'s\b/, '@');
+  rest = rest
+    .replace(/^(?:(?:hey|hi|ok|okay) )?(?:genome[,:]? )?/, '')
+    .replace(/^(?:please |can you |could you |would you )/, '')
+    .replace(/(?:,? please)?\s?[?.!]?$/, '')
+    .trim();
+  if (!rest || /[?!]/.test(rest) || rest.length > 80) return null;
+  const T = "(?:(?:the )?(?:ticket|issue|incident|change|request|item|record) )?@";
+  const WHAT = "(?:what is|what's|whats)";
+  const templates = [
+    ['timeline', [
+      "what (?:happened|happend|happenned|hapened) (?:to|with|on) #",
+      "what (?:has )?(?:changed|chagned) (?:to|on|in|for|with) #",
+      "(?:show(?: me)? |give me )?(?:the )?(?:timeline|history|change ?log|activity|sequence of events)(?: of| for| on) #",
+      "# (?:timeline|history|change ?log|activity)",
+      "what (?:has |have )?changed (?:on|in|for|with) #",
+      "(?:what are the |show(?: me)? (?:the )?|list (?:the )?)?changes (?:to|on|in|for) #",
+      "how (?:has|did) # (?:change|changed|evolve|evolved)"]],
+    ['blocker', [
+      "(?:is|are|was) # (?:blocked|stuck|on hold)",
+      "why is # (?:blocked|stuck|on hold)",
+      "what(?: is|'s|s) (?:blocking|holding up) #",
+      "is (?:anything|something|anyone) (?:blocking|holding up) #",
+      "(?:are there )?(?:any |show(?: me)? )?(?:the )?blockers? (?:for|on|of) #",
+      "# blockers?",
+      "does # have (?:any )?blockers?"]],
+    ['approval', [
+      "when (?:was|did) # (?:get )?approved",
+      "(?:was|is|has) # (?:been )?approved(?: yet)?",
+
+      "(?:show(?: me)? )?(?:the )?approvals?(?: status| history)? (?:of|for|on) #",
+      "# approvals?(?: status| history)?"]],
+    ['review', [
+      "(?:are there |show(?: me)? |list )?(?:any |the )?(?:conflicting (?:updates|changes|edits)|conflicts|contradictions) (?:for|on|in|to|with) #",
+      "does # have (?:any )?(?:conflicting (?:updates|changes|edits)|conflicts|contradictions)",
+      "review #"]],
+    ['status', [
+      "(?:show|open|display|pull up|get|find|view|look up)(?: me)? #",
+      "(?:what happened|what has happened|what's happened) (?:to|with) #",
+      "(?:give me |show me )?(?:a |the )?(?:summary|overview|recap|details|status|update|state)(?: of| for| on) #",
+      "summari[sz]e #",
+      "tell me (?:about|more about) #",
+      WHAT + " (?:the )?(?:status|state|latest|going on)(?: of| on| with| for)? #",
+      WHAT + " #",
+      "where (?:is|does) # (?:at|stand)",
+      "# (?:status|summary|overview|details|update|state)",
+      "#"]]
+  ];
+  for (const [mode, pats] of templates) {
+    for (const p of pats) {
+      if (new RegExp('^(?:' + p.replace(/#/g, T) + ')$').test(rest)) return { key, mode };
+    }
+  }
+  return null;
+}
+
+function issueFollowup(text,key){
+ if(!key||typeof text!=='string'||text.length>140||!/\b(?:it|this ticket|that ticket|this issue|that issue)\b/i.test(text))return null;
+ const expanded=text.replace(/\b(?:it|this ticket|that ticket|this issue|that issue)\b/i,key);
+ const parsed=issueQuery(expanded);
+ return parsed?.key===key?expanded:null;
+}
+
+const issueDate=(()=>{
+const MON = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
+const MI = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const END = '(?![\\w\\/\\\\-]|\\.\\w|:\\d)';
+const ISO = new RegExp('(?<![\\w.\\/\\\\:-])(\\d{4})([-\\/])(\\d{2})\\2(\\d{2})' +
+  '(?:[T ](\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?)(\\s?(?:Z|[+-]\\d{2}:?\\d{2})|\\s(?:UTC|GMT)\\b)?)?' + END, 'gi');
+const DMY = new RegExp(`(?<![\\w.\\/\\\\-])(\\d{1,2})\\s{1,3}(${MON})\\.?,?\\s{1,3}(\\d{4})` + END, 'gi');
+const MDY = new RegExp(`(?<![\\w.\\/\\\\-])(${MON})\\.?\\s{1,3}(\\d{1,2}),?\\s{1,3}(\\d{4})` + END, 'gi');
+const AMBIG = /(?<![\w.\/\\-])\d{1,2}(?:([\/-])\d{1,2}\1\d{2,4}|\.\d{1,2}\.\d{4})(?![\w\/\\-]|\.\d)/;
+const PART = /(?<![\w.\/\\-])\d{4}([-\/])\d{1,2}(?:\1\d{1,2})?(?![\d\/\\-])/g;
+const FULL = /^\d{4}([-\/])\d{2}\1\d{2}$/;
+const RANGE_BEFORE = /(?:\d\s{0,3}[-\u2013\u2014]|\.\.|\bbetween)\s{0,3}$/i;
+const RANGE_AFTER = new RegExp(`^\\s{0,3}(?:[-\\u2013\\u2014]|\\.\\.|to\\b|until\\b|till\\b|through\\b|thru\\b)\\s{0,3}(?:\\d|(?:${MON})\\b)`, 'i');
+
+function monthIndex(name) {
+  return MI.indexOf(name.slice(0, 3).toLowerCase()) + 1;
+}
+
+function isRange(s, start, end) {
+  const before = s.slice(Math.max(0, start - 12), start);
+  const after = s.slice(end, end + 16);
+  return RANGE_BEFORE.test(before) || RANGE_AFTER.test(after);
+}
+
+function validDate(y, m, d) {
+  if (y < 1000 || y > 9999 || m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function issueDate(sentence) {
+  if (typeof sentence !== 'string' || sentence.length === 0 || sentence.length > 240) return null;
+  const s = sentence;
+  if (AMBIG.test(s)) return null;
+  for (const m of s.matchAll(PART)) {
+    if (!FULL.test(m[0])) return null;
+  }
+  const found = [];
+  for (const m of s.matchAll(ISO)) {
+    if (m[5]||m[6]) return null;
+    found.push([m.index, m[0].length, +m[1], +m[3], +m[4]]);
+  }
+  for (const m of s.matchAll(DMY)) found.push([m.index, m[0].length, +m[3], monthIndex(m[2]), +m[1]]);
+  for (const m of s.matchAll(MDY)) found.push([m.index, m[0].length, +m[3], monthIndex(m[1]), +m[2]]);
+  if (found.length !== 1) return null;
+  const [i, len, y, mo, d] = found[0];
+  if (isRange(s, i, i + len)) return null;
+  if (!validDate(y, mo, d)) return null;
+  return `${String(y).padStart(4, '0')}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+return issueDate;
+})();
+
+
+// Check the same text that the evidence viewer can reopen. Keep the whole
+// quotation within one readable page/cell and outside every hidden range.
+function issueContext(f,start,end,eligible){
+ const t=f.text,q=f.searchText??t;
+ if(typeof t!=='string'||typeof q!=='string'||q.length!==t.length||start<0||end<=start||end>q.length)return null;
+ let lo=Math.max(0,start-240),hi=Math.min(q.length,end+240);
+ if(f.spans?.length){
+  let a=0,b=f.spans.length;
+  while(a<b){const mid=(a+b)>>>1;if(f.spans[mid]?.start<=start)a=mid+1;else b=mid}
+  const unit=f.spans[a-1];
+  if(!eligible(unit)||unit.cellInfo?.restricted||unit.end<end||unit.start>start||unit.end>q.length)return null;
+  lo=Math.max(lo,unit.start);hi=Math.min(hi,unit.end);
+ }
+   if(/[\p{L}\p{M}\p{N}_./\\@-]$/u.test(q.slice(Math.max(lo,start-2),start))||
+      /^(?:[\p{L}\p{M}\p{N}_/\\@-]|\.[\p{L}\p{N}])/u.test(q.slice(end,Math.min(hi,end+3))))return null;
+ const part=workExcerpt(q.slice(lo,hi),start-lo,end-lo);
+ if(!part)return null;
+ const from=start-part.markStart,to=from+part.excerpt.length;
+ if(t.slice(from,to)!==part.excerpt)return null;
+ return {...part,from,to};
+}
+function issueHitCurrent(row,f,eligible){
+ const hit=row?.hits?.[0];
+ if(!hit||hit.id!==f?.id||f.text?.slice(hit.start,hit.end)!==row.key)return false;
+ const now=issueContext(f,hit.start,hit.end,eligible);
+ if(!now||now.from!==row.from||now.excerpt!==row.excerpt)return false;
+ return !f.spans?.some(x=>x?.start<now.to&&x.end>now.from&&(!eligible(x)||x.cellInfo?.restricted));
+}
+
+function issueAnswer(query,files,eligible){
+ const {key,mode}=query;
+ const byDate=new Map(),sources=new Set(),rows=[];
+ let readable=0,partial=0,limited=false;
+ const budget=Math.max(1,Math.floor(4000000/Math.max(1,files.length)));
+ for(const f of files){
+  const text=f.searchText??f.text;
+  if(typeof text!=='string'||!text||typeof f.text!=='string'||text.length!==f.text.length)continue;
+  if(f.spans?.length){
+   let at=0,invalid=false;
+   for(const s of f.spans){
+    if(!Number.isSafeInteger(s?.start)||!Number.isSafeInteger(s.end)||s.start<at||s.end<=s.start||s.end>text.length){invalid=true;break}
+    at=s.end;
+   }
+   if(invalid)continue;
+  }
+  readable++;
+
+  const ceiling=Math.min(text.length,budget,200000);
+  if(f.coverage!=='full'||ceiling<text.length||f.spans?.some(s=>!eligible(s)||s.cellInfo?.restricted))partial++;
+  let after=0,checked=0;
+  const region=text.slice(0,ceiling);
+  while(after<ceiling){
+   const start=region.indexOf(key,after);
+   if(start<0)break;
+   if(++checked>80||rows.length>=400){limited=true;break}
+   const end=start+key.length;
+   after=end;
+   const context=issueContext(f,start,end,eligible);
+   if(!context)continue;
+   after=Math.max(end,context.to);
+   const {excerpt,markStart,markEnd}=context;
+   if(context.to>ceiling&&ceiling<text.length)continue;
+   // Never assign another issue's outcome, a proposed date, or the date
+   // of a different sentence to this record.
+   const other=excerpt.slice(0,markStart)+' '+excerpt.slice(markEnd);
+   const mixed=/\b[A-Z]{2,10}(?:-\d{1,12}|\d{4,12})\b|[;?]/.test(other);
+   const date=mixed?null:issueDate(excerpt);
+   const relation=excerpt.slice(markEnd);
+   const direct=/^[ \t,:–—-]*(?:(?:is|was|has been|remains|status)[\s:]+)?(?:approved|signed[- ]off|greenlit|rejected|declined|denied|vetoed|blocked|postponed|deferred|delayed|on hold|waiting|awaiting)\b/i.test(relation);
+   const signal=(!mixed&&direct&&!/\b(?:denies|deny|false|incorrect|rumor|rumour|mistake|erroneous|retracted|untrue)\b/i.test(excerpt)&&context.signal!=='Date mentioned')?context.signal:'';
+   const row={...context,signal,date,key,tension:false,title:key,kind:'issueNote',hits:[{id:f.id,start,end,raw:key}]};
+   rows.push(row);
+   sources.add(f.id);
+   if(date&&signal){
+    if(!byDate.has(date))byDate.set(date,new Map());
+    const on=byDate.get(date);
+    if(!on.has(signal))on.set(signal,[]);
+    on.get(signal).push(row);
+   }
+  }
+ }
+ const clashes=[];
+ for(const [date,on] of byDate){
+  if(!on.has('Approval language')||!on.has('Rejection language'))continue;
+  clashes.push(date);
+  for(const side of ['Approval language','Rejection language'])for(const row of on.get(side))row.tension=true;
+ }
+ const focus=mode==='approval'?'Approval language':mode==='blocker'?'Blocker language':'';
+ const rank=r=>r.tension?0:focus&&r.signal===focus?1:2;
+ rows.sort((a,b)=>rank(a)-rank(b)||(b.date||'').localeCompare(a.date||''));
+ const dated=rows.filter(r=>r.date),dates=dated.map(r=>r.date).sort();
+ const count=(n,noun)=>n+' '+noun+(n===1?'':'s');
+ const description=count(rows.length,'passage')+' in '+count(sources.size,'file');
+ const first=dates[0],last=dates.at(-1);
+ const range=first?(first===last?first:first+' to '+last):'';
+ const matches=focus?rows.filter(r=>r.signal===focus):[];
+ const prefix=key+' · ';
+ let title=prefix+(range||description);
+ if(!rows.length)title=prefix+'No exact mention in the checked text';
+ else if(clashes.length)title=prefix+'Approval and rejection both mention '+clashes.sort().at(-1);
+ else if(mode==='review')title=prefix+'No clear same-date approval and rejection found';
+ else if(focus){
+  const target=matches.filter(r=>r.date);
+  title=prefix+(matches.length?focus+(target.length?' near '+target[0].date:' without a clear date'):
+    'No direct '+(mode==='blocker'?'blocker':'approval')+' wording found');
+ }else if(mode==='status'&&dated.length){
+  const recent=dated.filter(r=>r.date===last),signals=new Set(recent.map(r=>r.signal));
+  title=prefix+(signals.size===1&&recent[0].signal?recent[0].signal:'Latest date mentioned')+' · '+last;
+ }
+ const next=[];
+ if(rows.length){
+  next.push(description+'. Dates appear in the same passage. Check the source for actual timing and current status.');
+  if(clashes.length)next.push('Review both accounts before relying on either.');
+ }
+ if(limited)next.push('Only a subset of passages is shown. Narrow the selection to check the remainder.');
+ else if(partial||readable!==files.length){
+  next.push('Full text checked for '+(readable-partial)+' of '+files.length+' files. '+partial+' partial, '+(files.length-readable)+' without readable text.');
+
+ }
+ return {title,next:next.join(' '),rows,issueKey:key};
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={issueAnswer,issueDate,issueQuery,issueFollowup,issueHitCurrent};
+
+function issueRow(row, ordinal, file, h, button) {
+  const r = row || {}, f = file || {}, ex = String(r.excerpt ?? ''), L = ex.length;
+  const ord = String(ordinal ?? 0).replace(/[^\w-]/g, '') || '0';
+  const clamp = (v, lo) => Math.max(lo, Math.min(L, Math.trunc(Number(v)) || 0));
+  const low = i => i > 0 && i < L && /[\uDC00-\uDFFF]/.test(ex[i]) && /[\uD800-\uDBFF]/.test(ex[i - 1]);
+  let s = clamp(r.markStart, 0), e = clamp(r.markEnd, s);
+  if (low(s)) s--; if (low(e)) e++;
+  const quote = e > s ? h(ex.slice(0, s)) + '<mark class="it-mark">' + h(ex.slice(s, e)) + '</mark>' + h(ex.slice(e)) : h(ex);
+  const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(r.date || '').slice(0, 10)), mi = d ? +d[2] - 1 : -1;
+  const ok = d && mi >= 0 && mi < 12 && +d[3] >= 1 && +d[3] <= 31;
+  const rail = ok
+    ? `<time class="it-rail" datetime="${h(d[0])}" title="${h('Date mentioned in passage: ' + d[0])}"><span class="it-day">${+d[3]}</span><span class="it-my">${M[mi]} ${h(d[1])}</span></time>`
+    : '<div class="it-rail it-undated" title="No single reliable date in this passage"><span class="it-day">—</span><span class="it-my">No date assigned</span></div>';
+  const sig = ({'Blocker language':'Mentions a blocker','Approval language':'Mentions approval','Rejection language':'Mentions rejection','Postponement language':'Mentions a delay','Waiting language':'Mentions a wait'})[r.signal]||'';
+  const tone = /block|risk|reject|declin|deny|denied|concern|object|halt|fail/i.test(sig) ? 'it-neg'
+    : /approv|agree|accept|sign|green|clear|endorse/i.test(sig) ? 'it-pos' : 'it-neu';
+  const path = String(f.path || '');
+  const name = String(f.file?.name || f.name || path.split(/[\\/]/).filter(Boolean).pop() || 'Untitled source');
+
+  const meta = [
+    sig ? `<span class="it-sig">${h(sig)}</span>` : '',
+    r.tension === true ? '<span class="it-ten" title="Statements on this date may point in different directions">Conflicting reports</span>' : '',
+
+  ].join('');
+  const tid = 'it-t-' + ord;
+  return `<li class="it-item ${tone}" aria-labelledby="${tid}">${rail}<div class="it-body">`
+    + (meta ? `<div class="it-meta">${meta}</div>` : '')
+    + `<blockquote class="it-q" id="${tid}" aria-label="${h('Excerpt ' + (Number(ord) + 1 || ord))}">${quote}</blockquote>`
+    + `<div class="it-foot"><details class="it-src"><summary title="${h('Show full path for ' + name)}">${h(name)}</summary>`
+    + `<span class="it-path">${h(path || name)}</span></details>`
+    + button('answer:' + ord + ':0', h('Open passage'), 'it-go') + '</div></div></li>';
+}
+
 function sensitivityAnswer(index,files){
  const rows=[];let full=0,partial=0,flagged=0;
  for(const file of files){
@@ -19329,7 +19760,7 @@ function followScope(answer){
   }
   return ids.size>1?{ids,question:'Direct filename links and '+answer.file.path,route:true}:null;
  }
- if(!answer||!['size','search','copies','largest','references','deadlines','timeline','sensitive','conflicts','amounts','statuses','ledger','invoiceAging'].includes(answer.kind)||!answer.rows.length)return null;
+ if(!answer||!['issue','size','search','copies','largest','references','deadlines','timeline','sensitive','conflicts','amounts','statuses','ledger','invoiceAging'].includes(answer.kind)||!answer.rows.length)return null;
  const ids=new Set();
  for(const row of answer.rows){
   if(typeof row.sourceIds==='function'){for(const id of row.sourceIds())ids.add(id)}
@@ -20116,7 +20547,8 @@ function showPersonalAsk(chosenEndpoints=null){
  }
  
  if(!one('localQuery').value&&!one('localAnswer').hasChildNodes())one('localQuery').value=personalQuestion;
- const variance=focusedFile==null&&varianceQuestion(personalQuestion);
+ const issue=focusedFile==null&&issueQuery(personalQuestion);
+ const variance=!issue&&focusedFile==null&&varianceQuestion(personalQuestion);
  const pilot=!variance&&focusedFile==null&&pilotQuestion(personalQuestion);
  const atlas=locked&&focusedFile==null&&personalQuestion==='Explain this Atlas route'&&previousScope.atlas;
  const routePair=atlas||(!pilot&&focusedFile==null&&askRouteQuery(personalQuestion));
@@ -20129,11 +20561,11 @@ function showPersonalAsk(chosenEndpoints=null){
  const jointDue=!tabular&&!routePair&&!impactName&&focusedFile==null&&!recordAsk&&!sizeQuery&&fileDeadlineWindow(personalQuestion,calendarWindow);
  const phrases=!tabular&&!metric&&!jointDue&&!routePair&&!impactName&&focusedFile==null&&!recordAsk&&phraseQuery(personalQuestion);
  const range=agingQuery?{label:agingQuery.date}:jointDue||!routePair&&!impactName&&focusedFile==null&&!sizeQuery&&!phrases&&!recordAsk&&dueWindow(personalQuestion);
- let follow=tabular?false:pilot?(locked||pilot.scoped||pilot.contextual&&previousScope?'aiPilots':''):routePair?(locked?'route':''):impactName?'':agingQuery?(agingQuery.scoped?'invoiceAging':''):recordAsk?(recordAsk.scoped?'recordReview':''):phrases?(phrases.scoped?'search':''):sizeQuery?(sizeQuery.scoped?'size':''):range?(range.scoped?(range.invalid?'clarify':'deadlines'):''):focusedFile==null&&followIntent(personalQuestion);
- const intent=tabular?{k:'tableCalc'}:pilot?{k:pilot.scoped&&!previousScope?'unsupported':'aiPilots'}:routePair?{k:'route'}:impactName?{k:'impact',term:impactName,fileId:focusedFile}:agingQuery?{k:follow&&!previousScope?'unsupported':'invoiceAging'}:recordAsk?{k:follow&&!previousScope?'unsupported':'recordReview',record:recordAsk}:phrases&&!follow?{k:'search'}:sizeQuery&&!follow?{k:'size'}:range&&!follow?{k:range.invalid?'unsupported':'deadlines'}:follow?{k:previousScope&&follow!=='clarify'?follow:'unsupported',term:follow==='search'?followSearch(personalQuestion):follow==='connections'?connectionFollowTarget(personalQuestion):''}:focusedFile!=null?{k:'connections',fileId:focusedFile,term:''}:localIntent(personalQuestion);
+ let follow=issue?(locked?'issue':''):tabular?false:pilot?(locked||pilot.scoped||pilot.contextual&&previousScope?'aiPilots':''):routePair?(locked?'route':''):impactName?'':agingQuery?(agingQuery.scoped?'invoiceAging':''):recordAsk?(recordAsk.scoped?'recordReview':''):phrases?(phrases.scoped?'search':''):sizeQuery?(sizeQuery.scoped?'size':''):range?(range.scoped?(range.invalid?'clarify':'deadlines'):''):focusedFile==null&&followIntent(personalQuestion);
+ const intent=issue?{k:'issue'}:tabular?{k:'tableCalc'}:pilot?{k:pilot.scoped&&!previousScope?'unsupported':'aiPilots'}:routePair?{k:'route'}:impactName?{k:'impact',term:impactName,fileId:focusedFile}:agingQuery?{k:follow&&!previousScope?'unsupported':'invoiceAging'}:recordAsk?{k:follow&&!previousScope?'unsupported':'recordReview',record:recordAsk}:phrases&&!follow?{k:'search'}:sizeQuery&&!follow?{k:'size'}:range&&!follow?{k:range.invalid?'unsupported':'deadlines'}:follow?{k:previousScope&&follow!=='clarify'?follow:'unsupported',term:follow==='search'?followSearch(personalQuestion):follow==='connections'?connectionFollowTarget(personalQuestion):''}:focusedFile!=null?{k:'connections',fileId:focusedFile,term:''}:localIntent(personalQuestion);
  const directStatement=!pilot&&!routePair&&!impactName&&!recordAsk&&!agingQuery&&focusedFile==null&&!phrases&&!sizeQuery&&!range&&!follow&&statementQuestion(personalQuestion);
  const passagesFallback=directStatement||!session&&!follow&&!phrases&&!sizeQuery&&!range&&!routePair&&intent.k==='unsupported'&&!searchClarification(personalQuestion);
- if(passagesFallback){intent.k='excerpt';intent.term=''} // Retrieval uses the entire original question, not a parsed filter.
+ if(passagesFallback&&!issue){intent.k='excerpt';intent.term=''} // Retrieval uses the entire original question, not a parsed filter.
  if(locked&&intent.k==='connections')follow='connections';
  if(locked&&!follow){
   // Only route operations whose inputs can be fully bounded by file identity.
@@ -20185,7 +20617,7 @@ function showPersonalAsk(chosenEndpoints=null){
   const evidence=scoped&&['connections','impact'].includes(intent.k)?connectionEvidence(scope,observations,scopeLinks):intent.k==='impact'?scopeLinks:internal?scopeLinks.filter(row=>row.kind==='reference'&&row.hits.length===2&&row.hits.every(hit=>previousScope.ids.has(hit.id))):!scoped&&scopeLinks.length&&(intent.k==='connections'||intent.k==='references')?
    [...observations.filter(row=>row.kind!=='reference'),...scopeLinks]:observations;
 
-  const result=intent.k==='tableCalc'?(variance?varianceAnswer(variance,scope):tableCalculation(tabular,scope)):intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
+  const result=intent.k==='issue'?issueAnswer(issue,scope,eligiblePassageSpan):intent.k==='tableCalc'?(variance?varianceAnswer(variance,scope):tableCalculation(tabular,scope)):intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
    metric&&intent.k==='size'?metricResponse(metric,scope):intent.k==='aiPilots'?(inspector||!dateIndex?
    {title:inspector?'Checking your files…':'AI pilot screening unavailable',next:inspector?'Suggestions will appear when the document checks finish.':'Retry the document checks before screening.',rows:[]}:
    screenPilotQuestion(scope)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
@@ -20264,6 +20696,10 @@ function showPersonalAsk(chosenEndpoints=null){
  }
  const currentRows=answered.passages?.unit==='row'&&liveAnswerScope(answered,items,previousScope);
  const showRow=(row,i)=>{
+  if(row.kind==='issueNote'){
+   const f=byFileId.get(row.hits[0].id);
+   return issueHitCurrent(row,f,eligiblePassageSpan)?issueRow(row,first+i,f,h,button):'';
+  }
   if(row.kind==='routeChoice'){
    const id=row.hits[0].id,file=byFileId.get(id),other=byFileId.get(row.context?.otherId);
    if(!file||file.path!==row.title||!mapName)return '';
@@ -20371,7 +20807,7 @@ function showPersonalAsk(chosenEndpoints=null){
  const scopeLabel=follow&&previousScope&&!previousScope.dashboard&&!previousScope.originView?
   '<p>Using only '+scope.length+(scope.length===1?' file':' files')+(previousScope.route?' from <em>':previousScope.comparison?' from the comparison, <em>':previousScope.key?' from your filtered list, <em>':' from your previous question, <em>')+h(previousScope.question)+'</em>.</p>':'';
  const canNarrow=(jointDue&&rows.length>0)||(intent.k==='route'&&rows[0]?.kind==='reference')||(follow==='clarify'&&previousScope)||
-  (['size','search','copies','largest','references','sensitive','conflicts','amounts','statuses','ledger','invoiceAging'].includes(intent.k)&&rows.length);
+  (['issue','size','search','copies','largest','references','sensitive','conflicts','amounts','statuses','ledger','invoiceAging'].includes(intent.k)&&rows.length);
  const fileSet=canNarrow&&(follow==='clarify'?previousScope:followScope(answered));
  const combined=fileSet&&['amounts','statuses'].includes(intent.k)&&[...fileSet.ids].filter(id=>{
   const entry=dateIndex?.get(id);return entry?.states?.size&&entry.values?.size;
@@ -24075,6 +24511,7 @@ function workGroupsView(model, seq, h) {
       + '<span class="wg-count">' + plural(n, 'file', 'files') + '</span></summary>'
       + '<div class="wg-body"><p class="wg-note">Check the wording in each file. The timeline uses dates from the whole files.</p>'
       + '<ol class="wg-files">' + files + '</ol>'
+      + (kind==='ticket'&&typeof issueQuery==='function'&&issueQuery(g.label)?'<button type="button" class="wg-btn wg-btn-ask" data-own="workUpdates:'+sq+':'+gi+'">Check ticket updates</button> ':'')
       + '<button type="button" class="wg-btn wg-btn-ask" data-own="workAsk:' + sq + ':' + gi + '" aria-label="Build a timeline of the ' + plural(n, 'file', 'files') + ' mentioning ' + esc(g.label) + '">Timeline of these ' + plural(n, 'file', 'files') + '</button>'
       + '</div></details>';
   }).join('');
@@ -24599,7 +25036,7 @@ function rrvBase(p){var s=rrvStr(p).split(String.fromCharCode(92)).join('/'),i=s
 
 
 function investigateWork(action){
- const match=/^work(Hit|Ask):([1-9]\d{0,8}):(\d)(?::(\d))?$/.exec(action);
+ const match=/^work(Hit|Ask|Updates):([1-9]\d{0,8}):(\d)(?::(\d))?$/.exec(action);
  const v=projectView,s=projectScope(),slot=one('dxProjects'),box=one('dxSelection');
  if(!match||!s||!v||v.seq!==+match[2]||v.key!==s.key||v.rows!==s.rows||v.refs!==s.refs||
     v.items!==s.items||v.workIndex!==dateIndex||!box||box.hidden||!slot||!box.contains(slot))return;
@@ -24614,6 +25051,9 @@ function investigateWork(action){
      a.start!==b.start||a.end!==b.end||a.markStart!==b.markStart||
      file.text.slice(b.start,b.end)!==b.excerpt.slice(b.markStart,b.markEnd))return;
   ids.add(b.id);
+ }
+ if(match[1]==='Updates'&&!match[4]&&current.kind==='ticket'&&issueQuery(current.label)){
+  return investigateSelection({ids,question:current.label},'What happened to '+current.label+'?');
  }
  if(match[1]==='Ask'&&!match[4])return investigateSelection({ids,question:current.label},'Timeline for these files');
  const hit=current.files[Number(match[4])];
@@ -35174,7 +35614,7 @@ function click(action){
  if(typeof action==='string'&&action.startsWith('dxReviewTables:'))return openRecordRoute(action);
  if(typeof action==='string'&&action.startsWith('dxPlan:'))return cpHandle(action);
  if(typeof action==='string'&&action.startsWith('dxRecords:')){dxRrcAction(action);return}if(typeof action==='string'&&action.startsWith('dxGaps:')){dxGapAction(action);return}if(action==='backToComparison')return backToComparison();if(/^diffMap(?:Open|Up|Inspect|Rows):/.test(action))return diffMapClick(action);
- if(typeof action==='string'&&/^work(?:Hit|Ask):/.test(action))return investigateWork(action);
+ if(typeof action==='string'&&/^work(?:Hit|Ask|Updates):/.test(action))return investigateWork(action);
  if(typeof action==='string'&&/^dxProjectAsk:/.test(action))return projectAsk(action);
  if(typeof action==='string'&&/^dxProjectCompare:/.test(action))return projectCompare(action);
  if(typeof action==='string'&&/^dxProjectFile:/.test(action))return projectTargetAction(action);
@@ -35644,6 +36084,12 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   const pos=Number(action.split(':')[2]),row=answered?.rows[Number(n)],hit=row?.hits[pos],lock=(previousScope?.bound||previousScope?.selected)?(previousScope.ids instanceof Set?previousScope.ids:new Set()):null;if(lock&&!lock.has(hit?.id))return;
   const f=items.find(t=>t.id===hit?.id);if(!f)return;
   if(answered.focusedLinks&&(!linkReview?.scan||answered.reviewToken!==linkReview.token||!currentLinkScan(linkReview.scan,items)))return;
+  if(answered.kind==='issue'){
+   const current=liveAnswerScope(answered,items,previousScope);
+   if(!current||session||pos!==0||answered.events!==events||answered.question!==personalQuestion||
+      current.ids&&!current.ids.has(f.id)||!issueHitCurrent(row,f,eligiblePassageSpan))return;
+   return openFile(f,hit,undefined,current.ids||undefined);
+  }
   if(answered.kind==='excerpt'){
    const current=liveAnswerScope(answered,items,previousScope);
    if(!current||session||answered.events!==events||answered.question!==personalQuestion||current.ids&&!current.ids.has(f.id))return;
@@ -35749,6 +36195,15 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   if(expanded)typed=expanded;
  }
  if(typed===null)return;
+ if(typed&&answered?.issueKey){
+  const expanded=issueFollowup(typed,answered.issueKey);
+  if(expanded){
+   if(answered.events!==events||answered.question!==personalQuestion||!liveAnswerScope(answered,items,previousScope)){
+    field.setCustomValidity('The selection changed. Ask again with the ticket number.');field.reportValidity();field.setCustomValidity('');return;
+   }
+   typed=expanded;
+  }
+ }
  if(typed&&continueVariance(typed,field))return;
  const matchedMath=typed&&answered?.passages?.unit==='row'&&matchedMathQuery(typed);
  if(matchedMath&&one('matchOutput'))return runMatchCalculation(matchedMath);
@@ -39857,7 +40312,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'related-work-133';
+  const expectedRelease = 'ask-ticket-history-134';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

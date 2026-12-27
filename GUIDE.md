@@ -40,6 +40,12 @@ In the sample dashboard, expand **Compare growth periods** to see how each sourc
 
 **Refresh a focused check.** If Ask can no longer verify the selected files’ links, choose **Recheck** to repeat the scan for those files and answer the original question. Other filenames are used to detect ambiguous references.
 
+**What happened to a ticket?** In Ask GENOME, enter a supported ticket number, for example `OPS-721` or `INC001932`. Try `What happened to OPS-721?`, then `Is it blocked?` or `When was it approved?`. GENOME looks for the uppercase ID in the current files. For an exact text search instead, use double quotes.
+
+You can also expand a ticket in **Related work to check** and choose **Check ticket updates**. Ask uses just the displayed files. **Open passage** goes to the exact mention. Expand the filename for its path.
+
+The date beside a passage is a date in the text. It may describe a plan or a different event. GENOME flags direct approval and rejection wording associated with the same date for review. It cannot establish an official decision from those reports. Passages without a single clear date stay visible. The check reads previews, with up to 4 million characters divided across the files, at most 200,000 per file, up to 80 candidate matches per file and 400 passages overall. Narrow the selection to check more of a large file.
+
 **Find related work across notes.** In Explorer, select at least two files and choose **Investigate selection**. Look for **Related work to check** in the projects section. For example, one note could say “Initiative: Harbor Renewal” and another “Harbor Renewal rollout”. A recurring ticket such as `OPS-721` can also bring the notes together. You don’t need a “Project” heading.
 
 Open a group to compare the original passages. **Open passage** highlights the exact mention. The timeline includes dates from the listed files, including dates that may concern other work. A repeated name or ticket suggests a connection. Check the wording and dates before inferring a decision or current status.
