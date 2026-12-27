@@ -6459,6 +6459,259 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .ask-table .ask-table-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .gi{--a:#0f766e;--m:#5e5e66;--r:#b42318;margin:.5rem 0}@media(prefers-color-scheme:dark){.gi{--a:#5eead4;--m:#a8a8b3;--r:#ff8a80}}.gi-l{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;list-style:none;margin:0;padding:0}.gi-l li{display:flex;align-items:center;gap:.35rem;min-width:0}.gi-k{font-size:.75rem;color:var(--m);text-transform:uppercase;letter-spacing:.04em}.gi-b{font:inherit;color:inherit;background:none;border:1px solid var(--m);border-radius:.4rem;padding:.25rem .55rem;overflow-wrap:anywhere;text-align:left}button.gi-b{color:var(--a);border-color:currentColor;cursor:pointer;min-height:2rem}button.gi-b:hover{background:color-mix(in srgb,currentColor 12%,transparent)}button.gi-b:focus-visible{outline:2px solid var(--a);outline-offset:2px}.gi-g{font-size:.85rem;color:var(--m)}.gi-r{color:var(--r);font-weight:600}@media(max-width:480px){.gi-l{flex-direction:column;align-items:stretch}}@media(forced-colors:active){button.gi-b{border-color:ButtonText}}
+
+.gdelta-head {
+  box-sizing: border-box;
+  background: #102735;
+  color: #f3f7fa;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  container-type: inline-size;
+}
+.gdelta-head *, .gdelta-head *::before { box-sizing: border-box; }
+.gdelta-head p, .gdelta-head dl, .gdelta-head dd { margin: 0; }
+.gdelta-head .gdelta-kicker {
+  font-size: 12px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #9fb8c8;
+}
+.gdelta-head .gdelta-title {
+  margin: 2px 0 4px;
+  padding: 0;
+  border: 0;
+  font: 600 15px/1.3 inherit;
+  color: #cfdde7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.gdelta-head .gdelta-title strong {
+  font-size: 26px;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.gdelta-head .gdelta-pct {
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255,255,255,.12);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.gdelta-head .gdelta-na { font-size: 12px; font-weight: 400; color: #9fb8c8; }
+.gdelta-head .gdelta-ends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  color: #cfdde7;
+}
+.gdelta-head .gdelta-ends em { font-style: normal; color: #9fb8c8; }
+.gdelta-head .gdelta-ends b { color: #fff; font-variant-numeric: tabular-nums; }
+.gdelta-head .gdelta-arrow { color: #6f8ea2; }
+.gdelta-head .gdelta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.gdelta-head .gdelta-grid > div {
+  background: rgba(255,255,255,.06);
+  border-left: 3px solid #4f86a8;
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+.gdelta-head .gdelta-grid > .gdelta-warn { border-left-color: #e0a84a; }
+.gdelta-head dt { font-size: 12px; color: #9fb8c8; }
+.gdelta-head dd {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.gdelta-head .gdelta-sep { color: #6f8ea2; font-weight: 400; }
+.gdelta-head small { display: block; font-size: 11px; color: #9fb8c8; }
+.gdelta-head .gdelta-lead { margin-top: 8px; font-size: 13px; color: #cfdde7; }
+.gdelta-head .gdelta-lead b { color: #fff; overflow-wrap: anywhere; }
+@container (max-width: 360px) {
+  .gdelta-head .gdelta-title strong { font-size: 22px; }
+}
+
+.gdelta-chart {
+  --gd-up: #0d9488;
+  --gd-down: #e0612f;
+  --gd-line: color-mix(in srgb, var(--muted) 22%, transparent);
+  container-type: inline-size;
+  color: var(--ink);
+  background: var(--surface);
+  font: 13px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.gdelta-chart .gd-head,
+.gdelta-chart .gd-sum {
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);
+  gap: .75rem;
+  align-items: center;
+  padding: .45rem .6rem;
+}
+.gdelta-chart .gd-head {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
+}
+.gdelta-chart details.gd-row {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--gd-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.gdelta-chart summary.gd-sum {
+  list-style: none;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gdelta-chart summary.gd-sum::-webkit-details-marker { display: none; }
+.gdelta-chart summary.gd-sum::marker { content: ''; }
+.gdelta-chart summary.gd-sum:hover { background: color-mix(in srgb, var(--gd-up) 7%, transparent); }
+.gdelta-chart summary.gd-sum:focus-visible { outline: 2px solid var(--gd-up); outline-offset: -2px; }
+.gdelta-chart .gd-c-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .2rem .4rem;
+  min-width: 0;
+}
+.gdelta-chart .gd-name { font-weight: 600; overflow-wrap: anywhere; }
+.gdelta-chart .gd-name::before {
+  content: '▸';
+  display: inline-block;
+  margin-right: .35rem;
+  color: var(--muted);
+  transition: transform .15s;
+}
+.gdelta-chart details[open] > .gd-sum .gd-name::before { transform: rotate(90deg); }
+.gdelta-chart .gd-tag {
+  padding: 0 .3rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.gdelta-chart .gd-recs { color: var(--muted); font-size: 11px; }
+.gdelta-chart .gd-num { text-align: right; white-space: nowrap; }
+.gdelta-chart .gd-na { color: var(--muted); }
+.gdelta-chart .gd-c-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 10px;
+}
+.gdelta-chart .gd-head .gd-c-bar { height: auto; gap: .5rem; }
+.gdelta-chart .gd-head .gd-c-bar i { font-style: normal; }
+.gdelta-chart .gd-head .gd-c-bar i:first-child { text-align: right; }
+.gdelta-chart .gd-sum .gd-c-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--muted);
+  opacity: .55;
+}
+.gdelta-chart .gd-half { display: flex; }
+.gdelta-chart .gd-neg { justify-content: flex-end; }
+.gdelta-chart .gd-half b { display: block; height: 100%; }
+.gdelta-chart .gd-pos b { background: var(--gd-up); border-radius: 0 2px 2px 0; }
+.gdelta-chart .gd-neg b {
+  background: var(--gd-down) repeating-linear-gradient(135deg, transparent 0 3px, rgba(255, 255, 255, .38) 3px 5px);
+  border-radius: 2px 0 0 2px;
+}
+.gdelta-chart .gd-delta { font-weight: 600; }
+.gdelta-chart .gd-up .gd-delta { color: var(--gd-up); }
+.gdelta-chart .gd-down .gd-delta { color: var(--gd-down); }
+.gdelta-chart .gd-flat .gd-delta { color: var(--muted); }
+.gdelta-chart .gd-ic { margin-right: .3rem; font-size: 9px; }
+.gdelta-chart .gd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.gdelta-chart .ask-table-rows { padding: 0 .6rem .6rem 1.6rem; }
+.gdelta-chart .ask-table-rows:empty { display: none; }
+@container (max-width: 560px) {
+  .gdelta-chart .gd-head { display: none; }
+  .gdelta-chart .gd-sum {
+    grid-template-columns:minmax(0,1fr) minmax(0,.4fr) minmax(0,1fr);
+    grid-template-areas: 'l l d' 'b b a' 'x x x';
+    gap: .3rem .6rem;
+  }
+  .gdelta-chart .gd-sum > :nth-child(1) { grid-area: l; }
+  .gdelta-chart .gd-sum > :nth-child(2) { grid-area: b; }
+  .gdelta-chart .gd-sum > :nth-child(3) { grid-area: a; }
+  .gdelta-chart .gd-sum > :nth-child(4) { grid-area: x; }
+  .gdelta-chart .gd-sum > :nth-child(5) { grid-area: d; }
+  .gdelta-chart .gd-side { text-align: left; font-size: 12px; }
+  .gdelta-chart .gd-side::before {
+    content: attr(data-k) ' ';
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .gdelta-chart .ask-table-rows { padding-left: .6rem; }
+}
+.vcpick{--accent:#1559ad;--accent-ink:#fff;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.5rem .75rem;max-width:100%;box-sizing:border-box}
+:root[data-theme="dark"] .vcpick{--accent:#74b6ff;--accent-ink:#0b1017}
+.vcpick>summary{cursor:pointer;font-weight:600;padding:.25rem 0;border-radius:4px}
+.vcpick>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.vcpick .vcpick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.5rem .75rem;margin-top:.5rem}
+.vcpick .vcpick-f{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.vcpick .vcpick-f>span{font-size:.8rem;color:var(--muted)}
+.vcpick .vcpick-f select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.3rem .4rem;min-width:0;width:100%;text-overflow:ellipsis}
+.vcpick .vcpick-f select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.vcpick .vcpick-f select:disabled{opacity:.6}
+.vcpick .vcpick-act{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.6rem}
+.vcpick .vcpick-note{margin:0;font-size:.8rem;color:var(--muted);min-height:1em}
+.vcpick .vcpick-run{font:inherit;font-weight:600;color:var(--accent-ink);background:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:.35rem .9rem;cursor:pointer;margin-left:auto}
+.vcpick .vcpick-run:hover:not(:disabled){filter:brightness(1.08)}
+.vcpick .vcpick-run:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.vcpick .vcpick-run:disabled{opacity:.5;cursor:not-allowed}
+#varianceForm{margin:10px 0;min-width:0}
+.vcpick .vcpick-f{min-width:0}
+.vcpick .vcpick-f select{color:var(--ink);background:var(--surface);max-width:100%;text-overflow:ellipsis}
+.gdelta{--ink:#f2f7fb;--surface:#10232f;--muted:#bdccdc;overflow-wrap:anywhere}
+.gdelta .gdelta-chart{--gd-up:#65e5bd;--gd-down:#ffb792;--gd-line:#365362}
+.gdelta .gdelta-chart .gd-num,.gdelta .gdelta-head .gdelta-ends b{white-space:normal;min-width:0;overflow-wrap:anywhere}
+.gdelta .gdelta-head .gdelta-title,.gdelta .ask-table-file h4,.gdelta .gd-name,.gdelta .gd-side{color:#f5f9fd}
+.gdelta .gd-note,.gdelta .gd-trace{color:var(--muted);font-size:14px;margin:8px 0}
+.gdelta .gd-records{list-style:none;margin:0;padding:0}
+.gdelta .gd-records li{display:flex;flex-wrap:wrap;gap:5px;padding-block:4px}
+.gdelta .gd-records .ask-table-proof{width:auto;min-height:36px;background:#193443;white-space:normal;overflow-wrap:anywhere}
+.gdelta .gd-records .ask-table-proof:hover{background:#244d61}
+.gdelta .gd-row[open] .gd-sum{background:#123f4a}
+.gdelta .gd-row > summary::before{display:none}
+.gdelta .gd-head,.gdelta .gd-sum{overflow-wrap:anywhere}
+.gdelta .gd-tag{color:#fed09b}
+.gdelta .gdelta-head .gdelta-lead{color:#eaf3ff}
 .invDesk{--t:#0b5d5e;--tl:#e8f3f2;--ln:#d6e6e5;--mu:#4a6463;background:#fff;color:#16302f;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:960px;margin:0 auto;padding:24px 20px;box-sizing:border-box}
 .invDesk *{box-sizing:inherit}
 .invDesk h2{margin:0;color:var(--t);font-size:1.6rem}
@@ -16020,6 +16273,332 @@ function matchedCalculation(scope,op,value,group=null,filter=null,equals=null){
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{matchedTableScope,matchedCalculation,matchedMathQuery});
 
+function varianceQuestion(text) {
+  if (typeof text !== 'string' || text.length > 380) return null;
+  var RESERVED = ['compare', 'by', 'where', 'for', 'is', 'vs', 'vs.', 'versus', 'from', 'to', 'in', 'what', 'drove', 'the', 'change', 'how', 'did'];
+  var TERM = /^[\p{L}\p{N}_][\p{L}\p{N}_.\-]*$/u;
+  var SPACE = /\s/;
+  var s = text.trim();
+  if (s.endsWith('?') || s.endsWith('.')) s = s.slice(0, -1).trimEnd();
+  if (!s) return null;
+
+  function tokenize(str) {
+    var out = [];
+    var i = 0;
+    while (i < str.length) {
+      var c = str[i];
+      if (SPACE.test(c)) { i++; continue; }
+      if (c === '"') {
+        var end = str.indexOf('"', i + 1);
+        if (end < 0) return null;
+        var v = str.slice(i + 1, end); if(v!==v.trim()||/[\u0000-\u001f\u007f]/.test(v))return null;
+        if (!v || v.length > 80) return null;
+        if (end + 1 < str.length && !SPACE.test(str[end + 1])) return null;
+        out.push({ t: v, q: true });
+        i = end + 1;
+        continue;
+      }
+      var j = i;
+      while (j < str.length && !SPACE.test(str[j])) {
+        if (str[j] === '"') return null;
+        j++;
+      }
+      out.push({ t: str.slice(i, j), q: false });
+      i = j;
+    }
+    return out;
+  }
+
+  function isTerm(tok) {
+    if (tok.q) return true;
+    return tok.t.length <= 80 && TERM.test(tok.t) && RESERVED.indexOf(tok.t.toLowerCase()) < 0;
+  }
+
+  var tokens = tokenize(s);
+  if (!tokens || tokens.length === 0 || tokens.length > 40) return null;
+
+  var groups = [[], ['by', '@group']];
+  var filters = [['where', '@filter', 'is'], ['for', '@filter'], ['for', '@filter', 'is']];
+  var patterns = [];
+  groups.forEach(function (g) {
+    filters.forEach(function (f) {
+      patterns.push(['compare', '@value'].concat(g, f, ['@before', 'vs|vs.|versus', '@after']));
+    });
+    patterns.push(['what', 'drove', 'the', 'change', 'in', '@value'].concat(g, ['from', '@before', 'to', '@after', 'in', '@filter']));
+    patterns.push(['how', 'did', '@value', 'change', 'from', '@before', 'to', '@after', 'in', '@filter'].concat(g));
+  });
+
+  for (var p = 0; p < patterns.length; p++) {
+    var pat = patterns[p];
+    if (pat.length !== tokens.length) continue;
+    var r = { value: null, group: null, filter: null, before: null, after: null };
+    var ok = true;
+    for (var k = 0; k < pat.length && ok; k++) {
+      var el = pat[k];
+      var tok = tokens[k];
+      if (el[0] === '@') {
+        if (isTerm(tok)) r[el.slice(1)] = tok.t;
+        else ok = false;
+      } else if (tok.q || el.split('|').indexOf(tok.t.toLowerCase()) < 0) {
+        ok = false;
+      }
+    }
+    if (!ok) continue;
+    if (r.before === r.after) return null;
+    const fields=[r.value,r.filter,r.group].filter(Boolean).map(x=>x.normalize('NFC').toLowerCase()); if(new Set(fields).size!==fields.length)return null;
+    if (r.group !== null && (r.group === r.value || r.group === r.filter)) return null;
+    return r;
+  }
+  return null;
+}
+
+function varianceUnits(header,rows,metric){
+  var E={metric:'Choose a metric column from this table.',mix:'Rows use different units. Filter to one unit before comparing.',blank:'Some rows have no unit. Fill or filter them first.',bad:'Unit label looks invalid. Review the unit column.',conf:'Declared units conflict. Resolve them before comparing.'};
+  function cell(r,i){var v=r&&r[i];return String(v==null?'':v).trim();}
+  function norm(s){return String(s==null?'':s).trim().toLowerCase().replace(/[_.\-]+/g,' ').replace(/\s+/g,' ');}
+  var safe=/^[A-Za-z0-9%$€£¥ .\/\-]{1,24}$/;
+  var num=/^[-+]?[\d,]*\.?\d+$/;
+  var hdrUnit=/^([A-Z]{3}|[$€£¥%]|kg|g|lb|lbs|t|l|ml|m|km|h|hrs|pcs|ea)$/;
+  var mi=header.indexOf(metric);
+  if(mi<0)return {error:E.metric};
+  var hm=/[(\[]\s*([^()\[\]]+?)\s*[)\]]\s*$/.exec(String(metric));
+  var base=norm(String(metric).replace(/[(\[][^()\[\]]*[)\]]\s*$/,''));
+  var gen=/^(currency|currency code|currencycode|ccy|uom|unit of measure|units of measure|unit|unit code|measure unit)$/;
+  var spec=/^(.+?) (currency|currency code|ccy|uom|unit of measure|units of measure|unit)$/;
+  var cols=[];
+  header.forEach(function(hd,i){
+    if(i===mi)return;
+    var n=norm(hd),x=spec.exec(n);
+    if(!gen.test(n)&&!(x&&x[1]===base))return;
+    var vals=rows.map(function(r){return cell(r,i);}).filter(Boolean);
+    if(n==='unit'&&vals.length&&vals.every(function(v){return num.test(v);}))return;
+    cols.push(i);
+  });
+  var label=null,key=null,blank=0,filled=0,r,c,v;
+  for(r=0;r<rows.length;r++){
+    for(c=0;c<cols.length;c++){
+      v=cell(rows[r],cols[c]);
+      if(!v){blank++;continue;}
+      filled++;
+      if(!safe.test(v))return {error:E.bad};
+      const canonical=/currency|ccy/.test(norm(header[cols[c]]))?v.toUpperCase():v;
+      if(key===null){key=canonical;label=v;}
+      else if(key!==canonical)return {error:E.mix};
+    }
+  }
+  if(blank)return {error:E.blank};
+  if(hm&&hdrUnit.test(hm[1].trim())&&!/^(?:net|avg|sum|tax)$/i.test(hm[1].trim())){
+    var hl=hm[1].trim();
+    if(key!==null&&key!==hl&&key!==hl.toUpperCase())return {error:E.conf};
+    if(key===null){key=hl.toUpperCase();label=hl;}
+  }
+  return {label:label||''};
+}
+
+function varianceTrace(header,entries){
+  if(!Array.isArray(header)||!Array.isArray(entries)||header.length<1||header.length>80||entries.length>500)return null;
+  var allowed={id:1,record_id:1,recordid:1,primary_id:1,account_id:1,accountid:1,account_number:1,sku:1,ticket_number:1,ticket_no:1,ticket_id:1};
+  var sensitive=/ssn|social|tax|passport|email|phone|birth|national|license/;
+  var key=-1;
+  for(var i=0;i<header.length;i++){
+    if(typeof header[i]!=='string')return null; if(/[^a-zA-Z0-9_ .-]/.test(header[i]))continue;
+    var n=header[i].trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+    if(Object.hasOwn(allowed,n)&&!sensitive.test(n)){if(key>=0)return null;key=i;}
+  }
+  if(key<0)return null;
+  var ids=[new Map(),new Map()],seenRows=[new Set(),new Set()];
+  for(var j=0;j<entries.length;j++){
+    var e=entries[j];
+    if(!e||(e.side!==0&&e.side!==1)||!Number.isInteger(e.row)||e.row<0||!Array.isArray(e.cells)||e.cells.length>80)return null;
+    if(seenRows[e.side].has(e.row))return null;
+    seenRows[e.side].add(e.row);
+    var v=e.cells[key];
+    if(typeof v!=='string'||/^(?:null|none|unknown|n\/a|na|-+|redacted|masked|=.+)$/i.test(v)||v===''||/\s/.test(v)||/[*•●]|[xX]{4,}/.test(v))return null;
+    if(ids[e.side].has(v))return null;
+    ids[e.side].set(v,e.row);
+  }
+  var matches=[],left=[],right=[];
+  ids[0].forEach(function(r,v){if(ids[1].has(v))matches.push([r,ids[1].get(v)]);else left.push(r);});
+  ids[1].forEach(function(r,v){if(!ids[0].has(v))right.push(r);});
+  var num=function(a,b){return a-b;};
+  matches.sort(function(a,b){return a[0]-b[0];});
+  left.sort(num);right.sort(num);
+  return {key:header[key],matches:matches,left:left,right:right};
+}
+
+function suggestVariance(header,rows){
+if(!Array.isArray(header)||!Array.isArray(rows)||header.length<2||header.length>80||rows.length<2||rows.length>500)return null;
+var n=header.length,m=rows.length,i,j,c,s,seen={},bad=/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]/;
+for(i=0;i<n;i++){var h=header[i];if(typeof h!=='string'||!h||h!==h.trim()||h.length>80||bad.test(h)||/["'`]/.test(h)||seen['$'+h.toLowerCase()])return null;seen['$'+h.toLowerCase()]=1}
+for(i=0;i<m;i++){var r=rows[i];if(!Array.isArray(r)||r.length>n)return null;for(j=0;j<r.length;j++)if(typeof r[j]!=='string'||r[j].length>500||bad.test(r[j]))return null}
+function v(r,c){return typeof r[c]==='string'?r[c].trim():''}
+function W(t){return new RegExp('(^|[^a-z])('+t+')([^a-z]|$)','i')}
+var num=/^-?\d{1,13}(\.\d{1,4})?$/;
+function per(t){var x;if(x=/^(\d{4})$/.exec(t))return+x[1]>=1900&&+x[1]<=2200?['Y',+x[1]]:null;if(x=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(t))return['M',x[1]*12+ +x[2]];if(x=/^(?:(\d{4})[ -]?)?Q([1-4])(?:[ -](\d{4}))?$/i.exec(t)){if(x[1]&&x[3])return null;var y=x[1]||x[3];return[y?'QY':'Q',(y?y*4:0)+ +x[2]]}return null}
+var pc=-1,keys,bp=0,ph=W('period|year|month|quarter|fy|fiscal|yr');
+for(c=0;c<n;c++){var k={},kind=null,ok=1,d=0;for(i=0;i<m&&ok;i++){s=v(rows[i],c);var p=s&&per(s);if(s!==rows[i][c]||!p||kind&&kind!==p[0])ok=0;else{kind=p[0];if(k[p[1]]===undefined){k[p[1]]=s;d++}else if(k[p[1]]!==s)ok=0}}
+var hint=ph.test(header[c]);if(!hint||!ok||d<2||kind==='Y'&&!hint)continue;var sc=hint?2:1;if(sc>bp){bp=sc;pc=c;keys=k}}
+if(pc<0)return null;
+var ks=Object.keys(keys).map(Number).sort(function(a,b){return a-b}),before=keys[ks[ks.length-2]],after=keys[ks[ks.length-1]],sel=[];
+for(i=0;i<m;i++){s=v(rows[i],pc);if(s===before||s===after)sel.push(rows[i])}
+var good=[/revenue|sales|turnover/i,/cost|expense|spend|payroll/i,/quantity|qty|units|volume/i,/amount|income|profit|budget|payment|total/i],nope=W('id|no|num|nbr|code|key|sku|zip|date|year|month|quarter|period|ratio|rate|pct|percent|avg|average|mean|median|price|per|margin|score|index|share|growth|balance|count|unit|rank|lat|lon|yoy|mom'),mc=-1,mr=9;
+for(c=0;c<n;c++){if(c===pc||nope.test(header[c].replace(/([a-z])([A-Z])/g,"$1 $2"))||/%/.test(header[c]))continue;var g=-1;for(j=0;j<good.length;j++)if(good[j].test(header[c])){g=j;break}if(g<0||g>=mr)continue;for(i=0;i<m;i++)if(!num.test(v(rows[i],c)))break;if(i===m){mr=g;mc=c}}
+if(mc<0)return null;
+var uc=W('currency|ccy|curr|uom|unit of measure|measure unit'),gh=W('department|dept|region|product|vendor|supplier|category|team|segment|channel|customer|country|store|division|business unit|brand|branch|area|location'),idr=W('id|no|num|nbr|code|key|sku|zip|date|email|phone|description|note|comment'),gc=-1,gs=0;
+for(c=0;c<n;c++){if(c===pc||c===mc)continue;
+if(uc.test(header[c])){var u={},ud=0;for(i=0;i<sel.length;i++){s='$'+v(sel[i],c);if(!u[s]){u[s]=1;if(++ud>1)return null}}continue}
+if(idr.test(header[c]))continue;var A={},B={},all={},dc=0,o=0;
+for(i=0;i<sel.length;i++){s=v(sel[i],c);if(!s||num.test(s)||per(s))break;var q='$'+s;if(!all[q]){all[q]=1;if(++dc>12)break}(v(sel[i],pc)===after?B:A)[q]=1}
+if(i<sel.length||dc<2||(dc*2>sel.length&&!gh.test(header[c])))continue;for(var q2 in all)if(A[q2]&&B[q2])o++;
+var gsc=o/dc+(gh.test(header[c])?1:0);if(o>=2&&o*2>=dc&&gsc>gs){gs=gsc;gc=c}}
+return{value:header[mc],group:gc<0?null:header[gc],filter:header[pc],before:before,after:after}}
+
+// Amounts are kept as integers at the largest observed decimal scale.
+// A one-sided group contributes to the difference in listed totals only.
+function varianceTable(table){
+ const {file,workbook,sheet,error}=table;
+ if(error)return {error};
+ if(!workbook&&(file.coverage!=='full'||!file.text||file.spans?.length||(file.searchText??file.text)!==file.text))
+  return {error:'A complete, visible table is required.'};
+ const parsed=workbook?storedTableRows(table.rows):tableRows(file.text,/\.tsv$/i.test(file.file.name)?'\t':',',false,true);
+ const header=parsed.next().value?.cells;
+ if(!header?.length)return {error:'No header row found.'};
+ const rows=[];
+ for(;;){
+  const step=parsed.next();
+  if(step.done)return step.value?{header,rows}:{error:'Check the table format and limits of 500 rows and 80 columns.'};
+  if(step.value.cells.length!==header.length)return {error:'Unexpected number of fields at row '+step.value.row+'.'};
+  rows.push(step.value);
+ }
+}
+function varianceEntry(table,q){
+ const {file:f,workbook=false,sheet}=table;
+ const base={name:f.file.name,path:f.path,workbook,sheet},fail=error=>({...base,error});
+ const {header,rows,error}=varianceTable(table);
+ if(error)return fail(error);
+ const key=s=>s.trim().normalize('NFC').toLowerCase(),names=header.map(key);
+ const fields=[q.value,q.filter,...(q.group?[q.group]:[])];
+ if(new Set(fields.map(key)).size!==fields.length)return fail('Choose different columns for each role.');
+ for(const field of fields){
+  const pos=names.indexOf(key(field));
+  if(pos===-1)return fail('Missing column: '+field);
+  if(pos!==names.lastIndexOf(key(field)))return fail('Ambiguous column: '+field);
+ }
+ const [vi,fi,gi]=fields.map(field=>names.indexOf(key(field)));
+ const entries=[],groups=new Map(),totals=[0n,0n],counts=[0,0];
+ let scale=0;
+ for(const r of rows){
+  const filter=r.cells[fi],side=filter===q.before?0:filter===q.after?1:-1;
+  if(side===-1)continue;
+  const value=r.cells[vi].trim(),group=q.group?r.cells[gi]:'All matching rows';
+  if(!group.trim()||group.length>200||/^\s*=/.test(group))return fail('Check the group at row '+r.row+'.');
+  if(!/^[+-]?\d{1,32}(?:\.\d{1,12})?$/.test(value))return fail('Row '+r.row+' needs a plain decimal in '+q.value+'. No partial totals shown.');
+  const places=value.split('.')[1]?.length||0;
+  scale=Math.max(scale,places);
+  entries.push({cells:r.cells,row:r.row,side,group,value,places,address:r.addresses?.[vi],start:r.starts[vi],end:r.ends[vi]});
+  counts[side]++;
+ }
+ if(!counts[0]||!counts[1])return fail('No matching rows for '+[q.before,q.after].filter((_,i)=>!counts[i]).join(' or ')+'. Check spelling and case.');
+ const units=varianceUnits(header,entries.map(x=>x.cells),header[vi]);
+ if(units.error)return fail(units.error);
+ let trace=varianceTrace(header,entries);
+ if(trace&&[header[vi],header[fi]].includes(trace.key))trace=null;
+ const pairs=new Map();
+ if(trace)for(const [a,b] of trace.matches){pairs.set(a,b);pairs.set(b,a)}
+ const records=new Map();
+ for(const {cells,group,side,places,...rec} of entries){
+  const n=BigInt(rec.value.replace('.',''))*10n**BigInt(scale-places);
+  if(!groups.has(group))groups.set(group,{label:group,amount:[null,null],records:[]});
+  const bucket=groups.get(group);
+  bucket.amount[side]=(bucket.amount[side]??0n)+n;
+  totals[side]+=n;
+  const full={...rec,period:side?q.after:q.before,paired:pairs.get(rec.row),group,side};
+  records.set(rec.row,full);bucket.records.push(full);
+ }
+ const abs=n=>n<0n?-n:n;
+ function fmt(n,signed=false,places=scale){
+  if(n==null)return null;
+  const raw=abs(n).toString().padStart(places+1,'0');
+  return (n<0n?'−':n&&signed?'+':'')+(places?raw.slice(0,-places)+'.'+raw.slice(-places):raw);
+ }
+ let rising=0n,falling=0n,shared=0n,single=0;
+ const ranked=Array.from(groups.values(),g=>{
+  const [a,b]=g.amount,amount=(b??0n)-(a??0n);
+  if(a===null||b===null)single++;else shared+=amount;
+  if(amount>0n)rising+=amount;else falling+=amount;
+  return {label:g.label,records:g.records,before:fmt(a),after:fmt(b),amount};
+ }).sort((a,b)=>abs(a.amount)===abs(b.amount)?0:abs(a.amount)>abs(b.amount)?-1:1);
+ const [start,end]=totals,diff=end-start,peak=abs(ranked[0].amount);
+ if(diff!==rising+falling)return fail('Could not reconcile all contributions.');
+ const leaders=[],list=ranked.map(({amount,...row},i)=>{
+  if(peak&&abs(amount)===peak)leaders.push(row.label);
+  row.records.forEach((record,position)=>{record.position=position;record.gi=i});
+  return {...row,delta:fmt(amount,true),sign:amount===0n?0:amount>0n?1:-1,
+    recs:row.records.length,width:peak?Number(abs(amount)*10000n/peak)/100:0};
+ });
+ for(const record of records.values()){
+  const pair=records.get(record.paired);
+  if(pair)record.peer={gi:pair.gi,position:pair.position,row:pair.row,group:pair.group,period:pair.period,value:pair.value,address:pair.address};
+ }
+ const basisPoints=start>0n?(abs(diff)*10000n+start/2n)/start:null;
+ const percent=basisPoints===null?null:diff!==0n&&basisPoints===0n?(diff>0n?'< +0.01%':'decrease < 0.01%'):
+   fmt(diff<0n?-basisPoints:basisPoints,true,2)+'%';
+ const analysis={metric:header[vi],group:q.group?header[gi]:null,dimension:header[fi],beforeLabel:q.before,afterLabel:q.after,
+   fromTotal:fmt(start),toTotal:fmt(end),delta:fmt(diff,true),percent,rising:fmt(rising,true),falling:fmt(falling,true),
+   sharedDelta:fmt(shared,true),oneSidedDelta:fmt(diff-shared,true),oneSidedCount:single,totalGroups:list.length,
+   leaders,unit:units.label,counts,trace:trace?{key:trace.key,both:trace.matches.length,left:trace.left.length,right:trace.right.length}:null};
+ return {...base,source:f,spans:f.spans,search:f.searchText,original:f.file,text:f.text,
+  groups:list,analysis,column:vi+1,count:entries.length};
+}
+function varianceAnswer(q,files){
+ const tables=files.filter(f=>/\.(?:csv|tsv|xlsx)$/i.test(f.file?.name||''));
+ if(!tables.length||tables.length>8)return {rows:[],title:'Choose one to eight CSV, TSV or Excel files',next:'Use a complete table with up to 500 data rows.'};
+ const outputs=tables.flatMap(calculationTables).map(t=>varianceEntry(t,q));
+ const ok=outputs.filter(f=>f.analysis).length;
+ return {rows:[],title:q.value+' · '+q.before+' → '+q.after+(q.group?' by '+q.group:''),
+  next:ok+' of '+outputs.length+' tables compared separately. Exact matches in '+q.filter+'. Check units and coverage before drawing conclusions.',
+  tableResult:{variance:true,files:outputs}};
+}
+
+
+function varianceChoice(files){
+ const candidates=files.filter(f=>/\.(?:csv|tsv|xlsx)$/i.test(f.file?.name||''));
+ if(candidates.length!==1)return null;
+ const file=candidates[0],tables=calculationTables(file);
+ if(tables.length!==1)return null;
+ const {header,rows,error}=varianceTable(tables[0]);
+ if(error||rows.length<2)return null;
+ const cells=rows.map(r=>r.cells),metrics=[],dimensions=[];
+ const valid=s=>s.trim()===s&&s.length>0&&s.length<=80&&!/["\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(s)&&!s.startsWith('=');
+ const clean=header.map(s=>s.trim().normalize('NFC').toLowerCase());
+ header.forEach((name,index)=>{
+  if(!valid(name)||clean.indexOf(clean[index])!==clean.lastIndexOf(clean[index]))return;
+  const column=cells.map(row=>row[index]);
+  if(column.every(v=>/^[+-]?\d{1,32}(?:\.\d{1,12})?$/.test(v.trim()))&&
+      !/(?:^|[ _-])(?:id|sku|code|year|month|period|date|quarter|currency|zip|phone|percent|rate|ratio|average|index)(?:$|[ _-])|%/i.test(name))
+   metrics.push(index);
+  const values=[...new Set(column)];
+  if(values.length>=2&&values.length<=60&&values.every(valid))dimensions.push({index,values});
+ });
+ const allowed=metrics.filter(i=>dimensions.some(d=>d.index!==i));
+ if(!allowed.length)return null;
+ let hint=suggestVariance(header,cells);
+ if(hint&&varianceUnits(header,cells.filter(row=>[hint.before,hint.after].includes(row[header.indexOf(hint.filter)])),hint.value).error)hint=null;
+ const metric=hint&&allowed.includes(header.indexOf(hint.value))?header.indexOf(hint.value):allowed[0];
+ const dim=dimensions.find(d=>d.index!==metric&&header[d.index]===hint?.filter)||dimensions.find(d=>d.index!==metric);
+ const group=dimensions.find(d=>d.index!==metric&&d.index!==dim.index&&header[d.index]===hint?.group)?.index??-1;
+ const proposed=hint&&hint.value===header[metric]&&hint.filter===header[dim.index]&&[hint.before,hint.after].every(v=>dim.values.includes(v));
+ return {file,headers:header,metrics:allowed,dimensions,metric,filter:dim.index,group,
+    before:proposed?dim.values.indexOf(hint.before):0,after:proposed?dim.values.indexOf(hint.after):1,proposed};
+}
+function variancePrompt(m){
+ const {headers,metric,group,filter}=m;
+ const values=m.dimensions.find(d=>d.index===filter)?.values;
+ if(!values||!values[m.before]||!values[m.after]||m.before===m.after||!m.metrics.includes(metric))return '';
+ const q=s=>'"'+s+'"';
+ return 'Compare '+q(headers[metric])+(group<0?'':' by '+q(headers[group]))+' where '+q(headers[filter])+' is '+q(values[m.before])+' vs '+q(values[m.after]);
+}
+
 function phrasePairsView(pairs, terms, esc, alternatives=false) {
   if (!Array.isArray(pairs) || !Array.isArray(terms)) return '';
   const valid = pairs.filter(p => p && Number.isInteger(p.i) && Number.isInteger(p.j) &&
@@ -16334,8 +16913,8 @@ if(typeof module!=='undefined'&&module.exports)module.exports={recordWindowView}
 
 function sourceRecordView(record,esc){if(!record)return'';var t=String(record.text==null?'':record.text),r=Array.isArray(record.ranges)?record.ranges:[],h='',p=0;for(var i=0;i<r.length;i++){var s=r[i].start,e=r[i].end;h+=esc(t.slice(p,s))+'<mark>'+esc(t.slice(s,e))+'</mark>';p=e;}h+=esc(t.slice(p));var n=r.length,c=!!record.clipped,m=n+(n===1?' match':' matches');return'<details class="raw-record"><summary>Original record <span class="raw-meta">('+m+(c?', clipped':'')+')</span></summary>'+(c?'<p class="raw-note">Clipped excerpt: the full record is longer than shown.</p>':'')+'<pre class="raw-text" tabindex="0" aria-label="Original record text'+(c?', clipped':'')+'">'+h+'</pre></details>';}
 
-function tableRecordPage(group,fi,gi,page,esc){var e=function(v){return esc(v==null?'':String(v))},per=8,r=(group&&group.records)||[],n=Math.max(1,Math.ceil(r.length/per)),p=Math.min(Math.max(0,page|0),n-1),s=p*per,h;if(!r.length)return '<p class="ask-table-empty">No supporting rows.</p>';h='<ol class="ask-table-list">';r.slice(s,s+per).forEach(function(x,i){x=x||{};var a=x.address!=null&&String(x.address)!=='';h+='<li><button type="button" class="ask-table-proof" data-own="tableProof:'+fi+':'+gi+':'+(s+i)+'" aria-label="'+(a?'Open cell '+e(x.address):'Open row '+e(x.row))+' value '+e(x.value)+'"><span'+(a?' class="ask-table-addr"':'')+'>'+(a?e(x.address):'Row '+e(x.row))+'</span><span class="ask-table-num">'+e(x.value)+'</span></button></li>'});h+='</ol>';if(n>1){var b=function(k,t,l){var c=Math.min(Math.max(k,0),n-1);return '<button type="button" data-own="tablePage:'+fi+':'+gi+':'+c+'" aria-label="'+l+'"'+(k<0||k>=n?' disabled':'')+'>'+t+'</button>'};h+='<nav class="ask-table-pager" aria-label="Supporting rows pages">'+b(p-1,'Prev','Previous page')+'<span aria-live="polite">Page '+(p+1)+' of '+n+'</span>'+b(p+1,'Next','Next page')+'</nav>'}return h}
-function tableCalculationView(model,esc){var e=function(v){return esc(v==null?'':String(v))},m=model||{},fs=m.files||[],h='<section class="ask-table" aria-label="Table calculation">';if(!fs.length)h+='<p class="ask-table-empty">No files.</p>';fs.forEach(function(f,fi){f=f||{};var wb=f.workbook===true,sh=wb&&f.sheet!=null&&String(f.sheet)!=='',hp=f.path!=null&&String(f.path)!==''&&f.path!==f.name;h+='<article class="ask-table-file'+(wb?' is-workbook':'')+'"><h4>'+(sh?'<span class="ask-table-sheet">'+e(f.sheet)+'</span><span class="ask-table-book"><span class="ask-table-sr">in workbook </span>'+e(f.name)+'</span>':e(f.name))+'</h4>'+(hp?'<details><summary>Location</summary><p class="ask-table-path">'+e(f.path)+'</p></details>':'');if(f.empty){h+='<p>No exact matches in this table.</p></article>';return}if(f.error){h+='<p class="ask-table-error" role="alert">'+e(f.error)+'</p></article>';return}h+='<p class="ask-table-summary">'+e(f.summary)+' <span class="ask-table-meta">('+e(f.count)+(f.count===1?' record':' records')+')</span></p>';if(wb)h+='<p class="ask-table-note">Uses stored cell values only; number formats and formulas are not evaluated.</p>';var gs=f.groups||[];if(!gs.length){h+='<p class="ask-table-empty">No matching records.</p></article>';return}h+='<ul class="ask-table-groups">';var page=f.page||0;gs.slice(page*16,page*16+16).forEach(function(g,index){g=g||{};var gi=page*16+index;var w=Math.max(0,Math.min(100,+g.width||0));h+='<li class="ask-table-group'+(g.negative?' is-neg':'')+'"><details><summary><span class="ask-table-label">'+e(g.label)+'</span><span class="ask-table-bar" aria-hidden="true"><span style="width:'+w+'%"></span></span><span class="ask-table-num">'+e(g.value)+'</span><span class="ask-table-meta">'+e(g.count)+' rows</span></summary><div class="ask-table-rows">'+tableRecordPage(g,fi,gi,0,esc)+'</div></details></li>'});h+='</ul>';if(gs.length>16){h+='<nav class="ask-table-pager" aria-label="Group pages">'+(page?'<button type="button" data-own="tableGroup:'+fi+':'+(page-1)+'">Previous groups</button>':'')+'<span aria-live="polite">Groups '+(page*16+1)+'–'+Math.min(page*16+16,gs.length)+' of '+gs.length+'</span>'+(page*16+16<gs.length?'<button type="button" data-own="tableGroup:'+fi+':'+(page+1)+'">Next groups</button>':'')+'</nav>'}h+='</article>'});return h+'</section>'}
+function tableRecordPage(group,fi,gi,page,esc){if(group?.records?.[0]?.period!==undefined)return varianceRecords(group,fi,gi,page,esc);var e=function(v){return esc(v==null?'':String(v))},per=8,r=(group&&group.records)||[],n=Math.max(1,Math.ceil(r.length/per)),p=Math.min(Math.max(0,page|0),n-1),s=p*per,h;if(!r.length)return '<p class="ask-table-empty">No supporting rows.</p>';h='<ol class="ask-table-list">';r.slice(s,s+per).forEach(function(x,i){x=x||{};var a=x.address!=null&&String(x.address)!=='';h+='<li><button type="button" class="ask-table-proof" data-own="tableProof:'+fi+':'+gi+':'+(s+i)+'" aria-label="'+(a?'Open cell '+e(x.address):'Open row '+e(x.row))+' value '+e(x.value)+'"><span'+(a?' class="ask-table-addr"':'')+'>'+(a?e(x.address):'Row '+e(x.row))+'</span><span class="ask-table-num">'+e(x.value)+'</span></button></li>'});h+='</ol>';if(n>1){var b=function(k,t,l){var c=Math.min(Math.max(k,0),n-1);return '<button type="button" data-own="tablePage:'+fi+':'+gi+':'+c+'" aria-label="'+l+'"'+(k<0||k>=n?' disabled':'')+'>'+t+'</button>'};h+='<nav class="ask-table-pager" aria-label="Supporting rows pages">'+b(p-1,'Prev','Previous page')+'<span aria-live="polite">Page '+(p+1)+' of '+n+'</span>'+b(p+1,'Next','Next page')+'</nav>'}return h}
+function tableCalculationView(model,esc){if(model?.variance)return varianceView(model,esc);var e=function(v){return esc(v==null?'':String(v))},m=model||{},fs=m.files||[],h='<section class="ask-table" aria-label="Table calculation">';if(!fs.length)h+='<p class="ask-table-empty">No files.</p>';fs.forEach(function(f,fi){f=f||{};var wb=f.workbook===true,sh=wb&&f.sheet!=null&&String(f.sheet)!=='',hp=f.path!=null&&String(f.path)!==''&&f.path!==f.name;h+='<article class="ask-table-file'+(wb?' is-workbook':'')+'"><h4>'+(sh?'<span class="ask-table-sheet">'+e(f.sheet)+'</span><span class="ask-table-book"><span class="ask-table-sr">in workbook </span>'+e(f.name)+'</span>':e(f.name))+'</h4>'+(hp?'<details><summary>Location</summary><p class="ask-table-path">'+e(f.path)+'</p></details>':'');if(f.empty){h+='<p>No exact matches in this table.</p></article>';return}if(f.error){h+='<p class="ask-table-error" role="alert">'+e(f.error)+'</p></article>';return}h+='<p class="ask-table-summary">'+e(f.summary)+' <span class="ask-table-meta">('+e(f.count)+(f.count===1?' record':' records')+')</span></p>';if(wb)h+='<p class="ask-table-note">Uses stored cell values only; number formats and formulas are not evaluated.</p>';var gs=f.groups||[];if(!gs.length){h+='<p class="ask-table-empty">No matching records.</p></article>';return}h+='<ul class="ask-table-groups">';var page=f.page||0;gs.slice(page*16,page*16+16).forEach(function(g,index){g=g||{};var gi=page*16+index;var w=Math.max(0,Math.min(100,+g.width||0));h+='<li class="ask-table-group'+(g.negative?' is-neg':'')+'"><details><summary><span class="ask-table-label">'+e(g.label)+'</span><span class="ask-table-bar" aria-hidden="true"><span style="width:'+w+'%"></span></span><span class="ask-table-num">'+e(g.value)+'</span><span class="ask-table-meta">'+e(g.count)+' rows</span></summary><div class="ask-table-rows">'+tableRecordPage(g,fi,gi,0,esc)+'</div></details></li>'});h+='</ul>';if(gs.length>16){h+='<nav class="ask-table-pager" aria-label="Group pages">'+(page?'<button type="button" data-own="tableGroup:'+fi+':'+(page-1)+'">Previous groups</button>':'')+'<span aria-live="polite">Groups '+(page*16+1)+'–'+Math.min(page*16+16,gs.length)+' of '+gs.length+'</span>'+(page*16+16<gs.length?'<button type="button" data-own="tableGroup:'+fi+':'+(page+1)+'">Next groups</button>':'')+'</nav>'}h+='</article>'});return h+'</section>'}
 
 function matchedCalcView(columns, esc) {
   if (!Array.isArray(columns) || !columns.length) return '';
@@ -16369,6 +16948,239 @@ function matchedCalcView(columns, esc) {
 <p id="matchNote" role="status"></p>
 <div id="matchOutput"></div>
 </section>`;
+}
+
+function varianceHeadline(m, h) {
+  var e = function (x) { return x == null ? '' : h(String(x)); };
+  var n = function (x) { var v = Number(x); return isFinite(v) ? v : 0; };
+  var leaders = Array.isArray(m.leaders) ? m.leaders : [];
+  var oneCount = n(m.oneSidedCount);
+  var pct = m.percent == null
+    ? '<span class="gdelta-na">% change n/a (starting value ≤ 0)</span>'
+    : '<span class="gdelta-pct">' + e(m.percent) + '</span>';
+
+  var html = '<section class="gdelta-head" aria-label="Variance summary">' +
+    '<p class="gdelta-kicker">' + e(m.metric) + (m.unit?' ('+e(m.unit)+')':'') +
+      (m.dimension ? ' &middot; ' + e(m.dimension) : '') + '</p>' +
+    '<h2 class="gdelta-title">Total difference <strong>' + e(m.delta) + '</strong> ' + pct + '</h2>' +
+    '<p class="gdelta-ends">' +
+      '<span><em>' + e(m.beforeLabel) + '</em> <b>' + e(m.fromTotal) + '</b></span>' +
+      '<span class="gdelta-arrow" aria-hidden="true">&rarr;</span>' +
+      '<span><em>' + e(m.afterLabel) + '</em> <b>' + e(m.toTotal) + '</b></span>' +
+    '</p>';
+
+  if (m.group != null) {
+    html += '<dl class="gdelta-grid" aria-label="Contributions by ' + e(m.group) + '">' +
+      '<div><dt>Shared groups</dt><dd>' + e(m.sharedDelta) + '</dd>' +
+        '<small>Listed on both sides</small></div>' +
+      '<div><dt>Positive / negative</dt><dd>' + e(m.rising) + ' <span class="gdelta-sep">/</span> ' + e(m.falling) + '</dd>' +
+        '<small>Contributions to the difference</small></div>';
+    if (oneCount > 0) {
+      html += '<div class="gdelta-warn"><dt>Listed on one side</dt><dd>' + e(m.oneSidedDelta) + '</dd>' +
+        '<small>' + e(oneCount) + ' of ' + e(m.totalGroups) +
+        ' groups appear on just one side. A missing row cannot establish a gain or loss.</small></div>';
+    }
+    html += '</dl>';
+    html += leaders.length
+      ? '<p class="gdelta-lead">Largest absolute contribution' + (leaders.length > 1 ? ' (tied)' : '') + ' · <b>' +
+          leaders.slice(0,3).map(e).join(', ')+(leaders.length>3?' and '+(leaders.length-3)+' more':'') + '</b></p>'
+      : '<p class="gdelta-lead">No net change across groups</p>';
+  }
+
+  return html + '</section>';
+}
+
+
+function varianceChart(m, fi, h) {
+  m = m || {};
+  var rows = Array.isArray(m.rows) ? m.rows : [];
+  var f = parseInt(fi, 10) || 0;
+
+  function t(v, d) {
+    return h(String(v == null ? d : v));
+  }
+
+  function side(v) {
+    return v == null
+      ? '<span class="gd-na" title="No rows on this side">—</span>'
+      : h(String(v));
+  }
+
+  var bl = t(m.beforeLabel, 'Before');
+  var al = t(m.afterLabel, 'After');
+  var grp = t(m.group, 'Group');
+  var met = t(m.metric, '');
+
+  var head =
+    '<div class="gd-head" aria-hidden="true">' +
+    '<span class="gd-c-label">' + grp + '</span>' +
+    '<span class="gd-num">' + bl + '</span>' +
+    '<span class="gd-num">' + al + '</span>' +
+    '<span class="gd-c-bar"><i>▼ decrease</i><i>increase ▲</i></span>' +
+    '<span class="gd-num">Δ ' + met + '</span>' +
+    '</div>';
+
+  var body = rows.map(function (r, i) {
+    r = r || {};
+    var n = Number(r.sign);
+    var s = n > 0 ? 1 : n < 0 ? -1 : 0;
+    var w = Math.max(0, Math.min(100, Number(r.width) || 0));
+    var k = s > 0 ? 'up' : s < 0 ? 'down' : 'flat';
+    var ic = s > 0 ? '▲' : s < 0 ? '▼' : '●';
+    var dir = r.before==null||r.after==null?'one-sided contribution':s > 0 ? 'increase' : s < 0 ? 'decrease' : 'no change';
+    var tag = r.before == null
+      ? '<span class="gd-tag">Only '+al+'</span>'
+      : r.after == null
+        ? '<span class="gd-tag">Only '+bl+'</span>'
+        : '';
+    var recs = r.recs == null
+      ? ''
+      : '<span class="gd-recs">' + h(String(r.recs)) + (r.recs===1?' row':' rows')+'</span>';
+
+    return (
+      '<details class="gd-row ask-table-group gd-' + k + '" data-file="' + f + '" data-row="' + i + '">' +
+      '<summary class="gd-sum">' +
+      '<span class="gd-c-label"><span class="gd-name">' + t(r.label, '(blank)') + '</span>' + tag + recs + '</span>' +
+      '<span class="gd-num gd-side" data-k="' + bl + '">' + side(r.before) + '</span>' +
+      '<span class="gd-num gd-side" data-k="' + al + '">' + side(r.after) + '</span>' +
+      '<span class="gd-c-bar" aria-hidden="true">' +
+      '<span class="gd-half gd-neg"><b style="width:' + (s < 0 ? w : 0) + '%"></b></span>' +
+      '<span class="gd-half gd-pos"><b style="width:' + (s > 0 ? w : 0) + '%"></b></span>' +
+      '</span>' +
+      '<span class="gd-num gd-delta"><span class="gd-ic" aria-hidden="true">' + ic + '</span>' +
+      '<span class="gd-sr">' + dir + ' </span>' + t(r.delta, '') + '</span>' +
+      '</summary>' +
+      '<div class="ask-table-rows">'+tableRecordPage(r,fi,m.start+i,0,h)+'</div>' +
+      '</details>'
+    );
+  }).join('');
+
+  return (
+    '<div class="gdelta-chart" role="group" aria-label="' + met + ' change by ' + grp + ', ' + bl + ' to ' + al + '">' +
+    head + body +
+    '</div>'
+  );
+}
+
+function variancePicker(model, h) {
+  var m = model || {};
+  var headers = Array.isArray(m.headers) ? m.headers : [];
+  var dims = Array.isArray(m.dimensions) ? m.dimensions : [];
+  var metrics = Array.isArray(m.metrics) ? m.metrics : [];
+
+  function colName(i) {
+    return headers[i] == null ? 'Column ' + (i + 1) : String(headers[i]);
+  }
+  function opt(value, label, selected) {
+    return '<option value="' + h(String(value)) + '"' + (selected ? ' selected' : '') + '>' + h(String(label)) + '</option>';
+  }
+  function field(label, key, options, disabled) {
+    return '<label class="vcpick-f"><span>' + h(label) + '</span><select data-vc="' + key + '"' + (disabled ? ' disabled' : '') + '>' + options + '</select></label>';
+  }
+  function valueLabel(v) {
+    var s = v == null ? '' : String(v);
+    return s === '' ? '(blank)' : s;
+  }
+
+  var metricOpts = metrics.map(function (i) {
+    return opt(i, colName(i), i === m.metric);
+  }).join('');
+
+  var filterDims = dims.filter(function (d) { return d && d.index !== m.metric; });
+  var filterOpts = filterDims.map(function (d) {
+    return opt(d.index, colName(d.index), d.index === m.filter);
+  }).join('');
+
+  var current = null;
+  for (var k = 0; k < filterDims.length; k++) {
+    if (filterDims[k].index === m.filter) { current = filterDims[k]; break; }
+  }
+  var values = current && Array.isArray(current.values) ? current.values : [];
+
+  function valueOpts(sel) {
+    return values.map(function (v, i) { return opt(i, valueLabel(v), i === sel); }).join('');
+  }
+
+  var groupOpts = opt(-1, 'No breakdown', m.group === -1) + dims.filter(function (d) {
+    return d && d.index !== m.metric && d.index !== m.filter;
+  }).map(function (d) {
+    return opt(d.index, colName(d.index), d.index === m.group);
+  }).join('');
+
+  var noValues = values.length === 0;
+  var same = !noValues && m.before === m.after;
+  var ready = metricOpts !== '' && current !== null && !noValues && !same;
+  var note = 'Sums rows with exact matches in '+m.file.file.name+'.';
+  if (metricOpts === '') note = 'This table has no numeric columns to sum.';
+  else if (!current) note = 'Choose a column to compare by.';
+  else if (noValues) note = 'The selected column has no values to compare.';
+  else if (same) note = 'Choose two different values.';
+
+  if(ready&&variancePrompt(m).length>200){ready=false;note='Use shorter column names or comparison values.'}
+  return '<details class="vcpick">' +
+    '<summary>Compare table totals'+(m.proposed?' · '+h(m.headers[m.metric])+' · '+h(values[m.before])+' → '+h(values[m.after]):'')+'</summary>' +
+    '<div class="vcpick-grid">' +
+      field('Sum of', 'metric', metricOpts, metricOpts === '') +
+      field('Compare by', 'filter', filterOpts, filterOpts === '') +
+      field('First value', 'before', valueOpts(m.before), noValues) +
+      field('Second value', 'after', valueOpts(m.after), noValues) +
+      field('Break down by (optional)', 'group', groupOpts, false) +
+    '</div>' +
+    '<div class="vcpick-act">' +
+      '<p class="vcpick-note" role="status" aria-live="polite">' + h(note) + '</p>' +
+      '<button type="button" class="vcpick-run" data-own="runVariance"' + (ready ? '' : ' disabled') + '>Compare</button>' +
+    '</div>' +
+  '</details>';
+}
+
+function varianceView(model,h){
+ const e=v=>h(String(v));
+ return '<section class="ask-table gdelta" aria-label="Table comparison">'+model.files.map((f,fi)=>{
+  const a=f.analysis,start=(f.page||0)*16;
+  const startHtml='<article class="ask-table-file"><h4>'+e(f.name)+(f.workbook?' · '+e(f.sheet||'Workbook'):'')+'</h4>'+
+    (f.path&&f.path!==f.name?'<details><summary>Location</summary>'+e(f.path)+'</details>':'');
+  if(f.error)return startHtml+'<p class="ask-table-error">'+e(f.error)+'</p></article>';
+  const proof=a.trace?'<p class="gd-trace">'+e(a.trace.key)+' · '+a.trace.both+' exact ID matches · '+a.trace.left+' only in '+e(a.beforeLabel)+' · '+a.trace.right+' only in '+e(a.afterLabel)+'. Expand a group to open either row.</p>':'';
+  const prev=start?'<button type="button" data-own="tableGroup:'+fi+':'+(f.page-1)+'">Previous groups</button>':'';
+  const next=start+16<f.groups.length?'<button type="button" data-own="tableGroup:'+fi+':'+(start/16+1)+'">Next groups</button>':'';
+  return startHtml+varianceHeadline(a,h)+proof+
+   '<p class="gd-note">'+a.counts[0]+' + '+a.counts[1]+' rows · Select a row group for evidence.'+(f.workbook?' Stored values only.':'')+'</p>'+
+   varianceChart({...a,start,rows:f.groups.slice(start,start+16)},fi,h)+
+   (prev||next?'<nav class="ask-table-pager" aria-label="Contribution groups">'+prev+'<span>Groups '+(start+1)+'–'+Math.min(start+16,f.groups.length)+' of '+f.groups.length+'</span>'+next+'</nav>':'')+'</article>';
+ }).join('')+'</section>';
+}
+function varianceRecords(group,fi,gi,page,h){
+ const esc=v=>h(String(v)),start=page*8,rows=group.records;
+ const link=(r,other)=>'<button class="ask-table-proof" type="button" data-own="'+(other?'tablePeer':'tableProof')+':'+fi+':'+gi+':'+r.at+'">'+
+  (other?'Matched · ':'')+esc(r.period)+' · '+esc(r.address||'Row '+r.row)+' · '+esc(r.value)+(other&&r.group!==group.label?' · '+esc(r.group):'')+'</button>';
+ const nav=(n,label)=>'<button type="button" data-own="tablePage:'+fi+':'+gi+':'+n+'">'+label+'</button>';
+ return '<ol class="gd-records">'+rows.slice(start,start+8).map((r,i)=>'<li>'+link({...r,at:start+i},false)+
+   (r.peer?link({...r.peer,at:start+i},true):'')+'</li>').join('')+'</ol>'+
+   (rows.length>8?'<nav class="ask-table-pager" aria-label="Record pages">'+(start?nav(page-1,'Previous rows'):'')+
+    '<span>Rows '+(start+1)+'–'+Math.min(start+8,rows.length)+' of '+rows.length+'</span>'+(start+8<rows.length?nav(page+1,'Next rows'):'')+'</nav>':'');
+}
+function presentVariancePicker(host,files,h){
+ const m=varianceChoice(files);
+ if(!m)return;
+ const slot=document.createElement('div');
+ host.after(slot);slot.id='varianceForm';
+ slot.variance=m;slot.innerHTML=variancePicker(m,h);
+ slot.onchange=event=>{
+  const field=event.target.dataset.vc,value=Number(event.target.value);
+  if(!['metric','filter','group','before','after'].includes(field)||!Number.isSafeInteger(value))return;
+  m[field]=value;
+  m.proposed=false;
+  if(field==='metric'||field==='filter'){
+   const dim=m.dimensions.find(d=>d.index===m.filter&&d.index!==m.metric)||m.dimensions.find(d=>d.index!==m.metric);
+   if(!dim)return;
+   if(field==='filter'||m.filter!==dim.index){m.before=0;m.after=1}
+   m.filter=dim.index;
+   if(m.group===m.metric||m.group===m.filter)m.group=-1;
+  }
+  slot.innerHTML=variancePicker(m,h);
+  slot.querySelector('details').open=true;
+  slot.querySelector('[data-vc="'+field+'"]').focus({preventScroll:true});
+ };
 }
 
 // Tab-local references only. A replacement with the same path or numeric ID
@@ -18829,6 +19641,7 @@ function deadlineFollowUp(answer){
 function showPersonalAsk(chosenEndpoints=null){
  updateNext();
  const area=one('localAsk');if(!area)return;
+ one('varianceForm')?.remove();
  area.hidden=!items.length||!!session;
  if(!items.length)clearPins();
  renderEvidenceShelf();
@@ -18853,6 +19666,7 @@ function showPersonalAsk(chosenEndpoints=null){
  function getObserved(kind){return observations.some(o=>o.kind===kind)}
  function lockedChoices(){const ids=previousScope&&previousScope.ids instanceof Set?previousScope.ids:new Set(),inSel=h=>!!h&&ids.has(h.id),asked=typeof personalQuestion==='string'?personalQuestion.trim().toLowerCase():'',sel=items.filter(f=>ids.has(f.id)),selLinks=scopedReferenceSource(previousScope.linkMode,sel,linkReview,referenceHits,selectedReferences).links,groupCount=new Map();for(const f of sel)if(f.group!=null)groupCount.set(f.group,(groupCount.get(f.group)||0)+1);return [['invoiceAging',()=>hasInvoiceData(sel,dateIndex)],['reconcile',()=>comparableSheets(sel,dateIndex).length>1],['referenceRank',()=>selLinks.some(r=>r.kind==='reference'&&r.hits.length===2&&r.hits.every(inSel))],['moveGroups',()=>selLinks.some(r=>r.kind==='reference'&&r.hits.length===2&&r.hits.every(inSel))],['references',()=>selLinks.some(r=>r.kind==='reference'&&Array.isArray(r.hits)&&r.hits.length>1&&r.hits.every(inSel)&&new Set(r.hits.map(h=>h.id)).size>1)],['deadlines',()=>observations.some(o=>o.kind==='deadline'&&Array.isArray(o.hits)&&o.hits.some(inSel))],['timeline',()=>events.some(e=>Array.isArray(e.hits)&&e.hits.some(inSel))],['copies',()=>[...groupCount.values()].some(n=>n>1)],['largest',()=>sel.length>1]].filter(([key,ok])=>typeof prompts[key]==='string'&&prompts[key].trim().toLowerCase()!==asked&&!(key==='timeline'&&asked==='timeline for these files')&&ok()).map(([key])=>key)}
  one('localSuggestions').innerHTML=(locked?lockedChoices():[...new Set(choices)].filter(key=>personalQuestion||key!==best||!one('nextAction').innerHTML)).slice(0,3).map((key,i)=>button('askLocal:'+key,(i?'':'Suggested · ')+prompts[key],i?'link':'secondary')).join('');
+ if(!personalQuestion&&!inspector)presentVariancePicker(one('localSuggestions'),locked?items.filter(f=>previousScope.ids.has(f.id)):items,h);
  if(!personalQuestion&&!inspector&&dateIndex)one('localSuggestions').innerHTML+=button('askLocal:aiPilots',prompts.aiPilots,'link');
  if(!personalQuestion&&!inspector&&(dateIndex&&referenceHits.length||locked&&linkReview?.links?.length)){
   const chosen=locked?items.filter(f=>previousScope.ids.has(f.id)):items;
@@ -18868,7 +19682,8 @@ function showPersonalAsk(chosenEndpoints=null){
  }
  
  if(!one('localQuery').value&&!one('localAnswer').hasChildNodes())one('localQuery').value=personalQuestion;
- const pilot=focusedFile==null&&pilotQuestion(personalQuestion);
+ const variance=focusedFile==null&&varianceQuestion(personalQuestion);
+ const pilot=!variance&&focusedFile==null&&pilotQuestion(personalQuestion);
  const atlas=locked&&focusedFile==null&&personalQuestion==='Explain this Atlas route'&&previousScope.atlas;
  const routePair=atlas||(!pilot&&focusedFile==null&&askRouteQuery(personalQuestion));
  const impactName=!pilot&&!routePair&&impactTarget(personalQuestion);
@@ -18876,7 +19691,7 @@ function showPersonalAsk(chosenEndpoints=null){
  const recordAsk=!routePair&&!agingQuery&&!impactName&&focusedFile==null&&recordAskQuery(personalQuestion);
  const metric=!routePair&&!impactName&&focusedFile==null&&!recordAsk&&metricQuestion(personalQuestion);
  const sizeQuery=metric||!routePair&&!impactName&&focusedFile==null&&!recordAsk&&measuredQuery(personalQuestion);
- const tabular=!pilot&&!routePair&&!impactName&&!agingQuery&&focusedFile==null&&!sizeQuery&&tableQuestion(personalQuestion);
+ const tabular=variance||!pilot&&!routePair&&!impactName&&!agingQuery&&focusedFile==null&&!sizeQuery&&tableQuestion(personalQuestion);
  const jointDue=!tabular&&!routePair&&!impactName&&focusedFile==null&&!recordAsk&&!sizeQuery&&fileDeadlineWindow(personalQuestion,calendarWindow);
  const phrases=!tabular&&!metric&&!jointDue&&!routePair&&!impactName&&focusedFile==null&&!recordAsk&&phraseQuery(personalQuestion);
  const range=agingQuery?{label:agingQuery.date}:jointDue||!routePair&&!impactName&&focusedFile==null&&!sizeQuery&&!phrases&&!recordAsk&&dueWindow(personalQuestion);
@@ -18936,7 +19751,7 @@ function showPersonalAsk(chosenEndpoints=null){
   const evidence=scoped&&['connections','impact'].includes(intent.k)?connectionEvidence(scope,observations,scopeLinks):intent.k==='impact'?scopeLinks:internal?scopeLinks.filter(row=>row.kind==='reference'&&row.hits.length===2&&row.hits.every(hit=>previousScope.ids.has(hit.id))):!scoped&&scopeLinks.length&&(intent.k==='connections'||intent.k==='references')?
    [...observations.filter(row=>row.kind!=='reference'),...scopeLinks]:observations;
 
-  const result=intent.k==='tableCalc'?tableCalculation(tabular,scope):intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
+  const result=intent.k==='tableCalc'?(variance?varianceAnswer(variance,scope):tableCalculation(tabular,scope)):intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
    metric&&intent.k==='size'?metricResponse(metric,scope):intent.k==='aiPilots'?(inspector||!dateIndex?
    {title:inspector?'Checking your files…':'AI pilot screening unavailable',next:inspector?'Suggestions will appear when the document checks finish.':'Retry the document checks before screening.',rows:[]}:
    screenPilotQuestion(scope)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
@@ -33937,9 +34752,9 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
   if(next){next.open=true;next.querySelector(what==='groupPage'?'.pg-hit':'[aria-pressed=true]')?.focus()}
   return;
  }
- if(['tablePage','tableProof','tableGroup'].includes(what)){
+ if(['tablePage','tableProof','tablePeer','tableGroup'].includes(what)){
   if(session||!answered||answered.kind!=='tableCalc'&&!(answered.kind==='search'&&answered.matchModel)||answered.events!==events||answered.question!==personalQuestion||
-    !/^(?:tableGroup:\d+:\d+|table(?:Proof|Page):\d+:\d+:\d+)$/.test(action))return;
+    !/^(?:tableGroup:\d+:\d+|table(?:Proof|Page|Peer):\d+:\d+:\d+)$/.test(action))return;
   const live=liveAnswerScope(answered,items,previousScope);
   const [,fi,gi,ri]=action.split(':').map(Number);
   const model=answered.tableResult||answered.matchModel,entry=model?.files[fi],f=entry?.source;
@@ -33961,6 +34776,13 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
     if(!el)return;
     el.innerHTML=tableRecordPage(group,fi,gi,ri,h);
     el.querySelector('button')?.focus();
+    return;
+  }
+  if(what==='tablePeer'){
+    const rec=group.records[ri],peer=rec?.peer,other=peer&&entry.groups[peer.gi]?.records[peer.position];
+    if(!entry.analysis?.trace||!other||other.row!==peer.row||other.paired!==rec.row||other.side===rec.side||!calculationSource(entry,gi,ri))return;
+    const paired=calculationSource(entry,peer.gi,peer.position);
+    if(paired)return openFile(f,paired,undefined,new Set([f.id]));
     return;
   }
   const hit=calculationSource(entry,gi,ri);
@@ -34154,6 +34976,20 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   }
   return openFile(f,hit)
  }
+ if(what==='runVariance'){
+  if(session||inspector||personalQuestion||!items.length)return;
+  const slot=one('varianceForm'),m=slot?.variance,field=one('localQuery');
+  if(!m||!field||!items.includes(m.file))return;
+  const scope=previousScope?.bound||previousScope?.selected?items.filter(f=>previousScope.ids.has(f.id)):items;
+  const fresh=varianceChoice(scope);
+  if(!fresh||fresh.file!==m.file||JSON.stringify(fresh.headers)!==JSON.stringify(m.headers)||
+     JSON.stringify(fresh.dimensions)!==JSON.stringify(m.dimensions)||!fresh.metrics.includes(m.metric))return showPersonalAsk();
+  const question=variancePrompt(m);
+  if(!varianceQuestion(question)||question.length>200)return;
+  if(field.value.trim()&&field.value!==question){field.focus();slot.querySelector('[role=status]').textContent='Clear the current question to run this comparison.';return}
+  field.value=question;
+  return click('askLocal:manual');
+ }
  if(what==='traceExample'||what==='compareExample'){
   if(session||personalQuestion||inspector||!items.length)return;
   if(!dateIndex&&(!(previousScope?.selected||previousScope?.bound)||previousScope.linkMode==='workspace'||
@@ -34176,7 +35012,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(matchedMath&&one('matchOutput'))return runMatchCalculation(matchedMath);
  const extra=n==='manual'&&locationFollowup(typed);
  if(extra&&(extra.kind||answered?.passages?.unit))return refineMatchedLocation(extra,field);
- if(n==='manual'&&offerConnectionHelp(typed))return;
+ if(n==='manual'&&!varianceQuestion(typed)&&offerConnectionHelp(typed))return;
  personalSection('ask');
  const paired=n==='jointDue'&&deadlineFollowUp(answered);
  if(n==='jointDue'&&(!paired||answered.question!==personalQuestion||answered.events!==events||!liveAnswerScope(answered,items,previousScope)))return;
@@ -38279,7 +39115,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'capacity-planning-130';
+  const expectedRelease = 'ask-table-change-131';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
