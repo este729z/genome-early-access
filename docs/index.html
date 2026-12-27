@@ -37019,11 +37019,50 @@ function replayFit(training){
  };
 }
 
+function replayPairedEvidence(prevented,introduced){
+ function logAddExp(a, b) {
+  if (a === -Infinity) return b;
+  if (b === -Infinity) return a;
+  const m = Math.max(a, b);
+  return m + Math.log1p(Math.exp(-Math.abs(a - b)));
+}
+
+// Exact two-sided McNemar: 2 * P(X <= min(b,c)), X ~ Binomial(b+c, 0.5), in log space.
+function mcnemarExact(b, c) {
+  const n = b + c;
+  if (n === 0) return { pValue: 1, logPValue: 0 };
+  const k = Math.min(b, c);
+  let logC = 0;
+  let logTail = -Infinity;
+  for (let i = 0; i <= k; i++) {
+    if (i > 0) logC += Math.log((n - i + 1) / i);
+    logTail = logAddExp(logTail, logC);
+  }
+  const logPValue = Math.min(0, Math.LN2 + logTail - n * Math.LN2);
+  return { pValue: Math.exp(logPValue), logPValue };
+}
+
+
+ const changed=prevented+introduced;
+ return {changed,p:changed?mcnemarExact(prevented,introduced).pValue:null};
+}
+function replayCoverage(earlier,cases,omitted){
+ const queues=new Map(),group=row=>{
+  const key=row.actual.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+  if(!queues.has(key))queues.set(key,{name:row.actual,training:0,test:0,answered:0});
+  return queues.get(key);
+ };
+ for(const row of earlier)group(row).training++;
+ for(const row of cases){const q=group(row);q.test++;if(row.kind!=='review')q.answered++}
+ const counts=new Map();
+ for(const row of omitted)counts.set(row.reason,(counts.get(row.reason)||0)+1);
+ return {queues:[...queues.values()].sort((a,b)=>a.answered-b.answered||a.training-b.training||a.name.localeCompare(b.name)),excluded:[...counts]};
+}
 function replayInterval(hits,covered){
   if(!covered)return null;
   const z=1.95996398454,p=hits/covered,d=1+z*z/covered,center=(p+z*z/(2*covered))/d;
   const half=z*Math.sqrt((p*(1-p)+z*z/(4*covered))/covered)/d;
-  return [Math.max(0,center-half),Math.min(1,center+half)];
+  return [hits===0?0:Math.max(0,center-half),hits===covered?1:Math.min(1,center+half)];
  }
 function replayExperiment(rows){
  const norm=s=>s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
@@ -37085,7 +37124,7 @@ function replayExperiment(rows){
  const count=k=>cases.filter(x=>x.kind===k).length,n=cases.length,review=count('review'),covered=n-review;
  const prevented=count('prevented'),introduced=count('introduced'),bothWrong=count('bothWrong'),correct=prevented+count('bothCorrect'),human=introduced+count('bothCorrect');
  const comparison=helpers.routingComparisonData(cases,rules.patterns.length);
- return {cases,omitted,comparison,patterns:rules.patterns,earlier,training:training.length,cutoff,n,review,covered,prevented,introduced,bothWrong,correct,human,interval:replayInterval(correct,covered),humanInterval:replayInterval(human,covered)};
+ return {cases,omitted,comparison,paired:replayPairedEvidence(prevented,introduced),coverageAudit:replayCoverage(earlier,cases,omitted),patterns:rules.patterns,earlier,training:training.length,cutoff,n,review,covered,prevented,introduced,bothWrong,correct,human,interval:replayInterval(correct,covered),humanInterval:replayInterval(human,covered)};
 }
 
 function replayDecision(r,estimate){
@@ -37278,7 +37317,7 @@ function routingValue(r,inputs){
   payback:p.qualityWorse?'Withheld · more errors':p.payback==null?'No positive monthly return':p.payback+(p.payback===1n?' month':' months'),
   positive:first>0n,loss:p.direction<=0,qualityWorse:p.qualityWorse};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={destinationReview,replayBreakpoints,replayTickets,replayExperiment,replayFit,replayDecision,replayValue,replayQueueBreakdown};
+if(typeof module!=='undefined'&&module.exports)module.exports={replayPairedEvidence,replayCoverage,replayInterval,destinationReview,replayBreakpoints,replayTickets,replayExperiment,replayFit,replayDecision,replayValue,replayQueueBreakdown};
 
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
@@ -38932,6 +38971,22 @@ function pilotEvidence(checks,practice,esc){
  <ul>${quality.map(x=>'<li>'+x+'</li>').join('')}${practice?'':'<li>'+esc(checks.economics)+'</li>'+(checks.rule?'<li>'+esc(checks.rule)+'</li>':'')}</ul>
  ${risks?'<strong>Queues with at least as many mistakes as correct routes</strong><ul>'+risks+'</ul>':''}</details></div>`;
 }
+function replayCoverageView(r,e){
+ const audit=r.coverageAudit;
+ if(!audit)return '';
+ const gaps=audit.queues.filter(q=>!q.training||!q.answered).length;
+ return '<details><summary>'+ (gaps?gaps+' queues missing training or scored examples':'Training and test coverage by queue')+'</summary>'+
+ '<p>Each queue needs earlier examples to learn from and independently checked answers to assess. A single example gives little evidence.</p>'+
+ '<div style="overflow:auto"><table><thead><tr><th>Verified queue</th><th>Training</th><th>Test</th><th>Scored</th></tr></thead><tbody>'+
+ audit.queues.map(q=>'<tr><th scope="row">'+e(q.name)+'</th><td>'+q.training+'</td><td>'+q.test+'</td><td>'+q.answered+'</td></tr>').join('')+'</tbody></table></div>'+
+ audit.excluded.map(([reason,count])=>'<p>'+count+' excluded · '+e(reason)+'</p>').join('')+'</details>';
+}
+function replayPairNote(pair){
+ if(!pair)return '';
+ if(!pair.changed)return '<p>No scored ticket changed from correct to wrong or vice versa.</p>';
+ const value=pair.p<0.001?'&lt; 0.001':'= '+pair.p.toFixed(3);
+ return '<p>On '+pair.changed+' tickets only one route was correct. The exact two-sided McNemar test compares corrections with introduced errors on these tickets (p '+value+'). It assumes independent tickets. A small p-value alone cannot establish business value or future accuracy.</p>';
+}
 function replaySummary(r,esc,practice=false){
 const N=x=>Number.isFinite(+x)?+x:0,e=x=>esc(String(x??'')),f=x=>N(x).toLocaleString();
 const n=N(r.n),c=N(r.covered),k=N(r.correct),h=N(r.human),p=N(r.prevented),i=N(r.introduced),b=N(r.bothWrong),v=N(r.review);
@@ -38960,8 +39015,8 @@ return `<section class="rp rp-verdict" aria-label="AI replay summary">
 ${n?'<div class="rp-split" aria-hidden="true">'+segments+'</div>':''}</div>
 ${c?`<figure class="rp-chart"><figcaption>Correct routes on the same ${f(c)} ${c===1?'ticket':'tickets'}</figcaption>
 ${row('AI',k,ai,r.interval)}${row('Original',h,hu,r.humanInterval)}
-<p class="rp-cmp">${cmp} This comparison describes the test tickets only.</p><details><summary>What do the ranges mean?</summary><p>The dot marks observed accuracy. Each 95% Wilson interval estimates accuracy on tickets the AI answered. A wider range means more uncertainty. These ranges do not establish whether either approach is better.</p></details></figure>`:n?'<p>AI deferred every test ticket. There is no accuracy comparison.</p>':'<p>No test tickets were available for comparison.</p>'}
-<div class="rp-outcomes"><strong>Inspect test tickets</strong>
+<p class="rp-cmp">${cmp} This comparison describes the test tickets only.</p><details><summary>What do the ranges mean?</summary><p>The dot marks observed accuracy. Each 95% Wilson interval estimates accuracy on tickets the AI answered. A wider range means more uncertainty. These ranges do not establish whether either approach is better.</p>${replayPairNote(r.paired)}</details></figure>`:n?'<p>AI deferred every test ticket. There is no accuracy comparison.</p>':'<p>No test tickets were available for comparison.</p>'}
+${replayCoverageView(r,e)}<div class="rp-outcomes"><strong>Inspect test tickets</strong>
 ${outcome('prevented','AI corrected the original route',p)}
 ${outcome('introduced','AI introduced an error',i)}
 ${outcome('bothWrong','Both missed the route',b)}
@@ -50983,7 +51038,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'quoted-rules-208';
+  const expectedRelease = 'paired-routing-209';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -62,7 +62,7 @@ On phones, open **…** to switch workspaces, change the theme or connect data.
 
 In the demo, choose **Drivers** under **Storage over time** to see which groups grew or shrank. Select a row to inspect the change. Percentages use total increases before decreases are deducted.
 
-After testing imported tickets, **Results by verified queue** compares Replay and staff on the same routed tickets. Select a queue to see its cases. Deferred tickets stay separate. Replay checks for repeated subjects even when replies and forwards add common mail prefixes. Review the original cases before drawing conclusions about future performance.
+After testing imported tickets, **Results by verified queue** compares Replay and staff on the same routed tickets. Select a queue to see its cases. Deferred tickets stay separate. Replay checks for repeated subjects even when replies and forwards add common mail prefixes. Review the original cases before drawing conclusions about future performance. Open the queue coverage details to see training, test and scored counts along with reasons for exclusions. **What do the ranges mean?** compares tickets where just one route was correct. This paired test assumes independent tickets and does not predict savings.
 
 In AI Replay, expand **Compare new errors and review workload** to open the tickets behind each leading queue.
 
