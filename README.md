@@ -150,6 +150,8 @@ Ask **What AI solutions could we build with our data?** to find opportunities wi
 
 **Could a trained forecast beat a simple rule?** Select a CSV with 24–500 regular observations such as `Date` and `Units` in Explorer. Choose **Explore AI uses**, then **Units planning** to replay past periods, check the source rows behind errors and compare costs using your own assumptions.
 
+**Would a keyword rule work just as well?** Ticket Replay compares the classifier with a rule built only from earlier verified decisions. Review disagreements, open the examples behind a rule and enter separate costs to compare first-year value.
+
 **Could AI help route IT tickets?** Open two historical exports in **My workspace**. Select **Test ticket routing in AI Studio**, check the source confirmation and choose **Test against my historical data**. GENOME trains a local classifier on earlier verified examples. Compare its decisions with actual human routes, inspect original rows and enter your own costs. This is a retrospective test, with no live routing or external inference. Filter by verified queue to check new mistakes and deferred tickets. The calculator also shows the review time and monthly ticket volume needed for a positive first year.
 
 **Which old paths might still matter?** In a copy plan, select a wave to review copied files still mentioned by later or held files. Open a mention to read its source. Keep originals available while checking real applications and permissions. A mention alone cannot establish an outage or prove an original can be retired.
