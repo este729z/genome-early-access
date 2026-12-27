@@ -18,7 +18,7 @@
 
 [![GENOME sample dashboard showing 164 TB across twelve simulated sources, monthly growth and storage by department](images/workspace-dashboard.jpg)](https://este729z.github.io/genome-early-access/#home)
 
-[Open the interactive dashboard](https://este729z.github.io/genome-early-access/#home) to compare departments, change the chart type or rank sources by growth, free space and time to limit. Expand **Plan extra capacity** to compare how much space each source would need at different usage targets. The figures come from a fictional company.
+[Open the interactive dashboard](https://este729z.github.io/genome-early-access/#home) to compare departments, change the chart type or rank sources by growth, free space and time to limit. Choose **Growth %** to compare changes across large and small departments. Expand **Plan extra capacity** to change the usage target. The dashboard shows which sources crossed it between snapshots. The figures come from a fictional company.
 
 | [Follow order history through Atlas](https://este729z.github.io/genome-early-access/#atlas) | [Check the evidence for duplicate files](https://este729z.github.io/genome-early-access/#case-1) |
 | --- | --- |
