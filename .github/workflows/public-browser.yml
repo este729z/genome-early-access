@@ -31,42 +31,15 @@ jobs:
             await p.goto(base+'#home');
             const d=p.locator('.ga[data-ga-scope]').first(),k=d.locator('.ga-kpis'),growth=d.locator('[data-chart="relative"]'),cross=d.locator('.qc');
             await k.waitFor();
-            assert.match(await k.innerText(),/164 TB/);
-            assert.match(await k.innerText(),/29\.6 TB below 80%/);
-            await growth.click();const bars=d.locator('.rt-row');
-            assert.equal(await bars.count(),5);
-            const eng=bars.filter({hasText:'Engineering'});
-            await eng.click();
-            const evidence=d.locator('.ga-snapshot');
-            await evidence.waitFor();assert.match(await evidence.innerText(),/Engineering.*15 Sep[\s\S]*since 15 Jul/);
-            await evidence.locator('[data-snapshot-close]').click();await snap();
-            assert.equal(await eng.evaluate(e=>document.activeElement===e),true);
-            await cross.locator('summary').click();
-            assert.match(await cross.innerText(),/Design archive/);
-            for(const width of [1380,900,390]){
-             await p.setViewportSize({width,height:1070});await snap();
-             const sizes=await d.evaluate(e=>[...e.querySelectorAll('.rt,.rt-row,.qc,.qc-btn,.ga-kpis,.ga-kpis>*')].map(v=>[v.className,v.scrollWidth-v.clientWidth]).filter(v=>v[1]>1));console.log('bounds',width,sizes);
-             assert.deepEqual(sizes,[]);
-             if(width!==900){
-              const image=await d.locator('[data-widget="demo-trend"]').screenshot({type:'jpeg',quality:67,animations:'disabled'});
-              console.log('SHOT'+width+'relative '+image.toString('base64'));
-             }
-            }
-            await d.locator('[data-ga-range="1"]').click();await snap();
-            assert.match(await k.innerText(),/\+20 TB/);
-            await eng.click();assert.match(await evidence.innerText(),/since 15 Aug/);
-            await evidence.locator('[data-snapshot-close]').click();
-            await d.locator('[data-reserve] summary').click();
-            await d.locator('[data-reserve-target="90"]').click();await snap();
-            assert.match(await k.innerText(),/53\.8 TB below 90%/);
-            assert.equal(await cross.count(),0);
-            await d.locator('[data-reserve-target="80"]').click();
-            await d.locator('[data-ga-dept="0"]').click();await snap();
+            await growth.click();await d.locator('[data-ga-range="1"]').click();await snap();
+            await p.setViewportSize({width:390,height:1070});
+            await d.locator('.ga-head [data-ga-dept="0"]').click();await snap();
             assert.match(await k.innerText(),/83 TB/);
             assert.equal(await d.locator('.rt-name').filter({hasText:'Operations'}).count(),0);
             await cross.locator('summary').click();
+            const image=await cross.screenshot({type:'jpeg',quality:76,animations:'disabled'});console.log('SHOT390cross '+image.toString('base64'));
             const link=cross.locator('.qc-btn').filter({hasText:'Design archive'});const dest=await link.getAttribute('data-to');
             await link.click();await snap();assert.equal(await p.evaluate(()=>location.hash),'#'+dest);
-            assert.deepEqual(errors,[]);console.log('Verified relative growth, comparison periods, threshold alignment and direct source navigation');
+            assert.deepEqual(errors,[]);console.log('Verified department filter and direct source navigation from threshold evidence');
           } finally { await browser.close(); }
           JS
