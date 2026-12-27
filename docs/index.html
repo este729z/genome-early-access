@@ -42431,6 +42431,7 @@ function openFile(x,hit,comparison,scope,dashboard){
   (x.text?'<section class="proof-doc" aria-label="File text">'+(x.note?'<p class="proof-caption">'+h(x.note)+'</p>':'')+'<pre dir="auto" tabindex="0">'+mark(x.text,idx,len)+'</pre></section>':x.note?'<p class="proof-note">'+h(x.note)+'</p>':'<p class="proof-note">No readable text.</p>')+
   '</div>';
  if(!detail.open)detail.showModal();detail.scrollTop=0;detail.querySelector('mark')?.scrollIntoView({block:'center'});
+}
 function preservePartial(job){
  if(!job||session!==job)return;
  job.flow?.stop();

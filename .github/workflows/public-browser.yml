@@ -37,7 +37,7 @@ jobs:
             
             
             await p.setViewportSize({width:1366,height:860});
-            await p.goto(base+'#home');await snap();await photo('home');const kpis=p.locator('.ga-kpis:visible').first();assert.deepEqual(await kpis.locator('strong').allTextContents(),['164 TB','+32 TB','78 TB','80%']);await p.setViewportSize({width:390,height:844});await photo('compact');assert(await kpis.evaluate(n=>n.scrollWidth<=n.clientWidth+1));await p.setViewportSize({width:1366,height:860});
+            await p.goto(base+'#home');await snap();assert.deepEqual(errors,[]);await p.locator('.ga-kpis:visible').first().waitFor();await photo('home');const kpis=p.locator('.ga-kpis:visible').first();assert.deepEqual(await kpis.locator('strong').allTextContents(),['164 TB','+32 TB','78 TB','80%']);await p.setViewportSize({width:390,height:844});await photo('compact');assert(await kpis.evaluate(n=>n.scrollWidth<=n.clientWidth+1));await p.setViewportSize({width:1366,height:860});
             await p.goto(base+'#analytics');await snap();await photo('analytics');
             const trend=p.locator('[data-widget="demo-trend"]:visible').first();await trend.waitFor();
             assert.equal(await trend.locator('.ga-val').count(),3);
