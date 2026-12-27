@@ -31768,6 +31768,55 @@ function compareAssignmentWindows(rows) {
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={compareAssignmentWindows,longestSharedWindow};
 
+const opportunityTerms=(()=>{
+let seg;
+const CJK = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u;
+const BAD = /[\p{N}_]|^\p{M}/u;
+const LET = /\p{L}/gu;
+
+function getSeg() {
+  if (seg === undefined) {
+    try { seg = new Intl.Segmenter(undefined, { granularity: 'word' }); }
+    catch { seg = null; }
+  }
+  return seg;
+}
+
+function topicTerms(text, stop = new Set(), onLimit) {
+  const m = new Map(), RUN = /[\p{L}\p{M}\p{N}_]+/gu;
+  let c = 0, r;
+  const add = (w, i, min) => {
+    if (w.length < min || w.length > 100 || BAD.test(w)) return true;
+    const n = (w.match(LET) || []).length;
+    if (n < min || n > 20) return true;
+    if (++c > 20000) { onLimit?.('topicWords'); return false; }
+    const k = w.normalize('NFC').toLowerCase();
+    if (stop.has(k)) return true;
+    const e = m.get(k);
+    e ? e.n++ : m.set(k, { i, len: w.length, n: 1 });
+    return true;
+  };
+  outer: while ((r = RUN.exec(text))) {
+    const w = r[0];
+    if (CJK.test(w)) {
+      if (BAD.test(w)) continue;
+      const s = getSeg();
+      if (!s) { onLimit?.('topicSegmentation'); continue; } // no guessed splitting
+      for (const g of s.segment(w))
+        if (g.isWordLike &&
+            !add(g.segment, r.index + g.index, CJK.test(g.segment) ? 2 : 5))
+          break outer;
+    } else if (!add(w, r.index, 5)) break;
+  }
+  return new Map([...m].filter(([, v]) => v.n >= 2)
+    .sort((a, b) => b[1].n - a[1].n || a[1].i - b[1].i)
+    .slice(0, 20));
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={topicTerms,...require('./topic-ranking.js')};
+
+return topicTerms;
+})();
 function deriveSeries(points) {
   if (!Array.isArray(points) || points.length < 12) return null;
 
@@ -32098,7 +32147,7 @@ function opportunityDiscovery(audit,refs){
  }
  if(prose.length>=2){
   const refsFor=node?require('../models/migration-references.js').migrationReferences:migrationReferences;
-  const terms=node?require('./topics.js').topicTerms:topicTerms;
+  const terms=node?require('./topics.js').topicTerms:opportunityTerms;
   linkedApplications(prose,refsFor(prose,refs).edges,terms,add);
  }
  const ranked=candidates.sort((a,b)=>b.priority-a.priority||b.reach-a.reach||a.name.localeCompare(b.name));
