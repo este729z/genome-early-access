@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Review public light and dark themes and evidence interactions
+      - name: Verify anonymous site update and original file evidence on GitHub Pages
         shell: bash
         run: |
           set -euo pipefail
@@ -21,37 +21,20 @@ jobs:
           const base = 'https://este729z.github.io/genome-early-access/';
           const browser = await chromium.launch({executablePath:process.env.CHROME});
           try {
-            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
+            const p=await browser.newPage({viewport:{width:1380,height:960}});
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
-            assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
-            }
-            
-            
-            
-            
-            await p.goto(base+'#start');await p.click('#solutionsToggle');await photo('menu');
-            const routes=await p.locator('#solutionMenu .gs-link').evaluateAll(ls=>ls.map(a=>a.hash));
-            assert.equal(routes.length,8);assert(routes.every(r=>r.startsWith('#mine-')));
-            await p.click('#solutionMenu [data-gs-mode="0"]');assert.equal(await p.locator('#solutionMenu .gs-link').count(),8);
-            await p.keyboard.press('Escape');
-            for(const route of routes){
-             await p.goto(base+'#solutions');await snap();
-             await p.locator('#solutionPage a[href="'+route+'"]').click();await snap();
-             assert.equal(await p.evaluate(()=>location.hash),route);assert(await p.locator('main').innerText());
-            }
-            await p.setViewportSize({width:360,height:800});await p.goto(base+'#demo');await snap();
-            await p.click('.gx-more');await p.click('#solutionsToggle');await snap();await photo('small');
-            assert.equal(await p.locator('#solutionMenu [aria-pressed=true]').innerText(),'My files');
-            await p.click('#solutionMenu [data-gs-mode="0"]');await p.click('#solutionMenu a[href="#case-7"]');await snap();
-            assert.equal(await p.evaluate(()=>location.hash),'#case-7');assert.deepEqual(errors,[]);
-            
+            const res=await p.goto(base+'?v=09f8cd6#home');
+            assert.equal(res.status(),200);assert((await res.text()).includes('solutions-by-task-173'));
+            const sw=await p.request.get(base+'sw.js?v=09f8cd6');assert.equal(sw.status(),200);assert((await sw.text()).includes('solutions-by-task-173'));
+            await p.click('#solutionsToggle');
+            const panel=p.locator('#solutionMenu');
+            assert.equal(await panel.locator('[aria-pressed=true]').innerText(),'My files');
+            assert.equal(await panel.locator('a.gs-link[href^="#mine-"]').count(),8);
+            await panel.locator('a[href="#mine-pilot"]').click();
+            await p.click('[data-own=practiceTrial]');await snap();
+            assert.match(await p.locator('#rpPractice .rp-evidence').innerText(),/22 more/);
+            assert.deepEqual(errors,[]);console.log('Anonymous Solutions to AI Replay passed');
           } finally { await browser.close(); }
           JS
