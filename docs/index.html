@@ -7946,6 +7946,21 @@ html[data-theme=dark] .ob150-primary{color:#0d1117}
 #oppStudio .ob150{margin-top:1rem}
 
 
+.opp-nav{--fg:#111;--bg:#fff;--bd:#555;--ac:#0b4fd6;--acfg:#fff;color:var(--fg);font:14px/1.4 system-ui,sans-serif;margin:.75rem 0}
+html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4ff;--acfg:#000}
+.opp-nav-h{margin:0 0 .4rem;font-weight:600}
+.opp-nav-l{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;list-style:none;margin:0;padding:0}
+.opp-nav-b{min-width:2.25rem;height:2.25rem;padding:0 .5rem;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
+.opp-nav-b:hover:not(:disabled){border-color:var(--ac)}
+.opp-nav-b:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.opp-nav-b[aria-current=page]{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:700}
+.opp-nav-b:disabled{opacity:.45;cursor:not-allowed}
+.opp-nav-gap{font-size:.8rem;padding:0 .2rem;color:var(--fg);opacity:.85}
+@media (max-width:420px){.opp-nav{font-size:13px}.opp-nav-b{min-width:2rem;height:2rem;padding:0 .35rem}.opp-nav-l{gap:.2rem}}
+@media (forced-colors:active){.opp-nav-b[aria-current=page]{outline:2px solid CanvasText}}
+
+
+
 .rp{--bg:#fff;--fg:#1e293b;--mu:#64748b;--ln:#e2e8f0;--tr:#f1f5f9;--ai:#2563eb;--hu:#94a3b8;--am:#d97706;--te:#0d9488;font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:16px;display:grid;gap:14px}
 html[data-theme=dark] .rp{--bg:#0f172a;--fg:#e2e8f0;--mu:#94a3b8;--ln:#1e293b;--tr:#1e293b;--ai:#60a5fa;--hu:#64748b;--am:#fbbf24;--te:#2dd4bf}
 .rp p{margin:4px 0 0}.rp-k{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600}
@@ -32362,6 +32377,178 @@ if(typeof module!=='undefined'&&module.exports)module.exports={topicTerms,...req
 
 return topicTerms;
 })();
+function seriesExceptions(points) {
+  const K = 12, C = 1.4826, Z = 3.5;
+  if (!Array.isArray(points)) return [];
+  const s = points.slice().sort((a, b) => a.at - b.at);
+  const med = a => {
+    const b = a.slice().sort((x, y) => x - y), m = b.length >> 1;
+    return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
+  };
+  const out = [];
+  for (let i = K; i < s.length; i++) {
+    const p = s[i], base = s.slice(i - K, i);
+    const vals = base.map(b => b.value);
+    if (!Number.isFinite(p.value) || !vals.every(Number.isFinite)) continue;
+    const m = med(vals);
+    const mad = med(vals.map(v => Math.abs(v - m)));
+    const dev = Math.abs(p.value - m);
+    let threshold, alert;
+    if (mad === 0) {
+      if (!vals.every(v => v === vals[0])) continue;
+      threshold = 0;
+      alert = p.value !== vals[0];
+    } else {
+      threshold = Z * C * mad;
+      alert = dev > threshold;
+    }
+    if (alert) out.push({ id: p.id, at: p.at, value: p.value, median: m, threshold, priorIds: base.map(b => b.id) });
+  }
+  return out;
+}
+
+
+function textPairProfile(rows) {
+  if (!Array.isArray(rows) || rows.length > 500) return null;
+  const norm = s => s.trim().replace(/\s+/g, " ").toLowerCase();
+  const groups = new Map();
+  const answers = new Set();
+  const seenIds = new Set();
+  const ids = [];
+  const keys = [];
+  let duplicateCount = 0;
+
+  for (const r of rows) {
+    if (!r || typeof r !== "object") return null;
+    const { id, prompt, answer } = r;
+    if (!Number.isInteger(id) || seenIds.has(id)) return null;
+    if (typeof prompt !== "string" || typeof answer !== "string") return null;
+    if (prompt.trim() === "" || answer.trim() === "") return null;
+    seenIds.add(id);
+    ids.push(id);
+
+    const p = norm(prompt);
+    keys.push(p);
+    answers.add(answer);
+
+    let g = groups.get(p);
+    if (!g) {
+      g = new Set();
+      groups.set(p, g);
+    }
+    if (g.has(answer)) duplicateCount++;
+    else g.add(answer);
+  }
+
+  let conflictCount = 0;
+  for (const g of groups.values()) if (g.size > 1) conflictCount++;
+
+  const conflictIds = [];
+  for (let i = 0; i < ids.length; i++) {
+    if (groups.get(keys[i]).size > 1) conflictIds.push(ids[i]);
+  }
+
+  return {
+    unique: groups.size,
+    distinctAnswers: answers.size,
+    duplicateCount,
+    conflictCount,
+    conflictIds,
+    ids
+  };
+}
+
+
+
+// Evidence is the export, never an implicit read permission for a linked asset.
+function mediaAndAnswers(t,add){
+ const {keys,rows,file}=t;
+ const column=re=>keys.findIndex(k=>re.test(k));
+ const prompt=column(/^(question|input text|prompt|original request)$/);
+ const answer=column(/^(approved answer|approved response|verified answer|target output)$/);
+ const image=column(/^(image id|image file|image path|photo id|scan id)$/);
+ const label=column(/^(verified label|reviewed class|verified defect|inspection result|defect class)$/);
+ const caption=column(/^(caption|inspection note|reviewed description)$/);
+ const source=file.file.name.replace(/\.[ct]sv$/i,'').replace(/[_-]+/g,' ');
+ if(prompt>=0&&answer>=0&&rows.length>=6){
+  const profile=textPairProfile(rows.map((r,id)=>({id,prompt:r.cells[prompt],answer:r.cells[answer]})));
+  if(profile&&profile.unique>=4){
+   const conflict=profile.conflictCount>0,format=keys[answer]==='target output';
+   const repetitive=profile.distinctAnswers<=Math.max(2,Math.floor(profile.unique/4));
+   const tune=format&&!conflict&&!repetitive&&profile.unique>=100;
+   const rule=conflict||repetitive;
+   const proofIds=[...new Set([...profile.conflictIds,...profile.ids])];
+   add({name:(conflict?'Resolve conflicting answers':repetitive?'Review standard responses':tune?'Evaluate consistent output formatting':'Cited response assistant')+' · '+source,
+    traditional:rule,tech:conflict?'Version reconciliation':repetitive?'Response library':tune?'Fine-tuning comparison':'Retrieval assistant (RAG)',
+    reach:profile.unique,impact:conflict?3:2,effort:rule?'Low':tune?'Higher':'Medium',
+    metric:profile.unique+' unique prompts',readiness:conflict?'Reconcile first':'Owner review',
+    problem:profile.conflictCount+' prompts have more than one recorded answer. '+profile.duplicateCount+' repeated pairs add no new examples.',
+    value:conflict?'Resolve differing answers before automating replies. Check whether differences reflect a legitimate change in context.':
+      'Test the effort required to produce a verified response across '+profile.unique+' distinct requests. Count edits and elapsed time against the current process.',
+    mechanism:conflict?'Compare versions side by side and retain the approved answer for each audience and effective date.':
+      repetitive?'Look up standard replies for approved request categories and refer unfamiliar cases to a reviewer.':
+      tune?'Compare a fixed prompt and examples with a tuned model on unseen input families. Only test tuning after verifying a stable transformation target.':
+      'Retrieve approved examples at answer time. Cite the closest records, ask for missing context and decline unsupported answers.',
+    why:conflict?'Identical wording is paired with different outputs. A model cannot settle which one is authorized.':
+      repetitive?'A small set of distinct responses recurs. Test reuse before generating anything new.':
+      tune?'Distinct input and output examples may justify a learned transformation if prompts cannot meet a fixed format. Changing facts belong in retrieval.':
+      'Answers can be inspected and updated without retraining. Compare exact lookup first.',
+    example:conflict?'Which answer is current for this audience?':'Can we prepare a draft for a new request using only approved examples?',
+    output:conflict?'A list of differing answers grouped by question.':'An owner-reviewed response with an audit trail and an exception queue.',
+    gaps:'Verify currency, audience and rights. Distinct strings may still describe the same task. No training rights are inferred.',
+    resources:tune?'Model engineer and owner. Budget training and evaluation compute separately after approval.':'Content owner and analyst. Use an approved read-only index for retrieval.',
+    steps:['Resolve duplicates and verify owner approval.','Hold out related question families together.','Compare errors, review time and total cost with the current approach.'],
+    proofs:proofIds.map(i=>rows[i].ref)});
+  }
+ }
+ if(image<0||rows.length<8||label<0&&caption<0)return;
+ const ids=new Set(rows.map(r=>r.cells[image]));
+ if(ids.size!==rows.length||ids.has(''))return;
+ const counts=new Map();
+ if(label>=0)for(const r of rows){
+  const l=r.cells[label];
+  if(!l||l.length>90)return;
+  counts.set(l,(counts.get(l)||0)+1);
+ }
+ const annotated=caption>=0&&rows.every(r=>r.cells[caption].length>=25)&&new Set(rows.map(r=>r.cells[caption])).size>=6;
+ const classify=counts.size>=2&&counts.size<=20&&Math.min(...counts.values())>=3;
+ if(!classify&&!annotated)return;
+ const majority=classify?Math.max(...counts.values()):0;
+ add({name:source+(classify?' · visual inspection triage':' · visual evidence finder'),
+  tech:classify?'Computer vision':'Multimodal retrieval',traditional:false,readiness:'Verify images',
+  reach:ids.size,impact:1,effort:'Higher',metric:ids.size+' image IDs',
+  problem:classify?'A reviewer assigned '+counts.size+' outcomes across the export. Could an assistant prioritize uncertain cases?':'Reviewed descriptions could help staff find similar visual records without knowing filenames.',
+  mechanism:classify?'After checking image access, compare a vision classifier to existing inspection rules. Send uncertain examples to a reviewer.':'Compare text search with a joint image and caption index. Return the original image and matching note together.',
+  why:classify?'Every recorded class has at least three IDs. This is evidence of a labeling process, not adequate training coverage.':'Different descriptions are paired with unique image IDs. Test whether seeing the image adds value over note search.',
+  example:classify?'Which inspections need a second review?':'Can I find earlier examples matching this photograph and description?',
+  output:classify?'A review queue, with mistakes broken down by defect class.':'A ranked gallery with a traceable source note for each match.',
+  gaps:'Only the manifest was checked. Confirm original image access, consent, label quality, duplicate groups and coverage by site or device.',
+  resources:'Domain reviewer and vision engineer. Secure image access, evaluation storage and an approved vision runtime.',
+  value:classify?'A constant guess of the largest recorded class would match '+majority+' of '+ids.size+' rows. Require better per-class performance and fewer missed critical cases.':'Measure retrieval success and time to an approved match against ordinary caption search.',
+  steps:['Verify the image-to-record mapping.','Separate related captures by site and incident before testing.','Compare against existing rules or text search on unseen examples.'],
+  proofs:rows.map(r=>r.ref)});
+}
+
+function irregularObservations(t,points,metric,add){
+ const out=seriesExceptions(points);
+ if(!out.length)return;
+ const last=out.at(-1);
+ const ids=new Set(out.map(x=>x.id));
+ for(const x of out)for(const i of x.priorIds)ids.add(i);
+ add({name:metric+' exceptions · '+t.file.file.name,tech:'Robust anomaly screening',traditional:true,
+  effort:'Low',readiness:'Check seasonality',metric:out.length+' unusual observations',reach:out.length,impact:3,
+  problem:'The latest flagged value was '+last.value+' on '+new Date(last.at).toISOString().slice(0,10)+'. The prior 12 observations had a median of '+last.median+'.',
+  mechanism:'Compare each value with the preceding 12. Flag changes beyond 3.5 scaled median absolute deviations, or any change from a constant baseline. Skip a zero spread estimate when the prior values differ.',
+  why:'A transparent statistical check can start the review before training a model.',
+  example:'What changed near the largest departures in '+metric+'?',
+  output:'A review queue of flagged readings with the earlier observations for comparison.',
+  value:'Review '+out.length+' flagged values out of '+points.length+' observations including the 12 used for initial history. These are leads, not confirmed issues.',
+  gaps:'Check business cycles, units, planned changes and instrumentation. A shift in trend can trigger this rule.',
+  resources:'An analyst, data owner and a scheduled calculation. No model hosting.',
+  steps:['Label true incidents with the owner.','Test the alert rate in a later period.','Compare a seasonal model only if this rule misses useful events.'],
+  proofs:[...ids].map(id=>t.rows[id].ref)});
+}
+
 function derivePairs(transactions) {
   const Z = 1.96, MAX_BASKET = 25, MAX_ROWS = 500;
   if (!Array.isArray(transactions) || transactions.length>MAX_ROWS) return null;
@@ -32627,9 +32814,11 @@ function tableApplications(t,add){
   if(j===ti||/\b(id|code|year|zip|number|index|key|rank|status|phone|account)\b/.test(keys[j])||
       !/\b(usage|demand|used|size|bytes|capacity|units|orders|volume|requests|sales|revenue|spend|cost|hours|minutes|tickets|output|kwh|load|backlog|quantity|count|throughput|consumption|defects|shipments|returns|production|latency|temperature|downtime|utilization)\b/.test(keys[j])||
       !rows.every(r=>/^\d{1,10}(?:\.\d{1,5})?$/.test(r.cells[j])))continue;
-  const a=deriveSeries(rows.map((r,id)=>({id,at:opportunityTime(r.cells[ti]),value:Number(r.cells[j])})));
+  const points=rows.map((r,id)=>({id,at:opportunityTime(r.cells[ti]),value:Number(r.cells[j])}));
+  const a=deriveSeries(points);
   if(!a)continue;
   const fmt=x=>Number(x.toPrecision(4)).toString(),metric=header[j].trim();
+  irregularObservations(t,points,metric,add);
   const methods={baseline:'last value',mean:'three-period mean',trend:'three-period trend'};
   const output='Average absolute error in '+metric+' units across '+a.tests+' historical forecasts. Last value '+fmt(a.baseline)+', mean '+fmt(a.mean)+', trend '+fmt(a.trend)+'.';
   add({name:metric+' planning · '+name,tech:'Forecast comparison',traditional:true,effort:'Low',readiness:'Check units',
@@ -32749,7 +32938,7 @@ function opportunityDiscovery(audit,refs){
   });
   candidates.push(item);
  }
- for(const table of tables){tableApplications(table,add);pairApplication(table,add)}
+ for(const table of tables){tableApplications(table,add);pairApplication(table,add);mediaAndAnswers(table,add)}
  if(files.length===2&&files.length===audit.rows.length&&tables.length===2){
   const intake=tickets(files,audit.restricted);
   if(intake.rows?.length){
@@ -32778,7 +32967,7 @@ function opportunityDiscovery(audit,refs){
  const ranked=candidates.sort((a,b)=>b.priority-a.priority||b.reach-a.reach||a.name.localeCompare(b.name));
  return {rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess,derivePairs};
+if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess,derivePairs,seriesExceptions,textPairProfile};
 
 // Only frozen intake subjects cross the inference boundary. Outcome records stay with the evaluator.
 function replayTickets(files,restricted){
@@ -33435,6 +33624,29 @@ ${task ? `<span class="wo-task">${t(task)}</span>` : ''}
   return html;
 }
 
+function proofPager(page, total, esc) {
+  const PER = 6, n = Math.max(0, total | 0);
+  if (n <= PER) return '';
+  const last = Math.ceil(n / PER) - 1;
+  const p = Math.min(Math.max(0, page | 0), last);
+  const from = p * PER + 1, to = Math.min(n, from + PER - 1);
+  let s = Math.max(0, Math.min(p - 1, last - 2)), e = Math.min(last, s + 2);
+  const btn = (t, lab, cur, dis) => `<button type="button" class="opp-nav-b"${dis ? ' disabled' : ` data-own="oppPage:${t}"`} aria-label="${esc(lab)}"${cur ? ' aria-current="page"' : ''}>${esc(cur || dis ? lab.replace(/^Go to /, '') : lab).replace(/^(First|Previous|Next|Last) page$/, m => ({ 'First page': '«', 'Previous page': '‹', 'Next page': '›', 'Last page': '»' })[m])}</button>`;
+  const gap = (a, b) => a > b ? '' : `<span class="opp-nav-gap" role="note">${esc(a === b ? `page ${a + 1} omitted` : `pages ${a + 1}–${b + 1} omitted`)}</span>`;
+  const nums = [];
+  for (let i = s; i <= e; i++) nums.push(`<li>${btn(i, i === p ? `Page ${i + 1}, current` : `Go to page ${i + 1}`, i === p, false).replace(/>[^<]*<\/button>$/, `>${i + 1}</button>`)}</li>`);
+  return `<nav class="opp-nav" aria-label="${esc('Evidence pages')}">
+<p class="opp-nav-h" aria-live="polite">${esc(`Proofs ${from}–${to} of ${n} · page ${p + 1} of ${last + 1}`)}</p>
+<ul class="opp-nav-l">
+<li>${btn(0, 'First page', false, p === 0)}</li>
+<li>${btn(p - 1, 'Previous page', false, p === 0)}</li>
+${s > 0 ? `<li>${gap(0, s - 1)}</li>` : ''}${nums.join('')}${e < last ? `<li>${gap(e + 1, last)}</li>` : ''}
+<li>${btn(p + 1, 'Next page', false, p === last)}</li>
+<li>${btn(last, 'Last page', false, p === last)}</li>
+</ul></nav>`;
+}
+
+
 function opportunityList(rows, selected, esc) {
   const list = Array.isArray(rows) ? rows : [];
   const val = v => {
@@ -33518,9 +33730,7 @@ function opportunityBody(s){
  return opportunityList(rows,s.selectedOpportunity,h)+
  '<p class="opp-foot">Screened '+checked+' of '+total+' files · Showing '+rows.length+' of '+found+' candidates. Complete, unrestricted sources only. Confirm permission before any pilot.</p>'+
  '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,proofs:x.proofs.slice(start,start+6)},h)+
- (count>6?'<div class="actions">'+(start?button('oppPage:'+(page-1),'Previous evidence','secondary'):'')+
- '<span>Evidence '+(start+1)+'–'+Math.min(start+6,count)+' of '+count+'</span>'+
- (start+6<count?button('oppPage:'+(page+1),'More evidence','secondary'):'')+'</div>':'')+'</div>';
+ proofPager(page,count,h)+'</div>';
 }
 function opportunityView(s){
  s.opportunities??=opportunityDiscovery(s.audit,s.refs);
@@ -44540,7 +44750,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'copy-window-safety-151';
+  const expectedRelease = 'adoption-methods-152';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'copy-window-safety-151';
+const RELEASE = 'adoption-methods-152';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

@@ -134,6 +134,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 **Are two teams doing the same work?** Ask that question about assignment exports, or open **Business signals**. Select either team in a timeline to inspect its source row. The highlighted dates show when schedules overlap. Matching tasks need review because independent checks may be intentional.
 
+**Is AI the right tool?** Review answer conflicts, labeled image inventories and unusual observations in AI Studio. Inspect the records first. A manifest can suggest an image pilot without granting access to images.
+
 **Which products appear together?** Select completed order lines with Order ID and SKU. AI Studio can suggest a pairing to test and show the underlying receipts. It makes no claim of incremental revenue.
 
 **What should we build with these files?** Select a group in **Explorer**, choose **Explore AI uses**, and open the **Opportunity shortlist** in AI Studio. Select a proposal to see the evidence, a sample task, staffing needs and how to test it. GENOME distinguishes potential model applications from simpler options like a routing rule or a historical forecast comparison.
