@@ -33,6 +33,8 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 | Dispatch needs the 02:00 order export at 03:00 UTC. Check the two records in Data Atlas to see why a missed export could delay warehouse pick lists. | Open the audit and retention policy to see why only some copies qualify for review. |
 
 
+**Which files would need to move first?** In **Investigations**, select **Preview folder moves**, then **Trace relocation impact across loaded files** → **Preview a folder move**. Enter the destination and choose **Preview changes**. **In move order** shows proposed batches. **Blocked moves** identifies occupied paths and moves waiting on them. Only loaded paths are checked. Review the separate platform name checks and permissions before any actual move. No files are changed.
+
 **Explore storage changes in the demo.** Open [Design archive](https://este729z.github.io/genome-early-access/#source-0), choose two dates and switch between Usage and Change. Select a bar to see the recorded value or a folder to trace its contribution and dependencies. Sources without folder snapshots show the recorded totals only.
 
 **Which approach is more accurate on the same tickets?** In AI Replay, open **Compare the same tickets and inspect evidence**. The chart compares AI, the keyword rule and the original staff decision only where both automated methods suggested a route. Select an outcome to review the tickets behind it. Tickets where only one method suggested a route, or neither did, are shown separately. The overall comparison still includes staff decisions when automation deferred.
