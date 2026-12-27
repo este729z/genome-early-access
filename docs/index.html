@@ -2440,6 +2440,27 @@ button.gsx-src:focus-visible { outline: 2px solid var(--gsx-teal); outline-offse
 .sh228 .kv{font-size:1.7rem}.sh228 .fn strong{overflow-wrap:anywhere}
 @media(max-width:600px){.sh228 .fr{grid-template-columns:18px minmax(0,1fr)}.sh228 .fd{grid-column:2;text-align:left}.sh228 .seg{font-size:.85rem}.sh228 .col{padding:2px}.sh228 .cv,.sh228 .cd{font-size:.8rem}}
 
+.sh-peer{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
+.sh-peer *{box-sizing:border-box}
+.sh-peer__hd{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px}
+
+.sh-peer__hd p{margin:2px 0 0;color:var(--muted);font-size:0.9rem}
+.sh-peer__pick{display:grid;gap:4px;font-size:0.9rem;color:var(--muted)}
+.sh-peer__pick select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 28px 6px 10px;min-width:180px}
+.sh-peer__pick select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sh-peer{min-width:0;container-type:inline-size}
+.sh-peer .peer-row{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--ln);font-variant-numeric:tabular-nums}
+.sh-peer .peer-head{color:var(--muted);font-size:.9rem;border:none}
+.sh-peer .peer-row button{color:var(--ink);min-width:0;padding:6px;text-decoration:underline;text-underline-offset:3px}
+.sh-peer .peer-row button:hover{background:var(--s2)}
+.sh-peer button span{display:block;height:6px;margin-top:8px;background:var(--s2)}
+.sh-peer button i{display:block;height:100%;background:var(--a)}
+.sh-peer .peer-row:last-child i{background:#557fce}
+.sh-peer .peer-row small{display:block;color:var(--muted);font-size:.9rem}
+.sh-peer .peer-row>:last-child{text-align:right}
+.sh-peer .sh-peer__pick select{min-width:0;max-width:100%}
+@container(max-width:580px){.sh-peer .peer-row{grid-template-columns:repeat(3,1fr);gap:4px}.sh-peer .peer-row>:first-child{grid-column:1/-1}.sh-peer .peer-head>:first-child{display:none}.sh-peer .peer-row button{padding:6px 0}}
+
 .ga{--a:#5bf1d0;--g:#2a4753;--m:#b3cad4;--fg:#f3fcff;color:var(--fg);background:linear-gradient(122deg,#102e3b,#091c2a 75%);border:1px solid #264454;border-radius:12px;overflow:hidden;min-width:0;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;box-shadow:0 12px 30px -19px #0a263f88}
 .ga[hidden]{display:none}
 .ga button{font:inherit;color:inherit;line-height:inherit;text-align:left;min-width:0;cursor:pointer;background:transparent;border:0;box-shadow:none;border-radius:4px;transition:background .15s ease}
@@ -51956,21 +51977,99 @@ function sourceHistoryView(model, esc) {
 <section class="pn" aria-label="${mode === 'usage' ? 'Usage by snapshot' : 'Change between snapshots'}"><h3>${mode === 'usage' ? (cap ? `Usage vs capacity ${num(cap)}` : 'Usage by snapshot') : 'Change vs previous snapshot'}</h3><div class="ch">${cols}</div></section>
 <section class="pn" aria-label="Folder growth ranking"><h3>${folders.length?'Folder changes · '+span:'Folder details'}</h3>${folderHtml}</section>
 </div>
+${m.compare?peerView(m.compare,esc):""}
 ${linkHtml}
 </div>`;
 }
 
+function peerCompare(rows,id,peer,first,last){
+
+const num = v => (typeof v === 'number' && Number.isFinite(v) && v>=0 ? v : null);
+
+function metrics(rows, i, first, last) {
+  const r = rows[i];
+  const start = num(r[4 + first]);
+  const end = num(r[4 + last]);
+  const delta = start === null || end === null ? null : end - start;
+  const pct = delta === null || start === 0 ? null : (delta / start) * 100;
+  return { id: i, name: r[1], start, end, delta, pct };
+}
+
+
+  if (!Array.isArray(rows)) return null;
+  const ok = i => Number.isInteger(i) && i >= 0 && i < rows.length && Array.isArray(rows[i]);
+  const okP = p => Number.isInteger(p) && p >= 0 && p < 3;
+  if (!ok(id) || !okP(first) || !okP(last) || first >= last) return null;
+
+  const options = [];
+  for (let i = 0; i < rows.length; i++) if (i !== id && ok(i)) options.push({ id: i, name: rows[i][1] });
+  if (metrics(rows,id,first,last).delta===null) return null;
+  for(let k=options.length-1;k>=0;k--)if(metrics(rows,options[k].id,first,last).delta===null)options.splice(k,1);
+  if (!options.length) return null;
+
+  let pick = peer;
+  if (!options.some(o=>o.id===pick)) {
+    // Default: highest absolute TB increase among others; ties -> lowest index; missing data skipped.
+    pick = options[0].id;
+    let best = -Infinity;
+    for (const o of options) {
+      const d = metrics(rows, o.id, first, last).delta;
+      if (d !== null && d > best) { best = d; pick = o.id; }
+    }
+  }
+
+  return {
+    options,
+    left: metrics(rows, id, first, last),
+    right: metrics(rows, pick, first, last),
+    first,last,
+  };
+}
+
+function peerView(m, esc) {
+  const L = m.left || {}, R = m.right || {};
+  const ok = v => v != null && isFinite(v);
+  const sg = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '');
+  const tb = (v, s) => ok(v) ? (s ? sg(v) : '') + Math.abs(v).toLocaleString('en-US') + ' TB' : '\u2014';
+  const pc = v => ok(v) ? sg(v) + Math.abs(+v).toFixed(1) + '%' : '\u2014';
+  const opts = (m.options || []).filter(o => o.id !== L.id).map(o =>
+    `<option value="${esc(String(o.id))}"${o.id === R.id ? ' selected' : ''}>${esc(o.name)}</option>`).join('');
+  const max = Math.max(L.start,L.end,R.start,R.end,1);
+  const cell=(s,i,value)=>`<button type="button" data-to="proof-s${s.id}" data-proof-month="${i}" aria-label="${esc(s.name)}, ${esc(dates[i])}: ${tb(value)}. Inspect record">${tb(value)}<span aria-hidden="true"><i style="width:${100*value/max}%"></i></span></button>`;
+  const line=s=>`<div class="peer-row"><strong>${esc(s.name)}</strong>${cell(s,m.first,s.start)}${cell(s,m.last,s.end)}<b>${tb(s.delta,true)}<small>${pc(s.pct)}</small></b></div>`;
+  const diff=L.delta-R.delta, rate=L.pct==null||R.pct==null?null:L.pct-R.pct;
+  const insight=diff===0?'Both sources changed by the same amount.':
+    esc((diff>0?L:R).name)+(Math.min(L.delta,R.delta)>=0?' added '+tb(Math.abs(diff))+' more.':' had a '+tb(Math.abs(diff))+' higher net change.');
+  const faster=rate!=null && rate*diff<0 && Math.min(L.delta,R.delta)>0?' '+esc((rate>0?L:R).name)+' grew faster in percentage terms.':'';
+  return `<section class="sh-peer" aria-label="Compare storage sources"><div class="sh-peer__hd"><div><h3>Compare growth</h3><p aria-live="polite">${insight}${faster}</p></div>
+<label class="sh-peer__pick">Compare with<select data-peer>${opts}</select></label></div>
+<div><div class="peer-row peer-head"><span>Source</span><span>${esc(dates[m.first])}</span><span>${esc(dates[m.last])}</span><span>Change</span></div>${line(L)}${line(R)}</div></section>`;
+}
 const sourcePeriods=new Map();
 function source(i){
  const [name,t,dept,o,,,,capacity,desc]=rows[i];
  const relevant=cases.map((c,k)=>c[4].includes(i)?k:-1).filter(k=>k>=0);
  const {first,last,mode}=sourcePeriods.get(i)||{first:0,last:2,mode:'usage'};
  const detail=i===archiveStudy.source?archiveStudy.compare(first,last):null;
- const model={dates,values:rows[i].slice(4,7),capacity,unit:'TB',first,last,mode,inventory:'proof-s'+i,
+ const model={compare:peerCompare(rows,i,sourcePeriods.get(i)?.peer,first,last),dates,values:rows[i].slice(4,7),capacity,unit:'TB',first,last,mode,inventory:'proof-s'+i,
    folders:detail?detail.parts.map(x=>({...x,route:folderRoute(x.proof,first,last)})):[],
    links:facts.flatMap(([src,name,where],k)=>src===i?[{name,where,route:'proof-'+k}]:[])};
  return '<div data-source-history="'+i+'">'+hero(name+' · Simulated source',t,desc+' · '+dept+' · '+o,(detail?btn('Explore folders',folderRoute(null,first,last),'primary'):'')+btn('View inventory record','proof-s'+i,detail?'secondary':'primary')+btn(detail?'Trace growth and dependencies':'Show connections','atlas-'+i))+sourceHistoryView(model,esc)+'</div>'+cards(relevant)
 }
+if(typeof document!=='undefined')document.addEventListener('change',event=>{
+ const b=event.target.closest('select[data-peer]'),root=b?.closest('[data-source-history]');
+ if(!root)return;
+ const i=Number(root.dataset.sourceHistory),state=sourcePeriods.get(i)||{first:0,last:2,mode:'usage'};
+ const model=peerCompare(rows,i,Number(b.value),state.first,state.last);
+ if(!model)return;
+ sourcePeriods.set(i,{...state,peer:model.right.id});
+ const panel=b.closest('.sh-peer');
+ const template=document.createElement('template');
+ template.innerHTML=peerView(model,esc);
+ const next=template.content.firstElementChild;
+ panel.replaceWith(next);
+ next.querySelector('select').focus({preventScroll:true});
+});
 if(typeof document!=='undefined')document.addEventListener('click',event=>{
  const b=event.target.closest('[data-sh-mode],[data-sh-period]'),root=b?.closest('[data-source-history]');
  if(!root)return;
@@ -54089,7 +54188,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-comparisons-238';
+  const expectedRelease = 'source-growth-240';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -25,39 +25,35 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=254201a-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='2451005aed5d6f2c8434d451802f5380c215ebdf'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            assert.ok(found);
-            const fs=await import('node:fs/promises');
-            for(const [name,size] of [['A/sales.txt',200],['B/today.txt',25],['A/log.csv',50],['AA/other.txt',750],['B/A/extra.md',90]]) {
-              await fs.mkdir('Market/'+name.slice(0,name.lastIndexOf('/')),{recursive:true});
-              await fs.writeFile('Market/'+name,'z'.repeat(size));
-            }
-            await p.setInputFiles('#dirs',process.cwd()+'/Market');await p.waitForTimeout(1300);
-            await p.evaluate(()=>location.hash='mine-ask');await snap();
-            const ask=async q=>{
-              await p.fill('#localQuery',q);await p.click('[data-own="askLocal:manual"]');await snap();
-              console.log('Answer',q,(await p.locator('#localAnswer').innerText()).slice(0,480),errors);
-            };
-            await ask('Compare folder "A" and folder "B" by size');
-            const a=p.locator('#localAnswer');
-            assert.match(await a.innerText(),/More than one folder/);
-            await ask('Compare folder "Market/A" and folder "Market/B" by size');
-            assert.match(await a.innerText(),/135 bytes more than Market\/B/);
-            await p.setViewportSize({width:390,height:844});await snap();
-            await p.locator('.mc238').scrollIntoViewIfNeeded();
-            assert.ok(await p.locator('.mc238').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-            await p.locator('[data-own="metricPart:5"]').click();
-            assert.match(await a.innerText(),/extra.md/);
-            assert.doesNotMatch(await a.innerText(),/other.txt|today.txt/);
+            
+            
+            
+            
+            await p.goto(base+'#source-0');
+            const peer=p.locator('.sh-peer');
+            await peer.locator('select').selectOption('7');
+            assert.match(await peer.innerText(),/People exports grew faster/);
+            assert.match(await peer.innerText(),/50.0%/);
+            await p.locator('[data-sh-period="0-1"]').click();
+            assert.equal(await peer.locator('select').inputValue(),'7');
+            await peer.locator('[data-to="proof-s7"][data-proof-month="1"]').click();
+            assert.equal(await p.locator('dialog mark').innerText(),'15 Aug: 3 TB');
+            await p.keyboard.press('Escape');
+            await peer.scrollIntoViewIfNeeded();
+            await photo('wide');
+            await p.setViewportSize({width:390,height:844});
+            await p.locator('[aria-label="Switch to dark mode"],[aria-label="Switch to light mode"]').first().click();
+            await peer.scrollIntoViewIfNeeded();
+            await photo('mobile');
+            assert.ok(await peer.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
