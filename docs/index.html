@@ -6815,6 +6815,15 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 @container (max-width:460px){.ask-table .vb .vb-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 
+
+#localAnswer .gdelta .vb>summary,#localAnswer .gdelta .vb>summary .vb-t{color:#f1f8ff;background:#162935;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+#localAnswer .gdelta .vb>summary .vb-net{color:#70ead2}
+#localAnswer .gdelta .vb>summary .vb-sub{color:#cadbe6}
+.ask-table .vb .vbe-id{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;grid-column:1/-1;min-width:0}
+.ask-table .vb .vbe-id button{all:unset;cursor:pointer;padding:5px 8px;border:1px solid #618395;color:#b8e4ff;background:#183543;border-radius:5px;overflow-wrap:anywhere}
+.ask-table .vb .vbe-id button:hover{background:#285062}
+.ask-table .vb .vbe-id button:focus-visible{outline:2px solid #ffd166;outline-offset:2px}
+.ask-table .vb .vbe-id bdi{color:white;font:600 14px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
 .invDesk{--t:#0b5d5e;--tl:#e8f3f2;--ln:#d6e6e5;--mu:#4a6463;background:#fff;color:#16302f;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:960px;margin:0 auto;padding:24px 20px;box-sizing:border-box}
 .invDesk *{box-sizing:inherit}
 .invDesk h2{margin:0;color:var(--t);font-size:1.6rem}
@@ -16377,7 +16386,7 @@ function matchedCalculation(scope,op,value,group=null,filter=null,equals=null){
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{matchedTableScope,matchedCalculation,matchedMathQuery});
 
 if(typeof module!=='undefined'&&module.exports){
- var {calculationTables,storedTableRows}=require('./passages.js');
+ var {calculationTables,storedTableRows,calculationSource}=require('./passages.js');
  var {tableRows}=require('./table-rows.js');
 }
 function varianceQuestion(text) {
@@ -16617,6 +16626,31 @@ function varianceBridge(trace,records,amounts,fmt,diff,analysis){
   count:trace.matches.length,sections,details,active:null,page:0};
 }
 
+// Re-read an ID only when requested, from the same visible sheet and rows.
+// The comparison model and action tokens carry row positions, never ID values.
+function varianceIdentifier(entry,kind,index){
+ const m=entry?.bridge;
+ if(!m||!Object.hasOwn(m.details,kind)||!Number.isInteger(index))return null;
+ const pair=m.details[kind][index];
+ if(!pair)return null;
+ const items=[pair.before,pair.after].filter(Boolean);
+ if(!items.length||items.some(r=>entry.groups[r.gi]?.records[r.position]!==r||!calculationSource(entry,r.gi,r.position)))return null;
+ const source=calculationTables(entry.source).find(t=>t.sheet===entry.sheet&&!t.error);
+ const table=source&&varianceTable(source);
+ if(!table||table.error)return null;
+ const k=table.header.indexOf(m.key);
+ if(k<0)return null;
+ let id=null;
+ for(const r of items){
+  const row=table.rows.find(x=>x.row===r.row);
+  const raw=row?.cells[k];
+  if(!raw||raw!==entry.source.text.slice(row.starts[k],row.ends[k])||
+     /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(raw)||(id!==null&&id!==raw))return null;
+  id=raw;
+ }
+ return id;
+}
+
 function varianceFollowup(text, prior) {
   if (typeof text !== 'string' || !prior || typeof prior !== 'object') return null;
   var req = ['value', 'filter', 'before', 'after'];
@@ -16805,7 +16839,7 @@ function variancePrompt(m){
  return 'Compare '+q(headers[metric])+(group<0?'':' by '+q(headers[group]))+' where '+q(headers[filter])+' is '+q(values[m.before])+' vs '+q(values[m.after]);
 }
 
-if(typeof module!=='undefined'&&module.exports)module.exports={varianceAnswer,varianceQuestion,varianceChoice,variancePrompt,varianceFollowup};
+if(typeof module!=='undefined'&&module.exports)module.exports={varianceAnswer,varianceQuestion,varianceChoice,variancePrompt,varianceFollowup,varianceIdentifier};
 
 function phrasePairsView(pairs, terms, esc, alternatives=false) {
   if (!Array.isArray(pairs) || !Array.isArray(terms)) return '';
@@ -17194,7 +17228,7 @@ function bridgeRecords(m,fi,kind,page,h){var K={stable:m&&m.group?'Same group':'
  return '<button type="button" class="vbe-cell" data-own="'+own('varianceCell',i+':'+s)+'" aria-label="'+e('Open '+lbl+', '+loc+', '+c.value)+'" title="'+e('Reopen in '+lbl)+'"><span class="vbe-v">'+e(c.value)+'</span><span class="vbe-loc">'+e(loc)+'</span>'+g+'</button>';}var rows='',end=Math.min(n,p*per+per);for(var i=p*per;i<end;i++){var d=all[i]||{},b=d.before||null,a=d.after||null;
  var ds=d.delta==null?'':String(d.delta),dn=Number(ds.replace('−','-'));
  var sg=ds===''||!isFinite(dn)?'na':dn<0?'neg':dn>0?'pos':'zero';
- var gc='';if(hasG&&b&&a&&String(b.group)!==String(a.group))gc='<div class="vbe-gc"><span>'+e(m.group)+' changed</span> '+e(b.group)+' → '+e(a.group)+'</div>';rows+='<li class="vbe-pair"><div class="vbe-side"><span class="vbe-sl">'+e(bl)+'</span>'+cell(b,i,0,bl)+'</div><div class="vbe-d vbe-'+sg+'"><span class="vbe-sl">'+(b&&a?'Change':'Contribution')+'</span>'+(sg==='na'?'Not listed':e(ds))+'</div><div class="vbe-side"><span class="vbe-sl">'+e(al)+'</span>'+cell(a,i,1,al)+'</div>'+gc+'</li>';}var nav='';if(pages>1){nav='<nav class="vbe-nav" aria-label="Pages"><button type="button" data-own="'+own('varianceSet',p-1)+'"'+(p<1?' disabled':'')+'>Previous</button><span aria-live="polite">Page '+(p+1)+' of '+pages+'</span><button type="button" data-own="'+own('varianceSet',p+1)+'"'+(p>=pages-1?' disabled':'')+'>Next</button></nav>';}return '<section class="vbe" aria-label="'+e(title)+'"><div class="vbe-h"><h4>'+e(title)+'</h4><span>'+n+(n===1?' item':' items')+' · select a cell to reopen it</span></div>'+(n?'<ol class="vbe-list" start="'+(p*per+1)+'">'+rows+'</ol>':'<p class="vbe-empty">No records in this set.</p>')+nav+'</section>';}
+ var gc='';if(hasG&&b&&a&&String(b.group)!==String(a.group))gc='<div class="vbe-gc"><span>'+e(m.group)+' changed</span> '+e(b.group)+' → '+e(a.group)+'</div>';rows+='<li class="vbe-pair"><div class="vbe-id"><button type="button" data-own="'+own('varianceId',i)+'" aria-expanded="false">Show '+e(m.key)+'</button><bdi hidden></bdi></div><div class="vbe-side"><span class="vbe-sl">'+e(bl)+'</span>'+cell(b,i,0,bl)+'</div><div class="vbe-d vbe-'+sg+'"><span class="vbe-sl">'+(b&&a?'Change':'Contribution')+'</span>'+(sg==='na'?'Not listed':e(ds))+'</div><div class="vbe-side"><span class="vbe-sl">'+e(al)+'</span>'+cell(a,i,1,al)+'</div>'+gc+'</li>';}var nav='';if(pages>1){nav='<nav class="vbe-nav" aria-label="Pages"><button type="button" data-own="'+own('varianceSet',p-1)+'"'+(p<1?' disabled':'')+'>Previous</button><span aria-live="polite">Page '+(p+1)+' of '+pages+'</span><button type="button" data-own="'+own('varianceSet',p+1)+'"'+(p>=pages-1?' disabled':'')+'>Next</button></nav>';}return '<section class="vbe" aria-label="'+e(title)+'"><div class="vbe-h"><h4>'+e(title)+'</h4><span>'+n+(n===1?' item':' items')+' · select a cell to reopen it</span></div>'+(n?'<ol class="vbe-list" start="'+(p*per+1)+'">'+rows+'</ol>':'<p class="vbe-empty">No records in this set.</p>')+nav+'</section>';}
 function varianceHeadline(m, h) {
   var e = function (x) { return x == null ? '' : h(String(x)); };
   var n = function (x) { var v = Number(x); return isFinite(v) ? v : 0; };
@@ -34656,7 +34690,7 @@ function activeVariance(){
  return m;
 }
 function selectVariance(action){
- const match=/^variance(Set|Cell):(\d{1,3}):(stable|moved|left|right):(\d{1,3})(?::([01]))?$/.exec(action);
+ const match=/^variance(Set|Cell|Id):(\d{1,3}):(stable|moved|left|right):(\d{1,3})(?::([01]))?$/.exec(action);
  if(!match)return;
  const [,operation,file,kind,n,side]=match,model=activeVariance(),fi=Number(file);
  const entry=model?.files[fi],m=entry?.bridge;
@@ -34669,6 +34703,28 @@ function selectVariance(action){
   host.outerHTML=bridgeView(m,fi,h);
   const box=one('localAnswer').querySelectorAll('.gdelta .ask-table-file')[fi].querySelector('.vb-records');
   box.focus({preventScroll:true});box.scrollIntoView({block:'nearest'});
+  return;
+ }
+ if(operation==='Id'){
+  if(!host.open||side!==undefined||kind!==m.active||Math.floor(index/5)!==m.page)return;
+  const btn=host.querySelector('[data-own="'+action+'"]'),output=btn?.nextElementSibling;
+  if(!output)return;
+  const hide=()=>{
+   btn.setAttribute('aria-expanded','false');btn.textContent='Show '+m.key;
+   output.hidden=true;output.textContent='';
+   host.removeEventListener('toggle',onToggle);btn.removeEventListener('conceal',hide);
+  };
+  function onToggle(){if(!host.open)hide()}
+  if(!output.hidden){
+   btn.dispatchEvent(new Event('conceal'));
+   return;
+  }
+  const id=varianceIdentifier(entry,kind,index);
+  output.textContent=id??'Cannot verify the ID. Reopen the source row.';
+  output.hidden=false;
+  btn.textContent='Hide '+m.key;btn.setAttribute('aria-expanded','true');
+  btn.addEventListener('conceal',hide,{once:true});
+  host.addEventListener('toggle',onToggle);
   return;
  }
  if(!host.open||side===undefined||kind!==m.active||Math.floor(index/5)!==m.page)return;
@@ -34709,12 +34765,13 @@ function continueVariance(typed,field){
   field.value='';
  }
  const dest=one('localAnswer').querySelector('.vb-records:not(:empty),.vb[open] summary,.gd-unavailable,.gdelta-title,.ask-table-error')||one('localAnswer');
- dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'center'});
+ if(dest.tagName!=='SUMMARY')dest.tabIndex=-1;
+ dest.focus({preventScroll:true});dest.scrollIntoView({block:'center'});
  return true;
 }
 
 function click(action){
- if(action.startsWith("varianceSet:")||action.startsWith("varianceCell:"))return selectVariance(action);
+ if(action.startsWith("varianceId:")||action.startsWith("varianceSet:")||action.startsWith("varianceCell:"))return selectVariance(action);
  if(action==="matchCalculate")return runMatchCalculation(null);
  if(/^unitGo:(?:0|[1-9]\d{0,8})$/.test(action)){
   const key=action.slice(7);

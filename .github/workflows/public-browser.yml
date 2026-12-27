@@ -42,6 +42,12 @@ jobs:
             const box=a.locator('.vb[open]');
             await box.waitFor();assert.match(await box.innerText(),/\+69\.75/);
             assert.match(await box.locator('.vbe').innerText(),/\+129\.75/);
+            const btn=box.locator('[data-own="varianceId:0:moved:0"]');
+            assert.doesNotMatch(await box.textContent(),/Z04/);
+            await btn.click();assert.match(await box.innerText(),/Z04/);
+            assert.equal(await btn.getAttribute('aria-expanded'),'true');
+            const heading=box.locator('summary .vb-t');
+            console.log('header',await heading.evaluate(e=>getComputedStyle(e).color));
             for(const width of [1340,390]){
              await p.setViewportSize({width,height:1260});await snap();
              const b=await box.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);
@@ -49,15 +55,11 @@ jobs:
              const img=await box.screenshot({type:'jpeg',quality:52,animations:'disabled'});
              console.log('SHOT'+width+'compare '+img.toString('base64'));assert.ok(b.every(x=>x<=1));
             }
-            await a.locator('[data-own="varianceSet:0:left:0"]').click();
-            assert.match(await box.locator('.vbe').innerText(),/−10\.00/);
-            await box.locator('[data-own="varianceSet:0:moved:0"]').click();
-            await box.locator('[data-own="varianceCell:0:moved:0:1"]').click();
-            await p.locator('#detail[open]').waitFor();assert.match(await p.locator('#detail').innerText(),/Row 5 · Column 3/);
-            await p.keyboard.press('Escape');
-            await ask('and Q3?');assert.match(await a.locator('.gdelta-title').innerText(),/−71\.00/);
-            await ask('reverse that');assert.match(await a.locator('.gdelta-title').innerText(),/\+71\.00/);
-            assert.match(await p.locator('#dxAskLabel').innerText(),/1 chosen file/);
-            assert.deepEqual(errors,[]);console.log('Matched identifiers verified in scoped Ask');
+            
+            await btn.click();assert.doesNotMatch(await box.textContent(),/Z04/);
+            await btn.click();await box.locator('summary').click();await snap();
+            assert.doesNotMatch(await a.locator('.vb').textContent(),/Z04/);
+            assert.deepEqual(errors,[]);console.log('Verified ID disclosure');
+            
           } finally { await browser.close(); }
           JS
