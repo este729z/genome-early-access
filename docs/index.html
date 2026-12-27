@@ -4446,6 +4446,8 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 }
 
 #localAnswer .match-calc-row button{padding:.6rem 1rem;border-radius:.45rem;background:var(--ink);color:var(--paper);font-weight:600}
+
+#localAnswer .match-calc-filter{margin:.8rem 0}#localAnswer .match-calc-filter summary{cursor:pointer}#localAnswer .match-calc-filter input{padding:.625rem;border:1px solid var(--line);border-radius:.35rem;background:var(--surface);color:var(--ink);min-width:0}#matchFilterHint{font-size:.875rem;color:var(--muted)}
 .phraseGroups{--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569;background:white;color:var(--tx);padding:12px;font:14px/1.45 system-ui,sans-serif}@media(prefers-color-scheme:dark){.phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}}[data-theme=dark] .phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}[data-theme=light] .phraseGroups{background:white;--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569}.phraseGroups ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phraseGroups li,.phraseGroups .pgAll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}.phraseGroups .pgT{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}.phraseGroups .pgK{color:var(--mu);font-size:.85em}.phraseGroups .pgBar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--tr);overflow:hidden}.phraseGroups .pgBar i{display:block;height:100%;background:var(--a);border-radius:inherit}.phraseGroups .pgN{color:var(--mu);font-variant-numeric:tabular-nums}.phraseGroups .pgLow .pgN{color:var(--a);font-weight:600}.phraseGroups .pgAll{margin-top:10px;padding-top:8px;border-top:1px solid var(--tr)}@media(max-width:480px){.phraseGroups .pgBar{flex-basis:100%}}
 .pg-review{--b:#d6d9de;--m:#5f6670;--hl:#fff1a8;--bg:#f6f7f9;--a:#2563eb;border:1px solid var(--b);border-radius:8px;margin:8px 0;font-size:13px}@media(prefers-color-scheme:dark){.pg-review{--b:#3a3f47;--m:#9aa3ad;--hl:#6b5a12;--bg:#1d2127;--a:#7aa7ff}}.pg-review>summary{cursor:pointer;padding:8px 10px}.pg-review>summary span,.pg-review small,.pg-cav{color:var(--m)}.pg-review .pg-in{padding:0 10px 10px}.pg-review .pg-cav{margin:0 0 8px;font-size:12px}.pg-review .pg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pg-review button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--b);border-radius:6px;padding:3px 8px;cursor:pointer}.pg-review button[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}.pg-review button:disabled{opacity:.4;cursor:default}.pg-review button:focus-visible{outline:2px solid var(--a);outline-offset:1px}.pg-review .pg-files{list-style:none;margin:0;padding:0}.pg-review .pg-files li{padding:6px 0;border-top:1px solid var(--b);display:flex;flex-direction:column;gap:4px;min-width:0}.pg-review .pg-loc summary{cursor:pointer;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-review .pg-loc code{display:block;font-size:11px;color:var(--m);word-break:break-all;margin-top:2px}.pg-review .pg-hit{text-align:left;line-height:1.4;max-width:100%;overflow-wrap:anywhere}.pg-review mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}.pg-review .pg-pg{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:6px;color:var(--m)}
 .ev-tray {
@@ -15500,11 +15502,12 @@ function tableCalculation(q,files,selectedRows=null){
   }
   const vi=col(q.value),gi=col(q.group),fi=col(q.filter);
   const groups=new Map(),selected=[];
-  let r,scale=0;
+  let r,scale=0,checked=0;
   while(!(r=iter.next()).done){
    const {cells,starts,ends,row}=r.value;
    if(cells.length!==names.length)return fail('Unexpected number of fields at row '+row+'.');
    if(selectedRows&&!selectedRows.get(f)?.get(sheet)?.has(row))continue;
+   checked++;
    if(fi>=0&&cells[fi]!==q.equals)continue;
    const label=gi>=0?cells[gi]:'All matching rows';
    if(!label.trim()||label.length>200||/^\s*=/.test(label))return fail('Check the group label at row '+row+'.');
@@ -15515,6 +15518,7 @@ function tableCalculation(q,files,selectedRows=null){
    selected.push({row,label,value,places,address:r.value.addresses?.[vi],start:starts[vi],end:ends[vi]});
   }
   if(!r.value)return fail('Check the table format and the limit of 500 rows and 80 columns.');
+  if(!selected.length&&selectedRows&&fi>=0)return {...base,checked,count:0,empty:true};
   if(!selected.length)return fail('No matching rows.');
   const factor=10n**BigInt(scale);
   const fmt=n=>{
@@ -15554,11 +15558,11 @@ function tableCalculation(q,files,selectedRows=null){
    g.negative=g.num<0n;
    delete g.num;delete g.den;
   }
-  return {...base,source:f,spans:f.spans,search:f.searchText,original:f.file,text:f.text,summary:measureOf(overall).value,groups:list,count:selected.length,column:vi+1};
+  return {...base,source:f,spans:f.spans,search:f.searchText,original:f.file,text:f.text,checked,summary:measureOf(overall).value,groups:list,count:selected.length,column:vi+1};
  }
  const model={measure,group:q.group,filter,files:tables.flatMap(calculationTables).filter(t=>!selectedRows||selectedRows.get(t.file)?.has(t.sheet)).map(calculate)};
  const ok=model.files.filter(f=>!f.error);
- return {title:measure+(q.group?' by '+q.group:'')+(model.files.length===1&&ok.length?' · '+ok[0].summary:''),
+ return {title:measure+(q.group?' by '+q.group:'')+(model.files.length===1&&ok.length&&!ok[0].empty?' · '+ok[0].summary:''),
   next:ok.length+' of '+model.files.length+' tables calculated separately. '+(filter?'Exact match: '+filter+'. ':'')+'Check the units in each source.',tableResult:model,rows};
 }
 function calculationSource(result,group,record){
@@ -15577,11 +15581,13 @@ function matchedMathQuery(text){
  if(/^(?:so )?how much do (?:they|those|these|(?:those|these|the matching|the matched|matching) rows) (?:total|add up to|sum to)$/iu.test(input))
   return {op:'sum',value:null,group:null,filter:null,equals:null,choose:true};
  const ref=/\s+(?:for|in|across|over|of|among) (?:all )?(?:(?:those|these|the) )?(?:matching|matched)?\s*(?:rows|results|matches)$/iu;
- const m=ref.exec(input);
+ const clause=/\s+where\s+/i.exec(input);
+ const base=clause?input.slice(0,clause.index):input;
+ const m=ref.exec(base);
  if(!m||!/\b(?:those|these|matching|matched)\b/iu.test(m[0]))return null;
- const rest=input.slice(0,m.index).trim();
+ const rest=base.slice(0,m.index).trim();
  if(!rest||/[?!.,;:]$/.test(rest))return null;
- const parsed=tableQuestion(rest);return parsed&&!parsed.filter?parsed:null;
+ const parsed=tableQuestion(rest+(clause?input.slice(clause.index):""));return parsed&&!!parsed.filter===!!clause?parsed:null;
 }
 
 function matchedTableScope(answer,files,prior,liveScope){
@@ -15635,12 +15641,14 @@ function matchedTableScope(answer,files,prior,liveScope){
  if(!columns?.length)return fail('The matching tables need an unambiguous column in common.');
  return {selected,columns,count};
 }
-function matchedCalculation(scope,op,value,group=null){
+function matchedCalculation(scope,op,value,group=null,filter=null,equals=null){
  if(!scope?.selected||!['sum','average','minimum','maximum'].includes(op)||!scope.columns.includes(value)||group!==null&&!scope.columns.includes(group))return null;
- const result=tableCalculation({op,value,group,filter:null,equals:null},[...scope.selected.keys()],scope.selected);
- const model=result.tableResult;
- if(!model||!model.files.length||model.files.some(f=>f.error)||model.files.reduce((n,f)=>n+f.count,0)!==scope.count)
+ if(filter===null?equals!==null:!scope.columns.includes(filter)||typeof equals!=='string'||!equals.trim()||equals.length>160)return null;
+ const model=tableCalculation({op,value,group,filter,equals},[...scope.selected.keys()],scope.selected).tableResult;
+ if(!model||!model.files.length||model.files.some(f=>f.error)||model.files.reduce((n,f)=>n+f.checked,0)!==scope.count)
   return {error:model?.files.find(f=>f.error)?.error||'Could not verify every matching row. No result calculated.'};
+ model.included=model.files.reduce((n,f)=>n+f.count,0);
+ if(!model.included)return {error:'No matching row has that exact cell value. Check capitalization and spaces.'};
  return model;
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{matchedTableScope,matchedCalculation,matchedMathQuery});
@@ -15960,7 +15968,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={recordWindowView}
 function sourceRecordView(record,esc){if(!record)return'';var t=String(record.text==null?'':record.text),r=Array.isArray(record.ranges)?record.ranges:[],h='',p=0;for(var i=0;i<r.length;i++){var s=r[i].start,e=r[i].end;h+=esc(t.slice(p,s))+'<mark>'+esc(t.slice(s,e))+'</mark>';p=e;}h+=esc(t.slice(p));var n=r.length,c=!!record.clipped,m=n+(n===1?' match':' matches');return'<details class="raw-record"><summary>Original record <span class="raw-meta">('+m+(c?', clipped':'')+')</span></summary>'+(c?'<p class="raw-note">Clipped excerpt: the full record is longer than shown.</p>':'')+'<pre class="raw-text" tabindex="0" aria-label="Original record text'+(c?', clipped':'')+'">'+h+'</pre></details>';}
 
 function tableRecordPage(group,fi,gi,page,esc){var e=function(v){return esc(v==null?'':String(v))},per=8,r=(group&&group.records)||[],n=Math.max(1,Math.ceil(r.length/per)),p=Math.min(Math.max(0,page|0),n-1),s=p*per,h;if(!r.length)return '<p class="ask-table-empty">No supporting rows.</p>';h='<ol class="ask-table-list">';r.slice(s,s+per).forEach(function(x,i){x=x||{};var a=x.address!=null&&String(x.address)!=='';h+='<li><button type="button" class="ask-table-proof" data-own="tableProof:'+fi+':'+gi+':'+(s+i)+'" aria-label="'+(a?'Open cell '+e(x.address):'Open row '+e(x.row))+' value '+e(x.value)+'"><span'+(a?' class="ask-table-addr"':'')+'>'+(a?e(x.address):'Row '+e(x.row))+'</span><span class="ask-table-num">'+e(x.value)+'</span></button></li>'});h+='</ol>';if(n>1){var b=function(k,t,l){var c=Math.min(Math.max(k,0),n-1);return '<button type="button" data-own="tablePage:'+fi+':'+gi+':'+c+'" aria-label="'+l+'"'+(k<0||k>=n?' disabled':'')+'>'+t+'</button>'};h+='<nav class="ask-table-pager" aria-label="Supporting rows pages">'+b(p-1,'Prev','Previous page')+'<span aria-live="polite">Page '+(p+1)+' of '+n+'</span>'+b(p+1,'Next','Next page')+'</nav>'}return h}
-function tableCalculationView(model,esc){var e=function(v){return esc(v==null?'':String(v))},m=model||{},fs=m.files||[],h='<section class="ask-table" aria-label="Table calculation">';if(!fs.length)h+='<p class="ask-table-empty">No files.</p>';fs.forEach(function(f,fi){f=f||{};var wb=f.workbook===true,sh=wb&&f.sheet!=null&&String(f.sheet)!=='',hp=f.path!=null&&String(f.path)!==''&&f.path!==f.name;h+='<article class="ask-table-file'+(wb?' is-workbook':'')+'"><h4>'+(sh?'<span class="ask-table-sheet">'+e(f.sheet)+'</span><span class="ask-table-book"><span class="ask-table-sr">in workbook </span>'+e(f.name)+'</span>':e(f.name))+'</h4>'+(hp?'<details><summary>Location</summary><p class="ask-table-path">'+e(f.path)+'</p></details>':'');if(f.error){h+='<p class="ask-table-error" role="alert">'+e(f.error)+'</p></article>';return}h+='<p class="ask-table-summary">'+e(f.summary)+' <span class="ask-table-meta">('+e(f.count)+' records)</span></p>';if(wb)h+='<p class="ask-table-note">Uses stored cell values only; number formats and formulas are not evaluated.</p>';var gs=f.groups||[];if(!gs.length){h+='<p class="ask-table-empty">No matching records.</p></article>';return}h+='<ul class="ask-table-groups">';var page=f.page||0;gs.slice(page*16,page*16+16).forEach(function(g,index){g=g||{};var gi=page*16+index;var w=Math.max(0,Math.min(100,+g.width||0));h+='<li class="ask-table-group'+(g.negative?' is-neg':'')+'"><details><summary><span class="ask-table-label">'+e(g.label)+'</span><span class="ask-table-bar" aria-hidden="true"><span style="width:'+w+'%"></span></span><span class="ask-table-num">'+e(g.value)+'</span><span class="ask-table-meta">'+e(g.count)+' rows</span></summary><div class="ask-table-rows">'+tableRecordPage(g,fi,gi,0,esc)+'</div></details></li>'});h+='</ul>';if(gs.length>16){h+='<nav class="ask-table-pager" aria-label="Group pages">'+(page?'<button type="button" data-own="tableGroup:'+fi+':'+(page-1)+'">Previous groups</button>':'')+'<span aria-live="polite">Groups '+(page*16+1)+'–'+Math.min(page*16+16,gs.length)+' of '+gs.length+'</span>'+(page*16+16<gs.length?'<button type="button" data-own="tableGroup:'+fi+':'+(page+1)+'">Next groups</button>':'')+'</nav>'}h+='</article>'});return h+'</section>'}
+function tableCalculationView(model,esc){var e=function(v){return esc(v==null?'':String(v))},m=model||{},fs=m.files||[],h='<section class="ask-table" aria-label="Table calculation">';if(!fs.length)h+='<p class="ask-table-empty">No files.</p>';fs.forEach(function(f,fi){f=f||{};var wb=f.workbook===true,sh=wb&&f.sheet!=null&&String(f.sheet)!=='',hp=f.path!=null&&String(f.path)!==''&&f.path!==f.name;h+='<article class="ask-table-file'+(wb?' is-workbook':'')+'"><h4>'+(sh?'<span class="ask-table-sheet">'+e(f.sheet)+'</span><span class="ask-table-book"><span class="ask-table-sr">in workbook </span>'+e(f.name)+'</span>':e(f.name))+'</h4>'+(hp?'<details><summary>Location</summary><p class="ask-table-path">'+e(f.path)+'</p></details>':'');if(f.empty){h+='<p>No exact matches in this table.</p></article>';return}if(f.error){h+='<p class="ask-table-error" role="alert">'+e(f.error)+'</p></article>';return}h+='<p class="ask-table-summary">'+e(f.summary)+' <span class="ask-table-meta">('+e(f.count)+(f.count===1?' record':' records')+')</span></p>';if(wb)h+='<p class="ask-table-note">Uses stored cell values only; number formats and formulas are not evaluated.</p>';var gs=f.groups||[];if(!gs.length){h+='<p class="ask-table-empty">No matching records.</p></article>';return}h+='<ul class="ask-table-groups">';var page=f.page||0;gs.slice(page*16,page*16+16).forEach(function(g,index){g=g||{};var gi=page*16+index;var w=Math.max(0,Math.min(100,+g.width||0));h+='<li class="ask-table-group'+(g.negative?' is-neg':'')+'"><details><summary><span class="ask-table-label">'+e(g.label)+'</span><span class="ask-table-bar" aria-hidden="true"><span style="width:'+w+'%"></span></span><span class="ask-table-num">'+e(g.value)+'</span><span class="ask-table-meta">'+e(g.count)+' rows</span></summary><div class="ask-table-rows">'+tableRecordPage(g,fi,gi,0,esc)+'</div></details></li>'});h+='</ul>';if(gs.length>16){h+='<nav class="ask-table-pager" aria-label="Group pages">'+(page?'<button type="button" data-own="tableGroup:'+fi+':'+(page-1)+'">Previous groups</button>':'')+'<span aria-live="polite">Groups '+(page*16+1)+'–'+Math.min(page*16+16,gs.length)+' of '+gs.length+'</span>'+(page*16+16<gs.length?'<button type="button" data-own="tableGroup:'+fi+':'+(page+1)+'">Next groups</button>':'')+'</nav>'}h+='</article>'});return h+'</section>'}
 
 function matchedCalcView(columns, esc) {
   if (!Array.isArray(columns) || !columns.length) return '';
@@ -15981,6 +15989,16 @@ function matchedCalcView(columns, esc) {
 <select id="matchGroup"><option value="">${esc('No grouping')}</option>${opts}</select></label>
 <button type="button" data-own="matchCalculate">${esc('Calculate')}</button>
 </div>
+<details class="match-calc-filter">
+<summary>${esc('Filter by exact value')}</summary>
+<div class="match-calc-row">
+<label class="match-calc-field" for="matchFilter">${esc('Filter column')}
+<select id="matchFilter" aria-describedby="matchFilterHint"><option value="">${esc('Any column (no filter)')}</option>${opts}</select></label>
+<label class="match-calc-field" for="matchEquals">${esc('Equals')}
+<input id="matchEquals" type="text" maxlength="160" autocomplete="off" spellcheck="false" aria-describedby="matchFilterHint"></label>
+</div>
+<p id="matchFilterHint">${esc('Search finds “Paid” inside “Unpaid”. An exact filter matches the whole cell, including capitalization and spaces.')}</p>
+</details>
 <p id="matchNote" role="status"></p>
 <div id="matchOutput"></div>
 </section>`;
@@ -33088,24 +33106,31 @@ function runMatchCalculation(q){
  if(!scope||scope.error||scope.columns.length!==column.options.length-1||scope.columns.some((c,i)=>column.options[i+1].textContent!==c)){
   note.textContent='Run the row search again before calculating.';return;
  }
+ const filter=one('matchFilter'),equals=one('matchEquals'),panel=filter.closest('details');
  if(q){
   const find=name=>name==null?-1:scope.columns.findIndex(c=>c.trim().normalize('NFC').toLowerCase()===name.trim().normalize('NFC').toLowerCase());
-  const vi=find(q.value),gi=find(q.group);
+  const vi=find(q.value),gi=find(q.group),fi=find(q.filter);
   operation.value=q.op;column.value=vi<0?'':String(vi);group.value=gi<0?'':String(gi);
-  if(q.choose||vi<0||q.group!==null&&gi<0){
-   note.textContent=q.choose?'Choose the value column to total.':'Choose columns from the matching tables.';column.focus();return;
+  filter.value=fi<0?'':String(fi);equals.value=q.equals??'';panel.open=q.filter!==null;
+  if(q.choose||vi<0||q.group!==null&&gi<0||q.filter!==null&&fi<0){
+   note.textContent=q.choose?'Choose the value column to total.':'Choose columns from the matching tables.';
+   (q.filter!==null&&fi<0?filter:vi<0?column:group).focus();return;
   }
  }
  if(!column.reportValidity())return;
- const model=matchedCalculation(scope,operation.value,scope.columns[column.value],group.value===''?null:scope.columns[group.value]);
+ if(filter.value===''&&equals.value!==''||filter.value!==''&&!equals.value.trim()){
+  panel.open=true;note.textContent='Choose a column and enter the exact cell value, or clear both fields.';
+  (filter.value===''?filter:equals).focus();return;
+ }
+ const model=matchedCalculation(scope,operation.value,scope.columns[column.value],group.value===''?null:scope.columns[group.value],filter.value===''?null:scope.columns[filter.value],filter.value===''?null:equals.value);
  if(!model||model.error){note.textContent=model?.error||'Choose a valid operation and columns.';return}
  answered.matchModel=model;
- note.textContent=model.measure+(model.group?' by '+model.group:'')+' · '+scope.count+' matching '+(scope.count===1?'row':'rows')+' · Each table calculated separately. Check units before comparing.';
+ note.textContent=model.measure+(model.group?' by '+model.group:'')+(model.filter?' · '+model.filter+' · '+model.included+' of '+scope.count+' rows':' · '+scope.count+' matching '+(scope.count===1?'row':'rows'))+' · Each table calculated separately. Check units before comparing.';
  output.innerHTML=tableCalculationView(model,h);
  note.scrollIntoView({block:'nearest'});
 }
-document.addEventListener('change',event=>{
- if(event.target.matches?.('#matchOp,#matchValue,#matchGroup')&&one('matchOutput')){
+for(const trigger of ['input','change'])document.addEventListener(trigger,event=>{
+ if(event.target.matches?.('#matchOp,#matchValue,#matchGroup,#matchFilter,#matchEquals')&&one('matchOutput')){
   one('matchOutput').replaceChildren();one('matchNote').textContent='';
   if(answered)answered.matchModel=null;
  }
@@ -37746,7 +37771,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-evidence-labels-2';
+  const expectedRelease = 'matched-exact-filter-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
