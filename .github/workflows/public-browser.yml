@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Compare decisions through follow-up
+      - name: Verify theme across workspaces
         shell: bash
         run: |
           set -euo pipefail
@@ -25,27 +25,31 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('ask-decision-intervals-1'));
-            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await p.setInputFiles('#choose',[file('Release.txt','On March 8, 2025, Mei Wong approved the Maple budget.'),file('Review.txt','Maple budget was reviewed by Jude Banks on 2 Mar 2025.')]);
-            await p.locator('#gnav [data-nav="explore"]').click();
-            await p.locator('#browse .dx-list').waitFor();
-            await p.evaluate(()=>location.hash='#mine-ask');
-            const field=p.locator('#localQuery'),box=p.locator('#localAnswer');
-            const ask=async q=>{await field.fill(q);await field.press('Enter');await p.waitForTimeout(250);return box.innerText()};
-            await ask('Who reviewed and approved the Maple budget, and when?');
-            const rows=box.locator('.ah-row');
-            await rows.first().waitFor();
+            assert.ok((await p.content()).includes('workspace-theme-1'));
+            const t=p.locator('#gnTheme');
+            await t.waitFor();
+            const mode=async v=>{
+              assert.equal(await p.locator('html').getAttribute('data-theme'),v);
+              assert.equal(await t.getAttribute('aria-label'),v==='dark'?'Switch to light mode':'Switch to dark mode');
+              const bg=await p.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor);
+              console.log(p.url(),v,bg);
+              assert.equal(bg==='rgb(11, 27, 35)',v==='dark');
+            };
+            await mode('light');
+            await t.click();await mode('dark');
+            await p.reload();await mode('dark');
             await p.setViewportSize({width:390,height:844});
-            const follow=await ask('How long did that take?');
-            console.log(follow.slice(0,400));
-            assert.match(follow,/6 days later/);
-            await box.locator('.gi-b').first().click();
-            assert.match(await p.locator('#detail[open] pre mark').first().innerText(),/reviewed by Jude Banks on 2 Mar 2025/);
-            await p.keyboard.press('Escape');
-            await box.locator('.gi-b').last().click();
-            assert.match(await p.locator('#detail[open] pre mark').first().innerText(),/Mei Wong approved/);
+            for(const route of ['demo','sentinel','download','start','mine']){
+              await p.evaluate(r=>location.hash='#'+r,route);
+              await p.waitForTimeout(160);
+              await mode('dark');
+              const rect=await t.boundingBox();
+              assert.ok(rect&&rect.x>=0&&rect.x+rect.width<=391);
+            }
+            await p.emulateMedia({colorScheme:'dark'});
+            await t.click();await mode('light');
+            await p.reload();await mode('light');
             assert.deepEqual(errors,[]);
-            console.log('Verified mobile follow-up and both original passages.');
+            console.log('Theme preference, mobile header and system override passed.');
           } finally { await browser.close(); }
           JS
