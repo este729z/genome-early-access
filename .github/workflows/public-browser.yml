@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Find and narrow exact record citations
+      - name: Navigate directly between matching records
         shell: bash
         run: |
           set -euo pipefail
@@ -25,22 +25,27 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('single-location-ask-1'));
+            assert.ok((await p.content()).includes('location-jump-1'));
             const file=(name,text)=>({name,mimeType:'text/csv',buffer:Buffer.from(text)});
-            await p.setInputFiles('#choose',[file('Sales.csv','Region,Status\nEast,Paid\nWest,Open\nEast,Overdue')]);
+            await p.setInputFiles('#choose',[file('Sales.csv','Region,Status\nEast,Paid\nWest,Open\nEast,Overdue\nEast,Paid\nEast,Open\nEast,Paid\nWest,Open\nEast,Due')]);
             await p.waitForURL('**/#mine-explore');
             await p.locator('#gnav [data-nav="ask"]').click();
             await p.fill('#localQuery','Which rows contain “East”?');
             await p.press('#localQuery','Enter');
             const box=p.locator('#localAnswer');
-            console.log((await box.innerText()).slice(0,490));
-            await box.getByText(/2 matching rows in 1 file/).first().waitFor();
-            await box.locator('[data-own^="unitAt:"]').first().click();
-            assert.match(await box.innerText(),/Match 2 of 2/);
+            const jump=box.locator('[data-unit-jump="0"]');
+            await jump.fill('7');await jump.press('Enter');
+            assert.equal(await jump.evaluate(el=>el.validity.rangeOverflow),true);
+            await jump.fill('6');await jump.press('Enter');
+            assert.match(await box.innerText(),/Match 6 of 6/);
+            assert.equal(await box.locator('[data-active="true"] strong').innerText(),'Row 9');
+            await jump.fill('2');await box.locator('[data-own="unitGo:0"]').click();
+            assert.equal(await box.locator('[data-active="true"] strong').innerText(),'Row 4');
             await p.fill('#unitExtra','Overdue');await p.press('#unitExtra','Enter');
-            console.log((await box.innerText()).slice(0,450));
-            assert.match(await box.innerText(),/1 matching row\b/);
+            assert.doesNotMatch(await box.innerText(),/removed|Your tray now/);
             assert.match(await box.innerText(),/Row 4/);
+            await box.locator('[data-own="unitSource:0:0:0"]').click();
+            console.log((await p.locator('main').innerText()).slice(-400));
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
