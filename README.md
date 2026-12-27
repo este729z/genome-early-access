@@ -134,9 +134,13 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 **Are two teams doing the same work?** Ask that question about assignment exports, or open **Business signals**. Select either team in a timeline to inspect its source row. The highlighted dates show when schedules overlap. Matching tasks need review because independent checks may be intentional.
 
+**Which products appear together?** Select completed order lines with Order ID and SKU. AI Studio can suggest a pairing to test and show the underlying receipts. It makes no claim of incremental revenue.
+
 **What should we build with these files?** Select a group in **Explorer**, choose **Explore AI uses**, and open the **Opportunity shortlist** in AI Studio. Select a proposal to see the evidence, a sample task, staffing needs and how to test it. GENOME distinguishes potential model applications from simpler options like a routing rule or a historical forecast comparison.
 
 **Could AI help route IT tickets?** Open two historical exports in **My workspace**. Select **Test ticket routing in AI Studio**, check the source confirmation and choose **Test against my historical data**. GENOME trains a local classifier on earlier verified examples. Compare its decisions with actual human routes, inspect original rows and enter your own costs. This is a retrospective test, with no live routing or external inference.
+
+**Which old paths might still matter?** In a copy plan, select a wave to review copied files still mentioned by later or held files. Open a mention to read its source. Keep originals available while checking real applications and permissions. A mention alone cannot establish an outage or prove an original can be retired.
 
 **Which projects grew most?** Select 2–12 complete CSV or TSV storage reports in Explorer. Choose **Investigate selection → Growth by business area** and check the export order. Select a project, department or other reported group to open the files and original byte counts behind its net change.
 
