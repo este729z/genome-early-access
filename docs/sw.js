@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'order-reconciliation-142';
+const RELEASE = 'recorded-rework-144';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

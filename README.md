@@ -132,6 +132,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 **Review business signals.** Choose related CSV or TSV files in [My workspace](https://este729z.github.io/genome-early-access/#mine). When Home offers **Review business signals**, open it to check the loaded tables. To narrow the scope, select files in Explorer and choose **Investigate selection → Business signals** to compare active assignments across teams, review recorded rework or find completed orders where billing falls below contract or cost exceeds revenue. Open **Evidence** to check the original rows. These are leads for review. Confirm scope, credits and adjustments before acting.
 
+**Where does rework take the most time?** Select process exports and ask “What drives rework?” GENOME ranks steps by minutes across all qualifying rework events. Select a recorded reason to review the original rows.
+
 **Ask across these checks.** Try “Show overlapping work, repeated rework and billing gaps” or “Which orders sold below cost?” in Ask GENOME or the selection’s Ask field. Each check reports leads or missing qualifying data separately. Select a source row to review the original entry.
 
 **Compare invoices with contracts.** Select separate order, invoice and optional credit exports. Open **Business signals**, or ask “Reconcile invoices with contracts including credits.” GENOME matches the account and order IDs, compares the contract amount with invoices less credits and opens the source rows. Try “Which orders are missing invoices?” or “Which invoices have no contract?” to review unmatched records. Results describe only the files in scope.
