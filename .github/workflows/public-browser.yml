@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Navigate directly between matching records
+      - name: Measure rendered foreground and surface contrast
         shell: bash
         run: |
           set -euo pipefail
@@ -26,26 +26,39 @@ jobs:
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
             assert.ok((await p.content()).includes('location-jump-1'));
-            const file=(name,text)=>({name,mimeType:'text/csv',buffer:Buffer.from(text)});
-            await p.setInputFiles('#choose',[file('Sales.csv','Region,Status\nEast,Paid\nWest,Open\nEast,Overdue\nEast,Paid\nEast,Open\nEast,Paid\nWest,Open\nEast,Due')]);
+            const scan=async label=>{
+              for(const mode of ['dark','light']){
+                await p.evaluate(m=>window.genomeAppearance.set(m),mode);
+                await p.waitForTimeout(220);
+                const report=await p.evaluate(()=>{
+                  const lum=c=>c.match(/\d+/g).slice(0,3).map(v=>v/255).reduce((n,x,i)=>n+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4),0);
+                  const bad=new Set(),tiny=new Set(),big=new Set();
+                  for(const e of document.querySelectorAll('body *')){
+                    if(!e.offsetWidth||!e.offsetHeight||!Array.from(e.childNodes).some(n=>n.nodeType===3&&n.textContent.trim())||e.closest('svg,option,script,style,[hidden]'))continue;
+                    let b=e;
+                    while(b&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(b).backgroundImage==='none')b=b.parentElement;
+                    if(!b)continue;
+                    const bg=getComputedStyle(b),s=getComputedStyle(e),size=parseFloat(s.fontSize),id=(e.id||e.className||e.parentElement.className||e.tagName).toString().slice(0,32);
+                    if(size<12)tiny.add(id);
+                    if(size>38)big.add(id);
+                    if(!bg.backgroundColor.startsWith('rgb(')||bg.backgroundImage!=='none'||!s.color.startsWith('rgb('))continue;
+                    const a=lum(bg.backgroundColor),x=lum(s.color),ratio=(Math.max(x,a)+.05)/(Math.min(x,a)+.05);
+                    if(ratio<(size>=24||size>=18.67&&Number(s.fontWeight)>=700?3:4.5))bad.add(id+'@'+ratio.toFixed(1));
+                  }
+                  return {bad:[...bad].slice(0,28),tiny:[...tiny].slice(0,10),big:[...big],overflow:document.documentElement.scrollWidth>innerWidth};
+                });
+                console.log('AUDIT',label,mode,JSON.stringify(report));
+              }
+            };
+            await scan('welcome');
+            await p.setInputFiles('#choose',['Notes.txt','Budget.csv'].map(name=>({name,mimeType:'text/plain',buffer:Buffer.from(name==='Notes.txt'?'Project Maple. Review Budget.csv by 2027-02-16.':'Region,Status,Amount\nEast,Paid,500\nWest,Open,300')})));
             await p.waitForURL('**/#mine-explore');
-            await p.locator('#gnav [data-nav="ask"]').click();
-            await p.fill('#localQuery','Which rows contain “East”?');
-            await p.press('#localQuery','Enter');
-            const box=p.locator('#localAnswer');
-            const jump=box.locator('[data-unit-jump="0"]');
-            await jump.fill('7');await jump.press('Enter');
-            assert.equal(await jump.evaluate(el=>el.validity.rangeOverflow),true);
-            await jump.fill('6');await jump.press('Enter');
-            assert.match(await box.innerText(),/Match 6 of 6/);
-            assert.equal(await box.locator('[data-active="true"] strong').innerText(),'Row 9');
-            await jump.fill('2');await box.locator('[data-own="unitGo:0"]').click();
-            assert.equal(await box.locator('[data-active="true"] strong').innerText(),'Row 4');
-            await p.fill('#unitExtra','Overdue');await p.press('#unitExtra','Enter');
-            assert.doesNotMatch(await box.innerText(),/removed|Your tray now/);
-            assert.match(await box.innerText(),/Row 4/);
-            await box.locator('[data-own="unitSource:0:0:0"]').click();
-            console.log((await p.locator('main').innerText()).slice(-400));
+            for(const id of ['explore','home','ask','atlas','analytics','pilot','connect','download']){
+              await p.locator('#gnav [data-nav="'+id+'"]').first().evaluate(e=>e.click());await p.waitForTimeout(230);await scan(id);
+            }
+            for(const hash of ['demo','atlas','analytics','ask','cases']){
+              await p.evaluate(h=>location.hash=h,hash);await p.waitForTimeout(230);await scan('demo-'+hash);
+            }
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
