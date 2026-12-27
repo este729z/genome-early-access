@@ -24,17 +24,32 @@ jobs:
             const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
-            await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('decision-sentences-1'));
-            await p.setInputFiles('#choose',[{name:'Minutes.txt',mimeType:'text/plain',buffer:Buffer.from('Ana reviewed the Maple budget on June 1, 2026.\nLee approved the Maple budget on June 3, 2026.\nAva approved the Maple budget on June 6, 2026. Was the old copy deleted?')}]);
-            await p.waitForURL('**/#mine-explore');
-            await p.locator('#gnav [data-nav="ask"]').click();
-            await p.fill('#localQuery','How many days between review and approval for the Maple budget?');
-            await p.press('#localQuery','Enter');
-            const box=p.locator('#localAnswer');
-            await box.getByText(/Multiple dates were reported/).first().waitFor();
-            console.log((await box.innerText()).slice(0,500));
-            assert.doesNotMatch(await box.innerText(),/2 calendar days/);
+            await p.goto(base+'#demo');
+            assert.ok((await p.content()).includes('storage-comparisons-1'));
+            const grid=p.locator('.ga-grid').first();
+            await grid.waitFor();
+            const trend=grid.locator('[data-widget=demo-trend]'),mix=grid.locator('[data-widget=demo-mix]');
+            const y=async panel=>(await panel.locator('.ga-tabs').boundingBox()).y;
+            console.log('tabs',await y(trend),await y(mix));
+            assert.ok(Math.abs(await y(trend)-await y(mix))<3);
+            const original=await trend.locator('.ga-bars small').allTextContents();
+            assert.equal(original.length,5);
+            assert.equal(await mix.locator('.ga-bars small').first().innerText(),'50.6%');
+            const shot=(await grid.screenshot({type:'jpeg',quality:70})).toString('base64');
+            for(let i=0;i<shot.length;i+=4000)console.log('CAPTURE '+shot.slice(i,i+4000));
+            await p.locator('[data-ga-range="1"]').first().click();
+            assert.notDeepEqual(await trend.locator('.ga-bars small').allTextContents(),original);
+            await mix.locator('[data-chart=tiles]').click();
+            assert.equal(await mix.locator('.ga-bars').isVisible(),false);
+            await mix.locator('[data-chart=bars]').click();
+            await mix.locator('.ga-bars button').first().click();
+            assert.ok((await grid.innerText()).includes('Storage by source'));
+            for(const width of [960,390]){
+              await p.setViewportSize({width,height:860});
+              await p.waitForTimeout(200);
+              const size=await grid.evaluate(e=>[e.scrollWidth,e.clientWidth]);
+              console.log('layout',width,size);assert.ok(size[0]<=size[1]+1);
+            }
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
