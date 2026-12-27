@@ -43,9 +43,7 @@ jobs:
             if(await p.locator('[data-own^="useWorkspace:"]:visible').count())await p.locator('[data-own^="useWorkspace:"]:visible').first().click();
             await snap();
             await snap();console.log(await p.locator('[data-own^="listedSeriesStart"]').count(),errors,(await p.locator('body').innerText()).slice(0,900));
-            const start=p.locator('[data-own="listedSeriesStart:runway"]').first();
-            if(!await start.isVisible())console.log(await start.evaluate(el=>{let a=[];while(el){a.push([el.id,el.className,el.hidden]);el=el.parentElement}return a}));
-            await start.click();await snap();
+            await p.click('[data-own="invGo:runway"]');await snap();
             for(let i=0;i<5;i++)await p.fill('[data-ls-date="'+i+'"]','2025-01-0'+(i+1));
             await p.fill('[data-ls-limit]','100');await p.check('[data-ls-scope]');
             await p.click('[data-own="listedSeriesRunway:0"]');await snap();

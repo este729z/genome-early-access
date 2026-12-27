@@ -47509,6 +47509,7 @@ function txt(e){return String(e&&e.textContent||'').replace(/\s+/g,' ').trim()}
 function add(k,l,d,e){if(seen.has(e))return;seen.add(e);out.push({key:k,label:l,detail:d,element:e})}
 function panel(k,sel,l,d){var e=root.querySelector(sel);if(!off(e)&&txt(e))add(k,l,d,e)}
 var f=root.querySelector('#dxAskSelected'),q=root.querySelector('#dxAskSelected #dxQuestion');if(f&&q&&!off(f)&&!off(q))add('ask','Ask your own question','Type a question in plain English. It is answered only from your selected files.',f);
+panel('runway','[data-own="listedSeriesStart:runway"]','Plan storage capacity','Set a logical limit and compare growth estimates with later exports when you have four or more snapshots.');
 panel('signals','#dxSignals','Business signals','Check overlapping assignments, repeated rework and billing or cost gaps.');
 panel('preflight','#preflight','Plan a move','Check destination names, copy order and migration risks.');
 var n=0,qs=root.querySelectorAll('[data-own^="dxQuery:"]');for(var i=0;i<qs.length;i++){var b=qs[i],t=txt(b),id=t.toLowerCase();if(off(b)||!t||names.has(id)||seen.has(b))continue;names.add(id);n++;add('q'+n,t.length>72?t.slice(0,69)+'…':t,attr(b,'title')||({timeline:"Review dates mentioned in the files.",deadlines:"Find dates tied to commitments.",sensitive:"Look for possible sensitive information.",copies:"Find files with matching contents.",references:"Inspect document references.",conflicts:"Compare dates for possible disagreements.",ledger:"Check amounts and statuses."})[String(attr(b,"data-own")).slice(8)]||'Run this check on the selected files.',b)}
@@ -47519,9 +47520,9 @@ panel('routes','#dxStudyRoutes','Trace references','Check which selected files r
 panel('cross','[data-own="dxCross"]','Check outside the selection','Open the option to check links to other loaded files.');
 return out}
 
-function investigationHome(choices,stats,h){var esc=typeof h==='function'?h:s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');var ok=/^(ask|signals|preflight|decision|brief|projects|routes|cross|q[1-9][0-9]*)$/;var list=(Array.isArray(choices)?choices:[]).filter(c=>c&&c.element&&ok.test(String(c.key)));
+function investigationHome(choices,stats,h){var esc=typeof h==='function'?h:s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');var ok=/^(ask|runway|signals|preflight|decision|brief|projects|routes|cross|q[1-9][0-9]*)$/;var list=(Array.isArray(choices)?choices:[]).filter(c=>c&&c.element&&ok.test(String(c.key)));
 var num=v=>{v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0};var s=stats||{},files=num(s.files),full=Math.min(num(s.full),files),bytes=num(s.bytes);var size=bytes<1024?bytes+' B':bytes<1048576?(bytes/1024).toFixed(1)+' KiB':(bytes/1048576).toFixed(1)+' MiB';
-var G=[['Run a check',/^(signals|q[0-9]+)$/],['Understand the project',/^(brief|projects|routes|cross)$/],['Decide and plan',/^(decision|preflight)$/]];
+var G=[['Run a check',/^(signals|q[0-9]+)$/],['Understand the project',/^(brief|projects|routes|cross)$/],['Decide and plan',/^(decision|runway|preflight)$/]];
 var card=c=>'<button type=button class=invCard data-own=invGo:'+esc(c.key)+'><strong>'+esc(c.label)+'</strong>'+(c.detail?'<span>'+esc(c.detail)+'</span>':'')+'</button>';
 var ask=list.filter(c=>c.key==='ask')[0];
 var groups=G.map(g=>{var it=list.filter(c=>g[1].test(c.key));return it.length?'<section class=invGroup><h3>'+g[0]+'</h3><div class=invGrid>'+it.map(card).join('')+'</div></section>':''}).join('');
@@ -47552,6 +47553,7 @@ function openInvestigationTool(key){
  history.pushState(null,'','#mine-explore');
  connectionPage(false);personalSection('explore');
  for(let parent=node;parent&&parent!==saved.panel;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+ if(key==='runway'){node.click();return revealPlace(one('listedResult'))}
  if(node.matches('[data-own^="dxQuery:"]')){node.click();return}
  if(node.matches('[data-own="dxCross"]'))return revealPlace(node);
  return revealPlace(node.id==='dxAskSelected'?one('dxQuestion'):node);
