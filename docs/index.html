@@ -6053,6 +6053,8 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .ask-table .ask-table-note{font-size:.8em;opacity:.8;margin:.25em 0}
 .ask-table .ask-table-addr{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .ask-table .ask-table-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.gi{--a:#0f766e;--m:#5e5e66;--r:#b42318;margin:.5rem 0}@media(prefers-color-scheme:dark){.gi{--a:#5eead4;--m:#a8a8b3;--r:#ff8a80}}.gi-l{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;list-style:none;margin:0;padding:0}.gi-l li{display:flex;align-items:center;gap:.35rem;min-width:0}.gi-k{font-size:.75rem;color:var(--m);text-transform:uppercase;letter-spacing:.04em}.gi-b{font:inherit;color:inherit;background:none;border:1px solid var(--m);border-radius:.4rem;padding:.25rem .55rem;overflow-wrap:anywhere;text-align:left}button.gi-b{color:var(--a);border-color:currentColor;cursor:pointer;min-height:2rem}button.gi-b:hover{background:color-mix(in srgb,currentColor 12%,transparent)}button.gi-b:focus-visible{outline:2px solid var(--a);outline-offset:2px}.gi-g{font-size:.85rem;color:var(--m)}.gi-r{color:var(--r);font-weight:600}@media(max-width:480px){.gi-l{flex-direction:column;align-items:stretch}}@media(forced-colors:active){button.gi-b{border-color:ButtonText}}
 .invDesk{--t:#0b5d5e;--tl:#e8f3f2;--ln:#d6e6e5;--mu:#4a6463;background:#fff;color:#16302f;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:960px;margin:0 auto;padding:24px 20px;box-sizing:border-box}
 .invDesk *{box-sizing:inherit}
 .invDesk h2{margin:0;color:var(--t);font-size:1.6rem}
@@ -14924,10 +14926,34 @@ return{core:c,day:a||b}
 }
 
 })();
+const decisionEvents={review:'reviewed',approval:'approved',submission:'submitted',creation:'created',publication:'published',release:'released',completion:'completed',rejection:'rejected',revision:'revised',signing:'signed',reopening:'reopened'};
+function intervalQuestion(text){
+ const m=/^(?:how long|how many (?:calendar )?days|time|days|elapsed time) (?:was it |were there |did it take )?(?:between ([a-z]+) and ([a-z]+)|from ([a-z]+) to ([a-z]+))(?: (?:of|for) (.+))?$/i.exec(text);
+ if(!m)return null;
+ const actions=[m[1]||m[3],m[2]||m[4]].map(action=>Object.hasOwn(decisionEvents,action.toLowerCase())&&decisionEvents[action.toLowerCase()]);
+ if(!actions.every(Boolean)||actions[0]===actions[1])return null;
+ return {actions,subject:m[5]};
+}
+function decisionInterval(history,actions){
+ const endpoints=[];
+ for(const action of actions){
+  const matches=history.filter(e=>e.verb===action);
+  if(!matches.length||matches.some(e=>!e.day))return {reason:'A dated statement is needed for each action.'};
+  if(new Set(matches.map(e=>e.day)).size!==1)return {reason:'Multiple dates were reported for one action. Select the relevant files to narrow the comparison.'};
+  endpoints.push(matches[0]);
+ }
+ const [from,to]=endpoints;
+ return {from,to,days:(Date.parse(to.day+'T00:00:00Z')-Date.parse(from.day+'T00:00:00Z'))/86400000};
+}
 function statementQuestion(text){
  if(typeof text!=='string'||text.length>220)return null;
  const q=text.trim().replace(/[?.!]$/,'').trim().replace(/\s+/g,' ');
  
+ const interval=intervalQuestion(q);
+ if(interval?.subject){
+  const base=statementQuestion('Who approved '+interval.subject);
+  return base?.field==='name'?{...base,actions:interval.actions,verb:'history',field:'history',interval:true}:null;
+ }
  const linked=new RegExp('^who ('+statementVerbs+') (.+?),? and who ('+statementVerbs+') (?:it|that)$','iu').exec(q);
  if(linked)return statementQuestion('Who '+linked[1]+' and '+linked[3]+' '+linked[2]);
  const steps=new RegExp('^who ('+statementVerbs+') and (?:who )?('+statementVerbs+') (.+?)(?:,? and (?:when|on what date))?$','iu').exec(q);
@@ -15024,6 +15050,13 @@ function statedAnswer(query,files){
  if(!rows.length)return null;
  if(combine){
   history.sort((a,b)=>a.day===b.day?a.index-b.index:!a.day?1:!b.day?-1:a.day<b.day?-1:1);
+  if(query.interval){
+   const interval=decisionInterval(history,query.actions);
+   const blocked=interval.reason;
+   return {title:query.subject+' · '+(blocked?'Dates need review':'Time between reported dates'),
+    next:(blocked||'Calendar days between the dates in these passages. This does not measure working time.')+(limited?' Only part of the selection was checked.':''),
+    rows,statements:{context:query,history,interval:blocked?null:interval}};
+  }
   const missing=query.actions?.filter(action=>!history.some(e=>e.verb===action))||[];
   const complete=history.filter(e=>e.actor&&e.day).length;
   return {title:query.subject+' · '+(timeline?'Reported history':verb),
@@ -15043,6 +15076,18 @@ function statementFollowup(text,context){
  const {verb,subject}=context;
  if(/^(?:show (?:the )?(?:timeline|history)|what else happened|what happened to it)$/.test(q)){
   return 'What happened to '+subject+'?';
+ }
+ const windowQuery=intervalQuestion(q);
+ if(windowQuery&&!windowQuery.subject)return q+' for '+subject+'?';
+ if(context.actions?.length===2&&/^(?:how long (?:did (?:that|it) take|between them|was that)|how many days(?: (?:apart|between them))?|what was the gap)$/.test(q)){
+  const nouns=context.actions.map(action=>Object.keys(decisionEvents).find(k=>decisionEvents[k]===action));
+  if(nouns.every(Boolean))return 'How many days from '+nouns[0]+' to '+nouns[1]+' for '+subject+'?';
+ }
+ const named=new RegExp('^(?:who ('+statementVerbs+'|owns|manages) (?:it|that)(?: and when)?|when was (?:it|that) ('+statementVerbs+'))$').exec(q);
+ if(named){
+  if(named[2])return 'When was '+subject+' '+named[2]+'?';
+  if(!/^(owns|manages)$/.test(named[1])&&(q.endsWith(' and when')||named[1]===verb))return 'Who '+named[1]+' '+subject+' and when?';
+  return 'Who '+named[1]+' '+subject+'?';
  }
  if(verb==='history'||['owns','manages','owned','managed'].includes(verb))return '';
  if(/^(?:who|by whom|who did (?:it|that)|when|when was (?:it|that)|on what date|who and when|when and by whom)$/.test(q)||
@@ -18246,7 +18291,7 @@ function showPersonalAsk(chosenEndpoints=null){
   +(currentPairOrigin()?'<button type="button" class="secondary" data-own="phraseReturn">← Back to original search</button>':'')
   +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+(answered.parts?metricSummary(answered.parts,answered.activeMetric,h):'')+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
   +(answered.tableResult?tableCalculationView(answered.tableResult,h):'')
-  +(answered.statements?.history?statementTimeline(answered.statements.history,h):answered.statements?statementView(answered.statements,h):'')
+  +(answered.statements?.history?statementInterval(answered.statements.interval,h)+statementTimeline(answered.statements.history,h):answered.statements?statementView(answered.statements,h):'')
   +(intent.k==='route'&&answered.pathSteps?(answered.sourceComparison?axSourceComparison(answered.sourceComparison,h):askPathView(answered.pathSteps,h))+askRouteFiles(rows,byFileId,mapName,h):'')
   +(finding?'<small>'+h(focusedLinks&&['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='route'||intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
   +(['conflicts','deadlines'].includes(intent.k)&&scope.some(x=>/\.(csv|tsv)$/i.test(x.path))?
@@ -33452,6 +33497,8 @@ function statementView(data,esc){var v=(data&&data.values)||[],s=Object.create(n
 
 function statementTimeline(events,esc){var a=Array.isArray(events)?events:[];function r(e){e=e||{};var f=String(e.file==null?'':e.file),b=f.split(/[/\\]/).pop()||f;if(b.length>28)b=b.slice(0,13)+'…'+b.slice(-12);var d=e.day?String(e.day).slice(0,10):'';return '<li class="ah-row"><span class="ah-verb">'+esc(String(e.verb==null?'':e.verb))+'</span>'+(e.actor?'<span class="ah-who">'+esc(String(e.actor))+'</span>':'<span class="ah-none">Name not identified</span>')+(d?'<time datetime="'+esc(d)+'">'+esc(d)+'</time>':'<span class="ah-none">Date not identified</span>')+'<button type="button" class="ah-src" data-own="answer:'+esc(String(e.index))+':0" title="'+esc(f)+'" aria-label="'+esc('Open passage: '+f)+'">'+esc(b)+'</button></li>'}var h='<div class="ask-history"><ol class="ah-list">'+a.slice(0,5).map(r).join('')+'</ol>';if(a.length>5)h+='<details class="ah-more"><summary>'+esc('Show more observations')+'</summary><ol class="ah-list" start="6">'+a.slice(5).map(r).join('')+'</ol></details>';return h+'</div>'}
 
+function statementInterval(interval,esc){if(!interval||!interval.from||!interval.to)return'';const e=v=>esc(String(v??''));const pt=(p,k)=>{const i=Number(p.index),t=e(p.verb)+' · '+e(p.day),l=`<span class="gi-k">${k}</span>`;return Number.isInteger(i)&&i>=0?`<li>${l}<button type="button" class="gi-b" data-own="answer:${i}:0" title="${e(p.file)}">${t}</button></li>`:`<li>${l}<span class="gi-b">${t}</span></li>`};const d=Number(interval.days),a=Math.abs(d),n=a+' day'+(a===1?'':'s');const g=!Number.isFinite(d)?'Interval unknown':d===0?'Same date':d<0?'Reversed dates · '+n+' apart':n+' later';return`<div class="gi" role="group" aria-label="Interval between milestones"><ol class="gi-l">${pt(interval.from,'From')}<li class="gi-g${d<0?' gi-r':''}">${e(g)}</li>${pt(interval.to,'To')}</ol></div>`}
+
 function investigationChoices(root){'use strict';var out=[],seen=new Set(),names=new Set();if(!root||typeof root.querySelector!=='function'||typeof root.querySelectorAll!=='function')return out;
 function attr(e,n){return e&&typeof e.getAttribute==='function'?e.getAttribute(n):null}
 function off(e){return !e||e.disabled===true||e.hidden===true||attr(e,'disabled')!==null||attr(e,'hidden')!==null||attr(e,'aria-disabled')==='true'}
@@ -37050,7 +37097,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-linked-decisions-1';
+  const expectedRelease = 'ask-decision-intervals-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

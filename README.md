@@ -252,3 +252,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Ask about file sizes.** Try “Which of my PDFs uses the least storage?” or “What weighs the most?” Ask compares logical file sizes within your selection. You can narrow the question with `in folder "Finance"`.
 
 **Trace decisions across documents.** Ask “Who reviewed and approved the Maple budget, and when?” to see the two actions separately, with a passage for each. Ask recognizes explicit statements with ISO dates or English month names. It flags missing actions when only one is found. The timeline does not establish that both actions were taken by the same person.
+
+**Compare decision dates.** Ask “How many days from review to approval for the Maple budget?” or follow a two-action timeline with “How long did that take?” Open either date to read the original statement. Ask compares reported calendar dates and flags reversed, missing or conflicting dates.
