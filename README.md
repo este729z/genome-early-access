@@ -140,6 +140,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 **What should we build with these files?** Select a group in **Explorer**, choose **Explore AI uses**, and open the **Opportunity shortlist** in AI Studio. Select a proposal to see the evidence, a sample task, staffing needs and how to test it. GENOME distinguishes potential model applications from simpler options like a routing rule or a historical forecast comparison.
 
+[**Open GENOME AI Replay**](https://este729z.github.io/genome-early-access/#mine-pilot) and choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets and replays eight later cases. The practice run stays separate from personal data.
+
 **Could AI help route IT tickets?** Open two historical exports in **My workspace**. Select **Test ticket routing in AI Studio**, check the source confirmation and choose **Test against my historical data**. GENOME trains a local classifier on earlier verified examples. Compare its decisions with actual human routes, inspect original rows and enter your own costs. This is a retrospective test, with no live routing or external inference. Filter by verified queue to check new mistakes and deferred tickets. The calculator also shows the review time and monthly ticket volume needed for a positive first year.
 
 **Which old paths might still matter?** In a copy plan, select a wave to review copied files still mentioned by later or held files. Open a mention to read its source. Keep originals available while checking real applications and permissions. A mention alone cannot establish an outage or prove an original can be retired.
