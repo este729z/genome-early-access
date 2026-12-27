@@ -39,6 +39,8 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 **Explore storage changes in the demo.** Open [Design archive](https://este729z.github.io/genome-early-access/#source-0), choose two dates and switch between Usage and Change. Select a bar to see the recorded value or a folder to trace its contribution and dependencies. Sources without folder snapshots show the recorded totals only.
 
+**Compare two sources.** Under **Compare growth**, choose a second simulated source. The dates above control both rows. Compare the change in TB with the percentage increase, then select a measurement to inspect its dated inventory record. Try comparing Design archive with People exports from July to September.
+
 **Why was a ticket left out?** In AI Studio, run ticket routing on your two historical exports. Open **Inspect excluded tickets** to see which earlier decisions were verified too late, which cases share an incident and which subjects overlap. Open either ticket to check the original row. A word match is a precaution against counting related cases twice, not proof of a duplicate. If too few independent tickets remain, inspect the exclusions before trying another export.
 
 **Which approach is more accurate on the same tickets?** In AI Replay, open **Compare the same tickets and inspect evidence**. The chart compares AI, the keyword rule and the original staff decision only where both automated methods suggested a route. Select an outcome to review the tickets behind it. Tickets where only one method suggested a route, or neither did, are shown separately. The overall comparison still includes staff decisions when automation deferred.
