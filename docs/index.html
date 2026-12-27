@@ -6049,16 +6049,29 @@ body.mine .workspace>footer,body:not(.simple) .workspace>header .download,.simpl
 #spaceFind kbd{margin-left:auto;color:#4c6976;font:500 13px var(--mono)}
 #spaceTools #spaceFind:hover,#spaceTools #spaceAsk:hover,#railSize:hover,#spaceDismiss:hover{background:#e6f3f1}
 #spaceTools #spaceConnect:hover{background:#005953}
-#spacePalette{padding:20px;width:min(630px,calc(100vw - 28px));max-height:80vh;max-height:80dvh;border:1px solid #cfdddf;border-radius:14px;box-shadow:0 25px 100px #041e3040;color:#102d39;background:white}
+#spacePalette{--search-top:clamp(12px,11dvh,92px);inset-block-start:0;margin:var(--search-top) auto auto;padding:20px;width:min(630px,calc(100vw - 28px));max-width:100%;max-height:80vh;max-height:calc(100dvh - var(--search-top) - 12px);border:1px solid var(--strongLine);border-radius:var(--panel-radius);box-shadow:0 20px 64px #041e3030;color:var(--ink);background:var(--surface)}
 #spacePalette[open]{display:flex;flex-direction:column;gap:12px}
-.space-heading,#spaceMatches button{display:flex;align-items:center;justify-content:space-between;gap:16px}
-#spaceTerm{width:100%;padding:12px;background:#f6f9fa;border:1px solid #acbfc6;border-radius:7px;font-size:16px;flex-shrink:0}
-#spaceStatus,#spaceMatches small{font-size:13px;color:#496575}
-#spaceMatches{overflow:auto;overscroll-behavior:contain;padding:4px}
-#spaceMatches button{width:100%;text-align:left;padding:11px;border-radius:6px;line-height:1.4}
-#spaceMatches button:hover,#spaceMatches button:focus-visible{background:#e3f6f1}
+#spacePalette::backdrop{background:rgb(10 12 16/.5)}
+#spacePalette .space-heading,#spaceMatches button{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#spacePalette #spaceTitle{font-size:1.125rem;font-weight:600}
+#spacePalette #spaceDismiss{color:var(--muted);border:1px solid transparent;background:transparent;font-size:var(--type-ui);padding:6px 10px;min-height:40px}
+#spacePalette #spaceDismiss:hover{background:var(--well);color:var(--ink)}
+#spacePalette #spaceTerm{width:100%;height:44px;flex:0 0 44px;padding:0 12px;background:var(--surface);color:var(--ink);border:1px solid var(--strongLine);border-radius:var(--r);font-size:16px}
+#spacePalette #spaceTerm::placeholder,#spaceStatus,#spaceMatches small{color:var(--muted)}
+#spaceStatus,#spaceMatches small{font-size:var(--type-caption)}
+#spaceMatches{min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px}
+#spaceMatches:empty{display:none}
+#spaceMatches button{width:100%;min-height:44px;text-align:left;padding:10px;border-radius:var(--r);line-height:1.4}
+#spacePalette #spaceMatches button:is(:hover,:focus-visible){background:var(--active);color:var(--activeInk)}
 #spaceMatches button>span:first-child{display:grid;gap:2px;overflow-wrap:anywhere;min-width:0}
-#spaceMatches button>span:last-child{font-size:12px;color:#06615a}
+#spaceMatches button>span:last-child{font-size:var(--type-caption);color:var(--link)}
+#spacePalette :is(input,button):focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+@media(max-width:540px),(max-height:460px){
+ #spacePalette{--search-top:8px;width:calc(100vw - 16px);padding:12px}
+ #spacePalette[open]{gap:8px}
+ #spacePalette #spaceTitle{font-size:1rem}
+}
+@media(max-height:300px){#spacePalette[open]{display:block}#spaceStatus{margin:6px 0}}
 body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scroll-margin-block-start:88px}
 @media(min-width:861px){
  body:not(.simple) .app>aside{padding:20px 12px;gap:22px;scrollbar-width:thin}
@@ -44207,7 +44220,7 @@ function showPlaces(){
  if(searchSpace!==inPersonal())return closePalette();
  const {matches,count}=workspaceMatches(spaceTerm.value,searchSpace?Personal.personalPlaces():demoPlaces());
  searchResults=matches;
- spaceEl('spaceStatus').textContent=count?(matches.length===count?count:matches.length+' of '+count)+(count===1?' result':' results')+(count>matches.length?' · Type more to narrow':''):searchSpace?(Personal.workspaceState().loaded?'No matching names. Search inside files in Explore.':'No matching connection. Try a provider name.'):'No matching demo records.';
+ spaceEl('spaceStatus').textContent=count?(matches.length===count?count:matches.length+' of '+count)+(count===1?' result':' results')+(count>matches.length?' · Type more to narrow':''):searchSpace?(Personal.workspaceState().loaded?'No matching names. Try a shorter name or search file contents in Explorer.':'No match. Try a provider name or AI Replay.'):'No match. Try a source, an owner or AI Replay.';
  spaceMatches.innerHTML=matches.map((p,i)=>'<button type="button" data-place="'+i+'"><span><strong><bdi>'+esc(p.label)+'</bdi></strong><small><bdi>'+esc(p.context)+'</bdi></small></span><span>'+esc(p.kind)+'</span></button>').join('');
 }
 function openPalette(){
@@ -46951,7 +46964,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'replay-interval-164';
+  const expectedRelease = 'workspace-search-165';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

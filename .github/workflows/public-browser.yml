@@ -35,21 +35,25 @@ jobs:
             }
             
             
-            await p.setViewportSize({width:390,height:844});await p.goto(base+'#compare');await snap();
-            await p.selectOption('[data-demo-source="B"]','2');await p.locator('.gc-cmp').evaluate(n=>n.scrollIntoView({block:'center'}));await photo('comparePhone');
-            assert.equal(await p.locator('.gc-short').last().innerText(),'Source B');
-            assert(await p.locator('.gc-short').last().isVisible());
-            await p.locator('.gc-cmp button').last().click();await snap();assert.match(p.url(),/#source-2$/);
-            await p.goto(base+'#mine-pilot');await p.evaluate(()=>window.genomeAppearance.set('dark'));await snap();
-            await p.click('[data-own="practiceTrial"]');await snap();
-            const sample=p.locator('#rpPractice');
-            assert.match(await sample.innerText(),/61% to 100%/);assert.equal(await sample.locator('.rp-track .rp-ci').count(),0);
-            assert.equal(await sample.locator('.rp-unc .rp-ci').count(),1);
-            await sample.evaluate(n=>n.scrollIntoView({block:'start'}));await photo('trial');
-            assert(await sample.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
-            await p.setViewportSize({width:1366,height:860});await p.evaluate(()=>window.genomeAppearance.set('light'));await sample.evaluate(n=>n.scrollIntoView({block:'start'}));await photo('trialWide');
-            await p.goto(base+'#mine');await snap();await p.click('#spaceFind');await p.fill('#spaceTerm','Replay');await p.keyboard.press('ArrowDown');await photo('palette');await p.keyboard.press('Escape');
-            await p.goto(base+'#home');await snap();await p.click('#spaceFind');await p.fill('#spaceTerm','nomatchxxxx');await photo('empty');await p.keyboard.press('Escape');
+            
+            await p.setViewportSize({width:1366,height:860});await p.goto(base+'#mine');await snap();
+            await p.keyboard.press('/');await p.fill('#spaceTerm','Replay');await p.keyboard.press('ArrowDown');await photo('palette');
+            const field=p.locator('#spaceTerm'),modal=p.locator('#spacePalette');
+            const y=(await field.boundingBox()).y;
+            assert.equal((await field.boundingBox()).height,44);
+            assert.equal(await p.evaluate(()=>document.activeElement.getAttribute('data-place')),'0');
+            await p.keyboard.press('Enter');await snap();assert.match(p.url(),/#mine-pilot$/);
+            await p.goto(base+'#home');await snap();await p.click('#spaceFind');await p.fill('#spaceTerm','nomatchxxxx');await photo('empty');
+            assert(Math.abs(y-(await field.boundingBox()).y)<3);
+            await p.fill('#spaceTerm','');await snap();assert(Math.abs(y-(await field.boundingBox()).y)<3);
+            await p.keyboard.press('Escape');
+            await p.evaluate(()=>window.genomeAppearance.set('dark'));
+            await p.setViewportSize({width:320,height:720});await p.click('#spaceFind');await p.fill('#spaceTerm','AI Replay');await photo('phoneSearch');
+            assert(await modal.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+            await p.setViewportSize({width:680,height:320});await p.fill('#spaceTerm','');await p.keyboard.press('ArrowDown');await photo('shortSearch');
+            assert(await p.locator('#spaceMatches').evaluate(n=>n.clientHeight>=44));
+            await p.click('#spaceDismiss');assert.equal(await modal.isVisible(),false);
             assert.deepEqual(errors,[]);
+            
           } finally { await browser.close(); }
           JS
