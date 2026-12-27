@@ -310,7 +310,11 @@ Enter the cost of overestimating and underestimating each unit, setup and per-pe
 
 ### GENOME AI Replay for ticket routing
 
-Follow the AI Replay link on the [start page](https://este729z.github.io/genome-early-access/#start) or [open GENOME AI Replay directly](https://este729z.github.io/genome-early-access/#mine-pilot). In AI Studio, choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets and replays eight later cases. The practice run stays separate from personal data. Check coverage first. Compare the number of correct AI and original routes on the same tickets, alongside their 95% Wilson intervals. Each dot marks the observed accuracy and each line shows the range. Select a nonzero outcome count to inspect the tickets behind it. In a test with your own files, selecting an outcome in the summary shows that category across the whole test, clearing any queue or rule filter. Open the intake or verified outcome to check the original record. In this example the model gets six predictions right and sends two cases to review. Six correct predictions are too few to recommend a pilot.
+[Open AI Replay](https://este729z.github.io/genome-early-access/#mine-pilot) and choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets. Of eight later tickets it routes six correctly and leaves two for review. This sample is too small to justify a pilot.
+
+- Check the two minimum counts. Predictions come from the test tickets, so the shortfalls can overlap.
+- Compare AI and original routes on the same tickets. Dots show observed accuracy and lines show 95% Wilson intervals.
+- Select a nonzero outcome count to inspect tickets. **Decision checks** flags queues with at least as many mistakes as correct predictions. With imported data, select a flagged queue to inspect its tickets and reopen original records. Selecting an outcome in the summary clears queue and rule filters for that test.
 
 In either workspace, press **/** outside a text field or choose **Search** in the header. Type **AI Replay**, move through matches with the arrow keys and press **Enter**. You can also open **AI Studio** in My workspace. Select your files and choose **Review test** beside a matching experiment. All detected tests are available here, including those outside the eight-item opportunity shortlist. Confirm the inputs before running one. Choose **File requirements** or **Try sample tickets** without clearing your selection.
 

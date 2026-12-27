@@ -9608,6 +9608,16 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rp-practice-cases [hidden]{display:none}
 @media(forced-colors:active){.rp-split i{border:2px solid CanvasText}.rp-split .rp-defer{border-style:dotted}}
 
+.rp .rp-evidence{font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;margin-top:8px}
+.rp .rp-evidence table{width:100%;border-collapse:collapse;table-layout:auto;min-width:0;color:var(--fg)}
+.rp .rp-evidence :is(td,th){padding:6px 2px;border-bottom:1px solid var(--ln);background:none;text-align:right;font-size:13px;letter-spacing:0;text-transform:none;white-space:normal}
+.rp .rp-evidence th:first-child{text-align:left;font-weight:500}
+.rp .rp-evidence thead th{color:var(--mu);font-weight:500}
+.rp .rp-evidence td:last-child{font-weight:650}
+.rp .rp-evidence details{border:none;padding:0;background:none}
+.rp .rp-evidence summary,.rp .rp-evidence button{padding:10px 0;color:var(--te);font-weight:600;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.rp .rp-evidence ul{padding-left:18px;margin:6px 0}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -35624,14 +35634,24 @@ function replayExperiment(rows){
 }
 
 function replayDecision(r,estimate){
- const result=(decision,reason)=>({decision,reason});
- if(r.n<30||r.covered<20)return result('Insufficient evidence','This test is exploratory. Require at least 30 test tickets and 20 predictions before considering a pilot.');
+ const requirements=[{label:'Test tickets',count:r.n,min:30},{label:'AI predictions',count:r.covered,min:20}];
+ const short= requirements.some(x=>x.count<x.min);
+ const queues=replayQueueBreakdown(r.cases||[]);
+ const weak=queues.flatMap((q,index)=>q.wrong>0&&q.wrong>=q.correct?[{index,name:q.name,wrong:q.wrong,correct:q.correct}]:[]);
+ const checks={requirements,short,weak,coverage:r.n?r.covered/r.n:null,lower:r.interval?.[0]??null,
+  economics:estimate?(estimate.loss?'Running costs exceed or match the benefit':estimate.positive?'Positive first-year estimate':'No positive first-year return'):'No cost estimate',
+  rule:r.comparison?.ruleCompetitive&&!estimate?.ruleCost?'Compare the simpler rule’s costs':estimate?.ruleCost?'Rule costs included':null};
+ const result=(decision,reason)=>({decision,reason,checks});
+ if(short)return result('Insufficient evidence','Test more independent tickets before considering a pilot.');
  if(r.introduced>r.prevented)return result('Do not invest','More original decisions would have been spoiled than corrected. Keep manual routing.');
- if(r.covered/r.n<.5||r.interval[0]<.6)return result('Improve the underlying data first','The model covered less than half the tickets or the lower accuracy bound was below 60%. Check coverage by route and gather more varied examples.');
+ if(checks.coverage<.5||checks.lower==null||checks.lower<.6){
+  const issues=[checks.coverage<.5?'AI answered fewer than half the tickets.':'',checks.lower==null?'The accuracy range is unavailable.':checks.lower<.6?'The lower accuracy bound is below 60%.':''];
+  return result('Improve the underlying data first',issues.filter(Boolean).join(' ')+' Check coverage by route and gather more varied examples.');
+ }
  if(estimate?.loss)return result('Do not invest','At these costs, the supervised workflow would not recover its running costs. Keep manual routing.');
  if(!estimate)return result('Insufficient evidence','Add the expected volume, review time and costs to test the investment case.');
  if(!estimate.positive)return result('Do not invest','This scenario does not return a positive first-year net value. Reconsider if your investment horizon is longer.');
- if(replayQueueBreakdown(r.cases).some(q=>q.wrong>0&&q.wrong>=q.correct))
+ if(weak.length)
   return result('Improve the underlying data first','In at least one verified queue the model made as many mistakes as correct suggestions or more. Check those cases and retest before expanding.');
  if(r.comparison?.ruleCompetitive&&!estimate.ruleCost)return result('Insufficient evidence','The simpler rule did at least as well with comparable coverage. Enter its costs before deciding on AI.');
  if(estimate.ruleCost&&!estimate.ruleCost.qualityWorse&&r.comparison.ruleWins>=r.comparison.modelWins&&
@@ -36926,6 +36946,23 @@ function replayQueues(groups, selected, esc, page) {
     + '</section>';
 }
 
+function pilotEvidence(checks,practice,esc){
+ if(!checks)return '';
+ const rows=checks.requirements.map(({count,min,label})=>
+  `<tr><th scope="row">${esc(label)}</th><td>${count.toLocaleString()} / ${min}</td><td>${count<min?(min-count)+' more':'Met'}</td></tr>`).join('');
+ const table=`<table aria-label="Minimum pilot evidence"><thead><tr><th>Evidence</th><th>Actual / min</th><th>Gap</th></tr></thead><tbody>${rows}</tbody></table>`;
+ const risks=checks.weak.map(q=>{
+  const label=esc(q.name)+' · '+q.wrong+' wrong, '+q.correct+' correct';
+  return practice?'<li>'+label+'</li>':'<li><button type="button" data-own="rpRisk:'+q.index+'">'+label+' →</button></li>';
+ }).join('');
+ const quality=[checks.coverage==null?'Coverage unavailable':checks.coverage<.5?'Coverage below 50%':'Coverage at least 50%',
+ checks.lower==null?'Accuracy range unavailable':checks.lower<.6?'Lower accuracy bound below 60%':'Lower accuracy bound at least 60%'];
+ return `<div class="rp-evidence">${checks.short?table:''}
+ <details><summary>Decision checks${risks?' · '+checks.weak.length+' '+(checks.weak.length===1?'queue':'queues')+' to review':''}</summary>
+ ${checks.short?'':table}<p>These minimums apply to the same test. Meeting them alone does not justify a pilot.</p>
+ <ul>${quality.map(x=>'<li>'+x+'</li>').join('')}${practice?'':'<li>'+esc(checks.economics)+'</li>'+(checks.rule?'<li>'+esc(checks.rule)+'</li>':'')}</ul>
+ ${risks?'<strong>Queues with at least as many mistakes as correct routes</strong><ul>'+risks+'</ul>':''}</details></div>`;
+}
 function replaySummary(r,esc,practice=false){
 const N=x=>Number.isFinite(+x)?+x:0,e=x=>esc(String(x??'')),f=x=>N(x).toLocaleString();
 const n=N(r.n),c=N(r.covered),k=N(r.correct),h=N(r.human),p=N(r.prevented),i=N(r.introduced),b=N(r.bothWrong),v=N(r.review);
@@ -36948,7 +36985,7 @@ const cmp=delta===0?'Both matched the verified route equally often.':
 const segments=n>0&&n<=24?Array.from({length:n},(_,idx)=>'<i'+(idx<c?'':' class="rp-defer"')+'></i>').join(''):
  '<i style="flex:'+c+'"></i><i class="rp-defer" style="flex:'+v+'"></i>';
 return `<section class="rp rp-verdict" aria-label="AI replay summary">
-<div class="rp-rec"><span class="rp-k">Recommendation</span><p class="rp-dec">${e(r.decision)||'—'}</p>${r.reason?`<p class="rp-why">${e(r.reason)}</p>`:''}</div>
+<div class="rp-rec"><span class="rp-k">Recommendation</span><p class="rp-dec">${e(r.decision)||'—'}</p>${r.reason?`<p class="rp-why">${e(r.reason)}</p>`:''}${pilotEvidence(r.checks,practice,e)}</div>
 <div class="rp-flow"><strong>Coverage · ${pct(cov)}</strong>
 <p>AI suggested a route for ${f(c)} of ${f(n)} test tickets. ${f(v)} ${v===1?'was':'were'} left for human review.</p>
 ${n?'<div class="rp-split" aria-hidden="true">'+segments+'</div>':''}</div>
@@ -37097,7 +37134,7 @@ function replayRows(run,filter,page){
 }
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Run|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Run|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -37123,6 +37160,13 @@ function replayClick(action){
   replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
  }
  const run=replayCurrent();if(!run)return;
+ if(op==='rpRisk'){
+  const index=Number(value),group=run.groups[index];
+  if(!Number.isSafeInteger(index)||!group||!group.wrong||group.wrong<group.correct)return;
+  run.queue=index;run.lens='all';run.groupPage=Math.floor(index/5);
+  one('rpByQueue').innerHTML=replayQueues(run.groups,index,h,run.groupPage);
+  replayRows(run,'all',0);one('rpCases').scrollIntoView({block:'start'});return;
+ }
  if(op==='rpSummary'){
   if(!['all','review','bothWrong','bothCorrect','introduced','prevented'].includes(value))return;
   // The summary covers the full experiment, even after a queue drill-down.
@@ -48412,7 +48456,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'replay-outcomes-171';
+  const expectedRelease = 'pilot-evidence-172';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
