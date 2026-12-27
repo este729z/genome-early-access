@@ -19371,6 +19371,7 @@ function quotedTopic(text,quoted){
   if(/^(?:require|say is required|mandate)$/.test(tail))return rule('requirements');
   if(/^(?:say|mean|cover|state|specify)$/.test(tail))return rule('context');
  }
+ if(!tail&&/^(?:what (?:are the )?exceptions (?:apply )?(?:to|for|under)|(?:find|show|list)(?: me)? (?:the )?exceptions (?:to|for|under)|are there (?:any )?exceptions (?:to|for|under))$/.test(before))return rule('exceptions');
  if(tail)return null;
  if(/^(?:what (?:is required|are the requirements) (?:for|under)|what are the obligations (?:for|under))$/.test(before))return rule('requirements');
  if(/^(?:when (?:is|was)|what (?:is|was) the (?:due date|deadline) for)$/.test(before))return rule('dates');
@@ -19482,6 +19483,7 @@ function topicClue(topic,p,file){
  const right=src.slice(p.end,hi).split(/[\r\n\f]|[.!?]\s+/u)[0];
  if(src.slice(p.start-left.length,p.end+right.length)!==visible.slice(p.start-left.length,p.end+right.length))return false;
  const nearby=left+' '+right;
+ if(topic==='exceptions')return /\b(?:except(?:ions?| for)?|unless|waiv(?:ed|er|ers)|exempt(?:ed|ions?)?|optional|not (?:required|mandatory|applicable)|does not (?:apply|require)|need not)\b/i.test(nearby);
  if(topic==='requirements')return /\b(?:must|shall|requires?|required|mandatory|prohibited|obligations?|may not|need(?:s)? to)\b/i.test(nearby);
  if(topic==='ownership')return /\b(?:owners?|owned by|accountable|responsible|assigned to|contact|led by)\b/i.test(nearby);
  if(topic==='dates')return /\b(?:deadline|due|by|expires?|scheduled|effective|20\d\d[-/]\d{1,2}[-/]\d{1,2})\b/i.test(nearby);
@@ -19490,6 +19492,13 @@ function topicClue(topic,p,file){
 function topicEvidence(q,files){
  const result=phraseAnswer(q,files,true),byId=new Map(files.map(f=>[f.id,f]));
  const priority=new Set();
+ // Rank exceptions independently so a rule on page one cannot hide a waiver later.
+ const exceptions=new Map();
+ if(q.topic==='requirements'&&result.rows.length){
+  const matched=result.rows.map(row=>byId.get(row.hits[0].id));
+  for(const item of phraseAnswer({...q,topic:'exceptions'},matched,true).rows)
+   exceptions.set(item.hits[0].id,item);
+ }
  let limited=false;
  for(const row of result.rows){
   const file=byId.get(row.hits[0].id);
@@ -19500,11 +19509,27 @@ function topicEvidence(q,files){
   }
   const n=row.passages.findIndex(p=>topicClue(q.topic,p,file));
   if(n>=0&&selectPassage(row,file,n))priority.add(row);
+  const alt=exceptions.get(file.id);
+  if(alt?.topicCapped)limited=true;
+  const index=alt?.passages.findIndex(p=>topicClue('exceptions',p,file))??-1;
+  if(index>=0){
+   priority.add(row);
+   if(n<0&&alt.passages[index].start!==row.passage.start){
+    if(row.occurrences){row.occurrences.starts=alt.topicPage||[alt.passages[0].start];row.occurrences.next=alt.nextStart??null}
+    row.passages=alt.passages;row.limited=alt.limited;selectPassage(row,file,index);
+   }else if(alt.passages[index].start!==row.passage.start){
+    if(!row.occurrences)Object.defineProperty(row,'occurrences',{value:{file,path:file.path,text:file.text,search:file.searchText,spans:file.spans,terms:q.terms.slice(),starts:[row.passages[0].start],next:null}});
+    row.occurrences.targets={
+     rule:{starts:row.occurrences.starts.slice(),index:row.activePassage,start:row.passage.start},
+     exception:{starts:alt.topicPage||[alt.passages[0].start],index,start:alt.passages[index].start}
+    };
+   }
+  }
   row.quotedTopic=true;
   row.reason=file.path===row.title?'Exact text match':file.path;
  }
  result.rows.sort((a,b)=>Number(priority.has(b))-Number(priority.has(a)));
- const what={requirements:'requirement wording',dates:'date or deadline wording',ownership:'responsibility wording'}[q.topic];
+ const what={exceptions:'possible exception wording',requirements:'requirement or exception wording',dates:'date or deadline wording',ownership:'responsibility wording'}[q.topic];
  result.title=result.rows.length?'Evidence for “'+q.terms[0]+'”':'No exact mention in the text checked';
  result.next=(result.rows.length&&what?(priority.size?'Showing passages near '+what+' first. ':'No nearby '+what+' identified. ')+(limited?'Some repeated mentions were not ranked. Browse the remaining matches in each file. ':''):'')+result.next;
  return result;
@@ -19788,7 +19813,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
       capped=true;nextStart=hit.start;
       // Keep a single page in memory. Search the same citation stream for
       // a stronger sentence without rebuilding the text index for each page.
-      if(['requirements','dates','ownership'].includes(query.topic)&&!passages.some(p=>topicClue(query.topic,p,f))){
+      if(['requirements','dates','ownership','exceptions'].includes(query.topic)&&!passages.some(p=>topicClue(query.topic,p,f))){
        const starts=[passages[0].start];let page=[];
        for(let pos=8;hit;pos++,hit=next(0)){
         if(pos>=128||topicBudget===0){topicCapped=true;break}
@@ -20054,18 +20079,22 @@ function pageOccurrences(row,file,passages,direction){
     state.search!==file.searchText||state.spans!==file.spans||passages?.terms?.length!==state.terms.length||
     state.terms.some((term,i)=>term!==passages.terms[i])||!currentPhraseEvidence(row,file,passages))return false;
  const back=direction==='prev';
- if(!back&&direction!=='next')return false;
- const start=back?state.starts.at(-2):state.next;
+ const jump=(direction==='exception'||direction==='rule')&&state.targets?.[direction];
+ if(!jump&&!back&&direction!=='next')return false;
+ const start=jump?jump.starts.at(-1):back?state.starts.at(-2):state.next;
  if(!Number.isSafeInteger(start)||start<0||start>=file.text.length)return false;
  const result=phraseAnswer({terms:state.terms,contentOnly:true,all:true,proximity:state.terms.length>1},[file],true,start).rows[0];
  if(result?.passage?.start!==start||!result.passages.every(p=>passageStillVisible(p,file)))return false;
- if(back){
+ if(jump){
+  if(result.passages[jump.index]?.start!==jump.start)return false;
+  state.starts=jump.starts.slice();
+ }else if(back){
   if(result.nextStart!==state.starts.at(-1))return false;
   state.starts.pop();
  }else state.starts.push(start);
  state.next=result.nextStart??null;
  row.passages=result.passages;row.limited=result.limited;
- return selectPassage(row,file,back?row.passages.length-1:0);
+ return selectPassage(row,file,jump?jump.index:back?row.passages.length-1:0);
 }
 function selectPassage(row,file,i){
  const p=row?.passages?.[i];
@@ -21391,6 +21420,9 @@ function occurrenceRail(row, index, file, esc) {
     '<ol class="pn-rail" aria-label="' + e('Occurrences in this document (' + total + ')') + '">' +
     items.join('') + '</ol>' +
     (row.occurrences ? '<div class="gap-btns" role="group" aria-label="More matches in this file">' +
+      (row.occurrences.targets ? (row.passage.start===row.occurrences.targets.exception.start ?
+        '<button type="button" class="gap-btn" data-own="occurrencePage:'+idx+':rule">Return to requirement</button>' :
+        '<button type="button" class="gap-btn" data-own="occurrencePage:'+idx+':exception">Check possible exception</button>') : '') +
       (offset ? '<button type="button" class="gap-btn" data-own="occurrencePage:'+idx+':prev">Previous matches</button>' : '') +
       (limited ? '<button type="button" class="gap-btn" data-own="occurrencePage:'+idx+':next">Next matches</button>' : '') +
       '</div>' : limited ? '<p class="pn-meta" role="note">Showing first ' + list.length +
@@ -50951,7 +50983,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'cutover-calendar-207';
+  const expectedRelease = 'quoted-rules-208';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
