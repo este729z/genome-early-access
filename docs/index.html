@@ -2890,6 +2890,21 @@ body[data-theme=dark] .bs-review .bs-kind-margin,html[data-theme=dark] .bs-revie
 :is(#dxSignals,#localAnswer) .rw-root .rw-evidence{background:transparent;color:inherit;border:0;padding:0;margin:8px 0 0;overflow-wrap:anywhere}
 :is(#dxSignals,#localAnswer) .rw-root .rw-evidence summary{color:var(--rw-acc);font:600 14px/1.5 system-ui;cursor:pointer;padding:6px 0}
 
+.bs-review .bm-bar{--bm-bg:#fff;--bm-fg:#1f2937;--bm-mute:#475569;--bm-line:#d8dee6;--bm-on:#1e40af;--bm-onfg:#fff;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;padding:6px;border:1px solid var(--bm-line);border-radius:10px;background:#f7f9fb}
+.bs-review .bm-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border:1px solid var(--bm-line);border-radius:999px;background:var(--bm-bg);color:var(--bm-fg);font:500 13px/1.3 system-ui;cursor:pointer;transition:background .15s,border-color .15s}
+.bs-review .bm-btn:hover{border-color:var(--bm-on)}
+.bs-review .bm-btn:focus-visible{outline:2px solid var(--bm-on);outline-offset:2px}
+.bs-review .bm-count{min-width:20px;padding:1px 6px;border-radius:999px;background:rgba(100,116,139,.14);color:var(--bm-mute);font-size:12px;text-align:center;font-variant-numeric:tabular-nums}
+.bs-review .bm-on{background:var(--bm-on);border-color:var(--bm-on);color:var(--bm-onfg)}
+.bs-review .bm-on .bm-count{background:rgba(255,255,255,.22);color:var(--bm-onfg)}
+.bs-review .bm-billing:not(.bm-on){border-left:3px solid #d97706}
+.bs-review .bm-overbilled:not(.bm-on){border-left:3px solid #7c3aed}
+.bs-review .bm-cost:not(.bm-on){border-left:3px solid #dc2626}
+.bs-review .bm-unresolved:not(.bm-on){border-left:3px solid #64748b}
+html[data-theme=dark] .bs-review .bm-bar,body[data-theme=dark] .bs-review .bm-bar{--bm-bg:#1b2230;--bm-fg:#e5e7eb;--bm-mute:#c2cede;--bm-line:#334155;--bm-on:#275bc2;background:#141a24}
+
+@media (prefers-reduced-motion:reduce){.bs-review .bm-btn{transition:none}}
+
 
 .bl-bridge{--bl-fg:#1f2933;--bl-mute:#5b6775;--bl-track:#e6e9ee;--bl-c:#3d5a80;--bl-n:#2a9d8f;margin:0;padding:0;min-width:0;max-width:100%;color:var(--bl-fg);font:13px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 html[data-theme=dark] .bl-bridge{--bl-fg:#e4e8ee;--bl-mute:#9aa5b1;--bl-track:#2b323b;--bl-c:#7fa7d9;--bl-n:#5fd0c1}
@@ -31396,7 +31411,7 @@ function billingReview(records,block,hasOrders,hasInvoices){
    why:r.reason+'.'+(r.total>12?' First 12 source rows shown.':''),records:r.records,
    next:'Check account, order and document IDs against the original records. No difference calculated.'});
  }
- return {leads:[...differences.slice(0,20),...exceptions.slice(0,20)],differences,balances,exceptions,blocked:'',aligned:balances.length,unmatched:issues.length};
+ return {leads:[...differences,...exceptions],differences,balances,exceptions,blocked:'',aligned:balances.length,unmatched:issues.length};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={reconcileBilling,billingSchema,billingRecord,billingReview};
 
@@ -31601,18 +31616,19 @@ function financialSignals(rows) {
  for(const r of rows){
   const a=parse(r.first), b=parse(r.second);
   if(a===null||b===null||!/^[A-Z]{3}$/.test(r.currency)||/^(?:XXX|NAN|TBD|UNK)$/.test(r.currency))continue;
-  const gap=r.billing?a-b:b-a;
+  const above=r.billing&&b>a;
+  const gap=r.billing&&!above?a-b:b-a;
   if(gap<=0n)continue;
   const price=n=>show(r.currency,n);
-  out.push({kind:'margin',check:r.billing?'billing':'cost',records:[r.proof],
+  out.push({kind:'margin',check:above?'overbilled':r.billing?'billing':'cost',records:[r.proof],
    title:r.billing?'Check the final bill for '+r.id:'Recorded cost exceeds revenue for '+r.id,
-   metric:price(gap)+(r.billing?' billing gap':' cost gap'),
+   metric:price(gap)+(above?' above contract':r.billing?' billing gap':' cost gap'),
    why:r.billing?'The completed order lists '+price(a)+' contracted and '+price(b)+' billed.':
     'The completed sale records '+price(a)+' in revenue and '+price(b)+' in cost.',
-   next:r.billing?'Check credits, taxes, amendments and staged invoices before treating the difference as collectible.':
+   next:above?'Check agreed additions, fees, taxes and credits with the account owner before acting.':r.billing?'Check credits, taxes, amendments and staged invoices before treating the difference as collectible.':
     'Check returns, cost allocation and one-time charges before reviewing price or delivery costs.'});
  }
- return ['billing','cost'].flatMap(type=>out.filter(item=>item.check===type).slice(0,20));
+ return out;
 }
 
 function businessSignals(files) {
@@ -31721,6 +31737,7 @@ function businessSignals(files) {
   support.billing||=!!(review.differences.length+review.aligned);
   items.push(...review.leads);
  }
+ support.overbilled=support.billing;
  return {total:tables.length,matched,checked,skipped,support,items,review};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={businessSignals};
@@ -31768,6 +31785,26 @@ const reworkIntent=(part)=>{
   return rules.some(r=>r.test(s));
 };
   
+function directionalBilling(part) {
+  if (typeof part !== 'string') return null;
+  const s = part.toLowerCase().trim().replace(/\s+/g, ' ').replace(/[?.!]+$/, '').trim();
+  if (!s || /[,;:?!.]|\b(?:and|but|then|also)\b/.test(s)) return null;
+  const K = '(?:the )?(?:contract|contracted|agreed|agreement)';
+  const D = '(?:orders|invoices)';
+  const OVER = new RegExp('^(?:did we overbill(?: any ' + D + ')?|which ' + D + ' (?:were|are) overbilled|overbilled ' + D +
+    '|' + D + ' (?:billed )?(?:above|over) ' + K + '|which ' + D + ' (?:were|are) billed (?:more than|above|over) ' + K +
+    '|where did we bill (?:more than|above) ' + K + ')$');
+  const UNDER = new RegExp('^(?:did we underbill(?: any ' + D + ')?|which ' + D + ' (?:were|are) underbilled|underbilled ' + D +
+    '|' + D + ' (?:billed )?(?:below|under) ' + K + '|which ' + D + ' (?:were|are) billed (?:less than|below|under) ' + K +
+    '|where did we bill less than ' + K + '|billing gaps?)$');
+  const BOTH = new RegExp('^(?:billing (?:differences|discrepancies|variances|mismatches)|' + D +
+    ' billed (?:differently from|off) ' + K + ')$');
+  if (OVER.test(s)) return 'overbilled';
+  if (UNDER.test(s)) return 'billing';
+  if (BOTH.test(s)) return 'both';
+  return null;
+}
+
 // Require the entire request to match. Do not drop qualifiers, projects,
 // dates or extra operations. A scoped request without context fails closed.
 function businessQuestion(question){
@@ -31780,11 +31817,14 @@ function businessQuestion(question){
  for(let part of q.split(/(?:,\s*(?:and )?| and | & )/)){
   part=part.replace(/^(?:please )?(?:(?:show|find|list|review|identify|check|flag)(?: me)?(?: for)?|are there(?: any)?|where (?:is|are) there) (?:the |any )?/,'');
   const billing=billingIntent(part);
+  const direction=directionalBilling(part);
   if(billing)kinds.push(billing);
-  else if(/^(?:business signals|operational review)$/.test(part))kinds.push('work','process','billing','cost');
+  else if(direction==='both')kinds.push('billing','overbilled');
+  else if(direction)kinds.push(direction);
+  else if(/^(?:business signals|operational review)$/.test(part))kinds.push('work','process','billing','overbilled','cost');
   else if(/^(?:(?:overlapping|duplicate|duplicated|parallel) (?:work|assignments|effort|deliverables)|which teams (?:are working|work) on the same deliverable|where (?:is work overlapping|are teams duplicating work))$/.test(part))kinds.push('work');
   else if(reworkIntent(part)||/^(?:(?:repeated |recorded )?rework(?: events)?|which steps (?:have|show) repeated rework|where (?:are we repeating work|do we see rework))$/.test(part))kinds.push('process');
-  else if(/^(?:billing (?:gaps?|differences)|underbilled orders|which orders (?:were|are) (?:underbilled|billed below contract)|where (?:are we|did we) (?:underbill|underbilling))$/.test(part))kinds.push('billing');
+  else if(/^where (?:are we|did we) (?:underbill|underbilling)$/.test(part))kinds.push('billing');
   else if(/^(?:negative margins?|orders (?:sold )?below cost|which orders (?:are |were )?(?:sold below cost|have negative margins?)|where (?:do|did) costs exceed revenue)$/.test(part))kinds.push('cost');
   else return null;
  }
@@ -31793,7 +31833,7 @@ function businessQuestion(question){
 
 function businessAnswer(q,files){
  const model=businessSignals(files),review=model.review;
- const labels={work:'Overlapping assignments',process:'Repeated rework',billing:'Billing gaps',cost:'Cost above revenue'};
+ const labels={work:'Overlapping assignments',process:'Repeated rework',billing:'Billing gaps',overbilled:'Above contract',cost:'Cost above revenue'};
  const rows=[],summary=[],shown=new Set();
  let reviewNote='';
  const names={ambiguous:'Unresolved records',balance:'Invoice reconciliation',exceptions:'Billing exceptions',missingInvoices:'Orders without invoices',missingContracts:'Invoices without orders'};
@@ -31804,12 +31844,11 @@ function businessAnswer(q,files){
    const all=[...review.differences,...review.exceptions];
    leads=type==='balance'?[...all,...review.balances]:type==='exceptions'?all:review.exceptions.filter(r=>r.check===type);
    summary.push(names[type]+' · '+(type==='balance'?review.aligned+' agree, '+review.differences.length+' differ, '+review.exceptions.length+' unresolved':leads.length));
-   if(leads.length>20)reviewNote='First 20 results per check shown. Narrow the file selection to inspect others.';
-   leads=leads.slice(0,20);
+
   }else{
    leads=model.items.filter(item=>(item.check||item.kind)===type);
    summary.push(labels[type]+' · '+(model.support[type]?leads.length:'missing qualifying data'));
-   if(type==='billing'&&(review.started||review.blocked)){
+   if((type==='billing'||type==='overbilled')&&(review.started||review.blocked)){
     if(!review.ready)reviewNote=review.blocked||'Select both orders and invoices to check separate exports.';
     else if(review.unmatched)reviewNote=review.unmatched+' orders could not be compared. Ask for billing exceptions.';
    }
@@ -31824,7 +31863,7 @@ function businessAnswer(q,files){
   }
  }
  return {title:summary.join('  /  '),rows,
-  next:(reviewNote?reviewNote+' ':'')+(model.checked?model.checked+' of '+model.total+' tables checked. Excluded rows in checked tables · '+model.skipped+'. Up to 20 leads per check. Confirm scope and adjustments before acting.':
+  next:(reviewNote?reviewNote+' ':'')+(model.checked?model.checked+' of '+model.total+' tables checked. Excluded rows in checked tables · '+model.skipped+'. Work overlaps and rework show up to 20 leads each. Confirm scope and adjustments before acting.':
    'Select complete CSV or TSV work assignments, process events or completed orders with matching columns. See the guide for required fields.'),
   businessBinding:workspaceBinding(files)};
 }
@@ -31848,6 +31887,36 @@ function billingBridge(data, h) {
     `<span class="bl-op">\u2212</span> <span class="bl-term"><b>${t(data.credits)}</b> ${t('credits')}</span></p></figure>`;
 }
 
+
+function billingBucket(item){
+ return ['billing','overbilled','cost'].includes(item.check)?item.check:'unresolved';
+}
+function visibleSignal(item,filter,money){
+ return filter==='all'||(item.kind===filter&&(filter!=='margin'||!money||money==='all'||billingBucket(item)===money));
+}
+function billingFilterBar(items, selected, esc) {
+  const list = Array.isArray(items) ? items : [];
+  const counts = { billing: 0, overbilled: 0, cost: 0, unresolved: 0 };
+  let total = 0;
+  for (const it of list) {
+    if (!it || it.kind !== 'margin') continue;
+    const k = billingBucket(it);
+    counts[k]++;
+    total++;
+  }
+  if (!total || Object.values(counts).filter(Boolean).length<2) return '';
+  const labels = { all: 'All', billing: 'Below contract', overbilled: 'Above contract', cost: 'Cost over revenue', unresolved: 'Unresolved' };
+  const sel = labels[selected] ? selected : 'all';
+  const btn = (k, n) => {
+    const on = k === sel;
+    return `<button type="button" class="bm-btn bm-${k}${on ? ' bm-on' : ''}" data-own="dxBsMoney:${esc(k)}" aria-pressed="${on}"><span class="bm-label">${esc(labels[k])}</span><span class="bm-count" aria-label="${esc(n + ' items')}">${esc(String(n))}</span></button>`;
+  };
+  let html = btn('all', total);
+  for (const k of ['billing', 'overbilled', 'cost', 'unresolved']) {
+    if (counts[k]) html += btn(k, counts[k]);
+  }
+  return `<div class="bm-bar" role="group" aria-label="Filter financial results">${html}</div>`;
+}
 
 // Both Ask and Explorer use the same evidence indexes. Page controls carry
 // only numeric positions. File names and reason labels never enter actions.
@@ -31889,7 +31958,7 @@ function reworkChart(a, index, context, h, selected='all', page=0, offset=0, ope
 }
 
 function filterRework(key) {
- const m=/^(ask|dx)-(0|[1-9]\d{0,2})-(all|0|[1-9]\d{0,4})-(0|[1-9]\d{0,4})-(0|[1-9]\d{0,4})$/.exec(key);
+ const m=/^(ask|dx)-(0|[1-9]\d{0,4})-(all|0|[1-9]\d{0,4})-(0|[1-9]\d{0,4})-(0|[1-9]\d{0,4})$/.exec(key);
  if(!m||session)return;
  const [,context,i,selected]=m, page=+m[4], offset=+m[5];
  const el=one('rw-'+context+'-'+i);
@@ -31943,7 +32012,8 @@ function businessSignalsView(model, h) {
     if (counts[item.kind] !== undefined) counts[item.kind] += 1;
   });
 
-  const visible = filter === 'all' ? indexed : indexed.filter(({ item }) => item.kind === filter);
+  const money=filter==='margin'?m.money||'all':'all';
+  const visible = indexed.filter(({ item }) => visibleSignal(item,filter,money));
   const maxOffset = visible.length ? Math.floor((visible.length - 1) / pageSize) * pageSize : 0;
   let offset = num(m.offset);
   offset = Math.min(offset - (offset % pageSize), maxOffset);
@@ -31957,7 +32027,7 @@ function businessSignalsView(model, h) {
 
   const header =
     `<details class="bs-coverage"><summary>${fmt(checked)} of ${fmt(total)} ${total===1?"table":"tables"} checked · ${fmt(skipped)} ${skipped===1?"row":"rows"} excluded</summary>` +
-    '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 differences and 20 exceptions per comparison. Confirm with the people responsible before acting.</p></details>';
+    '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 work overlaps and 20 rework steps are shown. Financial results include every eligible difference and unresolved order from the checked tables. Confirm with the people responsible before acting.</p></details>';
   const review=m.review;
   const ledger=review?.started?'<p class="bs-coverage">'+esc(review.ready?
     review.aligned+' orders agree · '+review.differences.length+' differ · '+review.unmatched+' unresolved. Based on selected invoices and credits only.':
@@ -32011,7 +32081,7 @@ function businessSignalsView(model, h) {
       `</nav>`;
   }
 
-  return `<section class="bs-review" aria-label="${esc('Business signals')}">${header}${ledger}${filters}${list}${pager}</section>`;
+  return `<section class="bs-review" aria-label="${esc('Business signals')}">${header}${ledger}${filters}${filter==='margin'?billingFilterBar(items,money,esc):''}${list}${pager}</section>`;
 }
 
 
@@ -32028,9 +32098,9 @@ function businessSignalAction(what,key){
  if(!model.matched)return;
  const current=box.signalView||{filter:'all',offset:0};
  const allowed=['all','work','process','margin'];
- const visible=model.items.map((item,i)=>({item,i})).filter(x=>current.filter==='all'||x.item.kind===current.filter);
+ const visible=model.items.map((item,i)=>({item,i})).filter(x=>visibleSignal(x.item,current.filter,current.money));
  if(what==='dxBsProof'){
-  const m=/^(0|[1-9]\d{0,2})-(0|[1-9]\d{0,4})$/.exec(key);
+  const m=/^(0|[1-9]\d{0,4})-(0|[1-9]\d{0,4})$/.exec(key);
   if(!m)return;
   const row=visible.slice(current.offset,current.offset+6).find(x=>x.i===Number(m[1]))?.item.records[Number(m[2])];
   const file=row&&files.find(f=>f.id===row.fileId);
@@ -32038,10 +32108,12 @@ function businessSignalAction(what,key){
   return openFile(file,{id:file.id,start:row.start,end:row.end,row:row.row,column:'Source record'},null,new Set(studyIds));
  }
  if(what==='dxBsFilter'&&allowed.includes(key))box.signalView={filter:key,offset:0};
- else if(what==='dxBsPage'&&/^\d{1,3}$/.test(key)&&+key%6===0&&+key<visible.length)box.signalView={filter:current.filter,offset:+key};
+ else if(what==='dxBsMoney'&&current.filter==='margin'&&['all','billing','overbilled','cost','unresolved'].includes(key)&&
+    box.querySelector('[data-own="dxBsMoney:'+key+'"]'))box.signalView={filter:'margin',money:key,offset:0};
+ else if(what==='dxBsPage'&&/^\d{1,5}$/.test(key)&&+key%6===0&&+key<visible.length)box.signalView={...current,offset:+key};
  else return;
  box.innerHTML=businessSignalsView({...model,...box.signalView},h);
- const focus=box.querySelector('.bs-filter.is-active')||box;
+ const focus=box.querySelector('.bm-on')||box.querySelector('.bs-filter.is-active')||box;
  focus.focus({preventScroll:true});focus.scrollIntoView({block:'nearest'});
 }
 
@@ -36639,7 +36711,7 @@ function results(){
 function directoryAction(what,key,x,action=''){
  if(!items.length||!active())return;
  const model=directoryData(),n=directoryCurrent();
- if(['dxBsFilter','dxBsProof','dxBsPage'].includes(what))return businessSignalAction(what,key);
+ if(['dxBsFilter','dxBsProof','dxBsPage','dxBsMoney'].includes(what))return businessSignalAction(what,key);
  if(what==='dxCheckLinks')return inspectSelectionLinks();
  if(what==='dxCompareFolder'){directoryCompareOpen();return}
  if(what==='dxReviewPage'){
@@ -42355,7 +42427,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'recorded-rework-144';
+  const expectedRelease = 'billing-direction-145';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

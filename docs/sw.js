@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'recorded-rework-144';
+const RELEASE = 'billing-direction-145';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
