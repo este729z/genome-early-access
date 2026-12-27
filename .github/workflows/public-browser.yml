@@ -42,7 +42,7 @@ jobs:
              const row=p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first();if((await row.getAttribute('aria-pressed'))!=='true')await row.click();
             }
             
-            await p.click('[data-own="dxPilot"]');await snap();await p.evaluate(()=>location.hash='mine-explore');await snap();
+            if(!await p.locator('#dxQuestion').isVisible())await p.click('[data-own="dxStudy"]');await snap();
             const form=p.locator('#dxAskSelected');
             await p.locator('#dxQuestion').fill('What AI solutions could we build with our data?');
             await form.locator('button[type="submit"]').click();await snap();
