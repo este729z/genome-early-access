@@ -25,21 +25,18 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const fs=await import('node:fs/promises');
+            await fs.mkdir('Orders/Orders',{recursive:true});
+            await fs.writeFile('Orders/invoice.csv','item,amount\ndesk,90');
+            await fs.writeFile('Orders/Orders/invoice.csv','item,amount\nlamp,18');
+            let loaded=false;
+            for(let i=0;i<12;i++){
+              const response=await p.goto(base+'?v=988c1fc-'+i+'#mine');
+              if(response?.ok()&&(await response.text()).includes("panel('moveimpact'")){loaded=true;break}
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
-            const files=[['status.txt','Check ./invoice.csv for amounts.'],['invoice.csv','Item,Cost\nService,350\n']];
-            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
+            assert.ok(loaded);
+            await p.setInputFiles('#dirs',process.cwd()+'/Orders');
             await p.waitForTimeout(1400);await p.goto(base+'#mine-investigations');await snap();
             const all=p.locator('[data-own^="useWorkspace:"]:visible').first();
             if(await all.count())await all.click();await snap();
@@ -50,14 +47,13 @@ jobs:
             console.log('Available',await p.locator('#bizImpact').innerText({timeout:2500}).catch(()=>p.locator('main').innerText().then(s=>s.slice(0,850))));
             await p.locator('[data-own*=":start:"][data-own^="bizImpact:"]').click();
             await p.getByRole('button',{name:'Preview a folder move'}).click();
-            await p.fill('#relDestination','Archive');
-            await p.getByRole('button',{name:'Preview changes',exact:true}).click();
-            const preview=p.locator('#relOutcome');
-            assert.match(await preview.innerText(),/2 moves in 1 batch/);
-            await preview.getByRole('button',{name:/In move order/}).click();
-            assert.match(await preview.innerText(),/Archive\/invoice.csv/);
             await p.fill('#relDestination','.');
             await p.getByRole('button',{name:'Preview changes',exact:true}).click();
-            assert.match(await preview.innerText(),/2 paths/);assert.deepEqual(errors,[]);
+            const preview=p.locator('#relOutcome');
+            console.log('Plan',await preview.innerText());
+            assert.match(await preview.innerText(),/2 moves in 2 batches/);
+            await preview.getByRole('button',{name:/In move order/}).click();
+            await preview.getByText('Batch 2 of 2',{exact:true}).waitFor();
+            assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
