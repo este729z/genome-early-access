@@ -2616,6 +2616,11 @@ button.gsx-src:focus-visible { outline: 2px solid var(--gsx-teal); outline-offse
  .ga .ga-widget .ga-ring,.ga .ga-widget [data-plot=pie] svg{max-width:165px}
 }
 
+.ga .ga-widget[data-widget="demo-trend"] .ga-bars button{grid-template-columns:minmax(0,1fr);gap:2px}
+.ga .ga-widget[data-widget="demo-trend"] .ga-bars button span{white-space:normal;overflow-wrap:anywhere}
+.ga .ga-widget[data-widget="demo-trend"] .ga-bars button b{padding-inline-start:13px}
+.ga .ga-widget[data-widget="demo-trend"] .ga-bars button small{min-width:0;margin-inline-start:.7em;color:var(--m)}
+
 .pilot{color:var(--ink);background:var(--surface);padding:18px;min-width:0;border:1px solid var(--line);border-radius:10px}
 .pilot>details{border:0;border-top:1px solid var(--line);padding:12px 0;background:transparent}
 .pilot summary{cursor:pointer;font-weight:650;color:var(--ink);padding:5px 0}
@@ -7869,8 +7874,8 @@ const GenomeCharts=(()=>{
   }).join('');
   return '<div class="ga-ring"><svg viewBox="0 0 140 140" aria-hidden="true"><g transform="rotate(-90 70 70)" fill="none" stroke-width="15"><circle cx="70" cy="70" r="57" stroke="#244650"/>'+arcs+'</g></svg><span><b>'+esc(label)+'</b>'+esc(unit)+'</span></div>';
  }
- function bars(parts,format,action,detail){
-  const max=Math.max(1,...parts.map(x=>x.value));
+ function bars(parts,format,action,detail,total){
+  const max=total||Math.max(1,...parts.map(x=>x.value));
   return '<div class="ga-bars">'+parts.map((p,i)=>'<button type="button" '+action(p,i)+'><span><i style="background:'+colors[i%8]+'"></i>'+esc(p.name)+'</span><b>'+esc(format(p.value))+(detail?'<small>'+esc(detail(p))+'</small>':'')+'</b><em><i style="width:'+100*p.value/max+'%;background:'+colors[i%8]+'"></i></em></button>').join('')+'</div>';
  }
  // Only presentation preferences survive a redraw. File names and values stay in the current view.
@@ -7907,7 +7912,7 @@ const GenomeCharts=(()=>{
   const sum=parts.reduce((n,p)=>n+p.value,0);
   const validTotal=Number.isFinite(sum)&&sum>0&&parts.every(p=>Number.isFinite(p.value)&&p.value>=0);
   const share=v=>{if(v<=0)return '0%';const pct=100*v/sum;if(pct<0.1)return '<0.1%';if(v<sum&&pct>=99.95)return '>99.9%';return pct.toFixed(1)+'%';};
-  const legend=bars(parts,format,action,validTotal?p=>share(p.value):null);
+  const legend=bars(parts,format,action,validTotal?p=>share(p.value):null,validTotal?sum:null);
   if(!sum)return legend;
   let degrees=0;
   const slices=parts.map((p,i)=>{
@@ -37841,7 +37846,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'storage-comparisons-1';
+  const expectedRelease = 'storage-comparisons-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

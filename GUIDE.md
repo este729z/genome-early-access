@@ -402,3 +402,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Decision timelines.** Ask keeps reported dates beside unrelated questions. If the passages give competing approval dates, review the cited sentences before choosing an interval.
 
 **Reading storage charts.** In the demo, the trend legend pairs the latest size with its change since the selected month. The composition legend shows each category’s size and share of the chart total. Select a department to see its sources.
+
+Composition bar lengths use the same total as the percentages, so a half-width bar represents half of the plotted storage or file count.
