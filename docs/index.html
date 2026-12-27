@@ -8312,6 +8312,11 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 #replayWelcome details{color:inherit;background:transparent}
 #replayWelcome summary{color:inherit}
 
+.rp-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.8rem;margin-block:.75rem}
+.rp-pair dt{font-size:.85rem;font-weight:500}
+.rp-pair dd{margin:.2rem 0;font-weight:600;overflow-wrap:anywhere}
+.rp-pair details{font-size:.88rem;font-weight:400}
+
 .rc159{--rc-line:color-mix(in srgb,currentColor 18%,transparent);--rc-soft:color-mix(in srgb,currentColor 6%,transparent);--rc-acc:var(--accent,#3b6fd8);color:inherit;font:inherit;display:grid;gap:.9rem;padding:1rem;border:1px solid var(--rc-line);border-radius:12px;background:var(--surface,transparent);min-width:0}
 .rc159 *{box-sizing:border-box}
 .rc159 h3,.rc159 h4,.rc159 p,.rc159 dl,.rc159 ul{margin:0}
@@ -21490,11 +21495,11 @@ function updateNext(){
  if(items.length&&!inspector&&!session&&!studyIds.size&&!personalQuestion){
   const tables=items.filter(f=>/\.(csv|tsv)$/i.test(f.file?.name||''));
   if(tables.length){
-   const replayCount=replayOffer(tables);
+   const {count:replayCount,files:pair}=replayPair(tables);
    if(replayCount){
-    panel.replay=workspaceBinding(tables);panel.hidden=false;
+    panel.replay=workspaceBinding(pair);panel.hidden=false;
     panel.innerHTML=(result&&['conflicts','sensitive'].includes(key)?nextFinding(result,h,button):'')+
-     '<article class="gn gn-finding"><p class="gn-kicker">GENOME AI Replay · '+replayCount+' matched tickets</p><h2 class="gn-title">Could AI reduce ticket misrouting?</h2><p class="gn-lede">Compare suggested routes with past decisions and independent reviews, entirely in this tab.</p><div class="gn-actions">'+button('dxReplayStart','Test ticket routing in AI Studio','primary')+'</div></article>';
+     '<article class="gn gn-finding"><p class="gn-kicker">GENOME AI Replay · '+replayCount+' matched tickets</p><h2 class="gn-title">Could AI reduce ticket misrouting?</h2><p class="gn-lede">Compare suggested routes with past decisions and independent reviews, entirely in this tab.</p>'+pairLabels(pair)+'<div class="gn-actions">'+button('dxReplayStart','Test ticket routing in AI Studio','primary')+'</div></article>';
     return;
    }
    const review=businessSignals(tables),lead=review.items[0];
@@ -33601,8 +33606,10 @@ function opportunityDiscovery(audit,refs){
   candidates.push(item);
  }
  for(const table of tables){tableApplications(table,add);pairApplication(table,add);mediaAndAnswers(table,add)}
- if(files.length===2&&files.length===audit.rows.length&&tables.length===2){
-  const intake=tickets(files,audit.restricted);
+ const identify=node?require('./ticket-sources.js').ticketSourcePair:ticketSourcePair;
+ const ticketFiles=tables.length>=2?identify(audit.rows.map(r=>r.file),audit.restricted).files:null;
+ if(ticketFiles&&ticketFiles.every(f=>tables.some(t=>t.file===f))){
+  const intake=tickets(ticketFiles,audit.restricted);
   if(intake.rows?.length){
    const rows=intake.rows,routes=new Set(rows.map(r=>r.actual.toLowerCase())),changed=rows.filter(r=>r.human.toLowerCase()!==r.actual.toLowerCase());
    const hours=rows.reduce((n,r)=>n+r.minutes,0)/6000;
@@ -33634,6 +33641,88 @@ function opportunityDiscovery(audit,refs){
  return {rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess,derivePairs,seriesExceptions,textPairProfile};
+
+// Same complete-file checks as desktop Replay. Keep the cache tied to the selected File object.
+const ticketSourceCheck=(()=>{
+// Local preflight only. Absence of a pattern is not approval to use the data.
+const limit = 600_000;
+const blocked = "This export may contain sensitive data or a sharing restriction. Use a redacted, authorized export with pseudonyms.";
+const invalid = "Choose a complete UTF-8 export within the file size limit.";
+
+function hasCard(text) {
+  for (const match of text.matchAll(/\b\d(?:[ -]?\d){12,18}\b/g)) {
+    const digits = match[0].replace(/\D/g, "");
+    let total = 0;
+    for (let i = 0; i < digits.length; i++) {
+      let digit = digits.charCodeAt(digits.length - 1 - i) - 48;
+      if (i % 2) {
+        digit *= 2;
+        if (digit > 9) digit -= 9;
+      }
+      total += digit;
+    }
+    if (total % 10 === 0) return true;
+  }
+  return false;
+}
+
+function flagged(value, filename) {
+  if (filename && /(?:^|[^\p{L}\p{N}])(?:private|secrets?|credentials?|passwords?|pii)(?![\p{L}\p{N}])/iu.test(value)) return true;
+  // Anchor email matching on @ so a long punctuation-heavy local part is
+  // never rescanned from every word boundary in a large ticket export.
+  return /[\w.+-]@[\w-]+\.[\w.-]*\w/.test(value)
+    || /\b(?:password|passwd|pwd|api[_ -]?key|secret|token|authorization)\s*[:=]\s*\S/i.test(value)
+    || /-----BEGIN [A-Z ]*PRIVATE KEY-----/i.test(value)
+    || /\b\d{3}-\d{2}-\d{4}\b/.test(value)
+    || /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b/i.test(value)
+    || /\b(?:confidential|privileged|strictly restricted|do not (?:distribute|share)|internal (?:use )?only|not for (?:external )?distribution)\b/i.test(value)
+    || /(?:^|[^\p{L}\p{N}])(?:restricted|confidential|privileged|do[\s_-]+not[\s_-]+(?:distribute|share)|internal[\s_-]+(?:use[\s_-]+)?only|not[\s_-]+for[\s_-]+(?:external[\s_-]+)?distribution)(?![\p{L}\p{N}])/iu.test(value)
+    || hasCard(value);
+}
+
+function blockedReason(name, text) {
+  if (typeof name !== "string" || !name || name.length > 4096 ||
+      typeof text !== "string" || !text || text.length > limit || text.includes("\0")) return invalid;
+  for (const [source, filename] of [[name, true], [text, false]]) {
+    const clean = source.normalize("NFKC").replace(/[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu, "");
+    if (clean.length > limit) return invalid;
+    if (flagged(clean, filename) || (source !== clean && flagged(source, filename))) return blocked;
+  }
+  return null;
+}
+
+ const marks=new WeakMap();
+ return f=>{
+  const name=f.path||f.file?.name||'';
+  const seen=marks.get(f);
+  if(seen&&seen.text===f.text&&seen.name===name)return seen.denied;
+  const denied=!!blockedReason(name,f.text);
+  marks.set(f,{text:f.text,name,denied});
+  return denied;
+ };
+})();
+
+function ticketSourcePair(files,restricted){
+ const parse=typeof module!=='undefined'&&module.exports?require('./table-rows.js').tableRows:tableRows;
+ const roles=[[],[]];
+ for(const f of files){
+  const name=f.file?.name;
+  if(!name||!/[.][ct]sv$/i.test(name)||restricted.has(f.id)||f.spans?.length||
+     typeof f.text!=='string'||f.searchText!=null&&f.searchText!==f.text)continue;
+  const text=f.text.slice(0,4096);
+  const head=parse(text,/\.tsv$/i.test(name)?'\t':',',text.length!==f.text.length).next().value?.cells;
+  if(!Array.isArray(head))continue;
+  const keys=new Set(head.map(x=>x.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ')));
+  if(!keys.has('ticket id'))continue;
+  if(keys.has('initial subject')&&keys.has('incident id'))roles[0].push(f);
+  if(keys.has('verified route')&&keys.has('human route'))roles[1].push(f);
+ }
+ if(roles.some(a=>a.length>1))return {error:'Several ticket exports match. In Explorer, select one intake file and its corresponding outcomes file.'};
+ const [a,b]=roles.map(x=>x[0]);
+ if(!a||!b||a.id===b.id)return {error:'Choose one intake file and one reviewed outcomes file.'};
+ return {files:[a,b]};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={ticketSourceCheck,ticketSourcePair};
 
 // Learn one conservative routing rule per word from earlier, verified cases only.
 // Keep provenance by index, never pass the outcomes table to the prediction step.
@@ -33704,6 +33793,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={fitRoutingRules,r
 // Only frozen intake subjects cross the inference boundary. Outcome records stay with the evaluator.
 function replayTickets(files,restricted){
  const parse=typeof module!=='undefined'&&module.exports?require('./table-rows.js').tableRows:tableRows;
+ const denied=typeof module!=='undefined'&&module.exports?require('./ticket-sources.js').ticketSourceCheck:ticketSourceCheck;
  const input=['ticket id','incident id','captured at','initial subject'];
  const truth=['ticket id','routed at','agent','human route','verified at','verified by','verified route','manual minutes'];
  const fail=error=>({error});
@@ -33720,7 +33810,7 @@ function replayTickets(files,restricted){
  for(const f of files){
   const name=f.file?.name??'',text=f.text;
   if(!/\.[ct]sv$/i.test(name)||f.coverage!=='full'||f.cut||typeof text!=='string'||text.length>600000||
-    f.spans?.length||(f.searchText!=null&&f.searchText!==text)||restricted.has(f.id))
+    f.spans?.length||(f.searchText!=null&&f.searchText!==text)||restricted.has(f.id)||denied(f))
    return fail('Use complete, unrestricted CSV or TSV exports. Remove sensitive data at the source before replaying.');
   const it=parse(text,/\.tsv$/i.test(name)?'\t':',',false,true);
   const head=it.next(),keys=head.value?.cells?.map(norm);
@@ -35180,25 +35270,32 @@ ${x.ruleCost?.qualityWorse?'<p>The rule introduced more mistakes than it correct
 }
 
 
-function replayOffer(files){
- if(!dateIndex||files.length!==2||!files.every(f=>/\.[ct]sv$/i.test(f.file?.name||'')))return null;
- const parsed=replayTickets(files,aiRestrictedIds(files));
- return parsed.rows?.length||null;
+function replayPair(files){
+ if(!dateIndex||files.length<2)return {};
+ const denied=aiRestrictedIds(files),choice=ticketSourcePair(files,denied);
+ if(!choice.files)return choice;
+ const parsed=replayTickets(choice.files,denied);
+ return parsed.error?{error:parsed.error}:{files:choice.files,count:parsed.rows.length};
+}
+function replayOffer(files){return replayPair(files).count||null}
+function pairLabels(pair){
+ return '<dl class="rp-pair">'+pair.map((f,i)=>'<div><dt>'+(i?'Reviewed outcomes':'Original intake')+'</dt><dd><bdi>'+h(f.file.name)+'</bdi>'+
+  (f.path&&f.path!==f.file.name?'<details><summary>Location</summary><bdi>'+h(f.path)+'</bdi></details>':'')+'</dd></div>').join('')+'</dl>';
 }
 
 function replayIntro(s){
- const count=replayOffer(s.files);
+ const {count,files,error}=replayPair(s.files);
  return '<details class="rp-intro" id="rpStart"'+(count?' open':'')+'><summary>GENOME AI Replay · IT ticket routing'+(count?' · '+count+' tickets':'')+'</summary>'+
-  '<p>Could a routing assistant send fewer tickets to the wrong team? Test it on past decisions before you invest.</p>'+
+  (files?pairLabels(files)+'<p>Only these two files enter this test. Other files stay in the investigation.</p>':error?'<p>'+h(error)+'</p>':'')+
   '<details'+(count?'':' open')+'><summary>Prepare two historical exports</summary>'+
   '<p>In Explorer, select only these two complete CSV or TSV files. Use the same ticket IDs. Provide one row per ticket, up to 500. Use pseudonyms for staff and one incident ID for all related copies.</p>'+
   '<strong>Original intake</strong><code>Ticket ID,Incident ID,Captured At,Initial Subject</code>'+
   '<strong>Independent outcomes</strong><code>Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes</code>'+
   '<p>Use UTC times like 2025-06-14T16:04:00Z. Capture before routing, verify later with a different reviewer. Record routing time only. Leave out personal data and later edits.</p></details>'+
   '<p>A local text classifier learns from earlier verified decisions and sees only the original subject for each test. Nothing is routed or uploaded.</p>'+
-  '<label class="rp-attest"><input id="rpConfirm" type="checkbox"> I checked that subjects are original, related tickets share an incident ID and outcomes were independently reviewed.</label>'+
+  (files?'<label class="rp-attest"><input id="rpConfirm" type="checkbox"> I checked that these files describe the same tickets, subjects are original, related tickets share an incident ID and outcomes were independently reviewed.</label>'+
   '<button type="button" class="primary" data-own="rpRun:local">Test against my historical data</button>'+
-  '<div id="rpResult" role="region" aria-label="Replay report" tabindex="-1"></div></details>';
+  '<div id="rpResult" role="region" aria-label="Replay report" tabindex="-1"></div>':'')+'</details>';
 }
 function replayScope(){
  const s=aiReview,root=one('dxAiStudio'),box=one('dxSelection');
@@ -35209,7 +35306,9 @@ function replayScope(){
 }
 function replayCurrent(){
  const s=replayScope(),run=one('rpResult')?.run;
- if(!run||s!==run.owner||!one('rpConfirm')?.checked||aiRestrictedIds(s.files).size)return null;
+ if(!run||s!==run.owner||!one('rpConfirm')?.checked)return null;
+ const current=ticketSourcePair(s.files,aiRestrictedIds(s.files)).files;
+ if(!current||run.pair.some((f,i)=>f!==current[i]))return null;
  return run;
 }
 function replayEvaluation(run,estimate){
@@ -35237,11 +35336,13 @@ function replayClick(action){
   out.run=null;
   const stop=message=>{out.textContent=message;out.focus()};
   if(!one('rpConfirm').checked)return stop('Check the source and review confirmation before running the test.');
-  const parsed=replayTickets(s.files,aiRestrictedIds(s.files));
+  const denied=aiRestrictedIds(s.files),pair=ticketSourcePair(s.files,denied).files;
+  if(!pair)return stop('The pair is no longer available. Choose both files again.');
+  const parsed=replayTickets(pair,denied);
   if(parsed.error)return stop(parsed.error);
   const r=replayExperiment(parsed.rows);
   if(r.error)return stop(r.error);
-  const run=out.run={owner:s,result:r,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
+  const run=out.run={owner:s,pair,result:r,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
   out.innerHTML='<div id="rpMetrics"></div>'+routingComparison(r.comparison,h)+
     '<details class="rp-method"><summary>How we tested · '+r.omitted.length+' excluded of '+parsed.rows.length+'</summary>'+
     '<p>Split by routing time at '+h(new Date(r.cutoff).toISOString())+' (about 60% earlier). Only labels verified before the split train the local Naive Bayes classifier. It uses subject words, with a minimum of two known matches, two earlier examples in the winning queue and a 3:1 score ratio over the next queue.</p>'+
@@ -35278,8 +35379,8 @@ function replayClick(action){
  const row=(op==='rpSkip'?run.result.omitted:(op==='rpEarly'||op==='rpVerified')?run.result.earlier:run.result.cases)[Number(value)];
  if(!row)return;
  const ref=op==='rpOutcome'||op==='rpVerified'||op==='rpSkip'&&row.reason.startsWith('Verification')?row.outcome:row.input;
- const f=s.files.find(x=>x.id===ref.id);
- if(f&&ref.start>=0&&ref.end<=f.text.length&&ref.start<ref.end)openFile(f,ref,undefined,new Set(s.files.map(x=>x.id)));
+ const f=run.pair.find(x=>x.id===ref.id);
+ if(f&&ref.start>=0&&ref.end<=f.text.length&&ref.start<ref.end)openFile(f,ref,undefined,new Set(run.pair.map(x=>x.id)));
 }
 document.addEventListener('submit',event=>{
  if(event.target.id!=='rpBudget')return;
@@ -40495,9 +40596,10 @@ function directoryAction(what,key,x,action=''){
   collapseStudy(false);directoryFocus(one('dxSelection').querySelector('.dx-study'));return;
  }
  if(what==='dxReplayStart'){
-  const tables=items.filter(f=>/\.[ct]sv$/i.test(f.file?.name||''));
-  if(session||inspector||studyIds.size||personalQuestion||!sameWorkspaceFiles(one('nextAction')?.replay,tables)||
-     !tables.every(f=>model.parentByFile.has(f.id))||!replayOffer(tables)){updateNext();return}
+  if(session||inspector||studyIds.size||personalQuestion)return;
+  const tables=replayPair(items).files;
+  if(!tables||!sameWorkspaceFiles(one('nextAction')?.replay,tables)||
+     !tables.every(f=>model.parentByFile.has(f.id))){updateNext();return}
   personalSection('explore');
   for(const f of tables)studyIds.add(f.id);
   reviewOffset=0;reviewTerm='';studyOpen=true;collapseStudy(false);
@@ -46195,7 +46297,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'routing-challenger-159';
+  const expectedRelease = 'ticket-sources-160';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
