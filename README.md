@@ -34,6 +34,8 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 ## Try your own files in a minute
 
+Open **How to judge this opportunity** in AI Studio to compare a candidate with a simpler method. Ask can flag denials and tentative dates in supported timeline questions before calculating elapsed days. Compare object listings to see which paths account for the largest share of increases or decreases. A missing key alone does not prove deletion.
+
 In **AI Replay**, run an imported ticket trial and enter your financial assumptions. Expand **Test cost and review limits** to see which changes in review time, workload or fees would erase the estimated benefit. Each limit changes one input at a time. GENOME withholds these limits if the model introduces more routing errors than it corrects. Labor capacity does not guarantee cash savings.
 
 Ask **What does “Supplier license termination” require?** using an exact phrase from your files. GENOME shows matching text and prioritizes nearby wording such as “must” or “required”. Expand the passage or open the original file to check its meaning. Ranking uses up to eight matches per file. Unread text may contain additional evidence.

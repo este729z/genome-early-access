@@ -540,6 +540,8 @@ When checking copied files against a destination folder, **Retry unreadable file
 
 ## Find a use for AI
 
+Open **How to judge this opportunity** in AI Studio to compare a candidate with a simpler method. Ask can flag denials and tentative dates in supported timeline questions before calculating elapsed days. Compare object listings to see which paths account for the largest share of increases or decreases. A missing key alone does not prove deletion.
+
 In **AI Replay**, run an imported ticket trial and enter your financial assumptions. Expand **Test cost and review limits** to see which changes in review time, workload or fees would erase the estimated benefit. Each limit changes one input at a time. GENOME withholds these limits if the model introduces more routing errors than it corrects. Labor capacity does not guarantee cash savings.
 
 In personal Ask, try **How could I use AI with these files?** GENOME matches local text and references to potential uses, ranks them by files passing each screening, and shows evidence, review steps and a way to measure results. The suggestions use local rules. They do not train a model or grant permission to use the data.
