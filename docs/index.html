@@ -2376,6 +2376,30 @@ button.gsx-src:focus-visible { outline: 2px solid var(--gsx-teal); outline-offse
 @media (max-width:480px){.plx{padding:.5rem}.plx-proj>summary{flex-direction:column;gap:.1rem}}
 
 
+.policy225{--b:#c8ccd2;--fg:#1b1f24;--mu:#596270;--w:#8a1c1c;font:14px/1.4 system-ui,sans-serif;color:var(--fg);max-width:72rem}
+.policy225 h2{font-size:1.1rem;margin:0 0 .25rem}
+.policy225 .muted{color:var(--mu);font-weight:400}
+.policy225 .note{margin:.25rem 0;padding:.4rem .6rem;border-left:4px solid var(--w);background:#fdf3f3}
+.policy225 .ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
+.policy225 input,.policy225 button,.policy225 .csv{font:inherit;min-height:2rem;padding:.2rem .6rem;border:1px solid var(--b);border-radius:4px;background:#fff;color:inherit}
+.policy225 button{cursor:pointer}
+.policy225 .src{min-height:1.75rem;padding:0 .4rem}
+.policy225 .csv{display:inline-block;margin-left:.5rem;font-size:.85rem;text-decoration:none}
+.policy225 :focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}
+.policy225 .sum{margin:.25rem 0;font-weight:600}
+.policy225 .wrap{overflow-x:auto;margin:.5rem 0}
+.policy225 table{border-collapse:collapse;width:100%;min-width:36rem}
+.policy225 caption{text-align:left;font-weight:600;padding:.25rem 0}
+.policy225 th,.policy225 td{border-bottom:1px solid var(--b);padding:.35rem .5rem;text-align:left;vertical-align:top}
+.policy225 thead th{background:#f3f4f6;font-size:.8rem}
+.policy225 tr.conf{background:#fff4f4}
+.policy225 .tag{display:inline-block;font-size:.72rem;font-weight:700;color:#fff;background:var(--w);border-radius:3px;padding:0 .3rem}
+.policy225 tr.fut{opacity:.75}
+.policy225 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:600px){.policy225{font-size:13px}.policy225 .ctl{flex-direction:column;align-items:stretch}}
+
+:root[data-theme="dark"] .policy225{--b:#444b55;--fg:#e6e8eb;--mu:#a3abb6;--w:#e06c6c}:root[data-theme="dark"] .policy225 input,:root[data-theme="dark"] .policy225 button,:root[data-theme="dark"] .policy225 .csv{background:#1e2228}:root[data-theme="dark"] .policy225 thead th{background:#262b32}:root[data-theme="dark"] .policy225 tr.conf{background:#3a2222}:root[data-theme="dark"] .policy225 .note{background:#2c1d1d}:root[data-theme="dark"] .policy225 .tag{color:#1b1f24}
+.policy225 td,.policy225 th{overflow-wrap:anywhere}.policy225 .wrap{max-height:25rem}.policy225 table{table-layout:auto}.policy225 [hidden]{display:none}
 .ga{--a:#5bf1d0;--g:#2a4753;--m:#b3cad4;--fg:#f3fcff;color:var(--fg);background:linear-gradient(122deg,#102e3b,#091c2a 75%);border:1px solid #264454;border-radius:12px;overflow:hidden;min-width:0;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;box-shadow:0 12px 30px -19px #0a263f88}
 .ga[hidden]{display:none}
 .ga button{font:inherit;color:inherit;line-height:inherit;text-align:left;min-width:0;cursor:pointer;background:transparent;border:0;box-shadow:none;border-radius:4px;transition:background .15s ease}
@@ -31755,7 +31779,7 @@ function decisionFiles(s){
 }
 function decisionView(files){
  if(!files.length||session||inspector||!dateIndex)return '';
- return '<section id="dxDecision" aria-label="Decision workspace"><div class="actions"><button class="primary" type="button" data-decision="board">Insights by role</button><button class="secondary" type="button" data-decision="life">Simulate storage changes</button></div><div data-board-output tabindex="-1" hidden></div><section class="life-lab" data-life-root tabindex="-1" hidden></section></section>'
+ return '<section id="dxDecision" aria-label="Decision workspace"><div class="actions"><button class="primary" type="button" data-decision="board">Insights by role</button><button class="secondary" type="button" data-decision="life">Simulate storage changes</button>'+(policyEligible(files)?'<button class="secondary" type="button" data-decision="policy">Review policy history</button>':'')+'</div><div data-policy-output hidden tabindex="-1"></div><div data-board-output tabindex="-1" hidden></div><section class="life-lab" data-life-root tabindex="-1" hidden></section></section>'
 }
 function decisionRisk(files,index,refs,paths,blocked,restricted,pinned,scanLimited=false){
  const capped=scanLimited||!Array.isArray(refs)||refs.length>=120||refs.some(r=>r?.kind==='reference'&&r.hits?.length>=12);
@@ -32057,6 +32081,7 @@ function decisionMount(box,files){
  root.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!root.contains(b)||!live()||b.type==='submit'&&b.closest('form'))return;
   const d=b.dataset;
+  if(d.decision==='policy'||d.record)return reviewPolicySelection(s,b);
   if(d.decision==='board')return decisionBoardOpen(s);
   if(d.decision==='life')return decisionLab(s);
   if(d.boardGo)return decisionRoute(s,d.boardGo);
@@ -32101,6 +32126,203 @@ function decisionMount(box,files){
 
 
 if(typeof module!=='undefined'&&module.exports)module.exports.decisionRisk=decisionRisk;
+
+const policyAnalysis=(()=>{
+const ts = v=>{
+ if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return NaN;
+ const n=Date.parse(v);return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===v?n:NaN;
+};
+const keyOf = r => JSON.stringify([r.subject, r.action, r.scope == null ? null : String(r.scope)]);
+const str = v => (v == null ? null : String(v));
+
+function policyTimeline(records, asOf) {
+  const cut = ts(asOf);
+  if (!Array.isArray(records) || Number.isNaN(cut)) throw new TypeError('records array and ISO asOf required');
+  const excluded = [], notes = [], byId = new Map(), counts = new Map();
+  for (const r of records) if (r && typeof r.id === 'string') counts.set(r.id, (counts.get(r.id) || 0) + 1);
+  const ex = (r, reason) => excluded.push({ id: r && r.id != null ? String(r.id) : '(missing)', sourceId: str(r && r.sourceId), reason });
+  for (const r of records) {
+    if (!r || typeof r !== 'object') { ex(r, 'not a record'); continue; }
+    if (typeof r.id !== 'string' || !r.id) { ex(r, 'missing id'); continue; }
+    if (counts.get(r.id) > 1) { ex(r, 'duplicate id; identity is ambiguous'); continue; }
+    if (typeof r.sourceId !== 'string' || !r.sourceId) { ex(r, 'no citable source'); continue; }
+    if (typeof r.subject !== 'string' || typeof r.action !== 'string') { ex(r, 'missing subject or action'); continue; }
+    if (r.effect !== 'allow' && r.effect !== 'deny') { ex(r, 'unknown effect'); continue; }
+    if (r.status !== 'approved') { ex(r, `status "${str(r.status)}" grants no authority`); continue; }
+    if (r.supersedes != null && !Array.isArray(r.supersedes)) { ex(r, 'supersedes must be an array of ids'); continue; }
+    const a = ts(r.approvedAt), f = ts(r.effectiveFrom), t = r.effectiveTo == null ? Infinity : ts(r.effectiveTo);
+    if (Number.isNaN(a)) { ex(r, 'invalid or missing approvedAt'); continue; }
+    if (Number.isNaN(f) || Number.isNaN(t) || t <= f) { ex(r, 'invalid effective window'); continue; }
+    if(f>cut){ex(r,'effective after cutoff');continue;}
+    if (a > cut) { ex(r, 'approved after decision cutoff'); continue; }
+    byId.set(r.id, { r, a, f, t });
+  }
+  const out = new Map([...byId.keys()].map(id => [id, []]));
+  for (const [id, { r }] of byId) for (const sid of r.supersedes || []) {
+    const target = byId.get(sid);
+    if (!target) notes.push(`${id} claims to supersede "${str(sid)}", which is not an eligible record; claim ignored.`);
+    else if (keyOf(target.r) !== keyOf(r)) notes.push(`${id} claims to supersede ${sid} across subject/action/scope; claim ignored.`);
+    else out.get(id).push(sid);
+  }
+  const idx = new Map(), low = new Map(), stack = [], on = new Set(), inCycle = new Set(); let n = 0;
+  const scc = v => {
+    idx.set(v, n); low.set(v, n++); stack.push(v); on.add(v);
+    for (const w of out.get(v)) {
+      if (!idx.has(w)) { scc(w); low.set(v, Math.min(low.get(v), low.get(w))); }
+      else if (on.has(w)) low.set(v, Math.min(low.get(v), idx.get(w)));
+    }
+    if (low.get(v) === idx.get(v)) {
+      const comp = []; let w;
+      do { w = stack.pop(); on.delete(w); comp.push(w); } while (w !== v);
+      if (comp.length > 1 || out.get(v).includes(v)) comp.forEach(c => inCycle.add(c));
+    }
+  };
+  for (const v of byId.keys()) if (!idx.has(v)) scc(v);
+  const supersededBy = new Map();
+  for (const [id, e] of byId) if (!inCycle.has(id) && e.f <= cut)
+    for (const sid of out.get(id)) if (!inCycle.has(sid)) supersededBy.set(sid, [...(supersededBy.get(sid) || []), id]);
+  const timeline = [...byId.values()].sort((x, y) => x.a - y.a || (x.r.id < y.r.id ? -1 : 1)).map(({ r, f, t }) => {
+    const by = (supersededBy.get(r.id) || []).sort();
+    const state = inCycle.has(r.id) ? 'cycle' : by.length ? 'superseded' : f > cut ? 'not yet effective' : t <= cut ? 'expired' : 'active';
+    return { id: r.id, sourceId: r.sourceId, subject: r.subject, action: r.action, scope: str(r.scope), effect: r.effect,
+      approvedAt: r.approvedAt, effectiveFrom: r.effectiveFrom, effectiveTo: str(r.effectiveTo), state, supersededBy: by, key: keyOf(r) };
+  });
+  const groups = new Map();
+  for (const e of timeline) groups.set(e.key, [...(groups.get(e.key) || []), e]);
+  const cite = a => a.map(e => ({ id: e.id, sourceId: e.sourceId }));
+  const decisions = [...groups.keys()].sort().map(k => {
+    const g = groups.get(k), [subject, action, scope] = JSON.parse(k), base = { subject, action, scope };
+    const cyc = g.filter(e => e.state === 'cycle'), act = g.filter(e => e.state === 'active');
+    const effects = [...new Set(act.map(e => e.effect))];
+    if (cyc.length) return { ...base, effect: null, status: 'conflict', sources: cite([...cyc, ...act]),
+      reason: `Supersession cycle among ${cyc.map(e => e.id).join(', ')}; no record in the cycle can claim authority.` };
+    if (!act.length) return { ...base, effect: null, status: 'no-active-policy', sources: [],
+      reason: 'No approved record is in effect at the cutoff; no authority is implied.' };
+    if (effects.length > 1) return { ...base, effect: null, status: 'conflict', sources: cite(act),
+      reason: 'Overlapping effective windows with conflicting effects; precedence is not inferred from approval order.' };
+    return { ...base, effect: effects[0], status: 'resolved', sources: cite(act),
+      reason: 'Approved by the cutoff, in effect at the cutoff, and not superseded.' };
+  });
+  return { asOf, decisions, timeline: timeline.map(({ key, ...e }) => e), excluded, notes };
+}
+
+function evaluate(table,asOf){
+ const {keys,rows}=table;
+ const col=name=>keys.indexOf(name);
+ const required=['policy id','subject','action','scope','effect','status','approved at','effective from'];
+ if(!required.every(k=>col(k)>=0)||rows.length>1000)return {error:'Use up to 1,000 records with Policy ID, Subject, Action, Scope, Effect, Status, Approved At and Effective From.'};
+ if(!Number.isFinite(ts(asOf)))return {error:'Choose a valid review date.'};
+ const known=new Map(),records=[];
+ for(const [i,row] of rows.entries()){
+  const get=name=>row.cells[col(name)]||'';
+  const r={id:get('policy id'),sourceId:String(i+2),subject:get('subject'),action:get('action'),scope:get('scope'),effect:get('effect').toLowerCase(),status:get('status').toLowerCase(),approvedAt:get('approved at'),effectiveFrom:get('effective from'),effectiveTo:get('effective to')||null,supersedes:get('supersedes').split(';').map(x=>x.trim()).filter(Boolean)};
+  if(!r.id||r.id.includes(';')||known.has(r.id)||!r.subject||!r.action||!r.scope||!r.status||!['allow','deny'].includes(r.effect))return {error:'Record '+(i+2)+': check the unique Policy ID, subject, action, scope, status and allow or deny effect.'};
+  if(r.status==='approved'&&(!Number.isFinite(ts(r.approvedAt))||!Number.isFinite(ts(r.effectiveFrom))||r.effectiveTo&&!(ts(r.effectiveTo)>ts(r.effectiveFrom))))return {error:'Record '+(i+2)+': use valid YYYY-MM-DD dates. Effective To must follow Effective From.'};
+  known.set(r.id,r);records.push(r);
+ }
+ for(const r of records)if(r.status==='approved'&&r.approvedAt<=asOf&&r.effectiveFrom<=asOf){
+  for(const prior of r.supersedes){
+   const p=known.get(prior);
+   if(!p||p.status!=='approved'||keyOf(r)!==keyOf(p)||p.approvedAt>asOf||p.effectiveFrom>asOf)return {error:'Record '+r.sourceId+': cannot verify the earlier policy in the same scope. Check Supersedes and the review date.'};
+  }
+ }
+ const result=policyTimeline(records,asOf);
+ const states=new Map(result.timeline.map(e=>[e.id,e.state]));
+ for(const e of result.excluded)states.set(e.id,e.reason);
+ return {asOf,decisions:result.decisions.map(d=>({...d,sources:d.sources.map(e=>({...e,row:Number(e.sourceId)}))})),
+ history:records.map(r=>({...r,row:Number(r.sourceId),state:states.get(r.id)}))};
+}
+return {evaluate};
+})();
+
+function policyReviewView(report, h) {
+  const e = x => h(String(x ?? ''));
+  const r = report || {};
+  const asOf = /^\d{4}-\d{2}-\d{2}$/.test(String(r.asOf)) ? String(r.asOf) : '';
+  const okRow = n => /^[1-9]\d*$/.test(String(n)) && Number.isSafeInteger(Number(n));
+  const decisions = Array.isArray(r.decisions) ? r.decisions : [];
+  const history = (Array.isArray(r.history) ? r.history : []).filter(x => x && okRow(x.row));
+
+  const rows = decisions
+    .map((d, i) => ({ d, i, c: d.status==='conflict' }))
+    .sort((a, b) => b.c - a.c || a.i - b.i);
+  const nConf = rows.filter(x => x.c).length;
+
+  const srcBtns = s => (Array.isArray(s) ? s : []).filter(x => x && okRow(x.row)).map(x =>
+    `<button type="button" class="src" data-record="${e(Number(x.row))}" aria-label="Open source record ${e(Number(x.row))}${x.id != null ? ', ' + e(x.id) : ''}">#${e(Number(x.row))}</button>`
+  ).join(' ') || '<span class="muted">none</span>';
+
+  const hist = [...history].sort((a, b) => String(a.effectiveFrom).localeCompare(String(b.effectiveFrom)));
+  return `<section class="policy225" aria-labelledby="p225-h">
+<header>
+  <h2 id="p225-h">Policy review <span class="muted">as of ${e(asOf || 'unknown')}</span></h2>
+  <p class="note" role="note"><strong>Reported rules only.</strong> This view never grants permission. Confirm with the authoritative system.</p>
+  <p>Exact subject, action and scope. Effective To is exclusive. Replaced records do not automatically return when a replacement expires.</p><div class="ctl">
+    <label for="policyCutoff">Cutoff date</label>
+    <input type="date" required id="policyCutoff" value="${e(asOf)}">
+    <button type="button" data-decision="policy">Run review</button>
+  </div>
+</header>
+<p class="sum" role="status">${e(nConf)} conflicting of ${e(decisions.length)} decisions</p>
+<div class="wrap" tabindex="0" role="region" aria-label="Decisions">
+<table>
+<caption>Decisions (conflicts first)</caption>
+<thead><tr><th scope="col">Subject</th><th scope="col">Action</th><th scope="col">Scope</th><th scope="col">Status</th><th scope="col">Reason</th><th scope="col">Effect</th><th scope="col">Sources</th></tr></thead>
+<tbody>${rows.map(({ d, c }) => `<tr class="${c ? 'conf' : ''}">
+<th scope="row">${c ? '<span class="tag">Conflict</span> ' : ''}${e(d.subject)}</th>
+<td>${e(d.action)}</td><td>${e(d.scope)}</td><td>${e(d.status==='no-active-policy'?'No active rule':d.status)}</td>
+<td>${e(d.reason)}</td><td>${e(d.effect)}</td><td>${srcBtns(d.sources)}</td></tr>`).join('') ||
+  '<tr><td colspan="7" class="muted">No decisions reported.</td></tr>'}</tbody>
+</table></div>
+<div class="wrap" tabindex="0" role="region" aria-label="Policy history">
+<table>
+<caption>Policy history </caption>
+<thead><tr><th scope="col">Effective</th><th scope="col">Record</th><th scope="col">State</th><th scope="col">Effect</th></tr></thead>
+<tbody>${hist.map(x => {
+    const fut = asOf && String(x.effectiveFrom) > asOf;
+    return `<tr class="${fut ? 'fut' : ''}"><th scope="row">${e(x.effectiveFrom)}${fut ? ' <span class="muted">(after cutoff)</span>' : ''}</th>
+<td><button type="button" class="src" data-record="${e(Number(x.row))}" aria-label="Open source record ${e(Number(x.row))}">#${e(Number(x.row))} · ${e(x.id)}</button></td>
+<td>${e(x.state)}</td><td>${e(x.effect)}</td></tr>`;
+  }).join('') || '<tr><td colspan="4" class="muted">No history.</td></tr>'}</tbody>
+</table></div>
+</section>`;
+}
+
+function policyEligible(files){
+ const f=files.length===1?files[0]:null;
+ return !!(f&&/\.[ct]sv$/i.test(f.file.name)&&f.coverage==='full'&&!f.cut&&f.text?.length<=131072&&
+  (f.searchText==null||f.searchText===f.text)&&!f.spans?.length&&!aiRestrictedIds(files).has(f.id)&&
+  f.rows?.[0]?.some(x=>/^policy[ _-]id$/i.test(String(x).trim())));
+}
+function reviewPolicySelection(s,button){
+ const files=decisionFiles(s),box=s.box.querySelector('[data-policy-output]');
+ if(!files||!box||!policyEligible(files))return;
+ const file=files[0],table=opportunityTable(file,tableRows);
+ if(button.dataset.record){
+  if(!table||!box.contains(button)||s.policyText!==file.text||!box.querySelector('.policy225'))return;
+  const index=Number(button.dataset.record)-2,hit=table.rows[index]?.ref;
+  if(!Number.isInteger(index)||!hit||hit.id!==file.id||hit.start<0||hit.end<=hit.start||hit.end>file.text.length)return;
+  return openFile(file,hit,undefined,new Set([file.id]));
+ }
+ const date=box.querySelector('#policyCutoff'),cut=date?date.value:new Date().toISOString().slice(0,10);
+ if(date&&!cut){date.reportValidity();return}
+ const result=table?policyAnalysis.evaluate(table,cut):{error:'Use a complete table with unique headers and one policy per row.'};
+ box.hidden=false;
+ if(result.error){box.textContent=result.error;s.policyText=null}
+ else{
+  s.policyText=file.text;
+  box.innerHTML=policyReviewView(result,h);
+  const input=box.querySelector('#policyCutoff');
+  input.oninput=()=>{
+   for(const node of box.querySelectorAll('.wrap'))node.hidden=true;
+   box.querySelector('.sum').textContent='Run the review for this date.';
+   s.policyText=null;
+  };
+ }
+ box.focus();
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports.policyAnalysis=policyAnalysis;
 
 // Compare a proposed copy floor against the selected folder layout. Directory
 // keys come from the Explorer tree, never from a basename or storage vendor.
@@ -48359,6 +48581,7 @@ panel('runway','[data-own="listedSeriesStart:runway"]','Plan storage capacity','
 panel('signals','#dxSignals','Business signals','Check overlapping assignments, repeated rework and billing or cost gaps.');
 panel('preflight','#preflight','Plan a move','Check destination names, copy order and migration risks.');
 var n=0,qs=root.querySelectorAll('[data-own^="dxQuery:"]');for(var i=0;i<qs.length;i++){var b=qs[i],t=txt(b),id=t.toLowerCase();if(off(b)||!t||names.has(id)||seen.has(b))continue;names.add(id);n++;add('q'+n,t.length>72?t.slice(0,69)+'…':t,attr(b,'title')||({timeline:"Review dates mentioned in the files.",deadlines:"Find dates tied to commitments.",sensitive:"Look for possible sensitive information.",copies:"Find files with matching contents.",references:"Inspect document references.",conflicts:"Compare dates for possible disagreements.",ledger:"Check amounts and statuses."})[String(attr(b,"data-own")).slice(8)]||'Run this check on the selected files.',b)}
+panel('policy','[data-decision="policy"]','Review policy history','Compare approved rules on a date and inspect conflicting source records.');
 panel('decision','#dxDecision','Weigh a decision','Compare options against what your files say.');
 panel('projects','#dxProjects','Projects and related work','Compare recurring tickets, initiatives and project names.');
 panel('brief','#bizBrief','Read the project brief','Review project evidence across the selection.');
@@ -48366,9 +48589,9 @@ panel('routes','#dxStudyRoutes','Trace references','Check which selected files r
 panel('cross','[data-own="dxCross"]','Check outside the selection','Open the option to check links to other loaded files.');
 return out}
 
-function investigationHome(choices,stats,h){var esc=typeof h==='function'?h:s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');var ok=/^(ask|growth|arrival|runway|signals|preflight|decision|brief|projects|routes|cross|q[1-9][0-9]*)$/;var list=(Array.isArray(choices)?choices:[]).filter(c=>c&&c.element&&ok.test(String(c.key)));
+function investigationHome(choices,stats,h){var esc=typeof h==='function'?h:s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');var ok=/^(ask|policy|growth|arrival|runway|signals|preflight|decision|brief|projects|routes|cross|q[1-9][0-9]*)$/;var list=(Array.isArray(choices)?choices:[]).filter(c=>c&&c.element&&ok.test(String(c.key)));
 var num=v=>{v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0};var s=stats||{},files=num(s.files),full=Math.min(num(s.full),files),bytes=num(s.bytes);var size=bytes<1024?bytes+' B':bytes<1048576?(bytes/1024).toFixed(1)+' KiB':(bytes/1048576).toFixed(1)+' MiB';
-var G=[['Run a check',/^(signals|q[0-9]+)$/],['Understand the project',/^(brief|projects|routes|cross)$/],['Decide and plan',/^(decision|growth|arrival|runway|preflight)$/]];
+var G=[['Run a check',/^(signals|q[0-9]+)$/],['Understand the project',/^(brief|projects|routes|cross)$/],['Decide and plan',/^(decision|policy|growth|arrival|runway|preflight)$/]];
 var card=c=>'<button type=button class=invCard data-own=invGo:'+esc(c.key)+'><strong>'+esc(c.label)+'</strong>'+(c.detail?'<span>'+esc(c.detail)+'</span>':'')+'</button>';
 var ask=list.filter(c=>c.key==='ask')[0];
 var groups=G.map(g=>{var it=list.filter(c=>g[1].test(c.key));return it.length?'<section class=invGroup><h3>'+g[0]+'</h3><div class=invGrid>'+it.map(card).join('')+'</div></section>':''}).join('');
@@ -48399,6 +48622,7 @@ function openInvestigationTool(key){
  history.pushState(null,'','#mine-explore');
  connectionPage(false);personalSection('explore');
  for(let parent=node;parent&&parent!==saved.panel;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+ if(key==='policy'){node.click();return revealPlace(one('dxDecision'))}
  if(key==='runway'||key==='arrival'||key==='growth'){node.click();return revealPlace(one('listedResult'))}
  if(node.matches('[data-own^="dxQuery:"]')){node.click();return}
  if(node.matches('[data-own="dxCross"]'))return revealPlace(node);
@@ -52781,7 +53005,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'delay-preview-224';
+  const expectedRelease = 'policy-history-225';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -38,17 +38,18 @@ jobs:
             
             
             await p.goto(base+'#mine');
-            const files=[['alpha.txt','Read bravo.txt for updates.'],['bravo.txt','Check charlie.txt for details.'],['charlie.txt','See alpha.txt for the decision.'],['extra.txt','Read alpha.txt before starting.']];
-            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
-            await p.waitForTimeout(1300);await p.goto(base+'#mine-investigations');await snap();
+            const files=[['policy.csv',"Policy ID,Subject,Action,Scope,Effect,Status,Approved At,Effective From,Effective To,Supersedes\nA,Finance,Read,North,allow,approved,2025-01-01,2025-01-01,,\nB,Finance,Read,North,deny,approved,2025-02-01,2025-02-01,,\nC,Finance,Read,North,allow,approved,2025-03-01,2025-03-01,2025-04-01,A;B"]];
+            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));await p.waitForTimeout(1200);await p.goto(base+'#mine-investigations');await snap();
             if(await p.locator('[data-own^="useWorkspace:"]:visible').count())await p.locator('[data-own^="useWorkspace:"]:visible').first().click();
-            await p.click('[data-own="invGo:preflight"]');await snap();
-            await p.click('[data-own="destTarget:linux"]');await p.fill('#waveForm input','1');await p.click('#waveForm button');await snap();
-            console.log((await p.locator('#waveResult').innerText()).slice(0,450),errors);
-            const a=p.locator('#availabilityPreview');await a.locator('summary').first().click();
-            await a.locator('input').fill('4');await a.locator('button[type=submit]').click();await snap();
-            console.log(await a.innerText(),errors);assert.match(await a.innerText(),/Last window 1 → 4/);assert.match(await a.innerText(),/4 later/);
-            await a.scrollIntoViewIfNeeded();await photo('delay');await a.locator('button[type=reset]').click();assert.equal(await a.locator('[role=status]').innerText(),'');
-            assert.deepEqual(errors,[]);
+            await snap();
+            await snap();console.log(await p.locator('[data-own^="listedSeriesStart"]').count(),errors,(await p.locator('body').innerText()).slice(0,900));
+            await p.click('[data-own="invGo:policy"]');await snap();
+            const box=p.locator('.policy225');console.log((await p.locator('#dxDecision').innerText()).slice(0,650),errors);
+            const set=async value=>{await box.locator('input').fill(value);assert.equal(await box.locator('.wrap:visible').count(),0);await box.locator('button[data-decision=policy]').click();await snap()};
+            await set('2025-03-01');assert.match(await box.locator('table').first().innerText(),/allow/);
+            await set('2025-02-12');assert.match(await box.locator('.sum').innerText(),/1 conflicting/);
+            await box.scrollIntoViewIfNeeded();await photo('policy');
+            await box.locator('table').first().locator('[data-record="3"]').click();await snap();
+            assert.match(await p.locator('dialog[open] mark').first().innerText(),/B,Finance,Read,North,deny/);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
