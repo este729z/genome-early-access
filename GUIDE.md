@@ -211,6 +211,10 @@ Use additive amounts in consistent units. GENOME rejects incompatible recognized
 
 ## Storage and folders
 
+In the demo, choose **Drivers** under **Storage over time** to see which groups grew or shrank. Select a row to inspect the change. Percentages use total increases before decreases are deducted.
+
+In AI Replay, after testing imported tickets, expand **Compare new errors and review workload** to open the tickets behind each leading queue.
+
 Ask **Which folders use the most space?** or filter by size and modification date. Select a folder in the breakdown to investigate its matching files. The figures count each file location once, excluding nested folders from their parents. They do not estimate disk space you can reclaim.
 
 In your **Storage explorer**, choose a chart segment to see its files highlighted across charts. Switch to folders or file counts without losing the selection. **Show files** opens the matching list, **Ask about selection** scopes a question to those files, and **Filter dashboard** recalculates the charts for that group alone.

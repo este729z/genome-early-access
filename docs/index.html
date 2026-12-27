@@ -3262,6 +3262,35 @@ background:linear-gradient(90deg,var(--ga-bg,#15191d) 40%,#0000) left/28px 100% 
 .ga[data-ga-scope] .ga-widget svg [data-linked]{filter:none}
 .ga[data-ga-scope] .ga-area .ga-unit{transform:translateX(-5px)}
 
+.ga-growth{--bg:#15191e;--line:#2a3038;--text:#e6e9ee;--muted:#a3abb7;--up:#3ddbb7;--down:#f08a8a;--flat:#8b95a3;
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px;color:var(--text);font:13px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ga-growth h3{margin:0;font-size:14px;font-weight:600}
+.ga-growth__sum,.ga-growth__note,.ga-growth__empty{margin:4px 0 0;color:var(--muted);font-size:12px}
+.ga-growth__head,.ga-growth__row{display:grid;grid-template-columns:28px minmax(96px,1.2fr) minmax(80px,2fr) 84px 64px 104px;gap:12px;align-items:center}
+.ga-growth__head{margin-top:12px;padding:0 8px 6px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.ga-growth__head span:nth-child(n+4),.ga-growth__delta,.ga-growth__rel,.ga-growth__share{text-align:right}
+.ga-growth__list{list-style:none;margin:0;padding:0}
+.ga-growth__row{width:100%;min-height:36px;padding:6px 8px;background:none;border:1px solid transparent;border-radius:6px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ga-growth__row:hover{background:#1c2229}
+.ga-growth__row:focus-visible{outline:2px solid var(--up);outline-offset:1px}
+.ga-growth__row[aria-pressed="true"]{border-color:var(--up);background:#17262a}
+.ga-growth__rank,.ga-growth__rel,.ga-growth__share{color:var(--muted)}
+.ga-growth__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.ga-growth__bar{height:6px;background:#232a32;border-radius:3px;overflow:hidden}
+.ga-growth__bar i{display:block;height:100%;border-radius:3px;background:var(--flat)}
+.is-up .ga-growth__bar i{background:var(--up)}.is-up .ga-growth__delta{color:var(--up)}
+.is-down .ga-growth__bar i{background:var(--down)}.is-down .ga-growth__delta{color:var(--down)}
+.ga-growth .is-na{opacity:.6}
+@container (max-width:640px){.ga-growth__head{display:none}.ga-growth__share::before{content:'Share ';font-size:11px;display:block}.ga-growth__row{grid-template-columns:20px minmax(0,1fr) 62px 56px;gap:5px}.ga-growth__bar,.ga-growth__rel{display:none}}
+@media (forced-colors:active){.ga-growth__bar i{background:CanvasText}}
+
+.ga .ga-growth{padding:10px;container-type:inline-size}
+.ga .ga-growth__row{color:var(--text);text-align:left}
+.ga .ga-growth__name{overflow-wrap:anywhere;white-space:normal}
+.ga-widget:has([data-plot=drivers]:not([hidden]))>.ga-bars{display:none}
+
+@container (min-width:410px) and (max-width:640px){.ga-growth .ga-growth__row{grid-template-columns:20px minmax(94px,1fr) minmax(50px,1fr) 62px 56px}.ga-growth .ga-growth__bar{display:block}}
+
 .wo{--wo-fg:#1c2430;--wo-mu:#5b6676;--wo-bd:#d7dde5;--wo-bg:#fff;--wo-hv:#f3f6fa;--wo-trk:#e4e8ee;--wo-bar:#7d93b2;--wo-ov:#c2410c;--wo-fc:#2563eb;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--wo-fg);min-width:0;max-width:620px}
 html[data-theme=dark] .wo,body[data-theme=dark] .wo{--wo-fg:#e6ebf2;--wo-mu:#9aa6b6;--wo-bd:#2e3846;--wo-bg:#161c25;--wo-hv:#1e2632;--wo-trk:#2a3340;--wo-bar:#6f87a8;--wo-ov:#fb923c;--wo-fc:#60a5fa}
 .wo-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -9617,6 +9646,37 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rp .rp-evidence details{border:none;padding:0;background:none}
 .rp .rp-evidence summary,.rp .rp-evidence button{padding:10px 0;color:var(--te);font-weight:600;cursor:pointer;text-align:left;overflow-wrap:anywhere}
 .rp .rp-evidence ul{padding-left:18px;margin:6px 0}
+
+.rf { border-top: 1px solid var(--border, #e5e7eb); padding-top: 12px; margin-top: 12px;
+  font-size:14px;line-height:1.45; color: var(--ink); }
+.rf h3 { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+.rf-meta, .rf-note, .rf-empty { color: var(--muted); margin: 0; }
+.rf-block { display: grid; gap: 2px; margin-top: 12px; }
+.rf h4 { font-size: 12px; font-weight: 600; text-transform: none; margin: 0;
+  display: flex; align-items: center; gap: 8px; }
+.rf-tie, .rf-flag { font-size: 11px; font-weight: 500; padding: 0 6px; border-radius: 4px;
+  background: var(--surface-2, #f3f4f6); color: var(--muted); }
+.rf-flag { background: #fef3c7; color: #92400e; }
+.rf-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.rf-list li { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 16px;
+  padding: 6px 0; border-bottom: 1px solid var(--border, #f0f1f3); }
+.rf-list li:last-child { border-bottom: 0; }
+.rf-list button { border:0; background:none; justify-self:start; padding:5px 0; color: var(--accent, #0f6b5f); font-weight: 600; text-decoration: none;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rf-list button:hover { text-decoration: underline; }
+.rf-list button:focus-visible { outline: 2px solid var(--accent, #0f6b5f); outline-offset: 2px; border-radius: 2px; }
+.rf-val { font-variant-numeric: tabular-nums; text-align: right; }
+.rf-sub { grid-column: 1 / -1; color: var(--muted); font-size: 12px;
+  font-variant-numeric: tabular-nums; }
+@media (prefers-color-scheme: dark) {
+  .rf-flag { background: #422006; color: #fcd34d; }
+}
+
+.rf-open summary{padding:10px 0;cursor:pointer}
+.rf .rf-list button{white-space:normal;overflow-wrap:anywhere;text-align:start;color:var(--link)}
+.rf .rf-list li{gap:5px}
+.rf .rf-tie{background:var(--well)}
+@media(max-width:620px){.rf .rf-list li{grid-template-columns:1fr}.rf .rf-val{text-align:left}}
 
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
@@ -36925,6 +36985,65 @@ function replayTimeCheck(r){
  flagged.map(c=>'<button type="button" data-own="rpOutcome:'+c.key+'">'+h(c.id)+' · '+(c.minutes/100)+' min</button>').join(' ')+'</details></div>';
 }
 
+// groups: [{name,n,correct,wrong,review,introduced,prevented}], esc: HTML escaper
+// review rate denominator = n (queue tickets); new-error denominator = AI-routed (correct+wrong).
+// Ranked by count, not rate, so 1-of-1 queues can't outrank larger evidence.
+function routingFailureComparison(groups, esc) {
+  const num = v => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  const rows = (Array.isArray(groups) ? groups : [])
+    .map((g, i) => {
+      const correct = num(g?.correct), wrong = num(g?.wrong);
+      return {
+        i, name: String(g?.name ?? `Queue ${i + 1}`), n: num(g?.n),
+        routed: correct + wrong, review: num(g?.review),
+        introduced: num(g?.introduced), prevented: num(g?.prevented),
+      };
+    })
+    .filter(r => r.n > 0);
+
+  const pct = (a, b) => (b ? `${(Math.round((a / b) * 1000) / 10)}%` : '—');
+  const leaders = key => {
+    const max = Math.max(0, ...rows.map(r => r[key]));
+    return max === 0 ? [] : rows
+      .filter(r => r[key] === max)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  };
+  const link = (r,errors) => `<button type="button" data-own="${errors?'rpErrors':'rpReviews'}:${r.i}">${esc(r.name)} →</button>`;
+  const flag = d => (d < 5 ? ` <span class="rf-flag">Small sample</span>` : '');
+  const item = (r, count, denom, extra = '') =>
+    `<li>${link(r,!!extra)}<span class="rf-val"><data value="${count}">${count}</data> of ${denom}` +
+    ` · ${pct(count, denom)}${flag(denom)}</span>${extra}</li>`;
+
+  const block = (id, title, list, note, empty, render) => {
+    const tie = list.length > 1 ? ` <span class="rf-tie">${list.length}-way tie</span>` : '';
+    const body = list.length
+      ? `<ul class="rf-list">${list.map(render).join('')}</ul>`
+      : `<p class="rf-empty">${empty}</p>`;
+    return `<div class="rf-block" aria-labelledby="${id}">` +
+      `<h4 id="${id}">${title}${tie}</h4><p class="rf-note">${note}</p>${body}</div>`;
+  };
+
+  const tickets = rows.reduce((s, r) => s + r.n, 0);
+  if (!rows.length) {
+    return `<section class="rf"><p class="rf-empty">No verified queues to compare.</p></section>`;
+  }
+
+  return `<section class="rf" aria-labelledby="rf-h">` +
+    `<h3 id="rf-h">Where to check first</h3>` +
+    `<p class="rf-meta">${rows.length} verified queue${rows.length > 1 ? 's' : ''} · ${tickets} tickets. ` +
+    `Ranked by count. Rates on fewer than five tickets are marked.</p>` +
+    block('rf-review', 'Most tickets deferred', leaders('review'),
+      'Tickets left for human review, of all tickets in the queue.',
+      'No tickets were left for review.',
+      r => item(r, r.review, r.n)) +
+    block('rf-new', 'Most new errors', leaders('introduced'),
+      'Errors AI introduced where the original route was correct, of tickets AI routed.',
+      'AI introduced no new errors.',
+      r => item(r, r.introduced, r.routed,
+        `<span class="rf-sub">${r.prevented} potential ${r.prevented===1?'correction':'corrections'} · net change in errors ${r.introduced - r.prevented > 0 ? '+' : ''}${r.introduced - r.prevented}</span>`)) +
+    `</section>`;
+}
+
 function replayQueues(groups, selected, esc, page) {
   const g = Array.isArray(groups) ? groups : [], P = 5;
   const pages = Math.max(1, Math.ceil(g.length / P));
@@ -36945,6 +37064,7 @@ function replayQueues(groups, selected, esc, page) {
   }).join('');
   const nav = (to, l, d) => `<button type="button" data-own="rpGroupPage:${to}"${d ? ' disabled' : ''}>${l}</button>`;
   return head + (s >= 0 ? '<button type="button" class="rq153-clear" data-own="rpQueue:all">Show all</button>' : '') + '</div>'
+    + '<details class="rf-open"><summary>Compare new errors and review workload</summary>'+routingFailureComparison(g,esc)+'</details>'
     + '<p class="rq153-leg" aria-hidden="true"><i class="rq153-c"></i>Correct <i class="rq153-w"></i>Wrong <i class="rq153-r"></i>Deferred</p>'
     + `<ol class="rq153-list" start="${p * P + 1}">${rows}</ol>`
     + (pages > 1 ? `<nav class="rq153-pg" aria-label="Queue pages">${nav(p - 1, '‹ Prev', p === 0)}<span aria-live="polite">${p + 1}/${pages}</span>${nav(p + 1, 'Next ›', p >= pages - 1)}</nav>` : '')
@@ -37139,7 +37259,7 @@ function replayRows(run,filter,page){
 }
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Run|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Run|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -37165,12 +37285,12 @@ function replayClick(action){
   replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
  }
  const run=replayCurrent();if(!run)return;
- if(op==='rpRisk'){
+ if(['rpRisk','rpErrors','rpReviews'].includes(op)){
   const index=Number(value),group=run.groups[index];
-  if(!Number.isSafeInteger(index)||!group||!group.wrong||group.wrong<group.correct)return;
+  if(!Number.isSafeInteger(index)||!group||(op==='rpRisk'&&(!group.wrong||group.wrong<group.correct)))return;
   run.queue=index;run.lens='all';run.groupPage=Math.floor(index/5);
   one('rpByQueue').innerHTML=replayQueues(run.groups,index,h,run.groupPage);
-  replayRows(run,'all',0);one('rpCases').scrollIntoView({block:'start'});return;
+  replayRows(run,op==='rpErrors'?'introduced':op==='rpReviews'?'review':'all',0);one('rpCases').scrollIntoView({block:'start'});return;
  }
  if(op==='rpSummary'){
   if(!['all','review','bothWrong','bothCorrect','introduced','prevented'].includes(value))return;
@@ -46133,7 +46253,7 @@ function inspectTrend(event,data,dates){
  const out=panel.querySelector('.ga-snapshot');
  const open=trigger.hasAttribute('data-snapshot');
  const index=Number(trigger.closest('[data-mark]')?.dataset.mark),month=Number(trigger.dataset.snapshot);
- const html=open?trendBreakdown(data,dates,Number(panel.closest('[data-ga-scope]').dataset.gaScope),index,month,trigger.closest('.rt-row')?Number(panel.closest('[data-ga-period]').dataset.gaPeriod):undefined):'';
+ const html=open?trendBreakdown(data,dates,Number(panel.closest('[data-ga-scope]').dataset.gaScope),index,month,trigger.closest('.rt-row,.ga-growth__row')?Number(panel.closest('[data-ga-period]').dataset.gaPeriod):undefined):'';
  if(open&&!html)return true;
  const previous=panel.querySelector('[data-plot]:not([hidden]) button[data-snapshot][aria-pressed="true"]');
  for(const point of panel.querySelectorAll('[data-snapshot]')){
@@ -46272,6 +46392,74 @@ function quotaCrossings(data,ids,dates,period,target,esc){
   return`<details class="qc"><summary class="qc-sum"><span>${e(out.length)} source${out.length===1?'':'s'} crossed ${e(t)}% of today's quota</span><span class="qc-counts"><span class="qc-up">${e(up)} reached</span><span class="qc-down">${e(down)} back below</span>${temp?`<span class="qc-tmp">${e(temp)} crossed twice</span>`:''}</span></summary><p class="qc-note">Snapshots use today’s quota. They show changes in usage, not historical policy violations.</p><ul class="qc-list">${items}</ul></details>`;
 }
 
+function growthDrivers(series, period, esc, dates, department) {
+  const MONTHS = dates;
+  const EPS = 1e-9;
+  const list = Array.isArray(series) ? series : [];
+  const n = Math.max(0, ...list.map(s => (s && Array.isArray(s.values) ? s.values.length : 0)));
+  const last = n - 1;
+  if (n < 2) return '<section class="ga-growth"><p class="ga-growth__empty">Need at least two periods to compare.</p></section>';
+  const p = Number.isInteger(period) && period >= 0 && period < last ? period : 0;
+  const label = i => MONTHS[i] || `Period ${i + 1}`;
+  const fmt = v => (Math.round(Math.abs(v) * 10) / 10).toLocaleString('en-US');
+  const signed = d => (d > EPS ? '+' : d < -EPS ? '−' : '±') + fmt(d);
+  const pct = v => (Math.round(v * 1000) / 10).toFixed(1) + '%';
+
+  const rows = list.map((s, i) => {
+    const v = s && Array.isArray(s.values) ? s.values : [];
+    const a = v[p], b = v[last];
+    const ok = Number.isFinite(a) && Number.isFinite(b);
+    const d = ok ? b - a : 0;
+    const kind = !ok ? 'na' : d > EPS ? 'up' : d < -EPS ? 'down' : 'flat';
+    return { i, name: String((s && s.name) ?? `Series ${i + 1}`), a, b, d, ok, kind };
+  });
+
+  const gross = rows.reduce((t, r) => t + (r.kind === 'up' ? r.d : 0), 0);
+  const loss = rows.reduce((t, r) => t + (r.kind === 'down' ? -r.d : 0), 0);
+  const maxAbs = Math.max(EPS, ...rows.map(r => Math.abs(r.d)));
+  const valid = rows.filter(r => r.ok).sort((x, y) => y.d - x.d || x.name.localeCompare(y.name));
+  const invalid = rows.filter(r => !r.ok);
+
+  let rank = 0;
+  let prev = null;
+  valid.forEach((r, k) => {
+    if (prev === null || Math.abs(prev - r.d) > EPS) rank = k + 1;
+    r.rank = rank;
+    r.tied = valid.some(o => o !== r && Math.abs(o.d - r.d) <= EPS);
+    prev = r.d;
+  });
+
+  const KIND = { up: 'Increase', down: 'Decrease', flat: 'No change', na: 'No data' };
+  const row = r => {
+    const share = r.kind === 'up' && gross > EPS ? pct(r.d / gross) : '—';
+    const rel = r.ok && Math.abs(r.a) > EPS ? signed(r.d / Math.abs(r.a) * 100).replace(/[\d.,]+$/, m => m + '%') : '—';
+    const w = r.ok ? Math.round(Math.abs(r.d) / maxAbs * 100) : 0;
+    const name = esc(r.name);
+    const aria = r.ok
+      ? `${name}: ${fmt(r.a)} to ${fmt(r.b)} TB, ${KIND[r.kind].toLowerCase()} ${fmt(r.d)} TB${share !== '—' ? `, ${share} of gross increase` : ''}${r.tied ? ', tied' : ''}`
+      : `${name}: no data for this comparison`;
+    return `<li><button type="button" class="ga-growth__row is-${r.kind}" data-mark="${r.i}" data-snapshot="${last}" aria-pressed="false" aria-label="${aria}">
+<span class="ga-growth__rank">${r.ok ? (r.tied ? '=' : '') + r.rank : '–'}</span>
+<span class="ga-growth__name">${name}</span>
+<span class="ga-growth__bar" aria-hidden="true"><i style="width:${w}%"></i></span>
+<span class="ga-growth__delta">${r.ok ? signed(r.d) + ' TB' : '—'}</span>
+<span class="ga-growth__rel">${rel}</span>
+<span class="ga-growth__share">${share}</span>
+</button></li>`;
+  };
+
+  if(invalid.length)return '<p>Complete snapshots are needed to compare growth.</p>';
+  const net = gross - loss;
+  const count = k => rows.filter(r => r.kind === k).length;
+  return `<section class="ga-growth" aria-label="Growth drivers">
+<div><h3>Growth drivers · ${esc(label(p))} → ${esc(label(last))}</h3>
+<p class="ga-growth__sum">Net ${signed(net)} TB · Increases ${fmt(gross)} TB · Decreases ${fmt(loss)} TB · ${count('up')} up, ${count('down')} down, ${count('flat')} unchanged</p></div>
+<div class="ga-growth__head" aria-hidden="true"><span>#</span><span>${department<0?'Department':'Source'}</span><span></span><span>Change</span><span>vs base</span><span>Share of gross ↑</span></div>
+<ol class="ga-growth__list">${valid.concat(invalid).map(row).join('')}</ol>
+<p class="ga-growth__note">Equal ranks mark ties. Share measures each increase against all increases before decreases are subtracted.</p>
+</section>`;
+}
+
 function demoAnalytics(data,dates,department=-1,period=0,months=3,order='fill',target=80){
  const {colors,esc,ring,bars}=demoCharts;
  const names=[...new Set(data.map(r=>r[2]))],all=data.map((r,i)=>i);
@@ -46284,7 +46472,7 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3,order='fill',t
  const select=p=>department<0?'data-ga-dept="'+p.id+'"':'data-to="source-'+p.id+'"';
  const heat='<div class="ga-timeheat"><span>TB</span>'+dates.map(d=>'<span>'+esc(d)+'</span>').join('')+
   series.map((p,i)=>'<strong>'+esc(p.name)+'</strong>'+p.values.map((v,k)=>'<button type="button" data-mark="'+i+'" data-snapshot="'+k+'" aria-pressed="false" aria-label="'+esc(p.name+' · '+dates[k]+' · '+v+' TB')+'" style="--intensity:'+(0.08+.76*Math.sqrt(v/peak)).toFixed(3)+'">'+v+'</button>').join('')).join('')+'</div>';
- const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat],['relative','Growth %',relativeTrend(series,dates,period,colors,esc)]],'<div class="ga-snapshot" aria-live="polite" hidden></div>'+bars(series,p=>p+' TB',select,p=>sign(p.value-p.values[period])+' TB'));
+ const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat],['relative','Growth %',relativeTrend(series,dates,period,colors,esc)],['drivers','Drivers',growthDrivers(series,period,esc,dates,department)]],'<div class="ga-snapshot" aria-live="polite" hidden></div>'+bars(series,p=>p+' TB',select,p=>sign(p.value-p.values[period])+' TB'));
  const scenario=capacityScenario(data,ids,period,months);
  const table=scenario?sourceRankView(data,ids,period,order,esc,scenario,months):'';
  const toggles=(key,labels,selected,first=0)=>'<div class="ga-tabs">'+labels.map((n,i)=>'<button data-ga-'+key+'="'+(i+first)+'" aria-pressed="'+(i+first===selected)+'">'+esc(n)+'</button>').join('')+'</div>';
@@ -48472,7 +48660,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'solutions-scope-174';
+  const expectedRelease = 'decision-analysis-175';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

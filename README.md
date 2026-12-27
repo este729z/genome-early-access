@@ -58,6 +58,10 @@ On phones, open **…** to switch workspaces, change the theme or connect data.
 
 ## Explore a fictional company
 
+In the demo, choose **Drivers** under **Storage over time** to see which groups grew or shrank. Select a row to inspect the change. Percentages use total increases before decreases are deducted.
+
+In AI Replay, after testing imported tickets, expand **Compare new errors and review workload** to open the tickets behind each leading queue.
+
 The [interactive tour](https://este729z.github.io/genome-early-access/#demo) uses 12 simulated sources. [Open the dashboard](https://este729z.github.io/genome-early-access/#home), select **Engineering** and switch **Storage over time** to **Heatmap**. Choose a month in the Design archive row to see what changed. [Check the folder measurements](https://este729z.github.io/genome-early-access/#folders-top-0-2), then [follow the PowerScale archive into the test runner](https://este729z.github.io/genome-early-access/#atlas-0) to review the internal cost estimate.
 
 To plan for growth, compare July and August as starting points. Under **Which sources could fill up?**, change the forecast period. Choose **Investigate this estimate in Ask** to see who owns the affected systems. [Trace the order export](https://este729z.github.io/genome-early-access/#atlas-3-impact) to see why a missed transfer can delay warehouse dispatch.
