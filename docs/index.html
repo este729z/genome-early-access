@@ -34441,6 +34441,8 @@ function results(){
  const page=direct.slice(0,Math.max(0,count-sub.length));
  const total=sub.length+direct.length;
  shownFileIds=new Set(page.map(x=>x.id));
+ const keepInvestigationOpen=visibleSearch&&visibleSearch.key===currentSearchKey()&&
+  result.querySelector('details.dx-investigate[open]')&&visibleSearch.ids.size===list.length&&list.every(x=>visibleSearch.ids.has(x.id));
  visibleSearch=list.length&&!session?{key:currentSearchKey(),ids:new Set(list.map(x=>x.id)),
   question:[directoryLabel(n,true),yearCaption(),kind,query?'Matching “'+query+'”':'',dups?'Matching contents':''].filter(Boolean).join(' · ')}:null;
  cpLive();showRecordRoute();
@@ -34453,7 +34455,7 @@ function results(){
   askView.dataset.own=scoped?'investigateList:ask':'dxJump:ask';
   askView.textContent=scoped?'Ask about '+label:'Ask all files';
  }
- const askFiltered=visibleSearch?'<details class="dx-investigate"><summary>Investigate all '+label+'</summary><div class="actions">'+button('dxSelectPage','Select all '+label)+cpEntry(list,'view')+button('investigateList:timeline','Timeline')+button('investigateList:deadlines','Deadlines')+button('investigateList:sensitive','Sensitivity review')+
+ const askFiltered=visibleSearch?'<details class="dx-investigate"'+(keepInvestigationOpen?' open':'')+'><summary>Investigate all '+label+'</summary><div class="actions">'+button('dxSelectPage','Select all '+label)+cpEntry(list,'view')+button('investigateList:timeline','Timeline')+button('investigateList:deadlines','Deadlines')+button('investigateList:sensitive','Sensitivity review')+
   (list.length>1?button('investigateList:references','Connections'):'')+
   (list.length>1?button('investigateList:conflicts','Compare dates'):'')+
   (list.length>1?button('investigateList:ledger','Compare records'):'')+'</div></details>':'';
