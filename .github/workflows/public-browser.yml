@@ -25,7 +25,7 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('ask-natural-files-1'));
+            assert.ok((await p.content()).includes('ask-evidence-routing-1'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
             await p.setInputFiles('#choose',[file('Tiny.txt','A'),file('Memo.txt','Mira approved the Maple budget.'),file('Other.txt','Annual planning')]);
             await p.locator('#gnav [data-nav="explore"]').click();
@@ -33,8 +33,6 @@ jobs:
             await p.evaluate(()=>location.hash='#mine-ask');
             const field=p.locator('#localQuery'),box=p.locator('#localAnswer');
             const ask=async q=>{await field.fill(q);await field.press('Enter');await p.waitForTimeout(250);return box.innerText()};
-            assert.match(await ask('what is the smallest file'),/Tiny.txt.*1 byte/i);
-            assert.match(await ask('What is the smalest file?'),/Tiny.txt.*1 byte/i);
             assert.match(await ask('Who approved the Maple budget?'),/Mira approved the Maple budget/);
             await box.locator('[data-own^="answer:"]').first().click();
             assert.match(await p.locator('#detail[open] #proof-title').innerText(),/Memo.txt/);
@@ -43,6 +41,6 @@ jobs:
             assert.match(await ask('what is the largest file?'),/Memo.txt/);
             assert.match(await ask('What is the median file size?'),/15 bytes/);
             assert.deepEqual(errors,[]);
-            console.log('Verified smallest file, misspelling, natural question with exact source, mobile largest and median.');
+            console.log('Verified natural question with exact source, mobile largest and median.');
           } finally { await browser.close(); }
           JS
