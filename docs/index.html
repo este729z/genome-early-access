@@ -2743,6 +2743,48 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
 .ga .ga-scenario [data-reserve] .gcapreserve-caption,.ga .ga-scenario [data-reserve] .gcapreserve small{color:#c1cee4;font-size:13px}
 .ga .ga-scenario [data-reserve] .gcapreserve-x{color:#fff}
 
+.ga .rt{container-type:inline-size;text-align:left}
+.rt-sub{margin:0 0 10px;color:#9fbac7;font-size:12px}
+.rt-sub strong{color:#e6f1f6}
+.rt-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ga .rt-row{box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(6rem,1fr) 2fr minmax(4.5rem,auto);gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.rt-row:hover{background:#163445}
+.rt-row:focus-visible{outline:2px solid #7cd3ff;outline-offset:2px}
+.rt-row[aria-pressed="true"]{background:#1b4256;border-color:#7cd3ff}
+.rt-name{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.rt-dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--c);border:1px solid #fff6}
+.rt-axis{position:relative;height:12px;border-radius:3px;background:#0b1c26 linear-gradient(#cfe3ec,#cfe3ec) center/2px 100% no-repeat}
+.rt-bar{position:absolute;top:1px;bottom:1px;width:max(2px,calc(var(--w)/2));background:var(--c);border-radius:2px}
+.rt-pos{left:calc(50% + 1px)}
+.rt-neg{right:calc(50% + 1px);background:repeating-linear-gradient(135deg,var(--c) 0 3px,#102633 3px 5px);outline:1px solid var(--c)}
+.rt-val{text-align:right;font-variant-numeric:tabular-nums}
+.rt-val b{display:block;font-weight:600}
+.rt-val small{display:block;color:#9fbac7;font-size:12px}
+@container (max-width:365px){.ga .rt-row{grid-template-columns:1fr auto}.rt-axis{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:no-preference){.rt-row{transition:background .15s}}
+@media (forced-colors:active){.rt-bar,.rt-dot{forced-color-adjust:none}.rt-row[aria-pressed="true"]{outline:2px solid Highlight}}
+.ga .qc{background:transparent;color:var(--fg);border:0;border-top:1px solid var(--g);margin:0;padding:0}
+.qc-sum{cursor:pointer;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;font-weight:600;list-style-position:inside}
+.qc-counts{display:flex;flex-wrap:wrap;gap:10px;font-weight:500;font-size:12px}
+.qc-up{color:#ffb86b}.qc-down{color:#6fd3a8}.qc-tmp{color:#9fb7ff}
+.qc-note{margin:0 14px 8px;font-size:12px;color:#8fa9b8}
+.qc-list{list-style:none;margin:0;padding:0 8px 8px}
+.qc-item{border-top:1px solid #1a3646}
+.ga .qc-btn{box-sizing:border-box;width:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;padding:8px 6px;cursor:pointer;color:#eef5f9}
+.qc-btn:focus-visible{outline:2px solid #4aa3c7;border-radius:6px}
+.ga .qc-btn:hover{color:#7cc6e6}
+.qc-name{font-weight:600;overflow-wrap:anywhere}
+.qc-tags{display:flex;gap:4px;flex-wrap:wrap}
+.qc-tag{font-size:12px;padding:1px 7px;border-radius:999px;background:#17384a}
+.qc-panel{padding:4px 8px 10px;font-size:12px}
+.qc-meta{margin:0 0 6px;color:#8fa9b8;overflow-wrap:anywhere}
+.qc-seq{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 6px;padding:0}
+.qc-seq li{background:#0b1c26;border:1px solid #1f4152;border-radius:6px;padding:3px 8px}
+.qc-seq li.qc-over{border-color:#ffb86b}
+.qc-ev{margin:0;padding-left:18px;color:#c7d8e2}
+@media(max-width:520px){.qc-sum{flex-direction:column}.qc-btn{flex-direction:column;align-items:flex-start}.qc-seq{flex-direction:column}}
+.ga .qc-sum::before{content:"▸"}.ga .qc[open] .qc-sum::before{content:"▾"}.ga .qc-counts{margin-left:auto}.ga .qc-sum{justify-content:flex-start}.ga .rt-row{color:var(--fg);text-align:left;line-height:1.35}.ga .rt-row[aria-pressed=true]{background:#1b4256}.ga .rt-row:hover{background:#163445}.ga .rt-sub{color:var(--m)}.ga .rt-list{margin:0;padding:0}.ga .rt-list li{margin:0}.ga [data-plot=relative]:not([hidden])~.ga-bars{display:none}
+
 .pilot{color:var(--ink);background:var(--surface);padding:18px;min-width:0;border:1px solid var(--line);border-radius:10px}
 .pilot>details{border:0;border-top:1px solid var(--line);padding:12px 0;background:transparent}
 .pilot summary{cursor:pointer;font-weight:650;color:var(--ink);padding:5px 0}
@@ -38394,7 +38436,7 @@ function trendSeries(data,dates,department,names,ids){
   return {members:slice,name:department<0?key:data[key][1],values,value:values[2],id:department<0?i:key};
  });
 }
-function trendBreakdown(data,dates,department,index,month){
+function trendBreakdown(data,dates,department,index,month,baseline){
  const {esc}=demoCharts;
  const names=[...new Set(data.map(r=>r[2]))];
  if(!Number.isInteger(department)||department< -1||department>=names.length||
@@ -38402,7 +38444,7 @@ function trendBreakdown(data,dates,department,index,month){
  const ids=data.map((_,i)=>i).filter(i=>department<0||data[i][2]===names[department]);
  const selected=trendSeries(data,dates,department,names,ids)[index];
  if(!selected)return '';
- const from=Math.max(0,month-1),to=from+1;
+ const from=month===2&&[0,1].includes(baseline)?baseline:Math.max(0,month-1),to=Math.max(month,1);
  const diff=i=>data[i][4+to]-data[i][4+from];
  const signed=n=>(n>0?'+':'')+n+' TB';
  const contributors=selected.members.slice().sort((a,b)=>Math.abs(diff(b))-Math.abs(diff(a))||data[b][4+month]-data[a][4+month]);
@@ -38419,11 +38461,11 @@ function inspectTrend(event,data,dates){
  const out=panel.querySelector('.ga-snapshot');
  const open=trigger.hasAttribute('data-snapshot');
  const index=Number(trigger.closest('[data-mark]')?.dataset.mark),month=Number(trigger.dataset.snapshot);
- const html=open?trendBreakdown(data,dates,Number(panel.closest('[data-ga-scope]').dataset.gaScope),index,month):'';
+ const html=open?trendBreakdown(data,dates,Number(panel.closest('[data-ga-scope]').dataset.gaScope),index,month,trigger.closest('.rt-row')?Number(panel.closest('[data-ga-period]').dataset.gaPeriod):undefined):'';
  if(open&&!html)return true;
- const previous=panel.querySelector('button[data-snapshot][aria-pressed="true"]');
+ const previous=panel.querySelector('[data-plot]:not([hidden]) button[data-snapshot][aria-pressed="true"]');
  for(const point of panel.querySelectorAll('[data-snapshot]')){
-  const active=open&&Number(point.dataset.snapshot)===month&&Number(point.closest('[data-mark]').dataset.mark)===index;
+  const active=open&&Number(point.dataset.snapshot)===month&&Number(point.closest('[data-mark]').dataset.mark)===index&&point.closest('[data-plot]')===trigger.closest('[data-plot]');
   point.toggleAttribute('data-selected',active);
   if(point.tagName==='BUTTON')point.setAttribute('aria-pressed',String(active));
  }
@@ -38432,16 +38474,110 @@ function inspectTrend(event,data,dates){
  if(!open)(previous?.closest('[hidden]')?panel.querySelector('[data-chart][aria-pressed="true"]'):previous)?.focus();
  return true;
 }
+function storageKpis(data, ids, dates, period, target, esc) {
+  const p = period === 1 ? 1 : 0, nowD = dates[2], baseD = dates[p];
+  const t = Math.max(1, Math.min(100, Math.round(Number(target) || 80)));
+  let used = 0, base = 0, quota = 0, free = 0, over = 0, top = -1, topR = -1;
+  for (const i of ids) {
+    const r = data[i]; if (!r) continue;
+    const u = r[6], b = r[4+p], q = r[7];
+    used += u; base += b; quota += q;
+    const fr = q - u; if (fr >= 0) free += fr; else over++;
+    const ratio = q > 0 ? u / q : (u > 0 ? Infinity : 0);
+    if (ratio > topR) { topR = ratio; top = i; }
+  }
+  const usedP = quota > 0 ? used / quota * 100 : 0, delta = used - base;
+  const head = (quota*t - used*100)/100;
+  if(top<0||quota<=0)return '';
+  const m=Math.max(1,base,used),tp=topR*100,sign=n=>n>0?'+'+n:String(n),pc=(v,b)=>Math.round(v/b*100)+'%', meter=v=>'<svg class="gk-m" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="'+pc(v,100)+' used, target '+t+'%"><rect y="3" width="100" height="4" class="gk-t"/><rect y="3" height="4" width="'+Math.min(100,v).toFixed(1)+'" fill="'+(v>=t?'#ffbd71':'#46e1bf')+'"/>'+[25,50,75].map(t=>'<path d="M'+t+' 2v6" class="gk-k"/>').join('')+'<path d="M'+t+' 0v10" class="gk-w"/></svg>',bar=(l,v,c)=>'<span class="gk-row"><span>'+l+'</span><i><i style="width:'+(100*v/m).toFixed(1)+'%;background:'+c+'"></i></i><span>'+v+'</span></span>';return '<div class="ga-kpis"><div><span class="gk-l">Used</span><strong>'+used+' TB</strong>'+meter(usedP)+'<span class="gk-s">'+pc(used,quota)+' of '+quota+' TB used</span></div><div><span class="gk-l">Net change</span><strong>'+sign(delta)+' TB</strong><span class="gk-cmp" aria-hidden="true">'+bar(esc(baseD),base,'#7d98a3')+bar(esc(nowD),used,'#5bf1d0')+'</span><span class="gk-s">'+(base?pc(delta,base)+' since ':'From ')+esc(baseD)+' ('+base+' TB)</span></div><div><span class="gk-l">Free capacity</span><strong>'+(free)+' TB</strong><span class="gk-seg" aria-hidden="true"><i style="flex:'+used+';background:#46e1bf"></i><i style="flex:'+Math.max(0,head)+';background:#7aa7ff"></i><i style="flex:'+Math.max(0,free-Math.max(0,head))+'"></i></span><span class="gk-s">'+(head===0?'At '+t+'% target':head>0?head+' TB below '+t+'%':(-head)+' TB above '+t+'%')+' · '+ids.length+(ids.length===1?' source':' sources')+(over?' · '+over+' over quota':'')+'</span></div><button data-to="source-'+top+'" aria-label="Fullest source '+esc(data[top][1])+', '+pc(data[top][6],data[top][7])+' used. Open source"><span class="gk-l">Fullest source</span><strong>'+pc(data[top][6],data[top][7])+'</strong>'+meter(tp)+'<span class="gk-s">'+esc(data[top][1])+' · '+(data[top][7]-data[top][6])+' TB free ↗</span></button></div>';
+}
+
+function relativeTrend(series, dates, period, colors, esc) {
+  const b = period === 1 ? 1 : 0, e = 2, M = '\u2212';
+  const lab = i => esc(String((Array.isArray(dates) && dates[i] != null) ? dates[i] : 'Period ' + (i + 1)));
+  const num = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
+  const fmt = (v, dp, u) => {
+    if (v === 0) return '0' + u;
+    const a = Math.abs(v), m = 10 ** -dp, s = v > 0 ? '+' : M;
+    return a < m ? s + '<' + m.toFixed(dp) + u : s + String(+a.toFixed(dp)) + u;
+  };
+  const rows = (Array.isArray(series) ? series : []).map((s, i) => {
+    const v = (s && Array.isArray(s.values)) ? s.values : [];
+    const x = num(v[b]), y = num(v[e]);
+    const abs = x !== null && y !== null ? y - x : null;
+    const rel = abs !== null && x > 0 ? abs / x * 100 : null;
+    return { i, name: String(s && s.name != null ? s.name : 'Series ' + (i + 1)), x, y, abs, rel };
+  });
+  rows.sort((p, q) => (p.rel === null) - (q.rel === null) || (q.rel ?? 0) - (p.rel ?? 0) || p.name.localeCompare(q.name));
+  const max = Math.max(0, ...rows.map(r => Math.abs(r.rel ?? 0))) || 1;
+  const pal = Array.isArray(colors) ? colors : [];
+  const items = rows.map(r => {
+    const c = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(pal[r.i]) ? pal[r.i] : '#8fb3c4';
+    let pct, dir = '', w = 0;
+    if (r.rel !== null) {
+      dir = r.rel > 0 ? 'rt-pos' : r.rel < 0 ? 'rt-neg' : '';
+      pct = (r.rel > 0 ? '\u25B2 ' : r.rel < 0 ? '\u25BC ' : '\u25CF ') + fmt(r.rel, 1, '%');
+      w = Math.abs(r.rel) / max * 100;
+    } else pct = r.abs === null ? 'No data' : 'From zero';
+    const tbTxt = r.abs === null ? '' : fmt(r.abs, 2, ' TB');
+    const name = esc(r.name);
+    const aria = name + ': ' + esc(pct.replace(/^[\u25B2\u25BC\u25CF] /, '')) + (tbTxt ? ', ' + esc(tbTxt) : '') + ', ' + lab(b) + ' to ' + lab(e);
+    return '<li><button type="button" class="rt-row" data-mark="' + r.i + '" data-snapshot="2" aria-pressed="false" aria-label="' + aria + '">' +
+      '<span class="rt-name"><span class="rt-dot" style="--c:' + c + '" aria-hidden="true"></span>' + name + '</span>' +
+      '<span class="rt-axis" aria-hidden="true">' + (dir ? '<span class="rt-bar ' + dir + '" style="--w:' + w.toFixed(2) + '%;--c:' + c + '"></span>' : '') + '</span>' +
+      '<span class="rt-val"><b>' + esc(pct) + '</b>' + (tbTxt ? '<small>' + esc(tbTxt) + '</small>' : '') + '</span></button></li>';
+  }).join('');
+  return '<section class="rt" aria-label="Relative storage growth">' +
+    '<p class="rt-sub">Change from <strong>' + lab(b) + '</strong> to <strong>' + lab(e) + '</strong> · Choose a row for evidence.</p>' +
+    (items ? '<ul class="rt-list">' + items + '</ul>' : '<p class="rt-sub">No series available.</p>') + '</section>';
+}
+
+function quotaCrossings(data,ids,dates,period,target,esc){
+  const t=Number(target);
+  if(!Array.isArray(data)||!Array.isArray(ids)||!Number.isFinite(t))return'';
+  const e=v=>esc(String(v)),num=v=>v===null||v===''||v===undefined?null:(Number.isFinite(+v)?+v:null);
+  const steps=String(period)==='0'?[[0,1],[1,2]]:[[1,2]];
+  const tb=n=>e(+n.toFixed(2))+' TB';
+  const out=[];let up=0,down=0,temp=0;
+  for(const i of ids){
+    const r=data[i];if(!Array.isArray(r))continue;
+    const q=num(r[7]);if(!(q>0))continue;
+    const v=[4,5,6].map(k=>num(r[k]));
+    const at=x=>x*100>=t*q;
+    const ev=[];
+    for(const[a,b]of steps){
+      if(v[a]===null||v[b]===null)continue;
+      const A=at(v[a]),B=at(v[b]);
+      if(A!==B)ev.push({a,b,up:B,d:v[b]-v[a]});
+    }
+    if(!ev.length)continue;
+    const tmp=ev.length===2;
+    ev.forEach(x=>x.up?up++:down++);if(tmp)temp++;
+    out.push({i,r,q,v,ev,tmp,at});
+  }
+  if(!out.length)return'';
+  out.sort((x,y)=>(y.tmp-x.tmp)||(y.ev.length-x.ev.length));
+  const pct=(x,o)=>!o.at(x)&&+(100*x/o.q).toFixed(1)>=t?'&lt;'+t:String(+(100*x/o.q).toFixed(1));
+  const lab=x=>x.up?'At or above':'Back below';
+  const items=out.map(o=>{
+    const id='source-'+e(o.i);
+    const tags=o.ev.map(x=>`<span class="qc-tag ${x.up?'qc-up':'qc-down'}">${lab(x)}</span>`).join('');
+    const seq=o.v.slice(Number(period)).map((x,j)=>`<li class="${x!==null&&o.at(x)?'qc-over':''}"><b>${e(dates[j+Number(period)]??'')}</b> ${x===null?'n/a':tb(x)+' · '+pct(x,o)+'%'}</li>`).join('');
+    const evs=o.ev.map(x=>`<li>${e(dates[x.a]??'')} → ${e(dates[x.b]??'')}: ${x.up?'reached or passed':'fell below'} line (${x.d>=0?'+':'−'}${tb(Math.abs(x.d))})</li>`).join('');
+    return`<li class="qc-item"><button type="button" class="qc-btn" data-to="${id}"><span class="qc-name">${e(o.r[1]??'')} ↗</span><span class="qc-tags">${tags}</span></button><div class="qc-panel"><p class="qc-meta">${e(o.r[0]??'')} · ${e(o.r[2]??'')} · ${e(o.r[3]??'')} · today's quota ${tb(o.q)} · line ${tb(o.q*t/100)}</p><ol class="qc-seq">${seq}</ol><ul class="qc-ev">${evs}</ul></div></li>`;
+  }).join('');
+  return`<details class="qc"><summary class="qc-sum"><span>${e(out.length)} source${out.length===1?'':'s'} crossed ${e(t)}% of today's quota</span><span class="qc-counts"><span class="qc-up">${e(up)} reached</span><span class="qc-down">${e(down)} back below</span>${temp?`<span class="qc-tmp">${e(temp)} crossed twice</span>`:''}</span></summary><p class="qc-note">Snapshots use today’s quota. They show changes in usage, not historical policy violations.</p><ul class="qc-list">${items}</ul></details>`;
+}
+
 function demoAnalytics(data,dates,department=-1,period=0,months=3,order='fill',target=80){
  const {colors,esc,ring,bars}=demoCharts;
  const names=[...new Set(data.map(r=>r[2]))],all=data.map((r,i)=>i);
  const ids=all.filter(i=>department<0||data[i][2]===names[department]);
  const totals=dates.map((_,j)=>ids.reduce((n,i)=>n+data[i][4+j],0));
- const used=totals[2],limit=ids.reduce((n,i)=>n+data[i][7],0),delta=used-totals[period];
- const sign=n=>n>0?'+'+n:String(n),pc=(v,t)=>t?Math.round(v/t*100)+'%':'—';
+ const used=totals[2];
+ const sign=n=>n>0?'+'+n:String(n);
  const series=trendSeries(data,dates,department,names,ids);
- const sorted=ids.slice().sort((a,b)=>data[b][6]/data[b][7]-data[a][6]/data[a][7]);
- const top=data[sorted[0]],max=Math.max(1,...totals)*1.14;
+ const max=Math.max(1,...totals)*1.14;
  const y=n=>+(158-142*n/max).toFixed(2),x=i=>44+i*173;
  const stack=[0,0,0];
  const layers=series.map((p,j)=>{
@@ -38461,19 +38597,20 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3,order='fill',t
    p.values.map((v,i)=>'<circle data-snapshot="'+i+'" cx="'+x(i)+'" cy="'+lineY(v)+'" r="5"><title>'+esc(p.name+' · '+dates[i]+' · '+v+' TB')+'</title></circle>').join('')+'</g>').join('')+'</svg>';
  const heat='<div class="ga-timeheat"><span>TB</span>'+dates.map(d=>'<span>'+esc(d)+'</span>').join('')+
   series.map((p,i)=>'<strong>'+esc(p.name)+'</strong>'+p.values.map((v,k)=>'<button type="button" data-mark="'+i+'" data-snapshot="'+k+'" aria-pressed="false" aria-label="'+esc(p.name+' · '+dates[k]+' · '+v+' TB')+'" style="--intensity:'+(0.08+.76*Math.sqrt(v/peak)).toFixed(3)+'">'+v+'</button>').join('')).join('')+'</div>';
- const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat]],'<div class="ga-snapshot" aria-live="polite" hidden></div>'+bars(series,p=>p+' TB',select,p=>sign(p.value-p.values[period])+' TB'));
+ const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat],['relative','Growth %',relativeTrend(series,dates,period,colors,esc)]],'<div class="ga-snapshot" aria-live="polite" hidden></div>'+bars(series,p=>p+' TB',select,p=>sign(p.value-p.values[period])+' TB'));
  const scenario=capacityScenario(data,ids,period,months);
  const table=scenario?sourceRankView(data,ids,period,order,esc,scenario,months):'';
  const toggles=(key,labels,selected,first=0)=>'<div class="ga-tabs">'+labels.map((n,i)=>'<button data-ga-'+key+'="'+(i+first)+'" aria-pressed="'+(i+first===selected)+'">'+esc(n)+'</button>').join('')+'</div>';
  return '<section class="ga" data-ga-scope="'+department+'" data-ga-period="'+period+'" data-ga-months="'+months+'" aria-label="Demo storage analytics"><div class="ga-head">'+toggles('dept',['All departments',...names],department,-1)+toggles('range',['Since July','Since August'],period)+'</div>'+
- (()=>{const p=limit?100*used/limit:0,base=totals[period],tp=100*top[6]/top[7],hr=(limit*8-used*10)/10,m=Math.max(1,base,used),meter=v=>'<svg class="gk-m" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect y="3" width="100" height="4" class="gk-t"/><rect y="3" height="4" width="'+Math.min(100,v).toFixed(1)+'" fill="'+(v>=80?'#ffbd71':'#46e1bf')+'"/>'+[25,50,75].map(t=>'<path d="M'+t+' 2v6" class="gk-k"/>').join('')+'<path d="M80 0v10" class="gk-w"/></svg>',bar=(l,v,c)=>'<span class="gk-row"><span>'+l+'</span><i><i style="width:'+(100*v/m).toFixed(1)+'%;background:'+c+'"></i></i><span>'+v+'</span></span>';return '<div class="ga-kpis"><div><span class="gk-l">Used</span><strong>'+used+' TB</strong>'+meter(p)+'<span class="gk-s">'+pc(used,limit)+' of '+limit+' TB used</span></div><div><span class="gk-l">Net growth</span><strong>'+sign(delta)+' TB</strong><span class="gk-cmp" aria-hidden="true">'+bar(esc(dates[period]),base,'#7d98a3')+bar(esc(dates[2]),used,'#5bf1d0')+'</span><span class="gk-s">'+pc(delta,base)+' since '+esc(dates[period])+' ('+base+' TB)</span></div><div><span class="gk-l">Free capacity</span><strong>'+(limit-used)+' TB</strong><span class="gk-seg" aria-hidden="true"><i style="flex:'+used+';background:#46e1bf"></i><i style="flex:'+Math.max(0,hr)+';background:#7aa7ff"></i><i style="flex:'+Math.max(0,limit-used-Math.max(0,hr))+'"></i></span><span class="gk-s">'+(hr>=0?hr+' TB to 80% used':(-hr)+' TB past 80%')+' · '+ids.length+(ids.length===1?' source':' sources')+'</span></div><button data-to="source-'+sorted[0]+'" aria-label="Fullest source '+esc(top[1])+', '+pc(top[6],top[7])+' used. Open source"><span class="gk-l">Fullest source</span><strong>'+pc(top[6],top[7])+'</strong>'+meter(tp)+'<span class="gk-s">'+esc(top[1])+' · '+(top[7]-top[6])+' TB free ↗</span></button></div>'})() +
+ storageKpis(data,ids,dates,period,target,esc)+
+ quotaCrossings(data,ids,dates,period,target,esc)+
  (()=>{const f=n=>n,R=ids.map(i=>{const b=data[i][4+period],a=data[i][6];return{i,n:String(data[i][1]),b,a,d:f(a-b)}}).sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)||q.d-p.d||p.n.localeCompare(q.n)),up=R.filter(r=>r.d>0),dn=R.filter(r=>r.d<0),gi=f(up.reduce((s,r)=>s+r.d,0)),go=f(dn.reduce((s,r)=>s+r.d,0)),net=f(gi+go),m=Math.max(1e-9,...R.map(r=>Math.abs(r.d))),since=esc(String(dates[period])),lead=L=>{const t=Math.abs(L[0].d),T=L.filter(r=>Math.abs(r.d)===t);return T.map(r=>esc(r.n)).join(' and ')+(T.length>1?' (tied)':'')};let s;if(!R.length)s='No sources in this view';else if(!up.length&&!dn.length)s='No source changed since '+since;else{const D=net<0?dn:up;s=(net>0?'Net growth '+sign(net)+' TB':net<0?'Net decline '+sign(net)+' TB':'No net change')+' since '+since+(net!==0&&D.length?', led by '+lead(D):'');if(up.length&&dn.length)s+=' · '+gi+' TB added, '+(-go)+' TB decrease'}return '<details class="gn-shift"><summary>'+s+'</summary><p>Usage since '+since+' &middot; change and before &rarr; after in TB</p><ol>'+R.map(r=>{const w=+(Math.abs(r.d)/m*50).toFixed(1),c=r.d>0?'up':r.d<0?'dn':'z',n=esc(r.n),v=sign(r.d);return '<li><button type="button" data-to="source-'+r.i+'" aria-label="'+n+': '+v+' TB, '+f(r.b)+' to '+f(r.a)+' TB"><span class="n">'+n+'</span><span class="t" aria-hidden="true"><i class="'+c+'" style="left:'+(r.d<0?50-w:50)+'%;width:'+w+'%"></i></span><span class="v">'+v+'</span><span class="ba">'+f(r.b)+' &rarr; '+f(r.a)+'</span></button></li>'}).join('')+'</ol></details>'})()+
  '<div class="ga-grid"><div><h2>Storage over time <small>Change since '+esc(dates[period])+' · 2026</small></h2>'+timeline+'</div><div><h2>Storage by '+(department<0?'department':'source')+' <small>15 Sep</small></h2>'+demoCharts.composition('demo-mix',series,n=>n+' TB',select,used,'TB')+'</div></div>'+
  (typeof demoGrowthFinding==='function'?demoGrowthFinding(data,ids,period):'')+
  pressureView(scenario,months,dates,period)+
  table+capacityChart(scenario,period,months,dates,names[department],capacityContrast(data,ids,months),target)+'</section>';
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={reservePlan,sourceRankView,inspectTrend,trendBreakdown,pressurePlot,pressureView,selectPressure,demoAnalytics,capacityScenario,capacityChart,capacityContrast,contrastView};
+if(typeof module!=='undefined'&&module.exports)module.exports={relativeTrend,quotaCrossings,storageKpis,reservePlan,sourceRankView,inspectTrend,trendBreakdown,pressurePlot,pressureView,selectPressure,demoAnalytics,capacityScenario,capacityChart,capacityContrast,contrastView};
 
 // Attribute change only inside the measured source and comparison window.
 function growthDriver(data,scope,first,last){
@@ -40586,7 +40723,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'desktop-installer-check-135';
+  const expectedRelease = 'dashboard-capacity-crossings-136';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

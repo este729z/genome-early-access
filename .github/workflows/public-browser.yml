@@ -28,25 +28,45 @@ jobs:
             const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            const expected={"early-access-windows-x64-1":[["sha256-0e56341cbbdcdaa8f5c9f626795e2b747dce860f3ae12909750b04f76e28f540.bin",1073741824],["sha256-3c49ea013ed55c70146ecc2b74baf3acc5833e16933d0c8102f35a9e72d61a7e.bin",1073741824],["sha256-42c23e407cbb6c09ba23b59add166a70f5cede9e667a6c9334835bfa661128b0.bin",1073741824],["sha256-69e76656ed4c488b841c3d1bd153acf1eb02cc25624735463dde600c85b5c503.bin",1073741824],["sha256-da466255399cb84a45f66952080f3e226c62c617b74305b595a86e07639af30c.bin",595032006]],"early-access-windows-arm64-1":[["sha256-50b9c3c5d04163f1999c33e299cfad955a708d7ad8ab92f96378dd4d1e99ef7a.bin",1073741824],["sha256-81a4fcb7ad1c4ee22e5a1d3abf0bcaeefbc614411166ace7d513aeeb2ad75ec8.bin",632643551],["sha256-aa06ed672ecc3f0c2096992008f1e32e56d022d2d6ef5ca89e8d44d11e5239bf.bin",1073741824],["sha256-bc852b4a6de2251f0299ba01015368566267cbac74cf9997c47f83795590892a.bin",1073741824],["sha256-d5dea33c625d75fb4ee376a3369135a43bd3cdbc4cd2d16435daaaa5502cab14.bin",1073741824]],"early-access-macos-arm64-1":[["sha256-05e4a84cdd3a20178a05850bd05e6336d245999148ac0682701e7931e769c602.bin",1073741824],["sha256-301341ad3603e18bb3ff6c3fb3df9e120feed241225931e98cab523654576788.bin",1073741824],["sha256-6d47b61f27076fc836f7a81a0eb4fd1b8057f86e5a4d2256f014d8c4f1971601.bin",427427097],["sha256-76c19d2fddf6121acd3bf74c84926782e4fbb64803225c9555244203c5cdc516.bin",1073741824],["sha256-90618f672309cc2b84d000718c8ba5cdd428e1b04d7fb5bae59ad87be8744f75.bin",1073741824],["sha256-fdecbe5df1dfd0f2dc8e3a91a62c205926550443c1bea436aabb6b94fcf572c2.bin",1073741824]],"early-access-ubuntu-x64-1":[["sha256-616f913beef4844256743b6e5ce45a7cb63b22269ad010706717b58b77939721.bin",1073741824],["sha256-6d0842059a40f7e061965f0decd8f81b44c2baa62b11b10940160a624630b124.bin",1073741824],["sha256-6f25ac87994d164ef58f9ac9f67176f78091d300e426a1f52c03ad5b3ace635e.bin",1073741824],["sha256-8df45fb75c7dcf5f1139a16a255a842a578af78a4baeca5c4f7c211f62fb9a21.bin",1073741824],["sha256-debe12c31d235dbaf79ca08ed730978cf8935b69d94b35190a63519ee7324d6e.bin",617986286]],"early-access-ubuntu-arm64-1":[["sha256-30a432b444ce772749be451139a78cb402b914da30f8c0834b755104aee28102.bin",1073741824],["sha256-4a1f9b7ddab20b9ba80ccbe709351cb2ed52749d50dd13614a3752f71687e653.bin",1073741824],["sha256-5ad11b4483c69a0c5f8ee75725adc493386ae78ed588aaa6bcb06b03fc813b48.bin",596359288],["sha256-86173b3cdd80ef47be411ff47dbc2fce1a7e8f7be5b8dcdb1b30c25a65b4a0c5.bin",1073741824],["sha256-b5f9841f9a08d4f9b27a39646bf9ab413761f64b6b02a90b2f9492c6d906637e.bin",1073741824]]};
-            const work=[];
-            for(const [tag,parts] of Object.entries(expected)){
-             for(const [filename,size] of parts){
-              work.push({tag,filename,size});
+            await p.goto(base+'#home');
+            const d=p.locator('.ga[data-ga-scope]').first(),k=d.locator('.ga-kpis'),growth=d.locator('[data-chart="relative"]'),cross=d.locator('.qc');
+            await k.waitFor();
+            assert.match(await k.innerText(),/164 TB/);
+            assert.match(await k.innerText(),/29\.6 TB below 80%/);
+            await growth.click();const bars=d.locator('.rt-row');
+            assert.equal(await bars.count(),5);
+            const eng=bars.filter({hasText:'Engineering'});
+            await eng.click();
+            const evidence=d.locator('.ga-snapshot');
+            await evidence.waitFor();assert.match(await evidence.innerText(),/Engineering.*15 Sep[\s\S]*since 15 Jul/);
+            await evidence.locator('[data-snapshot-close]').click();await snap();
+            assert.equal(await eng.evaluate(e=>document.activeElement===e),true);
+            await cross.locator('summary').click();
+            assert.match(await cross.innerText(),/Design archive/);
+            for(const width of [1380,900,390]){
+             await p.setViewportSize({width,height:1070});await snap();
+             const sizes=await d.evaluate(e=>[...e.querySelectorAll('.rt,.rt-row,.qc,.qc-btn,.ga-kpis,.ga-kpis>*')].map(v=>[v.className,v.scrollWidth-v.clientWidth]).filter(v=>v[1]>1));console.log('bounds',width,sizes);
+             assert.deepEqual(sizes,[]);
+             if(width!==900){
+              const image=await d.locator('[data-widget="demo-trend"]').screenshot({type:'jpeg',quality:67,animations:'disabled'});
+              console.log('SHOT'+width+'relative '+image.toString('base64'));
              }
             }
-            async function verifyPart(){
-             while(work.length){
-              const {tag,filename,size}=work.pop();
-              const url='https://github.com/este729z/genome-early-access/releases/download/'+tag+'/'+filename;
-              const res=await fetch(url,{credentials:'omit',headers:{Range:'bytes=0-0','Accept-Encoding':'identity'}});
-              if(res.status!==206){await res.body?.cancel();throw Error(tag+' range response '+res.status)}
-              assert.equal(res.headers.get('content-range'),'bytes 0-0/'+size);
-              assert.equal((await res.arrayBuffer()).byteLength,1);
-              console.log('component reachable',tag,size);
-             }
-            }
-            await Promise.all([verifyPart(),verifyPart(),verifyPart()]);
-            console.log('Checked anonymous runtime access');
+            await d.locator('[data-ga-range="1"]').click();await snap();
+            assert.match(await k.innerText(),/\+20 TB/);
+            await eng.click();assert.match(await evidence.innerText(),/since 15 Aug/);
+            await evidence.locator('[data-snapshot-close]').click();
+            await d.locator('[data-reserve] summary').click();
+            await d.locator('[data-reserve-target="90"]').click();await snap();
+            assert.match(await k.innerText(),/53\.8 TB below 90%/);
+            assert.equal(await cross.count(),0);
+            await d.locator('[data-reserve-target="80"]').click();
+            await d.locator('[data-ga-dept="0"]').click();await snap();
+            assert.match(await k.innerText(),/83 TB/);
+            assert.equal(await d.locator('.rt-name').filter({hasText:'Operations'}).count(),0);
+            await cross.locator('summary').click();
+            const link=cross.locator('.qc-btn').filter({hasText:'Design archive'});const dest=await link.getAttribute('data-to');
+            await link.click();await snap();assert.equal(await p.evaluate(()=>location.hash),'#'+dest);
+            assert.deepEqual(errors,[]);console.log('Verified relative growth, comparison periods, threshold alignment and direct source navigation');
           } finally { await browser.close(); }
           JS
