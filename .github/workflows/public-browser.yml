@@ -51,13 +51,14 @@ jobs:
             for(const theme of ['light','dark']){
               await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
               await snap();
+              await photo(theme);
               const bad=await p.evaluate(()=>[...document.querySelectorAll('main *')].filter(el=>el.offsetWidth&&[...el.childNodes].some(x=>x.nodeType===3&&x.textContent.trim())).flatMap(el=>{
-                const rgb=s=>s.match(/[0-9.]+/g).map(Number);
+                const rgb=s=>{const ctx=document.createElement('canvas').getContext('2d');ctx.fillStyle=s;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data)};
                 let bg=el;while(bg&&getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)')bg=bg.parentElement;
                 if(!bg)return [];
                 const lum=s=>rgb(s).slice(0,3).map(n=>n/255).reduce((a,x,i)=>a+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4),.05);
                 let a=lum(getComputedStyle(el).color),b=lum(getComputedStyle(bg).backgroundColor);
-                return Math.max(a,b)/Math.min(a,b)<4.45?[[el.className,el.innerText.slice(0,35),a,b]]:[];
+                return Math.max(a,b)/Math.min(a,b)<4.5?[[el.className,el.innerText.slice(0,35),a,b]]:[];
               }));
               console.log('contrast',theme,JSON.stringify(bad));assert.deepEqual(bad,[]);
             }
