@@ -38,17 +38,22 @@ jobs:
             
             
             await p.goto(base+'#mine');
-            const files=[1,2,5,8,7].map((n,i)=>['snap'+i+'.csv','Path,Bytes\n/drive/file,'+(n*1e9)]);
+            const header='Path,Bytes,SHA256\n',a='a'.repeat(64),b='b'.repeat(64);
+            const files=[['1-source.csv',header+'old.txt,42,'+a+'\nreport.csv,9,'+b+'\nCase.txt,1,'],['2-destination.csv',header+'new.txt,42,'+a+'\ncopy1.csv,9,'+b+'\ncopy2.csv,9,'+b+'\ncase.txt,1,']];
             await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));await p.waitForTimeout(1200);await p.goto(base+'#mine-investigations');await snap();
             if(await p.locator('[data-own^="useWorkspace:"]:visible').count())await p.locator('[data-own^="useWorkspace:"]:visible').first().click();
             await snap();
             await snap();console.log(await p.locator('[data-own^="listedSeriesStart"]').count(),errors,(await p.locator('body').innerText()).slice(0,900));
-            await p.click('[data-own="invGo:runway"]');await snap();
-            for(let i=0;i<5;i++)await p.fill('[data-ls-date="'+i+'"]','2025-01-0'+(i+1));
-            await p.fill('[data-ls-limit]','100');await p.check('[data-ls-scope]');
-            await p.click('[data-own="listedSeriesRunway:0"]');await snap();
-            const h=p.locator('.ls-history');assert.match(await h.innerText(),/Latest interval was closer/);
-            await h.locator('summary').click();await h.scrollIntoViewIfNeeded();await photo('history');
-            assert.equal(await h.locator('button').count(),2);await h.locator('button').first().click();await snap();assert.deepEqual(errors,[]);
+            await p.click('[data-own="invGo:arrival"]');await snap();
+            await p.click('.iar-run');await snap();
+            const box=p.locator('.iar-results');console.log(await box.innerText(),errors);
+            for(const [key,n] of [['collision',2],['ambiguous',1],['possible',1]]){
+              await p.click('[data-own="listedArrivalFilter:'+key+'"]');await snap();
+              assert.equal(await box.locator('tbody tr').count(),n);
+            }
+            await box.locator('tbody').scrollIntoViewIfNeeded();await photo('move');
+            await p.click('[data-own^="listedArrivalCandidate:"]');await snap();
+            assert.match(await p.locator('#listingSource').innerText(),/new\.txt/);
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
