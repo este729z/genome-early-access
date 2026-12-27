@@ -34,6 +34,10 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 ## Try your own files in a minute
 
+In Explorer, select an inventory with **Path** and **Bytes**, open its investigation, choose **Largest folders**, then **Check destination names**. Compare affected files and logical bytes across Windows, macOS and Linux. A file with several naming issues counts once per destination. This preview does not copy files or test destination access.
+
+For loaded documents, select the files you might move and choose **Trace relocation impact across loaded files**. If links cross your selection, **Review by selected file** opens the incoming and outgoing mentions behind each count. Verify the original passages before assuming a dependency.
+
 Open **How to judge this opportunity** in AI Studio to compare a candidate with a simpler method. Ask can flag denials and tentative dates in supported timeline questions before calculating elapsed days. Compare object listings to see which paths account for the largest share of increases or decreases. A missing key alone does not prove deletion.
 
 In **AI Replay**, run an imported ticket trial and enter your financial assumptions. Expand **Test cost and review limits** to see which changes in review time, workload or fees would erase the estimated benefit. Each limit changes one input at a time. GENOME withholds these limits if the model introduces more routing errors than it corrects. Labor capacity does not guarantee cash savings.

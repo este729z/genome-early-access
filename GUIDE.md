@@ -217,6 +217,10 @@ Use additive amounts in consistent units. GENOME rejects incompatible recognized
 
 ## Storage and folders
 
+In Explorer, select an inventory with **Path** and **Bytes**, open its investigation, choose **Largest folders**, then **Check destination names**. Compare affected files and logical bytes across Windows, macOS and Linux. A file with several naming issues counts once per destination. This preview does not copy files or test destination access.
+
+For loaded documents, select the files you might move and choose **Trace relocation impact across loaded files**. If links cross your selection, **Review by selected file** opens the incoming and outgoing mentions behind each count. Verify the original passages before assuming a dependency.
+
 In the demo, choose **Drivers** under **Storage over time** to see which groups grew or shrank. Select a row to inspect the change. Percentages use total increases before decreases are deducted.
 
 In AI Replay, after testing imported tickets, expand **Compare new errors and review workload** to open the tickets behind each leading queue.
