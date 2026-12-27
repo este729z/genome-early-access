@@ -31841,7 +31841,30 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { compareT
 
 'use strict';
 
-function cutoverExposure(plan, edges) {
+function cutoverVolume(windows,targets,files){
+ const sizes=new Map(files.map(f=>[f.id,f.size]));
+ const index=new Map(windows.map((w,i)=>[w.wave,i]));
+ const changes=windows.map(()=>({bytes:0n,held:0n}));
+ for(const target of targets){
+  const size=sizes.get(target.id);
+  if(!Number.isSafeInteger(size)||size<0)return null;
+  const start=changes[index.get(target.wave)],end=changes[index.get(target.last)];
+  if(!start||target.last!==null&&!end)return null;
+  start.bytes+=BigInt(size);
+  if(end)end.bytes-=BigInt(size);
+  else start.held+=BigInt(size);
+ }
+ let bytes=0n,held=0n,peak=null;
+ const series=windows.map((w,i)=>{
+  bytes+=changes[i].bytes;
+  held+=changes[i].held;
+  const point={wave:w.wave,bytes,held};
+  if(!peak||bytes>peak.bytes)peak=point;
+  return point;
+ });
+ return {series,peak};
+}
+function cutoverExposure(plan, edges, files) {
   const waves = plan.waves;
   const n = waves.length;
   const waveIndex = new Map();
@@ -31924,7 +31947,7 @@ function cutoverExposure(plan, edges) {
     windows[i] = { wave: waves[i].wave, paths, held };
   }
 
-  return { windows, targets };
+  return files?{windows,targets,volume:cutoverVolume(windows,targets,files)}:{windows,targets};
 }
 
 if (typeof module !== 'undefined' && module.exports) {
@@ -34324,10 +34347,30 @@ function cutoverDetails(target, links, byId, page, esc) {
 
 
 
+function cutoverAmount(bytes){
+ const exact=bytes.toLocaleString('en-US')+' '+(bytes===1n?'byte':'bytes');
+ if(bytes<1000n)return exact;
+ const unit=bytes>=1000000000000n?'TB':bytes>=1000000000n?'GB':bytes>=1000000n?'MB':'KB';
+ const scale={TB:1000000000000n,GB:1000000000n,MB:1000000n,KB:1000n}[unit];
+ const hundredths=(bytes*100n+scale/2n)/scale;
+ return `<data title="${exact}" value="${bytes}">${hundredths/100n}.${String(hundredths%100n).padStart(2,'0')} ${unit}</data>`;
+}
+function cutoverSummary(data,selected){
+ const v=data.volume;
+ if(!v?.peak)return '';
+ const p=v.series.find(x=>x.wave===selected),peak=v.peak;
+ if(!p)return '';
+ return `<div class="cut-volume"><strong>Original files still referenced after wave ${selected} · ${cutoverAmount(p.bytes)}</strong>
+ <p>${cutoverAmount(p.held)} referenced by held files · ${cutoverAmount(p.bytes-p.held)} referenced only by later waves.</p>
+ <p>Largest total · ${cutoverAmount(peak.bytes)} after wave ${peak.wave} ${peak.wave===selected?'':`<button type="button" class="cut-btn" data-own="waveCutWindow:${peak.wave}">Review peak</button>`}</p>
+ <details><summary>How this is counted</summary>
+ <p>Each copied target counts once per window, even with multiple references. A held file keeps its targets in the count through the final wave. These are logical sizes, not extra disk requirements or space safe to reclaim.</p>
+ <p>Wave ${selected} · ${p.bytes.toLocaleString('en-US')} bytes in total, including ${p.held.toLocaleString('en-US')} bytes referenced by held files.</p></details></div>`;
+}
 function cutoverPanel(snap,files){
  if(snap.cutPlan!==snap.plan){
   snap.cutPlan=snap.plan;
-  const data=cutoverExposure(snap.plan,snap.inputs.edges);
+  const data=cutoverExposure(snap.plan,snap.inputs.edges,files);
   const peak=data.windows.reduce((best,x)=>!best||x.paths>best.paths?x:best,null);
   snap.cut={data,selected:peak?.wave,page:0};
  }
@@ -34340,11 +34383,11 @@ function cutoverBody(state,files){
  const byId=new Map(files.map(f=>[f.id,f])),start=page*4;
  const cards=paths.slice(start,start+4).map((x,i)=>{
   const f=byId.get(x.id),links=x.links.filter(l=>l.wave===null||l.wave>selected);
-  return '<details class="cut-case"'+(i?'':' open')+'><summary>'+h(f.file.name)+' · '+links.length+' referring '+(links.length===1?'file':'files')+'</summary>'+
+  return '<details class="cut-case"'+(i?'':' open')+'><summary>'+h(f.file.name)+' · '+cutoverAmount(BigInt(f.size))+' · '+links.length+' referring '+(links.length===1?'file':'files')+'</summary>'+
     button('waveFile:'+x.id,h(f.path),'link')+
     '<div class="cut-links" tabindex="-1" id="cutLinks'+x.id+'">'+cutoverDetails(x,links,byId,0,h)+'</div></details>';
  }).join('');
- return cutoverChart(data.windows,selected,h)+
+ return cutoverChart(data.windows,selected,h)+cutoverSummary(data,selected)+
  '<p>Only exact mentions in the selected previews count. A mention does not prove a live dependency. Check links and permissions before retiring any original.</p>'+
  '<p><strong>After wave '+selected+'</strong> · '+(paths.length?'Showing '+(start+1)+'–'+Math.min(start+4,paths.length)+' of '+paths.length+' paths':'No later or held references identified in these previews.')+'</p>'+
  cards+'<div class="actions">'+(page?button('waveCutPage:'+(page-1),'Previous paths'):'')+(start+4<paths.length?button('waveCutPage:'+(page+1),'More paths'):'')+'</div>';
@@ -50878,7 +50921,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'handoff-evidence-205';
+  const expectedRelease = 'cutover-volume-206';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -558,7 +558,7 @@ Move previews keep links between added files available for review, even when no 
 
 ### Estimate transfer time and plan the copy order
 
-**Which old paths might still matter?** In a copy plan, select a wave to review copied files still mentioned by later or held files. Open a mention to read its source. Keep originals available while checking real applications and permissions. A mention alone cannot establish an outage or prove an original can be retired.
+**Which old paths might still matter?** In a copy plan, select a wave to review copied files still mentioned by later or held files. The selected wave shows the logical size of copied targets still mentioned. Targets mentioned by both held and later files count only under held files. Choose **Review peak** from another wave to inspect the largest referenced total. Expand **How this is counted** for exact bytes. Open a mention to read its source. These figures do not measure physical space or additional copy requirements. Keep originals available while checking real applications and permissions. A mention alone cannot establish an outage or prove an original can be retired.
 
 **Check destination names** in a storage export investigation. Compare Windows, macOS and Linux for the current selection, including a heatmap cell. For multiple buckets, compare separate destinations with a single merged folder. Select a conflict to inspect the original records. Paths use forward slashes as listed. This read-only preview does not check permissions, available space or existing destination files. Bytes are logical and counted once per platform, even if a record has several issues.
 

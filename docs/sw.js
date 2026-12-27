@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'handoff-evidence-205';
+const RELEASE = 'cutover-volume-206';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
