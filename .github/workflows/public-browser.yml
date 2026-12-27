@@ -45,13 +45,19 @@ jobs:
             
             const files={'Baseline.txt':'Approved revision for the annual energy budget.'.padEnd(55,' '),'Checklist.txt':'Read Baseline.txt for the energy totals.'.padEnd(50,' '),'BudgetNotes.txt':'Use Baseline.txt before signing the energy report.'.padEnd(62,' ')};
             await selectFiles(files,Object.keys(files));await p.click('#preflight > summary');await p.click('[data-own="destTarget:linux"]');await p.fill('#waveForm input','0.000000070');await p.click('#waveForm button');
-            await snap();console.log('copy', (await p.locator('#waveResult').innerText()).slice(0,530));
-            const v=p.locator('#cutPanel .cut-volume');
-            assert.match(await v.innerText(),/55 bytes/);
-            await p.locator('#cutPanel .cut-bar').last().click();assert.match(await v.innerText(),/0 bytes/);
-            await v.locator('button').click();assert.match(await v.innerText(),/after wave 1 · 55 bytes/);
-            await v.scrollIntoViewIfNeeded();await photo('volume');
-            await p.locator('[data-own^="waveCutEvidence:"]').first().click();await snap();
-            assert.match((await p.locator('mark:visible').allTextContents()).join(''),/Baseline.txt/);assert.deepEqual(errors,[]);
+            
+            const form=p.locator('#forecastForm'),result=p.locator('#forecastResult');
+            const fill=(name,value)=>form.locator('[name="'+name+'"]').fill(value);
+            await fill('rate','50');await fill('minutes','5');await form.locator('summary').click();
+            await fill('firstDay','2024-02-28');await fill('finishDay','2024-03-04');
+            await form.locator('select').selectOption('weekday');await fill('blockedDates','2024-02-29');await fill('reserveDays','1');
+            await form.locator('[type=submit]').click();await snap();
+            assert.match(await result.innerText(),/1 day short/);assert.match(await result.innerText(),/1 file · (50|62) logical bytes/);
+            await result.locator('.wt-dates').scrollIntoViewIfNeeded();await photo('deadline');
+            await result.locator('.wt-dates .wt-bad button').first().click();
+            assert.match(await p.locator('#forecastFiles').innerText(),/Window 3 · 2024-03-04/);
+            await fill('finishDay','2024-03-06');assert.equal(await result.innerText(),'');
+            await form.locator('[type=submit]').click();assert.match(await result.innerText(),/Latest start · 2024-03-01/);
+            assert.match(await result.innerText(),/1 day to spare/);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
