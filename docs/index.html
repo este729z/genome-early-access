@@ -34760,10 +34760,16 @@ document.addEventListener('input',event=>{
 function replayWelcome(){
  return '<section id="replayWelcome" aria-labelledby="replayHeading">'+
   '<p class="rp-tag">AI Studio</p><h1 id="replayHeading">GENOME AI Replay</h1>'+
-  '<p>Would AI send fewer support tickets to the wrong team? Test a local classifier on past decisions and inspect each result.</p>'+
+  '<p>Try ticket routing, workflow handoffs or forecasting. Compare past results with a simpler approach and inspect the original evidence.</p>'+
   '<div class="actions"><button class="primary" type="button" data-own="practiceTrial">Try AI Replay with sample tickets</button>'+
   '<button class="secondary" type="button" data-own="practiceHelp">Prepare my own data</button></div>'+
-  '<details id="rpGuide"><summary>What files do I need?</summary><p>Choose two complete CSV or TSV exports with matching ticket IDs. Use UTC timestamps and pseudonyms. Keep original subjects separate from later decisions.</p>'+
+  '<details id="rpGuide"><summary>What files do I need?</summary>'+
+  '<h3>Workflow handoffs</h3><p>One event log with at least 18 independent cases. Start each case at intake and use ordered UTC timestamps.</p>'+
+  '<code>Case ID,Stage,Timestamp</code>'+
+  '<h3>Forecasts</h3><p>One series with 24–500 evenly spaced observations. Use one row per date and consistent units.</p>'+
+  '<code>Date,Units</code>'+
+  '<p>For either comparison, choose your CSV or TSV in <a href="#mine">My workspace</a>, select it in Explorer and choose <strong>Explore AI uses</strong>. Open a matching opportunity to start Replay.</p>'+
+  '<h3>Ticket routing</h3><p>Choose two complete CSV or TSV exports with matching ticket IDs. Use UTC timestamps and pseudonyms. Keep original subjects separate from later decisions.</p>'+
   '<strong>Intake</strong><code>Ticket ID,Incident ID,Captured At,Initial Subject</code>'+
   '<strong>Outcomes</strong><code>Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes</code>'+
   '<p>Use the same incident ID for related tickets. Confirm that the intake comes before routing and a different reviewer verified each outcome later. Include at least six cases and two earlier routes.</p></details>'+

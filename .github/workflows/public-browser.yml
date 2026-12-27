@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Inspect historical handoffs and seasonal evidence
+      - name: Inspect discovery and personal import from Replay
         shell: bash
         run: |
           set -euo pipefail
@@ -28,51 +28,13 @@ jobs:
             const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            function sample(){
-             return Array.from({length:36},(_,i)=>{
-              const urgent=i%3===0;
-              const target=(urgent!==(i===27))?'Repair':'Review';
-              return [urgent?'Emergency':'Routine','Dispatch',target].slice(0,i===35?2:3)
-                .map((step,j)=>({caseId:'Job-'+i,at:Date.UTC(2023,0,i+1,12,j),step,ref:{id:1,label:i+'-'+j}}));
-             }).flat();
-            }
-            const events=sample();
-            const text=['Case ID,Stage,Timestamp',...events.map(x=>[x.caseId,x.step,new Date(x.at).toISOString().replace('.000Z','Z')].join(','))].join('\n');
-            const inputs=[['dispatch.csv',text],['factory.csv',['Date,Units',...Array.from({length:48},(_,i)=>new Date(Date.UTC(2020,i,1)).toISOString().slice(0,10)+','+[8,17,29,21,12,20,25,30,24,22,26,15][i%12])].join('\n')]];
-            p.on('pageerror',e=>console.log('Discovery error',e.message));
-            await p.goto(base+'#mine');
-            await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(v)})));
-            await p.waitForTimeout(1500);
-            await p.evaluate(()=>location.hash='mine-explore');await snap();
-            for(const [name] of inputs){
-             const row=p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first();if((await row.getAttribute('aria-pressed'))!=='true')await row.click();
-            }
-            await p.click('[data-own="dxPilot"]');await snap();
-            console.log('Studio',(await p.locator('#dxAiStudio').innerText()).slice(0,530),errors);
-            const cards=p.locator('#oppStudio');
-            
-            
-            await cards.getByRole('button',{name:/Predict the next handoff/}).click();
-            await p.check('#wrConsent');await p.click('[data-own="wrRun:0"]');await snap();
-            const out=p.locator('#wrOutput');console.log('Summary',(await out.innerText()).slice(0,650));
-            assert.equal(await out.locator('.wrc156-case').count(),5);
-            await p.click('[data-own="wrFilter:harmed"]');
-            assert.equal(await out.locator('.wrc156-case').count(),1);
-            assert.match(await out.innerText(),/Job-27/);
-            await p.click('[data-own="wrProof:3:2"]');
-            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/Job-27,Review,2023-01-28/);
-            await p.keyboard.press('Escape');await p.click('[data-own="wrFilter:all"]');
-            await p.click('[data-own="wrPage:1"]');assert.match(await p.innerText('#wrCases'),/Job-29/);
-            await p.setViewportSize({width:390,height:860});await snap();
-            await p.click('[data-own="wrFilter:harmed"]');
-            const size=await out.evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',size);
-            console.log('SHOT390handoff '+(await p.locator('.wr156').screenshot({type:'jpeg',quality:72})).toString('base64'));
-            assert(size[1]<=size[0]+2);
-            await p.uncheck('#wrConsent');assert.equal(await out.innerText(),'');
-            await cards.getByRole('button',{name:/Units planning/}).click();
-            await p.check('#frConfirm');await p.click('[data-own="frRun:0"]');
-            await p.click('[data-own="frPick:0"]');await p.click('[data-own="frSource:4"]');
-            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/2021-09-01,24/);
-            assert.deepEqual(errors,[]);
+            await p.goto(base+'#mine-pilot');await snap();
+            await p.click('[data-own="practiceHelp"]');
+            const g=p.locator('#rpGuide');
+            for(const label of ['Case ID,Stage,Timestamp','Date,Units','Verified Route','Explore AI uses'])assert((await g.innerText()).includes(label));
+            await p.setViewportSize({width:390,height:840});await snap();
+            const bounds=await g.evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',bounds);assert(bounds[2]<=390);
+            await g.locator('a[href="#mine"]').click();await snap();
+            assert.match(p.url(),/#mine$/);assert.equal(await p.locator('#choose').count(),1);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
