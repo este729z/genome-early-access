@@ -37,9 +37,10 @@ jobs:
             }
             assert.ok(loaded);
             await p.setInputFiles('#dirs',process.cwd()+'/Orders');
-            await p.waitForTimeout(1400);await p.goto(base+'#mine-investigations');await snap();
+            await p.waitForTimeout(1400);await p.evaluate(()=>{location.hash='mine-investigations'});await snap();
             const all=p.locator('[data-own^="useWorkspace:"]:visible').first();
             if(await all.count())await all.click();await snap();
+            console.log('Selection', (await p.locator('main').innerText()).slice(0,550));
             await p.locator('[data-own="invGo:moveimpact"]').click();
             const resume=p.locator('#dxSelection[data-collapsed] [data-own="dxStudy"]:visible');
             if(await resume.count())await resume.click();
