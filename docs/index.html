@@ -10091,6 +10091,10 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .drv-kv dt{font-size:.75rem;letter-spacing:.02em;text-transform:uppercase;color:var(--drv-muted)}
 .drv-kv dd{margin:0;font-variant-numeric:tabular-nums;font-weight:500;overflow-wrap:anywhere}
 
+.rq153-effect{display:block;position:relative;height:.55rem;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--bd) 50%,transparent calc(50% + 1px))}
+.rq153-effect i{position:absolute;top:0;bottom:0;border-radius:2px}
+.rq153-impact{font-weight:600;line-height:1.5}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -36690,14 +36694,20 @@ function replayExperiment(rows){
  const root=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i};
  const join=(a,b)=>{a=root(a);b=root(b);if(a!==b)parent[Math.max(a,b)]=Math.min(a,b)};
  const sets=rows.map(row=>new Set(norm(row.subject).replace(/\p{N}+/gu,' ').match(/[\p{L}\p{M}]+/gu)||[]));
+ // Compare forwarded copies by their underlying subject. Keep the original intake for inference and citations.
+ const threads=rows.map((row,i)=>{
+   const core=norm(row.subject).replace(/^(?:(?:re|fwd?|aw|wg|sv|tr|rv)(?:\[\d+\])?\s*:\s*|\[(?:ext|external)\]\s*)+/u,'');
+   const words=core.replace(/\p{N}+/gu,' ').match(/[\p{L}\p{M}]+/gu);
+   return words?new Set(words):sets[i];
+ });
  const split=rows.findIndex(row=>row.when>=cutoff);
  const relatedIds=new Set();
  for(const [start,end] of [[0,split],[split,rows.length]]){
   for(let i=start;i<end;i++){
-   const current=sets[i],key=norm(rows[i].incident);
+   const current=threads[i],key=norm(rows[i].incident);
    if(incidents.has(key))join(i,incidents.get(key));else incidents.set(key,i);
    for(let j=0;j<i;j++){
-    const prior=sets[j];
+    const prior=threads[j];
     if(!prior.size||5*Math.min(current.size,prior.size)<4*Math.max(current.size,prior.size))continue;
     let same=0;for(const t of current)if(prior.has(t))same++;
     if(5*same>=4*(prior.size+current.size-same))join(i,j);
@@ -38315,20 +38325,27 @@ function replayQueues(groups, selected, esc, page) {
   const pct = (a, t) => t ? Math.round(a / t * 1000) / 10 : 0;
   const head = '<section class="rq153" aria-label="Queue risk scorecard"><div class="rq153-top"><h3>Results by verified queue</h3>';
   if (!g.length) return head + '</div><p class="rq153-empty">No verified queues.</p></section>';
+  const net=q=>n(q.prevented)-n(q.introduced);
+  const max=Math.max(1,...g.map(q=>Math.abs(net(q))));
+  const routed=g.filter(q=>q.correct+q.wrong>0);
+  const tally=sign=>routed.filter(q=>Math.sign(net(q))===sign).length;
+  const summary='<p class="rq153-impact">Compared with staff on the same routed tickets · '+tally(1)+' queues with fewer errors · '+tally(-1)+' with more · '+tally(0)+' unchanged'+(g.length>routed.length?' · '+(g.length-routed.length)+' review only':'')+'</p>';
   const rows = g.slice(p * P, p * P + P).map((q, k) => {
     const i = p * P + k, c = n(q.correct), w = n(q.wrong), r = n(q.review), t = c + w + r;
+    const d=net(q),direction=!c&&!w?'All deferred':!d?'Same error count':Math.abs(d)+(d>0?' fewer':' more')+(Math.abs(d)===1?' error':' errors');
+    const bar='<span class="rq153-effect" aria-hidden="true"><i style="width:'+Math.abs(d)/max*50+'%;'+(d<0?'right:50%;background:var(--w)':'left:50%;background:var(--c)')+'"></i></span>';
     const range=q.newErrorInterval;
     const risk=range?'New errors '+n(q.introduced)+' of '+(c+w)+' routed · 95% interval '+Math.floor(range[0]*100)+'–'+Math.ceil(range[1]*100)+'%':'No predictions to assess';
     const nm = esc(String(q.name ?? 'Queue ' + (i + 1))), flag = w > 0 && w >= c;
     const seg = (cls, v, l) => v ? `<span class="rq153-s rq153-${cls}" style="width:${pct(v, t)}%" title="${l}: ${v}"></span>` : '';
-    return `<li><button type="button" class="rq153-row${flag ? ' rq153-flag' : ''}" data-own="rpQueue:${i}" aria-pressed="${i === s}" aria-label="${nm}: ${n(q.n)} cases, ${risk}, ${c} correct, ${w} wrong, ${r} deferred, ${n(q.introduced)} introduced, ${n(q.prevented)} potential corrections${flag ? ', wrong at or above correct' : ''}">`
-      + `<span class="rq153-h"><b>${nm}</b><span>${n(q.n)} tickets${flag ? ' · <em>At least as many errors as correct routes</em>' : ''}</span></span>`
-      + `<span class="rq153-bar" aria-hidden="true">${seg('c', c, 'Correct')}${seg('w', w, 'Wrong')}${seg('r', r, 'Deferred')}</span>`
+    return `<li><button type="button" class="rq153-row${flag ? ' rq153-flag' : ''}" data-own="rpQueue:${i}" aria-pressed="${i === s}" aria-label="${nm}: ${direction}, ${n(q.n)} cases, ${risk}, ${c} correct, ${w} wrong, ${r} deferred, ${n(q.introduced)} introduced, ${n(q.prevented)} potential corrections${flag ? ', wrong at or above correct' : ''}">`
+      + `<span class="rq153-h"><b>${nm}</b><span>${direction} · ${n(q.n)} tickets${flag ? ' · <em>At least as many errors as correct routes</em>' : ''}</span></span>`
+      + bar + `<span class="rq153-bar" aria-hidden="true">${seg('c', c, 'Correct')}${seg('w', w, 'Wrong')}${seg('r', r, 'Deferred')}</span>`
       + `<span class="rq153-m" aria-hidden="true"><span class="rq153-tc">✓ ${c}</span><span class="rq153-tw">✗ ${w} (${pct(w, t)}%)</span><span class="rq153-tr">? ${r}</span><span>${risk} · Potential corrections ${n(q.prevented)}</span></span></button></li>`;
   }).join('');
   const nav = (to, l, d) => `<button type="button" data-own="rpGroupPage:${to}"${d ? ' disabled' : ''}>${l}</button>`;
   return head + (s >= 0 ? '<button type="button" class="rq153-clear" data-own="rpQueue:all">Show all</button>' : '') + '</div>'
-    + '<details class="rf-open"><summary>Compare new errors and review workload</summary><p>New errors are originally correct routes that AI got wrong. The 95% Wilson interval shows how uncertain the rate is for the tickets AI routed. A small sample can leave a wide range even with zero observed errors. Future workloads may differ.</p>'+routingFailureComparison(g,esc)+'</details>'
+    + summary + '<details class="rf-open"><summary>Compare new errors and review workload</summary><p>New errors are originally correct routes that AI got wrong. The 95% Wilson interval shows how uncertain the rate is for the tickets AI routed. A small sample can leave a wide range even with zero observed errors. Future workloads may differ.</p>'+routingFailureComparison(g,esc)+'</details>'
     + '<p class="rq153-leg" aria-hidden="true"><i class="rq153-c"></i>Correct <i class="rq153-w"></i>Wrong <i class="rq153-r"></i>Deferred</p>'
     + `<ol class="rq153-list" start="${p * P + 1}">${rows}</ol>`
     + (pages > 1 ? `<nav class="rq153-pg" aria-label="Queue pages">${nav(p - 1, '‹ Prev', p === 0)}<span aria-live="polite">${p + 1}/${pages}</span>${nav(p + 1, 'Next ›', p >= pages - 1)}</nav>` : '')
@@ -50394,7 +50411,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'mixed-listings-192';
+  const expectedRelease = 'replay-queue-impact-193';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
