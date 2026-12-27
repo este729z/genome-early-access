@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Verify anonymous AI Replay entry on GitHub Pages
+      - name: Compare routing alternatives against held-out decisions
         shell: bash
         run: |
           set -euo pipefail
@@ -21,18 +21,61 @@ jobs:
           const base = 'https://este729z.github.io/genome-early-access/';
           const browser = await chromium.launch({executablePath:process.env.CHROME});
           try {
-            const p=await browser.newPage({viewport:{width:1380,height:960}});
+            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const res=await p.goto(base+'?v=3a341de#mine-pilot');assert.equal(res.status(),200);
-            await p.locator('[data-own="practiceHelp"]').click();
-            const intro=await p.locator('#rpGuide').innerText();
-            for(const label of ['Workflow handoffs','Forecasts','Ticket routing']) assert(intro.includes(label));
-            await p.getByRole('button',{name:'Try AI Replay with sample tickets'}).click();
-            await p.locator('#rpPractice').waitFor({state:'visible'});
-            assert.equal(await p.locator('#rpPractice details').count(),8);
-            assert((await res.text()).includes('ask-opportunities-158'));
-            console.log('Live browser',p.url(),res.status(),errors);assert.deepEqual(errors,[]);
+            const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
+            assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            function fixture(){
+             const utc=(i,m)=>new Date(Date.UTC(2024,0,i+1,10,m)).toISOString().replace('.000','');
+             const intake=['Ticket ID,Incident ID,Captured At,Initial Subject'],outcomes=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
+             const suffix=['alpha','bravo','charlie','delta','echo','foxtrot','golf','hotel','india','juliet','kilo','lima','mike','november','oscar','papa','quebec','romeo','sierra','tango'];
+             for(let i=0;i<20;i++){
+              const net='VPN gateway connection timeout',mail='inbox mailbox email delay';
+              let subject=(i%2?mail:net)+' '+suffix[i],actual=i%2?'Messaging':'Network',human=actual;
+              if(i===12)human='Messaging';
+              if(i===13)actual=human='Network';
+              if(i===14)subject='Frozen laptop BIOS';
+              if(i===15)subject=net+' alpha';
+              if(i===16)actual='Messaging';
+              intake.push(['T'+i,'G'+(i===17?3:i),utc(i,0),subject].join(','));
+              outcomes.push(['T'+i,utc(i,1),'A',human,utc(i===1?14:i,2),'V',actual,6].join(','));
+             }
+             return [['intake.csv',intake.join('\n')],['outcomes.csv',outcomes.join('\n')]];
+            }
+            const inputs=fixture();
+            p.on('pageerror',e=>console.log('Discovery error',e.message));
+            await p.goto(base+'#mine');
+            await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(v)})));
+            await p.waitForTimeout(1500);
+            await p.evaluate(()=>location.hash='mine-explore');await snap();
+            for(const [name] of inputs){
+             const row=p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first();if((await row.getAttribute('aria-pressed'))!=='true')await row.click();
+            }
+            await p.click('[data-own="dxPilot"]');await snap();
+            console.log('Studio',(await p.locator('#dxAiStudio').innerText()).slice(0,530),errors);
+            
+            await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();
+            const chart=p.locator('#rpResult .rc159');console.log('Summary',(await chart.innerText()).slice(0,420));
+            assert.match(await chart.innerText(),/Compare the simpler rule/);
+            await p.click('[data-own="rpLens:different"]');assert.equal(await p.locator('#rpCases .rpc-i').count(),0);
+            await chart.locator('[data-own="rpLens:all"]').click();
+            await p.locator('#rpCases .rpc-i summary').first().click();
+            await p.locator('#rpCases .rc159-sources summary').first().click();
+            for(const k of ['Early','Verified']){
+             await p.locator('[data-own="rp'+k+':0"]').first().click();
+             assert.match(await p.locator('dialog[open] pre mark').first().innerText(),k==='Early'?/T0,G0,/:/T0,2024/);await p.keyboard.press('Escape');
+            }
+            const form=p.locator('#rpBudget');await form.locator('[name=timing]').check();
+            for(const [k,v] of Object.entries({volume:600,hourly:60,monthly:300,setup:1200,review:1,ruleSetup:500,ruleMonthly:100,ruleReview:1}))await form.locator('[name='+k+']').fill(String(v));
+            await form.locator('button[type=submit]').click();
+            assert.match(await p.innerText('#rpEstimate'),/−\$3,100.00/);
+            await form.locator('[name=ruleReview]').fill('2');assert.equal(await p.innerText('#rpEstimate'),'');
+            await p.setViewportSize({width:390,height:870});await snap();
+            const size=await chart.evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',size);
+            console.log('SHOT390rule '+(await chart.screenshot({type:'jpeg',quality:80})).toString('base64'));assert(size[1]<=size[0]+2);
+            await p.uncheck('#rpConfirm');assert.equal(await p.innerText('#rpResult'),'');assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS

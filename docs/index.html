@@ -8312,6 +8312,44 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 #replayWelcome details{color:inherit;background:transparent}
 #replayWelcome summary{color:inherit}
 
+.rc159{--rc-line:color-mix(in srgb,currentColor 18%,transparent);--rc-soft:color-mix(in srgb,currentColor 6%,transparent);--rc-acc:var(--accent,#3b6fd8);color:inherit;font:inherit;display:grid;gap:.9rem;padding:1rem;border:1px solid var(--rc-line);border-radius:12px;background:var(--surface,transparent);min-width:0}
+.rc159 *{box-sizing:border-box}
+.rc159 h3,.rc159 h4,.rc159 p,.rc159 dl,.rc159 ul{margin:0}
+.rc159-head{display:grid;gap:.25rem}
+.rc159-head h3{font-size:1.15rem;line-height:1.3}
+.rc159-kicker{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;opacity:.75}
+.rc159-sub{font-size:.85rem;font-weight:600}
+.rc159-bars{list-style:none;padding:0;display:grid;gap:.45rem}
+.rc159-row{display:grid;grid-template-columns:minmax(8rem,12rem) 1fr auto;gap:.6rem;align-items:center;font-size:.85rem}
+.rc159-bar{height:.6rem;border-radius:99px;background:var(--rc-soft);border:1px solid var(--rc-line);overflow:hidden}
+.rc159-bar i{display:block;height:100%;background:currentColor;opacity:.45}
+.rc159-row.is-r .rc159-bar i,.rc159-row.is-m .rc159-bar i{background:var(--rc-acc);opacity:1}
+.rc159-row.is-m .rc159-bar i{background:repeating-linear-gradient(45deg,var(--rc-acc) 0 6px,color-mix(in srgb,var(--rc-acc) 65%,transparent) 6px 12px)}
+.rc159-val{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc159-val small{opacity:.75;margin-left:.25rem}
+.rc159-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.6rem}
+.rc159-card{padding:.75rem;border:1px solid var(--rc-line);border-radius:10px;background:var(--rc-soft)}
+.rc159-card h4{font-size:.95rem;margin-bottom:.4rem}
+.rc159-card h4 small{font-weight:400;opacity:.75}
+.rc159-card dl,.rc159-cov{display:grid;gap:.25rem;font-size:.85rem}
+.rc159-card dl div,.rc159-cov div{display:flex;justify-content:space-between;gap:.5rem}
+.rc159 dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.rc159-warn dd{color:var(--danger,#c0392b)}
+.rc159-cov{grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.4rem}
+.rc159-cov div{padding:.4rem .55rem;border:1px solid var(--rc-line);border-radius:8px}
+.rc159-note{font-size:.8rem;padding:.55rem .7rem;border-left:3px solid var(--rc-acc);background:var(--rc-soft);border-radius:0 8px 8px 0}
+.rc159-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+.rc159-btn{font:inherit;font-size:.85rem;color:inherit;background:transparent;border:1px solid var(--rc-line);border-radius:8px;padding:.45rem .7rem;min-height:2.5rem;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+.rc159-btn:hover{background:var(--rc-soft)}
+.rc159-btn:focus-visible{outline:3px solid var(--focus,var(--rc-acc));outline-offset:2px}
+.rc159-count{font-variant-numeric:tabular-nums;font-weight:700;padding:0 .4rem;border-radius:99px;background:var(--rc-soft);border:1px solid var(--rc-line)}
+@media (max-width:480px){.rc159{padding:.75rem}.rc159-row{grid-template-columns:1fr auto}.rc159-bar{grid-column:1/-1;order:3}.rc159-btn{flex:1 1 100%;justify-content:space-between}}
+@media (forced-colors:active){.rc159-bar i{background:CanvasText!important;forced-color-adjust:none}.rc159-btn:focus-visible{outline-color:Highlight}}
+.rc159{overflow-wrap:anywhere}
+.rc159-btn[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor;background:var(--rc-soft)}
+.rc159-sources{max-height:18rem;overflow:auto}
+html[data-theme=dark] .rc159-warn dd{color:#ffac9b}
+
 /* Solutions is available before users pick a workspace. */
 #solutionsToggle{display:inline-flex;align-items:center;gap:7px;min-height:38px;font:650 14px/1.3 var(--sans);border-radius:7px;white-space:nowrap;padding:7px 10px;color:var(--ink)}
 #solutionsToggle svg,.gs svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;flex:none}
@@ -33597,6 +33635,72 @@ function opportunityDiscovery(audit,refs){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess,derivePairs,seriesExceptions,textPairProfile};
 
+// Learn one conservative routing rule per word from earlier, verified cases only.
+// Keep provenance by index, never pass the outcomes table to the prediction step.
+function fitRoutingRules(training){
+ const words=new Map();
+ for(const [i,row] of training.entries())for(const term of new Set(row.terms)){
+  if(term.length<3)continue;
+  if(!words.has(term))words.set(term,{term,label:row.label,support:[]});
+  const x=words.get(term);
+  if(x.label!==row.label)x.label=null;
+  x.support.push(i);
+ }
+ const patterns=[...words.values()].filter(x=>x.label!==null&&x.support.length>=3)
+  .sort((a,b)=>b.support.length-a.support.length||a.term.localeCompare(b.term,'en'));
+ const index=new Map(patterns.map((x,i)=>[x.term,i]));
+ function predict(terms){
+  const hits=terms.map(t=>index.get(t)).filter(Number.isInteger).sort((a,b)=>a-b);
+  if(!hits.length)return {rule:null,trigger:[],ruleReason:'No word consistently identified a route in at least three earlier tickets.'};
+  const top=patterns[hits[0]],conflict=hits.find(i=>patterns[i].label!==top.label);
+  if(conflict!==undefined)return {rule:null,trigger:[hits[0],conflict],ruleReason:'Matched words point to different queues.'};
+  return {rule:top.label,trigger:[hits[0]],ruleReason:'“'+top.term+'” led to this queue in all '+top.support.length+' earlier examples.'};
+ }
+ return {patterns,predict};
+}
+function routingComparisonData(cases,patterns){
+ const same=(a,b)=>a.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ')===b.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
+ const stats=()=>({suggested:0,correct:0,correctWithFallback:0,introduced:0,fixed:0});
+ const s={n:cases.length,human:0,rule:stats(),model:stats(),both:0,ruleOnly:0,modelOnly:0,neither:0,ruleWins:0,modelWins:0,disagree:0,patterns};
+ for(const c of cases){
+  const human=same(c.human,c.actual);
+  if(human)s.human++;
+  function score(guess,a){
+   const ok=same(guess??c.human,c.actual);
+   if(ok)a.correctWithFallback++;
+   if(guess!=null){
+    a.suggested++;
+    if(ok)a.correct++;
+    if(ok&&!human)a.fixed++;
+    if(!ok&&human)a.introduced++;
+   }
+   return ok;
+  }
+  const rule=score(c.rule,s.rule),model=score(c.ai,s.model);
+  s[c.ai==null?(c.rule==null?'neither':'ruleOnly'):(c.rule==null?'modelOnly':'both')]++;
+  c.differs=!same(c.rule??c.human,c.ai??c.human);
+  if(c.differs)s.disagree++;
+  c.winner=rule===model?null:rule?'rule':'model';
+  if(c.winner)s[c.winner+'Wins']++;
+ }
+ s.ruleCompetitive=s.rule.suggested>0&&s.rule.suggested>=s.model.suggested&&s.ruleWins>=s.modelWins&&s.rule.introduced<=s.model.introduced;
+ if(!s.rule.suggested){
+  s.verdict='No usable keyword rule on these tickets';
+  s.reason='Keep manual routing as the benchmark. Other rules may work better.';
+ }else if(s.ruleCompetitive){
+  s.verdict='Compare the simpler rule before investing';
+  s.reason='It covered at least as many tickets, matched or beat the classifier overall and introduced no more errors. Check review effort and costs.';
+ }else if(s.modelWins>s.ruleWins){
+  s.verdict='The classifier matched more verified routes';
+  s.reason='Inspect the extra correct decisions alongside any new errors. Compare costs before choosing an approach.';
+ }else{
+  s.verdict='Review the trade-off';
+  s.reason='The classifier did not improve overall accuracy over the rule. Compare coverage and mistakes by queue.';
+ }
+ return s;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={fitRoutingRules,routingComparisonData};
+
 // Only frozen intake subjects cross the inference boundary. Outcome records stay with the evaluator.
 function replayTickets(files,restricted){
  const parse=typeof module!=='undefined'&&module.exports?require('./table-rows.js').tableRows:tableRows;
@@ -33604,7 +33708,8 @@ function replayTickets(files,restricted){
  const truth=['ticket id','routed at','agent','human route','verified at','verified by','verified route','manual minutes'];
  const fail=error=>({error});
  const norm=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
- const valid=s=>s.length>0&&s.length<=120&&!/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u.test(s);
+ const valid=s=>s.length>0&&s.length<=120&&
+  !/^(?:[-–—?.]+|n\s*\/\s*a|#n\/a|null|none|undefined|unknown|not (?:available|provided|applicable)|unassigned|pending verification)$/u.test(norm(s))&&!/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u.test(s);
  const stamp=s=>{
   if(!/^(?:19|20)\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s))return NaN;
   const t=Date.parse(s);
@@ -33635,12 +33740,13 @@ function replayTickets(files,restricted){
    const get=k=>row.cells[keys.indexOf(k)].trim(), id=get('ticket id'), key=norm(id);
    const proof={id:f.id,start:row.starts[0]-(text[row.starts[0]-1]==='"'?1:0),end:row.end};
    const bad=reason=>fail('Check '+type+' row '+row.row+'. '+reason);
-   if(!valid(id)||(type==='input'?intake:outcomes).has(key))return bad('Each ticket needs one unique ID in each table.');
+   if(!valid(id)||(type==='input'?intake:outcomes).has(key))return bad('Use a real unique ticket ID in each table. Replace blanks and missing-value markers.');
    if(type==='input'){
     const subject=get('initial subject'),incident=norm(get('incident id')),captured=stamp(get('captured at'));
     if(!valid(get('incident id'))||!valid(incident)||!Number.isFinite(captured)||!subject||subject.length>500||
      /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u.test(subject)||
-     /\b(?:routed to|assigned to|resolved by|resolution|closed by|final queue|verified route|human route|queue\s*[:=])/i.test(subject)||
+     /\b(?:routed to|assigned to|resolved by|resolution|closed by|final queue|verified route|human route|queue\s*[:=])/i.test(norm(subject))||
+     /\b(?:auto[\s_-]*)?(?:assign(?:ed)?|rout(?:ed|ing)|resolv(?:ed|er)|assigned[\s_-]*queue|assigned[\s_-]*group)\s*[:=→]/iu.test(norm(subject))||
      /\b(?:(?:assigned|routed|verified|final|resolved|human|actual)[\s_-]*(?:team|group|queue|route|by|to)|assignment[\s_-]*group|route|queue|resolution|outcome)\s*[:=]/iu.test(norm(subject)))
       return bad('Provide an incident ID, UTC capture time and original subject only (up to 500 characters).');
     intake.set(key,{id,incident,subject,captured,input:proof});
@@ -33649,7 +33755,7 @@ function replayTickets(files,restricted){
     const agent=get('agent'),reviewer=get('verified by'),actual=get('verified route'),human=get('human route'),time=get('manual minutes');
     if(![agent,reviewer,actual,human].every(valid)||norm(agent)===norm(reviewer)||(!(verified>when)||verified>Date.now())||
        !/^\d{1,5}(?:\.\d{1,2})?$/.test(time)||Number(time)>1440)
-     return bad('Use a separate reviewer, a later verification timestamp, both routes and 0–1440 routing minutes (up to two decimals).');
+     return bad('Use a separate reviewer, a later verification timestamp, both routes and 0–1440 routing minutes. Replace missing-value markers.');
     outcomes.set(key,{id,human,actual,at,verifiedAt,when,verified,minutes:Math.round(Number(time)*100),outcome:proof});
    }
   }
@@ -33698,7 +33804,7 @@ function replayExperiment(rows){
  if(rows.length<6)return fail('Insufficient evidence. Provide at least six independently reviewed tickets across multiple routes.');
  const cutoff=rows[Math.floor(rows.length*.6)].when;
  // Keep ties on the test side. Never learn an outcome verified at or after the cutoff.
- const training=[],held=[],omitted=[],names=new Map();
+ const training=[],earlier=[],held=[],omitted=[],names=new Map();
  // Build components using incident identities and intake words only. Freeze the
  // training selection before grouping later cases so future bridges cannot alter the fit.
  const parent=rows.map((_,i)=>i),incidents=new Map();
@@ -33729,17 +33835,19 @@ function replayExperiment(rows){
   if(train){
    const label=norm(row.actual);
    if(!names.has(label))names.set(label,row.actual);
-   training.push({terms,label:names.get(label)});
+   training.push({terms,label:names.get(label)});earlier.push(row);
   }else held.push({row,terms});
  }
  if(training.length<4||names.size<2||!held.length)
   return fail('Improve the underlying data first. After isolating related tickets and late verification, '+training.length+' training tickets, '+names.size+' routes and '+held.length+' test tickets remain. Need at least four training tickets, two routes and one test ticket.');
  const predict=replayFit(training);
- const guesses=held.map(x=>predict(x.terms));
+ const helpers=typeof module!=='undefined'&&module.exports?require('./routing-rules.js'):{fitRoutingRules,routingComparisonData};
+ const rules=helpers.fitRoutingRules(training);
+ const guesses=held.map(x=>({...predict(x.terms),...rules.predict(x.terms)}));
  const cases=held.map(({row},key)=>{
   const {ai,reason}=guesses[key],ok=ai!=null&&norm(ai)===norm(row.actual),human=norm(row.human)===norm(row.actual);
   const kind=ai==null?'review':ok?(human?'bothCorrect':'prevented'):(human?'introduced':'bothWrong');
-  return {...row,key,ai,kind,reason};
+  return {...row,key,...guesses[key],kind};
  });
  const count=k=>cases.filter(x=>x.kind===k).length,n=cases.length,review=count('review'),covered=n-review;
  const prevented=count('prevented'),introduced=count('introduced'),bothWrong=count('bothWrong'),correct=prevented+count('bothCorrect'),human=introduced+count('bothCorrect');
@@ -33749,7 +33857,8 @@ function replayExperiment(rows){
   const half=z*Math.sqrt((p*(1-p)+z*z/(4*covered))/covered)/d;
   interval=[Math.max(0,center-half),Math.min(1,center+half)];
  }
- return {cases,omitted,training:training.length,cutoff,n,review,covered,prevented,introduced,bothWrong,correct,human,interval};
+ const comparison=helpers.routingComparisonData(cases,rules.patterns.length);
+ return {cases,omitted,comparison,patterns:rules.patterns,earlier,training:training.length,cutoff,n,review,covered,prevented,introduced,bothWrong,correct,human,interval};
 }
 
 function replayDecision(r,estimate){
@@ -33760,6 +33869,12 @@ function replayDecision(r,estimate){
  if(estimate?.loss)return result('Do not invest','At these costs, the supervised workflow would not recover its running costs. Keep manual routing.');
  if(!estimate)return result('Insufficient evidence','Add the expected volume, review time and costs to test the investment case.');
  if(!estimate.positive)return result('Do not invest','This scenario does not return a positive first-year net value. Reconsider if your investment horizon is longer.');
+ if(replayQueueBreakdown(r.cases).some(q=>q.wrong>0&&q.wrong>=q.correct))
+  return result('Improve the underlying data first','In at least one verified queue the model made as many mistakes as correct suggestions or more. Check those cases and retest before expanding.');
+ if(r.comparison?.ruleCompetitive&&!estimate.ruleCost)return result('Insufficient evidence','The simpler rule did at least as well with comparable coverage. Enter its costs before deciding on AI.');
+ if(estimate.ruleCost&&!estimate.ruleCost.qualityWorse&&r.comparison.ruleWins>=r.comparison.modelWins&&
+    r.comparison.rule.introduced<=r.introduced&&estimate.ruleCost.atLeastAsValuable)
+  return result('Do not invest','The simpler rule matched or beat the model on overall accuracy and estimated first-year value with no more new errors. Test the rule under supervision first.');
  if(r.introduced||r.review||r.interval[0]<.85)return result('Proceed with human supervision','Keep every decision with an agent. Investigate errors and abstentions before expanding beyond a supervised test.');
  return result('Proceed to pilot','The first-year estimate is positive, all tickets were covered and no new errors appeared. Validate on a new period with human review.');
 }
@@ -33806,6 +33921,29 @@ function reviewVolume(p){
 }
 
 function replayValue(r,inputs){
+ const model=routingValue(r,inputs);
+ if(!model)return null;
+ const {ruleMonthly,ruleSetup,ruleReview}=inputs;
+ if(!r.comparison?.rule.suggested||[ruleMonthly,ruleSetup,ruleReview].every(v=>v==null||v==='')){
+  delete model.scaledFirst;
+  return model;
+ }
+ const rule=r.comparison.rule;
+ const cost=routingValue({n:r.n,cases:r.cases.map(c=>({minutes:c.minutes,ai:c.rule})),covered:rule.suggested,prevented:rule.fixed,introduced:rule.introduced},
+  {...inputs,monthly:ruleMonthly,setup:ruleSetup,review:ruleReview});
+ if(!cost)return null;
+ // Both estimates use the same total test volume and denominator.
+ const difference=model.scaledFirst-cost.scaledFirst;
+ model.ruleCost={...cost,atLeastAsValuable:difference<=0n,delta:formatReplayGap(difference,BigInt(r.n)*6000n)};
+ delete model.scaledFirst;delete model.ruleCost.scaledFirst;
+ return model;
+}
+function formatReplayGap(diff,den){
+ const mag=((diff<0n?-diff:diff)+den/2n)/den;
+ if(!mag&&diff)return diff<0n?'Loss below $0.01':'Gain below $0.01';
+ return (diff<0n?'−':'')+'$'+(mag/100n).toLocaleString('en-US')+'.'+String(mag%100n).padStart(2,'0');
+}
+function routingValue(r,inputs){
  const economics=typeof module!=='undefined'&&module.exports?require('../models/pilot-economics.js').pilotEconomics:pilotEconomics;
  const {volume,hourly,monthly,setup,review}=inputs;
  if(!r.covered||!/^\d{1,4}(?:\.\d{1,2})?$/.test(review)||Number(review)<=0||Number(review)>1440)return null;
@@ -33820,7 +33958,7 @@ function replayValue(r,inputs){
  const first=net-initial*den;
  const args={minutes:r.cases.reduce((n,c)=>n+(c.ai==null?0:c.minutes),0),reviewHundredths:Math.round(Number(review)*100),covered:r.covered,n:r.n,volume:Number(volume),hourly:cents(hourly),monthly:cents(monthly),setup:initial};
  const limit=reviewLimit(args),minimum=reviewVolume(args);
- return {reviewCeiling:limit&&limit.maxHundredths>0n?(Number(limit.maxHundredths)/100).toFixed(2)+' min':'No viable review time',
+ return {scaledFirst:first,reviewCeiling:limit&&limit.maxHundredths>0n?(Number(limit.maxHundredths)/100).toFixed(2)+' min':'No viable review time',
   volumeFloor:minimum==null?'No viable volume':minimum.toLocaleString('en-US')+' tickets',
   evaluated:r.n,hours:(Number(round(annual*10n,den))/10).toLocaleString('en-US',{maximumFractionDigits:1}),
   checked:Number(volume)*r.covered/r.n,first:usd(round(first,den)),recurring:usd(round(net,den)),totalCost:usd(cost+initial),
@@ -34829,6 +34967,89 @@ function discoveryAnswerCard(row,i,esc){var e=function(x){return esc(String(x==n
  if(r.canOpen===true)h+='<div class="da158-act"><button type="button" class="da158-primary" data-own="proposal:'+k+'">Open in AI Studio</button></div>';
  return h+'</li>'}
 
+function routingComparison(s, esc, practice=false) {
+  s = s || {};
+  const num = v => Math.max(0, Number(v) || 0);
+  const n = num(s.n);
+  const pct = v => (n ? Math.round(num(v) / n * 100) : 0);
+  const R = s.rule || {}, M = s.model || {};
+
+  const bar = (label, v, cls) => `<li class='rc159-row ${cls}'>
+    <span class='rc159-lab'>${esc(label)}</span>
+    <span class='rc159-bar' aria-hidden='true'><i style='width:${pct(v)}%'></i></span>
+    <span class='rc159-val'>${num(v)}/${n} <small>${pct(v)}%</small></span></li>`;
+
+  const card = (name, sub, o) => `<div class='rc159-card'>
+    <h4>${esc(name)} <small>${esc(sub)}</small></h4>
+    <dl>
+      <div><dt>Coverage</dt><dd>${num(o.suggested)}/${n} suggested</dd></div>
+      <div><dt>Correct suggestions</dt><dd>${o.suggested?num(o.correct)+'/'+num(o.suggested):'—'}</dd></div>
+      <div><dt>Potential corrections</dt><dd>${num(o.fixed)}</dd></div>
+      <div class='${num(o.introduced) ? 'rc159-warn' : ''}'><dt>New errors</dt><dd>${num(o.introduced)}</dd></div>
+    </dl></div>`;
+
+  const btn = (lens, label, c) => `<button type='button' class='rc159-btn' data-own='rpLens:${lens}'>
+    ${esc(label)} <span class='rc159-count'>${num(c)}</span></button>`;
+
+  return `<section class='rc159' aria-label='Routing comparison: keyword rule versus local classifier'>
+  <div class='rc159-head'>
+    <p class='rc159-kicker'>Rule comparison</p>
+    <h3>${esc(s.verdict || 'No recommendation')}</h3>
+    <p>${esc(s.reason || '')}</p>
+  </div>
+  <h4 class='rc159-sub'>Correct final routes out of all ${n} tests (human fallback on deferred cases)</h4>
+  <ul class='rc159-bars'>
+    ${bar('Original decisions', s.human, 'is-h')}
+    ${bar('Keyword rule + fallback', R.correctWithFallback, 'is-r')}
+    ${bar('Local classifier + fallback', M.correctWithFallback, 'is-m')}
+  </ul>
+  <div class='rc159-grid'>
+    ${card('Keyword rule', num(s.patterns) + ' early patterns', R)}
+    ${card('Local classifier', 'ticket model', M)}
+  </div>
+  <dl class='rc159-cov' aria-label='Coverage overlap'>
+    <div><dt>Both suggest</dt><dd>${num(s.both)}</dd></div>
+    <div><dt>Rule only</dt><dd>${num(s.ruleOnly)}</dd></div>
+    <div><dt>Model only</dt><dd>${num(s.modelOnly)}</dd></div>
+    <div><dt>Neither</dt><dd>${num(s.neither)}</dd></div>
+  </dl>
+  <p class='rc159-note'>Deferred tickets keep the original human route in this simulation. Check actual review time and cost separately.</p>
+  ${practice?'':`<div class='rc159-actions' role='group' aria-label='Review cases'>
+    ${btn('different', 'Different final routes', s.disagree)}
+    ${btn('rule', 'Only rule approach correct', s.ruleWins)}
+    ${btn('model', 'Only AI approach correct', s.modelWins)}
+    ${btn('all', 'All tests', n)}
+  </div>`}
+</section>`;
+}
+function replayRuleEvidence(c,r,esc){
+ if(!c.trigger)return '';
+ const e=v=>esc(String(v));
+ return '<p>'+e(c.ruleReason)+'</p>'+c.trigger.map(i=>{
+  const pat=r.patterns[i];
+  if(!pat)return '';
+  return '<details class="rc159-sources"><summary>'+e(pat.term)+' → '+e(pat.label)+' · '+pat.support.length+' earlier tickets</summary>'+
+   '<p>Open any earlier intake and its independent review.</p>'+pat.support.map(j=>
+    '<div class="actions"><strong>'+e(r.earlier[j].id)+'</strong>'+
+    '<button type="button" data-own="rpEarly:'+j+'">Intake</button>'+
+    '<button type="button" data-own="rpVerified:'+j+'">Review</button></div>').join('')+'</details>';
+ }).join('');
+}
+function routingCosts(r){
+ if(!r.comparison?.rule.suggested)return '';
+ const input=(key,label,min)=>'<label class="rpb-row">'+label+'<input type="number" name="'+key+'" min="'+min+'" step="0.01" inputmode="decimal"></label>';
+ return '<fieldset class="rpb-set"><legend>Compare keyword rule costs</legend>'+
+  '<p>Use the same ticket volume and hourly cost. Fill in all three amounts or leave all three blank.</p>'+
+  input('ruleSetup','Rule setup · USD',0)+input('ruleMonthly','Rule operations · USD per month',0)+input('ruleReview','Human check · minutes per rule suggestion',0.01)+'</fieldset>';
+}
+function replayTimeCheck(r){
+ const flagged=r.cases.filter(c=>(c.ai!=null||c.rule!=null)&&c.minutes*600>c.when-c.captured);
+ if(!flagged.length)return '';
+ return '<div class="rpb-row"><label><input type="checkbox" required name="timing" value="checked"> I verified the recorded work time for '+flagged.length+
+ ' tickets where it exceeds the interval from capture to routing.</label><details><summary>Check affected records</summary>'+
+ flagged.map(c=>'<button type="button" data-own="rpOutcome:'+c.key+'">'+h(c.id)+' · '+(c.minutes/100)+' min</button>').join(' ')+'</details></div>';
+}
+
 function replayQueues(groups, selected, esc, page) {
   const g = Array.isArray(groups) ? groups : [], P = 5;
   const pages = Math.max(1, Math.ceil(g.length / P));
@@ -34885,7 +35106,7 @@ ${row('AI',ai,'ai',ci)}${row('Original',hu,'hu')}
 </section>`;
 }
 
-function replayCases(rows,filter,page,esc){
+function replayCases(rows,filter,page,esc,report){
 const K={all:'All',prevented:'Potential corrections',introduced:'New errors',review:'Review',bothWrong:'Both wrong',bothCorrect:'Both correct'};
 const list=Array.isArray(rows)?rows:[];
 const f=Object.prototype.hasOwnProperty.call(K,filter)?filter:'all';
@@ -34902,27 +35123,28 @@ const key=Number.isInteger(r.key)?r.key:0;
 const ai=r.ai==null?'<em>Abstained</em>':e(r.ai);
 const kd=K[r.kind]||'Unknown';
 return `<li class="rpc-i"><details><summary><span class="rpc-k rpc-${Object.prototype.hasOwnProperty.call(K,r.kind)?r.kind:'x'}">${e(kd)}</span><span class="rpc-t">${e(r.id)}</span><span class="rpc-r">${e(r.reason)}</span></summary>
-<dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
-<div class="rpc-a"><button type="button" data-own="rpInput:${key}">View input evidence</button><button type="button" data-own="rpOutcome:${key}">View outcome evidence</button></div></details></li>`}).join('');
+<dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Keyword rule</dt><dd>${e(r.rule??'Deferred')}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
+${report?replayRuleEvidence(r,report,esc):''}<div class="rpc-a"><button type="button" data-own="rpInput:${key}">View input evidence</button><button type="button" data-own="rpOutcome:${key}">View outcome evidence</button></div></details></li>`}).join('');
 const html=`<section class="rpc" aria-label="Replay cases"><div class="rpc-fs" role="group" aria-label="Filter cases">${tabs}</div>
 ${view.length?`<ul class="rpc-l">${items}</ul>`:'<p class="rpc-e">No cases match this filter.</p>'}
 <nav class="rpc-p" aria-label="Case pages"><button type="button" data-own="rpPage:${p-1}"${p<=0?' disabled':''}>Previous</button><span aria-live="polite">Page ${p+1} of ${pages} · ${sel.length} cases</span><button type="button" data-own="rpPage:${p+1}"${p>=pages-1?' disabled':''}>Next</button></nav></section>`;
 return html;
 }
-function replayBudget(esc) {
+function replayBudget(esc,report) {
   const f = (id, label, hint, step, min) =>
     `<div class="rpb-row"><label for="rp-${id}">${esc(label)}<span class="rpb-hint">${esc(hint)}</span></label>` +
     `<input id="rp-${id}" name="${id}" type="number" inputmode="decimal" step="${step}" min="${min}" required aria-describedby="rpBudgetNote"></div>`;
   return `<form id="rpBudget" class="rpb">
 <h3 class="rpb-title">Financial scenario</h3>
 <p id="rpBudgetNote" class="rpb-note">Enter every value explicitly.  Use positive whole tickets, positive review time and nonnegative costs with up to 2 decimals.</p>
-<fieldset class="rpb-set"><legend>Volume and costs</legend>
+<fieldset class="rpb-set"><legend>Volume and classifier costs</legend>
 ${f("volume", "Eligible tickets per month", "Positive whole number", "1", "1")}
 ${f("hourly", "Labor cost", "USD per hour", "0.01", "0")}
 ${f("setup", "Implementation", "One-time USD", "0.01", "0")}
 ${f("monthly", "Operations", "USD per month", "0.01", "0")}
 ${f("review", "Human check", "Minutes per prediction", "0.01", "0.01")}
 </fieldset>
+${report?routingCosts(report)+replayTimeCheck(report):''}
 <button type="submit" class="rpb-btn">Calculate</button>
 <div id="rpEstimate" class="rpb-out" aria-live="polite" aria-atomic="true"></div>
 </form>`;
@@ -34937,6 +35159,7 @@ function replayEstimate(x, esc) {
 <dl class="rpb-dl">
 ${row("Net staff hours per year", x.hours, true)}
 ${row("First-year net", x.first, true)}
+${x.ruleCost?row('Rule · first-year net',x.ruleCost.first)+row('AI minus rule · first year',x.ruleCost.delta,true)+row('Rule · annual hours',x.ruleCost.hours)+row('Rule · payback',x.ruleCost.payback):''}
 ${row("Subsequent annual net", x.recurring)}
 ${row("Payback", x.payback)}
 ${row("Setup and first-year operations", x.totalCost)}
@@ -34944,6 +35167,7 @@ ${row("Human checks per month (est.)", n(x.checked))}
 ${row("Maximum review time for a positive first year", x.reviewCeiling)}
 ${row("Minimum monthly volume for a positive first year", x.volumeFloor)}
 </dl>
+${x.ruleCost?.qualityWorse?'<p>The rule introduced more mistakes than it corrected. Its labor estimate alone cannot justify adopting it.</p>':''}
 <h5 class="rpb-sub2">How to read this</h5>
 <ul class="rpb-list">
 <li>Each threshold changes one assumption at a time. Review time is per prediction in hundredths of a minute. Volume includes deferred cases.</li>
@@ -34995,13 +35219,17 @@ function replayEvaluation(run,estimate){
 function replayRows(run,filter,page){
  run.filter=filter;
  const box=one('rpCases');
- const group=run.groups[run.queue];
- box.innerHTML=(group?'<p>Showing tickets verified for <strong>'+h(group.name)+'</strong> · '+button('rpQueue:all','Show all queues','link')+'</p>':'')+replayCases(group?.rows??run.result.cases,filter,page,h);
+ const group=run.groups[run.queue],lens=run.lens||'all';
+ const rows=(group?.rows??run.result.cases).filter(c=>lens==='all'||(lens==='different'?c.differs:c.winner===lens));
+ const labels={different:'Different final routes',model:'Only the AI approach matched',rule:'Only the rule approach matched'};
+ const banner=labels[lens]?'<p>'+labels[lens]+' · '+button('rpLens:all','Show all tests','link')+'</p>':'';
+ for(const b of one('rpResult').querySelectorAll('.rc159-btn'))b.setAttribute('aria-pressed',String(b.dataset.own==='rpLens:'+lens));
+ box.innerHTML=(group?'<p>Showing tickets verified for <strong>'+h(group.name)+'</strong> · '+button('rpQueue:all','Show all queues','link')+'</p>':'')+banner+replayCases(rows,filter,page,h,run.result);
  box.focus({preventScroll:true});
 }
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Run|Filter|Page|Input|Outcome|Skip|Queue|GroupPage):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Run|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -35014,17 +35242,25 @@ function replayClick(action){
   const r=replayExperiment(parsed.rows);
   if(r.error)return stop(r.error);
   const run=out.run={owner:s,result:r,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
-  out.innerHTML='<div id="rpMetrics"></div>'+
+  out.innerHTML='<div id="rpMetrics"></div>'+routingComparison(r.comparison,h)+
     '<details class="rp-method"><summary>How we tested · '+r.omitted.length+' excluded of '+parsed.rows.length+'</summary>'+
     '<p>Split by routing time at '+h(new Date(r.cutoff).toISOString())+' (about 60% earlier). Only labels verified before the split train the local Naive Bayes classifier. It uses subject words, with a minimum of two known matches, two earlier examples in the winning queue and a 3:1 score ratio over the next queue.</p>'+
+    '<p>The rule uses words of three or more characters seen in at least three training cases, always with the same verified route. No matches or conflicting routes mean manual review. Both approaches are frozen before checking the later outcomes.</p>'+
     '<p>We group tickets connected by incident or at least 80% word-set overlap after removing numbers. Test groups linked to training are excluded. Within each group we keep at most the earliest case. Different wording can hide related cases. We rely on the supplied timestamps, reviewer identities and verified routes. The interval assumes independent cases and does not predict future performance.</p>'+
     '<p>These are historical comparisons. They cannot prove what an agent would have done with assistance. The pilot screen requires 30 test cases, 20 predictions, half the cases covered and a 60% lower accuracy bound. Any new errors, abstentions or lower bound under 85% require supervision.</p>'+
     (r.omitted.length?'<ul>'+r.omitted.map((x,i)=>'<li>'+button('rpSkip:'+i,h(x.id),'link')+' · '+h(x.reason)+'</li>').join('')+'</ul>':'')+'</details>'+
-    '<div id="rpByQueue" tabindex="-1">'+replayQueues(run.groups,-1,h,0)+'</div>'+(r.covered?replayBudget(h):'')+'<h3>Review individual decisions</h3><div id="rpCases" tabindex="-1"></div>';
+    '<div id="rpByQueue" tabindex="-1">'+replayQueues(run.groups,-1,h,0)+'</div>'+(r.covered?replayBudget(h,r):'')+'<h3>Review individual decisions</h3><div id="rpCases" tabindex="-1"></div>';
   replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
  }
  const run=replayCurrent();if(!run)return;
+ if(op==='rpLens'){
+  if(!['rule','model','different','all'].includes(value))return;
+  run.lens=value;run.queue=-1;
+  one('rpByQueue').innerHTML=replayQueues(run.groups,-1,h,run.groupPage);
+  replayRows(run,'all',0);one('rpCases').scrollIntoView({block:'nearest'});return;
+ }
  if(op==='rpQueue'||op==='rpGroupPage'){
+  if(op==='rpQueue')run.lens='all';
   if(op==='rpQueue')run.queue=value==='all'?-1:Number(value);
   else run.groupPage=Number(value);
   const box=one('rpByQueue');
@@ -35039,19 +35275,19 @@ function replayClick(action){
   replayRows(run,op==='rpFilter'?value:run.filter,op==='rpPage'?Number(value):0);
   one('rpCases').scrollIntoView({block:'nearest'});return;
  }
- const row=(op==='rpSkip'?run.result.omitted:run.result.cases)[Number(value)];
+ const row=(op==='rpSkip'?run.result.omitted:(op==='rpEarly'||op==='rpVerified')?run.result.earlier:run.result.cases)[Number(value)];
  if(!row)return;
- const ref=op==='rpOutcome'||op==='rpSkip'&&row.reason.startsWith('Verification')?row.outcome:row.input;
+ const ref=op==='rpOutcome'||op==='rpVerified'||op==='rpSkip'&&row.reason.startsWith('Verification')?row.outcome:row.input;
  const f=s.files.find(x=>x.id===ref.id);
  if(f&&ref.start>=0&&ref.end<=f.text.length&&ref.start<ref.end)openFile(f,ref,undefined,new Set(s.files.map(x=>x.id)));
 }
 document.addEventListener('submit',event=>{
  if(event.target.id!=='rpBudget')return;
  event.preventDefault();
- const run=replayCurrent();if(!run||event.target!==one('rpBudget'))return;
+ const run=replayCurrent();if(!run||event.target!==one('rpBudget')||!event.target.reportValidity())return;
  const x=replayValue(run.result,Object.fromEntries(new FormData(event.target)));
  const out=one('rpEstimate');
- out.innerHTML=x?replayEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
+ out.innerHTML=x?replayEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
  replayEvaluation(run,x);
 });
 document.addEventListener('input',event=>{
@@ -35125,9 +35361,9 @@ function showReplayWelcome(action){
  const r=replayPractice();
  if(r.error){host.textContent=r.error;return}
  host.innerHTML='<h2>Practice run · fictional tickets</h2><p>A real local model tested on invented examples. Your files are separate. These results do not estimate your business performance.</p>'+
-   replaySummary({...r,...replayDecision(r,null)},h)+
+   replaySummary({...r,...replayDecision(r,null)},h)+routingComparison(r.comparison,h,true)+
    '<h3>Check the test tickets</h3>'+r.cases.map(x=>'<details><summary>'+h(x.subject)+' · '+(x.ai===null?'Deferred':x.kind==='introduced'?'New error':x.kind==='prevented'?'Potential correction':x.kind==='bothWrong'?'Both wrong':'Both correct')+'</summary>'+
-   '<p>Agent chose <strong>'+h(x.human)+'</strong> · Model suggested <strong>'+h(x.ai??'Human review')+'</strong> · Verified route <strong>'+h(x.actual)+'</strong></p><p>'+h(x.reason)+'</p></details>').join('');
+   '<p>Agent chose <strong>'+h(x.human)+'</strong> · Model suggested <strong>'+h(x.ai??'Human review')+'</strong> · Keyword rule <strong>'+h(x.rule??'Human review')+'</strong> · Verified route <strong>'+h(x.actual)+'</strong></p><p>'+h(x.reason)+'</p></details>').join('');
  host.focus({preventScroll:true});host.scrollIntoView({block:'start'});
 }
 
@@ -45959,7 +46195,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-opportunities-158';
+  const expectedRelease = 'routing-challenger-159';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
