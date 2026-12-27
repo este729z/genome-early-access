@@ -2818,8 +2818,8 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
 .wg-panel .wg-group[open]{border-color:var(--wg-blue)}
 .wg-panel .wg-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none;border-radius:8px}
 .wg-panel .wg-sum::-webkit-details-marker{display:none}
-.wg-panel .wg-sum::before{content:"\\25B8";color:var(--wg-mu);width:1em;flex:none}
-.wg-panel .wg-group[open]>.wg-sum::before{content:"\\25BE";color:var(--wg-blue)}
+.wg-panel .wg-sum::before{content:"▸";color:var(--wg-mu);width:1em;flex:none}
+.wg-panel .wg-group[open]>.wg-sum::before{content:"▾";color:var(--wg-blue)}
 .wg-panel .wg-sum:hover{background:var(--wg-s2)}
 .wg-panel .wg-sum:focus-visible,.wg-panel .wg-btn:focus-visible{outline:2px solid var(--wg-amber);outline-offset:2px}
 .wg-panel .wg-kind{flex:none;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}
@@ -2829,7 +2829,7 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
 .wg-panel .wg-count{flex:none;color:var(--wg-mu);font-size:13px;font-variant-numeric:tabular-nums}
 .wg-panel .wg-body{padding:4px 12px 12px}
 .wg-panel .wg-note{margin:0 0 10px;color:var(--wg-mu);font-size:13px}
-.wg-panel .wg-files{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
+.wg-panel .wg-files{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
 .wg-panel .wg-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid var(--wg-line);border-radius:6px;background:var(--wg-s2)}
 .wg-panel .wg-fhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
 .wg-panel .wg-fname{flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:anywhere;word-break:break-word}
@@ -2851,6 +2851,16 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
 #dxProjects .wg-panel .wg-btn{align-self:start;min-height:36px;margin-top:auto}
 #dxProjects .wg-panel .wg-files{padding:0}
 #dxProjects .wg-panel .wg-path{overflow-wrap:anywhere}
+
+#dxProjects .wg-panel{scroll-margin-top:100px}
+#dxProjects .wg-panel .wg-sum{min-height:46px;padding:8px 12px}
+#dxProjects .wg-panel .wg-sum::before{white-space:nowrap;line-height:1;font-size:16px}
+#dxProjects .wg-panel .wg-kind{font-size:12px}
+#dxProjects .wg-panel .wg-label{font-size:14px}
+#dxProjects .wg-panel .wg-count{font-size:13px}
+#dxProjects .wg-panel .wg-fname{font-size:14px}
+#dxProjects .wg-panel .wg-ex{font-size:14px;line-height:1.5}
+#dxProjects .wg-panel .wg-note{font-size:13px}
 
 /* Explorer consolidation scenario */
 #browse .cp-launch,#dxConsolidation .cp-btn,#dxConsolidation .cp-quiet,#dxConsolidation .cp-protected{
