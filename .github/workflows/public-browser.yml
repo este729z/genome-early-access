@@ -47,7 +47,7 @@ jobs:
             const box=p.locator('.iov:visible').first();
             assert.match(await box.innerText(),/320 B/);assert.match(await box.innerText(),/550 B/);assert.match(await box.innerText(),/100 B/);
             await box.locator('[data-own="listedOverlap:group:once"]').click();await snap();assert.match(await box.innerText(),/220 B/);
-            await box.locator('[data-own="listedOverlap:group:different"]').click();await snap();await box.scrollIntoViewIfNeeded();await photo('overlap');
+            await box.locator('[data-own="listedOverlap:group:different"]').click();await snap();await box.scrollIntoViewIfNeeded();assert.match(await box.innerText(),/1 folder row excluded/);
             await box.locator('[data-own="listedOverlap:row:0:1"]').click();await snap();assert.match(await p.locator('#listingSource').innerText(),/350/);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS

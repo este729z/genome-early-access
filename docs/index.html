@@ -42839,10 +42839,10 @@ function reportOverlapView(state,files,esc){
  return '<section class="iov gbc-scope" tabindex="-1" aria-label="Report overlap"><h3>Report overlap</h3>'+
   '<p class="ov-lead">'+data.count+' distinct '+(data.located?'location and path pairs':'paths')+' across '+data.readings+' file readings · '+files.length+' reports</p>'+
   '<div class="ov-totals"><div>Counted once where sizes agree<strong>'+fmt(data.consistent)+'</strong></div><div>Repeat readings set aside<strong>'+fmt(data.repeated)+'</strong></div><div>Conflicting readings withheld<strong>'+fmt(data.disputed)+'</strong></div></div>'+
-  '<p>These sum to '+fmt(data.listed)+' reported across all rows. '+(data.folders?data.folders+' folder rows excluded. ':'')+
+  '<p>These sum to '+fmt(data.listed)+' reported across all rows. '+(data.folders?data.folders+(data.folders===1?' folder row excluded. ':' folder rows excluded. '):'')+
   (data.located?'Matched exact location and path. ':'No location column. Only compare exports from one source. ')+
   'Equal sizes do not establish identical content or space savings.</p>'+
-  '<div class="gbc-actions">'+tabs+'</div><p>'+titles[choice]+' · '+(start+1)+'–'+Math.min(rows.length,start+5)+' of '+rows.length+' paths. Choose a reading to open the source row.</p>'+detail+'<div class="gbc-actions">'+nav+'</div></section>';
+  '<div class="gbc-actions">'+tabs+'</div><p>'+titles[choice]+' · '+(start+1)+'–'+Math.min(rows.length,start+5)+' of '+rows.length+(rows.length===1?' path':' paths')+'. Choose a reading to open the source row.</p>'+detail+'<div class="gbc-actions">'+nav+'</div></section>';
 }
 function reportOverlapAction(action,files,panel){
  const [,op,key,arg]=action.split(':');
