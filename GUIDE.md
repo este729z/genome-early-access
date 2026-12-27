@@ -352,3 +352,5 @@ In an investigation of one inventory, ask `Storage by file type owned by "Financ
 **Ask about your files.** In My workspace, ask “What is the smallest file?”, “What are my 3 largest PDFs?” or “What is the median file size?” GENOME checks the current selection or all loaded files, including zero-byte files and ties. Minor spelling errors in common file questions are supported. For other questions, Ask can show relevant passages from available previews. Verify them in the originals. Browser search is local and cannot answer every question or read unselected files.
 
 For example, try “Who approved the Maple budget?” with your own project name. Select a matching passage to open its source and check who actually gave approval.
+
+**Ask several file questions together.** Try “How many files are over 20 MB and what is their total size?” or “Show the smallest, largest and median file size.” Select an answer to see its supporting files. Up to six compatible file measurements can be combined. Each question uses the active file selection.
