@@ -70,7 +70,20 @@ jobs:
              return [...archive(),...tables,['production.csv',monthly.join('\n')]];
             }
             p.on('pageerror',e=>console.log('Page error',e.message));
-            await p.goto(base+'#mine');
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:52})).toString('base64');
+             console.log('FRAME'+name+' '+s);
+            }
+            await p.setViewportSize({width:1366,height:860});
+            for(const [id,url] of Object.entries({demo:'home',welcome:'mine',replay:'mine-pilot',connections:'connections',delivery:'download',studio:'ai',atlas:'atlas',ask:'ask',analytics:'analytics',radar:'radar'})){
+             await p.goto(base+'#'+url);await snap();await photo(id);
+             console.log('surface',id,p.url(),(await p.locator('body').innerText()).slice(0,130));
+            }
+            await p.evaluate(()=>window.genomeAppearance.set('dark'));await p.goto(base+'#mine');await photo('night');
+            await p.setViewportSize({width:390,height:844});await p.goto(base+'#mine-pilot');await photo('mini');
+            await p.setViewportSize({width:1366,height:860});await p.evaluate(()=>window.genomeAppearance.set('light'));
+            await p.goto(base+'#mine');await snap();
             async function findTrial(){
              await p.click('#spaceFind');await p.fill('#spaceTerm','AI Replay');
              await p.locator('#spaceMatches [data-place]').filter({hasText:'AI Replay'}).first().click();await snap();
@@ -83,7 +96,7 @@ jobs:
             if(await p.locator('[data-own="useWorkspace:pilot"]').isVisible())await p.click('[data-own="useWorkspace:pilot"]');
             await snap();
             const launch=p.locator('#launchBox');
-            console.log('Summary',(await launch.innerText()).slice(0,700));
+            await launch.evaluate(n=>n.scrollIntoView({block:'start'}));await photo('matches');console.log('Summary',(await launch.innerText()).slice(0,700));
             assert.match(await launch.innerText(),/11 matching tests/);
             await p.click('[data-own="launchGuide:0"]');
             assert.match(await p.locator('#launchHelp').innerText(),/Article Text/);
@@ -95,6 +108,10 @@ jobs:
             console.log('Last experiment',await p.evaluate(()=>document.activeElement.id));
             const last=p.locator('.rpl162-row:has([data-own="launchTrial\\:10"])');
             async function openTrial(type){
+             for(let j=0;j<2;j++){
+               const prev=p.locator('#launchList [data-own^="launchPage:"]:enabled').filter({hasText:'Previous'});
+               if(await prev.count())await prev.click();
+             }
              for(let i=0;i<3;i++){
               if(await p.locator('[data-own="launchPage:'+i+'"]:enabled').count())await p.click('[data-own="launchPage:'+i+'"]');
               const b=p.locator('.rpl162-row').filter({has:p.locator('.rpl162-k-'+type)}).locator('button').first();
@@ -113,7 +130,7 @@ jobs:
             assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/\+01:00/);
             await p.keyboard.press('Escape');await snap();
             await p.setViewportSize({width:390,height:844});await launch.evaluate(n=>n.scrollIntoView({block:'start'}));await p.waitForTimeout(400);
-            console.log('SHOT390test '+(await p.screenshot({type:'jpeg',quality:78})).toString('base64'));
+            console.log('FRAMEmobile '+(await p.screenshot({type:'jpeg',quality:78})).toString('base64'));
             assert(await launch.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
