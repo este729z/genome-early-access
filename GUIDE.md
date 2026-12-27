@@ -210,6 +210,12 @@ In **Notebook**, search pinned questions and passages, then choose **Review** or
 
 ## Desktop preview guide
 
+Open [Get GENOME](https://este729z.github.io/genome-early-access/#download) and choose your system. The installer is small. On first use, GENOME downloads the runtime and local AI models. Choose **Adjust speed** on a platform card to estimate the transfer at your connection speed in Mbps. The estimate assumes a steady rate. Installation, startup and AI preparation take additional time.
+
+**Check the installer without a terminal (optional).** Drop the downloaded installer on its platform card or expand **Check installer and view terms** and choose the file. The browser compares its size and SHA-256 against the current release here. It doesn’t upload the file, run it or add it to your workspace. A matching file can still be unsigned. Keep your system’s protections enabled.
+
+If the file matches another platform, confirm your processor before downloading again. For an incomplete or changed file, wait for the download to finish or use the official link to get a fresh copy. If the check is unavailable, try a current browser over HTTPS. Older packages may differ from the current download. Their checksums remain with their original releases.
+
 - Ubuntu 24.04 Desktop [x64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/GENOME-Ubuntu-x64.deb) · 2026-12-20 · 3.87 MB installer · 4.91 GB first launch · [Checksums](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-x64-1/SHA256SUMS.txt)
 - Ubuntu 24.04 Desktop [ARM64](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/GENOME-Ubuntu-ARM64.deb) · 2026-12-20 · 3.60 MB installer · 4.89 GB first launch · [Checksums](https://github.com/este729z/genome-early-access/releases/download/early-access-ubuntu-arm64-1/SHA256SUMS.txt)
 

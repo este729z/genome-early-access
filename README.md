@@ -87,7 +87,7 @@ The browser edition searches selected files locally. For connected storage, save
 
 ## Desktop availability
 
-**[Get GENOME for desktop](https://este729z.github.io/genome-early-access/#download)** · Check processor compatibility, first-launch downloads, recovery and release checksums. Desktop releases are evaluation-only previews. Windows and macOS first launch remains unverified.
+**[Get GENOME for desktop](https://este729z.github.io/genome-early-access/#download)** · Choose your processor, estimate first-launch transfer time and check your installer in the browser. Drop it on the matching platform card to verify the download locally. Desktop releases are evaluation-only previews. Windows and macOS first launch remains unverified.
 
 **[Open GENOME in your browser](https://este729z.github.io/genome-early-access/#mine)** on Mac, Windows, Linux, ChromeOS, iPhone, iPad or Android. Choose files or select a folder where supported. [Add GENOME to your device](https://este729z.github.io/genome-early-access/#download) for quicker access. Check offline availability under **Browser app** before disconnecting.
 

@@ -6471,6 +6471,39 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 #cxPage .dl button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
 #cxPage .dl button[aria-pressed=true]::before{color:inherit}
 @media(prefers-color-scheme:dark){#cxPage .dl{color-scheme:dark;--ink:#eefaf7;--ink2:#c1dcde;--bg:#10272d;--mint:#18363c;--line:#41636a;--tqd:#85ead6}#cxPage .dl .dlHero{background:linear-gradient(115deg,#16443f,#123339)}}
+
+.dl [data-installer-check]{margin-top:.75rem;padding:.75rem;border:1px solid rgba(126,232,196,.22);border-radius:8px;background:#102633;color:#d9e6ec;font:400 .875rem/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.dl [data-installer-check] *{box-sizing:border-box}
+.dl [data-installer-check] .ic-label{display:block;margin:0 0 .25rem;font-weight:600;font-size:.8125rem;letter-spacing:.01em;color:#f2f8fa}
+.dl [data-installer-check] .ic-hint{margin:0 0 .5rem;font-size:.8125rem;color:#a9bdc6}
+.dl [data-installer-check] .ic-status{margin:.5rem 0 0;padding-left:.625rem;border-left:2px solid #7ee8c4;color:#e8f2f5;white-space:normal}
+.dl [data-installer-check] .ic-status:empty{display:none}
+#cxPage .dl [data-installer-check] :is(.ic-label,.ic-status){color:#f2f8fa}
+#cxPage .dl [data-installer-check] :is(.ic-hint,.ic-note){color:#c0d2df;margin:.4rem 0}
+#cxPage .dl [data-installer-check] .ic-status[data-state="match"]{color:#87f0d8}
+#cxPage .dl [data-installer-check] .ic-status:is([data-state="changed"],[data-state="size"],[data-state="other"]){color:#ffe3aa;border-color:#ffbd64}
+#cxPage .dl .dlBuild{min-width:0;grid-template-columns:minmax(0,1fr)}
+#cxPage .dl .dlBuild details,#cxPage .dl .dlBuild details[open]{min-width:0;max-width:100%}
+#cxPage .dl .dlEstimate{margin:.1rem 0 0}
+#cxPage .dl .dlEstimate summary{display:inline-block;color:var(--tqd);text-decoration:underline;text-underline-offset:.2em}
+#cxPage .dl .dlRate{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;font-size:.875rem;color:var(--ink)}
+#cxPage .dl .dlRate input{margin:0;border:1px solid var(--line);color:var(--ink);background:var(--bg);border-radius:6px;padding:.45rem .6rem;width:7rem;max-width:100%;min-width:0;font:inherit;font-variant-numeric:tabular-nums}
+#cxPage .dl .dlRate input:focus-visible{outline:2px solid var(--tqd);outline-offset:2px}
+#cxPage .dl .dlEstimate output{display:block;font-size:1.05rem;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;margin:.55rem 0 .15rem}
+#cxPage .dl .dlEstimate p{font-size:.85rem;line-height:1.45}
+#cxPage .dl .dlMilestones{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink2);font-size:.85rem}
+#cxPage .dl .dlMilestones span{border-top:2px solid var(--line);padding-top:.2rem;flex:1 1 5rem;font-variant-numeric:tabular-nums}
+#cxPage .dl .dlMilestones span:last-child{border-color:var(--tqd)}
+
+#cxPage .dl [data-installer-check] .ic-note{margin-top:.6rem;font-size:.8rem;line-height:1.5}
+#cxPage .dl .ic-picker{position:relative;display:inline-flex;min-height:42px;align-items:center;justify-content:center;padding:8px 16px;color:#08202b;background:#97ead8;border-radius:6px;font-weight:700}
+#cxPage .dl .ic-picker:focus-within{outline:3px solid #fff;outline-offset:3px}
+#cxPage .dl .ic-picker:hover{background:#c7fff3}
+#cxPage .dl .ic-picker .ic-file{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-width:0;border:0;padding:0;margin:0}
+#cxPage .dl .ic-selected:not(:empty){display:block;color:#eaf7fd;overflow-wrap:anywhere;font-weight:600;margin-top:.65rem}
+#cxPage .dl .dlMilestones span{flex:1 1 auto;padding-right:2px}
+#cxPage .dl .dlMilestones{gap:6px}
+@media(forced-colors:active){#cxPage .dl .ic-picker{border:1px solid ButtonText}}
 .nbDesk{--nbT:#0d4f4b;--nbM:#e3f6ef;--nbA:#1f8f72;--nbL:#e4ebe9;max-width:960px;margin:0 auto;padding:clamp(16px,3vw,28px);background:#fff;color:#1c2b2a;font:14px/1.45 system-ui,sans-serif;border:1px solid var(--nbL);border-radius:14px}
 .nbDesk *{box-sizing:border-box}
 .nbHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -11441,7 +11474,7 @@ function connectionPage(show,id,downloads=false){
  home.hidden=show||downloads;page.hidden=!home.hidden;
  main.scrollTop=0;
  if(downloads){
-  page.innerHTML=download(id);document.title='Get GENOME · Desktop';personalSection('download');setupDownloads();return;
+  page.innerHTML=download(id);document.title='Get GENOME · Desktop';personalSection('download');setupDownloads();mountInstallerTools(page);return;
  }
  if(!show){
   cxTip=null;cxFilter=cxGroup=cxMode='';page.replaceChildren();
@@ -11554,14 +11587,246 @@ const desktopReleases=[
   }
 ];
 
+const inspectInstaller=(()=>{
+const LIMIT = 16 * 1024 * 1024;
+const SHA_RE = /^[0-9a-fA-F]{64}$/;
+const isBuf = (b) => Object.prototype.toString.call(b) === '[object ArrayBuffer]';
+
+function validEntry(r) {
+  return !!r && typeof r === 'object' &&
+    typeof r.tag === 'string' && r.tag.length > 0 &&
+    typeof r.file === 'string' && r.file.length > 0 &&
+    typeof r.sha === 'string' && SHA_RE.test(r.sha) &&
+    Number.isSafeInteger(r.bytes) && r.bytes > 0;
+}
+
+async function inspectInstaller(file, expected, releases, subtle) {
+  const out = (state, match = null) => Object.freeze({ state, match });
+  try {
+    if (!Array.isArray(releases) || releases.length === 0) return out('unavailable');
+    if (!releases.every(validEntry) || !releases.includes(expected)) return out('unavailable');
+    const locks = new Set(releases.map((r) => r.sha.toLowerCase()));
+    if (locks.size !== releases.length) return out('unavailable');
+    if (!subtle || typeof subtle.digest !== 'function') return out('unavailable');
+
+    let size;
+    try {
+      if (!file || typeof file.arrayBuffer !== 'function') return out('unreadable');
+      size = file.size;
+    } catch { return out('unreadable'); }
+    if (!Number.isSafeInteger(size) || size < 0) return out('unreadable');
+
+    const candidates = releases.filter((r) => r.bytes === size);
+    if (candidates.length === 0) return out('size');
+    if (size > LIMIT) return out('unavailable');
+
+    let buf;
+    try { buf = await file.arrayBuffer(); } catch { return out('unreadable'); }
+    if (!isBuf(buf) || buf.byteLength !== size) return out('unreadable');
+
+    let digest;
+    try { digest = await subtle.digest('SHA-256', buf); } catch { return out('unavailable'); }
+    if (!isBuf(digest) || digest.byteLength !== 32) return out('unavailable');
+
+    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    const hits = candidates.filter((r) => r.sha.toLowerCase() === hex);
+    if (hits.length > 1) return out('unavailable');
+    if (hits.length === 0) return out('changed');
+    const hit = hits[0];
+    if (hit === expected && expected.bytes === size) return out('match', expected);
+    return out('other', hit);
+  } catch {
+    return out('unavailable');
+  }
+}
+return inspectInstaller;
+})();
+
+function transferEstimate(payloadBytes, speedText) {
+  if (typeof payloadBytes !== 'number' || !Number.isSafeInteger(payloadBytes) || payloadBytes <= 0) return null;
+  if (typeof speedText !== 'string' || speedText.length>14) return null;
+  const m = /^(0|[1-9]\d*)(?:([.,])(\d{1,3}))?$/.exec(speedText.trim());
+  if (!m) return null;
+  const [, intPart, sep, fracPart = ''] = m;
+  // Reject ambiguous thousands grouping like "1,000" or "12,500" (comma + exactly 3 digits, nonzero integer part)
+  if (sep === ',' && fracPart.length === 3 && intPart !== '0') return null;
+  // Speed in thousandths of a decimal megabit per second (1 unit = 1000 bit/s)
+  const milli = BigInt(intPart) * 1000n + BigInt(fracPart.padEnd(3, '0'));
+  if (milli < 100n || milli > 100000000n) return null;
+
+  const bits = BigInt(payloadBytes) * 8n;
+  const rate = milli * 1000n; // bits per second, scaled exactly
+
+  const fmt = (secs) => {
+    if (secs < 60) return `${secs} sec`;
+    const mins = secs / 60, h = Math.floor(mins / 60), r = mins % 60;
+    if (!h) return `${mins} min`;
+    return r ? `${h} hr ${r} min` : `${h} hr`;
+  };
+
+  // Ideal time for (num/den) of the payload, rounded up: whole seconds if < 60 s, else whole minutes
+  const roundedSeconds = (num, den) => {
+    const n = bits * num, d = rate * den;
+    if (n < 60n * d) {
+      const s = (n + d - 1n) / d;
+      return Number(s > 0n ? s : 1n);
+    }
+    const md = 60n * d;
+    return Number(((n + md - 1n) / md) * 60n);
+  };
+
+  const ticks = [[1n, 4n, 0.25], [1n, 2n, 0.5], [1n, 1n, 1]].map(([num, den, fraction]) => {
+    const seconds = roundedSeconds(num, den);
+    return { fraction, seconds, label: `${Math.round(fraction * 100)}%: ${fmt(seconds)}` };
+  });
+
+  const seconds = ticks[2].seconds;
+  return { seconds, duration: fmt(seconds), ticks };
+}
+function installerTransfer(build, speed){
+ // The Windows setup estimate includes third-party prerequisites. The
+ // immutable runtime payload alone understates a first-time download.
+ const bytes=build.platform==='Windows'?Math.ceil(Number(build.setupDownloadGiB)*1073741824):build.payload;
+ return transferEstimate(bytes,speed);
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={inspectInstaller,transferEstimate,installerTransfer};
+
+function installerCheckView(index) {
+  const n = Number(index);
+  const i = Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  const id = `installer-check-${i}`;
+  return `<div data-installer-check="${i}">` +
+    `<label class="ic-label" for="${id}-file">Check my installer <span class="ic-hint-inline">(optional)</span></label>` +
+    `<p class="ic-hint" id="${id}-hint">The check runs in this tab. Nothing is uploaded.</p>` +
+    `<div class="ic-picker"><span aria-hidden="true">Choose installer</span><input class="ic-file" id="${id}-file" type="file" aria-describedby="${id}-hint ${id}-note"></div><bdi class="ic-selected" dir="auto"></bdi>` +
+    `<p class="ic-status" id="${id}-status" role="status" aria-live="polite"></p>` +
+    `<p class="ic-note" id="${id}-note">A file match checks integrity only. Keep your system’s publisher checks enabled.</p>` +
+    `</div>`;
+}
+
+function installerMessage(state, matchName) {
+  const name = typeof matchName === "string" && matchName.trim() ? matchName.trim().slice(0, 120) : "";
+  const redo = "Check your selection or download a fresh copy from this page.";
+  switch (state) {
+    case "idle":
+      return "";
+    case "checking":
+      return "Calculating SHA-256\u2026";
+    case "match":
+      return `Matches the listed SHA-256${name ? ` for ${name}` : ""}.`;
+    case "other":
+      return name
+        ? `This file matches ${name}. Choose the download above if you need the platform shown on this card.`
+        : "This file matches a different listed download. Download the installer for your device from this page instead.";
+    case "size":
+      return `The file size doesn't match the listed download, so it may be incomplete or a different file. Don't open it. ${redo}`;
+    case "changed":
+      return `This file doesn't match any listed SHA-256. Don't open it. ${redo}`;
+    case "unavailable":
+      return "This browser can't calculate SHA-256 here. You can still compare the listed SHA-256 with your system's own tools, or try another up-to-date browser.";
+    case "unreadable":
+      return `This file couldn't be read. If choosing it again fails, ${redo.charAt(0).toLowerCase()}${redo.slice(1)}`;
+    default:
+      return "";
+  }
+}
+
+
+// Scope every file read to a download card. Never send an installer to the
+// personal workspace, keep file handles, or execute content from the file.
+function mountInstallerTools(page) {
+ const releases=installerReleases();
+ const rates=[];
+ for(const panel of page.querySelectorAll('[data-installer-check]')){
+  const index=Number(panel.dataset.installerCheck),expected=releases[index];
+  if(!expected)continue;
+  const field=panel.querySelector('input'),note=panel.querySelector('[role=status]');
+  const details=panel.closest('details');
+  let generation=0;
+  const reset=()=>{
+   generation++;
+   field.value='';
+   panel.querySelector('.ic-selected').textContent='';
+   note.textContent='';
+   delete note.dataset.state;
+  };
+  const report=(state,match)=>{
+   note.dataset.state=state;
+   const origin=match&&((match.platform||'Ubuntu')+' '+match.arch);
+   note.textContent=installerMessage(state,origin);
+  };
+  const verify=async file=>{
+   reset();
+   if(!file){report('unreadable');return}
+   const current=generation;
+   panel.querySelector('.ic-selected').textContent=file.name.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'�');
+   report('checking');
+   const result=await inspectInstaller(file,expected,releases,globalThis.crypto?.subtle);
+   if(!panel.isConnected||!details.open||generation!==current)return;
+   report(result.state,result.match);
+  };
+  field.addEventListener('change',event=>{
+   event.stopPropagation();
+   const file=field.files?.[0];
+   if(file)void verify(file);
+   else reset();
+  });
+  field.addEventListener('click',reset);
+  details.addEventListener('toggle',()=>{if(!details.open)reset()});
+  const card=panel.closest('.dlBuild');
+  card.addEventListener('dragover',event=>{
+   if(!event.dataTransfer?.types.includes('Files'))return;
+   event.preventDefault();event.stopPropagation();event.dataTransfer.dropEffect='copy';
+  });
+  card.addEventListener('drop',event=>{
+   if(!event.dataTransfer?.types.includes('Files'))return;
+   event.preventDefault();event.stopPropagation();
+   details.open=true;
+   const files=event.dataTransfer.files;
+   if(files.length===1)void verify(files[0]);
+   else{reset();note.textContent='Choose one installer at a time.'}
+   note.scrollIntoView({block:'nearest'});
+  });
+  const calculator=card.querySelector('.dlEstimate'),rate=calculator.querySelector('input');
+  const update=value=>{
+   const estimate=installerTransfer(expected,value);
+   const milestones=calculator.querySelector('.dlMilestones');
+   const title=calculator.querySelector('summary'),result=calculator.querySelector('output');
+   const clean=value.trim();
+   title.textContent=estimate?'About '+estimate.duration+' at '+clean+' Mbps · Adjust speed':'Estimate transfer time';
+   result.textContent=estimate?'Estimated transfer · '+estimate.duration:'Enter 0.1 to 100000 Mbps without thousands separators.';
+   rate.setAttribute('aria-invalid',String(!estimate));
+   milestones.replaceChildren();
+   for(const point of estimate?.ticks||[]){
+    const tick=document.createElement('span');
+    tick.textContent=point.label.replace(': ',' · ');
+    milestones.append(tick);
+   }
+  };
+  rate.addEventListener('input',()=>{
+   update(rate.value);
+   if(installerTransfer(expected,rate.value)){
+    for(const peer of rates)if(peer.rate!==rate){peer.rate.value=rate.value;peer.update(rate.value)}
+   }
+  });
+  rates.push({rate,update});update(rate.value);
+ }
+}
+
+function installerTimeView(index){
+ return '<details class="dlEstimate"><summary>Estimate transfer time</summary>'+
+  '<label class="dlRate">Speed (Mbps) <input type="text" inputmode="decimal" maxlength="12" value="100" autocomplete="off"></label>'+
+  '<output></output><div class="dlMilestones" aria-hidden="true"></div>'+
+  '<p>First setup download at a steady speed. Actual speed varies. Installation and AI preparation take extra time.</p></details>';
+}
+
 function desktopShortcuts(path,label){
  const safe=path==='/genome/estate'||path==='/genome/assessments'||path==='/genome/reports'||cxCatalog.some(p=>p.kind&&path==='/genome/connections?create='+encodeURIComponent(p.kind));
  if(!safe)return '';
  return [18082,8080].map(port=>'<a target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:'+port+h(path)+'">'+h(label)+' · '+port+' ↗</a>').join(' · ');
 }
-function download(id){
- const provider=cxCatalog.find(p=>p.id===id&&p.kind);
- const workspace=['assessments','reports'].includes(id)?id:'estate';
+function installerReleases(){
  const previews=[
   {
     "id": "darwin/arm64",
@@ -11612,6 +11877,12 @@ function download(id){
     "setupFreeGiB": "12.97"
   }
 ];
+ return [...previews,...desktopReleases];
+}
+function download(id){
+ const provider=cxCatalog.find(p=>p.id===id&&p.kind);
+ const workspace=['assessments','reports'].includes(id)?id:'estate';
+ const previews=installerReleases();
  function nativeBuild(i){
   const r=previews[i],base=r.url.slice(0,r.url.lastIndexOf('/')+1);
   return `<article class="dlBuild" data-chip="${r.arch}">
@@ -11621,20 +11892,22 @@ function download(id){
   <p>${r.size} MB installer · ${r.setupDownloadGiB} GiB download</p>
   <p><strong>${r.setupFreeGiB} GiB free ${i === 0 ? 'for setup' : 'for preparation'}</strong></p>
   <p>Full first launch remains unverified. If blocked, keep security settings enabled and <a href="#mine">open GENOME in the browser</a>.</p>
-  <details><summary>Verify download and review terms</summary><p>${r.file} · SHA-256</p><code>${r.sha}</code>
+  ${installerTimeView(i)}
+  <details><summary>Check installer and view terms</summary>${installerCheckView(i)}<p>${r.file} · SHA-256</p><code>${r.sha}</code>
   <p><a href="${base}SHA256SUMS.txt">Checksums</a> · <a href="${base}EVALUATION-LICENSE.md">Terms</a> · <a href="${base}THIRD-PARTY-NOTICES.md">Notices</a> · <a href="${r.tagURL}">Release and sources</a></p></details></article>`;
  }
- const builds=desktopReleases.map(r=>`<article class="dlBuild" data-chip="${r.arch}">
+ const builds=desktopReleases.map((r,i)=>`<article class="dlBuild" data-chip="${r.arch}">
  <small>${r.arch==='x64'?'Intel or AMD':'Arm processor'}</small><h3>Ubuntu · ${r.arch}</h3>
  <a class="dlGet" href="${r.base+r.file}">Download ${r.arch} .deb</a>
  <p>${(r.bytes/1e6).toFixed(2)} MB installer · ${(r.payload/1e9).toFixed(2)} GB on first launch</p>
- <details><summary>Release 1 · ${r.date} · Verify</summary>
+ ${installerTimeView(i+3)}
+ <details><summary>Check installer and view terms</summary>${installerCheckView(i+3)}<p>Release 1 · ${r.date}</p>
  <p>${r.file} · SHA-256</p><code>${r.sha}</code>
  <p><a href="${r.base}SHA256SUMS.txt">Checksums</a> · <a href="${r.base}EVALUATION-LICENSE.md">Terms</a> · <a href="${r.base}THIRD-PARTY-NOTICES.md">Notices</a> · <a href="${r.release}">Release and sources</a></p></details></article>`).join('');
  return `<div class="dl">
  <div class="dlHero"><small>GENOME / Desktop</small><h1>Get GENOME</h1>
  <p>Choose your system and download the matching installer. Stay online while GENOME verifies the app, database and all required local AI models. Desktop previews are for evaluation only.</p>
- <p>The release 2 installers for Mac and Windows clear temporary files after verification. Keep an offline repair copy to reuse the downloaded archive. All AI models install either way.</p>
+ <p>Already downloaded? Drop the installer on its platform card or choose <strong>Check installer and view terms</strong>. The file stays on this device.</p>
  <nav aria-label="Find your platform">${[['linux','Ubuntu'],['win','Windows'],['mac','macOS'],['other','Browser app']].map(([key,label])=>'<button type="button" aria-pressed="false" data-platform="'+key+'">'+label+'</button>').join('')}</nav>
  <p id="platformHint" role="status">Select your system to jump to its options.</p></div>
  ${provider?'<section class="dlInfo"><h2>Continue with '+h(provider.name)+'</h2><p>Start GENOME and sign in. Choose the port shown in your running app. If neither matches, use Connections in the app.</p><p>'+desktopShortcuts('/genome/connections?create='+encodeURIComponent(provider.kind),'Open setup')+'</p><p>Only the connection type carries over. Select your source again on desktop.</p><a href="#connections-'+provider.id+'">Back to connection guide</a></section>':`<section class="dlInfo dlResume"><details><summary>Already installed? Open GENOME Desktop</summary><p>Start GENOME and sign in. Use only the port shown in your running app. Your files and questions stay in the browser.</p><p>${desktopShortcuts('/genome/'+workspace,'Open '+(workspace==='estate'?'workspace':workspace))}</p></details></section>`}
@@ -11650,6 +11923,7 @@ function download(id){
  <section class="dlPlatform" data-os="win" tabindex="-1"><h2>Windows</h2>
  <p>Check Settings → System → About → System type. Unsigned evaluation previews require virtualization and WSL 2.6.3 or later.</p>
  <p>Windows, WSL and the private Linux workspace need additional space after preparation. The installer checks again before continuing.</p>
+ <p>Setup removes temporary downloads after verification unless you keep a repair copy. Both options install all local AI models.</p>
  <div class="dlPair">${nativeBuild(1)}${nativeBuild(2)}</div>
  <details><summary>Installation and restart</summary><p>Open the matching installer. Setup downloads WSL from Microsoft and Ubuntu from Canonical if needed. If Windows requests a restart, restart normally and reopen the same installer. Open GENOME from Start.</p></details></section>
  <section class="dlPlatform" data-os="mac" tabindex="-1"><h2>macOS</h2>
@@ -40312,7 +40586,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-ticket-history-134';
+  const expectedRelease = 'desktop-installer-check-135';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
