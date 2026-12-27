@@ -43,6 +43,9 @@ jobs:
             await p.waitForTimeout(1400);await p.goto(base+'#mine-investigations');await snap();
             const all=p.locator('[data-own^="useWorkspace:"]:visible').first();
             if(await all.count())await all.click();await snap();
+            const resume=p.locator('#dxSelection[data-collapsed] [data-own="dxStudy"]:visible');
+            if(await resume.count())await resume.click();
+            console.log('Parents',await p.locator('#bizImpact').evaluate(el=>{let a=[];for(;el;el=el.parentElement)a.push([el.id,el.className,el.hidden,getComputedStyle(el).display]);return JSON.stringify(a)}));
             console.log('Available',await p.locator('#bizImpact').innerText({timeout:2500}).catch(()=>p.locator('main').innerText().then(s=>s.slice(0,850))));
             await p.locator('[data-own*=":start:"][data-own^="bizImpact:"]').click();
             await p.getByRole('button',{name:'Preview a folder move'}).click();
