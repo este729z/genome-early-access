@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'replay-discovery-162';
+const RELEASE = 'visual-system-163';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

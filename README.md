@@ -21,6 +21,8 @@ Start with a question your team needs to answer. [Solutions](https://este729z.gi
 
 [![GENOME sample dashboard showing 164 TB across twelve simulated sources, monthly growth and storage by department](images/workspace-dashboard.jpg)](https://este729z.github.io/genome-early-access/#home)
 
+[Compare two demo sources](https://este729z.github.io/genome-early-access/#compare) to see which has less space left, how much faster it grew and who owns it.
+
 [Open the interactive dashboard](https://este729z.github.io/genome-early-access/#home) to compare departments, change the chart type or rank sources by growth, free space and time to limit. Choose **Growth %** to compare changes across large and small departments. Expand **Plan extra capacity** to change the usage target. The dashboard shows which sources crossed it between snapshots. The figures come from a fictional company.
 
 | [What depends on the order file?](https://este729z.github.io/genome-early-access/#atlas-3-impact) | [Check the evidence for duplicate files](https://este729z.github.io/genome-early-access/#case-1) |
@@ -148,7 +150,7 @@ Ask **What AI solutions could we build with our data?** to find opportunities wi
 
 **Do individual forms agree with your register?** Select labeled documents and a CSV or TSV with matching IDs. In **Explore AI uses**, open a **Cross-check** suggestion to compare field values and inspect both sources. GENOME suggests a direct check when a trained model would add little.
 
-**Could better search answer the need?** [Replay historical questions](https://este729z.github.io/genome-early-access/#mine-pilot) against the articles staff could access at the time. Compare weighted search with simple word matching and inspect the exact versions behind gains and losses.
+**Could better search answer the need?** [Replay historical questions](https://este729z.github.io/genome-early-access/#mine-pilot) against the articles staff could access at the time. Compare first hits, top-three matches and unanswered searches side by side. Open an article in either ranking to check the exact version available then.
 
 **Would earlier context improve handoffs?** Select an event log with `Case ID`, `Stage` and `Timestamp`. Use **Explore AI uses** to find **Predict the next handoff** when the history supports a comparison. Review new mistakes and open each original event.
 
