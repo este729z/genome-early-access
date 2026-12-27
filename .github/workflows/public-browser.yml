@@ -53,7 +53,8 @@ jobs:
             await act('listedCompare:0');await panel.scrollIntoViewIfNeeded();
             
             await panel.locator('.folder-proof summary').click();await photo('mixed');
-            await act('listedFolders:open:0');assert.match(await p.locator('#listingSource').innerText(),/9000/);
+            console.log("scope before",await panel.evaluate(el=>JSON.stringify([!!el.folderProof,!!el.querySelector('.folder-proof[open] > div'),el.querySelector('.folder-proof').outerHTML.slice(0,380)])));
+            await act('listedFolders:open:0');console.log("scope after",errors,await p.locator('body').innerText().then(s=>s.slice(-420)));assert.match(await p.locator('#listingSource').innerText(),/9000/);
             await p.keyboard.press('Escape');await snap();
             await act('listedArrival:0');await act('listedArrivalRun:0');await p.locator('[data-own^="listedArrivalDestination:"]:visible').first().click();await snap();assert.match(await p.locator('#listingSource').innerText(),/175/);assert.deepEqual(errors,[])
           } finally { await browser.close(); }
