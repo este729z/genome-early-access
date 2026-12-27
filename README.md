@@ -34,6 +34,8 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 ## Try your own files in a minute
 
+In **AI Replay**, run an imported ticket trial and enter your financial assumptions. Expand **Test cost and review limits** to see which changes in review time, workload or fees would erase the estimated benefit. Each limit changes one input at a time. GENOME withholds these limits if the model introduces more routing errors than it corrects. Labor capacity does not guarantee cash savings.
+
 Ask **What does “Supplier license termination” require?** using an exact phrase from your files. GENOME shows matching text and prioritizes nearby wording such as “must” or “required”. Expand the passage or open the original file to check its meaning. Ranking uses up to eight matches per file. Unread text may contain additional evidence.
 
 When comparing two object listings, open a change with more than six paths and filter by key or bucket. For example, `north -archive` keeps paths containing “north” and excludes “archive”. Open the original record on either side to verify the change.

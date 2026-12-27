@@ -9986,6 +9986,20 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rf .rf-tie{background:var(--well)}
 @media(max-width:620px){.rf .rf-list li{grid-template-columns:1fr}.rf .rf-val{text-align:left}}
 
+.rpb-bp{margin-top:1rem}
+.rpb-bp-t{width:100%;border-collapse:collapse;font-size:.875rem}
+.rpb-bp-t th,.rpb-bp-t td{padding:.375rem .5rem;border-bottom:1px solid #d6d8dc;text-align:left;vertical-align:top}
+.rpb-bp-t thead th{font-weight:600;border-bottom-width:2px}
+.rpb-bp-t td:nth-child(2),.rpb-bp-t td:nth-child(3){font-variant-numeric:tabular-nums;white-space:nowrap}
+.rpb-bp-ok td:last-child{color:#1a6b35}
+.rpb-bp-over td:last-child{color:#a1261b;font-weight:600}
+.rpb-bp-none td:last-child{color:#5b5f66;font-style:italic}
+.rpb-bp-warn{padding:.5rem .75rem;border-left:3px solid #a1261b;background:#fbeeed}
+.rpb-bp-note{font-size:.8125rem;color:#5b5f66}
+@media (max-width:40rem){.rpb-bp-t td:nth-child(3){white-space:normal}}
+
+.rpb-scroll{overflow:auto;max-width:100%}.rpb-sensitivity{min-width:0}.rpb-sensitivity summary{cursor:pointer;font-weight:650}.rpb-bp-t{min-width:34rem}.rpb-bp-t td:last-child,.rpb-bp-warn{color:inherit;background:transparent}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -36504,6 +36518,39 @@ function reviewVolume(p){
   return cost/S+1n;
 }
 
+function replayBreakpoints(p){
+ const{m,c,N,v,h}=replayBudgetValues(p),r=p.reviewHundredths,q=p.quality;
+ if(!Number.isSafeInteger(r)||r<0)throw new RangeError('reviewHundredths: non-negative integer');
+ if(!Number.isSafeInteger(q))throw new RangeError('quality: integer (prevented − introduced)');
+ const R=BigInt(r),S=p.setup,M=p.monthly,den=N*6000n;
+ const current={review:R,volume:v,hourly:h,setup:S,monthly:M};
+ // Cautious: a replay that adds more mistakes than it fixes gets no cost threshold.
+ if(q<0)return{status:'withheld',current,rows:[]};
+ const below=(x,d)=>d>0n&&x>0n?(x-1n)/d:null;   // largest k with k·d < x
+ const above=(x,d)=>d>0n&&x>=0n?x/d+1n:null;     // smallest k with k·d > x
+ const pos=x=>x!=null&&x>0n?x:null;
+ const per=m-R*c,B=12n*v*h*per,fixed=(S+12n*M)*den;
+ const noSave=per<=0n?'Review time per check meets or exceeds the handling time saved':null;
+ const noRate=h===0n?'Hourly cost is $0.00, so saved time carries no labor value':null;
+ const lim=reviewLimit(p);
+ const rows=[
+  {key:'review',dir:'max',value:pos(lim&&lim.maxHundredths),
+   why:noRate||'Setup and fees exceed all time saved even at 0.01 min of review'},
+  {key:'reviewGross',dir:'max',value:pos(below(m,c)),why:'No AI-routed handling time to save'},
+  {key:'volume',dir:'min',value:per>0n?above(fixed,12n*h*per):null,
+   why:noSave||noRate||'No volume breaks even'},
+  {key:'hourly',dir:'min',value:per>0n?above(fixed,12n*v*per):null,why:noSave||'No hourly cost breaks even'},
+  {key:'setup',dir:'max',value:below(B-12n*M*den,den),
+   why:noSave||noRate||'Monthly fees alone erase the annual labor value'},
+  {key:'monthly',dir:'max',value:below(B-S*den,12n*den),
+   why:noSave||noRate||'Setup alone erases the first-year labor value'},
+  {key:'monthlyOngoing',dir:'max',value:below(B,12n*den),
+   why:noSave||noRate||'No monthly fee is recovered in later years'}
+ ];
+ return{status:B-fixed>0n?'positive':'negative',current,rows};
+}
+
+
 function replayValue(r,inputs){
  const model=routingValue(r,inputs);
  if(!model)return null;
@@ -36542,14 +36589,15 @@ function routingValue(r,inputs){
  const first=net-initial*den;
  const args={minutes:r.cases.reduce((n,c)=>n+(c.ai==null?0:c.minutes),0),reviewHundredths:Math.round(Number(review)*100),covered:r.covered,n:r.n,volume:Number(volume),hourly:cents(hourly),monthly:cents(monthly),setup:initial};
  const limit=reviewLimit(args),minimum=reviewVolume(args);
- return {scaledFirst:first,reviewCeiling:limit&&limit.maxHundredths>0n?(Number(limit.maxHundredths)/100).toFixed(2)+' min':'No viable review time',
+ const limits=replayBreakpoints({...args,quality:r.prevented-r.introduced});
+ return {limits,scaledFirst:first,reviewCeiling:limit&&limit.maxHundredths>0n?(Number(limit.maxHundredths)/100).toFixed(2)+' min':'No viable review time',
   volumeFloor:minimum==null?'No viable volume':minimum.toLocaleString('en-US')+' tickets',
   evaluated:r.n,hours:(Number(round(annual*10n,den))/10).toLocaleString('en-US',{maximumFractionDigits:1}),
   checked:Number(volume)*r.covered/r.n,first:usd(round(first,den)),recurring:usd(round(net,den)),totalCost:usd(cost+initial),
   payback:p.qualityWorse?'Withheld · more errors':p.payback==null?'No positive monthly return':p.payback+(p.payback===1n?' month':' months'),
   positive:first>0n,loss:p.direction<=0,qualityWorse:p.qualityWorse};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={replayTickets,replayExperiment,replayFit,replayDecision,replayValue,replayQueueBreakdown};
+if(typeof module!=='undefined'&&module.exports)module.exports={replayBreakpoints,replayTickets,replayExperiment,replayFit,replayDecision,replayValue,replayQueueBreakdown};
 
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
@@ -37974,6 +38022,37 @@ ${report?routingCosts(report)+replayTimeCheck(report):''}
 </form>`;
 }
 
+function replayBreakpointsHTML(b,esc){
+ if(!b)return'';
+ const head='<section class="rpb-bp" aria-labelledby="rpBpTitle"><h5 id="rpBpTitle" class="rpb-sub2">What would erase the benefit?</h5>';
+ if(b.status==='withheld')return head+'<p class="rpb-bp-warn">Withheld. The replay introduced more routing mistakes than it prevented, so resolve the quality regression before relying on savings.</p></section>';
+ const usd=c=>(c<0n?'−':'')+'$'+((c<0n?-c:c)/100n).toLocaleString('en-US')+'.'+String((c<0n?-c:c)%100n).padStart(2,'0');
+ const min=x=>(x/100n).toString()+'.'+String(x%100n).padStart(2,'0')+' min per check';
+ const spec={
+  review:['Review time · positive first year',min,'review'],
+  reviewGross:['Review time · any time saved',min,'review'],
+  volume:['Monthly volume · positive first year',x=>x.toLocaleString('en-US')+' tickets/month','volume'],
+  hourly:['Hourly cost · positive first year',x=>usd(x)+'/hour','hourly'],
+  setup:['Setup cost · positive first year',usd,'setup'],
+  monthly:['Monthly fee · positive first year',x=>usd(x)+'/month','monthly'],
+  monthlyOngoing:['Monthly fee · positive later years',x=>usd(x)+'/month','monthly']
+ };
+ const body=b.rows.map(row=>{
+  const[label,fmt,cur]=spec[row.key],now=b.current[cur];
+  const bound=row.dir==='max'?'Up to ':'At least ';
+  let lim,state,cls;
+  if(row.value==null){lim='No positive return';state=row.why;cls='none';}
+  else{
+   const ok=row.dir==='max'?now<=row.value:now>=row.value;
+   lim=bound+fmt(row.value);state=ok?'Within limit':'Outside limit';cls=ok?'ok':'over';
+  }
+  return'<tr class="rpb-bp-'+cls+'"><th scope="row">'+esc(label)+'</th><td>'+esc(fmt(now))+'</td><td>'+esc(lim)+'</td><td>'+esc(state)+'</td></tr>';
+ }).join('');
+ return head+'<p>Current inputs: <strong>'+(b.status==='positive'?'positive first year':'no positive first-year return')+'</strong>.</p>'+
+  '<div class="rpb-scroll" tabindex="0" role="region" aria-label="Cost and workload thresholds"><table class="rpb-bp-t"><thead><tr><th scope="col">Assumption</th><th scope="col">Current</th><th scope="col">Positive return requires</th><th scope="col">Status</th></tr></thead><tbody>'+body+'</tbody></table></div>'+
+  '<p class="rpb-bp-note">Each limit moves one input only. Limits are exact for the replayed sample, not guarantees; uncertain tickets stay manual and no quality credit is given.</p></section>';
+}
+
 function replayEstimate(x, esc) {
   const row = (k, v, strong) =>
     `<div class="rpb-kv${strong ? " rpb-key" : ""}"><dt>${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`;
@@ -37988,9 +38067,8 @@ ${row("Subsequent annual net", x.recurring)}
 ${row("Payback", x.payback)}
 ${row("Setup and first-year operations", x.totalCost)}
 ${row("Human checks per month (est.)", n(x.checked))}
-${row("Maximum review time for a positive first year", x.reviewCeiling)}
-${row("Minimum monthly volume for a positive first year", x.volumeFloor)}
 </dl>
+${x.limits?'<details class="rpb-sensitivity"><summary>Test cost and review limits</summary>'+replayBreakpointsHTML(x.limits,esc)+'</details>':''}
 ${x.ruleCost?.qualityWorse?'<p>The rule introduced more mistakes than it corrected. Its labor estimate alone cannot justify adopting it.</p>':''}
 <h5 class="rpb-sub2">How to read this</h5>
 <ul class="rpb-list">
@@ -38130,7 +38208,7 @@ function replayClick(action){
  const f=run.pair.find(x=>x.id===ref.id);
  if(f&&ref.start>=0&&ref.end<=f.text.length&&ref.start<ref.end)openFile(f,ref,undefined,new Set(run.pair.map(x=>x.id)));
 }
-document.addEventListener('submit',event=>{
+if(typeof document!=='undefined')document.addEventListener('submit',event=>{
  if(event.target.id!=='rpBudget')return;
  event.preventDefault();
  const run=replayCurrent();if(!run||event.target!==one('rpBudget')||!event.target.reportValidity())return;
@@ -38139,7 +38217,7 @@ document.addEventListener('submit',event=>{
  out.innerHTML=x?replayEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
  replayEvaluation(run,x);
 });
-document.addEventListener('input',event=>{
+if(typeof document!=='undefined')document.addEventListener('input',event=>{
  if(event.target.id==='rpConfirm'){
   const el=one('rpResult');if(el){el.run=null;el.textContent=''}
  }else if(event.target.form?.id==='rpBudget'){
@@ -38147,6 +38225,8 @@ document.addEventListener('input',event=>{
   one('rpEstimate').textContent='';replayEvaluation(run,null);
  }
 });
+
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{replayBreakpointsHTML});
 
 function replayWelcome(){
  return '<section id="replayWelcome" aria-labelledby="replayHeading">'+
@@ -49505,7 +49585,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'quoted-evidence-178';
+  const expectedRelease = 'replay-limits-179';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
