@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Exercise business signals and original records
+      - name: Check AI Replay with synthetic tickets
         shell: bash
         run: |
           set -euo pipefail
@@ -28,43 +28,55 @@ jobs:
             const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            const inputs=[["01.csv","Path,Bytes,Bucket,Project,Department\nDept/gain,10,NAS,Onyx,Ops\nDept/loss,50,NAS,Onyx,QA\nDept/plan,20,NAS,Quartz,Ops\nDept/transfer,100,NAS,Coral,QA\nDept/nolabel,50,NAS,,QA\nDept-other/remote,14,NAS,Remote,Ops\nDept/gain,12,Cloud,CloudScope,QA\nDept/mystery,40,NAS,Onyx,QA"],["02.csv","Path,Bytes,Bucket,Project,Department\nDept/gain,45,NAS,Onyx,Ops\nDept/loss,38,NAS,Onyx,QA\nDept/plan,25,NAS,Quartz,Ops\nDept/transfer,110,NAS,Rose,QA\nDept/nolabel,100,NAS,,QA\nDept-other/remote,32,NAS,Remote,Ops\nDept/gain,14,Cloud,CloudScope,QA"],["03.csv","Path,Bytes,Bucket,Project,Department\nDept/gain,100,NAS,Onyx,Ops\nDept/loss,25,NAS,Onyx,QA\nDept/plan,70,NAS,Quartz,Ops\nDept/transfer,580,NAS,Coral,QA\nDept/nolabel,240,NAS,,QA\nDept-other/remote,74,NAS,Remote,Ops\nDept/gain,24,Cloud,CloudScope,QA\nDept/mystery,999,NAS,Onyx,QA"]];
-            p.on('pageerror',e=>console.log("page error",e.message));
+            function fixture(){
+             const utc=(i,m)=>new Date(Date.UTC(2024,0,i+1,10,m)).toISOString().replace('.000','');
+             const intake=['Ticket ID,Incident ID,Captured At,Initial Subject'],outcomes=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
+             const suffix=['alpha','bravo','charlie','delta','echo','foxtrot','golf','hotel','india','juliet','kilo','lima','mike','november','oscar','papa','quebec','romeo','sierra','tango'];
+             for(let i=0;i<20;i++){
+              const net='VPN gateway connection timeout',mail='inbox mailbox email delay';
+              let subject=(i%2?mail:net)+' '+suffix[i],actual=i%2?'Messaging':'Network',human=actual;
+              if(i===12)human='Messaging';
+              if(i===13)actual=human='Network';
+              if(i===14)subject='Frozen laptop BIOS';
+              if(i===15)subject=net+' alpha';
+              if(i===16)actual='Messaging';
+              intake.push(['T'+i,'G'+(i===17?3:i),utc(i,0),subject].join(','));
+              outcomes.push(['T'+i,utc(i,1),'A',human,utc(i===1?14:i,2),'V',actual,6].join(','));
+             }
+             return [['intake.csv',intake.join('\n')],['outcomes.csv',outcomes.join('\n')]];
+            }
+            const inputs=fixture();
+            p.on('pageerror',e=>console.log('Replay error',e.message));
             await p.goto(base+'#mine');
-            await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:'text/plain',buffer:Buffer.from(v)})));
-            await p.waitForTimeout(1300);
-            await p.click('[data-own="dxInventoryStart"]');
-            const panel=p.locator('#listedResult');
-            await p.click('[data-own="listedBusinessStart"]');
-            console.log('Initial', (await panel.innerText()).slice(0,580),errors);
-            assert.match(await panel.innerText(),/Onyx leads with \+65 B/);
-            await p.fill('#dxQuestion','Which projects grew most in folder "Dept" in bucket "NAS"?');
-            await p.click('#dxAskSelected button[type="submit"]');await snap();
-            const scope=await panel.innerText();console.log('Scope',scope.slice(0,670));
-            assert.match(scope,/3 of 6 paths compared/);
-            assert.match(scope,/\+115 B net/);assert(!scope.includes('CloudScope'));assert(!scope.includes('Remote'));
-            assert.equal(await panel.locator('.gbc-row').count(),2);
-            console.log('SHOT920project '+(await panel.locator('.gbc-root').screenshot({type:'jpeg',quality:75})).toString('base64'));
-            await panel.locator('[data-own="listedBusinessGroup:1"]').click();
-            await panel.locator('[data-own="listedBusinessRecord:0:2"]').click();
-            assert.match(await p.locator('#listingSource').innerText(),/Quartz/);
-            assert.match(await p.locator('#listingSource').innerText(),/03\.csv/);
+            await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:'text/csv',buffer:Buffer.from(v)})));
+            await p.waitForTimeout(1400);
+            console.log('Offer',await p.locator('#nextAction').innerText(),errors);
+            await p.click('[data-own="dxReplayStart"]');
+            await p.check('#rpConfirm');
+            await p.click('[data-own="rpRun:local"]');await snap();
+            const out=p.locator('#rpResult');
+            console.log('Result',(await out.innerText()).slice(0,800));
+            assert.equal(await out.locator('.rp-dec').innerText(),'Insufficient evidence');
+            assert.match(await out.innerText(),/5 of 6/);
+            for(const [name,v] of Object.entries({volume:600,hourly:60,monthly:300,setup:1200,review:1}))await p.fill('#rp-'+name,String(v));
+            await p.click('#rpBudget button[type=submit]');
+            assert((await p.innerText('#rpEstimate')).includes('$25,200.00'));
+            await p.click('[data-own="rpFilter:introduced"]');
+            assert.equal(await out.locator('.rpc-i').count(),1);
+            await out.locator('.rpc-i summary').click();
+            await p.click('[data-own="rpOutcome:1"]');
+            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/T13,.*Network/);
             await p.keyboard.press('Escape');
-            await panel.locator('[data-own="listedBusinessIssue:changed"]').click();
-            assert.match(await panel.locator('.gbc-detail').innerText(),/Rose/);
-            await panel.locator('[data-own="listedBusinessRecord:0:1"]').click();
-            assert.match(await p.locator('#listingSource').innerText(),/Rose/);await p.keyboard.press('Escape');
-            await panel.locator('[data-own="listedBusinessIssue:coverage"]').click();
-            assert.match(await panel.locator('.gbc-detail').innerText(),/Not listed/);
-            await panel.locator('[data-own="listedBusinessField:1"]').click();
-            assert.match(await panel.innerText(),/QA leads with \+645 B/);
-            await p.setViewportSize({width:390,height:825});await snap();
-            assert(await panel.locator('.gbc-scope').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
-            await p.setViewportSize({width:1240,height:850});await snap();
-            await panel.locator('.gbc-scope summary').click();
-            await panel.locator('[data-own="listedBusinessMove:2:-1"]').click();
-            console.log('Reordered', (await panel.innerText()).slice(0,440),errors);
-            assert.match(await panel.innerText(),/QA leads with \+48 B/);
-            assert.deepEqual(errors,[]);console.log('Business attribution passed');
+            await p.click('[data-own="rpInput:1"]');
+            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/T13,.*inbox/);
+            await p.keyboard.press('Escape');
+            await p.fill('#rp-review','3');assert.equal(await p.innerText('#rpEstimate'),'');
+            await p.setViewportSize({width:390,height:850});await snap();
+            const metrics=p.locator('#rpMetrics');
+            console.log('SHOT390replay '+(await metrics.screenshot({type:'jpeg',quality:70})).toString('base64'));
+            const size=await out.evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',size);
+            assert(size[1]<=size[0]+2);
+            assert.deepEqual(errors,[]);console.log('Replay journey passed');
+            
           } finally { await browser.close(); }
           JS
