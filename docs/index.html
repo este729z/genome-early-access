@@ -4526,6 +4526,52 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 @media (max-width:480px){.rel-lens .ax-indirect .ax-band{flex:1 1 auto;justify-content:center}}
 @media (forced-colors:active){.rel-lens .ax-indirect .ax-band[aria-pressed=true]{outline:2px solid CanvasText}}
 
+.arr{
+ --arr-fg:#1f2328;--arr-muted:#59636e;--arr-bg:#f6f8fa;--arr-line:#d1d9e0;
+ --arr-f:#0969da;--arr-r:#9a6700;--arr-b:#1a7f37;
+ color:var(--arr-fg);background:var(--arr-bg);border:1px solid var(--arr-line);
+ border-radius:8px;padding:.5rem .75rem;margin:.5rem 0;font-size:.875rem;line-height:1.4;
+}
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) .arr{
+  --arr-fg:#e6edf3;--arr-muted:#9198a1;--arr-bg:#161b22;--arr-line:#3d444d;
+  --arr-f:#4493f8;--arr-r:#d29922;--arr-b:#3fb950;
+ }
+}
+[data-theme="dark"] .arr{
+ --arr-fg:#e6edf3;--arr-muted:#9198a1;--arr-bg:#161b22;--arr-line:#3d444d;
+ --arr-f:#4493f8;--arr-r:#d29922;--arr-b:#3fb950;
+}
+.arr .arr-hops{list-style:decimal;margin:0;padding-inline-start:1.5rem;display:grid;gap:.25rem}
+.arr .arr-hop{padding-inline-start:.25rem}
+.arr .arr-hop::marker{color:var(--arr-muted);font-variant-numeric:tabular-nums}
+.arr .arr-pair{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:.35rem;max-width:100%}
+.arr .arr-n{overflow-wrap:anywhere}
+.arr .arr-g{font-weight:700;min-width:1.25em;text-align:center}
+.arr [data-dir="forward"] .arr-g{color:var(--arr-f)}
+.arr [data-dir="reverse"] .arr-g{color:var(--arr-r)}
+.arr [data-dir="both"] .arr-g{color:var(--arr-b)}
+.arr:dir(rtl) .arr-g{transform:scaleX(-1)}
+[dir="rtl"] .arr .arr-g{transform:scaleX(-1)}
+.arr .arr-c{
+ margin-inline-start:.5rem;padding:0 .4rem;border:1px solid var(--arr-line);
+ border-radius:999px;color:var(--arr-muted);font-size:.8em;white-space:nowrap;
+}
+.arr .arr-evidence{
+ list-style:none;margin:.5rem 0 0;padding:.4rem 0 0;border-top:1px solid var(--arr-line);
+ color:var(--arr-muted);display:grid;gap:.15rem;
+}
+.arr .arr-sr{
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+ clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;
+}
+@media (forced-colors:active){
+ .arr{border-color:CanvasText}
+ .arr .arr-g{color:CanvasText!important}
+ .arr .arr-c,.arr .arr-evidence{border-color:CanvasText}
+}
+
+.arr summary{cursor:pointer;font-weight:600;color:var(--arr-fg)}.arr .arr-n{overflow-wrap:anywhere}
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -7946,6 +7992,218 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
   }
 }
 .cx .cxModes{margin-block:.8rem}
+
+/* Compact radio source chooser: scoped to .cxStart fieldset.cxNeed */
+.cxStart fieldset.cxNeed{
+  --n-bg:var(--db-card,#fff);
+  --n-alt:#f2fbf7;
+  --n-ink:var(--db-ink,#12302e);
+  --n-title:#10463f;
+  --n-muted:var(--db-muted,#3b5856);
+  --n-line:var(--db-line,#d3ebe4);
+  --n-accent:#0f5e5a;
+  --n-accent-ink:#fff;
+  --n-hover:#e6f6f0;
+  --n-sel:#e8f5f1;
+  --n-focus:var(--db-focus,#0f5e5a);
+  margin:0;padding:0;border:0;min-width:0;
+  display:grid;gap:6px;
+  grid-auto-rows:min-content;
+  align-content:start;
+  color:var(--n-ink);
+}
+.cxStart fieldset.cxNeed>legend{
+  padding:0;margin:0 0 6px;
+  font-weight:650;font-size:.95rem;color:var(--n-title);
+}
+
+/* Row: radio + text, no card stretching */
+.cxStart .cxNeed .cxRow{
+  position:relative;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:start;
+  align-self:start;
+  gap:2px 10px;
+  height:auto;min-height:0;
+  padding:9px 12px;
+  border:1px solid var(--n-line);
+  border-radius:10px;
+  background:var(--n-bg);
+  box-shadow:none;
+  cursor:pointer;
+  transition:border-color .15s,background-color .15s,box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.cxStart .cxNeed .cxRow.cxAlt{background:var(--n-alt)}
+.cxStart .cxNeed .cxRow:hover{background:var(--n-hover);border-color:var(--n-accent)}
+
+/* Selected: explicit class or live checked state */
+.cxStart .cxNeed .cxRow.cxPrimary,
+.cxStart .cxNeed .cxRow:has(>input:checked){
+  border-color:var(--n-accent);
+  background:var(--n-sel);
+  box-shadow:inset 3px 0 0 var(--n-accent);
+}
+
+/* Native radio, themed and finger-sized */
+.cxStart .cxNeed .cxRow>input[type=radio]{
+  grid-row:1 / span 2;
+  width:1.15rem;height:1.15rem;
+  margin:.12rem 0 0;
+  accent-color:var(--n-accent);
+  cursor:pointer;
+  flex:none;
+}
+.cxStart .cxNeed .cxRow>input[type=radio]:focus{outline:none}
+.cxStart .cxNeed .cxRow:has(>input:focus-visible){
+  outline:2px solid var(--n-focus);
+  outline-offset:2px;
+}
+/* Fallback for browsers without :has() */
+.cxStart .cxNeed .cxRow>input[type=radio]:focus-visible{
+  outline:2px solid var(--n-focus);outline-offset:2px;
+}
+@supports selector(:has(*)){
+  .cxStart .cxNeed .cxRow>input[type=radio]:focus-visible{outline:none}
+}
+
+/* Text */
+.cxStart .cxNeed .cxRow>span{
+  grid-column:2;
+  display:flex;flex-direction:column;gap:1px;
+  min-width:0;
+}
+.cxStart .cxNeed .cxRow>span>strong{
+  font-weight:640;font-size:.95rem;line-height:1.3;
+  color:var(--n-title);
+  overflow-wrap:anywhere;
+}
+.cxStart .cxNeed .cxRow>span>small{
+  font-size:.84rem;line-height:1.35;
+  color:var(--n-muted);
+  overflow-wrap:anywhere;
+}
+.cxStart .cxNeed .cxRow>small.cx-cap{
+  grid-column:2;
+  justify-self:start;
+  margin-top:3px;
+  padding:1px 7px;
+  border:1px solid var(--n-line);
+  border-radius:999px;
+  font-size:.74rem;line-height:1.5;font-weight:600;
+  letter-spacing:.01em;
+  color:var(--n-muted);
+  background:transparent;
+  white-space:nowrap;
+}
+.cxStart .cxNeed .cxRow.cxPrimary>small.cx-cap,
+.cxStart .cxNeed .cxRow:has(>input:checked)>small.cx-cap{
+  border-color:var(--n-accent);color:var(--n-accent);
+}
+
+/* Disabled choices */
+.cxStart .cxNeed .cxRow:has(>input:disabled){
+  cursor:not-allowed;opacity:.6;
+}
+.cxStart .cxNeed .cxRow:has(>input:disabled):hover{
+  background:var(--n-bg);border-color:var(--n-line);
+}
+
+/* Output panel below chooser */
+.cxStart #cxNeedOut{
+  margin:0;
+  padding:10px 12px;
+  border:1px solid var(--n-line,#d3ebe4);
+  border-left:3px solid #0f5e5a;
+  border-radius:10px;
+  font-size:.88rem;line-height:1.45;
+  color:var(--db-muted,#3b5856);
+  background:transparent;
+  min-height:0;
+}
+.cxStart #cxNeedOut:empty{display:none}
+.cxStart #cxNeedOut strong{color:var(--db-ink,#10463f)}
+.cxStart #cxNeedOut a{color:#0f5e5a;font-weight:600;text-underline-offset:2px}
+.cxStart #cxNeedOut a:focus-visible{outline:2px solid var(--db-focus,#0f5e5a);outline-offset:2px;border-radius:2px}
+
+/* Wider containers: two columns, cap moves right */
+@container (min-width:520px){
+  .cxStart fieldset.cxNeed{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+  }
+  .cxStart fieldset.cxNeed>legend{grid-column:1 / -1}
+  .cxStart .cxNeed .cxRow{
+    grid-template-columns:auto minmax(0,1fr) auto;
+  }
+  .cxStart .cxNeed .cxRow>small.cx-cap{
+    grid-column:3;grid-row:1;
+    margin-top:0;align-self:start;
+  }
+  /* Odd fifth choice spans full width rather than leaving a hole */
+  .cxStart .cxNeed .cxRow:last-of-type:nth-of-type(odd){grid-column:1 / -1}
+}
+@container (min-width:860px){
+  .cxStart fieldset.cxNeed{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cxStart .cxNeed .cxRow:last-of-type:nth-of-type(odd){grid-column:auto}
+}
+
+/* Very narrow phones */
+@container (max-width:340px){
+  .cxStart .cxNeed .cxRow{padding:8px 10px;gap:2px 8px}
+  .cxStart .cxNeed .cxRow>span>small{font-size:.8rem}
+}
+
+/* Dark theme: explicit app theme */
+[data-theme="dark"] .cxStart fieldset.cxNeed{
+  --n-bg:var(--db-card,#0f2136);
+  --n-alt:var(--db-bg,#0a1626);
+  --n-ink:var(--db-ink,#e2f1ee);
+  --n-title:var(--db-ink,#e2f1ee);
+  --n-muted:var(--db-muted,#9db4c5);
+  --n-line:var(--db-line,#1f3a52);
+  --n-accent:var(--db-accent,#5fd3b0);
+  --n-accent-ink:var(--db-accent-ink,#04221c);
+  --n-hover:var(--db-hover,#15304a);
+  --n-sel:#12324a;
+  --n-focus:var(--db-focus,#7ee0c3);
+}
+[data-theme="dark"] .cxStart #cxNeedOut{
+  border-color:var(--db-line,#1f3a52);
+  border-left-color:var(--db-accent,#5fd3b0);
+  color:var(--db-muted,#9db4c5);
+}
+[data-theme="dark"] .cxStart #cxNeedOut strong{color:var(--db-ink,#e2f1ee)}
+[data-theme="dark"] .cxStart #cxNeedOut a{color:var(--db-accent,#5fd3b0)}
+
+/* Dark theme: system preference when no explicit light theme */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .cxStart:not([data-theme="light"] *) fieldset.cxNeed{
+    --n-bg:#0f2136;--n-alt:#0a1626;--n-ink:#e2f1ee;--n-title:#e2f1ee;
+    --n-muted:#9db4c5;--n-line:#1f3a52;--n-accent:#5fd3b0;--n-accent-ink:#04221c;
+    --n-hover:#15304a;--n-sel:#12324a;--n-focus:#7ee0c3;
+  }
+  :root:not([data-theme="light"]) .cxStart:not([data-theme="light"] *) #cxNeedOut{
+    border-color:#1f3a52;border-left-color:#5fd3b0;color:#9db4c5;
+  }
+  :root:not([data-theme="light"]) .cxStart:not([data-theme="light"] *) #cxNeedOut a{color:#5fd3b0}
+}
+
+/* Windows High Contrast / forced colors */
+@media (forced-colors:active){
+  .cxStart .cxNeed .cxRow{border-color:CanvasText}
+  .cxStart .cxNeed .cxRow.cxPrimary,
+  .cxStart .cxNeed .cxRow:has(>input:checked){
+    border:2px solid Highlight;box-shadow:none;
+  }
+  .cxStart .cxNeed .cxRow:has(>input:focus-visible){outline-color:Highlight}
+  .cxStart .cxNeed .cxRow>small.cx-cap{border-color:CanvasText}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .cxStart .cxNeed .cxRow{transition:none}
+}
 .cxObjectReview{box-sizing:border-box;max-width:640px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;padding:16px;font:14px/1.45 system-ui,sans-serif}.cxObjectReview h3{margin:0 0 4px;font-size:16px;color:#0f172a}.cxObjectReview code{font:12px ui-monospace,monospace;color:#0f766e;word-break:break-all}.cxObjectReview .cxFile{margin:0;color:#475569}.cxObjectReview dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0}.cxObjectReview dt{color:#64748b;font-weight:600}.cxObjectReview dd{margin:0}.cxObjectReview .cxSub{margin:8px 0 4px;font-weight:600;color:#475569}.cxObjectReview .cxEx{list-style:none;margin:0;padding:0;border-top:1px solid #e2e8f0}.cxObjectReview .cxEx li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #e2e8f0}.cxObjectReview .cxEx span{color:#64748b;white-space:nowrap}.cxObjectReview .cxNote{margin:12px 0;padding:8px 10px;background:#f0fdfa;border-left:3px solid #0d9488;color:#134e4a}.cxObjectReview .cxBusy{margin:0 0 8px;color:#0f766e}.cxObjectReview.cxErr{border-color:#fca5a5}.cxObjectReview .cxActs{display:flex;flex-wrap:wrap;gap:8px}.cxObjectReview button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #0d9488;background:#0d9488;color:#fff;cursor:pointer}.cxObjectReview button:hover{background:#0f766e}.cxObjectReview button.cxSecondary{background:#fff;color:#334155;border-color:#cbd5e1}.cxObjectReview button.cxSecondary:hover{background:#f1f5f9}.cxObjectReview button:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.cxObjectReview button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:480px){.cxObjectReview{padding:12px}.cxObjectReview dl{grid-template-columns:1fr;gap:2px}.cxObjectReview dd{margin-bottom:6px}.cxObjectReview .cxEx li{flex-direction:column;gap:0}.cxObjectReview .cxActs button{flex:1 1 100%}}
 #cxPage .cxObjectReview :is(p,h3,dt,dd,li){color:#153c42}
 #cxPage .cxObjectReview dd,.cxObjectReview .cxEx code{min-width:0;overflow-wrap:anywhere}
@@ -13874,62 +14132,96 @@ async function loadObjectBatch(box,pending){
 }
 // Direct handoff is a one-use MessagePort. Do not persist data or accept
 // unsolicited postMessage payloads in the personal workspace.
-let stopListingReader=()=>{};
-function openListingReader(format){
- if(!['azure','s3'].includes(format)||location.hash!=='#connections-'+format)return;
- const s3=format==='s3',title=s3?'Amazon S3':'Azure';
- stopListingReader();
- const box=one('cxObjectReview');
- if(session||!box||one('cxObjectFile')?.dataset.format!==format||location.protocol!=='https:')return;
- const url=new URL('./'+format+'-reader.html',location.href);
- const tab=window.open('about:blank','_blank');
- if(!tab){box.pending=null;box.textContent='Allow a new tab for the '+title+' reader or choose an existing JSON file.';return}
- tab.opener=null;
- const pipe=new MessageChannel(),port=pipe.port1;
- const token=box.pending={};
- const current=()=>box.isConnected&&box.pending===token&&active()&&!session&&!one('cxPage')?.hidden;
- let tries=0,linked=false;
- const stop=()=>{
-  clearInterval(poll);clearTimeout(limit);port.close();
-  if(!linked)pipe.port2.close();
-  if(stopListingReader===stop)stopListingReader=()=>{};
- };
- const expire=()=>{
-  stop();if(current())box.textContent='Reader disconnected. Reopen it or choose a saved JSON listing.';
- };
- const limit=setTimeout(expire,600000);
- const poll=setInterval(()=>{
-  if(!current())return stop();
-  if(tab.closed||(!linked&&++tries>150))return expire();
-  if(linked)return;
-  try{
-   if(tab.location.href!==url.href||tab.document.readyState!=='complete'||!tab.document.querySelector('[data-'+format+'-reader-ready]'))return;
-   tab.postMessage('genome-'+format+'-review-v1',url.origin,[pipe.port2]);linked=true;
-  }catch{expire()}
- },200);
- stopListingReader=stop;
- box.textContent='Use the '+title+' tab to review access, then send the listing here. Keep this page open.';
- port.onmessage=e=>{
-  if(!current())return stop();
-  try{
-   if(tab.closed||tab.location.href!==url.href||location.hash!=='#connections-'+format)throw Error('reader');
-   const {label,filter,text}=s3?s3Snapshot(e.data):azureSnapshot(e.data);
-   const file=new File([text],format+'-'+Date.now()+'.json',{type:'application/json'});
-   const scope={label,filter,format};
-   const result=objectInventory(text,format);
-   box.pending={file,result,text,scope};
-   box.innerHTML=objectReview({...result,name:file.name,provider:s3?'Amazon S3 listing':'Azure Blob listing'},h);
-   const notice=document.createElement('p');
-   notice.textContent='From '+title+' · '+label+' · '+(filter?'Prefix '+JSON.stringify(filter):'All current names returned');
-   box.prepend(notice);
-   port.postMessage('reviewed');
-  }catch{box.textContent='The reader returned an unsupported listing. Nothing was added.'}
+function createListingReader(d){
+ let stopCurrent=()=>{};
+ const stop=()=>stopCurrent();
+ function open(format){
+  const L=d.win.location,route='#connections-'+format;
+  if(!['azure','s3'].includes(format)||L.hash!==route)return;
+  const s3=format==='s3',title=s3?'Amazon S3':'Azure';
   stop();
- };
- tab.location.replace(url.href);
+  const box=d.one('cxObjectReview');
+  if(d.getSession()||!box||d.one('cxObjectFile')?.dataset.format!==format||L.protocol!=='https:')return;
+  const url=new URL('./'+format+'-reader.html',L.href);
+  const tab=d.win.open('about:blank','_blank');
+  if(!tab){box.pending=null;box.textContent='Allow a new tab for the '+title+' reader or choose an existing JSON file.';return}
+  try{tab.opener=null;if(tab.opener!=null)throw Error('opener')}catch{box.pending=null;box.textContent='Cannot isolate the reader tab. Choose a saved JSON listing.';return}
+  const pipe=new d.MessageChannel(),port=pipe.port1,token=box.pending={};
+  const current=()=>box.isConnected&&box.pending===token&&L.hash===route&&d.active()&&!d.getSession()&&!d.one('cxPage')?.hidden;
+  let tries=0,linked=false,done=false,poll,limit;
+  const halt=()=>{
+   if(done)return;done=true;
+   d.clearInterval(poll);d.clearTimeout(limit);port.onmessage=null;port.close();
+   if(!linked)pipe.port2.close();
+   if(box.pending===token)box.pending=null;
+   if(stopCurrent===halt)stopCurrent=()=>{};
+  };
+  const expire=()=>{const live=current();halt();if(live)box.textContent='Reader disconnected. Reopen it or choose a saved JSON listing.'};
+  poll=d.setInterval(()=>{
+   if(!current())return halt();
+   if(tab.closed||(!linked&&++tries>150))return expire();
+   if(linked)return;
+   try{
+    if(tab.location.href!==url.href||tab.document.readyState!=='complete'||!tab.document.querySelector('[data-'+format+'-reader-ready]'))return;
+    tab.postMessage('genome-'+format+'-review-v1',url.origin,[pipe.port2]);linked=true;
+   }catch{expire()}
+  },200);
+  limit=d.setTimeout(expire,600000);
+  stopCurrent=halt;
+  box.textContent='Use the '+title+' tab to review access, then send the listing here. Keep this page open.';
+  port.onmessage=e=>{
+   if(!current())return halt();
+   if(!linked)return;
+   let next=null,html,note;
+   try{
+    if(tab.closed||tab.location.href!==url.href)throw Error('reader');
+    const {label,filter,text}=(s3?d.s3Snapshot:d.azureSnapshot)(e.data);
+    const file=new d.File([text],format+'-'+d.now()+'.json',{type:'application/json'});
+    const result=d.objectInventory(text,format);
+    html=d.objectReview({...result,name:file.name,provider:s3?'Amazon S3 listing':'Azure Blob listing'},d.h);
+    note='From '+title+' · '+label+' · '+(filter?'Prefix '+JSON.stringify(filter):'All current names returned');
+    next={file,result,text,scope:{label,filter,format}};
+   }catch{}
+   if(!next){halt();box.textContent='The reader returned an unsupported listing. Nothing was added.';return}
+   try{
+    const p=d.doc.createElement('p');p.textContent=note;
+    box.innerHTML=html;box.prepend(p);
+    if(!current())return halt();
+    box.pending=next;
+    try{port.postMessage('reviewed')}catch{}
+   }catch{box.pending=null;box.textContent='Preview unavailable. Reopen the reader or choose a saved listing.'}
+   halt();
+  };
+  try{tab.location.replace(url.href)}catch{expire()}
+ }
+ return{open,stop};
 }
-window.addEventListener('pagehide',()=>stopListingReader());
+function bindLifecycle(win,reader,one){
+ win.addEventListener('pagehide',()=>reader.stop());
+ win.addEventListener('pageshow',e=>{
+  const b=e.persisted&&one('cxObjectReview');
+  if(b&&!b.pending&&/Keep this page open/.test(b.textContent))b.textContent='Reader disconnected. Reopen it or choose a saved JSON listing.';
+ });
+}
+async function copySetup(kind,{one,clipboard,stillHere}){
+ const status=one('cxCopyStatus');let ok=false;
+ try{if(!clipboard)throw Error('clipboard');await clipboard.writeText('/genome/connections?create='+kind);ok=true}catch{}
+ if(!status?.isConnected||!stillHere())return;
+ status.textContent=ok?'Setup path copied.':'Select and copy the path above.';
+}
 
+let listingReader=null;
+function stopListingReader(){listingReader?.stop()}
+function openListingReader(format){
+ if(!listingReader){
+  if(typeof MessageChannel==='undefined'){const box=one('cxObjectReview');if(box)box.textContent='Separate reader unavailable. Choose a saved JSON listing.';return}
+  listingReader=createListingReader({win:window,doc:document,one,getSession:()=>session,active,
+   s3Snapshot,azureSnapshot,objectInventory,objectReview,h,MessageChannel,File,now:Date.now,
+   setTimeout:(f,t)=>setTimeout(f,t),clearTimeout:t=>clearTimeout(t),setInterval:(f,t)=>setInterval(f,t),clearInterval:t=>clearInterval(t)});
+  bindLifecycle(window,listingReader,one)
+ }
+ listingReader.open(format)
+}
 function objectReview(state,h){const s=state||{},e=v=>h(String(v??'')),g=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,','),P={s3:'Amazon S3 ListObjectsV2 (or compatible)',gcs:'Google Cloud Storage objects.list',azure:'Azure CLI blob list'};const fb=b=>{b=typeof b==='bigint'&&b>0n?b:0n;const u=['bytes','KiB','MiB','GiB','TiB','PiB'];let i=0,d=1n;while(i<5&&b>=d*1024n){d*=1024n;i++}if(!i)return g(b)+' bytes';const v=b*10n/d;return (v/10n)+'.'+(v%10n)+' '+u[i]+' ('+g(b)+' bytes)'};const c=`<button type='button' class='cxSecondary' data-own='cxCancelObjectList'>Dismiss</button>`;const hd=`<div><h3>Object listing review</h3><p class='cxFile'>Source file: <code>${e(s.name)}</code></p></div>`;if(s.error)return `<section class='cxObjectReview cxErr' role='alert'>${hd}<p>Could not read this listing: ${e(s.error)}</p><div class='cxActs'>${c}</div></section>`;const dis=s.busy?' disabled':'';const ex=(Array.isArray(s.examples)?s.examples:[]).slice(0,5).map(x=>`<li><code>${e(x&&x.path)}</code><span>${e(x&&x.bytes)} B</span></li>`).join('');return `<section class='cxObjectReview' aria-busy='${s.busy?'true':'false'}'>${hd}<dl><dt>Format</dt><dd>${e(P[s.provider]||s.provider||'Unknown')}</dd><dt>Contents</dt><dd>The JSON stays in this tab. No object contents are retrieved.</dd><dt>Paths</dt><dd>${e(g(Math.max(0,Math.floor(Number(s.count)||0))))}</dd><dt>Logical bytes</dt><dd>${e(fb(s.bytes))}</dd></dl>${ex?`<p class='cxSub'>Examples</p><ul class='cxEx'>${ex}</ul>`:''}<p class='cxNote'><strong>Scope may differ from the whole bucket.</strong> This export reflects only the prefix, filters and pages captured when it was downloaded. Objects not listed here may still exist; absence never means deletion.</p>${s.busy?`<p class='cxBusy' role='status'>Working locally…</p>`:''}<div class='cxActs'><button type='button' data-own='cxLoadObjectList'${dis}>Analyze listing</button><button type='button' class='cxSecondary' data-own='cxInspectObjectList'${dis}>Inspect original JSON</button>${c}</div></section>`}
 const objectReadings=new WeakMap();
 function objectImport(format,provider){
@@ -13938,7 +14230,7 @@ function objectImport(format,provider){
  const direct=provider==='s3'&&location.protocol==='https:'?'<section class="cx-path"><h2>List objects directly</h2><p>Use a temporary presigned Amazon S3 listing URL in a separate tab. Review a single complete prefix of up to 1,000 objects. Only names, sizes and scope return here.</p><button type="button" data-own="cxS3">Open S3 reader ↗</button></section>':format==='azure'&&location.protocol==='https:'?'<section class="cx-path"><h2>List blobs directly</h2><p>Use a short-lived list-only container SAS in a separate tab. Only names, sizes and scope return for your review. No account sign-in or file contents.</p><button type="button" data-own="cxAzure">Open Azure reader ↗</button></section>':'';
  return direct+'<section class="cx-path"><h2>Analyze a saved object listing</h2><label for="cxObjectFile">Choose '+name+' JSON</label><p>Choose one export to explore, two to compare, or up to 12 for trends. Each needs a complete listing up to 128 KiB and 1,500 objects. Choose only metadata you may inspect. Never select credentials.</p><input type="file" id="cxObjectFile" multiple accept=".json,application/json" data-format="'+format+'"><div tabindex="-1" aria-live="polite" id="cxObjectReview"></div></section>';
 }
-document.addEventListener('change',async event=>{
+if(typeof document!=='undefined')document.addEventListener('change',async event=>{
  const input=event.target;
  if(input.id!=='cxObjectFile'||!active()||one('cxPage')?.hidden)return;
  const box=one('cxObjectReview'),files=Array.from(input.files),file=files[0],format=input.dataset.format;
@@ -13994,9 +14286,52 @@ async function objectAction(what,key){
  render();openFile(item,undefined,undefined,new Set([item.id]));
 }
 
-function objectChangeBrief(d,h){const A=v=>v<0n?-v:v,M=[d.larger,d.smaller,d.onlyA,d.onlyB,A(d.matched),A(d.net)].reduce((x,y)=>y>x?y:x,0n),S=v=>(v>0n?'+':v<0n?'−':'')+h(A(v).toLocaleString('en-US'))+' B',W=v=>M?Number(A(v)*1000n/M)/20:0,I=h(String(d.index)),F=h(String(d.from)),T=h(String(d.to)),bar=v=>`<span class="ocb-t" aria-hidden="true"><span class="ocb-b ${v<0n?'ocb-n':'ocb-p'}" style="width:${W(v)}%"></span></span>`,row=(g,l,v,c)=>{const on=v!==0n||c>0,n=c!=null?h(String(c))+(c===1?' path':' paths'):'';return `<li><button type="button" class="ocb-r" data-own="cxObjectPaths:${I}.${g}"${on?'':' disabled'} aria-label="${l}: ${S(v)}${n?', '+n:''}. Open contributing paths"><span class="ocb-l">${l}${n?` <small>${n}</small>`:''}</span>${bar(v)}<span class="ocb-v">${S(v)}</span></button></li>`},tot=(l,v)=>`<div class="ocb-s"><span class="ocb-l">${l}</span>${bar(v)}<span class="ocb-v">${S(v)}</span></div>`;const net=d.net===0n?'Same total':S(d.net)+' overall',
- shared=d.matchedCount===0?'No shared paths':d.matched===0n?'No net change on shared paths':S(d.matched)+' on shared paths';
- return `<section class="ocb" aria-labelledby="ocb-h${I}"><h3 id="ocb-h${I}">${net} · ${shared}</h3><p class="ocb-m">Logical bytes ${F} → ${T}. Select a change to inspect the source records.</p><h4>Listed in both (${h(String(d.matchedCount))})</h4><ul>${row('larger','Larger in '+T,d.larger)}${row('smaller','Smaller in '+T,-d.smaller)}</ul>${tot('Shared paths',d.matched)}<h4>Listed once</h4><ul>${row('onlyB','Only in '+T,d.onlyB,d.onlyBCount)}${row('onlyA','Only in '+F,-d.onlyA,d.onlyACount)}</ul>${tot('Net logical change',d.net)}<p class="ocb-m">A missing path alone cannot prove an addition or deletion. Matching paths may refer to different objects.</p></section>`}
+function objectChangeBrief(d,h){
+ d=d||{};
+ const I=h(String(d.index)),F=h(String(d.from)),T=h(String(d.to)),
+  isB=v=>typeof v==='bigint',isC=v=>Number.isSafeInteger(v)&&v>=0,A=v=>v<0n?-v:v,
+  P=(c,u)=>h(c.toLocaleString('en-US'))+' '+u+(c===1?'':'s'),
+  parts=['larger','smaller','onlyA','onlyB'];
+ if(!parts.concat('matched','net').every(k=>isB(d[k]))||parts.some(k=>d[k]<0n)||
+    ![d.matchedCount,d.onlyACount,d.onlyBCount].every(isC))
+  return `<section class="ocb ocb-bad" role="alert" aria-labelledby="ocb-h${I}"><h3 id="ocb-h${I}">Change summary unavailable</h3><p class="ocb-m">The comparison ${F} → ${T} has missing or non-whole values. No totals are shown. Check the original files.</p></section>`;
+ const M=[d.larger,d.smaller,d.onlyA,d.onlyB,A(d.matched),A(d.net)].reduce((x,y)=>y>x?y:x,0n),
+  S=v=>(v>0n?'+':v<0n?'−':'')+h(A(v).toLocaleString('en-US'))+' B',
+  W=v=>M?Number(A(v)*1000n/M)/10:0,
+  bar=v=>`<span class="ocb-t" aria-hidden="true"><span class="ocb-b ${v<0n?'ocb-n':'ocb-p'}" style="width:${W(v)}%"></span></span>`,
+  row=(g,l,v,c)=>{const on=v!==0n||c>0,n=c!=null?P(c,'path'):'';return `<li><button type="button" class="ocb-r" data-own="cxObjectPaths:${I}.${g}"${on?'':' disabled'} aria-label="${l}: ${S(v)}${n?', '+n:''}. Open contributing paths"><span class="ocb-l">${l}${n?` <small>${n}</small>`:''}</span>${bar(v)}<span class="ocb-v">${S(v)}</span></button></li>`},
+  tot=(l,v)=>`<div class="ocb-s"><span class="ocb-l">${l}</span>${bar(v)}<span class="ocb-v">${S(v)}</span></div>`,
+  len=k=>Array.isArray(d.groups&&d.groups[k])?d.groups[k].length:null,
+  nL=len('larger'),nS=len('smaller'),nA=len('onlyA'),nB=len('onlyB');
+ const fails=[],sharedSum=d.larger-d.smaller,netSum=d.matched+d.onlyB-d.onlyA;
+ if(sharedSum!==d.matched)fails.push(`Shared paths: larger ${S(d.larger)} and smaller ${S(-d.smaller)} sum to ${S(sharedSum)}, but the shared total is ${S(d.matched)}.`);
+ if(netSum!==d.net)fails.push(`Net: components sum to ${S(netSum)}, but the net total is ${S(d.net)}.`);
+ if(nA!=null&&nA!==d.onlyACount||nB!=null&&nB!==d.onlyBCount)fails.push('Counts of paths listed once differ from the records available to inspect.');
+ if(nL!=null&&nS!=null&&(nL+nS>d.matchedCount||(nL>0)!==(d.larger>0n)||(nS>0)!==(d.smaller>0n)))fails.push('Shared path counts disagree with the size changes.');
+ const ok=!fails.length,changed=ok&&nL!=null&&nS!=null?nL+nS:null,
+  same=changed!=null?d.matchedCount-changed:null,
+  exact=ok&&d.matchedCount>0&&!d.onlyACount&&!d.onlyBCount&&d.larger===0n&&d.smaller===0n;
+ const head=!ok?'Totals do not reconcile':(d.net===0n?'Same total':S(d.net)+' overall')+' · '+
+  (d.matchedCount===0?'No shared paths':d.matched===0n?'No net change on shared paths':S(d.matched)+' on shared paths');
+ const verdict=!ok
+  ?`<div class="ocb-verdict ocb-bad" role="alert"><strong>Do not rely on these totals.</strong><ul>${fails.map(f=>`<li>${f}</li>`).join('')}</ul><p>Choose the reports again. If this repeats, check the original records before continuing.</p></div>`
+  :exact?`<p class="ocb-verdict ocb-ok"><strong>Same paths and listed sizes.</strong> Matching paths: ${d.matchedCount}. Byte equality is not verified.</p>`
+  :`<p class="ocb-verdict"><strong>Totals reconcile to the byte.</strong> Differences below need review.</p>`;
+ const eq=ok?`<p class="ocb-eq">Shared ${S(d.matched)} · only in ${T} ${S(d.onlyB)} · only in ${F} ${S(-d.onlyA)} = net ${S(d.net)}</p>`:'';
+ const next=[];
+ if(ok){
+  if(d.onlyACount)next.push(`${P(d.onlyACount,'path')} listed in ${F} but not in ${T}. Before treating them as not migrated, confirm ${T} covers the same scope and was complete.`);
+  if(d.onlyBCount)next.push(`${P(d.onlyBCount,'path')} listed only in ${T}. These may be new writes, a wider scope or renamed keys.`);
+  if(changed)next.push(`${P(changed,'shared path')} changed listed size, so they are not byte-identical copies. Open the records.`);
+  if(d.matchedCount)next.push(`${same!=null?P(same,'shared path'):'Shared paths'} with equal listed size are not proven identical. Compare checksums or content hashes from the source; this view has none.`);
+ }
+ next.push('Only object paths and logical byte sizes are compared. Versions, timestamps, metadata and access settings are not checked.');
+ return `<section class="ocb" aria-labelledby="ocb-h${I}"><h3 id="ocb-h${I}">${head}</h3><p class="ocb-m">Logical bytes ${F} → ${T}. Select a change to inspect the source records.</p>${verdict}${eq}`+
+  `<h4>Listed in both (${h(String(d.matchedCount))})</h4><ul>${row('larger','Larger in '+T,d.larger,nL??undefined)}${row('smaller','Smaller in '+T,-d.smaller,nS??undefined)}</ul>${tot('Shared paths',d.matched)}`+
+  `<h4>Listed once</h4><ul>${row('onlyB','Only in '+T,d.onlyB,d.onlyBCount)}${row('onlyA','Only in '+F,-d.onlyA,d.onlyACount)}</ul>${tot('Net logical change',d.net)}`+
+  `<h4>Before you rely on this</h4><ul class="ocb-checks">${next.map(x=>`<li>${x}</li>`).join('')}</ul>`+
+  `<p class="ocb-m">A missing path alone cannot prove an addition or deletion. Matching paths may refer to different objects.</p></section>`}
+
 function objectPathPanel(d,h){var P=6,K=['onlyA','onlyB','larger','smaller'],R=Array.isArray(d&&d.rows)?d.rows:[],n=R.length,T=Math.max(1,Math.ceil(n/P)),g=Math.min(Math.max(0,Math.floor(Number(d.page))||0),T-1),x=Math.max(0,Math.floor(Number(d.index))||0),k=K.indexOf(d.kind)<0?'':d.kind,e=function(v){return h(String(v))},ri=function(v){return typeof v==='number'&&isFinite(v)&&v>=0&&Math.floor(v)===v},by=function(v){return v===null||v===undefined?'<em>Not listed</em>':e(v.toLocaleString('en-US'))+' bytes'},bn=function(p){var s=String(p).split('/').filter(Boolean);return s.length?s[s.length-1]:String(p)},A=e(d.from),B=e(d.to),bt=function(i,r,l){return ri(r)?'<button type="button" data-own="cxObjectRow:'+i+'.'+r+'">Open record in '+l+'</button>':'<span class="ocr-m">No record in '+l+'</span>'},pb=function(p,l,dis){return '<button type="button"'+(dis||!k?' disabled':' data-own="cxObjectPaths:'+x+'.'+k+'.'+p+'"')+'>'+l+'</button>'};var L=R.slice(g*P,g*P+P).map(function(r){r=r||{};var p=r.path==null?'':r.path,b=r.bucket==null?'':r.bucket;return '<li class="ocr-i"><details><summary><span class="ocr-b">'+e(bn(p))+'</span> <span class="ocr-m">'+e(b)+'</span></summary><dl><dt>Bucket or container</dt><dd>'+e(b||'Not reported')+'</dd><dt>Full key</dt><dd><code>'+e(p)+'</code></dd></dl></details><dl><dt>Logical bytes, '+A+'</dt><dd>'+by(r.before)+'</dd><dt>Logical bytes, '+B+'</dt><dd>'+by(r.after)+'</dd></dl><div class="ocr-a">'+bt(x,r.left,A)+bt(x+1,r.right,B)+'</div></li>'}).join('');return '<section class="ocr" role="region" aria-label="Objects accounting for this change"><h3>'+({larger:'Larger in '+B,smaller:'Smaller in '+B,onlyA:'Only in '+A,onlyB:'Only in '+B})[k]+'</h3><p class="ocr-m">'+A+' → '+B+', largest change first</p>'+(n?'<ol start="'+(g*P+1)+'">'+L+'</ol>':'<p>No object records for this component.</p>')+(T>1?'<nav aria-label="Object pages">'+pb(g-1,'Previous',g<=0)+'<span aria-live="polite">Page '+(g+1)+' of '+T+' · '+n+' objects</span>'+pb(g+1,'Next',g>=T-1)+'</nav>':'')+'</section>'}
 function mountObjectChange(box,ticket,model){
  const report=box.querySelector('.gob');
@@ -14047,7 +14382,37 @@ function inspectObjectChange(box,pending,what,key){
  proof.focus();proof.scrollIntoView({block:'nearest'});
 }
 
-function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. <a href="#connections-inventory">Match other column names</a>. For JSON object listings choose your storage provider below. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Amazon S3 and Azure Blob support temporary signed listing links. Other remote sources need mounted files, synced folders or exports. <a href="#download">Get the desktop app</a></p></div>'}
+if(typeof module!=='undefined'&&module.exports)module.exports={objectChangeBrief,openListingReader,createListingReader,bindLifecycle,copySetup};
+
+let cxNeed='here';
+const cxNeeds=[
+ ['here','Files and folders','This device, a mapped drive or a synced folder',''],
+ ['list','File inventory','CSV or TSV with paths and sizes',''],
+ ['bucket','Cloud storage','S3, Azure Blob or Google Cloud Storage',''],
+ ['server','Remote source','PowerScale, SFTP, databases and cloud accounts',''],
+ ['unsure','Help me choose','Find the right way to connect','']
+];
+function cxNeedPanel(need,button,controls){
+ const https=location.protocol==='https:',has=id=>cxCatalog.some(p=>p.id===id);
+ const guide=(id,label)=>has(id)?button('cxPick:'+id,label,'secondary'):'';
+ const row=(t,d,body,ids)=>'<section class="cxRow cxPrimary"'+(ids?' aria-labelledby="'+ids[0]+'" aria-describedby="'+ids[1]+'"':'')+'><div><p class="cxTitle"'+(ids?' id="'+ids[0]+'"':'')+'>'+t+'</p><p class="cxDesc"'+(ids?' id="'+ids[1]+'"':'')+'>'+d+'</p></div><div class="cxActions">'+body+'</div></section>';
+ if(need==='list')return row('Analyze an inventory','Choose a CSV or TSV with Path and Bytes columns. <a href="#connections-inventory">Match other column names</a>. GENOME reads the listing, not the files it describes.',button('files','Choose CSV or TSV','secondary'),['cxInvT','cxInvD']);
+ if(need==='bucket')return row('Read a cloud storage listing',
+  (https?'For Amazon S3 and Azure Blob, open the provider guide to use a temporary signed listing link or a saved JSON file. ':'Signed links require HTTPS. Use a saved JSON listing here. ')+'Google Cloud Storage accepts saved JSON. Listings show object names and sizes, without contents.',
+  guide('s3','Amazon S3')+guide('azure','Azure Blob')+guide('gcs','Google Cloud Storage'));
+ if(need==='server')return row('Connect to a live source','Use GENOME Desktop for direct sign-in. For a mapped share or synced folder, select Files and folders instead.',
+  guide('powerscale','PowerScale / OneFS')+guide('nas','Network storage')+guide('sftp','SFTP')+button('cxFind','Other providers','secondary')+'<a href="#download">Get desktop</a>');
+ if(need==='unsure')return row('What can you open?',
+  'For a folder in Finder or File Explorer, select Files and folders. For a CSV or TSV report, select File inventory. For a bucket or container, select Cloud storage. If you only have a server address, select Remote source.',
+  button('cxFind','Search all source guides','secondary'));
+ return row('Open on this device','Pick files or a folder. GENOME reads only what you choose, in this tab. Network and synced drives work if they appear in Finder or File Explorer.',controls(),['cxOpenT','cxOpenD']);
+}
+function cxStartPanel(button,controls){
+ if(!cxNeeds.some(n=>n[0]===cxNeed))cxNeed='here';
+ return '<div class="cxStart"><fieldset class="cxNeed" id="cxNeedQ"><legend class="cxTitle">Where is your data?</legend>'+
+ cxNeeds.map(([id,label,hint,cap])=>'<label class="cxRow '+(id===cxNeed?'cxPrimary':'cxAlt')+'"><input type="radio" name="cxNeed" value="'+id+'"'+(id===cxNeed?' checked':'')+'><span><strong>'+label+'</strong> <small>'+hint+'</small>'+(cap?' <small class="cx-cap">'+cap+'</small>':'')+'</span></label>').join('')+
+ '</fieldset><div id="cxNeedOut" aria-live="polite">'+cxNeedPanel(cxNeed,button,controls)+'</div></div>';
+}
 let cxTip=null,cxFilter='',cxGroup='',cxMode='';
 function cxIcon(kind){
  const paths={
@@ -14138,10 +14503,11 @@ function connectionPage(show,id,downloads=false){
  home.hidden=show||downloads;page.hidden=!home.hidden;
  main.scrollTop=0;
  if(downloads){
+  cxNeed='here';
   page.innerHTML=download(id);document.title='Get GENOME · Desktop';personalSection('download');setupDownloads();mountInstallerTools(page);return;
  }
  if(!show){
-  cxTip=null;cxFilter=cxGroup=cxMode='';page.replaceChildren();
+  cxTip=null;cxFilter=cxGroup=cxMode='';cxNeed='here';page.replaceChildren();
   document.title='GENOME · My workspace';personalSection('home',false);return;
  }
  const p=cxCatalog.find(q=>q.id===id);
@@ -14153,8 +14519,17 @@ function connectionPage(show,id,downloads=false){
   cxFilter=e.currentTarget.value;
   one('cxCards').innerHTML=cxCards();
  };
+ const q=one('cxNeedQ');
+ if(q)q.onchange=e=>{
+  if(e.target.name!=='cxNeed'||!cxNeeds.some(n=>n[0]===e.target.value))return;
+  cxNeed=e.target.value;
+  for(const r of q.querySelectorAll('label'))r.className='cxRow '+(r.querySelector('input').checked?'cxPrimary':'cxAlt');
+  one('cxNeedOut').innerHTML=cxNeedPanel(cxNeed,button,controls);
+  cxBusy();
+ };
  cxBusy();
 }
+
 function cxBusy(){
  const page=one('cxPage');
  if(!page||page.hidden)return;
@@ -14177,10 +14552,8 @@ async function cxAction(what,key){
  if(what==='cxHome')return cxLeave();
  if(what==='cxJump')return visitPersonal(key);
  if(what==='cxCopy'&&provider?.kind){
-  const status=one('cxCopyStatus');
-  try{await navigator.clipboard.writeText('/genome/connections?create='+provider.kind);status.textContent='Setup path copied.'}
-  catch{status.textContent='Select and copy the path above.'}
-  return;
+  const route=location.hash;
+  return copySetup(provider.kind,{one,clipboard:navigator.clipboard,stillHere:()=>active()&&location.hash===route&&!one('cxPage')?.hidden});
  }
  if(what==='cxFind'){one('cxFind').scrollIntoView({block:'center'});one('cxFind').focus();one('cxFind').select();return}
  if(what==='cxMode'||what==='cxGroup'||what==='cxReset'){
@@ -36174,31 +36547,97 @@ function workIntent(part) {
 
 // Require the entire request to match. Do not drop qualifiers, projects,
 // dates or extra operations. A scoped request without context fails closed.
-function businessQuestion(question){
- let q=String(question||'').trim().toLowerCase().replace(/[?.!]+$/,'').replace(/\s+/g,' ');
- const scoped=/ (?:in|within|among) (?:these|those|the selected) (?:files|results|tables|records|documents)$/.test(q);
- if(scoped)q=q.replace(/ (?:in|within|among) (?:these|those|the selected) (?:files|results|tables|records|documents)$/,'');
- const kinds=[];
- const whole=billingIntent(q);
- if(whole)return {kinds:[whole],scoped};
- for(let part of q.split(/(?:,\s*(?:and )?| and | & )/)){
-  part=part.replace(/^(?:please )?(?:(?:show|find|list|review|identify|check|flag)(?: me)?(?: for)?|are there(?: any)?|where (?:is|are) there) (?:the |any )?/,'');
-  const billing=billingIntent(part);
-  const direction=directionalBilling(part),work=workIntent(part);
-  if(billing)kinds.push(billing);
-  else if(direction==='both')kinds.push('billing','overbilled');
-  else if(direction)kinds.push(direction);
-  else if(/^(?:business signals|operational review)$/.test(part))kinds.push('work','process','billing','overbilled','cost');
-  else if(work)kinds.push(work);
-  else if(reworkIntent(part)||/^(?:(?:repeated |recorded )?rework(?: events)?|which steps (?:have|show) repeated rework|where (?:are we repeating work|do we see rework))$/.test(part))kinds.push('process');
-  else if(/^where (?:are we|did we) (?:underbill|underbilling)$/.test(part))kinds.push('billing');
-  else if(/^(?:negative margins?|orders (?:sold )?below cost|which orders (?:are |were )?(?:sold below cost|have negative margins?)|where (?:do|did) costs exceed revenue)$/.test(part))kinds.push('cost');
-  else return null;
- }
- return {kinds:[...new Set(kinds)],scoped};
+const BQ_SCOPE = / (?:in|within|among) (?:these|those|the selected) (?:files|results|tables|records|documents)$/;
+const BQ_LEAD = /^(?:please )?(?:(?:show|find|list|review|identify|check|flag)(?: me)?(?: for)?|are there(?: any)?|where (?:is|are) there) (?:the |any )?/;
+const BQ_AND = '\u0000';
+const BQ_VOCAB = new Set(('reconcile reconciliation compare against invoice invoices amounts billed billing their contract contracts ' +
+  'order orders credits including which missing without exceptions match unmatched mismatched ambiguous records review check ' +
+  'please identify there where rework repeated recorded events redoing repeating reworking teams drives causes driving causing ' +
+  'reasons drivers behind account generate hours steps tasks things overbill overbilled underbill underbilled underbilling above ' +
+  'below under contracted agreed agreement differences discrepancies variances mismatches differently duplicate duplicated ' +
+  'duplicating duplicative duplication overlapping effort efforts assignments deliverable deliverables across multiple different ' +
+  'doing working assigned schedules overlap parallel business signals operational negative margins margin costs exceed revenue').split(' '));
+const BQ_KEEP = new Set('these those selected files results tables documents within among'.split(' '));
+
+function businessKinds(q, protect) {
+  const whole = billingIntent(q);
+  if (whole) return [whole];
+  let text = q;
+  if (protect) {
+    text = text.replace(/\b(contracts|orders) and (contracts|orders)\b/g, '$1' + BQ_AND + '$2')
+      .replace(/ and credits\b/g, BQ_AND + 'credits');
+    if (text === q) return null;
+  }
+  const kinds = [];
+  for (const raw of text.split(/(?:,\s*(?:and )?| and | & )/)) {
+    const part = raw.split(BQ_AND).join(' and ').replace(BQ_LEAD, '');
+    const billing = billingIntent(part), direction = directionalBilling(part), work = workIntent(part);
+    if (billing) kinds.push(billing);
+    else if (direction === 'both') kinds.push('billing', 'overbilled');
+    else if (direction) kinds.push(direction);
+    else if (/^(?:business signals|operational review)$/.test(part)) kinds.push('work', 'process', 'billing', 'overbilled', 'cost');
+    else if (work) kinds.push(work);
+    else if (reworkIntent(part) || /^(?:(?:repeated |recorded )?rework(?: events)?|which steps (?:have|show) repeated rework|where (?:are we repeating work|do we see rework))$/.test(part)) kinds.push('process');
+    else if (/^where (?:are we|did we) (?:underbill|underbilling)$/.test(part)) kinds.push('billing');
+    else if (/^(?:negative margins?|orders (?:sold )?below cost|which orders (?:are |were )?(?:sold below cost|have negative margins?)|where (?:do|did) costs exceed revenue)$/.test(part)) kinds.push('cost');
+    else return null;
+  }
+  return [...new Set(kinds)];
 }
 
-function businessAnswer(q,files){
+function bqDistance(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return 2;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+
+function bqCorrect(q) {
+  if (/["'`\u2018-\u201f\d]/.test(q.replace(/\bdon't\b/g, 'dont'))) return null;
+  if(q.length>480||q.includes(BQ_AND))return null;
+  const corrections = [];
+  const text = q.replace(/(^|[ ,&])([a-z]{5,})(?=$|[ ,&])/g, (m, lead, word) => {
+    if (BQ_VOCAB.has(word) || BQ_KEEP.has(word)) return m;
+    let hit = null, count = 0;
+    for (const v of BQ_VOCAB) if (bqDistance(word, v) === 1) { hit = v; count++; }
+    if (count !== 1) return m;
+    corrections.push([word, hit]);
+    return lead + hit;
+  });
+  return corrections.length && corrections.length <= 3 ? { text, corrections } : null;
+}
+
+// Require the entire request to match. Do not drop qualifiers, projects,
+// dates or extra operations. A scoped request without context fails closed.
+function businessQuestion(question) {
+  const q = String(question || '').trim().toLowerCase().replace(/[?.!]+$/, '').replace(/\s+/g, ' ');
+  if(q.includes(BQ_AND))return null;
+  const parse = (text) => {
+    const scoped = BQ_SCOPE.test(text);
+    const body = scoped ? text.replace(BQ_SCOPE, '') : text;
+    const kinds = businessKinds(body, false) || businessKinds(body, true);
+    return kinds ? { kinds, scoped } : null;
+  };
+  const exact = parse(q);
+  if (exact) return exact;
+  const fix = bqCorrect(q);
+  const fixed = fix && parse(fix.text);
+  return fixed ? { ...fixed, interpretedAs: fix.text, corrections: fix.corrections } : null;
+}
+
+function businessAnswer(q, files) {
+  const answer = businessAnswerCore(q, files);
+  if (!q || !Array.isArray(q.corrections) || !q.corrections.length) return answer;
+  const note = 'Interpreted as \u201c' + q.interpretedAs + '\u201d (' +
+    q.corrections.map(([from, to]) => from + ' \u2192 ' + to).join(', ') + ').';
+  return { ...answer, next: note + ' ' + (answer.next || '') };
+}
+
+function businessAnswerCore(q,files){
  const model=businessSignals(files),review=model.review;
  const labels={work:'Overlapping assignments',similarWork:'Potential duplicates',process:'Repeated rework',billing:'Billing gaps',overbilled:'Above contract',cost:'Cost above revenue'};
  const rows=[],summary=[],shown=new Set();
@@ -48050,15 +48489,57 @@ function routeStrip(steps,esc){const D={start:['·','no recorded link to previou
 // backwards is useful for discovery, but reverses who actually cited whom.
 function atlasRouteReading(path,by,adj,demo){
  const steps=path.map((id,i)=>{
-  const n=by.get(id),records=i?adj.get(path[i-1]).get(id):[];
+  const n=by.get(id),records=i?(adj.get(path[i-1]).get(id)||[]):[];
   const f=records.some(x=>x.a===path[i-1]),r=records.some(x=>x.a===id);
   return {name:n.name,detail:n.detail,count:records.length,
    direction:!i?'start':f&&r?'both':f?'forward':'reverse'};
  });
  const name=i=>'<bdi>'+relationshipEscape(steps[i].name+(steps.some((s,j)=>j!==i&&s.name===steps[i].name)?' · '+steps[i].detail+' (#'+path[i]+')':''))+'</bdi>';
  const summary=routeConclusion(steps,demo,name);
- return {steps,summary};
+ const links=steps.slice(1);
+ // Single links are fully described by routeConclusion and the proof group.
+ if(links.length<2)return {steps,summary,visual:''};
+
+ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+ const noun=demo?'record':'reference';
+ const verb=demo?' links to ':' mentions ';
+ const glyph={forward:'→',reverse:'←',both:'↔'};
+ const spoken=(d,k)=>{
+  const a=name(k),b=name(k+1);
+  return d==='both'?a+' and '+b+(demo?' link to each other':' mention each other'):
+   d==='forward'?a+verb+b:b+verb+a;
+ };
+
+ const hops=links.map((s,k)=>
+  '<li class="arr-hop" data-dir="'+s.direction+'">'+
+   '<span class="arr-pair" aria-hidden="true"><span class="arr-n">'+name(k)+'</span>'+
+   '<span class="arr-g">'+glyph[s.direction]+'</span><span class="arr-n">'+name(k+1)+'</span></span>'+
+   '<span class="arr-sr">'+spoken(s.direction,k)+', </span>'+
+   '<span class="arr-c">'+plural(s.count,noun)+'</span></li>'
+ ).join('');
+
+ const counts=links.map(s=>s.count);
+ const total=counts.reduce((n,c)=>n+c,0);
+ const min=Math.min(...counts),max=Math.max(...counts);
+ const facts=[plural(links.length,'link')+' backed by '+plural(total,noun)];
+
+ if(min<max){
+  const positions=counts.flatMap((n,i)=>n===min?[i+1]:[]);
+  facts.push('Fewest references: '+(positions.length===1?'link ':'links ')+positions.join(', ')+' ('+plural(min,noun)+' each)');
+ }else facts.push('Every link has '+plural(min,noun));
+
+ const label={forward:'along the route',reverse:'against the route',both:'both ways'};
+ const tally=['forward','reverse','both']
+  .map(d=>[d,links.filter(s=>s.direction===d).length]).filter(x=>x[1]);
+ if(tally.length>1)facts.push('Links run '+tally.map(([d,n])=>n+' '+label[d]).join(', '));
+
+ const visual='<details class="arr" role="group" aria-label="Route overview, '+plural(links.length,'link')+'"><summary>Check the direction of each link</summary>'+
+  '<ol class="arr-hops">'+hops+'</ol>'+
+  '<ul class="arr-evidence">'+facts.map(f=>'<li>'+f+'</li>').join('')+'</ul></details>';
+
+ return {steps,summary,visual};
 }
+
 function atlasProofGroup(records,by,kind,before){
  const left=records[0].a,right=records[0].b;
  const name=id=>'<bdi>'+relationshipEscape(by.get(id).name)+'</bdi>';
@@ -48185,7 +48666,7 @@ function relationshipTrail(nodes,edges,origin,kind,direction='both',target,index
  const corridor=!comparison&&paths.length>1&&shortestCorridor(model.layers,model.links,path);
  const choices=corridor?corridorView(corridor,by,esc):'';
  const insight='<div class="ars-reading"><strong>'+reading.summary+'</strong><small>Arrows follow the original records. Choose a step to check the evidence.</small></div>';
- return bar+selection+insight+routeStrip(reading.steps,esc)+choices+overview+options+'<div class="rel-route" aria-live="polite">'+steps+'</div><small>Shortest paths use only shown links. They do not establish a dependency.</small>'+alternatives+ask+'</div>';
+ return bar+selection+insight+routeStrip(reading.steps,esc)+reading.visual+choices+overview+options+'<div class="rel-route" aria-live="polite">'+steps+'</div><small>Shortest paths use only shown links. They do not establish a dependency.</small>'+alternatives+ask+'</div>';
 }
 function changeNeighborhood(event){
  const ctl=event.target.closest('[data-ax-band],[data-ax-page],[data-corridor-omit],[data-route-stop],[data-atlas-jump],[data-matrix-block],[data-matrix-step],[data-matrix-pair],[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
@@ -48660,7 +49141,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'decision-analysis-175';
+  const expectedRelease = 'source-guidance-177';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -185,6 +185,8 @@ The check uses selected previews, keeps the first mention of each label per file
 
 ## Compare business records
 
+Ask can interpret small spelling mistakes in supported billing and work questions. Review the interpretation alongside the answer. When comparing object inventories, check the shared paths and paths listed only once. Matching sizes alone cannot establish identical content.
+
 In your workspace, select complete invoice CSV or TSV exports and ask **Which invoices are overdue?** If another export marks the same ID paid, open that status and confirm the invoice identity before following up. Repeated IDs are excluded from totals.
 
 Ask **Which records are missing?** to find IDs absent from one or more complete CSV or TSV tables. For three to twelve comparable exports, choose **Reconcile records** and select a field under **Largest disagreements**. Check the source rows before deciding which record to trust. Gaps use the highest and lowest observed values in the same unit, without treating missing entries as zeros.
@@ -549,6 +551,10 @@ From an AI use case in Ask, AI Studio or the guided demo, open **Compare pilot r
 [AI adoption in the guided demo](https://este729z.github.io/genome-early-access/#ai) shows example proposals and their source records. In the fictional support example, the team can test internal search on 8,400 approved cases. It cannot train a model on them. Another 1,600 cases still need review.
 
 ## Connect a source
+
+In **Connections**, choose **Files and folders**, **File inventory**, **Cloud storage** or **Remote source**. **Help me choose** explains which route fits. On HTTPS, the S3 and Azure guides can open a separate reader for a temporary listing link. Review the names and sizes before importing. If the reader disconnects, reopen it or choose a saved JSON export. Direct account sign-in requires GENOME Desktop.
+
+In **Data Atlas**, trace a path and expand **Check the direction of each link** for routes with multiple links. The arrows show which file mentions which. A reference alone cannot establish a dependency.
 
 **Choose how to access your data.** [Connections](https://este729z.github.io/genome-early-access/#connections) separates mounted folders, synced files and saved object listings from **Live setup** in GENOME Desktop. For a direct, read-only Amazon S3 or Azure Blob listing, use a temporary access link in the separate reader. Select Live setup and a provider to open its configuration in your running desktop app. Keep credentials out of the workspace, search and Ask.
 

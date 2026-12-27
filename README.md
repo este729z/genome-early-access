@@ -34,6 +34,12 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 ## Try your own files in a minute
 
+In **Connections**, choose **Files and folders**, **File inventory**, **Cloud storage** or **Remote source**. **Help me choose** explains which route fits. On HTTPS, the S3 and Azure guides can open a separate reader for a temporary listing link. Review the names and sizes before importing. If the reader disconnects, reopen it or choose a saved JSON export. Direct account sign-in requires GENOME Desktop.
+
+In **Data Atlas**, trace a path and expand **Check the direction of each link** for routes with multiple links. The arrows show which file mentions which. A reference alone cannot establish a dependency.
+
+Ask can interpret small spelling mistakes in supported billing and work questions. Review the interpretation alongside the answer. When comparing object inventories, check the shared paths and paths listed only once. Matching sizes alone cannot establish identical content.
+
 On phones, open **…** to switch workspaces, change the theme or connect data.
 
 1. [Open your workspace](https://este729z.github.io/genome-early-access/#mine). Choose a folder or a few related files you have permission to read. Use **Menu** on a phone.
