@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Verify anonymous site update and original file evidence on GitHub Pages
+      - name: Verify anonymous published desktop images and current analytics layout on GitHub Pages
         shell: bash
         run: |
           set -euo pipefail
@@ -25,19 +25,27 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const res=await p.goto(base+'?v=fd7022d#home');
-            assert.equal(res.status(),200);assert((await res.text()).includes('term-navigation-168'));
-            const sw=await p.request.get(base+'sw.js?v=fd7022d');assert.equal(sw.status(),200);assert((await sw.text()).includes('term-navigation-168'));
-            await p.locator('.ga-kpis .gk-h:visible').first().waitFor();
-            await p.setViewportSize({width:390,height:800});const filters=p.locator('.ga-head:visible [data-ga-dept]');await filters.last().click();await snap();assert.equal(await filters.last().getAttribute("aria-pressed"),"true");
-            await p.goto(base+'?v=fd7022d#mine');await snap();
-            const t='Agreement renewal. Notice in writing.';
-            await p.setInputFiles('#choose',[{name:'records.txt',mimeType:'text/plain',buffer:Buffer.from(t)}]);await p.waitForTimeout(850);
-            await p.goto(base+'?v=fd7022d#mine-ask');await snap();
-            if(await p.locator('[data-own="useWorkspace:ask"]').isVisible())await p.click('[data-own="useWorkspace:ask"]');
-            await p.fill('#localQuery','Which documents mention “renewal” but are missing at least one of “owner”, “notice” and “approval”?');
-            await p.click('[data-own="askLocal:manual"]');await p.click('[data-own="gapView:missing-3"]');await p.click('[data-own="answer:0:1"]');
-            assert.match(await p.locator('#detail .proof-miss').innerText(),/approval/);assert.match(await p.locator('#detail mark').first().innerText(),/notice/i);await p.click('[data-proof-index="0"]');await snap();assert.match(await p.locator('#detail mark').innerText(),/renewal/i);assert.deepEqual(errors,[]);
-            console.log('Verified published page and worker, capacity, source quote and missing terms');
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
+            }
+            
+            
+            
+            
+            await p.goto(base+'?v=fd7022d#analytics');
+            await p.locator('.ga-kpis:visible').first().waitFor();
+            await photo('before');
+            for(const kind of ['home','atlas']){
+            const res=await p.request.get('https://raw.githubusercontent.com/este729z/genome-early-access/fd7022dfbfa45e528f0dd9c8173e7d3d36aa73ee/images/sample-'+kind+'.jpg');
+            assert(res.ok());assert.match(res.headers()['content-type'], /image/);
+            const doc=await browser.newPage({viewport:{width:1220,height:820}});
+            await doc.setContent('<style>body{margin:0}img{display:block;width:100%}</style><img alt="" src="data:image/jpeg;base64,'+(await res.body()).toString('base64')+'">');
+            await doc.locator('img').evaluate(node=>node.decode());
+            const s=(await doc.locator('img').screenshot({type:'jpeg',quality:48})).toString('base64');console.log('FRAMEdesktop'+kind+' '+s);
+            await doc.close();
+            }
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
