@@ -9773,6 +9773,13 @@ html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4
 
 .opp-plan-v{padding:.5rem .75rem;border-inline-start:3px solid currentColor}.opp-plan-c{padding-left:1rem;margin:0}.opp-plan dd{overflow-wrap:anywhere}
 
+.oa150-chips{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin:.75rem 0 1rem;padding:0;list-style:none}
+.oa150-chip-n{font-weight:700;font-variant-numeric:tabular-nums}
+.oa150-chip,.oa150-v{font-size:.875rem;line-height:1.4}
+.oa150-v{font-weight:600}
+.oa150-chip-go,.oa150-v-go{color:var(--accent,inherit)}
+.oa150-v-hold,.oa150-chip-hold{border-bottom:2px dotted currentColor}
+
 .da158{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--bd:#d6dbe1;--ac:#0b5cad;--acf:#fff;--soft:#f3f6f9;list-style:none;margin:0 0 .75rem;padding:1rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font:inherit;line-height:1.5;display:grid;gap:.6rem;min-width:0}
 html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--ac:#4c9be8;--acf:#0d1117;--soft:#1f262e}
 .da158 *{box-sizing:border-box}
@@ -36527,6 +36534,12 @@ function replayFit(training){
  };
 }
 
+function replayInterval(hits,covered){
+  if(!covered)return null;
+  const z=1.95996398454,p=hits/covered,d=1+z*z/covered,center=(p+z*z/(2*covered))/d;
+  const half=z*Math.sqrt((p*(1-p)+z*z/(4*covered))/covered)/d;
+  return [Math.max(0,center-half),Math.min(1,center+half)];
+ }
 function replayExperiment(rows){
  const norm=s=>s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
  const fail=error=>({error});
@@ -36580,14 +36593,8 @@ function replayExperiment(rows){
  });
  const count=k=>cases.filter(x=>x.kind===k).length,n=cases.length,review=count('review'),covered=n-review;
  const prevented=count('prevented'),introduced=count('introduced'),bothWrong=count('bothWrong'),correct=prevented+count('bothCorrect'),human=introduced+count('bothCorrect');
- function intervalFor(hits){
-  if(!covered)return null;
-  const z=1.95996398454,p=hits/covered,d=1+z*z/covered,center=(p+z*z/(2*covered))/d;
-  const half=z*Math.sqrt((p*(1-p)+z*z/(4*covered))/covered)/d;
-  return [Math.max(0,center-half),Math.min(1,center+half)];
- }
  const comparison=helpers.routingComparisonData(cases,rules.patterns.length);
- return {cases,omitted,comparison,patterns:rules.patterns,earlier,training:training.length,cutoff,n,review,covered,prevented,introduced,bothWrong,correct,human,interval:intervalFor(correct),humanInterval:intervalFor(human)};
+ return {cases,omitted,comparison,patterns:rules.patterns,earlier,training:training.length,cutoff,n,review,covered,prevented,introduced,bothWrong,correct,human,interval:replayInterval(correct,covered),humanInterval:replayInterval(human,covered)};
 }
 
 function replayDecision(r,estimate){
@@ -36632,7 +36639,7 @@ function replayQueueBreakdown(rows){
   if(c.kind==='introduced')g.introduced++;
   if(c.kind==='prevented')g.prevented++;
  }
- return [...groups.values()].sort((a,b)=>b.introduced-a.introduced||b.wrong-a.wrong||b.review-a.review||b.n-a.n||a.name.localeCompare(b.name));
+ return [...groups.values()].map(g=>({...g,newErrorInterval:replayInterval(g.introduced,g.correct+g.wrong)})).sort((a,b)=>b.introduced-a.introduced||b.wrong-a.wrong||b.review-a.review||b.n-a.n||a.name.localeCompare(b.name));
 }
 function replayBudgetValues({minutes,covered,n,volume,hourly,setup,monthly}){
   const pi=x=>Number.isSafeInteger(x)&&x>0;
@@ -37784,6 +37791,29 @@ function opportunityList(rows, selected, esc) {
   if (!list.length) {
     return '<section class="oa150" aria-labelledby="oa150-h"><h2 id="oa150-h" class="oa150-h">Opportunity shortlist</h2><p class="oa150-empty">No opportunities to rank yet.</p></section>';
   }
+  const plan = r => opportunityPlanModel(r);
+  const toneOf = v => v === "Test against history" ? "go" : v === "Hold AI trial" ? "hold" : "base";
+  const order = ["Test against history", "Try a simpler method first", "Measure the current process", "Hold AI trial"];
+  const plans = list.map(plan);
+  const counts = {};
+  plans.forEach(p => { if (p) counts[p.verdict] = (counts[p.verdict] || 0) + 1; });
+  const unknown = plans.filter(p => !p).length;
+
+  const chip = (n, label, tone) =>
+    '<li class="oa150-chip oa150-chip-' + tone + '"><span class="oa150-chip-n">' + n + '</span> ' + esc(label) + '</li>';
+  const chips =
+    '<ul class="oa150-chips" aria-label="Next-step summary">' +
+
+    order.filter(v => counts[v]).map(v => chip(counts[v], v, toneOf(v))).join("") +
+    (unknown ? chip(unknown, "Plan unavailable", "base") : "") +
+    '</ul>';
+
+  const next = p => {
+    if (!p) return val(null);
+    const tone = toneOf(p.verdict);
+    return '<span class="oa150-v oa150-v-' + tone + '">' + esc(p.verdict) + '</span>';
+  };
+
   const body = list.map((r, i) => {
     const on = i === selected;
     const conv = r && r.traditional === true;
@@ -37794,14 +37824,18 @@ function opportunityList(rows, selected, esc) {
       '<td class="oa150-impact" data-l="Evidence">' + val(r && r.metric) + '</td>' +
       '<td data-l="Approach">' + val(r && r.tech) + '</td>' +
       '<td data-l="Readiness">' + val(r && r.readiness) + '</td>' +
-      '<td data-l="Effort">' + val(r && r.effort) + '</td></tr>';
+      '<td data-l="Effort">' + val(r && r.effort) + '</td>' +
+      '<td class="oa150-next" data-l="Next step">' + next(plans[i]) + '</td></tr>';
   }).join("");
+
   return '<section class="oa150" aria-labelledby="oa150-h"><h2 id="oa150-h" class="oa150-h">Opportunity shortlist</h2>' +
     '<p class="oa150-note">Prioritized by observed workload, strength of evidence, source checks and estimated effort. Results are suggestions, not forecasts of profit.</p>' +
-    '<table class="oa150-t"><caption class="oa150-sr">Ranked AI adoption opportunities; select a row to view details</caption>' +
-    '<thead><tr><th scope="col">#</th><th scope="col">Opportunity</th><th scope="col">Evidence</th><th scope="col">Approach</th><th scope="col">Readiness</th><th scope="col">Effort</th></tr></thead>' +
+    chips +
+    '<table class="oa150-t"><caption class="oa150-sr">Ranked AI adoption opportunities with a suggested next step; select a row to view details</caption>' +
+    '<thead><tr><th scope="col">#</th><th scope="col">Opportunity</th><th scope="col">Evidence</th><th scope="col">Approach</th><th scope="col">Readiness</th><th scope="col">Effort</th><th scope="col">Next step</th></tr></thead>' +
     '<tbody>' + body + '</tbody></table></section>';
 }
+
 function opportunityBrief(x, esc) {
   x = x || {};
   const t = v => esc(String(v == null ? '' : v));
@@ -37922,7 +37956,7 @@ function opportunityClick(action){
  if(dest){dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'center'})}
 }
 
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{opportunityPlan,opportunityPlanModel});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{opportunityPlan,opportunityPlanModel,opportunityList});
 
 function discoveryAnswerCard(row,i,esc){var e=function(x){return esc(String(x==null?'':x))};
  var r=row||{},it=r.item||{},hits=(Array.isArray(r.hits)?r.hits:[]).slice(0,2),k=e(i),id='da158-'+k;
@@ -38081,6 +38115,31 @@ function routingFailureComparison(groups, esc) {
     `</section>`;
 }
 
+// Choose destinations solely from frozen predictions. Score after grouping.
+function destinationReview(cases){
+ const groups=new Map();
+ for(const c of cases){
+  if(c.ai==null)continue;
+  const k=c.ai.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  if(!groups.has(k))groups.set(k,{name:c.ai,rows:[]});
+  groups.get(k).rows.push(c);
+ }
+ return Array.from(groups.values(),({name,rows})=>{
+  const count=kind=>rows.filter(c=>c.kind===kind).length;
+  return {name,rows,avoided:count('introduced'),lost:count('prevented'),bothWrong:count('bothWrong')};
+ });
+}
+function destinationReviewView(report,esc){
+ const groups=destinationReview(report.cases);
+ if(!groups.length)return '';
+ return '<details class="rp-method"><summary>What if a person reviewed one destination?</summary><p>Choose a predicted queue. Each scenario replaces just those predictions with the original human routes. Compare these historical cases only. Choosing a queue after seeing results requires a fresh test before deployment.</p>'+
+ groups.map(g=>{
+  const change=g.lost-g.avoided;
+  return '<details><summary>'+esc(g.name)+' · '+g.rows.length+' extra reviews · '+(change===0?'no net error change':Math.abs(change)+(change>0?' more':' fewer')+(Math.abs(change)===1?' error':' errors'))+'</summary>'+
+  '<p>'+g.avoided+' new errors avoided · '+g.lost+' potential corrections lost · '+g.bothWrong+' wrong either way. Total for this scenario: '+(report.review+g.rows.length)+' of '+report.n+' tickets reviewed.</p>'+
+  '<ul>'+g.rows.map(c=>'<li>'+esc(String(c.id??('Case '+(c.key+1))))+' · '+esc(c.human)+' originally → '+esc(c.actual)+' verified <button type="button" data-own="rpInput:'+c.key+'">Input</button> <button type="button" data-own="rpOutcome:'+c.key+'">Outcome</button></li>').join('')+'</ul></details>';
+ }).join('')+'</details>';
+}
 function replayQueues(groups, selected, esc, page) {
   const g = Array.isArray(groups) ? groups : [], P = 5;
   const pages = Math.max(1, Math.ceil(g.length / P));
@@ -38092,16 +38151,18 @@ function replayQueues(groups, selected, esc, page) {
   if (!g.length) return head + '</div><p class="rq153-empty">No verified queues.</p></section>';
   const rows = g.slice(p * P, p * P + P).map((q, k) => {
     const i = p * P + k, c = n(q.correct), w = n(q.wrong), r = n(q.review), t = c + w + r;
+    const range=q.newErrorInterval;
+    const risk=range?'New errors '+n(q.introduced)+' of '+(c+w)+' routed · 95% interval '+Math.floor(range[0]*100)+'–'+Math.ceil(range[1]*100)+'%':'No predictions to assess';
     const nm = esc(String(q.name ?? 'Queue ' + (i + 1))), flag = w > 0 && w >= c;
     const seg = (cls, v, l) => v ? `<span class="rq153-s rq153-${cls}" style="width:${pct(v, t)}%" title="${l}: ${v}"></span>` : '';
-    return `<li><button type="button" class="rq153-row${flag ? ' rq153-flag' : ''}" data-own="rpQueue:${i}" aria-pressed="${i === s}" aria-label="${nm}: ${n(q.n)} cases, ${c} correct, ${w} wrong, ${r} deferred, ${n(q.introduced)} introduced, ${n(q.prevented)} potential corrections${flag ? ', wrong at or above correct' : ''}">`
+    return `<li><button type="button" class="rq153-row${flag ? ' rq153-flag' : ''}" data-own="rpQueue:${i}" aria-pressed="${i === s}" aria-label="${nm}: ${n(q.n)} cases, ${risk}, ${c} correct, ${w} wrong, ${r} deferred, ${n(q.introduced)} introduced, ${n(q.prevented)} potential corrections${flag ? ', wrong at or above correct' : ''}">`
       + `<span class="rq153-h"><b>${nm}</b><span>${n(q.n)} tickets${flag ? ' · <em>At least as many errors as correct routes</em>' : ''}</span></span>`
       + `<span class="rq153-bar" aria-hidden="true">${seg('c', c, 'Correct')}${seg('w', w, 'Wrong')}${seg('r', r, 'Deferred')}</span>`
-      + `<span class="rq153-m" aria-hidden="true"><span class="rq153-tc">✓ ${c}</span><span class="rq153-tw">✗ ${w} (${pct(w, t)}%)</span><span class="rq153-tr">? ${r}</span><span>New errors ${n(q.introduced)} · Potential corrections ${n(q.prevented)}</span></span></button></li>`;
+      + `<span class="rq153-m" aria-hidden="true"><span class="rq153-tc">✓ ${c}</span><span class="rq153-tw">✗ ${w} (${pct(w, t)}%)</span><span class="rq153-tr">? ${r}</span><span>${risk} · Potential corrections ${n(q.prevented)}</span></span></button></li>`;
   }).join('');
   const nav = (to, l, d) => `<button type="button" data-own="rpGroupPage:${to}"${d ? ' disabled' : ''}>${l}</button>`;
   return head + (s >= 0 ? '<button type="button" class="rq153-clear" data-own="rpQueue:all">Show all</button>' : '') + '</div>'
-    + '<details class="rf-open"><summary>Compare new errors and review workload</summary>'+routingFailureComparison(g,esc)+'</details>'
+    + '<details class="rf-open"><summary>Compare new errors and review workload</summary><p>New errors are originally correct routes that AI got wrong. The 95% Wilson interval shows how uncertain the rate is for the tickets AI routed. A small sample can leave a wide range even with zero observed errors. Future workloads may differ.</p>'+routingFailureComparison(g,esc)+'</details>'
     + '<p class="rq153-leg" aria-hidden="true"><i class="rq153-c"></i>Correct <i class="rq153-w"></i>Wrong <i class="rq153-r"></i>Deferred</p>'
     + `<ol class="rq153-list" start="${p * P + 1}">${rows}</ol>`
     + (pages > 1 ? `<nav class="rq153-pg" aria-label="Queue pages">${nav(p - 1, '‹ Prev', p === 0)}<span aria-live="polite">${p + 1}/${pages}</span>${nav(p + 1, 'Next ›', p >= pages - 1)}</nav>` : '')
@@ -38341,7 +38402,7 @@ function replayClick(action){
   const r=replayExperiment(parsed.rows);
   if(r.error)return stop(r.error);
   const run=out.run={owner:s,pair,result:r,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
-  out.innerHTML='<div id="rpMetrics"></div>'+routingComparison(r.comparison,h)+
+  out.innerHTML='<div id="rpMetrics"></div>'+routingComparison(r.comparison,h)+destinationReviewView(r,h)+
     '<details class="rp-method"><summary>How we tested · '+r.omitted.length+' excluded of '+parsed.rows.length+'</summary>'+
     '<p>Split by routing time at '+h(new Date(r.cutoff).toISOString())+' (about 60% earlier). Only labels verified before the split train the local Naive Bayes classifier. It uses subject words, with a minimum of two known matches, two earlier examples in the winning queue and a 3:1 score ratio over the next queue.</p>'+
     '<p>The rule uses words of three or more characters seen in at least three training cases, always with the same verified route. No matches or conflicting routes mean manual review. Both approaches are frozen before checking the later outcomes.</p>'+
@@ -38412,7 +38473,7 @@ if(typeof document!=='undefined')document.addEventListener('input',event=>{
  }
 });
 
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{replayBreakpointsHTML});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{replayBreakpointsHTML,destinationReview,destinationReviewView});
 
 function replayWelcome(){
  return '<section id="replayWelcome" aria-labelledby="replayHeading">'+
@@ -49861,7 +49922,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'decision-evidence-183';
+  const expectedRelease = 'pilot-evidence-184';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
