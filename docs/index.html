@@ -6739,6 +6739,102 @@ button.gtc-item:focus-visible{outline:2px solid var(--tqd,#2a8a7a);outline-offse
 .iaCut{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.65rem 0}.iaCut input{max-width:100%}.iaReview{overflow-wrap:anywhere}.iaReview .iaBtn{min-width:0}.iaReview .iaLead{color:#e8f1f8}
 .cxMap{--t:#0f766e;font:14px/1.45 system-ui,sans-serif;color:#1f2a2e;background:#fff;border:1px solid #cfe6e2;border-radius:10px;padding:16px;max-width:760px}.cxMap h3{margin:0 0 4px;font-size:16px;color:var(--t)}.cxMap>p{margin:0 0 12px;color:#4a5a5e}.cxMap-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.cxMap-g label{display:flex;flex-direction:column;margin-bottom:4px}.cxMap small{color:#56666a;font-size:12px}.cxMap select{width:100%;min-height:36px;padding:6px 8px;border:1px solid #b9d3cf;border-radius:6px;background:#fff;font:inherit;color:inherit}.cxMap :focus-visible{outline:2px solid var(--t);outline-offset:2px}.cxMap-c{display:flex;gap:8px;align-items:flex-start;margin:14px 0;padding:10px;background:#e6f4f2;border-radius:8px}.cxMap-c input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:var(--t)}.cxMap-a{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cxMap button{min-height:36px;padding:8px 16px;border:0;border-radius:6px;background:var(--t);color:#fff;font:inherit;font-weight:600;cursor:pointer}.cxMap button:hover{background:#115e59}.cxMap [role=status]{margin:0;font-size:13px;color:#134e4a}
 #cxPage #cxReport{position:static;display:block;opacity:1;max-width:100%;width:100%;height:auto;padding:.6rem 0}#cxPage .cxMap :is(label,p,h3){color:#123c42}#cxPage .cxMap select{min-width:0;max-width:100%;background:white;color:#153942}#cxPage .cxMap-g>div{min-width:0}
+.map222 {
+  --map222-line: rgba(128, 128, 128, 0.35);
+  --map222-line: color-mix(in srgb, currentColor 22%, transparent);
+  --map222-tint: color-mix(in srgb, currentColor 6%, transparent);
+  container-type: inline-size;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+}
+.map222 h2 { font-size: 1.15em; margin: 0 0 0.5em; }
+.map222 h3 { font-size: 1em; margin: 1em 0 0.4em; }
+.map222 p, .map222 ul { margin: 0.4em 0; }
+.map222-notes { padding-inline-start: 1.2em; }
+.map222-dim { opacity: 0.75; font-weight: normal; }
+
+.map222-problem {
+  padding: 0.5em 0.75em;
+  border: 1px solid currentColor;
+  border-inline-start-width: 4px;
+  border-radius: 4px;
+}
+
+.map222-sum {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11em, 1fr));
+  gap: 0.5em;
+  margin: 0;
+}
+.map222-sum > div {
+  padding: 0.4em 0.6em;
+  border: 1px solid var(--map222-line);
+  border-radius: 4px;
+}
+.map222-sum dt { font-size: 0.85em; opacity: 0.8; }
+.map222-sum dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.map222-sum data, .map222-num { font-variant-numeric: tabular-nums; }
+.map222 meter { display: block; width: 100%; height: 0.6em; margin-top: 0.25em; }
+
+.map222-scroll { overflow-x: auto; max-width: 100%; }
+.map222 table { border-collapse: collapse; width: 100%; font-size: 0.9em; }
+.map222 th, .map222 td {
+  padding: 0.25em 0.5em;
+  border-bottom: 1px solid var(--map222-line);
+  text-align: start;
+  vertical-align: top;
+}
+.map222 thead th { font-weight: 600; white-space: nowrap; }
+.map222 td.map222-num { text-align: end; white-space: nowrap; }
+.map222-path { overflow-wrap: anywhere; word-break: break-word; min-width: 12em; }
+
+.map222-bad, .map222-warn { font-weight: 600; }
+.map222-bad::before { content: "✕ "; }
+.map222-warn::before { content: "! "; }
+.map222-ok::before { content: "✓ "; }
+.map222-hint { font-size: 0.9em; opacity: 0.85; }
+
+.map222-group { border: 1px solid var(--map222-line); border-radius: 4px; margin: 0.35em 0; }
+.map222-group > summary {
+  display: flex;
+  gap: 0.5em;
+  justify-content: space-between;
+  padding: 0.35em 0.6em;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.map222-group > summary::before { content: "▸"; flex: none; }
+.map222-group[open] > summary::before { content: "▾"; }
+.map222-group > summary::-webkit-details-marker { display: none; }
+.map222-group > summary > span:first-of-type { flex: 1; }
+.map222-group[open] > summary { border-bottom: 1px solid var(--map222-line); background: var(--map222-tint); }
+.map222-count { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+.map222 summary:focus-visible, .map222-scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.map222-sr {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (max-width: 30rem) {
+  .map222 table { font-size: 0.85em; }
+  .map222 th, .map222 td { padding: 0.2em 0.35em; }
+  .map222-path { min-width: 8em; }
+}
+
+@media (forced-colors: active) {
+  .map222-sum > div, .map222-group, .map222 th, .map222 td { border-color: CanvasText; }
+}
+
 .invSuffix{--a:#0d9488;--g:#34d399;--k:#e0f4ef;--c:#0f2e2a;--m:#46655f;--e:#c9e9e2;color:var(--c);background:#fbfffe;border:1px solid var(--e);border-radius:14px;padding:14px;font:14px/1.4 system-ui,sans-serif}@media(prefers-color-scheme:dark){.invSuffix{--a:#2dd4bf;--g:#6ee7b7;--k:#143c37;--c:#e2fbf6;--m:#9cc9c1;--e:#1f4d47;background:#0b1f1d}}.invSuffix h3{margin:0 0 4px;font-size:15px}.invSuffix .is-d{margin:0 0 10px;font-weight:600}.invSuffix ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.invSuffix .is-r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;text-align:start}.invSuffix button.is-r{cursor:pointer}.invSuffix button.is-r:hover{border-color:var(--e)}.invSuffix button.is-r:focus-visible{outline:2px solid var(--a);outline-offset:2px}.invSuffix .is-l{font-weight:600;overflow-wrap:anywhere;min-width:0}.invSuffix .v,.invSuffix .n,.invSuffix .is-x{color:var(--m)}.invSuffix .is-v{font-variant-numeric:tabular-nums}.invSuffix .is-t{flex:1 0 100%;height:8px;border-radius:9px;background:var(--k);overflow:hidden}.invSuffix .is-f{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--g),var(--a))}.invSuffix .is-x .is-f{background:var(--m)}.invSuffix .is-n{margin:10px 0 0;font-size:12px}.invSuffix .is-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media(forced-colors:active){.invSuffix .is-f{background:CanvasText}}
 .invSuffix .is-v{overflow-wrap:anywhere;min-width:0}.invSuffix h3,.invSuffix .is-d{color:var(--c)}
 
@@ -35374,11 +35470,13 @@ async function compareWaveFile(file){
  if(ordinary&&suggest.kind<0&&suggest.path>=0&&suggest.size>=0&&ordinary.bucketed===(suggest.bucket>=0)){
   return proceed(suggest);
  }
- out.innerHTML=columnForm(rows[0],[],suggest,h,true);
+ const profile=inspectExportColumns(rows);
+ out.innerHTML=columnForm(rows[0],rows[1],profile.mapping,h,true);
+ refreshMapping(out,rows,profile,true);
  const field=id=>out.querySelector('#destMap'+id);
  const notice=field('Status'),confirm=field('Confirm'),apply=out.querySelector('[data-destination-apply]');
  const read=id=>Number(field(id).value);
- out.querySelectorAll('select').forEach(select=>select.onchange=()=>{confirm.checked=false;notice.textContent=''});
+ out.querySelectorAll('select').forEach(select=>select.onchange=()=>{confirm.checked=false;notice.textContent='';refreshMapping(out,rows,profile,true)});
  apply.onclick=()=>{
   if(ticket!==snap.checkTicket||out!==one('waveCheckResults')||!out.contains(apply))return;
   if(!waveCheckCurrent(panel,snap,plan)){out.textContent=stale;return}
@@ -43472,7 +43570,167 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { listingI
 function storageProfile(result,h){const g=Array.isArray(result&&result.groups)?result.groups:[],T=result&&typeof result.total==='bigint'?result.total:0n,n=x=>x.toLocaleString('en-US'),c=x=>Array.isArray(x.records)?x.records.length:0,f=k=>n(k)+(k===1?' file':' files'),p=b=>{if(T<=0n||b<=0n)return'0%';const v=Number(b*10000n/T)/100;return v<.01?'&lt;0.01%':v+'%'},B=b=>`<span class='is-t' aria-hidden='true'><span class='is-f${b>0n?' is-on':''}' style='width:${T>0n?Number(b*1000n/T)/10:0}%'></span></span>`,V=(b,k)=>`<span class='is-v'>${n(b)} bytes · ${f(k)} · ${p(b)}</span>`,S=`<section class='invSuffix' aria-label='Storage by filename suffix'><h3>Storage by file type</h3>`;if(!g.length)return S+`<p class='is-n'>No files to compare.</p></section>`;const t=g.slice(0,5),r=g.slice(5),a=t[0],sb=x=>x.reduce((s,y)=>s+y.bytes,0n),sk=x=>x.reduce((s,y)=>s+c(y),0);let o=t.map((x,i)=>`<li><button type='button' class='is-r' data-own='invStudyGroup:${i}'><span class='is-l'><span class='is-s'>Show files ending in </span><bdi>${x.extension==null?'(no suffix)':h(x.extension)}</bdi></span>${V(x.bytes,c(x))}${B(x.bytes)}</button></li>`).join('');if(r.length)o+=`<li class='is-r is-x'><span class='is-l'>Other ${n(r.length)} suffix${r.length===1?'':'es'}</span>${V(sb(r),sk(r))}${B(sb(r))}</li>`;const d=T>0n?`${a.extension==null?'Files with no suffix':`Files ending <bdi>${h(a.extension)}</bdi>`} use ${p(a.bytes)} of ${n(T)} bytes.`:`All ${f(sk(g))} total 0 bytes.`;return S+`<p class='is-d'>${d}</p><ol>${o}</ol><p class='is-n'>Grouped by filename ending, ignoring case. File contents were not used to identify types.</p></section>`}
 if(typeof module!=='undefined')module.exports={storageProfile};
 
-function columnForm(headers,example,suggestions,h,dest=false){const key=dest?'destMap':'map';headers=headers||[];example=example||[];suggestions=suggestions||{};var n=headers.length,clip=function(v){v=v==null?'':String(v);return v.length>36?v.slice(0,35)+'…':v},sel=function(k,id,l,t,z){var s=suggestions[k];s=Number.isInteger(s)&&s>=0&&s<n?s:-1;var o=`<option value='-1'${s<0?' selected':''}>${z}</option>`;headers.forEach(function(x,i){var e=clip(example[i]);o+=`<option value='${i}'${i===s?' selected':''}>${i+1}. ${h(String(x==null?'':x))}${e?' — '+h(e):''}</option>`});return `<div><label for='${id}'><b>${l}</b><small>${t}</small></label><select id='${id}'>${o}</select></div>`};return `<section class='cxMap' aria-label='Storage export column mapping'><h3>Map storage export columns</h3><p>Totals use <strong>logical bytes</strong>. For mixed listings, choose the entry type column to exclude folder totals.</p><div class='cxMap-g'>${sel('path',key+'Path','Full path','Object key or file path','— Choose column —')}${sel('size',key+'Size','Logical size (bytes)','Raw byte count, not allocated or compressed','— Choose column —')}${sel('bucket',key+'Bucket','Bucket / namespace','Optional','— None —')}${sel('kind',key+'Kind','Entry type','Accept file, regular, object or blob entries','— None: file rows only —')}</div><label class='cxMap-c'><input type='checkbox' id='${key}Confirm'><span>Size is in logical bytes, and the export lists file records only or the entry type column above excludes folders.</span></label><div class='cxMap-a'><button type='button' ${dest?'data-destination-apply':"data-own='cxMapApply'"}>${dest?'Compare destination':'Apply mapping'}</button><p role='status' id='${key}Status' aria-live='polite'></p></div></section>`}
+// Profile the bounded original table. Suggestions never convert a quantity or
+// commit a mapping. The canonical inventory parser determines all totals.
+function inspectExportColumns(rows){
+ const head=rows[0],body=rows.slice(1),mapping=exportFields(head),notes=[],fields=[];
+ const paths=[],sizes=[],buckets=[],kinds=[],seen=new Map();
+ const labels={path:'Path',size:'Possible bytes',date:'Date',owner:'Owner',checksum:'Checksum format',source:'Location',kind:'Entry type'};
+ const alias={
+  path:/^(?:path|location|objecturi|uri|file|filename|fullkey|pathname|entrypath)$/,
+  size:/^(?:size|logicalsize|filesize|length|objectsize|lengthinbytes|rawbytes|bytelength|bytecount|logicalbytecount)$/,
+  source:/^(?:source|origin|storage|provider|system|host|sourceid)$/,
+  owner:/^(?:owner|user|username|uid|createdby|author|ownername)$/,
+  date:/^(?:date|modified|mtime|lastmodified|datemodified|created|ctime|timestamp|updated)$/,
+  kind:/^(?:recordtype|class|entryclass)$/,
+  checksum:/^(?:checksum|hash|sha256|sha512|filesha256|filesha512|digest)$/
+ };
+ const pathValue=v=>/^(?:[a-z][a-z0-9+.-]*:\/\/[^/]+\/.|[a-z]:[\\/]|[\\/]|[^\\/:]+[\\/].)/i.test(v);
+ const dateValue=v=>{
+  if(!/^\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?Z)?$/.test(v))return false;
+  const n=Date.parse(v);return Number.isFinite(n)&&new Date(n).toISOString().slice(0,10)===v.slice(0,10);
+ };
+ head.forEach((label,i)=>{
+  const key=label.toLowerCase().replace(/[ _().-]/g,''),known=exportFields([label]);
+  if(!key)notes.push('Column '+(i+1)+' has no name.');
+  else if(seen.has(key))notes.push('Columns '+seen.get(key)+' and '+(i+1)+' have the same label. Check the sample values.');
+  else seen.set(key,i+1);
+  const vals=body.map(r=>String(r[i]??''));
+  const count=fn=>vals.filter(fn).length, n=vals.length;
+  const path=count(pathValue),size=count(v=>/^(0|[1-9]\d*)$/.test(v)),sha=count(v=>/^(?:[0-9a-f]{64}|[0-9a-f]{128})$/i.test(v));
+  const kind=count(v=>['file','directory'].includes(exportFileKind(v)));
+  const add=(role,matched)=>fields.push({name:labels[role],column:(i+1)+'. '+label,matched,checked:n});
+  if(known.path===0||alias.path.test(key)||path&&path>=.8*n){
+   add('path',path);if(known.path===0||path>=.8*n)paths.push(i);
+  }
+  if(known.size===0||alias.size.test(key)){
+   add('size',size);
+   if(known.size===0||size>0&&/byte/.test(key))sizes.push(i);
+   else notes.push('Confirm the unit of column '+(i+1)+'. Only whole logical bytes are supported.');
+  }
+  if(known.bucket===0||alias.source.test(key)){add('source',count(v=>!!v.trim()));buckets.push(i)}
+  if(known.kind===0||alias.kind.test(key)&&kind){add('kind',kind);kinds.push(i)}
+  if(alias.owner.test(key))add('owner',count(v=>!!v.trim()));
+  if(alias.checksum.test(key)||sha===n)add('checksum',sha);
+  const dates=count(dateValue);
+  if(alias.date.test(key)||dates===n)add('date',dates);
+ });
+ if(mapping.path===-1&&paths.length===1)mapping.path=paths[0];
+ if(mapping.size===-1&&sizes.length===1)mapping.size=sizes[0];
+ if(mapping.kind===-1&&kinds.length===1)mapping.kind=kinds[0];
+ if(mapping.bucket===-1&&buckets.length)notes.push('Check the location column. Identical paths on different sources must stay separate.');
+ return {mapping,fields,notes};
+}
+function exportReview(rows,mapping,profile,destination=false){
+ const head=rows[0],issues=[];
+ let problem=exportProblem(head,mapping);
+ const locations=head.filter(h=>exportFields([h]).bucket===0);
+ if(!problem&&locations.length>1&&mapping.bucket<0)problem='Choose a location column before combining these paths.';
+ const summary=!problem&&inventorySummary(rows,false,true,mapping);
+ if(!problem&&!summary)problem='Check entry types. Do not count folder totals as files.';
+ if(summary)for(const r of summary.excluded){
+  const row=rows[r.index];
+  issues.push({index:r.index,reason:listingReason(r.reason),path:row[mapping.path]??'',size:row[mapping.size]??''});
+ }
+ if(destination&&!problem&&summary.excluded.some(r=>r.reason!=='directory'))problem='Resolve the excluded file records before comparing destinations.';
+ return {problem,notes:profile.notes,fields:profile.fields,issues,total:summary?.total??'0',accepted:summary?.accepted??0};
+}
+
+let map222Seq = 0;
+
+function mappingPreview(r, h) {
+  r = r && typeof r === "object" ? r : {};
+  const e = (v) => h(String(v == null ? "" : v));
+  const list = (v) => (Array.isArray(v) ? v : []);
+  const count = (v) => (Number.isFinite(+v) && +v > 0 ? Math.floor(+v) : 0);
+  // Floor so an incomplete run never shows as 100.0%
+  const pct = (a, b) => (b > 0 ? (Math.floor((a * 1000) / b) / 10).toFixed(1) : "0.0");
+  const id = "map222-" + ++map222Seq;
+
+  const notes = list(r.notes).filter((n) => n != null && String(n).trim());
+  const issues = list(r.issues).filter((i) => i && typeof i === "object");
+  const fields = list(r.fields).filter((f) => f && typeof f === "object");
+  const accepted = count(r.accepted);
+  const rejected = new Set(issues.map((i) => String(i.index))).size;
+  const seen = accepted + rejected;
+  const out = [`<section class="map222" aria-labelledby="${id}-t">`,
+    `<h2 id="${id}-t">Check your import</h2>`];
+
+  if (r.problem) {
+    out.push(`<p class="map222-problem" role="alert"><strong>Review needed</strong> ${e(r.problem)}</p>`);
+  } else {
+    const bytes = String(r.total == null ? "" : r.total).trim();
+    out.push(
+      `<dl class="map222-sum">`,
+      `<div><dt>Logical bytes</dt><dd><data value="${e(bytes)}">${bytes ? e(bytes) : "Unknown"}</data></dd></div>`,
+      `<div><dt id="${id}-c">Record coverage</dt><dd>`,
+      `<span>${e(accepted)} of ${e(seen)} accepted (${pct(accepted, seen)}%)</span>`,
+      seen ? `<meter min="0" max="${seen}" value="${accepted}" aria-labelledby="${id}-c"></meter>` : "",
+      `</dd></div>`,
+      `<div><dt>Excluded records</dt><dd${rejected ? ' class="map222-bad"' : ""}>${e(rejected)}</dd></div>`,
+      `</dl>`
+    );
+  }
+
+  if (notes.length) {
+    out.push(`<ul class="map222-notes" aria-label="Notes">`,
+      notes.map((n) => `<li>${e(n)}</li>`).join(""), `</ul>`);
+  }
+
+  if (fields.length) {
+
+    const rows = fields.map((f) => {
+      const col = String(f.column == null ? "" : f.column).trim();
+      const m = count(f.matched), c = count(f.checked);
+      const p = pct(m, c);
+      return `<tr><th scope="row">${e(f.name)}</th>` +
+        `<td>${col ? e(col) : '<span class="map222-dim">None</span>'}</td>` +
+        `<td class="map222-num">${e(m)} of ${e(c)} (${p}%)</td></tr>`;
+    }).join("");
+    out.push(
+      `<details><summary>Recognized columns and formats</summary><p>Suggestions only. Matches describe value formats or filled owner and location fields. They do not verify file contents or permissions.</p>`,
+      `<div class="map222-scroll" role="region" aria-label="Field mapping table" tabindex="0">`,
+      `<table><thead><tr><th scope="col">Field</th><th scope="col">Column</th>`,
+      `<th scope="col">Values matched</th></tr></thead>`,
+      `<tbody>${rows}</tbody></table></div>`,
+      `</details>`
+    );
+  }
+
+  if (issues.length) {
+    const groups = new Map();
+    for (const i of issues) {
+      const k = String(i.reason == null || i.reason === "" ? "Unspecified" : i.reason);
+      (groups.get(k) || groups.set(k, []).get(k)).push(i);
+    }
+    const sorted = [...groups].sort((a, b) => b[1].length - a[1].length);
+    out.push(`<h3>Issues <span class="map222-dim">(${e(issues.length)} in ${e(sorted.length)} ${sorted.length === 1 ? "group" : "groups"})</span></h3>`);
+    sorted.forEach(([reason, rows], g) => {
+      rows.sort((a, b) => count(a.index) - count(b.index));
+      const body = rows.map((i) =>
+        // Header is record 1.
+        `<tr><td class="map222-num">${e(count(i.index) + 1)}</td>` +
+        `<td class="map222-path">${i.path ? e(i.path) : "—"}</td>` +
+        `<td class="map222-num">${i.size !== undefined && i.size !== "" ? e(i.size) : "—"}</td></tr>`
+      ).join("");
+      out.push(
+        `<details class="map222-group"><summary><span>${e(reason)}</span> `,
+        `<span class="map222-count">${e(rows.length)}<span class="map222-sr"> ${rows.length === 1 ? "record" : "records"}</span></span></summary>`,
+        `<div class="map222-scroll" role="region" aria-labelledby="${id}-g${g}" tabindex="0">`,
+        `<table><caption id="${id}-g${g}" class="map222-sr">${e(reason)}</caption>`,
+        `<thead><tr><th scope="col">Record</th><th scope="col">Path</th><th scope="col">Size</th></tr></thead>`,
+        `<tbody>${body}</tbody></table></div></details>`
+      );
+    });
+  } else if (!r.problem) {
+    out.push(`<p class="map222-ok">No records excluded by these choices.</p>`);
+  }
+
+  out.push(`</section>`);
+  return out.join("");
+}
+
+function columnForm(headers,example,suggestions,h,dest=false){const key=dest?'destMap':'map';headers=headers||[];example=example||[];suggestions=suggestions||{};var n=headers.length,clip=function(v){v=v==null?'':String(v);return v.length>36?v.slice(0,35)+'…':v},sel=function(k,id,l,t,z){var s=suggestions[k];s=Number.isInteger(s)&&s>=0&&s<n?s:-1;var o=`<option value='-1'${s<0?' selected':''}>${z}</option>`;headers.forEach(function(x,i){var e=clip(example[i]);o+=`<option value='${i}'${i===s?' selected':''}>${i+1}. ${h(String(x==null?'':x))}${e?' — '+h(e):''}</option>`});return `<div><label for='${id}'><b>${l}</b><small>${t}</small></label><select id='${id}'>${o}</select></div>`};return `<section class='cxMap' aria-label='Storage export column mapping'><h3>Map storage export columns</h3><p>Totals use <strong>logical bytes</strong>. For mixed listings, choose the entry type column to exclude folder totals.</p><div class='cxMap-g'>${sel('path',key+'Path','Full path','Object key or file path','— Choose column —')}${sel('size',key+'Size','Logical size (bytes)','Raw byte count, not allocated or compressed','— Choose column —')}${sel('bucket',key+'Bucket','Bucket / namespace','Optional','— None —')}${sel('kind',key+'Kind','Entry type','Accept file, regular, object or blob entries','— None: file rows only —')}</div><div id="${key}Review"></div><label class='cxMap-c'><input type='checkbox' id='${key}Confirm'><span>Size is in logical bytes, and the export lists file records only or the entry type column above excludes folders.</span></label><div class='cxMap-a'><button type='button' ${dest?'data-destination-apply':"data-own='cxMapApply'"}>${dest?'Compare destination':'Apply mapping'}</button><p role='status' id='${key}Status' aria-live='polite'></p></div></section>`}
 const exportMappings=new WeakMap();
 function mappedColumns(file){
  const saved=exportMappings.get(file);
@@ -43496,16 +43754,27 @@ document.addEventListener('change',async e=>{
    if(!box.isConnected||box.pending!==pending)return;
    const rows=window.GenomeListingRows(text,/\.tsv$/i.test(file.name)?'\t':',');
    if(text.includes('\0')||!rows||rows.length<2||rows[0].length<2)throw Error();
-   Object.assign(pending,{file,text,rows});
-   box.innerHTML='<p><bdi>'+h(file.name)+'</bdi> · '+(rows.length-1)+' records</p>'+columnForm(rows[0],rows[1],exportFields(rows[0]),h);
+   const profile=inspectExportColumns(rows);
+   Object.assign(pending,{file,text,rows,profile});
+   box.innerHTML='<p><bdi>'+h(file.name)+'</bdi> · '+(rows.length-1)+' records</p>'+columnForm(rows[0],rows[1],profile.mapping,h);
+   refreshMapping(box,rows,profile,false);
    box.focus();
   }catch{
    if(box.isConnected&&box.pending===pending)box.textContent='Use a complete UTF-8 CSV or TSV with a header, one record per file and whole byte counts. Check the separator, quoting and size limits.';
   }
  }else if(['mapPath','mapSize','mapBucket','mapKind'].includes(input.id)){
+  const box=one('cxColumns'),pending=box?.pending;
+  if(!pending?.rows||!box.contains(input))return;
+  refreshMapping(box,pending.rows,pending.profile,false);
   one('mapConfirm').checked=false;one('mapStatus').textContent='';
  }
 });
+function refreshMapping(box,rows,profile,destination){
+ const prefix=destination?'destMap':'map',field=name=>box.querySelector('#'+prefix+name);
+ const read=id=>Number(field(id).value);
+ const review=exportReview(rows,{path:read('Path'),size:read('Size'),bucket:read('Bucket'),kind:read('Kind')},profile,destination);
+ field('Review').innerHTML=mappingPreview(review,h);
+}
 async function applyColumns(){
  const box=one('cxColumns'),pending=box?.pending;
  if(!pending?.file||session)return;
@@ -43513,7 +43782,7 @@ async function applyColumns(){
  const read=id=>Number(one(id).value);
  const mapping={path:read('mapPath'),size:read('mapSize'),bucket:read('mapBucket'),kind:read('mapKind')};
  const notice=one('mapStatus');
- const problem=exportProblem(rows[0],mapping);
+ const {problem}=exportReview(rows,mapping,pending.profile);
  if(problem){notice.textContent=problem;return}
  if(!one('mapConfirm').checked){notice.textContent='Confirm the size unit and file coverage before adding this export.';return}
  const result=inventorySummary(rows,false,true,mapping);
@@ -52174,7 +52443,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-loops-221';
+  const expectedRelease = 'inventory-review-222';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

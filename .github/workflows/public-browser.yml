@@ -37,23 +37,21 @@ jobs:
             
             
             
-            await p.goto(base+'#mine');
-            const files=[['alpha.txt','Read bravo.txt for updates.'],['bravo.txt','Check charlie.txt for details.'],['charlie.txt','See alpha.txt for the decision.'],['extra.txt','Read alpha.txt before starting.']];
-            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
-            await p.waitForTimeout(1300);await p.goto(base+'#mine-explore');await snap();
-            await p.locator('[data-own^="dxPick:"]').filter({hasText:'alpha.txt'}).first().click();await snap();
-            if(await p.locator('[data-own="dxStudy"]:visible').count())await p.locator('[data-own="dxStudy"]:visible').first().click();
-            await snap();console.log((await p.locator('#dxSelection').innerText()).slice(0,650),errors);
-            await p.click('[data-own="dxCross"]');await snap();
-            assert.match(await p.locator('.mvb-meter').getAttribute('aria-label'),/3 current, 3 proposed/);
-            await p.locator('[data-own^="dxCrossTry:"]').first().click();await snap();
-            assert.equal(await p.locator('[data-own^="dxCrossUndo:"]').count(),1);
-            await p.locator('[data-own^="dxCrossUndo:"]').click();await snap();
-            const group=p.locator('.impact-loop');await group.locator('summary').first().click();
-            assert.match(await group.innerText(),/1 selected.*2 outside/);assert.doesNotMatch(await group.innerText(),/extra.txt/);
-            await group.scrollIntoViewIfNeeded();await photo('loop');
-            await group.locator('li').filter({hasText:'Outside · bravo.txt'}).filter({hasText:'Outside · charlie.txt'}).locator('button').click();
-            await snap();assert.match(await p.locator('dialog[open] mark').first().innerText(),/charlie.txt/);
+            await p.goto(base+'#connections-inventory');await snap();
+            const select=async(name,text)=>{await p.setInputFiles('#cxReport',{name,mimeType:'text/plain',buffer:Buffer.from(text)});await snap()};
+            await select('ambiguous.csv','Location,Size,Owner\n/docs/a,12,Ann\n/docs/b,15,Bo');
+            assert.equal(await p.inputValue('#mapSize'),'-1');
+            await select('data.tsv','Record\tRaw Bytes\tSource\tOwner\tModified\tSHA256\n/dev/a\t9007199254740993\tx\tKay\t2025-01-02\t'+'a'.repeat(64)+'\n/dev/a\t12\ty\tSam\t2025-01-03\t'+'b'.repeat(64)+'\n/dev/<b>\t7 MiB\tx\tJo\t2025-01-05\tbad');
+            const box=p.locator('#mapReview');
+            console.log(await box.innerText(),errors);
+            assert.match(await box.innerText(),/Repeated path/);
+            await p.check('#mapConfirm');await p.selectOption('#mapBucket','2');assert.ok(!await p.isChecked('#mapConfirm'));
+            assert.match(await box.innerText(),/9007199254741005/);
+            assert.match(await box.innerText(),/2 of 3 accepted/);
+            await box.locator('.map222-group summary').click();assert.match(await box.innerText(),/\/dev\/<b>/);assert.equal(await box.locator('td b').count(),0);
+            await box.scrollIntoViewIfNeeded();await photo('import');
+            await p.check('#mapConfirm');await p.click('[data-own="cxMapApply"]');await snap();
+            await p.locator('dialog[open]').first().waitFor();assert.match(await p.locator('dialog[open]').first().textContent(),/Columns used/);
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
