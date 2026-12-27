@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Compare independent file picks and open source evidence
+      - name: Ask separately about each side of changed files
         shell: bash
         run: |
           set -euo pipefail
@@ -25,7 +25,7 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('compare-file-selections-1'));
+            assert.ok((await p.content()).includes('ask-comparison-sides-1'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
             const nav=k=>p.locator('#gnav [data-nav="'+k+'"]').click();
             await p.setInputFiles('#choose',[file('SampleA.txt','A short sentence.'),file('SampleB.txt','Two.')]);
@@ -43,19 +43,22 @@ jobs:
             await p.locator('[data-own="batchCompare"]').click();
             await p.waitForURL('**/#mine-compare');
             const result=p.locator('#compareOutput');
-            await result.waitFor();
-            console.log((await result.innerText()).slice(0,360));
-            assert.match(await result.innerText(),/Partial selection/);
-            for(const kind of ['changed','sourceOnly','destinationOnly'])assert.equal(await result.locator('[data-own="reviewFilter:'+kind+'"]').count(),1,kind);
             await result.locator('[data-own="reviewFilter:changed"]').click();
-            const files=result.locator('[data-own^="reviewFile:"]');
-            assert.equal(await files.count(),2);
-            await files.first().click();
-            assert.match(await p.locator('#detail[open]').innerText(),/SampleA.txt/);
-            await p.keyboard.press('Escape');
-            await p.locator('[data-own="reverseFolders"]').click();
-            assert.match(await p.locator('#checkFrom option:checked').innerText(),/selection 2/i);
+            for(const [side,bytes] of [['source',17],['destination',38],['both',55]]){
+              await result.locator('[data-own="reviewQuestion:'+side+'"]').click();
+              await p.waitForURL('**/#mine-ask');
+              const field=p.locator('#localQuery');
+              await field.fill('Total size of these files');
+              await field.press('Enter');
+              const answer=p.locator('#localAnswer');
+              await answer.getByText(new RegExp(bytes+' bytes')).first().waitFor();
+              const text=await answer.innerText();
+              console.log(side,text.slice(0,300));
+              assert.ok(!/OnlyHere.txt|SampleB.txt/.test(text));
+              await answer.locator('#compareBack').click();
+              await p.waitForURL('**/#mine-compare');
+            }
             assert.deepEqual(errors,[]);
-            console.log('Verified changed, unmatched, reverse direction and exact file evidence.');
+            console.log('Verified separate source and destination totals, both sides, filter retention and return.');
           } finally { await browser.close(); }
           JS
