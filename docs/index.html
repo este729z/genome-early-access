@@ -6154,7 +6154,7 @@ body.mine #nextAction .gn-finding{margin:0;padding:1rem 1.25rem}
 body.mine #nextAction .gn-finding .gn-title{font-size:1.2rem}
 body.mine #nextAction .gn-finding :is(.gn-kicker,.gn-title,.gn-lede){margin-bottom:.45rem}
 body.mine #nextAction .gn-finding .gn-lede{max-width:85ch}
-body.mine #cxHome[data-view=explore] #nextAction:not(:has([data-own=dxInventoryStart],[data-own=dxBsStart])){display:none}
+body.mine #cxHome[data-view=explore] #nextAction:not(:has([data-own=dxInventoryStart],[data-own=dxBsStart],[data-own=dxReplayStart])){display:none}
 body.mine #cxHome[data-view=explore] #nextAction{order:-1}
 body.mine #cxHome #myHeading{order:-4}
 body.mine #cxHome #drop{order:-3}
@@ -7767,6 +7767,90 @@ html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m
 }
 
 </style><style>
+
+.rp{--bg:#fff;--fg:#1e293b;--mu:#64748b;--ln:#e2e8f0;--tr:#f1f5f9;--ai:#2563eb;--hu:#94a3b8;--am:#d97706;--te:#0d9488;font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:16px;display:grid;gap:14px}
+html[data-theme=dark] .rp{--bg:#0f172a;--fg:#e2e8f0;--mu:#94a3b8;--ln:#1e293b;--tr:#1e293b;--ai:#60a5fa;--hu:#64748b;--am:#fbbf24;--te:#2dd4bf}
+.rp p{margin:4px 0 0}.rp-k{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.rp-dec{font-size:18px;font-weight:600}.rp-why,.rp-cmp,.rp-unc p{color:var(--mu)}
+.rp-chart{margin:0;display:grid;gap:6px}.rp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rp-row{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:8px}
+.rp-track{position:relative;height:12px;background:var(--tr);border-radius:6px}
+.rp-bar{position:absolute;inset:0 auto 0 0;border-radius:6px}.rp-ai{background:var(--ai)}.rp-hu{background:var(--hu)}
+.rp-ci{position:absolute;top:-3px;bottom:-3px;border:2px solid var(--am);border-radius:4px}
+.rp-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.rp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0}
+.rp-stats div{border:1px solid var(--ln);border-radius:8px;padding:8px}.rp-stats dt{font-size:12px;color:var(--mu)}
+.rp-stats dd{margin:0;font-size:18px;font-weight:600}.rp-stats small{display:block;font-size:12px;font-weight:400;color:var(--mu)}
+.rp-trade ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:2px}.rp-t-p{color:var(--te)}.rp-t-i{color:var(--am)}
+.rp-btns{display:flex;flex-wrap:wrap;gap:6px}
+.rp-btn{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--ln);border-radius:6px;padding:5px 10px;cursor:pointer}
+.rp-btn:hover:not(:disabled){border-color:var(--ai)}.rp-btn:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.rp-btn:disabled{opacity:.45;cursor:default}.rp-n{color:var(--mu);font-variant-numeric:tabular-nums}
+
+.rpc{--b:#d0d5dd;--t:#101828;--m:#475467;--s:#f2f4f7;--a:#1d4ed8;color:var(--t);font:14px/1.4 system-ui,sans-serif;min-width:0}
+html[data-theme=dark] .rpc{--b:#344054;--t:#f2f4f7;--m:#b0b8c4;--s:#1d2433;--a:#8ab4ff}
+.rpc button{font:inherit;color:var(--t);background:transparent;border:1px solid var(--b);border-radius:6px;padding:4px 10px;min-height:32px;cursor:pointer}
+.rpc button:hover:not(:disabled){background:var(--s)}.rpc button:focus-visible,.rpc summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.rpc button:disabled{opacity:.45;cursor:default}.rpc-fs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.rpc-f[aria-pressed=true]{background:var(--t);color:var(--s);border-color:var(--t)}.rpc-n{opacity:.75;font-variant-numeric:tabular-nums}
+.rpc-l{list-style:none;margin:0;padding:0;border-top:1px solid var(--b)}.rpc-i{border-bottom:1px solid var(--b)}
+.rpc summary{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:8px 2px;cursor:pointer}
+.rpc-t{font-weight:600;font-family:ui-monospace,monospace;overflow-wrap:anywhere}.rpc-r{color:var(--m);flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
+.rpc-k{font-size:12px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid currentColor}
+.rpc-prevented{color:#067647}.rpc-introduced{color:#b42318}.rpc-review{color:#b54708}.rpc-bothWrong{color:#9e165f}.rpc-bothCorrect,.rpc-x{color:var(--m)}
+html[data-theme=dark] .rpc-prevented{color:#75e0a7}html[data-theme=dark] .rpc-introduced{color:#fda29b}html[data-theme=dark] .rpc-review{color:#fec84b}html[data-theme=dark] .rpc-bothWrong{color:#faa7e0}
+.rpc-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 14px;margin:0 2px 8px}
+.rpc-c dt{font-size:12px;color:var(--m)}.rpc-c dd{margin:0;overflow-wrap:anywhere}
+.rpc-a,.rpc-p{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 2px 10px}
+.rpc-p{justify-content:space-between;padding-top:10px;color:var(--m)}.rpc-e{color:var(--m);padding:12px 2px}
+
+.rpb{max-width:40rem;font:14px/1.45 system-ui,sans-serif;color:#1c2330}
+.rpb-title{margin:0 0 .25rem;font-size:1.1rem;font-weight:600}
+.rpb-note{margin:0 0 .75rem;color:#5a6474;font-size:.85rem}
+.rpb-set{border:1px solid #dde2ea;border-radius:8px;padding:.25rem .75rem;margin:0 0 .75rem}
+.rpb-set legend{padding:0 .35rem;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#5a6474}
+.rpb-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.45rem 0;border-bottom:1px solid #eef1f5}
+.rpb-row:last-child{border-bottom:0}
+.rpb-row label{display:flex;flex-direction:column;font-weight:500}
+.rpb-hint{font-size:.78rem;font-weight:400;color:#6b7585}
+.rpb-row input{width:10rem;padding:.35rem .5rem;border:1px solid #c7cfdb;border-radius:6px;font:inherit;text-align:right;background:#fff;color:inherit}
+.rpb-row input:focus-visible,.rpb-btn:focus-visible{outline:2px solid #2f6fde;outline-offset:2px}
+.rpb-btn{padding:.45rem 1.1rem;border:0;border-radius:6px;background:#2453a6;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.rpb-btn:hover{background:#1d468e}
+.rpb-out:not(:empty){margin-top:1rem}
+.rpb-res{border:1px solid #dde2ea;border-radius:8px;padding:.75rem}
+.rpb-sub{margin:0 0 .5rem;font-size:.95rem;font-weight:600}
+.rpb-sub2{margin:.75rem 0 .25rem;font-size:.82rem;font-weight:600;color:#5a6474}
+.rpb-dl{margin:0}
+.rpb-kv{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid #eef1f5}
+.rpb-kv dt{color:#4a5464}
+.rpb-kv dd{margin:0;font-variant-numeric:tabular-nums;font-weight:500}
+.rpb-key dd{font-size:1.05rem;font-weight:700}
+.rpb-list{margin:0;padding-left:1.1rem;font-size:.83rem;color:#4a5464}
+.rpb-list li{margin:.15rem 0}
+@media (max-width:30rem){.rpb-row{flex-direction:column;align-items:stretch}.rpb-row input{width:100%;text-align:left}.rpb-kv{flex-direction:column;gap:0}}
+html[data-theme=dark] .rpb{color:#e3e8f0}
+html[data-theme=dark] .rpb-note,html[data-theme=dark] .rpb-set legend,html[data-theme=dark] .rpb-sub2,html[data-theme=dark] .rpb-hint{color:#9aa5b5}
+html[data-theme=dark] .rpb-set,html[data-theme=dark] .rpb-res{border-color:#323b4a}
+html[data-theme=dark] .rpb-row,html[data-theme=dark] .rpb-kv{border-color:#262e3b}
+html[data-theme=dark] .rpb-row input{background:#141a24;border-color:#3a4456}
+html[data-theme=dark] .rpb-kv dt,html[data-theme=dark] .rpb-list{color:#b3bdcc}
+html[data-theme=dark] .rpb-btn{background:#3b6fd0}
+html[data-theme=dark] .rpb-btn:hover{background:#4a7de0}
+
+#rpStart{margin:1rem 0;padding:1rem;border-inline-start:3px solid #4889d2;overflow-wrap:anywhere}
+#rpStart code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0 1rem;font-size:.9rem;user-select:all}
+#rpStart .rp-attest{display:flex;gap:.6rem;align-items:flex-start;margin:1rem 0;font-size:.95rem;font-weight:500}
+#rpConfirm{width:1.2rem;min-width:1.2rem;height:1.2rem;accent-color:#2769af}
+#rpResult:not(:empty){margin-top:1rem}#rpResult .rp-method{margin-block:1rem}
+#rpResult .rpc details{background:transparent;color:inherit;border:none;padding:.4rem}
+#rpResult .rpc summary{display:flex;flex-wrap:wrap;gap:.7rem;color:inherit}
+#rpResult .rpc-c{display:flex;gap:.8rem;flex-wrap:wrap}#rpResult .rpc-c dd{margin:0}
+#rpResult .rpc-a,#rpResult .rpc-fs,#rpResult .rpc-p{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+#rpResult .rpc-f[aria-pressed=true]{outline:2px solid var(--a)}
+#rpResult .rp,.rpb,.rpc{min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:600px){#rpStart{padding:.6rem}#rpResult .rp-stats,#rpResult .rpb-set{grid-template-columns:1fr}#rpResult .rpc summary{display:grid;grid-template-columns:1fr}}
+
 /* Solutions is available before users pick a workspace. */
 #solutionsToggle{display:inline-flex;align-items:center;gap:7px;min-height:38px;font:650 14px/1.3 var(--sans);border-radius:7px;white-space:nowrap;padding:7px 10px;color:var(--ink)}
 #solutionsToggle svg,.gs svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;flex:none}
@@ -20890,6 +20974,13 @@ function updateNext(){
  if(items.length&&!inspector&&!session&&!studyIds.size&&!personalQuestion){
   const tables=items.filter(f=>/\.(csv|tsv)$/i.test(f.file?.name||''));
   if(tables.length){
+   const replayCount=replayOffer(tables);
+   if(replayCount){
+    panel.replay=workspaceBinding(tables);panel.hidden=false;
+    panel.innerHTML=(result&&['conflicts','sensitive'].includes(key)?nextFinding(result,h,button):'')+
+     '<article class="gn gn-finding"><p class="gn-kicker">GENOME AI Replay · '+replayCount+' matched tickets</p><h2 class="gn-title">Could AI reduce ticket misrouting?</h2><p class="gn-lede">Compare suggested routes with past decisions and independent reviews, entirely in this tab.</p><div class="gn-actions">'+button('dxReplayStart','Test ticket routing in AI Studio','primary')+'</div></article>';
+    return;
+   }
    const review=businessSignals(tables),lead=review.items[0];
    if(lead){
     panel.business=workspaceBinding(tables);
@@ -27138,6 +27229,7 @@ function aiView(s){
  const proofs=new Map(ideas.flatMap(idea=>idea.support).map((p,i)=>[p,i]));
  const pilotAction=(key,label,proof)=>b(proof?'evidence:'+proofs.get(proof):key,label);
  return '<summary>AI use cases &amp; readiness · '+good.length+' of '+rows.length+' candidates · '+h(use[0])+'</summary>'+
+ (idea||s.ids.size?'':replayIntro(s))+
  pilotIdeasView(idea?[idea]:ideas,s.audit,h,pilotAction,idea,s.ids.size>0)+
  (idea?'<p>'+rows.length+' matching files from '+s.files.length+' screened. Duplicate and conflict checks cover the original selection.</p>':'<div class="actions" role="group" aria-label="Intended use">'+Object.entries(aiUses).map(([key,[name]])=>b('use:'+key,h(name),s.mode===key?'primary':'secondary')).join('')+'</div>')+
  '<p>'+h(use[2])+' <strong>'+pct+'% pass the screening checks</strong> <meter min="0" max="'+rows.length+'" value="'+good.length+'">'+pct+'%</meter></p>'+
@@ -31602,6 +31694,179 @@ function compareAssignmentWindows(rows) {
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={compareAssignmentWindows,longestSharedWindow};
 
+// Only frozen intake subjects cross the inference boundary. Outcome records stay with the evaluator.
+function replayTickets(files,restricted){
+ const parse=typeof module!=='undefined'&&module.exports?require('./table-rows.js').tableRows:tableRows;
+ const input=['ticket id','incident id','captured at','initial subject'];
+ const truth=['ticket id','routed at','agent','human route','verified at','verified by','verified route','manual minutes'];
+ const fail=error=>({error});
+ const norm=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+ const valid=s=>s.length>0&&s.length<=120&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(s);
+ const stamp=s=>{
+  if(!/^(?:19|20)\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s))return NaN;
+  const t=Date.parse(s);
+  return Number.isFinite(t)&&new Date(t).toISOString().replace('.000Z','Z')===s?t:NaN;
+ };
+ const intake=new Map(),outcomes=new Map(),kinds=new Set();
+ if(files.length!==2)return fail('Select one intake CSV or TSV and one independent outcomes table.');
+ for(const f of files){
+  const name=f.file?.name??'',text=f.text;
+  if(!/\.[ct]sv$/i.test(name)||f.coverage!=='full'||f.cut||typeof text!=='string'||text.length>600000||
+    f.spans?.length||(f.searchText!=null&&f.searchText!==text)||restricted.has(f.id))
+   return fail('Use complete, unrestricted CSV or TSV exports. Remove sensitive data at the source before replaying.');
+  const it=parse(text,/\.tsv$/i.test(name)?'\t':',',false,true);
+  const head=it.next(),keys=head.value?.cells?.map(norm);
+  if(!keys||new Set(keys).size!==keys.length)return fail('Check both header rows for missing or repeated fields.');
+  const match=names=>keys.length===names.length&&names.every(n=>keys.includes(n));
+  const type=match(input)?'input':match(truth)?'outcome':null;
+  if(!type||kinds.has(type))return fail('Use exactly the two sets of columns below. Leave out notes, resolutions and extra columns.');
+  kinds.add(type);
+  for(;;){
+   const step=it.next();
+   if(step.done){
+    if(step.value!==true)return fail('Check for incomplete quotes or split the exports into matched cohorts of up to 500 tickets.');
+    break;
+   }
+   const row=step.value;
+   if(row.cells.length!==keys.length)return fail('Check the number of columns on '+type+' row '+row.row+'.');
+   const get=k=>row.cells[keys.indexOf(k)].trim(), id=get('ticket id'), key=norm(id);
+   const proof={id:f.id,start:row.starts[0]-(text[row.starts[0]-1]==='"'?1:0),end:row.end};
+   const bad=reason=>fail('Check '+type+' row '+row.row+'. '+reason);
+   if(!valid(id)||(type==='input'?intake:outcomes).has(key))return bad('Each ticket needs one unique ID in each table.');
+   if(type==='input'){
+    const subject=get('initial subject'),incident=norm(get('incident id')),captured=stamp(get('captured at'));
+    if(!valid(incident)||!Number.isFinite(captured)||!subject||subject.length>500||
+     /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(subject)||
+     /\b(?:routed to|assigned to|resolved by|resolution|closed by|final queue|verified route|human route|queue\s*[:=])/i.test(subject))
+      return bad('Provide an incident ID, UTC capture time and original subject only (up to 500 characters).');
+    intake.set(key,{id,incident,subject,captured,input:proof});
+   }else{
+    const at=get('routed at'),verifiedAt=get('verified at'),when=stamp(at),verified=stamp(verifiedAt);
+    const agent=get('agent'),reviewer=get('verified by'),actual=get('verified route'),human=get('human route'),time=get('manual minutes');
+    if(![agent,reviewer,actual,human].every(valid)||norm(agent)===norm(reviewer)||(!(verified>when)||verified>Date.now())||
+       !/^\d{1,5}(?:\.\d{1,2})?$/.test(time)||Number(time)>1440)
+     return bad('Use a separate reviewer, a later verification timestamp, both routes and 0–1440 routing minutes (up to two decimals).');
+    outcomes.set(key,{id,human,actual,at,verifiedAt,when,verified,minutes:Math.round(Number(time)*100),outcome:proof});
+   }
+  }
+ }
+ if(!intake.size||intake.size!==outcomes.size)return fail('Match every original ticket to exactly one reviewed outcome.');
+ const rows=[];
+ for(const [key,x] of intake){
+  const y=outcomes.get(key);
+  if(!y||y.id!==x.id||x.captured>=y.when)return fail('Match IDs exactly and provide a snapshot from strictly before each original routing decision.');
+  rows.push({...x,...y});
+ }
+ rows.sort((a,b)=>a.when-b.when||a.id.localeCompare(b.id,'en'));
+ return {rows};
+}
+
+// Fit a smoothed multinomial naive Bayes classifier on prior verified routes.
+// Per-document terms are binary. No test vocabulary, route list or ticket metadata enters training.
+function replayFit(training){
+ const classes=new Map(),vocab=new Set();
+ for(const {terms,label} of training){
+  let c=classes.get(label);
+  if(!c){c={label,n:0,total:0,freq:new Map()};classes.set(label,c)}
+  c.n++;
+  for(const t of terms){vocab.add(t);c.total++;c.freq.set(t,(c.freq.get(t)||0)+1)}
+ }
+ return terms=>{
+  const known=terms.filter(t=>vocab.has(t));
+  if(known.length<2)return {ai:null,reason:'Fewer than two familiar words'};
+  const ranked=Array.from(classes.values(),c=>{
+   let score=Math.log((c.n+1)/(training.length+classes.size));
+   for(const t of known)score+=Math.log(((c.freq.get(t)||0)+1)/(c.total+vocab.size));
+   return {c,score};
+  }).sort((a,b)=>b.score-a.score);
+  const best=ranked[0];
+  if(!best||best.c.n<2||!ranked[1]||best.score-ranked[1].score<Math.log(3))
+   return {ai:null,reason:'Too little separation or route history'};
+  const termsForRoute=known.filter(t=>best.c.freq.has(t));
+  if(termsForRoute.length<2)return {ai:null,reason:'Weak match to earlier tickets'};
+  return {ai:best.c.label,reason:'Matched earlier subjects on '+termsForRoute.slice(0,4).join(', ')};
+ };
+}
+
+function replayExperiment(rows){
+ const norm=s=>s.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ');
+ const fail=error=>({error});
+ if(rows.length<6)return fail('Insufficient evidence. Provide at least six independently reviewed tickets across multiple routes.');
+ const cutoff=rows[Math.floor(rows.length*.6)].when;
+ // Keep ties on the test side. Never learn an outcome verified at or after the cutoff.
+ const training=[],held=[],omitted=[],seen=new Set(),prior=[],names=new Map();
+ for(const row of rows){
+  const train=row.when<cutoff;
+  const words=norm(row.subject).replace(/\p{N}+/gu,' ').match(/[\p{L}\p{M}]+/gu)||[];
+  const unique=new Set(words),terms=[...unique];
+  const related=seen.has(row.incident)||prior.some(set=>{
+   if(!set.size||Math.min(set.size,unique.size)<.8*Math.max(set.size,unique.size))return false;
+   let same=0;for(const t of unique)if(set.has(t))same++;
+   return same>=.8*(unique.size+set.size-same);
+  });
+  seen.add(row.incident);prior.push(unique);
+  if(related||train&&row.verified>=cutoff){
+   omitted.push({...row,reason:related?'Repeated incident or similar subject':'Verification arrived too late for training'});
+   continue;
+  }
+  if(train){
+   const label=norm(row.actual);
+   if(!names.has(label))names.set(label,row.actual);
+   training.push({terms,label:names.get(label)});
+  }else held.push({row,terms});
+ }
+ if(training.length<4||names.size<2||!held.length)
+  return fail('Improve the underlying data first. After isolating related tickets and late verification, '+training.length+' training tickets, '+names.size+' routes and '+held.length+' test tickets remain. Need at least four training tickets, two routes and one test ticket.');
+ const predict=replayFit(training);
+ const guesses=held.map(x=>predict(x.terms));
+ const cases=held.map(({row},key)=>{
+  const {ai,reason}=guesses[key],ok=ai!=null&&norm(ai)===norm(row.actual),human=norm(row.human)===norm(row.actual);
+  const kind=ai==null?'review':ok?(human?'bothCorrect':'prevented'):(human?'introduced':'bothWrong');
+  return {...row,key,ai,kind,reason};
+ });
+ const count=k=>cases.filter(x=>x.kind===k).length,n=cases.length,review=count('review'),covered=n-review;
+ const prevented=count('prevented'),introduced=count('introduced'),bothWrong=count('bothWrong'),correct=prevented+count('bothCorrect'),human=introduced+count('bothCorrect');
+ let interval=null;
+ if(covered){
+  const z=1.95996398454,p=correct/covered,d=1+z*z/covered,center=(p+z*z/(2*covered))/d;
+  const half=z*Math.sqrt((p*(1-p)+z*z/(4*covered))/covered)/d;
+  interval=[Math.max(0,center-half),Math.min(1,center+half)];
+ }
+ return {cases,omitted,training:training.length,cutoff,n,review,covered,prevented,introduced,bothWrong,correct,human,interval};
+}
+
+function replayDecision(r,estimate){
+ const result=(decision,reason)=>({decision,reason});
+ if(r.n<30||r.covered<20)return result('Insufficient evidence','This test is exploratory. Require at least 30 test tickets and 20 predictions before considering a pilot.');
+ if(r.introduced>r.prevented)return result('Do not invest','More original decisions would have been spoiled than corrected. Keep manual routing.');
+ if(r.covered/r.n<.5||r.interval[0]<.6)return result('Improve the underlying data first','The model covered less than half the tickets or the lower accuracy bound was below 60%. Check coverage by route and gather more varied examples.');
+ if(estimate?.loss)return result('Do not invest','At these costs, the supervised workflow would not recover its running costs. Keep manual routing.');
+ if(!estimate)return result('Insufficient evidence','Add the expected volume, review time and costs to test the investment case.');
+ if(!estimate.positive)return result('Do not invest','This scenario does not return a positive first-year net value. Reconsider if your investment horizon is longer.');
+ if(r.introduced||r.review||r.interval[0]<.85)return result('Proceed with human supervision','Keep every decision with an agent. Investigate errors and abstentions before expanding beyond a supervised test.');
+ return result('Proceed to pilot','The first-year estimate is positive, all tickets were covered and no new errors appeared. Validate on a new period with human review.');
+}
+
+function replayValue(r,inputs){
+ const economics=typeof module!=='undefined'&&module.exports?require('../models/pilot-economics.js').pilotEconomics:pilotEconomics;
+ const {volume,hourly,monthly,setup,review}=inputs;
+ if(!r.covered||!/^\d{1,4}(?:\.\d{1,2})?$/.test(review)||Number(review)>1440)return null;
+ const time=r.cases.reduce((sum,c)=>sum+(c.ai==null?0:c.minutes-Math.round(Number(review)*100)),0);
+ const p=economics({tasks:r.n,quality:r.prevented-r.introduced,minutes:time/100},volume,hourly,monthly,setup);
+ if(!p)return null;
+ const cents=s=>BigInt(s.split('.')[0]+(s.split('.')[1]||'').padEnd(2,'0'));
+ const usd=typeof pilotUSD==='function'?pilotUSD:n=>(n<0n?'−':'')+'$'+((n<0n?-n:n)/100n).toLocaleString('en-US')+'.'+String((n<0n?-n:n)%100n).padStart(2,'0');
+ const round=(a,b)=>a<0n?-round(-a,b):(a+b/2n)/b;
+ const den=BigInt(r.n)*6000n,annual=BigInt(time)*BigInt(volume)*12n;
+ const cost=cents(monthly)*12n,initial=cents(setup),net=annual*cents(hourly)-cost*den;
+ const first=net-initial*den;
+ return {evaluated:r.n,hours:(Number(round(annual*10n,den))/10).toLocaleString('en-US',{maximumFractionDigits:1}),
+  checked:Number(volume)*r.covered/r.n,first:usd(round(first,den)),recurring:usd(round(net,den)),totalCost:usd(cost+initial),
+  payback:p.qualityWorse?'Withheld · more errors':p.payback==null?'No positive monthly return':p.payback+(p.payback===1n?' month':' months'),
+  positive:first>0n,loss:p.direction<=0,qualityWorse:p.qualityWorse};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={replayTickets,replayExperiment,replayFit,replayDecision,replayValue};
+
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
   const nf = n => n.toLocaleString('en-US');
@@ -32083,6 +32348,199 @@ ${task ? `<span class="wo-task">${t(task)}</span>` : ''}
 <p class="wo-sum"><span class="wo-key" aria-hidden="true"></span> Shared dates · <span>${dates({ start:p.os,end:p.oe })}</span></p></div>`;
   return html;
 }
+
+function replaySummary(r,esc){
+const N=x=>Number.isFinite(+x)?+x:0,e=x=>esc(String(x??'')),f=x=>N(x).toLocaleString();
+const n=N(r.n),c=N(r.covered),k=N(r.correct),h=N(r.human),p=N(r.prevented),i=N(r.introduced),b=N(r.bothWrong),v=N(r.review);
+const fr=(a,d)=>d>0?a/d:null,pct=x=>x==null?'—':(Math.round(x*1000)/10)+'%',w=x=>x==null?0:Math.max(0,Math.min(100,x*100));
+const ai=fr(k,c),hu=fr(h,c),cov=fr(c,n);
+const iv=Array.isArray(r.interval)&&r.interval.length===2&&r.interval.every(Number.isFinite)?r.interval:null;
+const d=ai!=null&&hu!=null?Math.round((ai-hu)*1000)/10:null;
+const cmp=c===0?'No predictions were made on held-out cases, so accuracy cannot be compared.':d>0?`AI was ${d} points more accurate than the original decisions on the same ${f(c)} cases.`:d<0?`AI was ${-d} points less accurate than the original decisions on the same ${f(c)} cases.`:`AI and the original decisions were equally accurate on the same ${f(c)} cases.`;
+const ci=iv?`<span class="rp-ci" style="left:${w(iv[0])}%;width:${w(iv[1])-w(iv[0])}%"></span>`:'';
+const row=(l,x,m,extra='')=>`<div class="rp-row"><span class="rp-lbl">${l}</span><span class="rp-track" aria-hidden="true"><span class="rp-bar rp-${m}" style="width:${w(x)}%"></span>${extra}</span><span class="rp-val">${pct(x)}</span></div>`;
+const ivText=iv?`95% Wilson interval for AI accuracy: ${pct(iv[0])} to ${pct(iv[1])}, based on ${f(c)} covered cases.`:'No confidence interval is available for these results.';
+return `<section class="rp" aria-label="AI replay summary">
+<div class="rp-rec"><span class="rp-k">Recommendation</span><p class="rp-dec">${e(r.decision)||'—'}</p>${r.reason?`<p class="rp-why">${e(r.reason)}</p>`:''}</div>
+<figure class="rp-chart"><figcaption><span class="rp-k">Accuracy on covered cases</span><span class="rp-sr">AI ${pct(ai)}, original decisions ${pct(hu)}. ${iv?'AI interval '+pct(iv[0])+' to '+pct(iv[1])+'.':''}</span></figcaption>
+${row('AI',ai,'ai',ci)}${row('Original',hu,'hu')}
+<p class="rp-cmp">${cmp}</p></figure>
+<dl class="rp-stats">
+<div><dt>Coverage</dt><dd>${pct(cov)}<small>${f(c)} of ${f(n)} held-out cases predicted</small></dd></div>
+<div><dt>Sent to review</dt><dd>${f(v)}<small>AI deferred</small></dd></div>
+<div><dt>Training cases</dt><dd>${f(r.training)}<small>not used in scoring</small></dd></div>
+</dl>
+<div class="rp-unc"><span class="rp-k">Uncertainty</span><p>${ivText}</p></div>
+<div class="rp-trade"><span class="rp-k">Tradeoffs on covered cases</span>
+<ul><li><b class="rp-t-p">${f(p)}</b> potential corrections · original wrong, AI right</li>
+<li><b class="rp-t-i">${f(i)}</b> new errors · original right, AI wrong</li>
+<li><b>${f(b)}</b> both wrong</li></ul>
+<p>Net change of ${p-i>0?'+':''}${f(p-i)} correct decisions.</p></div>
+</section>`;
+}
+
+function replayCases(rows,filter,page,esc){
+const K={all:'All',prevented:'Potential corrections',introduced:'New errors',review:'Review',bothWrong:'Both wrong',bothCorrect:'Both correct'};
+const list=Array.isArray(rows)?rows:[];
+const f=Object.prototype.hasOwnProperty.call(K,filter)?filter:'all';
+const sel=f==='all'?list:list.filter(r=>r&&r.kind===f);
+const pages=Math.max(1,Math.ceil(sel.length/5));
+const p=Math.min(pages-1,Math.max(0,Math.floor(Number(page))||0));
+const view=sel.slice(p*5,p*5+5);
+const e=v=>esc(v==null?'':String(v));
+const dt=v=>{const d=new Date(v);return isNaN(d)?'Unknown':d.toISOString().replace('T',' ').slice(0,16)+' UTC'};
+const cnt=k=>k==='all'?list.length:list.filter(r=>r&&r.kind===k).length;
+const tabs=Object.keys(K).map(k=>`<button type="button" class="rpc-f" data-own="rpFilter:${k}" aria-pressed="${k===f}">${K[k]} <span class="rpc-n">${cnt(k)}</span></button>`).join('');
+const items=view.map(r=>{
+const key=Number.isInteger(r.key)?r.key:0;
+const ai=r.ai==null?'<em>Abstained</em>':e(r.ai);
+const kd=K[r.kind]||'Unknown';
+return `<li class="rpc-i"><details><summary><span class="rpc-k rpc-${Object.prototype.hasOwnProperty.call(K,r.kind)?r.kind:'x'}">${e(kd)}</span><span class="rpc-t">${e(r.id)}</span><span class="rpc-r">${e(r.reason)}</span></summary>
+<dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
+<div class="rpc-a"><button type="button" data-own="rpInput:${key}">View input evidence</button><button type="button" data-own="rpOutcome:${key}">View outcome evidence</button></div></details></li>`}).join('');
+const html=`<section class="rpc" aria-label="Replay cases"><div class="rpc-fs" role="group" aria-label="Filter cases">${tabs}</div>
+${view.length?`<ul class="rpc-l">${items}</ul>`:'<p class="rpc-e">No cases match this filter.</p>'}
+<nav class="rpc-p" aria-label="Case pages"><button type="button" data-own="rpPage:${p-1}"${p<=0?' disabled':''}>Previous</button><span aria-live="polite">Page ${p+1} of ${pages} · ${sel.length} cases</span><button type="button" data-own="rpPage:${p+1}"${p>=pages-1?' disabled':''}>Next</button></nav></section>`;
+return html;
+}
+function replayBudget(esc) {
+  const f = (id, label, hint, step, min) =>
+    `<div class="rpb-row"><label for="rp-${id}">${esc(label)}<span class="rpb-hint">${esc(hint)}</span></label>` +
+    `<input id="rp-${id}" name="${id}" type="number" inputmode="decimal" step="${step}" min="${min}" required aria-describedby="rpBudgetNote"></div>`;
+  return `<form id="rpBudget" class="rpb">
+<h3 class="rpb-title">Financial scenario</h3>
+<p id="rpBudgetNote" class="rpb-note">Enter every value explicitly.  Use positive whole tickets, and other values of 0 or more with up to 2 decimals.</p>
+<fieldset class="rpb-set"><legend>Volume and costs</legend>
+${f("volume", "Eligible tickets per month", "Positive whole number", "1", "1")}
+${f("hourly", "Labor cost", "USD per hour", "0.01", "0")}
+${f("setup", "Implementation", "One-time USD", "0.01", "0")}
+${f("monthly", "Operations", "USD per month", "0.01", "0")}
+${f("review", "Human check", "Minutes per prediction", "0.01", "0")}
+</fieldset>
+<button type="submit" class="rpb-btn">Calculate</button>
+<div id="rpEstimate" class="rpb-out" aria-live="polite" aria-atomic="true"></div>
+</form>`;
+}
+
+function replayEstimate(x, esc) {
+  const row = (k, v, strong) =>
+    `<div class="rpb-kv${strong ? " rpb-key" : ""}"><dt>${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`;
+  const n = (v) => (Number.isFinite(v) ? Math.round(v).toLocaleString() : "—");
+  return `<section class="rpb-res" aria-labelledby="rpResTitle">
+<h4 id="rpResTitle" class="rpb-sub">Estimate based on ${esc(n(x.evaluated))} replayed tickets</h4>
+<dl class="rpb-dl">
+${row("Net staff hours per year", x.hours, true)}
+${row("First-year net", x.first, true)}
+${row("Subsequent annual net", x.recurring)}
+${row("Payback", x.payback)}
+${row("Setup and first-year operations", x.totalCost)}
+${row("Human checks per month (est.)", n(x.checked))}
+</dl>
+<h5 class="rpb-sub2">How to read this</h5>
+<ul class="rpb-list">
+<li>Every predicted route still requires a human check, and that review time is subtracted.</li>
+<li>Uncertain tickets stay manual. Assume the original handling time.</li>
+<li>No credit is given for errors prevented or for quality gains.</li>
+<li>Time saved is capacity. Cash savings depend on actual staffing changes.</li>
+</ul>
+</section>`;
+}
+
+
+function replayOffer(files){
+ if(!dateIndex||files.length!==2||!files.every(f=>/\.[ct]sv$/i.test(f.file?.name||'')))return null;
+ const parsed=replayTickets(files,aiRestrictedIds(files));
+ return parsed.rows?.length||null;
+}
+
+function replayIntro(s){
+ const count=replayOffer(s.files);
+ return '<details class="rp-intro" id="rpStart"'+(count?' open':'')+'><summary>GENOME AI Replay · IT ticket routing'+(count?' · '+count+' tickets':'')+'</summary>'+
+  '<p>Could a routing assistant send fewer tickets to the wrong team? Test it on past decisions before you invest.</p>'+
+  '<details'+(count?'':' open')+'><summary>Prepare two historical exports</summary>'+
+  '<p>In Explorer, select only these two complete CSV or TSV files. Use the same ticket IDs. Provide one row per ticket, up to 500. Use pseudonyms for staff and one incident ID for all related copies.</p>'+
+  '<strong>Original intake</strong><code>Ticket ID,Incident ID,Captured At,Initial Subject</code>'+
+  '<strong>Independent outcomes</strong><code>Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes</code>'+
+  '<p>Use UTC times like 2025-06-14T16:04:00Z. Capture before routing, verify later with a different reviewer. Record routing time only. Leave out personal data and later edits.</p></details>'+
+  '<p>A local text classifier learns from earlier verified decisions and sees only the original subject for each test. Nothing is routed or uploaded.</p>'+
+  '<label class="rp-attest"><input id="rpConfirm" type="checkbox"> I checked that subjects are original, related tickets share an incident ID and outcomes were independently reviewed.</label>'+
+  '<button type="button" class="primary" data-own="rpRun:local">Test against my historical data</button>'+
+  '<div id="rpResult" role="region" aria-label="Replay report" tabindex="-1"></div></details>';
+}
+function replayScope(){
+ const s=aiReview,root=one('dxAiStudio'),box=one('dxSelection');
+ if(!active()||!studyOpen||session||inspector||!s||!root?.open||!one('rpStart')?.open||!box||box.hidden||
+   !box.contains(root)||!root.contains(one('rpStart'))||root.dataset.ai!==String(s.gen)||
+   !aiSame(s,studyFiles())||studyIds.size!==s.files.length)return null;
+ return s;
+}
+function replayCurrent(){
+ const s=replayScope(),run=one('rpResult')?.run;
+ if(!run||s!==run.owner||!one('rpConfirm')?.checked||aiRestrictedIds(s.files).size)return null;
+ return run;
+}
+function replayEvaluation(run,estimate){
+ const r=run.result;
+ one('rpMetrics').innerHTML=replaySummary({...r,...replayDecision(r,estimate)},h);
+}
+function replayRows(run,filter,page){
+ run.filter=filter;
+ const box=one('rpCases');
+ box.innerHTML=replayCases(run.result.cases,filter,page,h);
+ box.focus({preventScroll:true});
+}
+function replayClick(action){
+ const s=replayScope(),out=one('rpResult');
+ if(!s||!out||!/^rp(?:Run|Filter|Page|Input|Outcome|Skip):[A-Za-z0-9]+$/.test(action))return;
+ const [op,value]=action.split(':');
+ const control=one('rpStart').querySelector('[data-own="'+action+'"]');
+ if(!control||control.disabled)return;
+ if(action==='rpRun:local'){
+  out.run=null;
+  const stop=message=>{out.textContent=message;out.focus()};
+  if(!one('rpConfirm').checked)return stop('Check the source and review confirmation before running the test.');
+  const parsed=replayTickets(s.files,aiRestrictedIds(s.files));
+  if(parsed.error)return stop(parsed.error);
+  const r=replayExperiment(parsed.rows);
+  if(r.error)return stop(r.error);
+  const run=out.run={owner:s,result:r,filter:'all'};
+  out.innerHTML='<div id="rpMetrics"></div>'+
+    '<details class="rp-method"><summary>How we tested · '+r.omitted.length+' excluded of '+parsed.rows.length+'</summary>'+
+    '<p>Split by routing time at '+h(new Date(r.cutoff).toISOString())+' (about 60% earlier). Only labels verified before the split train the local Naive Bayes classifier. It uses subject words, with a minimum of two known matches, two earlier examples in the winning queue and a 3:1 score ratio over the next queue.</p>'+
+    '<p>We exclude repeated incidents and subjects with at least 80% word-set overlap after removing numbers. Different wording can hide related cases. We rely on the supplied timestamps, reviewer identities and verified routes. The interval assumes independent cases and does not predict future performance.</p>'+
+    '<p>These are historical comparisons. They cannot prove what an agent would have done with assistance. The pilot screen requires 30 test cases, 20 predictions, half the cases covered and a 60% lower accuracy bound. Any new errors, abstentions or lower bound under 85% require supervision.</p>'+
+    (r.omitted.length?'<ul>'+r.omitted.map((x,i)=>'<li>'+button('rpSkip:'+i,h(x.id),'link')+' · '+h(x.reason)+'</li>').join('')+'</ul>':'')+'</details>'+
+    (r.covered?replayBudget(h):'')+'<h3>Review individual decisions</h3><div id="rpCases" tabindex="-1"></div>';
+  replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
+ }
+ const run=replayCurrent();if(!run)return;
+ if(op==='rpFilter'||op==='rpPage'){
+  replayRows(run,op==='rpFilter'?value:run.filter,op==='rpPage'?Number(value):0);
+  one('rpCases').scrollIntoView({block:'nearest'});return;
+ }
+ const row=(op==='rpSkip'?run.result.omitted:run.result.cases)[Number(value)];
+ if(!row)return;
+ const ref=op==='rpOutcome'||op==='rpSkip'&&row.reason.startsWith('Verification')?row.outcome:row.input;
+ const f=s.files.find(x=>x.id===ref.id);
+ if(f&&ref.start>=0&&ref.end<=f.text.length&&ref.start<ref.end)openFile(f,ref,undefined,new Set(s.files.map(x=>x.id)));
+}
+document.addEventListener('submit',event=>{
+ if(event.target.id!=='rpBudget')return;
+ event.preventDefault();
+ const run=replayCurrent();if(!run||event.target!==one('rpBudget'))return;
+ const x=replayValue(run.result,Object.fromEntries(new FormData(event.target)));
+ const out=one('rpEstimate');
+ out.innerHTML=x?replayEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter whole monthly volume, review time up to 1,440 minutes and nonnegative USD values with up to two decimal places.';
+ replayEvaluation(run,x);
+});
+document.addEventListener('input',event=>{
+ if(event.target.id==='rpConfirm'){
+  const el=one('rpResult');if(el){el.run=null;el.textContent=''}
+ }else if(event.target.form?.id==='rpBudget'){
+  const run=replayCurrent();if(!run)return;
+  one('rpEstimate').textContent='';replayEvaluation(run,null);
+ }
+});
 
 function billingBucket(item){
  return ['billing','overbilled','cost'].includes(item.check)?item.check:'unresolved';
@@ -37211,6 +37669,15 @@ function directoryAction(what,key,x,action=''){
  if(what==='dxStudy'&&!session&&studyOpen&&one('dxSelection')?.hasAttribute('data-collapsed')){
   collapseStudy(false);directoryFocus(one('dxSelection').querySelector('.dx-study'));return;
  }
+ if(what==='dxReplayStart'){
+  const tables=items.filter(f=>/\.[ct]sv$/i.test(f.file?.name||''));
+  if(session||inspector||studyIds.size||personalQuestion||!sameWorkspaceFiles(one('nextAction')?.replay,tables)||
+     !tables.every(f=>model.parentByFile.has(f.id))||!replayOffer(tables)){updateNext();return}
+  personalSection('explore');
+  for(const f of tables)studyIds.add(f.id);
+  reviewOffset=0;reviewTerm='';studyOpen=true;collapseStudy(false);
+  studyControls();updateNext();click('dxPilot');return;
+ }
  if(what==='dxPilot'){
   if(session||!studyIds.size||studyFiles().length!==studyIds.size)return;
   if(!studyOpen){studyOpen=true;studyControls();collapseStudy(true)}
@@ -37844,6 +38311,7 @@ function click(action){
  if(action==='retryPreviews')return retrySelectedPreviews();
  if(action==='retryDiscovery'||action==='stopDiscovery')return discoveryCommand(action);
  if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close|Linked)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse):/.test(action))return preflightClick(action);
+ if(typeof action==='string'&&action.startsWith('rp'))return replayClick(action);
  if(typeof action==='string'&&action.startsWith('aiStudio:'))return aiStudioClick(action);
  if(typeof action==='string'&&action.startsWith('bizImpact:'))return bizImpactClick(action);
  if(typeof action==='string'&&action.startsWith('bizBrief:'))return businessBriefClick(action);
@@ -42860,7 +43328,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'storage-context-147';
+  const expectedRelease = 'ai-replay-149';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

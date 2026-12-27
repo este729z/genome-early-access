@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'storage-context-147';
+const RELEASE = 'ai-replay-149';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

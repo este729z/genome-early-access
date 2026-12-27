@@ -249,6 +249,23 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 
 ### Estimate future capacity
 
+### GENOME AI Replay for ticket routing
+
+**Could AI help route IT tickets?** Open two historical exports in **My workspace**. Select **Test ticket routing in AI Studio**, check the source confirmation and choose **Test against my historical data**. GENOME trains a local classifier on earlier verified examples. Compare its decisions with actual human routes, inspect original rows and enter your own costs. This is a retrospective test, with no live routing or external inference.
+
+Use a complete, authorized pair of CSV or TSV exports with the exact columns below, in any order. Leave out extra fields, later notes and personal information. For larger collections choose a representative, time-bounded cohort before exporting. Replay accepts up to 500 matched tickets, subject to browser preview limits. Partial, masked or flagged tables are ineligible.
+
+- **Intake** — `Ticket ID,Incident ID,Captured At,Initial Subject`
+- **Outcomes** — `Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes`
+
+Use UTC timestamps such as `2025-06-14T16:04:00Z`. Capture the original subject strictly before routing. For a standalone ticket use its ticket ID as the incident ID. Give all related copies the same incident ID. Use distinct pseudonymous IDs for the original agent and the independent reviewer. Verification must follow routing. Measure only time spent routing, in minutes. GENOME checks the recorded fields. You must verify export provenance, subject history and reviewer independence.
+
+If other files are open, select only these two in **Explorer** and choose **Explore AI uses**. Open **GENOME AI Replay**. The split uses routing time near the 60% mark, keeping tied times together. The local Naive Bayes model trains on original subject words and routes verified before the split. For each test it sees only the original subject words. Repeated incidents and subjects with at least 80% word-set overlap are removed after the first occurrence. Different wording or an incorrect incident ID can hide related cases.
+
+**Interpret the comparison.** Accuracy compares the same predicted cases with verified routes. Coverage includes deferred cases in the denominator. A correction is a correct suggestion where the original decision was wrong. A new error is the reverse. Inspect each with **View input evidence** and **View outcome evidence**. The 95% interval describes uncertainty in accuracy among predictions under an independence assumption. It does not prove a significant improvement.
+
+**Estimate value.** Enter expected monthly volume for comparable eligible cases, hourly labor cost, setup and operating costs in USD, and time to review each suggested route. Uncertain cases retain the original workload. The annual estimate scales net routing minutes across the tested cohort to twelve months and subtracts operations and first-year setup. Payback uses positive monthly net value rounded up to whole months. Estimates exclude unpriced consequences of routing errors. Validate with a supervised prospective pilot before relying on projected savings. No staffing changes or cash savings are assumed.
+
 **Which projects grew most?** Select 2–12 complete CSV or TSV storage reports in Explorer. Choose **Investigate selection → Growth by business area** and check the export order. Select a project, department or other reported group to open the files and original byte counts behind its net change.
 
 Use the same location, filters, full paths and logical byte counts in every report. Include a common column such as Project, Project ID, Team, Department, Application, Business Unit, Workload, Cost Center or Owner. In **Ask selection**, try `Which projects grew most in folder "Engineering" in bucket "NAS"?` or `Show storage growth by department`. The folder and bucket match exactly, including case.
