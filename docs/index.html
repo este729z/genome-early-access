@@ -9006,6 +9006,9 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .mc242 .mc242-b i{display:block;height:100%;background:var(--teal)}
 @media (prefers-reduced-motion:reduce){.mc242 button.mc242-i{transition:none}}
 
+.byte244{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.75rem;font:14px/1.4 system-ui,sans-serif}.byte244 h3{margin:0 0 .25rem;font-size:1rem}.byte244 p{margin:0 0 .5rem;color:var(--muted)}.byte244 div{display:flex;flex-wrap:wrap;gap:.5rem}.byte244 button{font:inherit;padding:.35rem .8rem;border-radius:4px;border:1px solid var(--teal);cursor:pointer;background:var(--ink);color:var(--surface)}.byte244 [data-own=cancelBytes]{background:none;color:var(--ink);border-color:var(--line)}.byte244 button:disabled{opacity:.5;cursor:default}.byte244 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.byte244 #byteStatus{margin:.5rem 0 0;color:var(--ink);font-variant-numeric:tabular-nums}
+.byte244 button[hidden]{display:none}.byte244{margin-block:.75rem}
+
 .gdelta-head {
   box-sizing: border-box;
   background: #102735;
@@ -23874,7 +23877,7 @@ function compareRelativePaths(lists,roots,names,parts){
    return {title:key,reason:describe(left,0)+' · '+describe(right,1),hits:left.concat(right).map(f=>({id:f.id,start:0,end:0}))};
   });
   parts.push({label,title:label+' · '+rows.length+(rows.length===1?' path':' paths'),rows,next:kind==='ambiguous'?'Multiple entries share a path. Review each file before matching.':kind==='equal'?'Matching sizes do not establish identical content.':'Exact relative paths within the selected files. Missing entries do not prove deletion.'});
-  return {label,part,count:rows.length};
+  return {label,part,count:rows.length,kind};
  });
 }
 function storagePairResponse(request,files){
@@ -23941,7 +23944,7 @@ function storagePairResponse(request,files){
   if(!candidates.some(g=>g.count))parts[active].title=request.paths==='sizes'?'No measured size differences':request.paths==='unique'?'No unambiguous one-sided paths':'All relative paths match in size';
   if(paths[4].count||paths[5].count)note+=' Review unknown sizes and ambiguous paths separately.';
  }
- return {...parts[active],parts,activeMetric:active,comparison:{headline,note,sides,drivers,paths}};
+ return {...parts[active],parts,activeMetric:active,comparison:{headline,note,sides,drivers,paths,equalPairs:paths?.[3].count||0}};
 }
 
 function metricQuestion(text){
@@ -24064,6 +24067,13 @@ function fileConditionForm(){
 }
 
 
+
+function contentCheckView(total,stats){
+const n=v=>Math.max(0,Math.floor(Number(v))||0),t=n(total),s=stats||null,run=!!s&&n(s.remaining)>0;
+const msg=s?`${n(s.same)} same · ${n(s.different)} different · ${n(s.failed)} failed · ${n(s.remaining)} remaining`:`${t} equal-size pair${t===1?'':'s'} ready to verify.`;
+return `<section class="byte244" aria-labelledby="b244h"><h3 id="b244h">Verify contents</h3><p>Reads both files of each pair locally and stops at the first differing byte. Files stay on this device. Results cover the selected copies only.</p><div><button type="button" data-own="compareBytes"${run||!t?' disabled':''}>${s?"Check again":"Compare bytes"}</button><button type="button" data-own="cancelBytes"${run?'':' hidden'}>Cancel</button></div><p id="byteStatus" role="status" aria-live="polite">${msg}</p></section>`;
+}
+
 function pathBreakdown(groups, active, esc) {
   const list = Array.isArray(groups) ? groups : [];
   const num = g => Math.max(0, Math.floor(+g.count || 0));
@@ -24112,6 +24122,7 @@ function metricComparisonView(c, active, esc) {
   return `<section class="mc238" aria-label="${e(c && c.headline || 'Comparison')}">
     <div class="mc238-hd"><h3 class="mc238-h">${e(c && c.headline)}</h3>${c && c.note ? `<p class="mc238-n">${e(c.note)}</p>` : ''}</div>
     <div class="mc238-sides">${sideRows}</div>
+    ${c.equalPairs?contentCheckView(c.equalPairs,c.check):""}
     ${c.paths?pathBreakdown(c.paths,active,esc):""}
     ${drivers.length ? `<div class="mc238-dw"><h4 class="mc238-dt">What explains the difference</h4><ol class="mc238-dlist">${driverRows}</ol></div>` : ''}
   </section>`;
@@ -48658,7 +48669,176 @@ function liveDiscovery(row){
    (f.searchText==null||f.searchText===f.text)&&p.start>=0&&p.start<p.end&&p.end<=f.text.length;
  });
 }
+
+// verifyPairs.js
+class VerificationCanceled extends Error {
+  constructor() {
+    super("Verification canceled");
+    this.name = "VerificationCanceled";
+  }
+}
+
+/**
+ * Sequentially verify file pairs.
+ * @param {{left: File, right: File}[]} pairs
+ * @param {(left: File, right: File, guard: () => void, onDifference: (offset: number) => void) => Promise<boolean>} compare
+ * @param {() => boolean} active  false once canceled/revoked
+ * @param {(done: number, total: number) => void} [progress]
+ * @param {{intervalMs?: number, now?: () => number}} [options]
+ * @returns {Promise<{status: "same"|"different"|"failed", first: number|null}[] | null>}
+ */
+async function verifyPairs(pairs, compare, active, progress, options = {}) {
+  if (!Array.isArray(pairs)) throw new TypeError("pairs must be an array");
+  if (typeof compare !== "function") throw new TypeError("compare must be a function");
+  if (typeof active !== "function") throw new TypeError("active must be a function");
+
+  const intervalMs = Number.isFinite(options.intervalMs) ? Math.max(0, options.intervalMs) : 100;
+  const now = typeof options.now === "function" ? options.now : () => Date.now();
+  const total = pairs.length;
+  const results = [];
+  let finished = false;
+  let lastEmit = -Infinity;
+  let lastDone = -1;
+
+  const isActive = () => {
+    try {
+      return !finished && active() === true;
+    } catch {
+      return false;
+    }
+  };
+
+  const guard = () => {
+    if (!isActive()) throw new VerificationCanceled();
+  };
+
+  const report = (done, force) => {
+    if (typeof progress !== "function" || done === lastDone || !isActive()) return;
+    const t = now();
+    if (!force && t - lastEmit < intervalMs) return;
+    lastEmit = t;
+    lastDone = done;
+    try {
+      progress(done, total);
+    } catch {
+      // progress consumer errors must not affect verification
+    }
+  };
+
+  const cancel = () => {
+    finished = true;
+    return null;
+  };
+
+  if (!isActive()) return cancel();
+  report(0, true);
+
+  for (let i = 0; i < total; i++) {
+    if (!isActive()) return cancel();
+
+    const pair = pairs[i];
+    let first = null;
+    let settled = false;
+
+    const onDifference = (offset) => {
+      if (settled || finished) return; // ignore stale callbacks
+      if (!Number.isSafeInteger(offset) || offset < 0) return;
+      if (first === null || offset < first) first = offset;
+    };
+
+    let entry;
+    try {
+      if (!pair || pair.left == null || pair.right == null) {
+        throw new TypeError(`pair ${i} is missing left/right`);
+      }
+      const same = await compare(pair.left, pair.right, guard, onDifference);
+      settled = true;
+      if (!isActive()) return cancel();
+      entry = same === true && first === null
+        ? { status: "same", first: null }
+        : same === false && first !== null ? { status: "different", first } : { status: "failed", first: null };
+    } catch (err) {
+      settled = true;
+      if (err instanceof VerificationCanceled || !isActive()) return cancel();
+      entry = { status: "failed", first: null };
+    }
+
+    results.push(entry);
+    report(i + 1, i + 1 === total);
+  }
+
+  if (!isActive()) return cancel();
+  finished = true;
+  return results;
+}
+
+let askByteRun=null;
+async function checkAskBytes(){
+ const answer=answered,prior=previousScope,box=one('byteStatus'),c=answer?.comparison;
+ if(!box||!c?.equalPairs||answer.kind!=='size'||session||answer.events!==events||
+    answer.question!==personalQuestion||!liveAnswerScope(answer,items,prior))return;
+ const start=one('localAnswer').querySelector('[data-own="compareBytes"]'),stop=one('localAnswer').querySelector('[data-own="cancelBytes"]');
+ if(!start||start.disabled||!stop)return;
+ const source=c.originalPaths||c.paths;
+ const paired=answer.parts[source[3].part].rows;
+ const files=new Map(answer.sourceSet.map(f=>[f.id,f.file]));
+ const pairs=paired.map(row=>({left:files.get(row.hits[0].id),right:files.get(row.hits[1].id)}));
+ const run={box,start,stop};
+ askByteRun=run;
+ const current=()=>askByteRun===run&&active()&&!session&&answered===answer&&answer.events===events&&
+   personalQuestion===answer.question&&previousScope===prior&&box.isConnected&&one('byteStatus')===box;
+ start.disabled=true;stop.hidden=false;stop.focus({preventScroll:true});
+ try{
+  const results=await verifyPairs(pairs,async(a,b,guard,difference)=>{
+   if(!Number.isSafeInteger(a.size)||a.size!==b.size||a.size<0)throw Error('Unavailable pair');
+   if(!a.size){
+    guard();
+    const sizes=await Promise.all([a,b].map(f=>f.arrayBuffer()));
+    guard();
+    if(sizes.some(buf=>buf.byteLength!==0))throw Error('File changed');
+    return true;
+   }
+   return equal(a,b,null,null,guard,null,difference);
+  },current,(done,total)=>{box.textContent='Checked '+done+' of '+total+' pairs…'});
+  if(!results||!current()||!liveAnswerScope(answer,items,prior))return;
+  const parts=answer.parts.slice(0,source[5].part+1);
+  const check={same:0,different:0,failed:0,remaining:0};
+  const groups={same:[],different:[],failed:[]};
+  results.forEach(({status,first},i)=>{
+   check[status]++;
+   const detail=status==='same'?'All bytes match':status==='failed'?'Could not read both copies':'First difference at byte '+(first+1).toLocaleString('en-US')+' (counting from 1)';
+   groups[status].push({...paired[i],reason:detail+' · '+paired[i].reason});
+  });
+  const paths=source.filter(g=>g.kind!=='equal');
+  for(const [kind,label,next] of [
+   ['different','Different contents','The files have the same size but different bytes. Open both copies to review.'],
+   ['same','Identical contents','All bytes matched. File permissions, timestamps and ownership were not checked.'],
+   ['failed','Could not verify','Check access and reselect the folders if the files changed.']
+  ]){
+   const rows=groups[kind],part=parts.length;
+   paths.push({kind,label,count:rows.length,part});
+   parts.push({rows,title:label+' · '+rows.length+(rows.length===1?' path':' paths'),label,next});
+  }
+  const index=paths.find(g=>g.count&&g.kind==='different'&&g.part>source[5].part)?.part??
+    paths.find(g=>g.count&&g.kind==='failed')?.part??paths.find(g=>g.kind==='same').part;
+  answered={...answer,...parts[index],activeMetric:index,parts,comparison:{...c,check,paths,originalPaths:source}};
+  answerPage=0;showPersonalAsk();
+  one('localAnswer')?.querySelector('.mc242 [aria-pressed=true]')?.focus({preventScroll:true});
+ }finally{
+  if(askByteRun===run){askByteRun=null;start.disabled=false;stop.hidden=true;
+   if(box.isConnected)box.textContent='Comparison stopped. Check your selection before retrying.';}
+ }
+}
 function click(action){
+ if(action==='compareBytes')return checkAskBytes();
+ if(action==='cancelBytes'){
+  const run=askByteRun;
+  if(run&&run.box===one('byteStatus')){
+   askByteRun=null;run.start.disabled=false;run.stop.hidden=true;
+   run.box.textContent='Canceled. No new results were saved.';run.start.focus({preventScroll:true});
+  }
+  return;
+ }
  if(typeof action==='string'&&action.startsWith('launch'))return launchReplayAction(action);
  if(action==='practiceTrial'||action==='practiceHelp')return showReplayWelcome(action);
  if(action.startsWith("varianceId:")||action.startsWith("varianceSet:")||action.startsWith("varianceCell:"))return selectVariance(action);
@@ -49060,7 +49240,7 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
  }
  if(what==='metricPart'){
   if(session||answered?.kind!=='size'||answered.events!==events||answered.question!==personalQuestion||
-     !/^metricPart:(?:[0-9]|1[0-9])$/.test(action)||!liveAnswerScope(answered,items,previousScope))return;
+     !/^metricPart:(?:[0-9]|1[0-9]|2[0-2])$/.test(action)||!liveAnswerScope(answered,items,previousScope))return;
   const part=answered.parts?.[Number(n)];
   if(!part)return;
   answered={...answered,...part,activeMetric:Number(n)};
@@ -54279,7 +54459,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-paths-242';
+  const expectedRelease = 'ask-content-244';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

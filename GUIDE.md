@@ -109,6 +109,8 @@ Ask **What does “Supplier license termination” require?** using an exact phr
 
 **Check two folder trees.** Ask “Which files differ between ‘Design’ and ‘Finance’?” Substitute two folder names or full paths from your selection. Choose a group to open the underlying files. GENOME compares exact, case-sensitive paths relative to each folder. Equal byte counts cannot confirm equal contents. An entry on one side alone may reflect incomplete selection.
 
+**Verify matching files.** For equal-size pairs, choose **Compare bytes**. GENOME reads both selected copies locally in chunks and stops at the first mismatch in each pair. Inspect **Different contents** for the byte position or **Identical contents** for full matches. Read errors stay separate. Cancel stops the check. This verifies file contents only, excluding permissions and other metadata.
+
 **Ask about your files.** In My workspace, ask “What is the smallest file?”, “What are my 3 largest PDFs?” or “What is the median file size?” GENOME checks the current selection or all loaded files, including zero-byte files and ties. Minor spelling errors in common file questions are supported. For other questions, Ask can show relevant passages from available previews. Verify them in the originals. Browser search is local and cannot answer every question or read unselected files.
 
 **Ask several file questions together.** Try “How many files are over 20 MB and what is their total size?” or “Show the smallest, largest and median file size.” Select an answer to see its supporting files. Up to six compatible file measurements can be combined. Each question uses the active file selection.
