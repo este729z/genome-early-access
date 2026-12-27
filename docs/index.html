@@ -6016,7 +6016,7 @@ body.mine #nextAction .gn-finding{margin:0;padding:1rem 1.25rem}
 body.mine #nextAction .gn-finding .gn-title{font-size:1.2rem}
 body.mine #nextAction .gn-finding :is(.gn-kicker,.gn-title,.gn-lede){margin-bottom:.45rem}
 body.mine #nextAction .gn-finding .gn-lede{max-width:85ch}
-body.mine #cxHome[data-view=explore] #nextAction:not(:has([data-own=dxInventoryStart])){display:none}
+body.mine #cxHome[data-view=explore] #nextAction:not(:has([data-own=dxInventoryStart],[data-own=dxBsStart])){display:none}
 body.mine #cxHome[data-view=explore] #nextAction{order:-1}
 body.mine #cxHome #myHeading{order:-4}
 body.mine #cxHome #drop{order:-3}
@@ -31489,7 +31489,7 @@ function businessSignalsView(model, h) {
     `<span class="bs-filter-count">${fmt(count)}</span><span class="bs-filter-label">${esc(label)}</span></button>`;
 
   const header =
-    `<details class="bs-coverage"><summary>${fmt(checked)} of ${fmt(total)} tables checked · ${fmt(skipped)} rows excluded</summary>` +
+    `<details class="bs-coverage"><summary>${fmt(checked)} of ${fmt(total)} ${total===1?"table":"tables"} checked · ${fmt(skipped)} ${skipped===1?"row":"rows"} excluded</summary>` +
     '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 leads per category. Confirm with the people responsible before acting.</p></details>';
   const filters =
     `<nav class="bs-filters" aria-label="${esc('Filter signals by category')}">` +

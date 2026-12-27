@@ -34,6 +34,8 @@ jobs:
             await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:'text/plain',buffer:Buffer.from(v)})));
             await p.waitForTimeout(1100);
             console.log('home',p.url(),(await p.locator('#nextAction').innerText()).slice(0,320),errors);
+            await p.waitForSelector('[data-own="dxBsStart"]');
+            await p.evaluate(()=>location.hash='mine');await snap();
             await p.click('[data-own="dxBsStart"]');
             const root=p.locator('#dxSignals');await root.waitFor();
             assert.equal(await root.locator('.bs-card').count(),4);
