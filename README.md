@@ -280,3 +280,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Data Atlas.** Expand the file details on a relationship to inspect the original name and location behind a shortened label.
 
 **Exact filters.** “Which rows contain ‘Paid’?” also finds “Unpaid”. Choose Filter by exact value, or ask “Total Amount for those rows where Status is Paid”. The full cell must match, including capitalization and spaces. Results show how many rows qualified.
+
+**Getting started.** In My workspace, use the blue **Choose files** button for individual files or **Choose folder** for a directory where supported. The highlighted sidebar item marks your current view in both themes.
