@@ -165,7 +165,7 @@ For example, try “Who approved the Maple budget?” with your own project name
 
 **Trace decisions across documents.** Ask “Who reviewed and approved the Maple budget, and when?” to see the two actions separately, with a passage for each. Ask recognizes explicit statements with ISO dates or English month names. It flags missing actions when only one is found. The timeline does not establish that both actions were taken by the same person.
 
-**Compare decision dates.** Ask “How many days from review to approval for the Maple budget?” or follow a two-action timeline with “How long did that take?” Open either date to read the original statement. Ask compares reported calendar dates and flags reversed, missing or conflicting dates. For a disputed approval, ask “Who approved Project Maple?” with your own project name. Open the reported action and the denial to compare the original wording.
+**Compare decision dates.** Ask “How many days from review to approval for the Maple budget?” or follow a two-action timeline with “How long did that take?” Open either date to read the original statement. Ask compares reported calendar dates and flags reversed, missing or conflicting dates. For a disputed approval, ask “Who approved Project Maple?” with your own project name. Open the reported action and the denial to compare the original wording. If a name or date is missing, Ask flags a possible conflict because the accounts could describe different events.
 
 **Decision timelines.** Ask keeps reported dates beside unrelated questions. If the passages give competing approval dates, review the cited sentences before choosing an interval.
 
