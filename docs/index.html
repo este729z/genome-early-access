@@ -14399,11 +14399,46 @@ function normalizeLocationQuestion(question,quoted){
  unit=unit.toLowerCase().replace(/s$/,'').replace(/^(?:record|spreadsheet row)$/,'row');
  return 'Find '+(quoted.length===2?'both ':'')+question.slice(start,end)+(unit==='row'?' in':' on')+' the same '+unit+(scope?' '+scope[1]:'');
 }
+function singleLocationQuery(text, quoted) {
+  if (typeof text !== 'string' || !Array.isArray(quoted) || quoted.length !== 1) return null;
+  const q = quoted[0], v = q && q.value;
+  if (typeof v !== 'string' || !v.trim() || !Number.isInteger(q.index) || !Number.isInteger(q.end) ||
+      q.index < 0 || q.end <= q.index || q.end > text.length) return null;
+  let s = (text.slice(0, q.index) + ' \x01 ' + text.slice(q.end))
+    .toLowerCase().replace(/\s+/g, ' ').trim().replace(/ ?[?.]$/, '');
+  if (/[?.!;:,"'\u2018\u2019\u201c\u201d]/.test(s)) return null;
+  const F = ' (?:in|across|within|from|of) (?:(?:these|those) (?:files|documents)|(?:these|those|the) results)';
+  const fm = s.match(new RegExp(F, 'g'));
+  if (fm && (fm.length > 1 || !s.endsWith(fm[0]))) return null;
+  const scoped = !!fm;
+  s = s.replace(new RegExp(F), '');
+  const UN = '(?:rows?|records?|pages?|slides?)';
+  if (new RegExp('\\b(?:these|those) ' + UN + '\\b').test(s) && !scoped) return null;
+  s = s.replace(new RegExp('\\b(?:these|those) (?=' + UN + '\\b)', 'g'), 'the ');
+  const U = '(rows?|records?|pages?|slides?)', Q = '\x01',
+    V = '(?:mentions?|contains?|includes?|references?|has|have|mentioning|containing|including|referencing|with)',
+    P = [
+      '^(?:which|what) ' + U + ' (?:that )?' + V + ' ' + Q + '$',
+      '^(?:find|show|list|get|return)(?: me)?(?: (?:all|the|any))? ' + U + ' (?:that |which )?' + V + ' ' + Q + '$',
+      '^(?:on|in) (?:what|which) ' + U + ' (?:does|do|is|are) ' + Q + ' (?:appear|occur|show up|mentioned|found|referenced)$',
+      '^where (?:is|are|does|do) ' + Q + ' (?:mentioned|appear|occur|found|referenced) (?:in|on) the ' + U + '$'
+    ];
+  for (const p of P) {
+    const m = s.match(new RegExp(p));
+    if (m) {
+      const c = m[1][0], unit = c === 'p' ? 'page' : c === 's' ? 'slide' : 'row';
+      return { scoped, all: true, contentOnly: true, unit, terms: [v] };
+    }
+  }
+  return null;
+}
+
 function phraseQuery(question){
  const grouped=groupedPhraseQuery(question);if(grouped)return grouped;
  const gap=gapQuery(question);if(gap)return gap;
  let text=String(question).trim();
  let quoted=scanLiterals(text)||[];
+ const single=singleLocationQuery(text,quoted);if(single)return single;
  const canonical=normalizeLocationQuestion(text,quoted);
  if(canonical){text=canonical;quoted=scanLiterals(text)||[]}
  if(!quoted.length)return null;
@@ -14536,7 +14571,7 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
   const spans=jsonObject?Array.from(jsonObjectRecords(f,tableStats)):jsonLine?Array.from(jsonRecordSpans(f,tableStats)):delimited?Array.from(delimitedCellSpans(f,tableStats)):f.spans?.length?f.spans:null;
   const starts=unit?new Map():null,ends=unit?new Map():null;
   if(unit){
-   if(!query.all||terms.length<2||!spans)continue;
+   if(!query.all||!spans)continue;
    for(const span of spans){
     const page=quotedUnit(f,span,unit);
     if(page){
@@ -14701,9 +14736,9 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
   rows.push({title:f.file.name,reason:f.path+' · '+(terms.length===1?(paths?'Path match only':'Text match'):passage?'Together in one passage':hits.length+' of '+terms.length+' phrases'+(paths?' · '+paths+' in the path only':'')),hits:passage?passage.hits:hits,passage,...(expand?{passages,limited:capped,activePassage:0,...(nextStart===null?{}:{nextStart})}:{})});
  }
  rows.sort((a,b)=>Number(!!b.passage)-Number(!!a.passage)||b.hits.length-a.hits.length);
- if(unit)return {title:rows.length+' '+(rows.length===1?'file matches':'files match')+' on the same '+unit,rows,
+ if(unit)return {title:terms.length===1?locations+' matching '+unit+(locations===1?'':'s')+' in '+rows.length+' file'+(rows.length===1?'':'s'):rows.length+' '+(rows.length===1?'file matches':'files match')+' on the same '+unit,rows,
   passages:{terms,counts,unit,located,locations,tableStats,matched:rows.length,total:files.length,allRows:rows,sourceFiles:new Set(files),contentOnly:true,filter:'all'},
-  next:locations+' matching '+unit+(locations===1?'':'s')+' across the results. Open each phrase to check its source. '+
+  next:(terms.length===1?located+' of '+files.length+' files had searchable '+unit+'s. ':locations+' matching '+unit+(locations===1?'':'s')+' across the results. Open each phrase to check its source. ')+
    (unit==='row'?rowCoverageNote(tableStats):'Only visible extracted text with recorded '+unit+' numbers was checked.')+' Unread content may contain more matches.'};
  return {title:query.proximity?rows.length+' '+(rows.length===1?'file contains':'files contain')+' all phrases in one passage':terms.length===1?rows.length+' file'+(rows.length===1?'':'s')+' matching “'+terms[0]+'”':rows.length+' '+(rows.length===1?'file matches':'files match')+(query.all?' all phrases':' at least one phrase'),rows,
   passages:{terms,counts,termFiles,evidenceCounts:phraseEvidenceCounts(rows),...(alternatives?.length?{alternatives}:{}),nearby,proximity:!!query.proximity,contentOnly:!!query.contentOnly,sourceFiles:new Set(files),matched:rows.length,total:files.length,filter:'all',allRows:rows,limited},
@@ -14727,7 +14762,7 @@ function rowCoverageNote({files,incomplete,workbooks,jsonFiles,partialLines,skip
 function applyUnitMatch(row,state,index){
  const match=state.matches[index];
  state.index=index;row.number=match.number;row.hits=match.hits;
- row.reason=state.path+' · '+(row.unit==='page'?'Page ':row.unit==='slide'?'Slide ':'')+match.number+' · all '+match.hits.length+' phrases';
+ row.reason=state.path+' · '+(row.unit==='page'?'Page ':row.unit==='slide'?'Slide ':'')+match.number+(match.hits.length===1?'':' · all '+match.hits.length+' phrases');
 }
 function unitPosition(row){
  const state=unitBindings.get(row);
@@ -37423,7 +37458,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'reference-scan-compact-1';
+  const expectedRelease = 'single-location-ask-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'reference-scan-compact-1';
+const RELEASE = 'single-location-ask-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

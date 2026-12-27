@@ -384,3 +384,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Printable comparison report.** Open Save this comparison and choose Save printable report. Open the downloaded HTML offline to review or print all pages of the filtered results. It includes filenames and paths, so check it before sharing. Keep the JSON file for machine-readable details.
 
 **File references.** Atlas checks visible preview text locally in a background worker. Opening a reference returns to its original wording, including Unicode names and relative paths. Large selections still have preview and link limits.
+
+**Find a phrase in context.** In My workspace, ask “Which rows contain ‘East’?” or “Which pages mention ‘Maple’?” Move between matching rows, PDF pages or PowerPoint slides and open the original passage. Only indexed text with a recorded location is searched.
