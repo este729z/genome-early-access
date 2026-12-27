@@ -4972,6 +4972,55 @@ h2 .ldx-n{color:var(--n)}h2 .ldx-z{color:var(--mu)}
 
 .ls .ls-gap{--gap-bg:color-mix(in srgb,currentColor 7%,transparent);display:grid;gap:.6rem;min-width:0}.ls .ls-gap-h{margin:0;font-size:1rem}.ls .ls-gap-head{margin:0}.ls .ls-gap-head strong{font-size:1.4rem;font-variant-numeric:tabular-nums}.ls .ls-gap-note{margin:0;padding:.5rem .7rem;border-left:3px solid var(--ac,currentColor);background:var(--gap-bg);font-size:.9rem}.ls .ls-gap-info,.ls .ls-gap-empty{margin:0;font-size:.9rem}.ls .ls-gap-tabs{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:1px solid var(--ln,currentColor)}.ls .ls-gap-tabs button[aria-pressed=true]{font-weight:600;box-shadow:inset 0 -3px 0 var(--ac,currentColor)}.ls .ls-gap-n{display:inline-block;min-width:1.5em;padding:0 .35em;border-radius:1em;background:var(--gap-bg);text-align:center;font-variant-numeric:tabular-nums}.ls .ls-gap-list,.ls .ls-gap-reads{list-style:none;margin:0;padding:0}.ls .ls-gap-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,auto);gap:.4rem 1rem;padding:.75rem 0;border-bottom:1px solid var(--ln,currentColor)}.ls .ls-gap-id{display:flex;flex-direction:column;min-width:0}.ls .ls-gap-path{font-weight:600;overflow-wrap:anywhere}.ls .ls-gap-ct,.ls .ls-gap-dl,.ls .ls-gap-end,.ls .ls-gap-sub{font-size:.85rem}.ls .ls-gap-end{font-style:italic}.ls .ls-gap-sz{display:flex;flex-direction:column;text-align:end;font-variant-numeric:tabular-nums}.ls .ls-gap-reads{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.35rem}.ls .ls-gap-cell{display:flex;flex-direction:column;align-items:flex-start;padding:.1rem .45rem;border:1px solid var(--ln,currentColor);border-radius:.4rem;font-size:.85rem;font-variant-numeric:tabular-nums}.ls .ls-gap-cell button{padding:.15rem 0}.ls .ls-gap-off{border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--gap-bg) 6px 12px)}.ls .ls-gap-miss{padding:.15rem 0;font-style:italic}.ls .ls-gap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.ls .ls-gap-pg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;font-size:.9rem}@media (max-width:36rem){.ls .ls-gap-row{grid-template-columns:minmax(0,1fr)}.ls .ls-gap-sz{text-align:start}}@media (forced-colors:active){.ls .ls-gap-tabs button[aria-pressed=true]{text-decoration:underline}.ls .ls-gap-off{background:none}}
 
+.ls-answer{--bg:#fff;--fg:#1b1f24;--mut:#5b6573;--bd:#d6dce3;--chip:#f1f4f8;--ac:#0b5fd1;--bar:#3d7ff0;--zero:#6b7280;--up:#11743b;--dn:#b42318;box-sizing:border-box;max-width:100%;padding:16px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){.ls-answer{--bg:#15181d;--fg:#e6e9ee;--mut:#9aa4b2;--bd:#323943;--chip:#20252c;--ac:#7cb0ff;--bar:#5b9bff;--zero:#a3acb9;--up:#5fd08c;--dn:#ff8a80}}
+.ls-answer *,.ls-answer *::before,.ls-answer *::after{box-sizing:border-box}
+.ls-answer__top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ls-answer__title{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.ls-answer__lead{margin:6px 0 10px;font-size:16px;font-weight:600}
+.ls-answer__meta{display:grid;gap:2px;margin:0 0 12px;font-size:12.5px;color:var(--mut)}
+.ls-answer__meta div{display:flex;gap:6px;min-width:0}
+.ls-answer__meta dt{flex:none;width:68px;font-weight:600}
+.ls-answer__meta dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.ls-answer code{padding:0 4px;border-radius:4px;background:var(--chip);font:12px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.ls-answer__legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 0 8px;font-size:12px;color:var(--mut)}
+.ls-answer__key{display:inline-block;width:10px;height:10px;margin-left:8px;border-radius:2px;background:var(--bar)}
+.ls-answer__key:first-child{margin-left:0}
+.ls-answer__key.is-zero{height:2px;background:var(--zero)}
+.ls-answer__key.is-missing,.ls-answer__pt.is-missing .ls-answer__bar{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--bd) 3px 5px);outline:1px dashed var(--zero);outline-offset:-1px}
+.ls-answer__rows{margin:0;padding:0;list-style:none}
+.ls-answer__row{padding:10px 0;border-top:1px solid var(--bd)}
+.ls-answer__head{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px}
+.ls-answer__rank{flex:none;min-width:22px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ls-answer__id{flex:1;min-width:0}
+.ls-answer__path{font:12.5px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;word-break:break-word}
+.ls-answer__dir{color:var(--mut)}
+.ls-answer__base{font-weight:600}
+.ls-answer__ctr{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.ls-answer__delta{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ls-answer__delta.is-up{color:var(--up)}.ls-answer__delta.is-down{color:var(--dn)}.ls-answer__delta.is-flat{color:var(--mut)}
+.ls-answer__traj{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin:0;padding:0 0 0 30px;list-style:none}
+.ls-answer__pt{display:flex;flex-direction:column;gap:3px;min-width:0;text-align:center}
+.ls-answer__bar{display:flex;align-items:flex-end;height:36px;border-radius:4px;background:var(--chip);overflow:hidden}
+.ls-answer__bar>span{display:block;width:100%;min-height:3px;background:var(--bar)}
+.ls-answer__pt.is-zero .ls-answer__bar>span{min-height:2px;background:var(--zero)}
+.ls-answer__na{display:flex;align-items:center;justify-content:center;min-height:28px;font-size:11.5px;font-style:italic;color:var(--mut)}
+.ls-answer__sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ls-answer__ex{font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ls-answer button{min-height:28px;padding:3px 8px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.ls-answer__pt button{width:100%;padding:3px 2px;font-size:11.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ls-answer button:hover:not(:disabled){background:var(--chip);border-color:var(--ac)}
+.ls-answer button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ls-answer button:disabled{opacity:.45;cursor:default}
+.ls-answer__top button{min-width:32px;border-color:transparent;font-size:18px;line-height:1}
+.ls-answer__empty{margin:0;padding:12px;border:1px dashed var(--bd);border-radius:8px;color:var(--mut)}
+.ls-answer__pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--bd);font-size:12.5px;color:var(--mut)}
+.ls-answer__follow{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ls-answer__follow button{border-radius:999px;color:var(--ac)}
+@media (max-width:520px){.ls-answer{padding:12px}.ls-answer__traj{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));padding-left:0}.ls-answer__meta div{flex-direction:column;gap:0}}
+@media (forced-colors:active){.ls-answer__bar>span,.ls-answer__key{background:CanvasText}.ls-answer__bar{border:1px solid CanvasText}}
+
+
 .inv-shifts{color:inherit;font:inherit;margin:1em 0}
 .inv-shifts h3{font-size:1.05em;margin:0 0 .25em}
 .inv-shifts-note{margin:0 0 .5em;opacity:.8;font-size:.9em}
@@ -28384,10 +28433,55 @@ function listingSeries(inputs) {
   }
   const latest=row=>BigInt(row.readings.findLast(Boolean).bytes);
   for(const group of Object.values(gaps))group.sort((a,b)=>latest(a)>latest(b)?-1:latest(a)<latest(b)?1:0);
-  return {totals,drivers,common:common.size,steady,intervals,gaps};
+  return {totals,drivers,common:common.size,steady,intervals,gaps,histories};
+}
+
+
+// Parse the wording separately from identifiers. Never case-fold a path or bucket.
+function seriesRequest(text) {
+  if(typeof text!=='string'||text.length>600)return null;
+  const m=/^((?:which (?:files|paths|objects|ones)|what|show (?:the )?(?:files|paths|objects) that) (?:grew(?: the)? most|shrank(?: the)? most|reappeared|came back|appeared later|were newly listed))(?: (?:in|under) (?:the )?folder (?:"([^"]+)"|'([^']+)'|“([^”]+)”))?(?: in (?:the )?(?:bucket|container) (?:"([^"]+)"|'([^']+)'|“([^”]+)”))?[?.!]?$/i.exec(text.trim());
+  if(!m)return null;
+  const folder=m[2]??m[3]??m[4]??null,bucket=m[5]??m[6]??m[7]??null;
+  if(folder?.trim()===''||bucket?.trim()==='')return null;
+  const phrase=m[1].toLowerCase();
+  return {kind:phrase.includes('grew')?'gain':phrase.includes('shrank')?'loss':/came back|reappeared/.test(phrase)?'returned':'late',
+    folder,bucket,follow:phrase.startsWith('which ones ')};
+}
+
+function seriesAnswer(model,request) {
+  const {kind,folder,bucket}=request;
+  if(!['gain','loss','late','returned'].includes(kind)||!model.histories)return null;
+  const inScope=row=>{
+    if(bucket!==null&&bucket!==row.container)return false;
+    if(folder===null)return true;
+    if(!row.path.startsWith(folder)||row.path===folder)return false;
+    return /[\\/]$/.test(folder)||/^[\\/]/.test(row.path.slice(folder.length));
+  };
+  let matched=0,eligible=0,total=kind==='returned'?null:0n;
+  const rows=[];
+  for(const row of model.histories.values()){
+    if(!inScope(row))continue;
+    matched++;
+    if(!row.readings.every(Boolean))continue;
+    eligible++;
+    if(kind!=='gain'&&kind!=='loss')continue;
+    const delta=BigInt(row.readings.at(-1).bytes)-BigInt(row.readings[0].bytes);
+    if(kind==='gain'?delta<=0n:delta>=0n)continue;
+    total+=delta;
+    rows.push({...row,delta});
+  }
+  if(kind==='returned'||kind==='late'){
+    for(const row of model.gaps[kind])if(inScope(row)){
+      rows.push(row);
+      if(kind==='late')total+=BigInt(row.readings.at(-1).bytes);
+    }
+  }else rows.sort((a,b)=>a.delta===b.delta?0:(a.delta>b.delta)===(kind==='gain')?-1:1);
+  return {kind,folder,bucket,total,matched,eligible,rows,exportCount:model.totals.length};
 }
 
 function listingSeriesQuestion(text) {
+  if(seriesRequest(text))return "answer";
   const q=String(text).trim().replace(/[?.!]$/,'').toLowerCase().replace(/\s+/g,' ');
   if (/^(?:when (?:will|might|could|would) (?:we|i) (?:run out of (?:storage|space|capacity)|(?:reach|hit|exceed) (?:the |our |my |a )?(?:storage |capacity )?limit)|how (?:long|many days) until (?:we run out of space|(?:the )?(?:storage |capacity )?limit))$/.test(q)) return 'runway';
   if (/^(?:what|which (?:files|paths|objects)) (?:kept growing|grew (?:each time|every time|in every (?:snapshot|listing|export)))$/.test(q)) return 'increasing';
@@ -28396,7 +28490,7 @@ function listingSeriesQuestion(text) {
   if (/^(?:compare (?:these |the )?(?:exports|snapshots|listings|inventories)|show (?:the )?storage trend|how did storage change(?: over time)?)$/.test(q)) return 'all';
   return null;
 }
-if (typeof module !== 'undefined' && module.exports) module.exports={listingSeries,listingSeriesQuestion};
+if (typeof module !== 'undefined' && module.exports) module.exports={listingSeries,listingSeriesQuestion,seriesRequest,seriesAnswer};
 
 'use strict';
 
@@ -30238,6 +30332,120 @@ if(typeof module!=='undefined'&&module.exports)module.exports={offsetFinding,off
 
 if(typeof module!=='undefined'&&module.exports){var {offsetView}=require('../models/listing-offset.js')}
 function seriesGapsView(gaps,mode,page,control,fmt,signed,esc){const L=gaps&&gaps.late||[],R=gaps&&gaps.returned||[];if(!L.length&&!R.length)return'';const N=4,m=mode==='returned'?'returned':'late',rows=m==='late'?L:R,B=BigInt,pl=(c,w)=>c+' '+w+(c===1?'':'s'),last=g=>{const r=g.readings||[];for(let i=r.length-1;i>=0;i--)if(r[i])return r[i];return null};let tot=0n;for(const g of L){const r=last(g);if(r)tot+=B(r.bytes)}const pages=Math.max(1,Math.ceil(rows.length/N)),p=Math.min(Math.max(0,Math.floor(+page)||0),pages-1),s=p*N;const tab=(k,t,c)=>control('GapKind:'+k,`${t} <span class='ls-gap-n'>${c}</span>`,`aria-pressed='${m===k}'`+(c||m===k?'':' disabled'));const row=(g,i)=>{const a=s+i,rd=g.readings||[],lt=last(g),seen=rd.filter(Boolean).length;const d=g.delta!=null?`<span class='ls-gap-d'>${esc(signed(g.delta))}</span> measured change since first listed`:m==='late'?'One reading only — no change measured':'Change not measured across gaps';const end=m==='returned'?(rd.length&&!rd[rd.length-1]?'Not listed in latest export':'Listed in latest export'):'';const cells=rd.map((r,j)=>`<li class='ls-gap-cell${r?'':' ls-gap-off'}'>${control('Source:'+j,'Export '+(j+1),`aria-label='Open source export ${j+1}'`)}${r?control('GapRecord:'+a+':'+j,`<span class='ls-gap-sr'>${esc(g.path)}, export ${j+1}: </span>${esc(fmt(B(r.bytes)))}`):`<span class='ls-gap-miss'>not listed</span>`}</li>`).join('');return `<li class='ls-gap-row'><div class='ls-gap-id'><code class='ls-gap-path'>${esc(g.path)}</code>${g.container!=null&&g.container!==''?`<span class='ls-gap-ct'>${esc(g.container)}</span>`:''}</div><div class='ls-gap-sz'><strong>${lt?esc(fmt(B(lt.bytes))):'—'}</strong><span class='ls-gap-dl'>${m==='late'?'latest listed size':'last listed size'}</span><span class='ls-gap-dl'>${d}</span>${end?`<span class='ls-gap-end'>${end}</span>`:''}</div><ol class='ls-gap-reads' aria-label='Readings by export, ${seen} of ${rd.length} listed'>${cells}</ol></li>`};const info=m==='late'?'First seen after export 1 and listed continuously since. Only changes between readings count as growth.':'These paths disappeared from the listings and later returned. Check export coverage before assuming files moved.';const nav=pages>1?`<nav class='ls-gap-pg' aria-label='Gap pages'>${control('GapPage:'+(p-1),'Previous',p?'':'disabled')}<span aria-live='polite'>Page ${p+1} of ${pages} · ${s+1}–${Math.min(s+N,rows.length)} of ${rows.length}</span>${control('GapPage:'+(p+1),'Next',p<pages-1?'':'disabled')}</nav>`:'';return `<section class='ls-gap' aria-labelledby='ls-gap-h'><h3 id='ls-gap-h' class='ls-gap-h'>Listing gaps</h3><p class='ls-gap-head'><strong>${esc(fmt(tot))}</strong> latest size across ${pl(L.length,'later arrival')}<span class='ls-gap-sub'> · ${pl(R.length,'intermittent path')}</span></p><div class='ls-gap-tabs' role='group' aria-label='Gap type'>${tab('late','Newly listed',L.length)}${tab('returned','Reappeared',R.length)}</div><p class='ls-gap-info'>${info}</p>${rows.length?`<ul class='ls-gap-list'>${rows.slice(s,s+N).map(row).join('')}</ul>`:`<p class='ls-gap-empty'>No paths of this type.</p>`}${nav}</section>`}
+function seriesAnswerView(answer, page, control, fmt, signed, esc) {
+  'use strict';
+  var SIZE = 4, ZERO = BigInt(0), K = BigInt(1000);
+  var KIND = {
+    gain: { title: 'Growth', ask: 'Which grew?', note: 'Ranked by signed net change, first to latest export, among paths present in every export.' },
+    loss: { title: 'Shrinkage', ask: 'Which shrank?', note: 'Ranked by signed net change, first to latest export, among paths present in every export.' },
+    late: { title: 'Late arrivals', ask: 'Which appeared late?', note: 'Absent from export 1, then listed continuously through the latest export. Total is latest listed bytes, not growth.' },
+    returned: { title: 'Returned', ask: 'Which came back?', note: 'Missing between two listed readings. No total applies.' }
+  };
+  function t(s) { return esc(String(s == null ? '' : s)); }
+  function num(n) { n = Number(n); return isFinite(n) && n > 0 ? Math.floor(n) : 0; }
+  function big(v) {
+    if (typeof v === 'bigint') return v;
+    if (v == null || v === '') return null;
+    try { return BigInt(v); } catch (e) { return null; }
+  }
+  function count(n, one, many) { return n.toLocaleString() + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function attr(name, val) { return name + '="' + t(val).replaceAll('"','&quot;') + '"'; }
+
+  var a = answer || {};
+  var kind = KIND[a.kind] ? a.kind : 'gain';
+  var rows = Array.isArray(a.rows) ? a.rows.filter(Boolean) : [];
+  var pages = Math.max(1, Math.ceil(rows.length / SIZE));
+  var p = Math.min(Math.max(0, Math.floor(Number(page)) || 0), pages - 1);
+  var start = p * SIZE, end = Math.min(rows.length, start + SIZE);
+  var matched = num(a.matched), eligible = num(a.eligible), n = rows.length;
+  var total = kind === 'returned' ? null : big(a.total);
+  var exportsN = a.exportCount || rows.reduce(function (m, r) { return Math.max(m, Array.isArray(r.readings) ? r.readings.length : 0); }, 0);
+  var id = 'ls-answer-' + (seriesAnswerView._n = (seriesAnswerView._n || 0) + 1);
+
+  var lead;
+  if (kind === 'gain' || kind === 'loss') {
+    var verb = kind === 'gain' ? 'grew' : 'shrank';
+    lead = n ? count(n, 'path') + ' ' + verb + ' from first to latest export' + (total != null ? ', net <strong>' + t(signed(total)) + '</strong>' : '') + '.'
+             : 'No path present in every export ' + verb + '.';
+  } else if (kind === 'late') {
+    lead = n ? count(n, 'path') + ' appeared after export 1 and stayed listed' + (total != null ? ', <strong>' + t(fmt(total)) + '</strong> listed now' : '') + '.'
+             : 'No path appeared after export 1 and stayed listed.';
+  } else {
+    lead = n ? count(n, 'path') + ' went missing and later reappeared.' : 'No path went missing and later reappeared.';
+  }
+
+  var scope = [];
+  if (a.bucket != null && a.bucket !== '') scope.push('bucket <code>' + t(a.bucket) + '</code>');
+  if (a.folder != null && a.folder !== '') scope.push('folder <code>' + t(a.folder) + '</code>');
+  var scopeHtml = scope.length ? scope.join(', ') : 'selected exports, all folders';
+  var cover = count(matched, 'path') + ' matched &middot; ' + eligible.toLocaleString() + ' present in every export' +
+    (exportsN ? ' &middot; ' + count(exportsN, 'export') : '');
+
+  function trajectory(r, idx) {
+    var vals = (Array.isArray(r.readings) ? r.readings : []).map(function (x) {
+      return x && typeof x === 'object' ? big(x.bytes) : null;
+    });
+    while (vals.length < exportsN) vals.push(null);
+    var max = vals.reduce(function (m, v) { return v != null && v > m ? v : m; }, ZERO);
+    var listed = vals.filter(function (v) { return v != null; }).length;
+    var pts = vals.map(function (v, j) {
+      var ex = 'Export ' + (j + 1);
+      var tag = '<span class="ls-answer__ex" aria-hidden="true">#' + (j + 1) + '</span>';
+      if (v == null) {
+        return '<li class="ls-answer__pt is-missing" ' + attr('title', ex + ': not listed') + '>' +
+          '<span class="ls-answer__bar" aria-hidden="true"></span>' +
+          '<span class="ls-answer__na"><span class="ls-answer__sr">' + t(ex) + ': </span>not listed</span>' + tag + '</li>';
+      }
+      var pct = max > ZERO ? Number(v * K / max) / 10 : 0;
+      var s = fmt(v);
+      return '<li class="ls-answer__pt' + (v === ZERO ? ' is-zero' : '') + '">' +
+        '<span class="ls-answer__bar" aria-hidden="true"><span style="height:' + pct + '%"></span></span>' +
+        control('AnswerRecord:' + idx + ':' + j, t(s),
+          attr('aria-label', ex + ': ' + s + (v === ZERO ? ' (zero bytes)' : '') + '. Open record for ' + r.path) + ' ' + attr('title', ex + ': ' + s)) +
+        tag + '</li>';
+    }).join('');
+    return '<ol class="ls-answer__traj" ' + attr('aria-label', 'Size per export, listed in ' + listed + ' of ' + vals.length) + '>' + pts + '</ol>';
+  }
+
+  function row(r, idx) {
+    var path = String(r.path == null ? '' : r.path);
+    var cut = path.lastIndexOf('/', path.length - 2) + 1;
+    var d = big(r.delta);
+    var dHtml = d == null ? '' : '<span class="ls-answer__delta ' + (d > ZERO ? 'is-up' : d < ZERO ? 'is-down' : 'is-flat') + '">' + t(signed(d)) + '</span>';
+    return '<li class="ls-answer__row">' +
+      '<div class="ls-answer__head"><span class="ls-answer__rank" aria-hidden="true">' + (idx + 1) + '</span>' +
+      '<div class="ls-answer__id"><div class="ls-answer__path" ' + attr('title', path) + '>' +
+      '<span class="ls-answer__dir">' + t(path.slice(0, cut)) + '</span><span class="ls-answer__base">' + t(path.slice(cut)) + '</span></div>' +
+      (r.container ? '<div class="ls-answer__ctr">' + t(r.container) + '</div>' : '') + '</div>' + dHtml + '</div>' +
+      trajectory(r, idx) + '</li>';
+  }
+
+  var list = n ? '<ol class="ls-answer__rows" start="' + (start + 1) + '">' + rows.slice(start, end).map(function (r, i) { return row(r, start + i); }).join('') + '</ol>'
+               : '<p class="ls-answer__empty">Nothing in scope matched this question.</p>';
+
+  var pager = pages > 1 ? '<nav class="ls-answer__pager" aria-label="Answer pages">' +
+    control('AnswerPage:' + (p - 1), '&lsaquo; Prev', p > 0 ? 'aria-label="Previous page"' : 'disabled aria-disabled="true"') +
+    '<span aria-live="polite">' + (start + 1) + '&ndash;' + end + ' of ' + n.toLocaleString() + ' &middot; page ' + (p + 1) + '/' + pages + '</span>' +
+    control('AnswerPage:' + (p + 1), 'Next &rsaquo;', p < pages - 1 ? 'aria-label="Next page"' : 'disabled aria-disabled="true"') + '</nav>' : '';
+
+  var follow = Object.keys(KIND).filter(function (k) { return k !== kind; }).map(function (k) {
+    return control('AnswerKind:' + k, t(KIND[k].ask));
+  }).join('');
+
+  var legend = n ? '<p class="ls-answer__legend" aria-hidden="true"><span class="ls-answer__key"></span>bytes (scaled per path)' +
+    '<span class="ls-answer__key is-zero"></span>0 B<span class="ls-answer__key is-missing"></span>not listed</p>' : '';
+
+  return '<section class="ls-answer ls-answer--' + kind + '" role="region" aria-labelledby="' + id + '">' +
+    '<header class="ls-answer__top"><h3 class="ls-answer__title" id="' + id + '">' + t(KIND[kind].title) + '</h3>' +
+    control('AnswerClose', '&times;', 'aria-label="Close answer" title="Close"') + '</header>' +
+    '<p class="ls-answer__lead" aria-live="polite">' + lead + '</p>' +
+    '<dl class="ls-answer__meta"><div><dt>Scope</dt><dd>' + scopeHtml + '</dd></div>' +
+    '<div><dt>Coverage</dt><dd>' + cover + '</dd></div>' +
+    '<div><dt>Method</dt><dd>' + t(KIND[kind].note) + '</dd></div></dl>' +
+    legend + list + pager +
+    '<div class="ls-answer__follow" role="group" aria-label="Follow-up questions">' + follow + '</div></section>';
+}
+
 function intervalDrivers(model,control,fmt,signed){
  const intervals=model.intervals;
  if(!intervals?.length)return '';
@@ -30266,7 +30474,7 @@ function intervalDrivers(model,control,fmt,signed){
   '<small>Choose a value to inspect its records. Bars share one scale. Striped bars show one-sided listings, which may reflect coverage or moves. Logical bytes alone cannot establish physical savings.</small></section>';
 }
 
-function listingSeriesView(model, files, kind, page, esc, planControls='',gapKind,gapPage=0) {
+function listingSeriesView(model, files, kind, page, esc, planControls='',gapKind,gapPage=0,answer=null,answerPage=0) {
   const fmt=n=>n.toLocaleString('en-US')+' B';
   const signed=n=>(n>0n?'+':'')+fmt(n);
   const {totals,drivers,common,steady}=model;
@@ -30297,7 +30505,7 @@ function listingSeriesView(model, files, kind, page, esc, planControls='',gapKin
     return '<li><strong>'+name+'</strong> · '+signed(d.delta)+' net<div class="ls-points">'+values+'</div></li>';
   }).join('');
   const tabs=Object.keys(drivers).map(k=>control('Kind:'+k,label[k]+' ('+drivers[k].length+')','aria-pressed="'+(kind===k)+'"')).join('');
-  return '<section class="ldx ls" aria-label="Storage across exports"><h2>'+signed(change)+' across '+files.length+' exports</h2>'+
+  return '<section class="ldx ls" aria-label="Storage across exports">'+(answer?seriesAnswerView(answer,answerPage,control,fmt,signed,esc)+'<h3>All selected exports</h3>':control('Start:gain','Which files grew most?'))+'<h2>'+signed(change)+' across '+files.length+' exports</h2>'+
     '<p>Logical size in the order below. Move snapshots into time order with the arrows. Select a change to inspect both listings. Dark bars show paths present in every export.</p>'+
     '<ol class="ls-chart">'+chart+'</ol>'+control('Pair:0:'+(files.length-1),'Compare first and last')+
     '<p role="status">'+(common?'<strong>'+signed(stableChange)+'</strong> across '+common+' paths present in every export. '+signed(change-stableChange)+' from all other paths.':'No paths common to all exports.')+
@@ -30369,6 +30577,45 @@ function listingSeriesAction(action,files,panel) {
   }
   if(op==='listedSeriesSource'&&index(arg,s.files))return openFile(s.files[Number(arg)],undefined,undefined,new Set(studyIds));
   if(model.error)return;
+  if(op==='listedSeriesStart'){
+    const prior=s.answer;
+    s.answer=null;s.answerPage=0;
+    if(arg==='gain')s.answer=seriesAnswer(model,{kind:'gain',folder:null,bucket:null});
+    if(arg==='answer'){
+      const request=seriesRequest(one('dxQuestion')?.value);
+      if(!request)return;
+      if(request.follow){
+        if(!prior||s.pair){
+          panel.textContent='Ask which files grew most first, or specify the folder in quotes.';panel.focus();return;
+        }
+        request.folder??=prior.folder;
+        request.bucket??=prior.bucket;
+      }
+      s.answer=seriesAnswer(model,request);
+    }
+  }
+  if(op==='listedSeriesShift'&&s.answer){
+    s.answer=seriesAnswer(model,s.answer);s.answerPage=0;
+  }
+  if(op.startsWith('listedSeriesAnswer')){
+    if(!s.answer||s.pair)return;
+    if(op==='listedSeriesAnswerClose')s.answer=null;
+    else if(op==='listedSeriesAnswerKind'){
+      const nextAnswer=seriesAnswer(model,{...s.answer,kind:arg});
+      if(!nextAnswer)return;
+      s.answer=nextAnswer;s.answerPage=0;
+    }else if(op==='listedSeriesAnswerPage'){
+      if(!index(arg,{length:Math.ceil(s.answer.rows.length/4)}))return;
+      s.answerPage=Number(arg);
+    }else if(op==='listedSeriesAnswerRecord'){
+      if(!index(arg,s.answer.rows)||!index(other,s.files)||Math.floor(Number(arg)/4)!==s.answerPage)return;
+      const file=s.files[Number(other)],entry=s.answer.rows[Number(arg)].readings[Number(other)];
+      if(!entry)return;
+      openFile(file,undefined,undefined,new Set(studyIds));
+      if(inventoryOpen?.file===file)inventoryRecord(entry.index);
+      return;
+    }else return;
+  }
   if(op==='listedSeriesShift'||op==='listedSeriesStart'){
     s.gapKind=model.gaps.late.length?'late':'returned';
     s.gapPage=0;
@@ -30421,7 +30668,7 @@ function listingSeriesAction(action,files,panel) {
     return;
   }
   s.pair=null;panel.comparison=null;
-  panel.innerHTML=listingCoverageNote(s.files)+listingSeriesView(model,s.files,s.kind,s.page,h,runwayForm(s.files,h,arg==='runway'||!!s.plan?.open),s.gapKind,s.gapPage);
+  panel.innerHTML=listingCoverageNote(s.files)+listingSeriesView(model,s.files,s.kind,s.page,h,runwayForm(s.files,h,arg==='runway'||!!s.plan?.open),s.gapKind,s.gapPage,s.answer,s.answerPage);
   const next=panel.querySelector?.('.ls-plan');
   if(next){
     if(s.plan){
@@ -35894,7 +36141,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-history-gaps-1';
+  const expectedRelease = 'inventory-ask-net-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

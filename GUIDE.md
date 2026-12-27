@@ -344,3 +344,5 @@ In an investigation of one inventory, ask `Storage by file type owned by "Financ
 **Shorter Atlas labels.** The map keeps short filenames intact and uses … for omitted text in longer names. A folder hint or file number can distinguish copies. Open **File details** for the exact name and location.
 
 **Track paths across inventories.** Select 3–12 comparable exports, choose **Compare storage over time** and put them in order. Inspect paths first listed later and still present, or paths that reappear after a gap. Select a size to open the original record. Missing entries can reflect coverage changes. They do not establish creation, deletion or zero size.
+
+**Ask about changes across inventories.** Select 3–12 comparable exports and confirm their order. Ask “Which files grew most in folder "Finance"?” or add `in bucket "archive"`. Follow with “Which ones shrank most?” or “Which ones reappeared?” to keep that scope. Folder prefixes and bucket names are case sensitive. Growth rankings use the first and last sizes for paths listed every time. Open a size to inspect the record.
