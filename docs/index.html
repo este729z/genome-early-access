@@ -3291,6 +3291,16 @@ background:linear-gradient(90deg,var(--ga-bg,#15191d) 40%,#0000) left/28px 100% 
 
 @container (min-width:410px) and (max-width:640px){.ga-growth .ga-growth__row{grid-template-columns:20px minmax(94px,1fr) minmax(50px,1fr) 62px 56px}.ga-growth .ga-growth__bar{display:block}}
 
+/* Share the workspace surface and use the existing semantic chart tokens. */
+:root .ga[data-ga-scope]{border-radius:6px;box-shadow:none;font-size:.875rem}
+:root:not([data-theme=dark]) .ga[data-ga-scope]{color-scheme:light;--ga-bg:#fff;--ga-bg-raised:#f5f7fa;--fg:#162337;--m:#47586b;--a:#155da1;--ga-track:#e2e8ef;--ga-line:#d4dde7;--ga-line-soft:#e5eaf0}
+:root .ga[data-ga-scope] .fp-lead{background:var(--ga-bg-raised);color:var(--fg);border-color:var(--ga-line);padding-block:1rem}
+:root .ga[data-ga-scope] .fp-lead :is(h3,p,small,.fp-before,.fp-before strong,.fp-before b){color:inherit}
+:root .ga[data-ga-scope] .fp-lead .fp-before{background:transparent;border-color:var(--ga-line)}
+:root .ga[data-ga-scope] .fp-lead .actions button{color:var(--a);background:none;border:0;padding:.4rem .5rem}
+:root .ga[data-ga-scope] .fp-lead .actions .fp-impact{background:var(--ga-press);box-shadow:inset 0 0 0 1px var(--ga-press-line);font-weight:600}
+:root:not([data-theme=dark]) .ga[data-ga-scope] :is(.ga-tabs button[aria-pressed=true],.ga-head button[aria-pressed=true]){color:#134c84;background:#e6f0fe}
+
 .wo{--wo-fg:#1c2430;--wo-mu:#5b6676;--wo-bd:#d7dde5;--wo-bg:#fff;--wo-hv:#f3f6fa;--wo-trk:#e4e8ee;--wo-bar:#7d93b2;--wo-ov:#c2410c;--wo-fc:#2563eb;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--wo-fg);min-width:0;max-width:620px}
 html[data-theme=dark] .wo,body[data-theme=dark] .wo{--wo-fg:#e6ebf2;--wo-mu:#9aa6b6;--wo-bd:#2e3846;--wo-bg:#161c25;--wo-hv:#1e2632;--wo-trk:#2a3340;--wo-bar:#6f87a8;--wo-ov:#fb923c;--wo-fc:#60a5fa}
 .wo-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -4607,8 +4617,7 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 @media (pointer:coarse){.ax-inspect button,.ax-inspect summary{min-height:2.75rem}}
 @media (prefers-reduced-motion:reduce){.ax-work,.ax-work *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-.ax-growth{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;padding:1rem 0;border-block:1px solid color-mix(in srgb,currentColor 18%,transparent);margin-bottom:1rem}
-.ax-growth strong{font-size:1.1rem}.ax-growth p,.ax-inspect p{margin:.4rem 0;overflow-wrap:anywhere}
+.ax-inspect p{margin:.4rem 0;overflow-wrap:anywhere}
 .ax-impact small,.ax-impact summary{overflow-wrap:anywhere}.ax-impact details{margin-block:.5rem}
 .ax-work .atlas-n.ax-risk .atlas-card{stroke:var(--ax-amber);stroke-width:3}
 .ax-work .atlas-e.ax-risk{opacity:1!important;stroke:var(--ax-amber);stroke-width:3}
@@ -49012,10 +49021,10 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3,order='fill',t
  const toggles=(key,labels,selected,first=0)=>'<div class="ga-tabs">'+labels.map((n,i)=>'<button data-ga-'+key+'="'+(i+first)+'" aria-pressed="'+(i+first===selected)+'">'+esc(n)+'</button>').join('')+'</div>';
  return '<section class="ga" data-ga-scope="'+department+'" data-ga-period="'+period+'" data-ga-months="'+months+'" aria-label="Demo storage analytics"><div class="ga-head">'+toggles('dept',['All departments',...names],department,-1)+toggles('range',['Since July','Since August'],period)+'</div>'+
  storageKpis(data,ids,dates,period,target,esc)+
+ (typeof demoGrowthFinding==='function'?demoGrowthFinding(data,ids,period):'')+
  quotaCrossings(data,ids,dates,period,target,esc)+
  (()=>{const f=n=>n,R=ids.map(i=>{const b=data[i][4+period],a=data[i][6];return{i,n:String(data[i][1]),b,a,d:f(a-b)}}).sort((p,q)=>Math.abs(q.d)-Math.abs(p.d)||q.d-p.d||p.n.localeCompare(q.n)),up=R.filter(r=>r.d>0),dn=R.filter(r=>r.d<0),gi=f(up.reduce((s,r)=>s+r.d,0)),go=f(dn.reduce((s,r)=>s+r.d,0)),net=f(gi+go),m=Math.max(1e-9,...R.map(r=>Math.abs(r.d))),since=esc(String(dates[period])),lead=L=>{const t=Math.abs(L[0].d),T=L.filter(r=>Math.abs(r.d)===t);return T.map(r=>esc(r.n)).join(' and ')+(T.length>1?' (tied)':'')};let s;if(!R.length)s='No sources in this view';else if(!up.length&&!dn.length)s='No source changed since '+since;else{const D=net<0?dn:up;s=(net>0?'Net growth '+sign(net)+' TB':net<0?'Net decline '+sign(net)+' TB':'No net change')+' since '+since+(net!==0&&D.length?', led by '+lead(D):'');if(up.length&&dn.length)s+=' · '+gi+' TB added, '+(-go)+' TB decrease'}return '<details class="gn-shift"><summary>'+s+'</summary><p>Usage since '+since+' &middot; change and before &rarr; after in TB</p><ol>'+R.map(r=>{const w=+(Math.abs(r.d)/m*50).toFixed(1),c=r.d>0?'up':r.d<0?'dn':'z',n=esc(r.n),v=sign(r.d);return '<li><button type="button" data-to="source-'+r.i+'" aria-label="'+n+': '+v+' TB, '+f(r.b)+' to '+f(r.a)+' TB"><span class="n">'+n+'</span><span class="t" aria-hidden="true"><i class="'+c+'" style="left:'+(r.d<0?50-w:50)+'%;width:'+w+'%"></i></span><span class="v">'+v+'</span><span class="ba">'+f(r.b)+' &rarr; '+f(r.a)+'</span></button></li>'}).join('')+'</ol></details>'})()+
  '<div class="ga-grid"><div><h2>Storage over time <small>Change since '+esc(dates[period])+' · 2026</small></h2>'+timeline+'</div><div><h2>Storage by '+(department<0?'department':'source')+' <small>15 Sep</small></h2>'+demoCharts.composition('demo-mix',series,n=>n+' TB',select,used,'TB')+'</div></div>'+
- (typeof demoGrowthFinding==='function'?demoGrowthFinding(data,ids,period):'')+
  pressureView(scenario,months,dates,period)+
  table+capacityChart(scenario,period,months,dates,names[department],capacityContrast(data,ids,months),target)+'</section>';
 }
@@ -49062,7 +49071,7 @@ function demoGrowthFinding(data,scope,first){
  const bar=(value,j)=>'<div><span>'+dates[j]+'</span><span><i style="width:'+100*value/to+'%"></i></span><b>'+fmt(value)+' TB</b></div>';
  return '<section class="fp-lead"><div><small>'+esc(r[0])+' · '+esc(r[2])+' · '+esc(r[3])+'</small><h3>'+title+'</h3>'+
   '<p>'+(a?esc(a.part.path)+' added '+fmt(a.part.delta)+' TB. ':'')+(a?.reader?'Moving its input could interrupt nightly testing.':(d.tied?'Tied for the largest increase in this view.':'Largest source increase in this view.'))+'</p>'+
-  '<div class="actions">'+btn(action,primary,'fp-action')+extra+'</div></div>'+
+  '<div class="actions">'+btn(action,primary,'fp-action')+extra+btn('Inspect impact','atlas-'+i,'fp-impact')+'</div></div>'+
   '<button type="button" class="fp-before" data-to="proof-s'+i+'"><span>'+name+' <strong>+'+fmt(change)+' TB</strong></span>'+bar(from,first)+bar(to,2)+'<small>View inventory record ↗</small></button></section>';
 }
 function folderInvestigation(hash){
@@ -49142,7 +49151,7 @@ const radar=n=>'<ol class="gn-issues">'+priorities.slice(0,n).map(gnIssue).join(
 const cards=a=>'<div class="cards">'+a.map(i=>btn(`<small>${cases[i][0]}</small><h3>${cases[i][1]}</h3><p>${cases[i][2]}</p><span class="link">Investigate →</span>`,'case-'+i,'card')).join('')+'</div>';
 
 function gnTriage(n){return '<ol class="gn-tri" aria-label="Priority investigations, most urgent first">'+priorities.slice(0,n).map(([i,s,l])=>{const t=gnTone[s],[m,cap]=gnKey[i],[why,step,ref]=gnGuide[i];return `<li class="gn-tri-item gn-tri-${t}"><div class="gn-tri-row"><p class="gn-tri-metric"><strong>${m}</strong><span>${i===4?'reports affected':cap}</span></p><div class="gn-tri-main"><h3>${cases[i][2]}</h3><p class="gn-tri-urg"><span class="gn-tri-dot" aria-hidden="true"></span>${gnToneLabel[t]}<span>${s}${s==='Access'?'':' · '+l}</span></p></div><div class="gn-tri-cta">${btn('Investigate →','case-'+i,'secondary')}</div></div><details class="gn-tri-more"><summary>Next step and evidence</summary><dl><dt>Why</dt><dd>${why}</dd><dt>Next step</dt><dd>${step}</dd></dl><div class="gn-tri-foot">${[...new Set([...cases[i][5],ref])].map(cite).join("")}${btn('Ask about this','ask-'+i,'secondary')}</div></details></li>`}).join('')+'</ol>'}
-function home(){return '<section class="gn-ctx" aria-label="Workspace context"><div class="gn-ctx-id"><div><h1>Storage overview</h1><p class="gn-demo">Northstar Systems · Simulated data</p></div></div><dl class="gn-ctx-meta"><div><dt>Sources</dt><dd>'+rows.length+'</dd></div><div><dt>Snapshot</dt><dd><time datetime="2026-09-15">15 Sep 2026</time></dd></div><div><dt>Priority issues</dt><dd>'+priorities.length+'</dd></div></dl><nav class="gn-ctx-act" aria-label="Quick actions">'+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5h11l-3-3M14 11H3l3 3"/></svg>Compare snapshots','history-2')+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h11v3.5h-11zM2.5 9h11v3.5h-11zM5 5.2h.1M5 10.8h.1"/></svg>All sources','sources')+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5h6v6H5zM8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3"/></svg>AI adoption','ai')+'</nav></section>'+atlasGrowthLead()+currentDemoDashboard()+panel('Priority investigations',gnTriage(3),btn('All '+priorities.length+' issues','radar'))+growthPace(rows,dates)+'<details class="gn-period"><summary>Compare sources for a specific period</summary>'+growthPanel(rows,dates)+'</details>'+'<section class="gn-section" aria-labelledby="gn-explore"><div class="heading"><h2 id="gn-explore">Questions you can explore</h2>'+btn('All '+cases.length+' investigations','cases')+'</div>'+cards([7,5,8])+'</section>'}
+function home(){return '<section class="gn-ctx" aria-label="Workspace context"><div class="gn-ctx-id"><div><h1>Storage overview</h1><p class="gn-demo">Northstar Systems · Simulated data</p></div></div><dl class="gn-ctx-meta"><div><dt>Sources</dt><dd>'+rows.length+'</dd></div><div><dt>Snapshot</dt><dd><time datetime="2026-09-15">15 Sep 2026</time></dd></div><div><dt>Priority issues</dt><dd>'+priorities.length+'</dd></div></dl><nav class="gn-ctx-act" aria-label="Quick actions">'+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5h11l-3-3M14 11H3l3 3"/></svg>Compare snapshots','history-2')+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h11v3.5h-11zM2.5 9h11v3.5h-11zM5 5.2h.1M5 10.8h.1"/></svg>All sources','sources')+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5h6v6H5zM8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3"/></svg>AI adoption','ai')+'</nav></section>'+currentDemoDashboard()+panel('Priority investigations',gnTriage(3),btn('All '+priorities.length+' issues','radar'))+growthPace(rows,dates)+'<details class="gn-period"><summary>Compare sources for a specific period</summary>'+growthPanel(rows,dates)+'</details>'+'<section class="gn-section" aria-labelledby="gn-explore"><div class="heading"><h2 id="gn-explore">Questions you can explore</h2>'+btn('All '+cases.length+' investigations','cases')+'</div>'+cards([7,5,8])+'</section>'}
 function gnRadarPage(s){s=priorities[s]?+s:0;const [i,status,level]=priorities[s],t=gnTone[status],[vt,vb]=gnVisual(i),c=cases[i];return hero('Discovery Radar · Guided example','Risks and opportunities','Choose a finding to see who is affected, what to do next and the original records.')+gnSample()+'<div class="gn-tally" role="group" aria-label="Issues by urgency">'+['high','medium','low','good'].map(x=>{const m=priorities.filter(p=>gnTone[p[1]]===x).length;return m?`<button type="button" class="gn-${x}" data-to="radar-${priorities.findIndex(p=>gnTone[p[1]]===x)}"><b>${m}</b>${gnToneLabel[x]}</button>`:''}).join('')+'</div><div class="gn-radar"><ol class="gn-queue" aria-label="Review queue" id="gnQueue">'+priorities.map(([k,st,l],j)=>`<li><button type="button" class="gn-q gn-${gnTone[st]}" data-to="radar-${j}"${j===s?' aria-current="true"':''}><span class="gn-rank" aria-hidden="true">${j+1}</span><strong>${cases[k][2]}</strong><small>${st} · ${l}</small></button></li>`).join('')+`</ol><section class="panel gn-detail" aria-labelledby="gn-detail-title"><div class="gn-issue-head gn-${t}"><span class="gn-rank" aria-hidden="true">${s+1}</span><span class="gn-badge">${gnToneLabel[t]} · ${status}</span><span class="gn-state">${level} · ${c[0]}</span></div><button type="button" class="link gn-return" data-to="radar">← All findings</button><h2 id="gn-detail-title" tabindex="-1">${c[2]}</h2><p class="gn-lede">${c[3]}</p>${gnBrief(i,'h3')}<h3 class="gn-sub">${vt}</h3>${vb}<h3 class="gn-sub">Evidence</h3>${gnEvidence(c[5])}<div class="actions">${btn('Open full investigation','case-'+i,'primary')}${btn('Ask about this','ask-'+i,'secondary')}${btn('View in Atlas','atlas-'+c[4][0])}</div><div class="gn-pager">${s?btn('← Previous issue','radar-'+(s-1)):'<span></span>'}${s<priorities.length-1?btn('Next issue →','radar-'+(s+1)):''}</div></section></div>`;}
 function sources(d){
  const a=departments[d]?byDept(departments[d]):ids;
@@ -49211,14 +49220,6 @@ function atlasTrace(root, sources, relationships, records){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={atlasTrace};
 
-function atlasGrowthLead(){
- const report=archiveStudy.compare(),f=report?.parts[0];
- if(!f||report.delta<=0||f.delta<=0)return '';
- const study=archiveStudy,related=f.path===study.reader.folder;
- return '<section class="ax-growth" aria-label="Growth driver"><div><strong>'+atlasEsc(f.name)+' drove '+Math.round(f.delta*100/report.delta)+'% of growth in '+atlasEsc(rows[study.source][1])+'</strong>'+
- '<p>'+atlasEsc(f.path)+' added '+fmt(f.delta)+' TB · '+atlasEsc(report.period)+'. '+(related?'Changing its path could interrupt nightly validation.':'')+'</p></div>'+
- '<div class="actions">'+btn('Inspect impact','atlas-'+study.source,'primary')+btn('View record','proof-'+f.proof,'link')+'</div></section>';
-}
 function axInspector(i,trace,preview){
  const e=atlasEsc,r=rows[i],down=trace.trace.filter(x=>trace.after.has(x.to)),up=trace.trace.filter(x=>x.to===i);
  const line=(edge,out)=>{
@@ -51262,7 +51263,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-inspector-215';
+  const expectedRelease = 'workspace-growth-216';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
