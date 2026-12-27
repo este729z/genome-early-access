@@ -404,3 +404,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Reading storage charts.** In the demo, the trend legend pairs the latest size with its change since the selected month. The composition legend shows each category’s size and share of the chart total. Select a department to see its sources.
 
 Composition bar lengths use the same total as the percentages, so a half-width bar represents half of the plotted storage or file count.
+
+**Storage overview.** In the demo, compare snapshots and check the fullest source. Expand the change summary below the metrics to see how each source contributed within the selected department and period. The 80% marker is a reference for planning. In your own dashboard, select a storage concentration threshold to inspect the largest files that reach it. These are logical file sizes, not estimates of recoverable space. Equal sizes use selection order. Your files stay in the tab.
