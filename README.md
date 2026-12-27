@@ -184,6 +184,8 @@ Ask **What AI solutions could we build with our data?** to find opportunities wi
 
 **Which projects grew most?** Select 2–12 complete CSV or TSV storage reports in Explorer. Choose **Investigate selection → Growth by business area** and check the export order. Select a project, department or other reported group to open the files and original byte counts behind its net change.
 
+Use **All reported paths** to reconcile first and last totals, including paths absent from one export. A changed label removes the first reading from its previous group and adds the last reading to its new group. This can shift a department’s total without changing overall storage. **Stable paths** isolates paths with the same usable label in every report. A missing path alone cannot establish creation or deletion.
+
 **Where does rework take the most time?** Select process exports and ask “What drives rework?” GENOME ranks steps by minutes across all qualifying rework events. Select a recorded reason to review the original rows.
 
 **Check billing in both directions.** Ask “Show billing differences” or “Which orders were overbilled?” Open **Business signals → Billing & cost** to filter by direction when there are multiple categories. A bill above contract may reflect approved changes, fees or taxes. Verify the original order before taking action.
