@@ -17522,7 +17522,7 @@ function showPersonalAsk(chosenEndpoints=null){
  let follow=pilot?(locked||pilot.scoped||pilot.contextual&&previousScope?'aiPilots':''):routePair?(locked?'route':''):impactName?'':agingQuery?(agingQuery.scoped?'invoiceAging':''):recordAsk?(recordAsk.scoped?'recordReview':''):phrases?(phrases.scoped?'search':''):sizeQuery?(sizeQuery.scoped?'size':''):range?(range.scoped?(range.invalid?'clarify':'deadlines'):''):focusedFile==null&&followIntent(personalQuestion);
  const intent=pilot?{k:pilot.scoped&&!previousScope?'unsupported':'aiPilots'}:routePair?{k:'route'}:impactName?{k:'impact',term:impactName,fileId:focusedFile}:agingQuery?{k:follow&&!previousScope?'unsupported':'invoiceAging'}:recordAsk?{k:follow&&!previousScope?'unsupported':'recordReview',record:recordAsk}:phrases&&!follow?{k:'search'}:sizeQuery&&!follow?{k:'size'}:range&&!follow?{k:range.invalid?'unsupported':'deadlines'}:follow?{k:previousScope&&follow!=='clarify'?follow:'unsupported',term:follow==='search'?followSearch(personalQuestion):follow==='connections'?connectionFollowTarget(personalQuestion):''}:focusedFile!=null?{k:'connections',fileId:focusedFile,term:''}:localIntent(personalQuestion);
  const passagesFallback=!session&&!follow&&!phrases&&!sizeQuery&&!range&&!routePair&&intent.k==='unsupported'&&!searchClarification(personalQuestion);
- if(passagesFallback)intent.k='excerpt';
+ if(passagesFallback){intent.k='excerpt';intent.term=''} // Retrieval uses the entire original question, not a parsed filter.
  if(locked&&intent.k==='connections')follow='connections';
  if(locked&&!follow){
   // Only route operations whose inputs can be fully bounded by file identity.
@@ -36510,7 +36510,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-natural-files-1';
+  const expectedRelease = 'ask-evidence-routing-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
