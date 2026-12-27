@@ -50,8 +50,11 @@ jobs:
             await peer.scrollIntoViewIfNeeded();
             await photo('wide');
             await p.setViewportSize({width:390,height:844});
+            await p.locator('.gx-more').click();
             await p.locator('[aria-label="Switch to dark mode"],[aria-label="Switch to light mode"]').first().click();
             await peer.scrollIntoViewIfNeeded();
+            await p.keyboard.press('Escape');
+            await peer.evaluate(e=>e.scrollIntoView({block:'center'}));
             await photo('mobile');
             assert.ok(await peer.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
             assert.deepEqual(errors,[]);
