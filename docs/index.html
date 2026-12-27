@@ -6038,7 +6038,45 @@ body.mine #localAsk #localSuggestions:has(~ #localAnswer .gap-sum){display:none}
  #detail .proof-meta{column-gap:10px}
  #detail .proof-head .proof-id{min-width:0}
 }
-.phraseGroups{--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569;background:white;color:var(--tx);padding:12px;font:14px/1.45 system-ui,sans-serif}@media(prefers-color-scheme:dark){.phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}}[data-theme=dark] .phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}[data-theme=light] .phraseGroups{background:white;--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569}.phraseGroups ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phraseGroups li,.phraseGroups .pgAll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}.phraseGroups .pgT{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}.phraseGroups .pgK{color:var(--mu);font-size:.85em}.phraseGroups .pgBar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--tr);overflow:hidden}.phraseGroups .pgBar i{display:block;height:100%;background:var(--a);border-radius:inherit}.phraseGroups .pgN{color:var(--mu);font-variant-numeric:tabular-nums}.phraseGroups .pgLow .pgN{color:var(--a);font-weight:600}.phraseGroups .pgAll{margin-top:10px;padding-top:8px;border-top:1px solid var(--tr)}@media(max-width:480px){.phraseGroups .pgBar{flex-basis:100%}}
+
+
+.ev-ctx{
+  --ev-bg:#f7f7f5;--ev-fg:#1d1d1f;--ev-muted:#5f6368;--ev-border:#d8d8d4;
+  --ev-mark-bg:#ffe58a;--ev-mark-fg:#1d1d1f;--ev-mark-ring:#b88a00;--ev-focus:#1a5fd0;
+  margin:.5rem 0 0;color:var(--ev-fg)
+}
+@media (prefers-color-scheme:dark){
+  .ev-ctx{--ev-bg:#1e1f22;--ev-fg:#e8e8e6;--ev-muted:#a8acb3;--ev-border:#3a3c41;
+    --ev-mark-bg:#6b5300;--ev-mark-fg:#fff8dc;--ev-mark-ring:#e0b400;--ev-focus:#8ab4ff}
+}
+:root[data-theme="light"] .ev-ctx{--ev-bg:#f7f7f5;--ev-fg:#1d1d1f;--ev-muted:#5f6368;--ev-border:#d8d8d4;
+  --ev-mark-bg:#ffe58a;--ev-mark-fg:#1d1d1f;--ev-mark-ring:#b88a00;--ev-focus:#1a5fd0}
+:root[data-theme="dark"] .ev-ctx{--ev-bg:#1e1f22;--ev-fg:#e8e8e6;--ev-muted:#a8acb3;--ev-border:#3a3c41;
+  --ev-mark-bg:#6b5300;--ev-mark-fg:#fff8dc;--ev-mark-ring:#e0b400;--ev-focus:#8ab4ff}
+
+.ev-ctx figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .6rem;font-size:.85em;margin-bottom:.3rem}
+.ev-ctx .ev-pos,.ev-ctx .ev-note{color:var(--ev-muted);font-variant-numeric:tabular-nums}
+.ev-ctx .ev-note{font-style:italic}
+.ev-ctx .ev-toggle{margin-inline-start:auto;font-size:inherit}
+.ev-ctx .ev-toggle[aria-expanded="true"]{font-weight:600}
+.ev-ctx .ev-text{
+  margin:0;padding:.55rem .7rem;max-height:16rem;overflow:auto;
+  background:var(--ev-bg);border:1px solid var(--ev-border);border-radius:6px;
+  white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;
+  font:.9em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace
+}
+.ev-ctx .ev-text:focus-visible,.ev-ctx .ev-toggle:focus-visible{outline:2px solid var(--ev-focus);outline-offset:2px}
+.ev-ctx .ev-mark{background:var(--ev-mark-bg);color:var(--ev-mark-fg);border-radius:2px;
+  box-shadow:0 0 0 1px var(--ev-mark-ring);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ev-ctx .ev-cut{color:var(--ev-muted);padding:0 .15em;user-select:none}
+.ev-ctx .ev-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (forced-colors:active){
+  .ev-ctx .ev-mark{background:Mark;color:MarkText;box-shadow:none;outline:1px solid CanvasText}
+  .ev-ctx .ev-text{border-color:CanvasText}
+}
+@media (prefers-reduced-motion:reduce){.ev-ctx .ev-text{scroll-behavior:auto}}
+
+.ev-ctx summary{cursor:pointer;font-size:.875rem;color:var(--ev-fg)}.ev-ctx .ev-text{white-space:pre-wrap;overflow-wrap:anywhere}.phraseGroups{--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569;background:white;color:var(--tx);padding:12px;font:14px/1.45 system-ui,sans-serif}@media(prefers-color-scheme:dark){.phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}}[data-theme=dark] .phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}[data-theme=light] .phraseGroups{background:white;--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569}.phraseGroups ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phraseGroups li,.phraseGroups .pgAll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}.phraseGroups .pgT{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}.phraseGroups .pgK{color:var(--mu);font-size:.85em}.phraseGroups .pgBar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--tr);overflow:hidden}.phraseGroups .pgBar i{display:block;height:100%;background:var(--a);border-radius:inherit}.phraseGroups .pgN{color:var(--mu);font-variant-numeric:tabular-nums}.phraseGroups .pgLow .pgN{color:var(--a);font-weight:600}.phraseGroups .pgAll{margin-top:10px;padding-top:8px;border-top:1px solid var(--tr)}@media(max-width:480px){.phraseGroups .pgBar{flex-basis:100%}}
 .pg-review{--b:#d6d9de;--m:#5f6670;--hl:#fff1a8;--bg:#f6f7f9;--a:#2563eb;border:1px solid var(--b);border-radius:8px;margin:8px 0;font-size:13px}@media(prefers-color-scheme:dark){.pg-review{--b:#3a3f47;--m:#9aa3ad;--hl:#6b5a12;--bg:#1d2127;--a:#7aa7ff}}.pg-review>summary{cursor:pointer;padding:8px 10px}.pg-review>summary span,.pg-review small,.pg-cav{color:var(--m)}.pg-review .pg-in{padding:0 10px 10px}.pg-review .pg-cav{margin:0 0 8px;font-size:12px}.pg-review .pg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pg-review button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--b);border-radius:6px;padding:3px 8px;cursor:pointer}.pg-review button[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}.pg-review button:disabled{opacity:.4;cursor:default}.pg-review button:focus-visible{outline:2px solid var(--a);outline-offset:1px}.pg-review .pg-files{list-style:none;margin:0;padding:0}.pg-review .pg-files li{padding:6px 0;border-top:1px solid var(--b);display:flex;flex-direction:column;gap:4px;min-width:0}.pg-review .pg-loc summary{cursor:pointer;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-review .pg-loc code{display:block;font-size:11px;color:var(--m);word-break:break-all;margin-top:2px}.pg-review .pg-hit{text-align:left;line-height:1.4;max-width:100%;overflow-wrap:anywhere}.pg-review mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}.pg-review .pg-pg{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:6px;color:var(--m)}
 .ev-tray {
   color: inherit;
@@ -8204,6 +8242,18 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 @media (prefers-reduced-motion:reduce){
   .cxStart .cxNeed .cxRow{transition:none}
 }
+
+.ocr-f{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;margin:.5rem 0}
+.ocr-f label{font-weight:600}
+.ocr-f .ocr-q{flex:1 1 16rem;min-width:0;padding:.35rem .5rem;font:inherit;border:1px solid currentColor;border-radius:4px}
+.ocr-f .ocr-q:focus-visible{outline:2px solid Highlight;outline-offset:1px}
+.ocr-f .ocr-m{flex-basis:100%;font-size:.85em}
+.ocr-n{margin:.25rem 0}
+.ocr-res .ocr-l{padding-left:3.5em}
+.ocr-res .ocr-l>li::marker{font-variant-numeric:tabular-nums}
+.ocr-res q{font-family:ui-monospace,monospace;word-break:break-all}
+.ocr-clear{margin-left:.5rem}
+.ocr-res code{word-break:break-all}
 .cxObjectReview{box-sizing:border-box;max-width:640px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;padding:16px;font:14px/1.45 system-ui,sans-serif}.cxObjectReview h3{margin:0 0 4px;font-size:16px;color:#0f172a}.cxObjectReview code{font:12px ui-monospace,monospace;color:#0f766e;word-break:break-all}.cxObjectReview .cxFile{margin:0;color:#475569}.cxObjectReview dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0}.cxObjectReview dt{color:#64748b;font-weight:600}.cxObjectReview dd{margin:0}.cxObjectReview .cxSub{margin:8px 0 4px;font-weight:600;color:#475569}.cxObjectReview .cxEx{list-style:none;margin:0;padding:0;border-top:1px solid #e2e8f0}.cxObjectReview .cxEx li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #e2e8f0}.cxObjectReview .cxEx span{color:#64748b;white-space:nowrap}.cxObjectReview .cxNote{margin:12px 0;padding:8px 10px;background:#f0fdfa;border-left:3px solid #0d9488;color:#134e4a}.cxObjectReview .cxBusy{margin:0 0 8px;color:#0f766e}.cxObjectReview.cxErr{border-color:#fca5a5}.cxObjectReview .cxActs{display:flex;flex-wrap:wrap;gap:8px}.cxObjectReview button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #0d9488;background:#0d9488;color:#fff;cursor:pointer}.cxObjectReview button:hover{background:#0f766e}.cxObjectReview button.cxSecondary{background:#fff;color:#334155;border-color:#cbd5e1}.cxObjectReview button.cxSecondary:hover{background:#f1f5f9}.cxObjectReview button:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.cxObjectReview button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:480px){.cxObjectReview{padding:12px}.cxObjectReview dl{grid-template-columns:1fr;gap:2px}.cxObjectReview dd{margin-bottom:6px}.cxObjectReview .cxEx li{flex-direction:column;gap:0}.cxObjectReview .cxActs button{flex:1 1 100%}}
 #cxPage .cxObjectReview :is(p,h3,dt,dd,li){color:#153c42}
 #cxPage .cxObjectReview dd,.cxObjectReview .cxEx code{min-width:0;overflow-wrap:anywhere}
@@ -14332,7 +14382,190 @@ function objectChangeBrief(d,h){
   `<h4>Before you rely on this</h4><ul class="ocb-checks">${next.map(x=>`<li>${x}</li>`).join('')}</ul>`+
   `<p class="ocb-m">A missing path alone cannot prove an addition or deletion. Matching paths may refer to different objects.</p></section>`}
 
-function objectPathPanel(d,h){var P=6,K=['onlyA','onlyB','larger','smaller'],R=Array.isArray(d&&d.rows)?d.rows:[],n=R.length,T=Math.max(1,Math.ceil(n/P)),g=Math.min(Math.max(0,Math.floor(Number(d.page))||0),T-1),x=Math.max(0,Math.floor(Number(d.index))||0),k=K.indexOf(d.kind)<0?'':d.kind,e=function(v){return h(String(v))},ri=function(v){return typeof v==='number'&&isFinite(v)&&v>=0&&Math.floor(v)===v},by=function(v){return v===null||v===undefined?'<em>Not listed</em>':e(v.toLocaleString('en-US'))+' bytes'},bn=function(p){var s=String(p).split('/').filter(Boolean);return s.length?s[s.length-1]:String(p)},A=e(d.from),B=e(d.to),bt=function(i,r,l){return ri(r)?'<button type="button" data-own="cxObjectRow:'+i+'.'+r+'">Open record in '+l+'</button>':'<span class="ocr-m">No record in '+l+'</span>'},pb=function(p,l,dis){return '<button type="button"'+(dis||!k?' disabled':' data-own="cxObjectPaths:'+x+'.'+k+'.'+p+'"')+'>'+l+'</button>'};var L=R.slice(g*P,g*P+P).map(function(r){r=r||{};var p=r.path==null?'':r.path,b=r.bucket==null?'':r.bucket;return '<li class="ocr-i"><details><summary><span class="ocr-b">'+e(bn(p))+'</span> <span class="ocr-m">'+e(b)+'</span></summary><dl><dt>Bucket or container</dt><dd>'+e(b||'Not reported')+'</dd><dt>Full key</dt><dd><code>'+e(p)+'</code></dd></dl></details><dl><dt>Logical bytes, '+A+'</dt><dd>'+by(r.before)+'</dd><dt>Logical bytes, '+B+'</dt><dd>'+by(r.after)+'</dd></dl><div class="ocr-a">'+bt(x,r.left,A)+bt(x+1,r.right,B)+'</div></li>'}).join('');return '<section class="ocr" role="region" aria-label="Objects accounting for this change"><h3>'+({larger:'Larger in '+B,smaller:'Smaller in '+B,onlyA:'Only in '+A,onlyB:'Only in '+B})[k]+'</h3><p class="ocr-m">'+A+' → '+B+', largest change first</p>'+(n?'<ol start="'+(g*P+1)+'">'+L+'</ol>':'<p>No object records for this component.</p>')+(T>1?'<nav aria-label="Object pages">'+pb(g-1,'Previous',g<=0)+'<span aria-live="polite">Page '+(g+1)+' of '+T+' · '+n+' objects</span>'+pb(g+1,'Next',g>=T-1)+'</nav>':'')+'</section>'}
+const OCR_PAGE = 6;
+
+function objectPathQuery(q) {
+  const inc = [], exc = [];
+  String(q || '').normalize('NFC').toLowerCase().trim().split(/\s+/).filter(Boolean).forEach(w => {
+    if (w.length > 1 && w[0] === '-') exc.push(w.slice(1));
+    else inc.push(w);
+  });
+  return { inc, exc, active: inc.length + exc.length > 0 };
+}
+
+function objectPathHay(change, kind) {
+  const cache = change.pathHay || (change.pathHay = {});
+  return cache[kind] || (cache[kind] = (change.groups[kind] || []).map(r => {
+    r = r || {};
+    return ((r.path == null ? '' : String(r.path)) + '\n' + (r.bucket == null ? '' : String(r.bucket) )).normalize('NFC').toLowerCase();
+  }));
+}
+
+/* Returns null when there is no filter, otherwise ascending original indices. */
+function objectPathMatch(change, kind, q) {
+  const Q = objectPathQuery(q);
+  if (!Q.active) return null;
+  const hay = objectPathHay(change, kind), out = [];
+  for (let i = 0; i < hay.length; i++) {
+    const s = hay[i];
+    if (Q.inc.every(w => s.includes(w)) && !Q.exc.some(w => s.includes(w))) out.push(i);
+  }
+  return out;
+}
+
+function objectPathView(d) {
+  const K = ['onlyA', 'onlyB', 'larger', 'smaller'];
+  const R = Array.isArray(d && d.rows) ? d.rows : [];
+  const M = Array.isArray(d.match) ? d.match.filter(i => Number.isInteger(i) && i >= 0 && i < R.length) : null;
+  const n = M ? M.length : R.length, T = Math.max(1, Math.ceil(n / OCR_PAGE));
+  return {
+    R, M, n, T,
+    g: Math.min(Math.max(0, Math.floor(Number(d.page)) || 0), T - 1),
+    x: Math.max(0, Math.floor(Number(d.index)) || 0),
+    k: K.indexOf(d.kind) < 0 ? '' : d.kind
+  };
+}
+
+function objectPathCount(d) {
+  const v = objectPathView(d), f = n => n.toLocaleString('en-US');
+  if (v.M) return f(v.n) + ' of ' + f(v.R.length) + ' paths match';
+  return f(v.R.length) + ' objects';
+}
+
+function objectPathResults(d, h) {
+  const { R, M, n, T, g, x, k } = objectPathView(d);
+  const e = v => h(String(v));
+  const ri = v => typeof v === 'number' && isFinite(v) && v >= 0 && Math.floor(v) === v;
+  const by = v => v === null || v === undefined ? '<em>Not listed</em>' : e(v.toLocaleString('en-US')) + ' bytes';
+  const bn = p => { const s = String(p).split('/').filter(Boolean); return s.length ? s[s.length - 1] : String(p) };
+  const A = e(d.from), B = e(d.to);
+  const bt = (i, r, l) => ri(r)
+    ? '<button type="button" data-own="cxObjectRow:' + i + '.' + r + '">Open record in ' + l + '</button>'
+    : '<span class="ocr-m">No record in ' + l + '</span>';
+  const pb = (p, l, dis) => '<button type="button"' + (dis || !k ? ' disabled' : ' data-own="cxObjectPaths:' + x + '.' + k + '.' + p + '"') + '>' + l + '</button>';
+
+  if (!R.length) return '<p>No object records for this component.</p>';
+  if (M && !n) return '<p>No paths match <q>' + e(d.q || '') + '</q>. <button type="button" class="ocr-clear">Clear filter</button></p>';
+
+  const items = [];
+  for (let j = g * OCR_PAGE; j < Math.min(n, g * OCR_PAGE + OCR_PAGE); j++) {
+    const i = M ? M[j] : j, r = R[i] || {};
+    const p = r.path == null ? '' : r.path, b = r.bucket == null ? '' : r.bucket;
+    items.push('<li class="ocr-i" value="' + (i + 1) + '" data-row="' + i + '"><details><summary><span class="ocr-b">' + e(bn(p)) +
+      '</span> <span class="ocr-m">' + e(b) + '</span></summary><dl><dt>Bucket or container</dt><dd>' + e(b || 'Not reported') +
+      '</dd><dt>Full key</dt><dd><code>' + e(p) + '</code></dd></dl></details><dl><dt>Logical bytes, ' + A + '</dt><dd>' + by(r.before) +
+      '</dd><dt>Logical bytes, ' + B + '</dt><dd>' + by(r.after) + '</dd></dl><div class="ocr-a">' +
+      bt(x, r.left, A) + bt(x + 1, r.right, B) + '</div></li>');
+  }
+  return '<ol class="ocr-l">' + items.join('') + '</ol>' +
+    (T > 1 ? '<nav aria-label="Object pages">' + pb(g - 1, 'Previous', g <= 0) +
+      '<span>Page ' + (g + 1) + ' of ' + T + (M ? ' · filtered' : '') + '</span>' + pb(g + 1, 'Next', g >= T - 1) + '</nav>' : '');
+}
+
+/* Replacement for objectPathPanel. Same signature. Optional d.match and d.q. */
+function objectPathPanel(d, h) {
+  const { R, x, k } = objectPathView(d), e = v => h(String(v)), A = e(d.from), B = e(d.to);
+  const title = ({ larger: 'Larger in ' + B, smaller: 'Smaller in ' + B, onlyA: 'Only in ' + A, onlyB: 'Only in ' + B })[k] || 'Objects';
+  const id = 'ocrq-' + x + '-' + (k || 'none');
+  const filter = R.length > OCR_PAGE && k
+    ? '<div class="ocr-f" role="search"><label for="' + id + '">Filter paths</label>' +
+      '<input type="search" class="ocr-q" id="' + id + '" maxlength="200" autocomplete="off" spellcheck="false" value="' + e(d.q || '') +
+      '" aria-describedby="' + id + '-hint"><span class="ocr-m" id="' + id + '-hint">All words must appear in the key or bucket. Put - before a word to exclude it. Esc clears.</span></div>'
+    : '';
+  return '<section class="ocr" role="region" aria-label="Objects accounting for this change"><h3>' + title + '</h3>' +
+    '<p class="ocr-m">' + A + ' → ' + B + ', largest change first</p>' + filter +
+    '<p class="ocr-n ocr-m" role="status" aria-live="polite">' + e(objectPathCount(d)) + '</p>' +
+    '<div class="ocr-res">' + objectPathResults(d, h) + '</div></section>';
+}
+
+function objectPathData(change) {
+  const f = change.pathFilter;
+  return { index: change.index, from: change.from, to: change.to, rows: change.groups[f.kind], page: f.page || 0, kind: f.kind, match: f.match, q: f.q };
+}
+
+function objectPathRefresh(panel, change) {
+  const res = panel.querySelector('.ocr-res'), count = panel.querySelector('.ocr-n');
+  if (!res) return false;
+  const data = objectPathData(change);
+  res.innerHTML = objectPathResults(data, h);
+  if (count) count.textContent = objectPathCount(data);
+  return true;
+}
+
+function bindObjectPathFilter(box, pending, panel, change) {
+  const original=change.pathFilter;
+  const live = () => {
+    const same = box.querySelector('#cxSameScope');
+    return box.pending === pending && pending.change === change && change.pathFilter===original &&
+      panel.isConnected && !(same && !same.checked) ? change : null;
+  };
+  const apply = raw => {
+    
+    const c = live();
+    if (!c) return;
+    const f = c.pathFilter, q = String(raw || '');
+    if (f.q.trim().toLowerCase() === q.trim().toLowerCase()) { f.q = q; return }
+    f.q = q;
+    f.match = objectPathMatch(c, f.kind, q);
+    f.page = 0;
+    box.querySelector('.oc-proof')?.replaceChildren();
+    objectPathRefresh(panel, c);
+  };
+  panel.oninput = ev => {
+    if (!ev.target.matches || !ev.target.matches('.ocr-q')) return;
+    
+    const v = ev.target.value;
+    apply(v);
+  };
+  panel.onkeydown = ev => {
+    if (!ev.target.matches || !ev.target.matches('.ocr-q')) return;
+    if (ev.key === 'Enter') { ev.preventDefault(); apply(ev.target.value) }
+    else if (ev.key === 'Escape' && ev.target.value) { ev.preventDefault(); ev.stopPropagation(); ev.target.value = ''; apply('') }
+  };
+  panel.onclick = ev => {
+    if (!ev.target.closest || !ev.target.closest('.ocr-clear')) return;
+    const input = panel.querySelector('.ocr-q');
+    if (input) { input.value = ''; apply(''); input.focus() }
+  };
+}
+
+/* Replacement for inspectObjectChange. The record-opening branch is unchanged. */
+function inspectObjectChange(box, pending, what, key) {
+  const d = pending.change, zone = box.querySelector('.oc-zone'), same = box.querySelector('#cxSameScope');
+  if (!d || !zone || same && !same.checked) return;
+  const panel = zone.querySelector('.oc-paths'), proof = zone.querySelector('.oc-proof');
+  if (what === 'cxObjectPaths') {
+    const m = /^(\d{1,2})\.(larger|smaller|onlyA|onlyB)(?:\.(\d{1,4}))?$/.exec(key);
+    if (!m || +m[1] !== d.index) return;
+    const kind = m[2], group = d.groups[kind], page = Number(m[3] || 0);
+    if (!Array.isArray(group) || !group.length) return;
+    const reuse = d.pathFilter && d.pathFilter.kind === kind && panel.dataset.kind === kind && panel.querySelector('.ocr-res');
+    if (!reuse) d.pathFilter = { kind, q: '', match: null, page: 0 };
+    const f = d.pathFilter, n = f.match ? f.match.length : group.length;
+    if (page > 0 && page * OCR_PAGE >= n) return;
+    f.page = page;
+    if (reuse) objectPathRefresh(panel, d);
+    else {
+      panel.innerHTML = objectPathPanel(objectPathData(d), h);
+      panel.dataset.kind = kind;
+      bindObjectPathFilter(box, pending, panel, d);
+    }
+    proof.replaceChildren(); panel.focus(); panel.scrollIntoView({ block: 'nearest' }); return
+  }
+  const m = /^(\d{1,2})\.(\d{1,4})$/.exec(key);
+  if (!m || ![d.index, d.index + 1].includes(+m[1])) return;
+  const entry = pending.exports[+m[1]];
+  try {
+    const { key: location, record } = objectOriginalRecord(entry, +m[2]);
+    const title = document.createElement('strong'), raw = document.createElement('pre');
+    title.textContent = String.fromCharCode(65 + Number(m[1])) + ' · ' + entry.file.name + ' · ' + location;
+    raw.textContent = JSON.stringify(record, null, 2);
+    proof.replaceChildren(title, raw);
+  } catch { proof.textContent = 'The selected record could not be verified. Choose the reports again.' }
+  proof.focus(); proof.scrollIntoView({ block: 'nearest' });
+}
+
+
 function mountObjectChange(box,ticket,model){
  const report=box.querySelector('.gob');
  const zone=document.createElement('div');
@@ -14345,6 +14578,7 @@ function mountObjectChange(box,ticket,model){
   if(box.pending!==ticket||!zone.isConnected)return;
   const overview=zone.querySelector('.oc-overview');
   zone.querySelector('.oc-paths').replaceChildren();zone.querySelector('.oc-proof').replaceChildren();
+  const pane=zone.querySelector('.oc-paths');delete pane.dataset.kind;pane.oninput=pane.onkeydown=pane.onclick=null;
   ticket.change=null;
   if(same&&!same.checked){overview.textContent='Confirm the location and filters above to see changes by path.';return}
   try{
@@ -14357,32 +14591,7 @@ function mountObjectChange(box,ticket,model){
  if(picker)picker.onchange=update;
  update();
 }
-function inspectObjectChange(box,pending,what,key){
- const d=pending.change,zone=box.querySelector('.oc-zone'),same=box.querySelector('#cxSameScope');
- if(!d||!zone||same&&!same.checked)return;
- const panel=zone.querySelector('.oc-paths'),proof=zone.querySelector('.oc-proof');
- if(what==='cxObjectPaths'){
-  const m=/^(\d{1,2})\.(larger|smaller|onlyA|onlyB)(?:\.(\d{1,4}))?$/.exec(key);
-  if(!m||+m[1]!==d.index)return;
-  const group=d.groups[m[2]],page=Number(m[3]||0);
-  if(page*6>=group.length)return;
-  panel.innerHTML=objectPathPanel({index:d.index,from:d.from,to:d.to,rows:group,page,kind:m[2]},h);
-  proof.replaceChildren();panel.focus();panel.scrollIntoView({block:'nearest'});return
- }
- const m=/^(\d{1,2})\.(\d{1,4})$/.exec(key);
- if(!m||![d.index,d.index+1].includes(+m[1]))return;
- const entry=pending.exports[+m[1]];
- try{
-  const {key:location,record}=objectOriginalRecord(entry,+m[2]);
-  const title=document.createElement('strong'),raw=document.createElement('pre');
-  title.textContent=String.fromCharCode(65+Number(m[1]))+' · '+entry.file.name+' · '+location;
-  raw.textContent=JSON.stringify(record,null,2);
-  proof.replaceChildren(title,raw);
- }catch{proof.textContent='The selected record could not be verified. Choose the reports again.'}
- proof.focus();proof.scrollIntoView({block:'nearest'});
-}
-
-if(typeof module!=='undefined'&&module.exports)module.exports={objectChangeBrief,openListingReader,createListingReader,bindLifecycle,copySetup};
+if(typeof module!=='undefined'&&module.exports)module.exports={objectPathMatch,objectPathPanel,objectChangeBrief,openListingReader,createListingReader,bindLifecycle,copySetup};
 
 let cxNeed='here';
 const cxNeeds=[
@@ -18582,7 +18791,7 @@ function selectGapView(answer,active){
  answer.title=active==='both'?(multi?'All phrases found':'Both phrases found'):active==='review'?'Incomplete text to review':multi?gapTitle(answer.rows.length):'Second phrase not found in '+answer.rows.length+' fully searched '+(answer.rows.length===1?'file':'files');
 }
 function scanLiterals(text) {
-  const PAIRS = {'『':'』','„':'”',
+  const PAIRS = {'『':'』','„':'”','＂':'＂',
     '"': '"',
     "'": "'",
     '\u201C': '\u201D', // “ ”
@@ -18973,12 +19182,166 @@ function frequencySummary(rows, files, term, limited) {
   };
 }
 
+// Keep the quoted subject intact. Only rank nearby evidence for recognized questions.
+function quotedTopic(text,quoted){
+ if(quoted.length!==1||text.length>500)return null;
+ const {index,end,value}=quoted[0];
+ if(!value.trim()||value.length>180||/[\r\n]/.test(value))return null;
+ const before=text.slice(0,index).trim().toLowerCase().replace(/\s+/g,' ');
+ let tail=text.slice(end).trim().toLowerCase().replace(/[?.!]$/,'').trim().replace(/\s+/g,' ');
+ const scope=/(?:^| )(?:in|within|among) (?:these|those|the selected) (?:files|documents|results)$/.exec(tail);
+ if(scope)tail=tail.slice(0,scope.index).trim();
+ const rule=(k)=>({terms:[value],all:true,contentOnly:true,scoped:!!scope,topic:k});
+ if(/^(?:what (?:does|did)|what (?:does|did) the (?:policy|contract|agreement|document))$/.test(before)){
+  if(/^(?:require|say is required|mandate)$/.test(tail))return rule('requirements');
+  if(/^(?:say|mean|cover|state|specify)$/.test(tail))return rule('context');
+ }
+ if(tail)return null;
+ if(/^(?:what (?:is required|are the requirements) (?:for|under)|what are the obligations (?:for|under))$/.test(before))return rule('requirements');
+ if(/^(?:when (?:is|was)|what (?:is|was) the (?:due date|deadline) for)$/.test(before))return rule('dates');
+ if(/^(?:who (?:owns|is responsible for|was responsible for|is in charge of))$/.test(before))return rule('ownership');
+ if(/^(?:what (?:do|did) (?:the |my |our )?(?:documents|files|records) say about|what (?:is|are|happened to|do we know about)|tell me about|explain|where (?:is|are)(?: the references to)?)$/.test(before))return rule('context');
+ return null;
+}
+
+/* ===== Evidence context: exact surrounding sentence(s), optional paragraph ===== */
+const EV_LIMIT={side:480,hit:1200,scan:4000,trim:40};
+const EV_BREAK=/[.!?\u3002\uff01\uff1f\u203c\u2047\u2048\u2049\u2026][)\]"'\u201d\u2019\u00bb]*\s+|\n[^\S\n]*\n|\u2029/g;
+const EV_PARA=/\r?\n[^\S\r\n]*(?:\r?\n)+|\u2029/g;
+const EV_MARK=/[\p{M}\u200c\u200d]/u;
+
+function evidenceContext(text,start,end,esc,opts={}){
+  if(typeof text!=='string'||typeof esc!=='function')return null;
+  start=Math.floor(Number(start));end=Math.floor(Number(end));
+  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end>text.length||end-start>1200)return null;
+  const n=text.length,L={...EV_LIMIT,...opts.limit};
+  const base=Number.isFinite(opts.offset)?Math.max(0,Math.floor(opts.offset)):0;
+  const code=i=>text.charCodeAt(i),low=i=>i>0&&i<n&&code(i)>=0xDC00&&code(i)<=0xDFFF&&code(i-1)>=0xD800&&code(i-1)<=0xDBFF;
+  const floorCp=i=>low(i)?i-1:i,ceilCp=i=>low(i)?i+1:i;
+
+  // Hit: clamp to excerpt, never split a surrogate pair.
+  let s=Math.max(0,Math.min(start,n)),e=Math.max(0,Math.min(end,n));
+  if(e<=s||low(s)||low(e))return null;
+  const clipped=s!==start||e!==end;
+  const s0=s,e0=e;s=floorCp(s);e=ceilCp(e);
+  const snapped=s!==s0||e!==e0;
+
+  // Bounded window so giant single-line files stay cheap.
+  const ws=floorCp(Math.max(0,s-L.scan)),we=ceilCp(Math.min(n,e+L.scan));
+
+  // Paragraph range.
+  let pa=ws,pb=we,m;
+  EV_PARA.lastIndex=0;const back=text.slice(ws,s);
+  while((m=EV_PARA.exec(back)))pa=ws+EV_PARA.lastIndex;
+  EV_PARA.lastIndex=0;const fwd=text.slice(e,we);
+  if((m=EV_PARA.exec(fwd)))pb=e+m.index;
+
+  // Sentence range: Intl.Segmenter when available, punctuation scan otherwise.
+  let sa=null,sb=null;
+  if(typeof Intl!=='undefined'&&Intl.Segmenter){
+    try{
+      const seg=new Intl.Segmenter(opts.locale,{granularity:'sentence'});
+      for(const {index,segment} of seg.segment(text.slice(ws,we))){
+        const i=ws+index,j=i+segment.length;
+        if(i>=e)break;
+        if(j>s){if(sa===null)sa=i;sb=j;}
+      }
+    }catch{sa=sb=null}
+  }
+  if(sa===null){
+    sa=ws;sb=we;EV_BREAK.lastIndex=0;
+    while((m=EV_BREAK.exec(back)))sa=ws+EV_BREAK.lastIndex;
+    EV_BREAK.lastIndex=0;
+    if((m=EV_BREAK.exec(fwd)))sb=e+m.index+m[0].length;
+  }
+  sa=Math.max(sa,pa);sb=Math.min(sb,pb);
+  const canExpand=pa<sa||pb>sb,mode=opts.paragraph&&canExpand?'paragraph':'sentence';
+  let a=mode==='paragraph'?pa:sa,b=mode==='paragraph'?pb:sb;
+
+  // Bound each side; prefer cutting at whitespace; keep code points/combining marks intact.
+  let cutBefore=a===ws&&ws>0,cutAfter=b===we&&we<n;
+  if(s-a>L.side){
+    a=s-L.side;const w=/\s/.exec(text.slice(a,a+L.trim));if(w)a+=w.index+1;cutBefore=true;
+  }
+  if(b-e>L.side){
+    b=e+L.side;const k=text.slice(b-L.trim,b).search(/\s\S*$/);if(k>=0)b=b-L.trim+k;cutAfter=true;
+  }
+  a=ceilCp(a);for(let g=0;a<s&&g<8&&EV_MARK.test(text[a]);g++)a++;
+  b=floorCp(b);for(let g=0;b<n&&g<8&&EV_MARK.test(text[b]);g++)b++;
+  const excerptBefore=a===0&&base>0,excerptAfter=b===n&&opts.complete===false;
+  cutBefore=cutBefore||excerptBefore;cutAfter=cutAfter||excerptAfter;
+
+  const before=text.slice(a,s),match=text.slice(s,e),after=text.slice(e,b);
+  const sr=t=>'<span class="ev-sr">'+esc(t)+'</span>';
+  const cut=t=>'<span class="ev-cut" aria-hidden="true">\u2026</span>'+sr(t);
+  const html=(cutBefore?cut(excerptBefore?'Excerpt begins mid-text. ':'Earlier text omitted. '):'')+
+    esc(before)+'<mark class="ev-mark">'+esc(match)+'</mark>'+esc(after)+
+    (cutAfter?cut(excerptAfter?' Excerpt ends here.':' Later text omitted.'):'');
+
+  return {html,before,match,after,mode,canExpand,cutBefore,cutAfter,clipped,snapped,
+    start:base+s,end:base+e,ctxStart:base+a,ctxEnd:base+b};
+}
+
+
+function topicExcerpt(row,file,escape){
+ const p=row.passage;
+ if(!passageStillVisible(p,file)||row.hits.length!==1||row.hits[0]!==p.hits[0])return '';
+ const span=file.spans?.[p.span],text=file.text;
+ if(/\.(?:csv|tsv|ndjson|jsonl|json)$/i.test(file.path)||file.searchText!=null&&file.searchText!==text)return '';
+ const lo=span?.start??0,hi=span?.end??text.length;
+ const source=text.slice(lo,hi);
+ const opts={offset:lo,complete:file.coverage==='full'};
+ const a=evidenceContext(source,p.start-lo,p.end-lo,escape,opts);
+ if(!a)return '';
+ const b=a.canExpand?evidenceContext(source,p.start-lo,p.end-lo,escape,{...opts,paragraph:true}):null;
+ const more=b&&(b.ctxStart<a.ctxStart||b.ctxEnd>a.ctxEnd);
+ return '<div class="ev-ctx"><blockquote class="ev-text" dir="auto">'+a.html+'</blockquote>'+
+   (more?'<details><summary>Show surrounding text</summary><blockquote class="ev-text" dir="auto">'+b.html+'</blockquote></details>':'')+'</div>';
+}
+
+function topicClue(topic,p,file){
+ if(!passageStillVisible(p,file))return false;
+ const span=file.spans?.[p.span],src=file.text,visible=file.searchText??src;
+ const lo=Math.max(span?.start??0,p.start-96),hi=Math.min(span?.end??src.length,p.end+180);
+ const left=src.slice(lo,p.start).split(/[\r\n\f]|[.!?]\s+/u).pop();
+ const right=src.slice(p.end,hi).split(/[\r\n\f]|[.!?]\s+/u)[0];
+ if(src.slice(p.start-left.length,p.end+right.length)!==visible.slice(p.start-left.length,p.end+right.length))return false;
+ const nearby=left+' '+right;
+ if(topic==='requirements')return /\b(?:must|shall|requires?|required|mandatory|prohibited|obligations?|may not|need(?:s)? to)\b/i.test(nearby);
+ if(topic==='ownership')return /\b(?:owners?|owned by|accountable|responsible|assigned to|contact|led by)\b/i.test(nearby);
+ if(topic==='dates')return /\b(?:deadline|due|by|expires?|scheduled|effective|20\d\d[-/]\d{1,2}[-/]\d{1,2})\b/i.test(nearby);
+ return false;
+}
+function topicEvidence(q,files){
+ const result=phraseAnswer(q,files,true),byId=new Map(files.map(f=>[f.id,f]));
+ const priority=new Set();
+ let limited=false;
+ for(const row of result.rows){
+  const file=byId.get(row.hits[0].id);
+  if(row.nextStart!=null){
+   limited=true;
+   Object.defineProperty(row,'occurrences',{value:{file,path:file.path,text:file.text,search:file.searchText,spans:file.spans,
+    terms:q.terms.slice(),starts:[row.passage.start],next:row.nextStart}});
+  }
+  const n=row.passages.findIndex(p=>topicClue(q.topic,p,file));
+  if(n>=0&&selectPassage(row,file,n))priority.add(row);
+  row.quotedTopic=true;
+  row.reason=file.path===row.title?'Exact text match':file.path;
+ }
+ result.rows.sort((a,b)=>Number(priority.has(b))-Number(priority.has(a)));
+ const what={requirements:'requirement wording',dates:'date or deadline wording',ownership:'responsibility wording'}[q.topic];
+ result.title=result.rows.length?'Evidence for “'+q.terms[0]+'”':'No exact mention in the text checked';
+ result.next=(result.rows.length&&what?(priority.size?'Showing passages near '+what+' first. ':'No nearby '+what+' identified. ')+(limited?'Ranked the first eight mentions per file. ':''):'')+result.next;
+ return result;
+}
+
 function phraseQuery(question){
  const frequency=mentionFrequencyQuery(question,scanLiterals);if(frequency)return frequency;
  const grouped=groupedPhraseQuery(question);if(grouped)return grouped;
  const gap=gapQuery(question);if(gap)return gap;
  let text=String(question).trim();
  let quoted=scanLiterals(text)||[];
+ const topic=quotedTopic(text,quoted);if(topic)return topic;
  const single=singleLocationQuery(text,quoted);if(single)return single;
  const canonical=normalizeLocationQuestion(text,quoted);
  if(canonical){text=canonical;quoted=scanLiterals(text)||[]}
@@ -19542,6 +19905,7 @@ function filterPassages(answer,filter){
  return true;
 }
 function passageExcerpt(row,file,escape){
+ if(row.quotedTopic){const excerpt=topicExcerpt(row,file,escape);if(excerpt)return excerpt}
  if(!passageStillVisible(row.passage,file))return '';
  const {start,end,span}=row.passage,source=file.text,search=file.searchText??source;
  const part=file.spans?.[span];
@@ -19562,7 +19926,7 @@ function passageExcerpt(row,file,escape){
  }
  return '<div class="snippet" dir="auto">'+(lo?'…':'')+out+escape(source.slice(at,hi))+(hi<source.length?'…':'')+'</div>';
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={groupReviewProof,distinctEvidence,filterPassages,locationFollowup,narrowLocation,groupedPhraseQuery,passageStillVisible,matchedRecordSource,matchingRecordWindow,unitPosition,moveUnitMatch,unitFollowup,pageOccurrences,gapQuery,gapAnswer,selectGapView,scanLiterals,quoteSearchTerm,searchClarification,expandPassages,selectPassage,phraseQuery,phraseAnswer,passageExcerpt,currentPhraseEvidence,phraseSelection};
+if(typeof module!=='undefined'&&module.exports)module.exports={topicExcerpt,topicEvidence,groupReviewProof,distinctEvidence,filterPassages,locationFollowup,narrowLocation,groupedPhraseQuery,passageStillVisible,matchedRecordSource,matchingRecordWindow,unitPosition,moveUnitMatch,unitFollowup,pageOccurrences,gapQuery,gapAnswer,selectGapView,scanLiterals,quoteSearchTerm,searchClarification,expandPassages,selectPassage,phraseQuery,phraseAnswer,passageExcerpt,currentPhraseEvidence,phraseSelection};
 
 // A pair is a drill-down, not a new permanent selection. Keep a single
 // return path in memory only. A newly added file must never enter the
@@ -24206,7 +24570,7 @@ function showPersonalAsk(chosenEndpoints=null){
    screenPilotQuestion(scope,pilot.replay)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
    {title:inspector?'Checking file references…':'Reference check unavailable',next:inspector?'This answer will update when the check finishes.':'Retry with a smaller selection.',rows:[]}:
    atlas?atlasRouteAnswer(atlas,scope,scopeLinks,validMentionRange,mapName):
-   routeAnswer(routePair,scope,scopeLinks,shortestReferences,validMentionRange,chosenEndpoints,mapName)):intent.k==='invoiceAging'?invoiceAging(scope,dateIndex,agingQuery):intent.k==='wording'?sharedWordingAnswer(scope,dateIndex):intent.k==="reconcile"?reconcileSheets(scope,dateIndex,scoped?.sheetPair,personalQuestion):intent.k==='referenceRank'?referenceRanking(scope,scopeLinks,!!dateIndex&&!inspector,referenceReachQuestion(personalQuestion)?shortestReferences:null):intent.k==='moveGroups'?moveGroupsAnswer(scope,scopeLinks,!!dateIndex&&!inspector):intent.k==='recordReview'?recordMentionAsk(presenceAsk(reviewRecordAsk(recordReviewModel(scope,dateIndex),intent.record),typeof recordPresence==='function'?recordPresence(scope,dateIndex,intent.record):null),scope,intent.record):intent.k==='ledger'?reconcileLedgers(dateIndex,scope):['amounts','statuses'].includes(intent.k)?compareRecords(dateIndex,scope,intent.k==='statuses'):phrases&&intent.k==='search'?(phrases.gap?gapAnswer(phrases,scope,phraseAnswer):phraseAnswer(phrases,scope)):intent.k==='sensitive'&&!intent.term&&dateIndex?sensitivityAnswer(dateIndex,scope):sizeQuery&&intent.k==='size'?sizeAnswer(sizeQuery,scope):range&&intent.k==='deadlines'?{
+   routeAnswer(routePair,scope,scopeLinks,shortestReferences,validMentionRange,chosenEndpoints,mapName)):intent.k==='invoiceAging'?invoiceAging(scope,dateIndex,agingQuery):intent.k==='wording'?sharedWordingAnswer(scope,dateIndex):intent.k==="reconcile"?reconcileSheets(scope,dateIndex,scoped?.sheetPair,personalQuestion):intent.k==='referenceRank'?referenceRanking(scope,scopeLinks,!!dateIndex&&!inspector,referenceReachQuestion(personalQuestion)?shortestReferences:null):intent.k==='moveGroups'?moveGroupsAnswer(scope,scopeLinks,!!dateIndex&&!inspector):intent.k==='recordReview'?recordMentionAsk(presenceAsk(reviewRecordAsk(recordReviewModel(scope,dateIndex),intent.record),typeof recordPresence==='function'?recordPresence(scope,dateIndex,intent.record):null),scope,intent.record):intent.k==='ledger'?reconcileLedgers(dateIndex,scope):['amounts','statuses'].includes(intent.k)?compareRecords(dateIndex,scope,intent.k==='statuses'):phrases&&intent.k==='search'?(phrases.topic?topicEvidence(phrases,scope):phrases.gap?gapAnswer(phrases,scope,phraseAnswer):phraseAnswer(phrases,scope)):intent.k==='sensitive'&&!intent.term&&dateIndex?sensitivityAnswer(dateIndex,scope):sizeQuery&&intent.k==='size'?sizeAnswer(sizeQuery,scope):range&&intent.k==='deadlines'?{
     title:'Possible deadlines '+range.label+(range.term?' near “'+range.term+'”':''),
     next:dateIndex?'Only dates in the checked previews are included. Confirm obligations in the original sources.':inspector?'Checking dates…':'Date analysis unavailable. Try a smaller selection.',
     rows:indexed||[]
@@ -49141,7 +49505,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'source-guidance-177';
+  const expectedRelease = 'quoted-evidence-178';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
