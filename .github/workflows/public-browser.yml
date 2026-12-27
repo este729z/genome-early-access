@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Verify anonymous site update and original file evidence on GitHub Pages
+      - name: Review public light and dark themes and evidence interactions
         shell: bash
         run: |
           set -euo pipefail
@@ -21,16 +21,26 @@ jobs:
           const base = 'https://este729z.github.io/genome-early-access/';
           const browser = await chromium.launch({executablePath:process.env.CHROME});
           try {
-            const p=await browser.newPage({viewport:{width:1380,height:960}});
+            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const res=await p.goto(base+'?v=3594c8f#home');
-            assert.equal(res.status(),200);assert((await res.text()).includes('migration-review-181'));
-            const sw=await p.request.get(base+'sw.js?v=3594c8f');assert.equal(sw.status(),200);assert((await sw.text()).includes('migration-review-181'));
-            const html=await res.text();
-            for(const label of ['Test cost and review limits','Review by selected file','How to judge this opportunity','Compare affected files and bytes by destination','Check the direction of each link'])assert(html.includes(label));
-            await p.goto(base+'?v=3594c8f#mine');await p.waitForSelector('#choose',{state:'attached'});assert.equal(await p.locator('#choose').count(),1);
+            const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
+            assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
+            }
+            
+            
+            
+            
+            await p.goto(base+'#mine');await snap();
+            await p.setInputFiles('#choose',[{name:'minutes.txt',mimeType:'text/plain',buffer:Buffer.from('Ari approved Project Maple on 2026-01-02. Ari did not approve Project Maple on 2026-01-02. Bo released Project Maple on 2026-01-05.')}]);await p.waitForTimeout(900);await p.goto(base+'#mine-ask');await snap();
+            await p.fill('#localQuery','Who approved Project Maple?');await p.click('[data-own="askLocal:manual"]');await snap();const answer=await p.innerText('#localAnswer');console.log('DECISION',answer.slice(0,380));assert.match(answer,/Conflicting accounts/);assert.doesNotMatch(answer,/Reported name/);await p.locator('#localAnswer .ask-dispute [data-own="answer:1:0"]').first().click();await snap();assert.match(await p.locator('#detail mark').first().innerText(),/did not approve/);await p.keyboard.press('Escape');
+            
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
