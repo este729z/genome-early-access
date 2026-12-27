@@ -6476,20 +6476,10 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .dl [data-installer-check] *{box-sizing:border-box}
 .dl [data-installer-check] .ic-label{display:block;margin:0 0 .25rem;font-weight:600;font-size:.8125rem;letter-spacing:.01em;color:#f2f8fa}
 .dl [data-installer-check] .ic-hint{margin:0 0 .5rem;font-size:.8125rem;color:#a9bdc6}
-.dl [data-installer-check] .ic-file{display:block;width:100%;max-width:100%;min-height:2.5rem;padding:.25rem;border:1px solid rgba(217,230,236,.24);border-radius:6px;background:#0b1c26;color:#d9e6ec;font:inherit;font-size:.8125rem;cursor:pointer}
-.dl [data-installer-check] .ic-file::file-selector-button{margin-right:.625rem;padding:.375rem .75rem;border:1px solid #7ee8c4;border-radius:5px;background:transparent;color:#7ee8c4;font:600 .8125rem/1.2 system-ui;cursor:pointer}
-.dl [data-installer-check] .ic-file:hover::file-selector-button{background:rgba(126,232,196,.12)}
-.dl [data-installer-check] .ic-file:focus-visible{outline:2px solid #7ee8c4;outline-offset:2px}
-.dl [data-installer-check] .ic-file:disabled{opacity:.6;cursor:not-allowed}
 .dl [data-installer-check] .ic-status{margin:.5rem 0 0;padding-left:.625rem;border-left:2px solid #7ee8c4;color:#e8f2f5;white-space:normal}
 .dl [data-installer-check] .ic-status:empty{display:none}
-.dl [data-installer-check] .ic-note{margin:.5rem 0 0;font-size:.75rem;color:#8fa6b0}
-@media (max-width:360px){.dl [data-installer-check]{padding:.625rem}.dl [data-installer-check] .ic-file::file-selector-button{display:block;margin:0 0 .25rem}}
-@media (prefers-reduced-motion:no-preference){.dl [data-installer-check] .ic-file::file-selector-button{transition:background-color .15s ease}}
-@media (forced-colors:active){.dl [data-installer-check],.dl [data-installer-check] .ic-file{border-color:CanvasText}.dl [data-installer-check] .ic-status{border-left-color:Highlight}}
 #cxPage .dl [data-installer-check] :is(.ic-label,.ic-status){color:#f2f8fa}
 #cxPage .dl [data-installer-check] :is(.ic-hint,.ic-note){color:#c0d2df;margin:.4rem 0}
-#cxPage .dl [data-installer-check] .ic-file{min-width:0;overflow:hidden;text-overflow:ellipsis;padding:.35rem}
 #cxPage .dl [data-installer-check] .ic-status[data-state="match"]{color:#87f0d8}
 #cxPage .dl [data-installer-check] .ic-status:is([data-state="changed"],[data-state="size"],[data-state="other"]){color:#ffe3aa;border-color:#ffbd64}
 #cxPage .dl .dlBuild{min-width:0;grid-template-columns:minmax(0,1fr)}
@@ -6504,6 +6494,16 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 #cxPage .dl .dlMilestones{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink2);font-size:.85rem}
 #cxPage .dl .dlMilestones span{border-top:2px solid var(--line);padding-top:.2rem;flex:1 1 5rem;font-variant-numeric:tabular-nums}
 #cxPage .dl .dlMilestones span:last-child{border-color:var(--tqd)}
+
+#cxPage .dl [data-installer-check] .ic-note{margin-top:.6rem;font-size:.8rem;line-height:1.5}
+#cxPage .dl .ic-picker{position:relative;display:inline-flex;min-height:42px;align-items:center;justify-content:center;padding:8px 16px;color:#08202b;background:#97ead8;border-radius:6px;font-weight:700}
+#cxPage .dl .ic-picker:focus-within{outline:3px solid #fff;outline-offset:3px}
+#cxPage .dl .ic-picker:hover{background:#c7fff3}
+#cxPage .dl .ic-picker .ic-file{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-width:0;border:0;padding:0;margin:0}
+#cxPage .dl .ic-selected:not(:empty){display:block;color:#eaf7fd;overflow-wrap:anywhere;font-weight:600;margin-top:.65rem}
+#cxPage .dl .dlMilestones span{flex:1 1 auto;padding-right:2px}
+#cxPage .dl .dlMilestones{gap:6px}
+@media(forced-colors:active){#cxPage .dl .ic-picker{border:1px solid ButtonText}}
 .nbDesk{--nbT:#0d4f4b;--nbM:#e3f6ef;--nbA:#1f8f72;--nbL:#e4ebe9;max-width:960px;margin:0 auto;padding:clamp(16px,3vw,28px);background:#fff;color:#1c2b2a;font:14px/1.45 system-ui,sans-serif;border:1px solid var(--nbL);border-radius:14px}
 .nbDesk *{box-sizing:border-box}
 .nbHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -11698,8 +11698,8 @@ function installerCheckView(index) {
   const id = `installer-check-${i}`;
   return `<div data-installer-check="${i}">` +
     `<label class="ic-label" for="${id}-file">Check my installer <span class="ic-hint-inline">(optional)</span></label>` +
-    `<p class="ic-hint" id="${id}-hint">Select the downloaded installer. This tab checks it locally without uploading it.</p>` +
-    `<input class="ic-file" id="${id}-file" type="file" aria-describedby="${id}-hint ${id}-note">` +
+    `<p class="ic-hint" id="${id}-hint">The check runs in this tab. Nothing is uploaded.</p>` +
+    `<div class="ic-picker"><span aria-hidden="true">Choose installer</span><input class="ic-file" id="${id}-file" type="file" aria-describedby="${id}-hint ${id}-note"></div><bdi class="ic-selected" dir="auto"></bdi>` +
     `<p class="ic-status" id="${id}-status" role="status" aria-live="polite"></p>` +
     `<p class="ic-note" id="${id}-note">A file match checks integrity only. Keep your system’s publisher checks enabled.</p>` +
     `</div>`;
@@ -11747,6 +11747,7 @@ function mountInstallerTools(page) {
   const reset=()=>{
    generation++;
    field.value='';
+   panel.querySelector('.ic-selected').textContent='';
    note.textContent='';
    delete note.dataset.state;
   };
@@ -11759,6 +11760,7 @@ function mountInstallerTools(page) {
    reset();
    if(!file){report('unreadable');return}
    const current=generation;
+   panel.querySelector('.ic-selected').textContent=file.name.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'�');
    report('checking');
    const result=await inspectInstaller(file,expected,releases,globalThis.crypto?.subtle);
    if(!panel.isConnected||!details.open||generation!==current)return;
@@ -11798,7 +11800,7 @@ function mountInstallerTools(page) {
    milestones.replaceChildren();
    for(const point of estimate?.ticks||[]){
     const tick=document.createElement('span');
-    tick.textContent=point.label;
+    tick.textContent=point.label.replace(': ',' · ');
     milestones.append(tick);
    }
   };
@@ -11814,7 +11816,7 @@ function mountInstallerTools(page) {
 
 function installerTimeView(index){
  return '<details class="dlEstimate"><summary>Estimate transfer time</summary>'+
-  '<label class="dlRate">Download speed <input type="text" inputmode="decimal" maxlength="12" value="100" autocomplete="off"> Mbps</label>'+
+  '<label class="dlRate">Speed (Mbps) <input type="text" inputmode="decimal" maxlength="12" value="100" autocomplete="off"></label>'+
   '<output></output><div class="dlMilestones" aria-hidden="true"></div>'+
   '<p>First setup download at a steady speed. Actual speed varies. Installation and AI preparation take extra time.</p></details>';
 }
