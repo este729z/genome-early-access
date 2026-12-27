@@ -14900,10 +14900,46 @@ return{title:rows.length?(rows.some(r=>r.g)?'Relevant passages':'Weak matches on
 if(typeof module!=='undefined'&&module.exports)module.exports.questionEvidence=questionEvidence;
 const statementVerbs='approved|reviewed|signed|prepared|submitted|created|authored|published|released|completed|rejected|cancelled|canceled|reopened|revised';
 
+const statementStamp=(()=>{
+const Mo='(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?',
+O='\\d{1,2}(?:st|nd|rd|th)?',
+D=`(\\d{4}-\\d\\d-\\d\\d|${Mo}\\s+${O},?\\s+\\d{4}|${O}\\s+${Mo},?\\s+\\d{4})`,
+N='(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\d{4}[/.-]\\d{1,2}[/.-]\\d{1,2}|\\d{1,2}\\.\\d{1,2}\\.\\d{4})',
+p=n=>String(n).padStart(2,'0'),
+day=s=>{let m=s.match(/^(\d{4})-(\d\d)-(\d\d)$/),y,mo,d;
+if(m)[,y,mo,d]=m.map(Number);
+else{const t=s.replace(/[,.]/g,'').split(/\s+/);if(/^\d/.test(t[0]))t.unshift(t.splice(1,1)[0]);
+mo='janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(t[0].slice(0,3).toLowerCase())/3+1;d=parseInt(t[1]);y=+t[2]}
+const L=[31,y%4||!(y%100)&&y%400?28:29,31,30,31,30,31,31,30,31,30,31];
+return y>0&&mo>0&&mo<13&&d>0&&d<=L[mo-1]?`${String(y).padStart(4,"0")}-${p(mo)}-${p(d)}`:null};
+const pattern0=RegExp(`^(?:on\\s+)?${D}(?:\\s*[,:]|\\s+-)?\\s+(.+)$`,'i');
+const pattern1=RegExp(`^(.+?),?\\s+on\\s+${D}$`,'i');
+const pattern2=RegExp(`^(?:on\\s+)?${N}\\b|(?:^|\\s)${N}$`,'i');
+return function statementStamp(core){
+let c=String(core).trim(),a=null,b=null,m;
+if(m=c.match(pattern0)){if(!(a=day(m[1])))return null;c=m[2]}
+if(m=c.match(pattern1)){if(!(b=day(m[2])))return null;c=m[1]}
+if(a&&b||!c||pattern2.test(c))return null;
+return{core:c,day:a||b}
+}
+
+})();
 function statementQuestion(text){
  if(typeof text!=='string'||text.length>220)return null;
  const q=text.trim().replace(/[?.!]$/,'').trim().replace(/\s+/g,' ');
  
+ const linked=new RegExp('^who ('+statementVerbs+') (.+?),? and who ('+statementVerbs+') (?:it|that)$','iu').exec(q);
+ if(linked)return statementQuestion('Who '+linked[1]+' and '+linked[3]+' '+linked[2]);
+ const steps=new RegExp('^who ('+statementVerbs+') and (?:who )?('+statementVerbs+') (.+?)(?:,? and (?:when|on what date))?$','iu').exec(q);
+ if(steps){
+  const base=statementQuestion('Who approved '+steps[3]);
+  if(!base||base.field!=='name')return null;
+  const actions=[steps[1].toLowerCase(),steps[2].toLowerCase()];
+  if(actions[0]===actions[1])return null;
+  return {...base,field:'history',verb:'history',actions};
+ }
+ const paired=new RegExp('^(?:who (?:and when|& when) (?:was )?(.+?) ('+statementVerbs+')|when was (.+?) ('+statementVerbs+') (?:and )?by (?:whom|who))$','iu').exec(q);
+ if(paired)return statementQuestion('Who '+(paired[2]||paired[4])+' '+(paired[1]||paired[3])+' and when?');
  const history=/^(?:what happened (?:to|with)|show (?:the )?(?:history|timeline) (?:of|for)) (.+)$/i.exec(q);
  const joint=/^who (.+?)(?:,? and (?:when|on what date))$/i.exec(q);
  if(history||joint){
@@ -14960,15 +14996,13 @@ function statedAnswer(query,files){
      const start=offset+sentence.index+sentence[0].indexOf(raw),end=start+raw.length;
      if(end===n&&n<text.length&&n<span.end||search.slice(start,end)!==raw)continue;
      let core=raw.replace(/\.$/,'').replace(/\s+/g,' '),day=null;
-     const stamp=/ on (\d{4}-\d\d-\d\d)$/i.exec(core);
-     if(stamp){
-       day=stamp[1];const d=new Date(day+'T00:00:00Z');
-       if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==day)continue;
-       core=core.slice(0,stamp.index);
-     }
+     const stamped=statementStamp(core);
+     if(!stamped)continue;
+     ({core,day}=stamped);
      if(query.field==='date'&&!day)continue;
      const p=passive.exec(core),a=p?null:active.exec(core);
      if(!p&&!a)continue;
+     if(query.actions&&!query.actions.includes((p||a)[2].toLowerCase()))continue;
      const actor=p?p[timeline?3:2]:a[1],target=p?p[1]:a[timeline?3:2];
      if(clean(target).replace(/^the /,'')!==subject||actor&&!nameOK(actor)||!actor&&!combine&&query.field!=='date')continue;
      if(combine){
@@ -14990,9 +15024,10 @@ function statedAnswer(query,files){
  if(!rows.length)return null;
  if(combine){
   history.sort((a,b)=>a.day===b.day?a.index-b.index:!a.day?1:!b.day?-1:a.day<b.day?-1:1);
+  const missing=query.actions?.filter(action=>!history.some(e=>e.verb===action))||[];
   const complete=history.filter(e=>e.actor&&e.day).length;
   return {title:query.subject+' · '+(timeline?'Reported history':verb),
-   next:complete+' of '+history.length+' statements name both a person or team and a date. '+(limited?'Coverage is partial. ':'')+'Each entry comes from one passage. Undated entries appear last.',
+   next:(missing.length?'No direct statement found for “'+missing.join('”, “')+'”. ':'')+(query.actions?'Actions are shown separately. ':'')+complete+' of '+history.length+' statements name both a person or team and a date. '+(limited?'Coverage is partial. ':'')+'Each entry comes from one passage. Undated entries appear last.',
    rows,statements:{context:query,history}};
  }
  const values=[...names.values()].map(({label,index,ids,count})=>({label,index,sources:ids.size,count}));
@@ -37015,7 +37050,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-natural-metrics-1';
+  const expectedRelease = 'ask-linked-decisions-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

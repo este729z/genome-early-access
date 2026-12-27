@@ -250,3 +250,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Excel calculations.** Ask can also calculate each eligible XLSX worksheet separately. Use one rectangular table per sheet starting at A1 with headers in row 1. Open a result to inspect its original cell address. Calculations use stored values without Excel formatting, across at most eight input files. Unresolved, clipped or incomplete workbooks and sheets with formulas, hidden data or merged cells require a complete plain-value export. Existing browser preview limits still apply.
 
 **Ask about file sizes.** Try “Which of my PDFs uses the least storage?” or “What weighs the most?” Ask compares logical file sizes within your selection. You can narrow the question with `in folder "Finance"`.
+
+**Trace decisions across documents.** Ask “Who reviewed and approved the Maple budget, and when?” to see the two actions separately, with a passage for each. Ask recognizes explicit statements with ISO dates or English month names. It flags missing actions when only one is found. The timeline does not establish that both actions were taken by the same person.
