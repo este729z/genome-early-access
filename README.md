@@ -113,7 +113,7 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 **Who owns older data?** Explore one storage report with Owner and Last Access columns. Pick a cutoff, compare logical bytes by access date, then drill down from an owner to the original records.
 
-**Explain a change in a spreadsheet.** In [My workspace](https://este729z.github.io/genome-early-access/#mine), choose a table and open **Ask GENOME**. Expand **Compare table totals** or ask `What drove the change in Revenue by Region from Q1 to Q2 in Quarter?` with your own column names and values. Select a group to inspect its source rows.
+**Explain a change in a spreadsheet.** In [My workspace](https://este729z.github.io/genome-early-access/#mine), choose a table and open **Ask GENOME**. Expand **Compare table totals** or ask `What drove the change in Revenue by Region from Q1 to Q2 in Quarter?` with your own column names and values. Select a group to inspect its source rows. With unique record IDs, expand **Compare matching IDs** or ask `Which IDs changed groups?` Follow up with `reverse that` or `by Department instead` to adjust the comparison inside your selection.
 
 **Ask a compound question.** Try `Which files mention “contract” and (“renewal” or “extension”)?` Compare matches by condition and open each supporting phrase in its original file.
 
