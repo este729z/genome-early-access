@@ -9739,6 +9739,8 @@ html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4
 @media (forced-colors:active){.opp-nav-b[aria-current=page]{outline:2px solid CanvasText}}
 
 
+.opp-plan-v{padding:.5rem .75rem;border-inline-start:3px solid currentColor}.opp-plan-c{padding-left:1rem;margin:0}.opp-plan dd{overflow-wrap:anywhere}
+
 .da158{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--bd:#d6dbe1;--ac:#0b5cad;--acf:#fff;--soft:#f3f6f9;list-style:none;margin:0 0 .75rem;padding:1rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font:inherit;line-height:1.5;display:grid;gap:.6rem;min-width:0}
 html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--ac:#4c9be8;--acf:#0d1117;--soft:#1f262e}
 .da158 *{box-sizing:border-box}
@@ -14350,6 +14352,17 @@ async function objectAction(what,key){
  render();openFile(item,undefined,undefined,new Set([item.id]));
 }
 
+function capacityDriverSummary(d,F,T,S){
+ const increases=d.onlyB+d.larger,decreases=d.onlyA+d.smaller;
+ if(!increases&&!decreases)return d.onlyACount||d.onlyBCount?'The paths differ but their total size is unchanged.':'';
+ if(!d.net)return 'No net change. Increases of '+S(increases)+' exactly offset decreases of '+S(-decreases)+'.';
+ const growing=d.net>0n,offset=growing?decreases:increases;
+ const components=growing?[[d.onlyB,'Paths listed only in '+T],[d.larger,'Larger shared paths']]:[[d.onlyA,'Paths listed only in '+F],[d.smaller,'Smaller shared paths']];
+ const top=components[0][0]===components[1][0]?components:[components[components[0][0]>components[1][0]?0:1]];
+ const total=growing?increases:decreases;
+ const share=(top[0][0]*1000n+total/2n)/total;
+ return top.map(([v,label])=>label+' ('+S(growing?v:-v)+')').join(' and ')+(top.length>1?' each account for ':' · ')+(share===1000n&&top[0][0]!==total?'over 99.9':String(Number(share)/10))+'% of '+(growing?'increases':'decreases')+'.'+(offset?' Offset by '+S(growing?-offset:offset)+' in the other direction.':'');
+}
 function objectChangeBrief(d,h){
  d=d||{};
  const I=h(String(d.index)),F=h(String(d.from)),T=h(String(d.to)),
@@ -14380,7 +14393,7 @@ function objectChangeBrief(d,h){
  const verdict=!ok
   ?`<div class="ocb-verdict ocb-bad" role="alert"><strong>Do not rely on these totals.</strong><ul>${fails.map(f=>`<li>${f}</li>`).join('')}</ul><p>Choose the reports again. If this repeats, check the original records before continuing.</p></div>`
   :exact?`<p class="ocb-verdict ocb-ok"><strong>Same paths and listed sizes.</strong> Matching paths: ${d.matchedCount}. Byte equality is not verified.</p>`
-  :`<p class="ocb-verdict"><strong>Totals reconcile to the byte.</strong> Differences below need review.</p>`;
+  :`<p class="ocb-verdict"><strong>Totals reconcile to the byte.</strong> ${capacityDriverSummary(d,F,T,S)}</p>`;
  const eq=ok?`<p class="ocb-eq">Shared ${S(d.matched)} · only in ${T} ${S(d.onlyB)} · only in ${F} ${S(-d.onlyA)} = net ${S(d.net)}</p>`:'';
  const next=[];
  if(ok){
@@ -14605,7 +14618,7 @@ function mountObjectChange(box,ticket,model){
  if(picker)picker.onchange=update;
  update();
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={objectPathMatch,objectPathPanel,objectChangeBrief,openListingReader,createListingReader,bindLifecycle,copySetup};
+if(typeof module!=='undefined'&&module.exports)module.exports={capacityDriverSummary,objectPathMatch,objectPathPanel,objectChangeBrief,openListingReader,createListingReader,bindLifecycle,copySetup};
 
 let cxNeed='here';
 const cxNeeds=[
@@ -20066,10 +20079,56 @@ function intervalQuestion(text){
  if(!actions.every(Boolean)||actions[0]===actions[1])return null;
  return {actions,subject:m[5]};
 }
+const DECISION_HEDGE='reportedly|allegedly|apparently|possibly|probably|likely|tentatively|supposedly';
+
+
+// "approve" -> "approved" only if the candidate is an actual statement verb; otherwise null (skip, don't guess).
+function decisionPastForm(base){
+ if(typeof base!=='string'||typeof statementVerbs!=='string')return null;
+ const isVerb=new RegExp('^(?:'+statementVerbs+')$','iu'),b=base.toLowerCase();
+ for(const c of [b+'d',b+'ed',b.replace(/y$/,'ied')])if(isVerb.test(c))return c;
+ return null;
+}
+
+// Normalises an explicit negation / hedge to the positive form the existing regexes already parse.
+// Returns {core,negated,hedge} or null when polarity is ambiguous (double negation, "not only", stray "not").
+// Non-negated, unhedged input is returned unchanged, so existing extraction is preserved.
+function decisionPolarity(core){
+ if(typeof core!=='string'||typeof statementVerbs!=='string')return null;
+ const V='(?:'+statementVerbs+')',NEG="(?:n[’']t| not| never)";
+ let s=core.replace(/\s+/g,' ').trim(),hedge=null,negated=false,m;
+ const strip=(re,rep='')=>{const x=re.exec(s);if(x){hedge=hedge||x[1].toLowerCase();s=s.replace(re,rep).replace(/\s+/g,' ').trim();}};
+ strip(new RegExp('^('+DECISION_HEDGE+'|unconfirmed)\\b[,:]?\\s+','iu'));
+ strip(new RegExp(',?\\s*\\(?('+DECISION_HEDGE+'|unconfirmed)\\)?$','iu'));
+ strip(new RegExp('\\s('+DECISION_HEDGE+')(?=\\s(?:was|were|is|are|has|have|had|did|does|never|not|been|'+V+')\\b)','iu'));
+ strip(new RegExp('\\s(may|might|could) have been\\s(?='+V+'(?:\\s|$))','iu'),' was ');
+ strip(new RegExp('\\s(may|might|could) have\\s(?='+V+'(?:\\s|$))','iu'),' ');
+ // Passive: "X was not / wasn't / was never / has not been / is not approved (by Y)"
+ if((m=new RegExp('^(.+?) (?:(?:was|were|is|are)'+NEG+'|(?:has|have|had)'+NEG+'(?: yet)? been)(?: yet)? ('+V+')(?=\\s|$)(.*)$','iu').exec(s))){
+  s=m[1]+' was '+m[2]+m[3];negated=true;
+ }else if((m=new RegExp('^(.{1,80}?) (?:has|have|had)'+NEG+'(?: yet)? ('+V+')(?=\\s|$)(.*)$','iu').exec(s))){
+  s=m[1]+' '+m[2]+m[3];negated=true;           // "Y has not approved X"
+ }else if((m=new RegExp('^(.{1,80}?) (?:did|does|do)'+NEG+' (\\p{L}+)(.*)$','iu').exec(s))){
+  const past=decisionPastForm(m[2]);if(!past)return null;
+  s=m[1]+' '+past+m[3];negated=true;           // "Y did not / didn't approve X"
+ }else if((m=new RegExp('^(.{1,80}?) never ('+V+')(?=\\s|$)(.*)$','iu').exec(s))){
+  s=m[1]+' '+m[2]+m[3];negated=true;           // "Y never approved X"
+ }
+ if(/\b(?:not|never)\b|n[’']t\b/iu.test(s))return null;
+ return negated||hedge?{core:s,negated,hedge}:null;
+}
+
+
 function decisionInterval(history,actions){
  const endpoints=[];
  for(const action of actions){
   const matches=history.filter(e=>e.verb===action);
+  const qualified=history.filter(e=>e.qualifiedVerb===action);
+  if(qualified.some(e=>e.negated&&(!e.day||matches.some(m=>m.day===e.day))))
+   return {reason:'A passage disputes this action. Review the original wording before using these dates.'};
+  if(qualified.length&&!matches.length)return {reason:'A denial or uncertain statement cannot establish a date for this action.'};
+  if(qualified.some(e=>e.hedge&&e.day&&matches.some(m=>m.day!==e.day)))
+   return {reason:'A tentative date differs from the reported date. Check the source passages first.'};
   if(!matches.length||matches.some(e=>!e.day))return {reason:'A dated statement is needed for each action.'};
   if(new Set(matches.map(e=>e.day)).size!==1)return {reason:'Multiple dates were reported for one action. Select the relevant files to narrow the comparison.'};
   endpoints.push(matches[0]);
@@ -20158,7 +20217,9 @@ function statedAnswer(query,files){
      if(!stamped)continue;
      ({core,day}=stamped);
      if(query.field==='date'&&!day)continue;
-     const p=passive.exec(core),a=p?null:active.exec(core);
+     const polarity=timeline&&/\b(?:did|does|do|never|not|has|have|had|may|might|could|reportedly|allegedly|apparently|possibly|probably|likely|tentatively|supposedly|unconfirmed)\b|n[’']t\b/iu.test(core)?decisionPolarity(core):null;
+     const parsed=polarity?.core||core;
+     const p=passive.exec(parsed),a=p?null:active.exec(parsed);
      if(!p&&!a)continue;
      if(query.actions&&!query.actions.includes((p||a)[2].toLowerCase()))continue;
      const actor=p?p[timeline?3:2]:a[1],target=p?p[1]:a[timeline?3:2];
@@ -20166,7 +20227,13 @@ function statedAnswer(query,files){
      if(combine){
        if(rows.length>=120){limited=true;break}
        const file=f.file?.name||f.path;
-       history.push({actor:actor||null,day,verb:timeline?(p||a)[2].toLowerCase():verb,index:rows.length,file});
+       const eventVerb=timeline?(p||a)[2].toLowerCase():verb;
+       const entry={actor:actor||null,day,verb:eventVerb,index:rows.length,file};
+       if(polarity){
+        entry.qualifiedVerb=eventVerb;entry.negated=polarity.negated;entry.hedge=polarity.hedge;
+        entry.verb=(polarity.hedge?'Uncertain · ':'')+(polarity.negated?'Denied · ':'')+eventVerb;
+       }
+       history.push(entry);
        rows.push({title:file,reason:raw,hits:[{id:f.id,start,end,raw}]});
        continue;
      }
@@ -37568,6 +37635,49 @@ document.addEventListener('submit',event=>{
  one('frEstimate').innerHTML=x?forecastCostView(x,h):'Enter all four costs in USD. Use zero or a positive amount with up to two decimal places.';
 });
 
+function opportunityPlanModel(x){
+ const sources=new Set(x.proofs.map(p=>p.id)).size;
+ const routing=/^(\d+) of (\d+) routes differed$/.exec(x.metric||'');
+ const evidence=(x.metric?x.metric+' · ':'')+sources+' cited '+(sources===1?'file':'files');
+ const trial=x.replay||x.workflowTrial||x.forecastTrial||x.searchTrial;
+ const hold=/Check sources|Reconcile first/.test(x.readiness)||!sources;
+ const verdict=hold?'Hold AI trial':x.traditional?'Try a simpler method first':trial?'Test against history':'Measure the current process';
+ let baseline='The current manual process',goal='Compare review time, errors and exceptions on the same cases.';
+ if(routing){
+  baseline=x.traditional?'One fixed queue, with exceptions sent to a person':'Original routes and a keyword rule trained only on earlier tickets';
+  goal='On held-out tickets, count wrong routes corrected, correct routes lost and tickets left for review. Compare net time after human checks.';
+ }else if(x.searchTrial){
+  baseline='Search by shared words';goal='Count verified articles found in the first three results and queries with no suggestion. Use only versions available at the time.';
+ }else if(x.forecastTrial){
+  baseline='A prior observation at the same cadence';goal='Compare average absolute error on later dates. Inspect the largest misses before using the forecast.';
+ }else if(x.workflowTrial){
+  baseline='The most frequent next step from the current stage';goal='Check later cases for missed handoffs and new mistakes. Count cases with no prediction separately.';
+ }else if(/RAG|retrieval|semantic/i.test(x.tech)){
+  baseline='Keyword search in the same authorized files';goal='Measure how often a reviewer finds the correct passage and how often an answer lacks supporting evidence.';
+ }else if(/vision/i.test(x.tech)){
+  baseline='Manual inspection using existing labels';goal='Measure missed defects and false alarms on independently labeled images from a different batch.';
+ }else if(/recommendation/i.test(x.tech)){
+  baseline='The most frequent items in earlier orders';goal='Check later orders for improved ranking. A purchase association alone cannot establish an increase in sales.';
+ }else if(x.traditional){baseline=x.mechanism||x.tech||baseline}
+ const first=hold?(x.gaps||'Verify sources and review conflicting records first.'):routing&&Number(routing[1])===0?'No routing differences were observed. Measure manual effort before proposing a model.':trial?'Run the comparison above. Keep later outcomes out of the inputs.':'Choose independent examples and record the current result before testing a change.';
+ return {verdict,reason:evidence,baseline,criteria:[goal],first};
+}
+function opportunityPlan(x, esc) {
+  const p = opportunityPlanModel(x);
+  const t = v => esc(String(v == null ? '' : v));
+  const tone = p.verdict === 'Test against history' ? 'go' : p.verdict === 'Hold AI trial' ? 'hold' : 'base';
+  return '<details class="ob150-d opp-plan">' +
+    '<summary>How to judge this opportunity</summary>' +
+    '<p class="opp-plan-v opp-plan-' + tone + '"><strong>' + t(p.verdict) + '</strong> · ' + t(p.reason) + '</p>' +
+    '<dl class="ob150-dl">' +
+    '<div class="ob150-f"><dt>Compare against</dt><dd>' +
+      (p.baseline ? t(p.baseline) : '<span class="ob150-muted">Not named in the evidence</span>') + '</dd></div>' +
+    '<div class="ob150-f"><dt>Success criteria</dt><dd><ul class="opp-plan-c">' +
+      p.criteria.map(c => '<li>' + t(c) + '</li>').join('') + '</ul></dd></div>' +
+    '<div class="ob150-f"><dt>First step</dt><dd class="opp-plan-first">' + t(p.first) + '</dd></div>' +
+    '</dl></details>';
+}
+
 function proofPager(page, total, esc) {
   const PER = 6, n = Math.max(0, total | 0);
   if (n <= PER) return '';
@@ -37673,7 +37783,7 @@ function opportunityBody(s){
  const page=s.opportunityPage,start=page*6,count=x.proofs.length;
  return opportunityList(rows.slice(0,8),s.selectedOpportunity,h)+
  '<p class="opp-foot">Screened '+checked+' of '+total+' files · Showing '+Math.min(rows.length,8)+' of '+found+' candidates. Complete, unrestricted sources only. Confirm permission before any pilot.</p>'+
- '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,proofs:x.proofs.slice(start,start+6)},h)+
+ '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,proofs:x.proofs.slice(start,start+6)},h)+opportunityPlan(x,h)+
  (x.fieldAudit?'':proofPager(page,count,h))+'</div>';
 }
 function opportunityView(s){
@@ -37737,6 +37847,8 @@ function opportunityClick(action){
  const dest=op==='oppPage'?box.querySelector('.ob150-proofs'):one('oppDetail');
  if(dest){dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'center'})}
 }
+
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{opportunityPlan,opportunityPlanModel});
 
 function discoveryAnswerCard(row,i,esc){var e=function(x){return esc(String(x==null?'':x))};
  var r=row||{},it=r.item||{},hits=(Array.isArray(r.hits)?r.hits:[]).slice(0,2),k=e(i),id='da158-'+k;
@@ -49585,7 +49697,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'replay-limits-179';
+  const expectedRelease = 'decision-review-180';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
