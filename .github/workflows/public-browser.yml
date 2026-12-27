@@ -26,7 +26,7 @@ jobs:
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(210);
             await p.goto(base+'#home');
-            assert.ok((await p.content()).includes('storage-workspaces-2'));
+            assert.ok((await p.content()).includes('storage-workspaces-3'));
             const tri=p.locator('.gn-tri');
             await tri.waitFor();assert.equal(await tri.locator('li').count(),3);
             const check=async el=>{await el.evaluate(e=>e.scrollIntoView({block:'center'}));assert.ok(await el.evaluate(e=>e.scrollWidth<=e.clientWidth+1))};
