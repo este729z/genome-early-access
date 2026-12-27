@@ -104,6 +104,8 @@ At [Get desktop → Browser app](https://este729z.github.io/genome-early-access/
 
 ### Combine search terms
 
+**Count mentions.** Ask `How many times does “renewal” appear?` or `Which of these files mention “renewal” most often?`. After a single quoted text search, choose **Count mentions in text**. Select **Inspect** to open the highlighted passage. Only checked text counts. Filenames are excluded, case is ignored and overlapping occurrences count separately. A preview can omit content. The count stops at 10,000 per file or 60,000 additional hits across the selection. If a limit is reached, GENOME reports lower bounds and keeps checking other files for a first hit.
+
 **Search within results.** Ask `Which documents mention both “contract” and “notice”?` Then ask `Which of those also mention “renewal”?` to narrow the matching files. Use `either “contract” or “notice”` to accept either term. “Mention” and “contain” check readable text. Plain `Find “contract” or “notice”` also checks paths. Open a text match to verify the original words.
 
 **Combine required terms and alternatives.** Ask `Which files mention “contract” and (“renewal” or “extension”)?` or `Find (“contract” or “agreement”) and (“renewal” or “extension”) in these files`. Each condition must match within the same file, even if the phrases appear in separate passages. Use two or three groups, up to six distinct quoted phrases, with parentheses around alternatives. Counts use available text only. Open the matching phrases to verify the wording.
