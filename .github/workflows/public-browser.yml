@@ -28,31 +28,32 @@ jobs:
             const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            await p.goto(base+'#mine');
-            const data=[['Review East.txt','Renewal is scheduled. Renewal overdue. RENEWAL completed.'],['Review West.txt','One renewal only.'],['Review renewal.txt','The name only.'],['Excluded.txt','PRIVATE-EXCLUDED '+ 'renewal '.repeat(9)]];
-            await p.setInputFiles('#choose',data.map(([name,content])=>({name,mimeType:'text/plain',buffer:Buffer.from(content)})));
-            await p.evaluate(()=>location.hash='#mine-explore');
-            await p.locator('#find').fill('Review');
-            await p.locator('#dxAsk[data-own="investigateList:ask"]').click();
-            const q=p.locator('#localQuery'),a=p.locator('#localAnswer');
-            const ask=async text=>{await q.fill(text);await q.press('Enter');await snap();console.log('answer',text,(await a.innerText()).slice(0,380),errors.slice(0,2));assert.doesNotMatch(await a.innerText(),/Excluded|2026-08-20|OPS-7213|PRIVATE-EXCLUDED/);};
-            await ask('How many times does “renewal” appear?');
-            
-            const panel=a.locator('.fq');
-            assert.match(await a.innerText(),/4 matches in 2 files/);
-            assert.equal(await panel.locator('.fq-btn').count(),2);
-            assert.match(await panel.locator('.fq-row').first().innerText(),/Review East.txt[\s\S]*3/);
-            assert.doesNotMatch(await panel.innerText(),/Review renewal/);
-            
-            await panel.locator('.fq-btn').last().click();
-            const detail=p.locator('#detail[open]');await detail.waitFor();assert.match(await detail.innerText(),/Review West/);
-            assert.equal(await detail.locator('mark').first().innerText(),'renewal');
-            await p.keyboard.press('Escape');
-            await ask('Which of these files mention "renewal" most often?');
-            assert.equal(await p.locator('#dxAskLabel').innerText(),'Ask about 2 chosen files');
-            assert.match(await a.innerText(),/4 matches in 2 files/);
-            await p.goto(base+'#solutions');await snap();
-            const body=await p.locator('body').innerText();assert.match(body,/Business decisions/i);
-            assert.deepEqual(errors,[]);console.log('Verified integrated Solutions, scoped counts and lower-ranked evidence');
+            const data=[['Notes.txt','Check the deadline listed in Schedule.txt. Renewal review on March 15, 2027.'],['Schedule.txt','Renewal is due on March 17, 2027.']];
+            const files=data.map(([name,content])=>({name,mimeType:'text/plain',buffer:Buffer.from(content)}));
+            const loadFiles=async()=>{const choose=p.waitForEvent('filechooser');await p.locator('.gti-primary').click();await (await choose).setFiles(files);await snap();};
+            const visit=async route=>{await p.evaluate(r=>location.hash=r,route);await snap()};
+            const log=async()=>console.log('stage',await p.evaluate(()=>location.hash),errors.slice(0,2),(await p.locator('main').innerText()).slice(0,175));
+            await p.goto(base+'#solutions');
+            await p.locator('#solutionPage [data-gs-mode="1"]').click();
+            await p.locator('#solutionPage a[href="#mine-ask"]').click();await snap();await log();
+            const intake=p.locator('#cxPage .gti');
+            await intake.waitFor();
+            assert.ok(await intake.getByText('Choose files').isVisible());
+            const shot=async(box,tag)=>{const b=await box.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);console.log('bounds',b);assert.ok(b.every(x=>x<=1));console.log('SHOT'+tag+' '+(await box.screenshot({type:'jpeg',quality:71,animations:'disabled'})).toString('base64'))};
+            await shot(intake,'1380ask');
+            await loadFiles();await log();
+            const query=p.locator('#localQuery');
+            await query.waitFor();assert.equal(await p.evaluate(()=>location.hash),'#mine-ask');
+            await query.fill('How many times does “renewal” appear?');await query.press('Enter');await snap();assert.match(await p.locator('#localAnswer').innerText(),/2 matches in 2 files/);
+            await p.setViewportSize({width:390,height:1060});
+            await visit('#mine-reports');await log();
+            const scope=p.locator('#cxPage .gst');
+            await shot(scope,'390scope');
+            await scope.getByText('Use all 2 files').click();await snap();await log();
+            assert.ok(await p.locator('#cxPage').evaluate(e=>e.reportFiles?.length===2&&!e.hidden));
+            await visit('#mine-investigations');await log();assert.ok(await p.locator('#cxPage').evaluate(e=>e.invScope?.files.length===2&&!e.hidden));
+            await visit('#mine-pilot');await log();await p.locator('#dxAiStudio[open], #dxAiPending').first().waitFor();
+            assert.equal(await scope.count(),0);assert.deepEqual(errors,[]);
+            console.log('Verified direct Ask and selected report, investigation and AI Studio navigation');
           } finally { await browser.close(); }
           JS
