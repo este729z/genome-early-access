@@ -10,6 +10,8 @@
 
 [Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data.
 
+After selecting files in Explorer, open **Solutions** in your workspace and choose **Ask about selected files** to limit a new question to those files. The regular Ask link keeps your current Ask scope.
+
 | What would you like to do? | Explore an example | Try it with your files |
 | --- | --- | --- |
 | **Business decisions** | [Explain a $15,000 drop in net orders](https://este729z.github.io/genome-early-access/#case-7) or [find out why a release is on hold](https://este729z.github.io/genome-early-access/#case-3). | [Compare spreadsheet totals](https://este729z.github.io/genome-early-access/#mine-ask) or [trace a decision across project notes](https://este729z.github.io/genome-early-access/#mine-investigations). |

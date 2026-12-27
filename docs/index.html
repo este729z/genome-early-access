@@ -9874,6 +9874,11 @@ body.simple #main:has(>.choices) .quiet a{color:var(--accent);text-underline-off
 body.simple #main:has(>.choices) .intro-actions a{text-decoration:none}
 body.simple #main:has(>.choices) .intro-actions a:hover{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){body.simple #main:has(>.choices) .path{transition:none}}
+
+.gs .gs-selected{background:var(--gs-soft);color:var(--gs-accent);border:1px solid var(--gs-line);font-size:14px;font-weight:650;padding:10px 14px;min-height:44px;margin-bottom:14px;border-radius:8px}
+.gs .gs-target{display:block;color:var(--gs-accent);font-size:12px;line-height:1.45;font-weight:500;margin-top:3px}
+.gs .gs-selected:focus-visible{outline:2px solid var(--gs-accent);outline-offset:2px}
+.gs .gs-selected:hover{text-decoration:underline}
 #replayWelcome{display:grid;gap:12px;max-width:52rem;min-width:0;grid-template-columns:minmax(0,1fr);margin:0 auto;padding:var(--step-4) 0;color:var(--ink);overflow-wrap:anywhere}
 #replayWelcome:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #replayWelcome .rp-tag,#cxPage .gti-kicker{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -44510,8 +44515,14 @@ function beginTaskIntake(route){
 }
 
 // Personal navigation never serializes a file, question or path into a route.
-function workspaceState(){
- return {loaded:items.length>0, busy:!!session, selected:studyIds.size>0, saved:pinnedQuestions.size>0, compare:one("folderReview")?.hidden===false};
+function workspaceState(forSolutions=false){
+ const selected=forSolutions&&active()&&!session&&studyIds.size?studyFiles():[];
+ const selection=selected.length&&selected.length===studyIds.size?{
+  count:selected.length,
+  current:()=>active()&&!session&&studyIds.size===selected.length&&selected.every(f=>studyIds.has(f.id))&&sameWorkspaceFiles(binding,studyFiles())
+ }:null;
+ const binding=selection?workspaceBinding(selected):null;
+ return {selection,loaded:items.length>0, busy:!!session, selected:studyIds.size>0, saved:pinnedQuestions.size>0, compare:one("folderReview")?.hidden===false};
 }
 function* personalPlaces(){
  if(!active()||session)return;
@@ -44651,6 +44662,11 @@ function personalDestination(place){
  if(target==='connect'){
   const provider=cxCatalog[place.index];
   go('connections'+(provider?'-'+provider.id:''));
+  return true;
+ }
+ if(target==='ask'&&place.selection){
+  if(!place.selection.current())return false;
+  investigateSelection({ids:new Set(studyIds),selected:true,question:'Explorer selection'},'');
   return true;
  }
  if(target==='home')return revealPlace(items.length?one('myHeading'):one('drop'));
@@ -48456,7 +48472,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'solutions-by-task-173';
+  const expectedRelease = 'solutions-scope-174';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -49150,21 +49166,31 @@ const solutionMenu=(()=>{
    ["mine-reports","Share findings and evidence","Prepare a report with supporting records and limitations."]
   ]]
  ];
+ let selection=null;
  function body(personal,standalone){
+  const scoped=personal&&!standalone&&inPersonal()?Personal.workspaceState(true).selection:null;
+  if(!standalone)selection=scoped;
+  const scope=route=>!scoped?'':({
+   'mine-investigations':'Explorer selection','mine-pilot':'Explorer selection','mine-reports':'Explorer selection',
+   'mine-ask':'Current Ask scope','mine-compare':'Choose two folders','mine-atlas':'Explorer view',
+   'mine-insights':'Workspace','mine-analytics':'Workspace'
+  })[route];
+  const ask=scoped?'<button type="button" class="gs-selected" data-gs-selected>Ask about '+scoped.count+' selected '+(scoped.count===1?'file':'files')+' →</button>':'';
   const separate=!personal&&inPersonal();
-  const copy=personal?'Choose a task to start with your files or add data.':
+  const copy=scoped?'Your Explorer selection stays in place. Each task shows what it uses.':personal?'Choose a task to start with your files or add data.':
    'Explore fictional examples from Northstar Systems.'+(separate?' Examples open in a new tab to keep your workspace in place.':' Select a question to see the answer and its sources.');
   const title=standalone?'h1':'h2';
   const prefix=standalone?'goals':'solution';
   return '<div class="gs-inner"><div class="gs-top"><div><'+title+' id="'+prefix+'Heading">What can GENOME help you do?</'+title+'></div>'+
    '<div class="gs-modes" role="group" aria-label="Choose data for solutions">'+['My files','Examples'].map((name,i)=>'<button type="button" data-gs-mode="'+(1-i)+'" aria-pressed="'+(i===Number(!personal))+'">'+name+'</button>').join('')+'</div>'+
    (standalone?'':'<button type="button" class="gs-close" aria-label="Close solutions" data-gs-close><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>')+
-   '</div><p class="gs-help">'+copy+'</p><div class="gs-columns">'+groups.map(([label,icon,examples,own],i)=>
+   '</div><p class="gs-help">'+copy+'</p>'+ask+'<div class="gs-columns">'+groups.map(([label,icon,examples,own],i)=>
     '<section aria-labelledby="'+prefix+i+'"><h3 id="'+prefix+i+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+icon+'"/></svg>'+label+'</h3>'+
-    (personal?own:examples).map(([route,question,answer])=>'<a class="gs-link" href="#'+route+'"'+(separate?' target="_blank" rel="noopener"':'')+'><span><strong>'+question+'</strong><small>'+answer+'</small></span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(separate?'M5 19 19 5M7 5h12v12':'M4 12h16m-6-6 6 6-6 6')+'"/></svg></a>').join('')+'</section>').join('')+
+    (personal?own:examples).map(([route,question,answer])=>'<a class="gs-link" href="#'+route+'"'+(separate?' target="_blank" rel="noopener"':'')+'><span><strong>'+question+(scope(route)?'<span class="gs-target">'+scope(route)+'</span>':'')+'</strong><small>'+answer+'</small></span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(separate?'M5 19 19 5M7 5h12v12':'M4 12h16m-6-6 6 6-6 6')+'"/></svg></a>').join('')+'</section>').join('')+
     '</div><div class="gs-foot"><span>'+(personal?'Your files stay in this browser tab.':'Try GENOME with a few related documents.')+'</span><a href="#'+(personal?'connections':'mine')+'">'+(personal?'Choose a data source':'Explore my files')+' <span aria-hidden="true">→</span></a></div></div>';
  }
  function close(){
+  selection=null;
   if(panel.open)panel.close();
   toggle.setAttribute('aria-expanded','false');
  }
@@ -49186,7 +49212,7 @@ const solutionMenu=(()=>{
  }
  toggle.addEventListener('click',open);
  toggle.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();open()}});
- panel.addEventListener('close',()=>{if(!panel.open){toggle.setAttribute('aria-expanded','false');panel.replaceChildren()}});
+ panel.addEventListener('close',()=>{if(!panel.open){toggle.setAttribute('aria-expanded','false');selection=null;panel.replaceChildren()}});
  panel.addEventListener('click',e=>{if(e.target===panel||e.target.closest('[data-gs-close]'))close()});
  panel.addEventListener('keydown',e=>{
   if(!['ArrowDown','ArrowUp'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -49198,6 +49224,15 @@ const solutionMenu=(()=>{
   if(e.target.closest('[data-gs-open]')){open();return}
   const box=e.target.closest('#solutionMenu,#solutionPage');
   if(!box)return;
+  if(box===panel&&e.target.closest('[data-gs-selected]')){
+   const current=selection;
+   if(!current?.current()||!inPersonal()){
+    panel.innerHTML=body(true,false);
+    panel.querySelector('.gs-help').textContent='Selection changed. Check the current files before asking.';
+    panel.querySelector('[aria-pressed=true]').focus();return;
+   }
+   close();visitPersonal('ask',{selection:current});return;
+  }
   const control=e.target.closest('[data-gs-mode]');
   if(control){
     if(control.getAttribute('aria-pressed')==='true')return;

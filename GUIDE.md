@@ -8,6 +8,8 @@
 
 [Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data.
 
+After selecting files in Explorer, open **Solutions** in your workspace and choose **Ask about selected files** to limit a new question to those files. The regular Ask link keeps your current Ask scope. Investigations, AI Studio and Reports use the Explorer selection. Analytics and duplicate review use workspace data. The Atlas follows your Explorer view.
+
 **Ready to try your data?** Choose a task in **Solutions**. Start Ask, Atlas or Analytics with **Choose files** or **Choose folder** where supported. When the files load, that task opens. For AI Studio, Investigations and Reports, use all loaded files or **Select in Explorer** to choose a smaller set. An existing selection stays in place. Reloading the tab clears your files.
 
 **Need a live connection or local AI?** Install the [desktop preview](#desktop-preview-guide). The first time you open it, GENOME downloads everything it needs, including the local AI models. The browser runs searches and calculations locally. It can read files and reports you choose, but it cannot sign in to your storage provider or run a live AI model.
