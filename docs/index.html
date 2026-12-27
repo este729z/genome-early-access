@@ -10805,6 +10805,26 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 
 }
 
+.ris236{color-scheme:light dark;background:var(--surface,Canvas);color:var(--ink,CanvasText);font:14px/1.4 system-ui,sans-serif;padding:.5rem}
+.ris236 h3{margin:0 0 .25rem;font-size:1rem}
+.ris236 .ris236-s,.ris236 .ris236-m{color:var(--muted,GrayText);margin:0 0 .5rem}
+.ris236 details{border:1px solid color-mix(in srgb,var(--muted,GrayText) 40%,transparent);border-radius:6px;margin:.25rem 0}
+.ris236 summary{cursor:pointer;padding:.35rem .5rem;font-weight:600}
+.ris236 .ris236-c{color:var(--muted,GrayText);font-weight:400}
+.ris236 ul{list-style:none;margin:0;padding:0 .5rem .5rem}
+.ris236 .ris236-i{border-top:1px solid color-mix(in srgb,var(--muted,GrayText) 25%,transparent);padding:.4rem 0}
+.ris236 .ris236-i p{margin:.15rem 0}
+.ris236 dl{display:grid;grid-template-columns:auto 1fr;gap:0 .5rem;margin:.15rem 0}
+.ris236 dt{color:var(--muted,GrayText)}
+.ris236 dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.ris236 .ris236-tag{font-size:12px;padding:0 .35rem;border-radius:3px;border:1px solid currentColor}
+.ris236 .ris236-training{border-style:solid}
+.ris236 .ris236-evaluation{border-style:dashed}
+.ris236 .ris236-unknown{border-style:dotted;color:var(--muted,GrayText)}
+.ris236 .ris236-b{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.25rem}
+.ris236 button{font:inherit;color:inherit;background:transparent;border:1px solid var(--muted,GrayText);border-radius:4px;padding:.1rem .5rem;cursor:pointer}
+.ris236 button:focus-visible,.ris236 summary:focus-visible{outline:2px solid var(--ink,CanvasText);outline-offset:2px}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -38818,7 +38838,16 @@ function replayExperiment(rows){
  // training selection before grouping later cases so future bridges cannot alter the fit.
  const parent=rows.map((_,i)=>i),incidents=new Map();
  const root=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i};
- const join=(a,b)=>{a=root(a);b=root(b);if(a!==b)parent[Math.max(a,b)]=Math.min(a,b)};
+ // Keep only edges that joined separate components. Parent pointers alone
+ // cannot prove that two subjects matched, especially across a bridge.
+ const links=rows.map(()=>[]),witness=new Map();
+ const join=(a,b,kind,same=0,total=0)=>{
+  const x=root(a),y=root(b);
+  if(x===y)return;
+  parent[Math.max(x,y)]=Math.min(x,y);
+  links[a].push({to:b,kind,same,total});
+  links[b].push({to:a,kind,same,total});
+ };
  const sets=rows.map(row=>new Set(norm(row.subject).replace(/\p{N}+/gu,' ').match(/[\p{L}\p{M}]+/gu)||[]));
  // Compare forwarded copies by their underlying subject. Keep the original intake for inference and citations.
  const threads=rows.map((row,i)=>{
@@ -38831,20 +38860,34 @@ function replayExperiment(rows){
  for(const [start,end] of [[0,split],[split,rows.length]]){
   for(let i=start;i<end;i++){
    const current=threads[i],key=norm(rows[i].incident);
-   if(incidents.has(key))join(i,incidents.get(key));else incidents.set(key,i);
+   if(incidents.has(key))join(i,incidents.get(key),'incident');else incidents.set(key,i);
    for(let j=0;j<i;j++){
     const prior=threads[j];
     if(!prior.size||5*Math.min(current.size,prior.size)<4*Math.max(current.size,prior.size))continue;
     let same=0;for(const t of current)if(prior.has(t))same++;
-    if(5*same>=4*(prior.size+current.size-same))join(i,j);
+    if(5*same>=4*(prior.size+current.size-same))join(i,j,'subject',same,prior.size+current.size-same);
    }
   }
-  for(let i=start;i<end;i++)if(root(i)!==i)relatedIds.add(i);
+  // Freeze earlier evidence before considering later cases. Starting from
+  // every earlier member also handles a later bridge between training groups.
+  const queue=[],seen=new Set();
+  for(let i=0;i<end;i++){
+   if(i<start||root(i)===i){queue.push(i);seen.add(i)}
+   else relatedIds.add(i);
+  }
+  for(let at=0;at<queue.length;at++){
+   const j=queue[at],r=rows[j];
+   for(const {to,kind,same,total} of links[j]){
+    if(seen.has(to))continue;
+    seen.add(to);queue.push(to);
+    witness.set(to,{kind,same,total,id:r.id,when:r.when,input:r.input});
+   }
+  }
  }
  for(const [i,row] of rows.entries()){
   const train=i<split,terms=[...sets[i]],related=relatedIds.has(i);
   if(related||train&&row.verified>=cutoff){
-   omitted.push({...row,reason:related?'Repeated incident or similar subject':'Verification arrived too late for training'});
+   omitted.push({...row,late:train&&row.verified>=cutoff,match:witness.get(i)||null,reason:related?'Repeated incident or similar subject':'Verification arrived too late for training'});
    continue;
   }
   if(train){
@@ -38854,7 +38897,7 @@ function replayExperiment(rows){
   }else held.push({row,terms});
  }
  if(training.length<4||names.size<2||!held.length)
-  return fail('Improve the underlying data first. After isolating related tickets and late verification, '+training.length+' training tickets, '+names.size+' routes and '+held.length+' test tickets remain. Need at least four training tickets, two routes and one test ticket.');
+  return {cutoff,training:training.length,n:held.length,omitted,error:'Improve the underlying data first. After isolating related tickets and late verification, '+training.length+' training tickets, '+names.size+' routes and '+held.length+' test tickets remain. Need at least four training tickets, two routes and one test ticket.'};
  const predict=replayFit(training);
  const helpers=typeof module!=='undefined'&&module.exports?require('./routing-rules.js'):{fitRoutingRules,routingComparisonData};
  const rules=helpers.fitRoutingRules(training);
@@ -41273,9 +41316,74 @@ function replayRows(run,filter,page){
  box.innerHTML=(group?'<p>Showing tickets verified for <strong>'+h(group.name)+'</strong> · '+button('rpQueue:all','Show all queues','link')+'</p>':'')+banner+replayCases(rows,filter,page,h,run.result);
  box.focus({preventScroll:true});
 }
+function replayIsolationView(report, esc) {
+  const r = report || {}, cut = Number(r.cutoff);
+  const om = Array.isArray(r.omitted) ? r.omitted : [];
+  const e = v => esc(String(v ?? ''));
+  const num = v => (Number.isFinite(Number(v)) ? e(Number(v)) : '?');
+  const ok = ms => ms != null && Number.isFinite(Number(ms)) && Number.isFinite(new Date(Number(ms)).getTime());
+  const t = ms => {
+    if (!ok(ms)) return '<span class="ris236-m">unknown</span>';
+    const iso = new Date(Number(ms)).toISOString();
+    return `<time datetime="${e(iso)}">${e(iso.slice(0,-1).replace('T',' ').replace(/\.000$/,''))}Z</time>`;
+  };
+  const side = ms => (!ok(ms) || !Number.isFinite(cut) ? 'unknown' : Number(ms) < cut ? 'training' : 'evaluation');
+  const tag = s => `<span class="ris236-tag ris236-${s}">${s}</span>`;
+  const excluded = new Set(om.map(o => o && String(o.id)));
+  const KIND = { incident: 'shared incident', subject: 'similar subject' };
+  const G = [
+    ['dual', 'Late verification + linked case'],
+    ['late', 'Late verification'],
+    ['incident', 'Same incident'],
+    ['subject', 'Overlapping subject words'],
+    ['other', 'Other exclusions'],
+  ];
+  const groups = Object.fromEntries(G.map(([k]) => [k, []]));
+  om.forEach((o, i) => {
+    if (!o) return;
+    const m = o.match && KIND[o.match.kind] ? o.match : null;
+    const k = o.late && m ? 'dual' : o.late ? 'late' : m ? m.kind : 'other';
+    groups[k].push([o, i, m]);
+  });
+  const btn = (own, i, label, id) =>
+    `<button type="button" data-own="${own}:${i}" aria-label="${e(label + ' ' + id)}">${e(label)}</button>`;
+  const item = ([o, i, m]) => {
+    const vs = o.late && ok(o.verified) && Number.isFinite(cut) && Number(o.verified) >= cut;
+    const match = m
+      ? `<dt>Linked via</dt><dd>${e(KIND[m.kind])} → <strong>${e(m.id)}</strong> ${tag(side(m.when))} ${t(m.when)}` +
+        (m.kind==='subject'?` · ${num(m.same)} of ${num(m.total)} distinct words shared`:'') +
+        (ok(o.when) && ok(m.when) && Number(m.when) > Number(o.when) ? ' · <em>later</em>' : '') +
+        (excluded.has(String(m.id)) ? ' · <em>also excluded</em>' : '') + '</dd>'
+      : '';
+    return `<li class="ris236-i"><div class="ris236-h"><strong>${e(o.id)}</strong> ${tag(side(o.when))}</div>` +
+      `<dl>` +
+      `<dt>Routed</dt><dd>${t(o.when)}</dd>` +
+      `<dt>Verified</dt><dd>${t(o.verified)}${vs ? ' <em>on/after cutoff</em>' : ''}</dd>${match}</dl>` +
+      `<div class="ris236-b" role="group" aria-label="${e('Open ' + o.id)}">` +
+      btn('rpSkipInput', i, 'Input', o.id) + btn('rpSkipOutcome', i, 'Outcome', o.id) +
+      (m ? btn('rpMatch', i, 'Matching ticket', m.id) : '') + '</div></li>';
+  };
+  const sideCount = s => om.filter(o => o && side(o.when) === s).length;
+  let first = true;
+  const body = G.map(([k, label]) => {
+    const list = groups[k];
+    if (!list.length) return '';
+    const open = first ? ' open' : '';
+    first = false;
+    return `<details${open}><summary>${e(label)} <span class="ris236-c">${list.length}</span></summary>` +
+      `<ul>${list.map(item).join('')}</ul></details>`;
+  }).join('');
+  const html =
+    `<section class="ris236" aria-labelledby="ris236-t"><h3 id="ris236-t">Why tickets were excluded</h3>` +
+    `<p class="ris236-s">Cutoff ${t(cut)} · Training ${num(r.training)} · Evaluation ${num(r.n)} · ` +
+    `Omitted ${om.length} (${sideCount('training')} training, ${sideCount('evaluation')} evaluation)</p>` +
+    (body || '<p class="ris236-m">No cases omitted.</p>') + '</section>';
+  return html;
+}
+
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Alt|Period|Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Local|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Alt|Period|Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|SkipInput|SkipOutcome|Match|Queue|GroupPage|Local|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -41288,7 +41396,14 @@ function replayClick(action){
   const parsed=replayTickets(pair,denied);
   if(parsed.error)return stop(parsed.error);
   const r=replayExperiment(parsed.rows);
-  if(r.error)return stop(r.error);
+  if(r.error){
+   stop(r.error);
+   if(r.omitted?.length){
+    out.run={owner:s,pair,result:r};
+    out.insertAdjacentHTML('beforeend',replayIsolationView(r,h));
+   }
+   return;
+  }
   const run=out.run={owner:s,pair,result:r,alternatives:replayAlternatives(r.cases),pairedGroup:-1,stability:replayPeriods(r.cases),period:null,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
   out.innerHTML='<div id="rpMetrics"></div>'+replayAnalysisViews.stabilityView(run.stability,h)+routingComparison(r.comparison,h)+replayAlternativesView(run.alternatives,h)+destinationReviewView(r,h)+
     '<details class="rp-method"><summary>How we tested · '+r.omitted.length+' excluded of '+parsed.rows.length+'</summary>'+
@@ -41296,11 +41411,22 @@ function replayClick(action){
     '<p>The rule uses words of three or more characters seen in at least three training cases, always with the same verified route. No matches or conflicting routes mean manual review. Both approaches are frozen before checking the later outcomes.</p>'+
     '<p>We group tickets connected by incident or at least 80% word-set overlap after removing numbers. Test groups linked to training are excluded. Within each group we keep at most the earliest case. Different wording can hide related cases. We rely on the supplied timestamps, reviewer identities and verified routes. The interval assumes independent cases and does not predict future performance.</p>'+
     '<p>These are historical comparisons. They cannot prove what an agent would have done with assistance. The pilot screen requires 30 test cases, 20 predictions, half the cases covered and a 60% lower accuracy bound. Any new errors, abstentions or lower bound under 85% require supervision.</p>'+
-    (r.omitted.length?'<ul>'+r.omitted.map((x,i)=>'<li>'+button('rpSkip:'+i,h(x.id),'link')+' · '+h(x.reason)+'</li>').join('')+'</ul>':'')+'</details>'+
+    '</details>'+(r.omitted.length?'<details><summary>Inspect excluded tickets · '+r.omitted.length+'</summary>'+replayIsolationView(r,h)+'</details>':'')+
     '<div id="rpByQueue" tabindex="-1">'+replayQueues(run.groups,-1,h,0)+'</div>'+(r.covered?replayBudget(h,r):'')+'<h3>Review individual decisions</h3><div id="rpCases" tabindex="-1"></div>';
   replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
  }
  const run=replayCurrent();if(!run)return;
+ if(['rpSkipInput','rpSkipOutcome','rpMatch'].includes(op)){
+  const row=run.result.omitted[Number(value)];
+  if(!row)return;
+  const ref=op==='rpMatch'?row.match?.input:op==='rpSkipOutcome'?row.outcome:row.input;
+  if(!ref)return;
+  const f=run.pair.find(x=>x.id===ref.id);
+  if(f&&Number.isSafeInteger(ref.start)&&Number.isSafeInteger(ref.end)&&ref.start>=0&&ref.end<=f.text.length&&ref.start<ref.end)
+   openFile(f,ref,undefined,new Set(run.pair.map(x=>x.id)));
+  return;
+ }
+ if(run.result.error)return;
  if(op==='rpAlt'){
   const index=Number(value);
   if(!Number.isSafeInteger(index)||!run.alternatives?.groups[index]?.keys.length)return;
@@ -41401,7 +41527,7 @@ if(typeof document!=='undefined')document.addEventListener('input',event=>{
  }
 });
 
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{replayAlternativesView,replayBreakpointsHTML,destinationReview,destinationReviewView});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{replayIsolationView,replayAlternativesView,replayBreakpointsHTML,destinationReview,destinationReviewView});
 
 function replayWelcome(){
  return '<section id="replayWelcome" aria-labelledby="replayHeading">'+
@@ -53801,7 +53927,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'move-order-231';
+  const expectedRelease = 'replay-isolation-236';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
