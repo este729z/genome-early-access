@@ -4572,6 +4572,58 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 }
 
 .arr summary{cursor:pointer;font-weight:600;color:var(--arr-fg)}.arr .arr-n{overflow-wrap:anywhere}
+.ax-work{--ax-line:color-mix(in oklab,currentColor 14%,transparent);--ax-mute:color-mix(in oklab,currentColor 78%,transparent);--ax-blue:#2160c4;--ax-amber:#a35f00;display:grid;grid-template-columns:minmax(0,1fr) clamp(15rem,24vw,19rem);gap:clamp(1rem,2.5vw,2rem);align-items:start;color:inherit}
+:root[data-theme="dark"] .ax-work{--ax-blue:#8bb9ff;--ax-amber:#ffc46a}
+.ax-canvas{min-width:0;overflow:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:var(--ax-line) transparent}
+.ax-canvas svg{display:block;width:100%;min-width:620px;height:auto}
+.ax-inspect{position:sticky;top:5rem;max-height:calc(100dvh - 6rem);overflow:auto;padding-inline-start:clamp(1rem,2vw,1.5rem);border-inline-start:1px solid var(--ax-line);font-size:.875rem;line-height:1.45}
+.ax-kicker{margin:0;font-size:.6875rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ax-mute)}
+.ax-inspect h3{margin:.25rem 0 .125rem;font-size:1.125rem;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
+.ax-owner{margin:0 0 .875rem;color:var(--ax-mute)}
+.ax-stats{display:grid;grid-template-columns:auto 1fr;gap:.375rem 1rem;margin:0 0 1rem;padding-block:.75rem;border-block:1px solid var(--ax-line)}
+.ax-stats dt{color:var(--ax-mute)}
+.ax-stats dd{margin:0;text-align:end;font-variant-numeric:tabular-nums;font-weight:500}
+.ax-inspect button{font:inherit;color:inherit;background:none;cursor:pointer}
+.ax-preview{width:100%;padding:.5rem .75rem;border:1px solid var(--ax-line);border-radius:.375rem;transition:color .15s,border-color .15s,background-color .15s}
+.ax-preview:hover{border-color:color-mix(in oklab,currentColor 32%,transparent)}
+.ax-preview[aria-pressed="true"]{color:var(--ax-blue);border-color:color-mix(in oklab,var(--ax-blue) 55%,transparent);background:color-mix(in oklab,var(--ax-blue) 9%,transparent)}
+.ax-impact{list-style:none;margin:1rem 0;padding:0;display:grid;gap:2px}
+.ax-impact button{display:flex;gap:.5rem;align-items:baseline;width:100%;padding:.375rem .5rem;border:0;border-inline-start:2px solid color-mix(in oklab,var(--ax-amber) 60%,transparent);border-radius:0 .25rem .25rem 0;text-align:start;transition:background-color .15s}
+.ax-impact button:hover{background:color-mix(in oklab,var(--ax-amber) 10%,transparent)}
+.ax-inspect :focus-visible{outline:2px solid var(--ax-blue);outline-offset:2px;border-radius:.25rem}
+.ax-inspect details{border-top:1px solid var(--ax-line);padding-top:.75rem}
+.ax-inspect summary{cursor:pointer;color:var(--ax-mute);font-weight:500}
+.ax-inspect summary:hover,.ax-inspect details[open] summary{color:inherit}
+.ax-work .atlas-e{transition:opacity .2s,stroke .2s,stroke-width .2s}
+.ax-work:has(.atlas-e.is-direct) .atlas-e:not(.is-direct){opacity:.35}
+.ax-work .atlas-e.is-direct{stroke-width:2;stroke-dasharray:2400;animation:ax-trace .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ax-trace{from{stroke-dashoffset:2400}to{stroke-dashoffset:0}}
+@media (max-width:52rem){
+.ax-work{grid-template-columns:1fr;gap:.75rem}
+.ax-canvas{max-height:min(52dvh,30rem)}
+.ax-inspect{position:static;max-height:42dvh;padding:.75rem 0 0;border:0;border-top:1px solid var(--ax-line)}
+.ax-stats{grid-template-columns:repeat(2,auto 1fr);gap:.25rem .75rem}
+}
+@media (pointer:coarse){.ax-inspect button,.ax-inspect summary{min-height:2.75rem}}
+@media (prefers-reduced-motion:reduce){.ax-work,.ax-work *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.ax-growth{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;padding:1rem 0;border-block:1px solid color-mix(in srgb,currentColor 18%,transparent);margin-bottom:1rem}
+.ax-growth strong{font-size:1.1rem}.ax-growth p,.ax-inspect p{margin:.4rem 0;overflow-wrap:anywhere}
+.ax-impact small,.ax-impact summary{overflow-wrap:anywhere}.ax-impact details{margin-block:.5rem}
+.ax-work .atlas-n.ax-risk .atlas-card{stroke:var(--ax-amber);stroke-width:3}
+.ax-work .atlas-e.ax-risk{opacity:1!important;stroke:var(--ax-amber);stroke-width:3}
+.ax-work .atlas-scroll{max-height:65dvh;overflow:auto}
+.ax-work .atlas-n{cursor:pointer}.ax-work .atlas-n:focus-visible .atlas-ring{stroke:var(--ax-blue);stroke-width:3}
+@media(max-width:52rem){.ax-work .atlas-scroll{max-height:45dvh}.ax-canvas{max-height:none}}
+
+.ax-work .ax-inspect{display:block;min-width:0;width:auto;box-sizing:border-box;color:inherit;background:transparent;overflow-wrap:break-word}
+.ax-inspect .ax-stats{margin:.9rem 0}
+.ax-inspect .ax-impact{margin:.35rem 0}
+.ax-inspect h4{margin-top:1rem}
+.ax-work .atlas-t1{font-size:12px}
+.ax-work .atlas-map{min-width:760px}
+@media(max-width:52rem){.ax-work .ax-inspect{padding-top:.6rem;max-height:none;overflow:visible}.ax-work .atlas-scroll{max-height:38dvh}}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -49090,7 +49142,7 @@ const radar=n=>'<ol class="gn-issues">'+priorities.slice(0,n).map(gnIssue).join(
 const cards=a=>'<div class="cards">'+a.map(i=>btn(`<small>${cases[i][0]}</small><h3>${cases[i][1]}</h3><p>${cases[i][2]}</p><span class="link">Investigate →</span>`,'case-'+i,'card')).join('')+'</div>';
 
 function gnTriage(n){return '<ol class="gn-tri" aria-label="Priority investigations, most urgent first">'+priorities.slice(0,n).map(([i,s,l])=>{const t=gnTone[s],[m,cap]=gnKey[i],[why,step,ref]=gnGuide[i];return `<li class="gn-tri-item gn-tri-${t}"><div class="gn-tri-row"><p class="gn-tri-metric"><strong>${m}</strong><span>${i===4?'reports affected':cap}</span></p><div class="gn-tri-main"><h3>${cases[i][2]}</h3><p class="gn-tri-urg"><span class="gn-tri-dot" aria-hidden="true"></span>${gnToneLabel[t]}<span>${s}${s==='Access'?'':' · '+l}</span></p></div><div class="gn-tri-cta">${btn('Investigate →','case-'+i,'secondary')}</div></div><details class="gn-tri-more"><summary>Next step and evidence</summary><dl><dt>Why</dt><dd>${why}</dd><dt>Next step</dt><dd>${step}</dd></dl><div class="gn-tri-foot">${[...new Set([...cases[i][5],ref])].map(cite).join("")}${btn('Ask about this','ask-'+i,'secondary')}</div></details></li>`}).join('')+'</ol>'}
-function home(){return '<section class="gn-ctx" aria-label="Workspace context"><div class="gn-ctx-id"><div><h1>Storage overview</h1><p class="gn-demo">Northstar Systems · Simulated data</p></div></div><dl class="gn-ctx-meta"><div><dt>Sources</dt><dd>'+rows.length+'</dd></div><div><dt>Snapshot</dt><dd><time datetime="2026-09-15">15 Sep 2026</time></dd></div><div><dt>Priority issues</dt><dd>'+priorities.length+'</dd></div></dl><nav class="gn-ctx-act" aria-label="Quick actions">'+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5h11l-3-3M14 11H3l3 3"/></svg>Compare snapshots','history-2')+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h11v3.5h-11zM2.5 9h11v3.5h-11zM5 5.2h.1M5 10.8h.1"/></svg>All sources','sources')+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5h6v6H5zM8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3"/></svg>AI adoption','ai')+'</nav></section>'+currentDemoDashboard()+panel('Priority investigations',gnTriage(3),btn('All '+priorities.length+' issues','radar'))+growthPace(rows,dates)+'<details class="gn-period"><summary>Compare sources for a specific period</summary>'+growthPanel(rows,dates)+'</details>'+'<section class="gn-section" aria-labelledby="gn-explore"><div class="heading"><h2 id="gn-explore">Questions you can explore</h2>'+btn('All '+cases.length+' investigations','cases')+'</div>'+cards([7,5,8])+'</section>'}
+function home(){return '<section class="gn-ctx" aria-label="Workspace context"><div class="gn-ctx-id"><div><h1>Storage overview</h1><p class="gn-demo">Northstar Systems · Simulated data</p></div></div><dl class="gn-ctx-meta"><div><dt>Sources</dt><dd>'+rows.length+'</dd></div><div><dt>Snapshot</dt><dd><time datetime="2026-09-15">15 Sep 2026</time></dd></div><div><dt>Priority issues</dt><dd>'+priorities.length+'</dd></div></dl><nav class="gn-ctx-act" aria-label="Quick actions">'+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5h11l-3-3M14 11H3l3 3"/></svg>Compare snapshots','history-2')+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 3.5h11v3.5h-11zM2.5 9h11v3.5h-11zM5 5.2h.1M5 10.8h.1"/></svg>All sources','sources')+btn('<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5h6v6H5zM8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3"/></svg>AI adoption','ai')+'</nav></section>'+atlasGrowthLead()+currentDemoDashboard()+panel('Priority investigations',gnTriage(3),btn('All '+priorities.length+' issues','radar'))+growthPace(rows,dates)+'<details class="gn-period"><summary>Compare sources for a specific period</summary>'+growthPanel(rows,dates)+'</details>'+'<section class="gn-section" aria-labelledby="gn-explore"><div class="heading"><h2 id="gn-explore">Questions you can explore</h2>'+btn('All '+cases.length+' investigations','cases')+'</div>'+cards([7,5,8])+'</section>'}
 function gnRadarPage(s){s=priorities[s]?+s:0;const [i,status,level]=priorities[s],t=gnTone[status],[vt,vb]=gnVisual(i),c=cases[i];return hero('Discovery Radar · Guided example','Risks and opportunities','Choose a finding to see who is affected, what to do next and the original records.')+gnSample()+'<div class="gn-tally" role="group" aria-label="Issues by urgency">'+['high','medium','low','good'].map(x=>{const m=priorities.filter(p=>gnTone[p[1]]===x).length;return m?`<button type="button" class="gn-${x}" data-to="radar-${priorities.findIndex(p=>gnTone[p[1]]===x)}"><b>${m}</b>${gnToneLabel[x]}</button>`:''}).join('')+'</div><div class="gn-radar"><ol class="gn-queue" aria-label="Review queue" id="gnQueue">'+priorities.map(([k,st,l],j)=>`<li><button type="button" class="gn-q gn-${gnTone[st]}" data-to="radar-${j}"${j===s?' aria-current="true"':''}><span class="gn-rank" aria-hidden="true">${j+1}</span><strong>${cases[k][2]}</strong><small>${st} · ${l}</small></button></li>`).join('')+`</ol><section class="panel gn-detail" aria-labelledby="gn-detail-title"><div class="gn-issue-head gn-${t}"><span class="gn-rank" aria-hidden="true">${s+1}</span><span class="gn-badge">${gnToneLabel[t]} · ${status}</span><span class="gn-state">${level} · ${c[0]}</span></div><button type="button" class="link gn-return" data-to="radar">← All findings</button><h2 id="gn-detail-title" tabindex="-1">${c[2]}</h2><p class="gn-lede">${c[3]}</p>${gnBrief(i,'h3')}<h3 class="gn-sub">${vt}</h3>${vb}<h3 class="gn-sub">Evidence</h3>${gnEvidence(c[5])}<div class="actions">${btn('Open full investigation','case-'+i,'primary')}${btn('Ask about this','ask-'+i,'secondary')}${btn('View in Atlas','atlas-'+c[4][0])}</div><div class="gn-pager">${s?btn('← Previous issue','radar-'+(s-1)):'<span></span>'}${s<priorities.length-1?btn('Next issue →','radar-'+(s+1)):''}</div></section></div>`;}
 function sources(d){
  const a=departments[d]?byDept(departments[d]):ids;
@@ -49159,6 +49211,31 @@ function atlasTrace(root, sources, relationships, records){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={atlasTrace};
 
+function atlasGrowthLead(){
+ const report=archiveStudy.compare(),f=report?.parts[0];
+ if(!f||report.delta<=0||f.delta<=0)return '';
+ const study=archiveStudy,related=f.path===study.reader.folder;
+ return '<section class="ax-growth" aria-label="Growth driver"><div><strong>'+atlasEsc(f.name)+' drove '+Math.round(f.delta*100/report.delta)+'% of growth in '+atlasEsc(rows[study.source][1])+'</strong>'+
+ '<p>'+atlasEsc(f.path)+' added '+fmt(f.delta)+' TB · '+atlasEsc(report.period)+'. '+(related?'Changing its path could interrupt nightly validation.':'')+'</p></div>'+
+ '<div class="actions">'+btn('Inspect impact','atlas-'+study.source,'primary')+btn('View record','proof-'+f.proof,'link')+'</div></section>';
+}
+function axInspector(i,trace,preview){
+ const e=atlasEsc,r=rows[i],down=trace.trace.filter(x=>trace.after.has(x.to)),up=trace.trace.filter(x=>x.to===i);
+ const line=(edge,out)=>{
+  const target=out?edge.to:edge.from,src=rows[target],fact=facts[edge.proof];
+  return '<li><button type="button" data-ax-select="'+target+'">'+e(src[1])+' →</button><small>'+e(src[3])+' · '+e(edge.label)+'</small>'+
+   '<details><summary>'+e(fact[1])+'</summary><p>'+e(fact[3])+'</p>'+btn('View record','proof-'+edge.proof,'link')+'</details></li>';
+ };
+ const risk=down.length?'If the old path stops working, check these readers and outputs before switching.':'No downstream read or write is documented here. Confirm other uses with the owner before moving.';
+ return '<div role="region" class="ax-inspect" aria-label="Source inspector"><div class="ax-kicker">'+e(r[2])+' · '+e(r[0])+'</div><h3>'+e(r[1])+'</h3><p class="ax-owner">Owner · '+e(r[3])+'</p>'+
+ '<dl class="ax-stats"><dt>Used</dt><dd>'+fmt(r[6])+' / '+fmt(r[7])+' TB</dd><dt>Downstream</dt><dd>'+trace.after.size+'</dd></dl>'+
+ '<button type="button" class="ax-preview" aria-pressed="'+preview+'">'+(preview?'End preview':'Preview move')+'</button>'+
+ '<div role="status">'+(preview?'<p><strong>Move without a redirect</strong></p><p>'+risk+'</p><small>Scenario only. No files move.</small>':'')+'</div>'+
+ (down.length?'<h4>'+(preview?'Check before moving':'Downstream')+'</h4><ul class="ax-impact">'+down.map(x=>line(x,true)).join('')+'</ul>':'')+
+ (!preview&&up.length?'<h4>Inputs</h4><ul class="ax-impact">'+up.map(x=>line(x,false)).join('')+'</ul>':'')+
+ (!preview&&!up.length&&!down.length?'<p>No recorded data transfers. Check related records below.</p>':'')+
+ btn('Source details','source-'+i,'link')+'</div>';
+}
 const atlasEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const atlasColor=k=>colors[departments.indexOf(rows[k][2])%colors.length];
 const atlasPlural=(n,w)=>n+' '+w+(n===1?'':'s');
@@ -49195,7 +49272,7 @@ function atlasGraph(){
    let lo=0;here.forEach((h,j)=>{const r=Math.min(R[dep]-here.length+j,Math.max(lo,h.want==null?lo:Math.round(h.want)));row[h.k]=r;lo=r+1});
   }
  });
- const P=20,NW=164,NH=46,CW=228,RH=60,HEAD=24,BP=4,GAP=8,M=(RH-NH)/2,C=CW-NW,W=2*P+(cols-1)*CW+NW;
+ const P=20,NW=188,NH=46,CW=246,RH=60,HEAD=24,BP=4,GAP=8,M=(RH-NH)/2,C=CW-NW,W=2*P+(cols-1)*CW+NW;
  let top=P;
  const bands=order.map(dep=>{const h=HEAD+R[dep]*RH+BP,b={dep,top,h};top+=h+GAP;return b}),H=top-GAP+P;
  const pos=ids.map(k=>{const b=bands.find(b=>b.dep===rows[k][2]);return{x:P+d[k]*CW,y:b.top+HEAD+row[k]*RH+M,col:d[k],row:row[k]}});
@@ -49296,7 +49373,7 @@ function atlasMentionSummary(ins,outs){
  return '<p class="av-advice"><strong>'+headline+'.</strong> '+advice+'</p>';
 }
 
-function atlas(i=3,impact=false){
+function atlas(i=3,impact=false,preview=false){
  if(!rows[i])i=3;
  const e=atlasEsc,r=rows[i],trace=atlasTrace(i,rows,links,facts);
  const pick='<label class="atlas-pick">Check a source <select id="focus" data-view="'+(impact?'impact':'map')+'">'+rows.map((q,k)=>`<option value="${k}"${k===i?' selected':''}>${e(q[0])} · ${e(q[1])}</option>`).join('')+'</select></label>';
@@ -49309,11 +49386,11 @@ function atlas(i=3,impact=false){
  const used=k=>fmt(rows[k][6])+' of '+fmt(rows[k][7])+' TB',share=k=>rows[k][7]?Math.min(1,rows[k][6]/rows[k][7]):0,band=k=>g.bands.findIndex(b=>b.dep===rows[k][2]);
  const dot=k=>`<span class="atlas-dot" style="background:${atlasColor(k)}" aria-hidden="true"></span>`;
  const lanes=g.bands.map(b=>{const col=colors[departments.indexOf(b.dep)%colors.length],m=byDept(b.dep);return `<rect x="10" y="${b.top}" width="${g.W-20}" height="${b.h}" rx="10" fill="${col}" fill-opacity=".045" stroke="${col}" stroke-opacity=".3"/><text class="atlas-lane-t" x="24" y="${b.top+16}" fill="${col}">${e(b.dep)} · ${atlasPlural(m.length,'source')} · ${fmt(sum(m,6))} TB</text>`}).join('');
- const arrows=g.edges.slice().sort((x,y)=>(flow(x)!=='dim')-(flow(y)!=='dim')||x.k-y.k).map(x=>{const s=flow(x);return `<path class="atlas-hit" data-to="proof-${x.e}" d="${x.path}"><title>${e(x.t)} · Open record</title></path><path class="atlas-e is-${s}${x.a===i||x.b===i?' is-direct':''}" data-edge="${x.k}" d="${x.path}" marker-end="url(#atlas-m-${s})"><title>${e(rows[x.a][1]+' → '+rows[x.b][1]+': '+x.t)}</title></path>`}).join('');
+ const arrows=g.edges.slice().sort((x,y)=>(flow(x)!=='dim')-(flow(y)!=='dim')||x.k-y.k).map(x=>{const s=flow(x);return `<path class="atlas-hit" data-to="proof-${x.e}" d="${x.path}"><title>${e(x.t)} · Open record</title></path><path class="atlas-e ${preview&&trace.after.has(x.b)&&links[x.k][4]==='process'?'ax-risk ':''}is-${s}${x.a===i||x.b===i?' is-direct':''}" data-edge="${x.k}" d="${x.path}" marker-end="url(#atlas-m-${s})"><title>${e(rows[x.a][1]+' → '+rows[x.b][1]+': '+x.t)}</title></path>`}).join('');
  const node=k=>{
-  const p=g.pos[k],q=rows[k],col=atlasColor(k),fl=atlasFlags(k),alone=!g.ins[k].length&&!g.outs[k].length,me=k===i,name=q[1].length>(fl.length?15:18)?q[1].slice(0,fl.length?14:17)+'…':q[1];
-  const label=(me?'Selected: ':'')+q[1]+', '+q[0]+', '+q[2]+', '+used(k)+' used. '+(alone?'No documented relationships':atlasPlural(g.ins[k].length,'relationship')+' in, '+g.outs[k].length+' out')+(fl.length?'. Flagged in Priorities: '+fl.map(([,s,l])=>s+' · '+l).join(', '):'')+'. '+(me?'Inspect source':'Center the map here');
-  return `<g role="button" tabindex="0" class="atlas-n is-${state(k)}${alone?' is-alone':''}" data-to="${me?'source':'atlas'}-${k}" aria-label="${e(label)}"><title>${e(label)}</title><rect class="atlas-ring" x="${p.x-4}" y="${p.y-4}" width="${g.NW+8}" height="${g.NH+8}" rx="11"/><rect class="atlas-card" x="${p.x}" y="${p.y}" width="${g.NW}" height="${g.NH}" rx="8" stroke="${col}"/>${me?`<rect x="${p.x}" y="${p.y}" width="${g.NW}" height="${g.NH}" rx="8" fill="${col}" fill-opacity=".13"/>`:''}<rect x="${p.x+4}" y="${p.y+8}" width="4" height="${g.NH-16}" rx="2" fill="${col}"/><text class="atlas-t1" x="${p.x+16}" y="${p.y+19}">${e(name)}</text><text class="atlas-t2" x="${p.x+16}" y="${p.y+33}">${e(used(k))} · ${pct(q[6],q[7])}</text><rect x="${p.x+16}" y="${p.y+38}" width="${g.NW-32}" height="3" rx="1.5" fill="#e4e9e6"/><rect x="${p.x+16}" y="${p.y+38}" width="${((g.NW-32)*share(k)).toFixed(1)}" height="3" rx="1.5" fill="${col}"/>${fl.length?`<circle cx="${p.x+g.NW-12}" cy="${p.y+13}" r="4" fill="#9a3412"/>`:''}</g>`;
+  const p=g.pos[k],q=rows[k],col=atlasColor(k),fl=atlasFlags(k),alone=!g.ins[k].length&&!g.outs[k].length,me=k===i,name=q[1];
+  const label=(me?'Selected: ':'')+q[1]+', '+q[0]+', '+q[2]+', '+used(k)+' used. '+(alone?'No documented relationships':atlasPlural(g.ins[k].length,'relationship')+' in, '+g.outs[k].length+' out')+(fl.length?'. Flagged in Priorities: '+fl.map(([,s,l])=>s+' · '+l).join(', '):'')+'. '+(me?'Selected source':'Inspect on this map');
+  return `<g role="button" tabindex="0" class="atlas-n ${preview&&trace.after.has(k)?'ax-risk ':''}is-${state(k)}${alone?' is-alone':''}" data-ax-select="${k}" aria-pressed="${me}" aria-label="${e(label)}"><title>${e(label)}</title><rect class="atlas-ring" x="${p.x-4}" y="${p.y-4}" width="${g.NW+8}" height="${g.NH+8}" rx="11"/><rect class="atlas-card" x="${p.x}" y="${p.y}" width="${g.NW}" height="${g.NH}" rx="8" stroke="${col}"/>${me?`<rect x="${p.x}" y="${p.y}" width="${g.NW}" height="${g.NH}" rx="8" fill="${col}" fill-opacity=".13"/>`:''}<rect x="${p.x+4}" y="${p.y+8}" width="4" height="${g.NH-16}" rx="2" fill="${col}"/><text class="atlas-t1" x="${p.x+16}" y="${p.y+19}">${e(name)}</text><text class="atlas-t2" x="${p.x+16}" y="${p.y+33}">${e(used(k))} · ${pct(q[6],q[7])}</text><rect x="${p.x+16}" y="${p.y+38}" width="${g.NW-32}" height="3" rx="1.5" fill="#e4e9e6"/><rect x="${p.x+16}" y="${p.y+38}" width="${((g.NW-32)*share(k)).toFixed(1)}" height="3" rx="1.5" fill="${col}"/>${fl.length?`<circle cx="${p.x+g.NW-12}" cy="${p.y+13}" r="4" fill="#9a3412"/>`:''}</g>`;
  };
  const svg=`<div class="atlas-scroll"><svg class="atlas-map" viewBox="0 0 ${g.W} ${g.H}" width="100%" role="group" aria-label="${e('Map of all '+links.length+' documented relationships grouped by department. Selected: '+r[1])}"><defs>${Object.keys(tone).map(s=>`<marker id="atlas-m-${s}" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8z" fill="${tone[s]}"/></marker>`).join('')}</defs><g class="atlas-bg" aria-hidden="true">${lanes}${arrows}</g>${ids.slice().sort((a,b)=>band(a)-band(b)||g.pos[a].col-g.pos[b].col||g.pos[a].row-g.pos[b].row).map(node).join('')}</svg></div>`;
  const legend=`<div class="atlas-legend"><span><i class="up"></i>Leads into ${e(r[1])}</span><span><i class="down"></i>Leads on from ${e(r[1])}</span><span><i></i>Other relationship</span><span><b></b>Flagged in Priorities</span><span><b class="alone"></b>Not linked</span></div>`;
@@ -49332,11 +49409,12 @@ function atlas(i=3,impact=false){
 
  const neighborhood=neighborhoodGraph(ids.map(k=>({id:k,name:rows[k][1],detail:rows[k][2]+' · '+rows[k][3]})),
   links.map(([a,b,label,proof])=>({a,b,label,proof})),i,'demo');
- return atlasDecision(i,trace)+modes+archiveInvestigation(i)+
-  panel('Relationship map',`<p class="atlas-meta">An arrow can represent a data transfer, a plan or a policy. Open it to check the record. Choose <strong>Trace data flow</strong> to see only documented reads and writes.</p>${legend}${svg}<p class="atlas-hint">Swipe sideways to see the whole map.</p>${ledger}${neighborhood}`,btn('Inspect '+e(r[1]),'source-'+i))+
+ return '<div id="ax-workspace" data-source="'+i+'" data-preview="'+preview+'"><h1>Data Atlas</h1>'+modes+
+  panel('Relationship map',`<p class="atlas-meta">An arrow can represent a data transfer, a plan or a policy. Open it to check the record. Choose <strong>Trace data flow</strong> to see only documented reads and writes.</p>${legend}<div class="ax-work"><div class="ax-canvas">${svg}</div>${axInspector(i,trace,preview)}</div><p class="atlas-hint">Swipe sideways to see the whole map.</p>${ledger}${neighborhood}`,btn('Inspect '+e(r[1]),'source-'+i))+
+  atlasDecision(i,trace).replace('<h1>','<h2>').replace('</h1>','</h2>')+archiveInvestigation(i)+
   panel('Around '+e(r[1]),`<div class="atlas-ego">${side('atlas-in','Comes from',inc.map(x=>hop(x,'in')),'No documented relationship leads into this source.')}${card}${side('atlas-out','Leads to',out.map(x=>hop(x,'out')),'No documented relationship leads out of this source.')}</div>${chains}`)+
   panel('Records kept in '+e(r[1]),mine.length?'<div class="atlas-records">'+mine.map(k=>rec(k)).join('')+'</div>':'<p class="atlas-none">No sample records are kept in this source.</p>'+citations(['s'+i]))+
-  panel('Investigations involving '+e(r[1]),inv.length?cards(inv):'<p class="atlas-none">No investigation involves this source yet.</p>',btn('All investigations','cases'));
+  panel('Investigations involving '+e(r[1]),inv.length?cards(inv):'<p class="atlas-none">No investigation involves this source yet.</p>',btn('All investigations','cases'))+'</div>';
 }
 
 
@@ -51184,7 +51262,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'data-intelligence-214';
+  const expectedRelease = 'atlas-inspector-215';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -52030,8 +52108,8 @@ function go(to,nth=0,proofMonth){
  if(location.hash==='#'+to)show();else location.hash=to
 }
 document.addEventListener('click',e=>{if(e.target.closest('.close'))return dialog.close();const target=e.target.closest('[data-to],[data-question]');if(!target)return;if(target.dataset.question){addQuestion(target.dataset.question);go('ask')}else go(target.dataset.to,gnNth(target),Number(target.dataset.proofMonth))});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[role=button]')){e.preventDefault();go(e.target.dataset.to,gnNth(e.target))}});
-document.addEventListener('change',e=>{if(e.target.id==='focus')go('atlas-'+e.target.value+(e.target.dataset.view==='impact'?'-impact':''))});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g[role=button]')){e.preventDefault();if(e.target.hasAttribute('data-ax-select'))return e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));go(e.target.dataset.to,gnNth(e.target))}});
+document.addEventListener('change',e=>{if(e.target.id==='focus'&&e.target.closest('#ax-workspace'))return axSelect(e.target,Number(e.target.value),false);if(e.target.id==='focus')go('atlas-'+e.target.value+(e.target.dataset.view==='impact'?'-impact':''))});
 document.addEventListener('submit',e=>{
  const field=document.getElementById('question');
  if(!field||field.form!==e.target)return;
@@ -52094,4 +52172,31 @@ if(offline){
  .then(()=>offline.check())
  .catch(()=>{ /* Online use remains available without persistent browser storage. */ });
 }
+
+function axSelect(target,source,preview){
+ const root=target.closest('#ax-workspace');
+ if(!root||!Number.isInteger(source)||!rows[source])return;
+ const old=root.querySelector('.atlas-scroll'),sx=old.scrollLeft,sy=old.scrollTop;
+ const top=root.querySelector('.ax-work').getBoundingClientRect().top;
+ const fromPreview=target.matches('.ax-preview'),fromPicker=target.id==='focus';
+ const template=document.createElement('template');
+ template.innerHTML=atlas(source,false,preview);
+ const next=template.content.firstElementChild;
+ root.replaceWith(next);
+ window.history.replaceState(window.history.state,'','#atlas-'+source);
+ const sc=next.querySelector('.atlas-scroll'),node=next.querySelector('.atlas-n.is-focus');
+ sc.scrollLeft=sx;sc.scrollTop=sy;
+ const bounds=node.getBoundingClientRect(),frame=sc.getBoundingClientRect();
+ if(bounds.left<frame.left||bounds.right>frame.right)sc.scrollLeft+=(bounds.left+bounds.right-frame.left-frame.right)/2;
+ const delta=next.querySelector('.ax-work').getBoundingClientRect().top-top;
+ if(delta)window.scrollBy(0,delta);
+ const focus=fromPreview?next.querySelector('.ax-preview'):fromPicker?next.querySelector('#focus'):node;
+ focus.focus({preventScroll:true});
+}
+document.addEventListener('click',event=>{
+ const t=event.target.closest('#ax-workspace [data-ax-select],#ax-workspace .ax-preview');
+ if(!t)return;
+ const root=t.closest('#ax-workspace'),toggle=t.matches('.ax-preview');
+ axSelect(t,Number(toggle?root.dataset.source:t.dataset.axSelect),toggle?root.dataset.preview!=='true':root.dataset.preview==='true');
+});
 </script></body></html>

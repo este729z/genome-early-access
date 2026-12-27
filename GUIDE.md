@@ -500,6 +500,8 @@ In **Trace paths**, choose an indirectly linked file to inspect the chain of ref
 
 **How are two files connected?** In **Find a file**, choose **Trace** beside a result to follow the shortest chain of mentions in either direction from the selected file. Check each passage and its direction. **No path shown** means the current map has no connecting chain.
 
+**Preview a move in the demo.** Open [Data Atlas](https://este729z.github.io/genome-early-access/#atlas-3), select a source and choose **Preview move**. Inspect documented downstream jobs, owners and supporting records without leaving the map. The scenario assumes the original path stops working. No files are moved.
+
 **Trace indirect references in Data Atlas.** Choose a file and open the connections reached through others. Browse files that cite it indirectly, files it cites through others, and connections that require switching direction. Choose a result to trace the chain and open the quoted evidence. A citation alone does not establish an operational dependency.
 
 In **Trace paths**, choose a destination to compare up to six shortest routes through the links shown. Follow mentions, find citing files or explore either direction. Arrows always follow the source record. Open a passage at any step or select a file name to center the map there. File mentions alone do not prove operational dependencies.
