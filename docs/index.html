@@ -2705,40 +2705,43 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
 .ga-rank .ga-rk-c .ga-rk-l{position:static;width:auto;height:auto;clip:auto;display:block;font-size:.7rem;font-weight:400;color:#9fb0cc;text-transform:uppercase;letter-spacing:.05em}
 }
 .ga .ga-scenario [data-reserve]{color:#e8eef9;font-size:13px;border:1px solid #2c3d5e;border-radius:8px;background:#0f1a2e}
-.ga .ga-scenario [data-reserve] .rv-s{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 12px;cursor:pointer;list-style-position:inside}
-.ga .ga-scenario [data-reserve] .rv-s:focus-visible{outline:2px solid #6cc4ff;outline-offset:-2px}
-.ga .ga-scenario [data-reserve] .rv-st{font-weight:600}
-.ga .ga-scenario [data-reserve] .rv-s b{color:#f7c15c;font-variant-numeric:tabular-nums}
-.ga .ga-scenario [data-reserve] .rv-s small{color:#b4c2da}
-.ga .ga-scenario [data-reserve] .rv{padding:0 12px 12px;display:grid;gap:10px}
-.ga .ga-scenario [data-reserve] .rv-b{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-size:14px;line-height:1;padding:6px 10px;min-height:34px;display:inline-flex;align-items:center;border:1px solid #4a6190;border-radius:6px;color:#e8eef9;background:#16233d}
-.ga .ga-scenario [data-reserve] .rv-b:hover{border-color:#6cc4ff}
-.ga .ga-scenario [data-reserve] .rv-b:focus-visible{outline:2px solid #6cc4ff;outline-offset:2px}
-.ga .ga-scenario [data-reserve] .rv-b[aria-pressed=true]{background:#6cc4ff;border-color:#6cc4ff;color:#081222;font-weight:700}
-.ga .ga-scenario [data-reserve] .rv-t{display:flex;gap:6px;flex-wrap:wrap}
-.ga .ga-scenario [data-reserve] .rv-bar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#0a1322}
-.ga .ga-scenario [data-reserve] .rv-bar span{min-width:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#081222}
-.ga .ga-scenario [data-reserve] .rv-ok{margin:0;padding:8px 10px;border-radius:6px;background:#10301f;border:1px solid #3e9a6a;color:#c9f5dc}
-.ga .ga-scenario [data-reserve] .rv-l{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.ga .ga-scenario [data-reserve] .rv-l li{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:5px 0;border-top:1px solid #1f2d48}
-.ga .ga-scenario [data-reserve] .rv-l i{width:10px;height:10px;border-radius:2px;border:1px solid #4a6190}
-.ga .ga-scenario [data-reserve] .rv-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ga .ga-scenario [data-reserve] .rv-c{color:#b4c2da;font-variant-numeric:tabular-nums}
-.ga .ga-scenario [data-reserve] .rv-x{font-variant-numeric:tabular-nums;text-align:right;min-width:64px}
-.ga .ga-scenario [data-reserve] .rv-z .rv-x,.ga .ga-scenario [data-reserve] .rv-z .rv-n{color:#b4c2da;font-weight:400}
-@container (max-width:625px){.ga .ga-scenario [data-reserve] .rv-l li{grid-template-columns:10px minmax(0,1fr) auto;row-gap:2px}
-.ga .ga-scenario [data-reserve] .rv-c{grid-column:2}
-.ga .ga-scenario [data-reserve] .rv-x{grid-column:3;grid-row:1}
-.ga .ga-scenario [data-reserve] .rv-g{grid-column:3;grid-row:2}
+.ga .ga-scenario [data-reserve] .gcapreserve-s{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 12px;cursor:pointer;list-style-position:inside}
+.ga .ga-scenario [data-reserve] .gcapreserve-s:focus-visible{outline:2px solid #6cc4ff;outline-offset:-2px}
+.ga .ga-scenario [data-reserve] .gcapreserve-st{font-weight:600}
+.ga .ga-scenario [data-reserve] .gcapreserve-s b{color:#f7c15c;font-variant-numeric:tabular-nums}
+.ga .ga-scenario [data-reserve] .gcapreserve-s small{color:#b4c2da}
+.ga .ga-scenario [data-reserve] .gcapreserve{padding:0 12px 12px;display:grid;gap:10px}
+.ga .ga-scenario [data-reserve] .gcapreserve-b{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-size:14px;line-height:1;padding:6px 10px;min-height:34px;display:inline-flex;align-items:center;border:1px solid #4a6190;border-radius:6px;color:#e8eef9;background:#16233d}
+.ga .ga-scenario [data-reserve] .gcapreserve-b:hover{border-color:#6cc4ff}
+.ga .ga-scenario [data-reserve] .gcapreserve-b:focus-visible{outline:2px solid #6cc4ff;outline-offset:2px}
+.ga .ga-scenario [data-reserve] .gcapreserve-b[aria-pressed=true]{background:#6cc4ff;border-color:#6cc4ff;color:#081222;font-weight:700}
+.ga .ga-scenario [data-reserve] .gcapreserve-t{display:flex;gap:6px;flex-wrap:wrap}
+.ga .ga-scenario [data-reserve] .gcapreserve-bar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#0a1322}
+.ga .ga-scenario [data-reserve] .gcapreserve-bar span{min-width:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#081222}
+.ga .ga-scenario [data-reserve] .gcapreserve-ok{margin:0;padding:8px 10px;border-radius:6px;background:#10301f;border:1px solid #3e9a6a;color:#c9f5dc}
+.ga .ga-scenario [data-reserve] .gcapreserve-l{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ga .ga-scenario [data-reserve] .gcapreserve-l li{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:5px 0;border-top:1px solid #1f2d48}
+.ga .ga-scenario [data-reserve] .gcapreserve-l i{width:10px;height:10px;border-radius:2px;border:1px solid #4a6190}
+.ga .ga-scenario [data-reserve] .gcapreserve-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ga .ga-scenario [data-reserve] .gcapreserve-c{color:#b4c2da;font-variant-numeric:tabular-nums}
+.ga .ga-scenario [data-reserve] .gcapreserve-x{font-variant-numeric:tabular-nums;text-align:right;min-width:64px}
+.ga .ga-scenario [data-reserve] .gcapreserve-z .gcapreserve-x,.ga .ga-scenario [data-reserve] .gcapreserve-z .gcapreserve-n{color:#b4c2da;font-weight:400}
+@container (max-width:625px){.ga .ga-scenario [data-reserve] .gcapreserve-l li{grid-template-columns:10px minmax(0,1fr) auto;row-gap:2px}
+.ga .ga-scenario [data-reserve] .gcapreserve-c{grid-column:2}
+.ga .ga-scenario [data-reserve] .gcapreserve-x{grid-column:3;grid-row:1}
+.ga .ga-scenario [data-reserve] .gcapreserve-g{grid-column:3;grid-row:2}
 }
 .ga .ga-scenario details[data-reserve]{container-type:inline-size;margin-block:10px}
-.ga [data-reserve] .rv-s::before{content:'+';color:#6cc4ff}
-.ga [data-reserve][open] .rv-s::before{content:'−'}
+.ga [data-reserve] .gcapreserve-s::before{content:'+';color:#6cc4ff}
+.ga [data-reserve][open] .gcapreserve-s::before{content:'−'}
 .ga .ga-rank .ga-rk-h{position:sticky;top:0;background:#102735;z-index:1}
 .ga .ga-rank .ga-rk-top{padding:0;background:transparent;position:static;height:auto}
 .ga .ga-rank .ga-rk-top h3{color:inherit}
-.ga .ga-scenario [data-reserve] .rv-n{white-space:normal;overflow-wrap:anywhere}
+.ga .ga-scenario [data-reserve] .gcapreserve-n{white-space:normal;overflow-wrap:anywhere}
 .ga .ga-rank .ga-list{max-height:385px}
+.ga .ga-scenario [data-reserve] .gcapreserve{background:#0f1a2e;color:#eef6ff;border-radius:8px;padding:8px 14px 14px}
+.ga .ga-scenario [data-reserve] .gcapreserve-caption,.ga .ga-scenario [data-reserve] .gcapreserve small{color:#c1cee4;font-size:13px}
+.ga .ga-scenario [data-reserve] .gcapreserve-x{color:#fff}
 
 .pilot{color:var(--ink);background:var(--surface);padding:18px;min-width:0;border:1px solid var(--line);border-radius:10px}
 .pilot>details{border:0;border-top:1px solid var(--line);padding:12px 0;background:transparent}
@@ -35981,13 +35984,13 @@ function reservePlan(scenario,months,target){
  return {rows,months,target,total:tenths/10};
 }
 
-function reserveView(plan,esc){var f=function(n){return n.toFixed(1)},g=function(n){return(Math.round(n*10)/10).toString()},r=plan.rows||[],t=plan.total,T=+plan.target,c=['#6cc4ff','#f7c15c','#7fe3b8','#ee9df7','#ff9a85','#b9a6ff'],k=0,col=r.map(function(x){return x.extra>0?c[k++%c.length]:''}),h='<summary class="rv-s"><span class="rv-st">Plan extra capacity</span><b>'+(t>0?'+'+f(t)+' TB':'No extra projected')+'</b><small>&le;'+esc(String(T))+'% used at '+esc(String(plan.months))+' mo</small></summary><div class="rv"><div class="rv-caption">Maximum usage after expansion</div><div class="rv-t" role="group" aria-label="Maximum % used at horizon">';[100,90,80,70].forEach(function(v){h+='<button type="button" class="rv-b" data-reserve-target="'+v+'" aria-pressed="'+(v===T)+'">'+v+'%</button>'});
- h+='</div>';if(t>0){h+='<div class="rv-bar" role="img" aria-label="Share of '+f(t)+' TB extra by source">';
+function reserveView(plan,esc){var f=function(n){return n.toFixed(1)},g=function(n){return(Math.round(n*10)/10).toString()},r=plan.rows||[],t=plan.total,T=+plan.target,c=['#6cc4ff','#f7c15c','#7fe3b8','#ee9df7','#ff9a85','#b9a6ff'],k=0,col=r.map(function(x){return x.extra>0?c[k++%c.length]:''}),h='<summary class="gcapreserve-s"><span class="gcapreserve-st">Plan extra capacity</span><b>'+(t>0?'+'+f(t)+' TB':'No extra projected')+'</b><small>&le;'+esc(String(T))+'% used at '+esc(String(plan.months))+' mo</small></summary><div class="gcapreserve"><div class="gcapreserve-caption">Maximum usage after expansion</div><div class="gcapreserve-t" role="group" aria-label="Maximum % used at horizon">';[100,90,80,70].forEach(function(v){h+='<button type="button" class="gcapreserve-b" data-reserve-target="'+v+'" aria-pressed="'+(v===T)+'">'+v+'%</button>'});
+ h+='</div>';if(t>0){h+='<div class="gcapreserve-bar" role="img" aria-label="Share of '+f(t)+' TB extra by source">';
  r.forEach(function(x,i){if(x.extra>0){var p=x.extra/t*100;
  h+='<span style="flex:'+x.extra+' 1 0;background:'+col[i]+'" title="'+esc(x.name)+': '+f(x.extra)+' TB">'+(p>=14?Math.round(p)+'%':'')+'</span>'}});
- h+='</div>'}else{h+='<p class="rv-ok" role="status">Projected usage is within '+esc(String(T))+'% on every source at the selected month.</p>'}h+='<ol class="rv-l">';
+ h+='</div>'}else{h+='<p class="gcapreserve-ok" role="status">Projected usage is within '+esc(String(T))+'% on every source at the selected month.</p>'}h+='<ol class="gcapreserve-l">';
  r.forEach(function(x,i){var z=!(x.extra>0);
- h+='<li class="'+(z?'rv-z':'')+'"><i style="background:'+(z?'transparent':col[i])+'" aria-hidden="true"></i><span class="rv-n">'+esc(x.name)+'</span><span class="rv-c">'+g(x.predicted)+' TB projected · '+g(x.cap)+' TB limit</span><b class="rv-x">'+(z?'0.0':'+'+f(x.extra))+' TB</b><button type="button" class="rv-b rv-g" data-to="source-'+esc(String(x.id))+'" aria-label="Open source '+esc(x.name)+'">View</button></li>'});
+ h+='<li class="'+(z?'gcapreserve-z':'')+'"><i style="background:'+(z?'transparent':col[i])+'" aria-hidden="true"></i><span class="gcapreserve-n">'+esc(x.name)+'</span><span class="gcapreserve-c">'+g(x.predicted)+' TB projected · '+g(x.cap)+' TB limit</span><b class="gcapreserve-x">'+(z?'0.0':'+'+f(x.extra))+' TB</b><button type="button" class="gcapreserve-b gcapreserve-g" data-to="source-'+esc(String(x.id))+'" aria-label="Open source '+esc(x.name)+'">View</button></li>'});
  return h+'</ol><small>Extra space is rounded up to 0.1 TB per source. This estimate applies at the selected month only.</small></div>'}
 function sourceRankView(data,ids,period,sort,esc,scenario,months){const P=period===1?1:0,K=['fill','growth','free','due'],S=K.indexOf(sort)>=0?sort:'fill',L={fill:'Utilization',growth:'Growth',free:'Free space',due:'Time to limit'},e=v=>esc(String(v)),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
  const deadlines=new Map(scenario.rows.map(row=>[row.id,row.first]));

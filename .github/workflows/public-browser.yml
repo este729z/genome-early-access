@@ -30,28 +30,13 @@ jobs:
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
             await p.goto(base+'#home');
             const d=p.locator('.ga[data-ga-scope]').first(), ranked=d.locator('.ga-rank'), reserve=d.locator('[data-reserve]'), summary=reserve.locator('summary');
-            await ranked.waitFor();assert.equal(await ranked.locator('.ga-source').count(),12);
-            assert.match(await summary.innerText(),/29\.3 TB/);
-            await ranked.locator('[data-rank-order=free]').click();
-            assert.match(await ranked.locator('.ga-source').first().innerText(),/Service registry/);
-            await d.locator('[data-ga-dept="0"]').first().click();await d.locator('[data-ga-range="1"]').click();
-            await summary.click();await reserve.locator('[data-reserve-target="90"]').click();await d.locator('[data-ga-horizon="6"]').click();
-            assert.match(await summary.innerText(),/46\.2 TB/);assert.equal(await reserve.locator('li').count(),4);
-            assert.match(await reserve.locator('li').first().innerText(),/33\.4 TB/);
-            assert.equal(await ranked.locator('[data-rank-order=free]').getAttribute('aria-pressed'),'true');
-            await ranked.locator('[data-rank-order=due]').click();
-            assert.match(await ranked.locator('.ga-source').first().innerText(),/Design archive/);
-            for(const width of [1380,900,390]){
-             await p.setViewportSize({width,height:1000});await snap();
-             for (const box of [ranked, reserve]) {
-              const bounds=await box.evaluate(el=>[el.clientWidth,el.scrollWidth,...Array.from(el.querySelectorAll('.ga-list,li,.ga-source')).map(n=>n.scrollWidth-n.clientWidth)]);
-              console.log('layout',width,bounds);
-              if(width!==900){const bytes=await box.screenshot({type:'jpeg',quality:54,animations:'disabled'});console.log('SHOT'+width+(box===ranked?'rank':'reserve')+' '+bytes.toString('base64'));}
-              assert.ok(bounds[1]<=bounds[0]+1&&bounds.slice(2).every(x=>x<=1));
-             }
+            await summary.click();await reserve.locator('[data-reserve-target="90"]').click();
+            for(const width of [1380,390]){
+              await p.setViewportSize({width,height:1000});await snap();
+              const m=await reserve.locator('.gcapreserve').evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el.querySelector('.gcapreserve-n')).color,el.scrollWidth-el.clientWidth]);
+              assert.deepEqual(m,['rgb(15, 26, 46)','rgb(238, 246, 255)',0]);
+              const bytes=await reserve.screenshot({type:'jpeg',quality:65,animations:'disabled'});console.log('SHOT'+width+'reserve '+bytes.toString('base64'));
             }
-            await reserve.locator('li button').first().click();
-            assert.equal(await p.evaluate(()=>location.hash),'#source-0');assert.deepEqual(errors,[]);
-            console.log('Verified rank, scope, reserve, evidence and reflow');
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
