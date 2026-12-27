@@ -142,6 +142,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 [**Open GENOME AI Replay**](https://este729z.github.io/genome-early-access/#mine-pilot) and choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets and replays eight later cases. The practice run stays separate from personal data.
 
+Ask **What AI solutions could we build with our data?** to find opportunities with evidence. Use **Which workflows can I test with AI Replay?** to focus on historical tests.
+
 **Do individual forms agree with your register?** Select labeled documents and a CSV or TSV with matching IDs. In **Explore AI uses**, open a **Cross-check** suggestion to compare field values and inspect both sources. GENOME suggests a direct check when a trained model would add little.
 
 **Would earlier context improve handoffs?** Select an event log with `Case ID`, `Stage` and `Timestamp`. Use **Explore AI uses** to find **Predict the next handoff** when the history supports a comparison. Review new mistakes and open each original event.

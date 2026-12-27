@@ -264,6 +264,12 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 
 The shortlist shows up to eight suggestions. It screens up to 100 qualifying files and 1.2 million text characters in the selection, using the first 16,000 characters per document for shared vocabulary. It skips restricted sources, incomplete text and unresolved duplicates. Its ordering favors observed work or exceptions, distinct source support and lower estimated effort, with a penalty for outstanding source checks. Compare the business relevance of each proposal before choosing one. Ticket routing, workflow handoffs and forecasting support local tests. Other suggestions remain proposals.
 
+### Find opportunities through Ask
+
+Ask **What AI solutions could we build with our data?** from the workspace or ask a selection in Explorer. GENOME highlights up to three opportunities from the AI Studio shortlist, including simpler checks when a model would add little. Open the evidence in the answer, or use **Open in AI Studio** to inspect an opportunity. If your current investigation contains a different set of files, ask from that selection or clear it before switching.
+
+Ask **Which workflows can I test with AI Replay?** to focus on candidates with a historical test. A suggestion still needs a check of timing, permissions and data quality. A missing suggestion does not rule out a useful application outside the checked records.
+
 ### Cross-check documents against a register
 
 Select a CSV or TSV register and at least three complete text documents. In Explorer choose **Explore AI uses** and open a **Cross-check** opportunity. For example, a document with `Glaze Lot ID: L-102` and `Cone Rating: 7` on separate lines can match a register with the headers `Glaze Lot ID,Cone Rating`. Other labels work too. Use a named ID, number, code or reference containing a digit. Identifiers must match exactly, including case.

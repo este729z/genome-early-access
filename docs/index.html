@@ -8148,6 +8148,44 @@ html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4
 @media (forced-colors:active){.opp-nav-b[aria-current=page]{outline:2px solid CanvasText}}
 
 
+.da158{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--bd:#d6dbe1;--ac:#0b5cad;--acf:#fff;--soft:#f3f6f9;list-style:none;margin:0 0 .75rem;padding:1rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font:inherit;line-height:1.5;display:grid;gap:.6rem;min-width:0}
+html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--ac:#4c9be8;--acf:#0d1117;--soft:#1f262e}
+.da158 *{box-sizing:border-box}
+.da158-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem .75rem}
+.da158-name{margin:0;font-size:1.05rem;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.da158-metric{margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.da158-k{display:block;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:0 0 .15rem}
+.da158-metric .da158-k{display:inline;margin-right:.4rem}
+.da158-val,.da158-trad{margin:0;overflow-wrap:anywhere}
+.da158-trad{padding:.5rem .65rem;background:var(--soft);border-radius:6px}
+.da158-srcs ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.da158-srcs li{min-width:0;max-width:100%}
+.da158 button{font:inherit;cursor:pointer;border-radius:6px;min-height:36px}
+.da158-src{display:flex;gap:.4rem;align-items:center;max-width:100%;padding:.3rem .6rem;background:transparent;color:var(--fg);border:1px solid var(--bd)}
+.da158-src:hover{border-color:var(--ac)}
+.da158-lbl{font-weight:600;color:var(--ac);white-space:nowrap}
+.da158-fn{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.da158-more summary{cursor:pointer;color:var(--ac);font-weight:600;padding:.2rem 0}
+.da158-more dl{margin:.4rem 0 0;display:grid;gap:.35rem}
+.da158-more dl div{display:grid;grid-template-columns:7.5rem 1fr;gap:.5rem}
+.da158-more dt{color:var(--mut);font-weight:600}
+.da158-more dd{margin:0;overflow-wrap:anywhere}
+.da158-act{display:flex;justify-content:flex-end}
+.da158-primary{padding:.45rem 1rem;background:var(--ac);color:var(--acf);border:1px solid var(--ac);font-weight:600}
+.da158-primary:hover{filter:brightness(1.08)}
+.da158 button:focus-visible,.da158 summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (max-width:560px){.da158{padding:.85rem}
+.da158-head{flex-direction:column}
+.da158-more dl div{grid-template-columns:1fr;gap:0}
+.da158-act,.da158-primary{width:100%}
+.da158-src{width:100%}
+.da158-srcs li{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){.da158 *{transition:none!important}
+}
+@media (forced-colors:active){.da158,.da158-src,.da158-primary{border:1px solid CanvasText}
+}
+
 
 .rp{--bg:#fff;--fg:#1e293b;--mu:#64748b;--ln:#e2e8f0;--tr:#f1f5f9;--ai:#2563eb;--hu:#94a3b8;--am:#d97706;--te:#0d9488;font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:16px;display:grid;gap:14px}
 html[data-theme=dark] .rp{--bg:#0f172a;--fg:#e2e8f0;--mu:#94a3b8;--ln:#1e293b;--tr:#1e293b;--ai:#60a5fa;--hu:#64748b;--am:#fbbf24;--te:#2dd4bf}
@@ -9844,8 +9882,10 @@ function pilotQuestion(value){
  const noun='(?:files|documents|data|dataset|collection|selection|folder|records)';
  const subject='(?:my|our|these|this|the selected|the|those|selected) '+noun;
  const re=new RegExp('^(?:(?:suggest|show|recommend|find)(?: me)? (?:some )?(?:ai (?:pilots?|use cases?|opportunities|projects?)|uses? for ai)(?: (?:for|in|with) '+subject+')?|(?:what|which) ai (?:pilots?|use cases?|projects?|opportunities)(?: (?:are there|make sense|would work|are possible|could work))? (?:for|in|with) '+subject+'|(?:how|where) (?:can|could|should) (?:i|we) (?:apply|use) ai (?:to|with|on|for) '+subject+'|what (?:can|could) (?:i|we) (?:do|build) with ai (?:using|on|with) '+subject+'|what (?:can|could) '+subject+' be used for (?:in|with) ai|ai (?:pilots?|use cases?|opportunities))$');
- if(!re.test(q))return null;
- return {scoped:/\bthose\b/.test(q),contextual:/\bthese\b/.test(q)};
+ const solutions=/^(?:based on (?:the )?(?:data|files|records) (?:we|my (?:business|organization|company)) (?:already )?(?:have|has|possesses),? )?(?:exactly )?(?:what|which) (?:ai (?:tools?|solutions?|applications?|apps?|projects?|use cases?|opportunities)|(?:processes|tasks|workflows) (?:can|could) (?:we|i) automate)(?: (?:can|could|should) (?:we|i|my (?:company|organization|business)) (?:build|create|implement|pilot|test|try|use))?(?: (?:with|using|from|for|on|in) (?:our|my|these|those|this|the|the selected|selected) (?:existing |own |historical )?(?:files|data|documents|records|dataset|selection|collection|folder))?$/;
+ const replay=/^(?:which|what) (?:of (?:these|those) )?(?:opportunities |workflows |ai applications )?(?:can|could|should) (?:i|we) (?:test|try|validate|replay) (?:with|using|in) (?:genome )?ai replay$/;
+ if(!re.test(q)&&!solutions.test(q)&&!replay.test(q))return null;
+ return {scoped:/\b(?:those|selected)\b/.test(q),contextual:/\bthese\b/.test(q),...(replay.test(q)?{replay:true}:{})};
 }
 
 function pilotAnswer(files,auditForMode){
@@ -9892,6 +9932,21 @@ function livePilotHit(row,hit,file,restricted){
   file.text?.slice(hit.start,hit.end)===hit.raw;
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{pilotQuestion,pilotAnswer,livePilotHit});
+
+function discoveryAnswers(shortlist,limitToReplay){
+ const rows=[];
+ for(const item of shortlist.rows){
+  if(limitToReplay&&!item.workflowTrial&&!item.forecastTrial&&!item.replay)continue;
+  const records=item.fieldAudit?.pairs?.[0];
+  const first=records?.doc||item.proofs[0];
+  if(!first)continue;
+  const next=records?.row||item.proofs.find(p=>p.id!==first.id)||item.proofs[1];
+  rows.push({kind:'discovery',title:item.name,reason:item.value,item,hits:next?[first,next]:[first]});
+  if(rows.length===3)break;
+ }
+ return rows;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports.discoveryAnswers=discoveryAnswers;
 
 // Keep the time ratio exact through monthly scaling and break-even.
 function pilotEconomics(outcome, volume, hourly, monthly, setup) {
@@ -22157,7 +22212,7 @@ function showPersonalAsk(chosenEndpoints=null){
   const result=signals?(intent.k==='business'?businessAnswer(signals,scope):{title:'Select files first',next:'Choose the source tables to review.',rows:[]}):intent.k==='issue'?issueAnswer(issue,scope,eligiblePassageSpan):intent.k==='tableCalc'?(variance?varianceAnswer(variance,scope):tableCalculation(tabular,scope)):intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
    metric&&intent.k==='size'?metricResponse(metric,scope):intent.k==='aiPilots'?(inspector||!dateIndex?
    {title:inspector?'Checking your files…':'AI pilot screening unavailable',next:inspector?'Suggestions will appear when the document checks finish.':'Retry the document checks before screening.',rows:[]}:
-   screenPilotQuestion(scope)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
+   screenPilotQuestion(scope,pilot.replay)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
    {title:inspector?'Checking file references…':'Reference check unavailable',next:inspector?'This answer will update when the check finishes.':'Retry with a smaller selection.',rows:[]}:
    atlas?atlasRouteAnswer(atlas,scope,scopeLinks,validMentionRange,mapName):
    routeAnswer(routePair,scope,scopeLinks,shortestReferences,validMentionRange,chosenEndpoints,mapName)):intent.k==='invoiceAging'?invoiceAging(scope,dateIndex,agingQuery):intent.k==='wording'?sharedWordingAnswer(scope,dateIndex):intent.k==="reconcile"?reconcileSheets(scope,dateIndex,scoped?.sheetPair,personalQuestion):intent.k==='referenceRank'?referenceRanking(scope,scopeLinks,!!dateIndex&&!inspector,referenceReachQuestion(personalQuestion)?shortestReferences:null):intent.k==='moveGroups'?moveGroupsAnswer(scope,scopeLinks,!!dateIndex&&!inspector):intent.k==='recordReview'?recordMentionAsk(presenceAsk(reviewRecordAsk(recordReviewModel(scope,dateIndex),intent.record),typeof recordPresence==='function'?recordPresence(scope,dateIndex,intent.record):null),scope,intent.record):intent.k==='ledger'?reconcileLedgers(dateIndex,scope):['amounts','statuses'].includes(intent.k)?compareRecords(dateIndex,scope,intent.k==='statuses'):phrases&&intent.k==='search'?(phrases.gap?gapAnswer(phrases,scope,phraseAnswer):phraseAnswer(phrases,scope)):intent.k==='sensitive'&&!intent.term&&dateIndex?sensitivityAnswer(dateIndex,scope):sizeQuery&&intent.k==='size'?sizeAnswer(sizeQuery,scope):range&&intent.k==='deadlines'?{
@@ -22250,6 +22305,11 @@ function showPersonalAsk(chosenEndpoints=null){
    if(!data)return '<li>'+recordWindowView(null,first+i,h,button)+'</li>';
    return '<li><strong><bdi>'+h(row.title)+'</bdi></strong><p><bdi>'+h(file.path)+'</bdi></p>'+
     unitNavigator(row,first+i,data,button)+recordWindowView(data,first+i,h,button)+'</li>';
+  }
+  if(row.kind==='discovery'){
+   const scope=answered.sourceSet;
+   const canOpen=scope.length>0&&(!studyIds.size||studyIds.size===scope.length&&scope.every(x=>studyIds.has(x.id)));
+   return discoveryAnswerCard({...row,canOpen},first+i,h);
   }
   if(row.kind==='pilot')return pilotAnswerRow(row,first+i,byFileId,h,button);
   if(row.passage&&answered.passages){
@@ -22348,7 +22408,7 @@ function showPersonalAsk(chosenEndpoints=null){
   }).join('')+pathPages('trails',trailStart,trails.length,5)+'</details>':'';
  const linkedStart=answered.linkedStart||0;
  const linkedPanel=answered.linked?.length?'<details id="answer-linked"'+(linkedStart?' open':'')+'><summary>Check possible deadlines in referenced or referring files ('+answered.linked.length+')</summary>'+answered.linked.slice(linkedStart,linkedStart+12).map((row,offset)=>{const i=linkedStart+offset;return '<p><strong>'+h(row.title)+'</strong> · '+h(row.reason)+'</p>'+changeLinks(row,i,'trace')+'<div class="actions">'+row.hits.map((hit,j)=>button('trace:'+i+':'+j,h(['Date in ','Reference in ','Named file · '][j]+byFileId.get(hit.id).path))).join('')+'</div>'}).join('')+pathPages('linked',linkedStart,answered.linked.length,12)+'</details>':'';
- const finding=!['business','tableCalc','excerpt','invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
+ const finding=!['aiPilots','business','tableCalc','excerpt','invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
  const scopeLabel=follow&&previousScope&&!previousScope.dashboard&&!previousScope.originView?
   '<p>Using only '+scope.length+(scope.length===1?' file':' files')+(previousScope.route?' from <em>':previousScope.comparison?' from the comparison, <em>':previousScope.key?' from your filtered list, <em>':' from your previous question, <em>')+h(previousScope.question)+'</em>.</p>':'';
  const canNarrow=(jointDue&&rows.length>0)||(intent.k==='route'&&rows[0]?.kind==='reference')||(follow==='clarify'&&previousScope)||
@@ -27535,10 +27595,24 @@ function aiRestrictedIds(files){
  }
  return ids
 }
-function screenPilotQuestion(files){
+function screenPilotQuestion(files,onlyReplay=false){
  // All workloads share one time, one selection and one record comparison.
  const now=Date.now(),comparison=recordReviewModel(files,dateIndex);
- const result=pilotAnswer(files,mode=>aiAudit(files,mode,now,null,comparison));
+ const audit=aiAudit(files,'retrieval',now,null,comparison);
+ const result=pilotAnswer(files,mode=>mode==='retrieval'?audit:aiAudit(files,mode,now,null,comparison));
+ if(audit&&audit.rows.length===files.length&&files.every(f=>audit.by.get(f.id)?.file===f)){
+  const shortlist=opportunityDiscovery(audit,referenceHits);
+  const top=discoveryAnswers(shortlist,onlyReplay);
+  if(top.length){
+   result.title=onlyReplay?'Historical tests to investigate':'Start with '+top[0].title;
+   result.next='Screened '+shortlist.checked+' of '+files.length+' files for specific applications. Confirm permission and data quality before testing. '+(onlyReplay?'Each test needs a history check.':'Other pilot ideas follow when available.');
+   result.rows=onlyReplay?top:top.concat(result.rows);
+  }else if(onlyReplay){
+   result.title='No Replay candidate found in this selection';
+   result.next='Check the source files and permissions. Replay can test a verified ticket pair, a regular metric series or an ordered case history. The shortlist may omit lower ranked candidates.';
+   result.rows=[];
+  }
+ }
  result.screen={files:files.slice(),signature:files.map(aiSignature),entries:files.map(f=>dateIndex.get(f.id)),index:dateIndex,refs:referenceHits};
  return result;
 }
@@ -34740,6 +34814,21 @@ function opportunityClick(action){
  if(dest){dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'center'})}
 }
 
+function discoveryAnswerCard(row,i,esc){var e=function(x){return esc(String(x==null?'':x))};
+ var r=row||{},it=r.item||{},hits=(Array.isArray(r.hits)?r.hits:[]).slice(0,2),k=e(i),id='da158-'+k;
+ var src=hits.map(function(h,j){h=h||{};
+ return '<li><button type="button" class="da158-src" data-own="answer:'+k+':'+e(j)+'" aria-label="Open source '+e(h.label)+': '+e(h.name)+'"><span class="da158-lbl">'+e(h.label)+'</span><span class="da158-fn">'+e(h.name)+'</span></button></li>'}).join('');
+ var rows=[['Problem',it.problem],['Technology',it.tech],['How it works',it.mechanism],['Effort',it.effort],['Readiness',it.readiness]].filter(function(p){return p[1]!=null&&String(p[1]).trim()!==''}).map(function(p){return '<div><dt>'+e(p[0])+'</dt><dd>'+e(p[1])+'</dd></div>'}).join('');
+ var h='<li class="da158" aria-labelledby="'+id+'-t"><div class="da158-head"><h3 class="da158-name" id="'+id+'-t">'+e(it.name)+'</h3>';
+ if(it.metric!=null&&String(it.metric)!=='')h+='<p class="da158-metric"><span class="da158-k">Evidence</span>'+e(it.metric)+'</p>';
+ h+='</div>';
+ if(it.value)h+='<p class="da158-val">'+e(it.value)+'</p>';
+ if(it.traditional)h+='<p class="da158-trad"><span class="da158-k">Simpler non-AI option</span>'+e(it.tech)+'</p>';
+ if(src)h+='<div class="da158-srcs"><p class="da158-k" id="'+id+'-s">From your files</p><ul aria-labelledby="'+id+'-s">'+src+'</ul></div>';
+ if(rows)h+='<details class="da158-more"><summary>How this would work</summary><dl>'+rows+'</dl></details>';
+ if(r.canOpen===true)h+='<div class="da158-act"><button type="button" class="da158-primary" data-own="proposal:'+k+'">Open in AI Studio</button></div>';
+ return h+'</li>'}
+
 function replayQueues(groups, selected, esc, page) {
   const g = Array.isArray(groups) ? groups : [], P = 5;
   const pages = Math.max(1, Math.ceil(g.length / P));
@@ -40781,6 +40870,18 @@ function continueVariance(typed,field){
  return true;
 }
 
+function liveDiscovery(row){
+ if(!active()||session||inspector||!dateIndex||answered?.kind!=='aiPilots'||answered.pilotIndex!==dateIndex||
+    answered.events!==events||answered.question!==personalQuestion||!liveAnswerScope(answered,items,previousScope))return false;
+ const files=answered.sourceSet.map(s=>s.item);
+ if(!aiSame(answered.screen,files))return false;
+ const by=new Map(files.map(f=>[f.id,f])),denied=aiRestrictedIds(files);
+ return row.item.proofs.every(p=>{
+  const f=by.get(p.id);
+  return f&&!denied.has(p.id)&&f.coverage==='full'&&!f.cut&&(!f.spans?.length)&&
+   (f.searchText==null||f.searchText===f.text)&&p.start>=0&&p.start<p.end&&p.end<=f.text.length;
+ });
+}
 function click(action){
  if(action==='practiceTrial'||action==='practiceHelp')return showReplayWelcome(action);
  if(action.startsWith("varianceId:")||action.startsWith("varianceSet:")||action.startsWith("varianceCell:"))return selectVariance(action);
@@ -41299,6 +41400,27 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   next?.focus();
   return;
  }
+ if(what==='proposal'){
+  const row=answered?.rows[Number(n)];
+  if(row?.kind!=='discovery'||!liveDiscovery(row)||!one('localAnswer')?.querySelector('[data-own="proposal:'+Number(n)+'"]'))return;
+  const files=answered.sourceSet.map(s=>s.item),directory=directoryData();
+  if(!files.length||files.some(f=>!directory.parentByFile.has(f.id))||
+    studyIds.size&&(studyIds.size!==files.length||files.some(f=>!studyIds.has(f.id))))return;
+  if(!studyIds.size){
+   for(const f of files)studyIds.add(f.id);
+   reviewOffset=0;reviewTerm='';studyOpen=true;
+   studyControls();collapseStudy(false);updateNext();
+  }
+  click('dxPilot');
+  const view=aiReview;
+  if(!aiSame(view,files)||!view.opportunities||view.ids.size||view.pilot)return;
+  const target=view.opportunities.rows.findIndex(item=>item.name===row.item.name&&item.tech===row.item.tech&&
+   item.proofs.length===row.item.proofs.length&&item.proofs.every((p,i)=>{
+    const r=row.item.proofs[i];return r.id===p.id&&p.start===r.start&&p.end===r.end;
+   }));
+  if(target>=0)opportunityClick('oppPick:'+target);
+  return;
+ }
  if(what==='answer'){
   const pos=Number(action.split(':')[2]),row=answered?.rows[Number(n)],hit=row?.hits[pos],lock=(previousScope?.bound||previousScope?.selected)?(previousScope.ids instanceof Set?previousScope.ids:new Set()):null;if(lock&&!lock.has(hit?.id))return;
   const f=items.find(t=>t.id===hit?.id);if(!f)return;
@@ -41325,6 +41447,11 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
    return openFile(f,hit,undefined,current.ids||undefined);
   }
   if(answered.kind==='aiPilots'){
+   if(row.kind==='discovery'){
+    if(!liveDiscovery(row)||!row.hits.includes(hit)||hit.id!==f.id||
+       hit.start<0||hit.end<=hit.start||hit.end>f.text.length)return;
+    return openFile(f,hit,undefined,new Set(answered.sourceSet.map(s=>s.id)));
+   }
    if(session||inspector||!dateIndex||dateIndex!==answered.pilotIndex||answered.events!==events||
       answered.question!==personalQuestion||!liveAnswerScope(answered,items,previousScope)||
       !aiSame(answered.screen,answered.sourceSet.map(s=>s.item))||!livePilotHit(row,hit,f,aiRestrictedIds([f])))return;
@@ -45832,7 +45959,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'field-evidence-157';
+  const expectedRelease = 'ask-opportunities-158';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
