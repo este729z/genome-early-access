@@ -25,7 +25,7 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<4;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
             if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
             async function photo(name){
@@ -43,6 +43,7 @@ jobs:
             await p.waitForTimeout(1400);await p.goto(base+'#mine-investigations');await snap();
             const all=p.locator('[data-own^="useWorkspace:"]:visible').first();
             if(await all.count())await all.click();await snap();
+            await p.locator('[data-own="invGo:moveimpact"]').click();
             const resume=p.locator('#dxSelection[data-collapsed] [data-own="dxStudy"]:visible');
             if(await resume.count())await resume.click();
             console.log('Parents',await p.locator('#bizImpact').evaluate(el=>{let a=[];for(;el;el=el.parentElement)a.push([el.id,el.className,el.hidden,getComputedStyle(el).display]);return JSON.stringify(a)}));
