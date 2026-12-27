@@ -48456,7 +48456,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'pilot-evidence-172';
+  const expectedRelease = 'solutions-by-task-173';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -49121,43 +49121,43 @@ const solutionMenu=(()=>{
  const toggle=document.getElementById('solutionsToggle');
  const panel=document.getElementById('solutionMenu');
  const groups=[
-  ['Business decisions','M3 20h18M5 16v-4m5 4V7m5 9v-6m5 6V3',[
-   ['case-7','Why did net orders fall?','See how higher returns erased sales growth and cut net orders by $15,000.'],
-   ['case-3','What’s delaying a release?','Trace a failed valve test and an expired approval to the people who can resolve them.']
+  ['Search and investigations','M3 20h18M5 16v-4m5 4V7m5 9v-6m5 6V3',[
+   ["case-7","Explain a change in performance","Trace a change in orders back to the sales and returns records."],
+   ["case-3","Investigate a delay","Connect test results and approvals to a release decision."]
   ],[
-   ['mine-ask','Check a claim across files','Ask a question and open the passages behind the answer.'],
-   ['mine-investigations','Reconstruct a project decision','Select related files to investigate dates, decisions and dependencies.']
+   ["mine-ask","Ask questions across files","Check a claim against the passages in your documents."],
+   ["mine-investigations","Reconstruct a decision","Trace dates, decisions and dependencies across related records."]
   ]],
-  ['Storage costs','M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',[
-   ['case-1','Which copies could we remove?','Separate 6 TB of duplicates for review from 2 TB protected by a legal hold.'],
-   ['case-9','Where is storage growing fastest?','Find the archive that grew by 10 TB and compare growth across teams.']
+  ['Storage and cleanup','M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',[
+   ["case-1","Plan a cleanup","Separate duplicate copies from files under legal hold."],
+   ["case-9","Identify growth drivers","Compare storage changes across teams and archives."]
   ],[
-   ['mine-insights','Find duplicate files to review','Check possible copies before deciding what to keep. GENOME leaves the originals alone.'],
-   ['mine-analytics','Find what takes up space','Compare folder sizes and file types. Use dated inventory exports to see growth.']
+   ["mine-insights","Review duplicate files","Compare possible copies before deciding what to keep."],
+   ["mine-analytics","Understand storage growth","Explore folder sizes and compare dated inventories."]
   ]],
-  ['Operational risk','M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5L12 2ZM8.5 12l2.5 2.5 5-5',[
-   ['case-4','Who has access to sensitive reports?','See how a shared link exposed 36 benefits reports and who can restrict it.'],
-   ['case-6','What depends on the order file?','See why moving the file could delay warehouse pick lists.']
+  ['Migration and risk','M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5L12 2ZM8.5 12l2.5 2.5 5-5',[
+   ["case-4","Review sensitive access","Trace a shared link to exposed reports and their owner."],
+   ["case-6","Assess the impact of a move","Follow file dependencies to the operations they support."]
   ],[
-   ['mine-compare','Check for missing files after a move','Compare two folders and investigate missing or changed files.'],
-   ['mine-atlas','Trace dependencies before a move','Follow references in your documents to see which files may need to stay together.']
+   ["mine-compare","Check a migration","Compare two folders for missing or changed files."],
+   ["mine-atlas","Trace file relationships","See which documents reference a file before moving it."]
   ]],
-  ['AI opportunities','M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9ZM19 2v6m-3-3h6',[
-   ['case-2','Which records can we use for AI?','See why 8,400 support cases qualify for an internal search test and 1,600 stay out.'],
-   ['ai','Is an AI pilot worth the cost?','Compare candidate tasks, staff time and estimated costs before funding a trial.']
+  ['AI and decision support','M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9ZM19 2v6m-3-3h6',[
+   ["case-2","Assess data readiness","Check which records qualify for an AI trial and why."],
+   ["ai","Compare AI investments","Weigh potential uses against time and cost estimates."]
   ],[
-   ['mine-pilot','Find AI tasks worth testing','Select files to compare possible uses and see what evidence is missing.'],
-   ['mine-reports','Prepare a decision summary','Select files and review the findings and limits before sharing a recommendation.']
+   ["mine-pilot","Discover and test AI opportunities","Find possible uses for your data and test workflows in AI Replay."],
+   ["mine-reports","Share findings and evidence","Prepare a report with supporting records and limitations."]
   ]]
  ];
  function body(personal,standalone){
   const separate=!personal&&inPersonal();
-  const copy=personal?'Choose a task for your files. You can add files or select them in Explorer.':
+  const copy=personal?'Choose a task to start with your files or add data.':
    'Explore fictional examples from Northstar Systems.'+(separate?' Examples open in a new tab to keep your workspace in place.':' Select a question to see the answer and its sources.');
   const title=standalone?'h1':'h2';
   const prefix=standalone?'goals':'solution';
-  return '<div class="gs-inner"><div class="gs-top"><div><'+title+' id="'+prefix+'Heading">What do you want to solve?</'+title+'></div>'+
-   '<div class="gs-modes" role="group" aria-label="Choose data for solutions">'+['Examples','My files'].map((name,i)=>'<button type="button" data-gs-mode="'+i+'" aria-pressed="'+(i===Number(personal))+'">'+name+'</button>').join('')+'</div>'+
+  return '<div class="gs-inner"><div class="gs-top"><div><'+title+' id="'+prefix+'Heading">What can GENOME help you do?</'+title+'></div>'+
+   '<div class="gs-modes" role="group" aria-label="Choose data for solutions">'+['My files','Examples'].map((name,i)=>'<button type="button" data-gs-mode="'+(1-i)+'" aria-pressed="'+(i===Number(!personal))+'">'+name+'</button>').join('')+'</div>'+
    (standalone?'':'<button type="button" class="gs-close" aria-label="Close solutions" data-gs-close><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>')+
    '</div><p class="gs-help">'+copy+'</p><div class="gs-columns">'+groups.map(([label,icon,examples,own],i)=>
     '<section aria-labelledby="'+prefix+i+'"><h3 id="'+prefix+i+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+icon+'"/></svg>'+label+'</h3>'+
@@ -49179,8 +49179,7 @@ const solutionMenu=(()=>{
  function open(){
   if(panel.open)return close();
   gnavSet(false);
-  const state=Personal.workspaceState();
-  panel.innerHTML=body(inPersonal()&&(state.loaded||state.busy),false);
+  panel.innerHTML=body(true,false);
   toggle.setAttribute('aria-expanded','true');
   panel.showModal();position();panel.scrollTop=0;
   panel.querySelector('[aria-pressed=true]').focus({preventScroll:true});
@@ -49212,7 +49211,7 @@ const solutionMenu=(()=>{
   if(link.target==='_blank')return;
   e.preventDefault();go(link.hash.slice(1));
  });
- return {close,page:()=>'<div id="solutionPage" class="gs">'+body(false,true)+'</div>'};
+ return {close,page:()=>'<div id="solutionPage" class="gs">'+body(true,true)+'</div>'};
 })();
 
 function show(){

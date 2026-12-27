@@ -8,7 +8,7 @@
 
 **Browser license** · Free for personal use and internal evaluation. Business production use requires a separate agreement. [Read the terms](GENOME-LICENSE.md).
 
-Start with a question your team needs to answer. [Solutions](https://este729z.github.io/genome-early-access/#solutions) offers two ways to try GENOME. **Examples** opens a finding from Northstar Systems, a fictional company. **My files** lets you start with a task. For example, choose **Check a claim across files**, select your documents and ask a question when they open.
+[Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data.
 
 | What would you like to do? | Explore an example | Try it with your files |
 | --- | --- | --- |
