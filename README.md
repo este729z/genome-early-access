@@ -290,3 +290,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 Composition bar lengths use the same total as the percentages, so a half-width bar represents half of the plotted storage or file count.
 
 **Storage overview.** In the demo, compare snapshots and check the fullest source. Expand the change summary below the metrics to see how each source contributed within the selected department and period. The 80% marker is a reference for planning. In your own dashboard, select a storage concentration threshold to inspect the largest files that reach it. These are logical file sizes, not estimates of recoverable space. Equal sizes use selection order. Your files stay in the tab.
+
+On demo Home, expand **Next step and evidence** for the source behind a priority. In personal Analytics, **Review largest first** opens files with limited search coverage, including previews, filename-only entries and unreadable files. The size shown is the logical size of these files.

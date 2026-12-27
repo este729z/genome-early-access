@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'storage-workspaces-1';
+const RELEASE = 'storage-workspaces-2';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
