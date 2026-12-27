@@ -262,3 +262,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Personal assessments.** After adding files, open Assessments to compare selections, review logical bytes and search coverage, reopen a file, or ask about one selection. Counts reflect the files still in this tab. Browser selections are temporary and do not create saved desktop assessments.
 
 **Compare file selections.** Add files in two separate picks. Open Assessments, select the source group and choose Compare with. Review up to 500 files combined by relative path or visible filename and checked content. Individual file picks are partial and cannot establish that a whole folder was copied. Compare also retains its folder and subfolder controls.
+
+**Ask about a comparison.** Filter the results, then choose source, destination or both sides. Ask uses the matching files across all pages. Choose Back to comparison to return to the same filtered results.

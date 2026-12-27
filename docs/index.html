@@ -11965,12 +11965,28 @@ function reviewDependencies(){
   (missing.length?'<p>A matching document refers to a path seen only in the source selection. Open the mention and confirm where the file belongs.</p><ul>'+missing.map(present).join('')+'</ul>':'')+
   (changed.length?'<p>Unchanged documents mention files with different contents at the destination. Compare both versions before relying on the reference.</p><ul>'+changed.map((link,i)=>present(link,i+missing.length)).join('')+'</ul>':'')+'</div>'
 }
+function comparedIds(review,side){
+ if(!side||side==='both')return reviewIds(review);
+ if(side!=='source'&&side!=='destination')return new Set();
+ const visible=reviewIds(review),ids=new Set();
+ for(const row of review.rows)for(const f of row[side])if(visible.has(f.id))ids.add(f.id);
+ return ids;
+}
+function compareAskActions(review){
+ const sides=['source','destination'],names={source:'Source',destination:'Destination'};
+ const current=sides.map(side=>({side,count:comparedIds(review,side).size})).filter(o=>o.count);
+ if(!current.length)return '';
+ return '<div class="actions" role="group" aria-label="Ask about comparison results">'+
+ current.map(({side,count})=>button('reviewQuestion:'+side,'Ask about '+names[side].toLowerCase()+' ('+count+')','secondary')).join('')+
+ (current.length>1?button('reviewQuestion:both','Ask about both sides','secondary'):'')+'</div>';
+}
 function openReviewQuestion(kind){
- if(!folderReview?.rows.length||!['dates','conflicts','search','sensitive','amounts','statuses','links','timeline'].includes(kind))return;
+ if(!folderReview?.rows.length||!['dates','conflicts','search','sensitive','amounts','statuses','links','timeline','source','destination','both'].includes(kind))return;
  // Use the full filtered set, including results on later pages. Keep both
  // versions of a changed file, with their separate source identities.
  const {rows,filter}=folderReview;
- const ids=reviewIds(folderReview);
+ const side=['source','destination','both'].includes(kind)?kind:null;
+ const ids=comparedIds(folderReview,side);
  if(!ids.size||inspector||session)return;
  let query='';
  if(kind==='statuses')query='Compare statuses in these files';
@@ -11991,6 +12007,10 @@ function openReviewQuestion(kind){
  const label=filter===folderReview.limits?.selected?'Destination length review and corresponding versions':filter instanceof Set?'Selected comparison group and destination versions':filter==='all'?'All results':reviewLabels[filter];
  const names=folderReview.roots===undefined?['checkFrom','checkTo'].map(id=>one(id).selectedOptions[0].textContent):frozenRootNames(folderReview.roots);
  if(!names)return;
+ if(side){
+  const where=side==='both'?names.join(' → '):(side==='source'?'Source · '+names[0]:'Destination · '+names[1]);
+  return investigateSelection({ids,question:where+' · '+label,comparison:true,side},'');
+ }
  investigateSelection({ids,question:label+' · '+names.join(' → '),comparison:true},
   query||(kind==='dates'?'Check deadlines in these files':'Compare conflicting dates in these files'));
 }
@@ -12000,7 +12020,7 @@ function investigationPrompt(n){
 }
 const compareBacks=new WeakMap();
 function sameIdSet(a,list){return !!a&&typeof a.has==='function'&&a.size===list.length&&list.every(i=>a.has(i))}
-function compareBackOk(){const c=previousScope&&compareBacks.get(previousScope);if(!c||session||!folderReview||folderReview!==c.review||folderReview.filter!==c.filter||!Array.isArray(c.rows)||!Array.isArray(folderReview.rows)||folderReview.rows!==c.rows||!folderReview.rows.length)return false;return sameIdSet(reviewIds(folderReview),c.ids)&&sameIdSet(previousScope.ids,c.ids)}
+function compareBackOk(){const c=previousScope&&compareBacks.get(previousScope);if(!c||session||!folderReview||folderReview!==c.review||folderReview.filter!==c.filter||!Array.isArray(c.rows)||!Array.isArray(folderReview.rows)||folderReview.rows!==c.rows||!folderReview.rows.length)return false;return sameIdSet(comparedIds(folderReview,c.side),c.ids)&&sameIdSet(previousScope.ids,c.ids)}
 function compareBack(){return compareBackOk()?' <button type="button" id="compareBack" class="secondary" data-own="backToComparison">Back to comparison</button>':''}
 function backToComparison(){const out=one('compareOutput'),q=one('reviewQuestions');if(!compareBackOk()||!out||!q||typeof out.contains!=='function'||!out.contains(q)){if(previousScope)compareBacks.delete(previousScope);const b=one('compareBack');if(b){b.disabled=true;b.textContent='Comparison changed — rerun it to return'}return false}
 personalSection('compare');
@@ -12009,7 +12029,7 @@ q.tabIndex=-1;q.focus?.();q.scrollIntoView?.({block:'start'});return true}
 function investigateSelection(selection,question){
  if(!selection.ids.size||session)return;
  if(typeof personalSection==='function')personalSection('ask');
- previousScope={...selection,bound:true};if(selection&&selection.comparison===true&&selection.ids&&folderReview&&Array.isArray(folderReview.rows)&&folderReview.rows.length){const r=reviewIds(folderReview);if(sameIdSet(r,[...selection.ids]))compareBacks.set(previousScope,{review:folderReview,filter:folderReview.filter,rows:folderReview.rows,ids:[...r]})}
+ previousScope={...selection,bound:true};if(selection&&selection.comparison===true&&selection.ids&&folderReview&&Array.isArray(folderReview.rows)&&folderReview.rows.length){const r=comparedIds(folderReview,selection.side);if(sameIdSet(r,[...selection.ids]))compareBacks.set(previousScope,{side:selection.side,review:folderReview,filter:folderReview.filter,rows:folderReview.rows,ids:[...r]})}
  focusedFile=null;answerPage=0;answered=null;
  personalQuestion=question;
  one('localQuery').value=personalQuestion;
@@ -12045,7 +12065,7 @@ function reviewQuestions(){
  if(inspector){box.textContent='Checking documents for dates…';return}
  const {filter,rows}=folderReview;
  const ids=reviewIds(folderReview),count=ids.size,links=reviewLinkPairs(ids),dated=reviewTimelineIds(ids);
- box.innerHTML=!dateIndex?'<small>Document dates are unavailable for this selection.</small>'+(links?button('reviewQuestion:links','Trace file links','secondary'):''):
+ box.innerHTML=compareAskActions(folderReview)+(!dateIndex?'<small>Document dates are unavailable for this selection.</small>'+(links?button('reviewQuestion:links','Trace file links','secondary'):''):
   '<small>Ask about '+count+(count===1?' file':' files')+' in this view</small>'+
   button('reviewQuestion:dates','Check deadlines','secondary')+
   (links?button('reviewQuestion:links','Trace file links','secondary'):'')+
@@ -12054,7 +12074,7 @@ function reviewQuestions(){
   button('reviewQuestion:sensitive','Check sensitive content','secondary')+
   ([...ids].filter(id=>dateIndex.get(id)?.states?.size).length>1?button('reviewQuestion:statuses','Compare statuses','secondary'):'')+
   ([...ids].filter(id=>dateIndex.get(id)?.values?.size).length>1?button('reviewQuestion:amounts','Compare recorded values','secondary'):'')+
-  (count>1?button('reviewQuestion:conflicts','Compare conflicting dates','secondary'):'')+'</details>'
+  (count>1?button('reviewQuestion:conflicts','Compare conflicting dates','secondary'):'')+'</details>')
 }
 function placementNote(matches, total, h, button, safeFolderText, rowIndex) {
   const list = (Array.isArray(matches) ? matches : [])
@@ -18098,7 +18118,11 @@ function showPersonalAsk(chosenEndpoints=null){
   if(suggestions.compare)one('localSuggestions').innerHTML+=button('compareExample',h(suggestions.compare),'link');
   if(example)one('localSuggestions').innerHTML+=button('traceExample',h(example),'link');
  }
- if(!personalQuestion){one('localAnswer').study=null;one('localAnswer').replaceChildren();return}
+ if(!personalQuestion){
+  const box=one('localAnswer');box.study=null;box.replaceChildren();
+  if(locked&&previousScope.comparison&&compareBackOk())box.innerHTML='<p>'+h(previousScope.question)+'</p>'+compareBack();
+  return
+ }
  
  if(!one('localQuery').value&&!one('localAnswer').hasChildNodes())one('localQuery').value=personalQuestion;
  const pilot=focusedFile==null&&pilotQuestion(personalQuestion);
@@ -18353,7 +18377,7 @@ function showPersonalAsk(chosenEndpoints=null){
  const linkedPanel=answered.linked?.length?'<details id="answer-linked"'+(linkedStart?' open':'')+'><summary>Check possible deadlines in referenced or referring files ('+answered.linked.length+')</summary>'+answered.linked.slice(linkedStart,linkedStart+12).map((row,offset)=>{const i=linkedStart+offset;return '<p><strong>'+h(row.title)+'</strong> · '+h(row.reason)+'</p>'+changeLinks(row,i,'trace')+'<div class="actions">'+row.hits.map((hit,j)=>button('trace:'+i+':'+j,h(['Date in ','Reference in ','Named file · '][j]+byFileId.get(hit.id).path))).join('')+'</div>'}).join('')+pathPages('linked',linkedStart,answered.linked.length,12)+'</details>':'';
  const finding=!['tableCalc','excerpt','invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
  const scopeLabel=follow&&previousScope&&!previousScope.dashboard&&!previousScope.originView?
-  '<p>Using only '+scope.length+(scope.length===1?' file':' files')+(previousScope.route?' from <em>':previousScope.comparison?' from the folder comparison, <em>':previousScope.key?' from your filtered list, <em>':' from your previous question, <em>')+h(previousScope.question)+'</em>.</p>':'';
+  '<p>Using only '+scope.length+(scope.length===1?' file':' files')+(previousScope.route?' from <em>':previousScope.comparison?' from the comparison, <em>':previousScope.key?' from your filtered list, <em>':' from your previous question, <em>')+h(previousScope.question)+'</em>.</p>':'';
  const canNarrow=(jointDue&&rows.length>0)||(intent.k==='route'&&rows[0]?.kind==='reference')||(follow==='clarify'&&previousScope)||
   (['size','search','copies','largest','references','sensitive','conflicts','amounts','statuses','ledger','invoiceAging'].includes(intent.k)&&rows.length);
  const fileSet=canNarrow&&(follow==='clarify'?previousScope:followScope(answered));
@@ -37314,7 +37338,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'compare-file-selections-1';
+  const expectedRelease = 'ask-comparison-sides-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
