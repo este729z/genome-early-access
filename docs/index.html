@@ -42569,6 +42569,23 @@ function runwayAmount(text,unit) {
   return (BigInt(whole)*1000000n+BigInt(fraction.padEnd(6,'0')))*RUNWAY_SCALE[unit]/1000000n;
 }
 
+// Replay the same two planning rates using only earlier exports at each cutoff.
+function runwayHistory(bytes,days) {
+  const rows=[];
+  for(let i=3;i<days.length;i++){
+    const last=i-1, span=BigInt(days[i]-days[last]);
+    const forecast=a=>{
+      const gain=bytes[last]-bytes[a], n=BigInt(days[last]-days[a]);
+      return bytes[last]+(gain>0n?(span*gain+n-1n)/n:0n);
+    };
+    rows.push({i,actual:bytes[i],full:forecast(0),recent:forecast(last-1)});
+  }
+  if(!rows.length)return null;
+  const error=k=>rows.reduce((sum,r)=>sum+(r[k]>r.actual?r[k]-r.actual:r.actual-r[k]),0n);
+  const full=error('full'),recent=error('recent');
+  const short=k=>rows.filter(r=>r[k]<r.actual).length;
+  return {rows,full,recent,fullShort:short('full'),recentShort:short('recent')};
+}
 function listingRunway(model, dates, limit, unit, sameScope, options={}) {
   const totals = model?.totals;
   if (!Array.isArray(totals) || totals.length < 3 || totals.length > 12 ||
@@ -42720,7 +42737,7 @@ function listingRunway(model, dates, limit, unit, sameScope, options={}) {
       fast:fastest!==recent&&fastest.gain>0n?estimate(fastest):null,
       gross:gross?estimate(gross):null};
   }
-  return {...deadline,current,cap,room,observed,recent,fastest,gross,target,act,other,used,unit,
+  return {history:runwayHistory(totals.map(t=>t.bytes),days),...deadline,current,cap,room,observed,recent,fastest,gross,target,act,other,used,unit,
     dates:dates.slice(),days,totals:totals.map(t=>t.bytes),intervals,checks,
     stale:today===null?null:BigInt(today-days[last])};
 }
@@ -42929,6 +42946,16 @@ function runwayView(plan,esc) {
       (additions?' Increases only excludes all offsets from decreases.':'')+'</small>';
     if(price)html+='<p><small>Estimates use the additional logical limit only, prorated by byte and rounded up to cents. Excludes existing charges, minimum purchases, transfers, taxes and discounts.'+
       (price.budget===null?'':' Usage to avoid is how much less data would need to count toward the limit to stay within budget. It does not identify files safe to delete.')+'</small></p>';
+  }
+  if(plan.history){
+    const {rows,full,recent,fullShort,recentShort}=plan.history;
+    const result=full===recent?'Both rates had the same total error':(full<recent?'Full history':'Latest interval')+' was closer overall';
+    const diff=(r,k)=>r[k]===r.actual?'Exact':(r[k]<r.actual?'Short by '+exact(r.actual-r[k]):'Over by '+exact(r[k]-r.actual));
+    html+='<section class="ls-history"><h4>Would the estimates have held up?</h4><p><strong>'+result+'</strong> '+rows.length+' later snapshot'+(rows.length===1?'':'s')+' checked. Full history underestimated '+fullShort+' times, latest interval '+recentShort+' times.</p>'+
+      '<details><summary>Compare predictions with actual sizes</summary><p>Each estimate uses only earlier exports and the actual time between snapshots. Declines are held flat. We compare the sum of absolute errors in bytes. Unequal time spans and changes in coverage can affect the result.</p>'+
+      '<ul>'+rows.map(r=>'<li><div><button type="button" data-own="listedSeriesPair:'+(r.i-1)+':'+r.i+'">'+esc(plan.dates[r.i])+' · Compare paths ↗</button><strong>Actual '+exact(r.actual)+'</strong></div>'+
+       '<div>Full history '+exact(r.full)+'<small>'+diff(r,'full')+'</small></div><div>Latest interval '+exact(r.recent)+'<small>'+diff(r,'recent')+'</small></div></li>').join('')+
+      '</ul></details></section>';
   }
   if (plan.days) html+=runwayChart({...plan,actLabel},room>0n?lines:[]);
   if (room>0n) {
@@ -51906,7 +51933,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workflow-gaps-218';
+  const expectedRelease = 'capacity-history-219';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
