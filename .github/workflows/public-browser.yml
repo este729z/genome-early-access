@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Check quoted conditions and source reopening
+      - name: Compare reported people and dates and check each passage
         shell: bash
         run: |
           set -euo pipefail
@@ -25,28 +25,27 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('ask-review-conditions-1'));
+            assert.ok((await p.content()).includes('ask-stated-evidence-1'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await p.setInputFiles('#choose',[file('Full.txt','Extension with notice.'),file('Memo.txt','Renewal review.'),file('Other.txt','Written notice.'),file('None.txt','No relevant text.')]);
+            await p.setInputFiles('#choose',[file('Memo.txt','Mira Chen approved the Maple budget on 2026-02-01.'),file('Review.txt','The Maple budget was approved by Renée Pérez on 2026-02-02.'),file('Other.txt','No one approved the Maple budget.')]);
             await p.locator('#gnav [data-nav="explore"]').click();
             await p.locator('#browse .dx-list').waitFor();
             await p.evaluate(()=>location.hash='#mine-ask');
             const field=p.locator('#localQuery'),box=p.locator('#localAnswer');
             const ask=async q=>{await field.fill(q);await field.press('Enter');await p.waitForTimeout(250);return box.innerText()};
-            await ask('Find ("renewal" or "extension") and "notice"');
-            assert.match(await box.innerText(),/1 file meets all 2 conditions/);
-            const review=box.locator('.pg-review');
-            await review.locator(':scope > summary').click();
-            assert.match(await review.innerText(),/2 near matches/);
-            assert.doesNotMatch(await review.innerText(),/Full.txt|None.txt/);
-            for(const [i,name] of ['Other.txt','Memo.txt'].entries()){
+            for(const [i,q] of ['Who approved the Maple budget?','When was the Maple budget approved?'].entries()){
               if(i)await p.setViewportSize({width:390,height:840});
-              await review.locator('[data-own="groupMissing:'+i+'"]').click();
-              await review.locator('.pg-hit').first().click();
-              assert.ok((await p.locator('#detail[open] #proof-title').innerText()).includes(name));
-              await p.keyboard.press('Escape');
+              const text=await ask(q);
+              assert.match(text,i?/2 different dates reported/:/2 different names reported/);
+              const panel=box.locator('.ask-stated');
+              const values=i?['2026-02-01','2026-02-02']:['Mira Chen','Renée Pérez'];
+              for(const [j,value] of values.entries()){
+                await panel.locator('li').filter({hasText:value}).locator('button').click();
+                assert.ok((await p.locator('#detail[open] #proof-title').innerText()).includes(j?'Review.txt':'Memo.txt'));
+                await p.keyboard.press('Escape');
+              }
             }
             assert.deepEqual(errors,[]);
-            console.log('Verified exact result stays separate from near matches and each proof opens the right file.');
+            console.log('Confirmed two distinct names, dates, exact source reopening on desktop and mobile.');
           } finally { await browser.close(); }
           JS
