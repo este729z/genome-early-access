@@ -40909,6 +40909,13 @@ function listingSeries(inputs) {
         !input.entries.length || input.entries.length > 1500) return {error:'incomplete',i};
     if (typeof input.bucketed !== 'boolean' || input.bucketed !== inputs[0].bucketed) return {error:'scope',i};
     const seen = new Set(), positions = new Set();
+    const folders=input.directories??[];
+    if(!Array.isArray(folders)||input.entries.length+folders.length>1500)return {error:'incomplete',i};
+    const last=input.entries.length+folders.length;
+    for(const folder of folders){
+      if(!Number.isSafeInteger(folder?.index)||folder.index<1||folder.index>last||positions.has(folder.index))return {error:'record',i};
+      positions.add(folder.index);
+    }
     const current=new Map(),areas=new Map();
     const step={larger:0n,smaller:0n,first:0n,second:0n,counts:{larger:0,smaller:0,first:0,second:0}};
     let bytes = 0n;
@@ -40916,7 +40923,7 @@ function listingSeries(inputs) {
       if (typeof e?.path !== 'string' || !e.path.trim() || typeof e.container !== 'string' ||
           (input.bucketed ? !e.container.trim() : e.container !== '') ||
           typeof e.bytes !== 'string' || !/^(0|[1-9][0-9]*)$/.test(e.bytes) ||
-          !Number.isSafeInteger(e.index) || e.index < 1 || e.index > input.entries.length ||
+          !Number.isSafeInteger(e.index) || e.index < 1 || e.index > last ||
           positions.has(e.index)) return {error:'record',i};
       const key = JSON.stringify([e.container,e.path]);
       if (seen.has(key)) return {error:'duplicate',i};
