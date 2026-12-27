@@ -29,32 +29,34 @@ jobs:
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
             await p.goto(base+'#mine');
-            const data=[["Review-East.txt","2026-07-13. Initiative: Harbor Renewal. OPS-721 was blocked on 2026-07-13. See the decision log."],["Review-West.txt","2026-07-17. Harbor Renewal rollout was postponed. OPS-721 was approved on 2026-07-17."],["Review-Notes.txt","Please check the team calendar on 2026-07-09. OPS-7213 was approved."],["Other.txt","OPS-721 was rejected on 2026-08-20. SECRET-UNSELECTED."]];
+            const data=[["Review East.txt","OPS-721 was blocked on 2026-07-13. OPS-721 was approved on July 17, 2026."],["Review West.txt","When? OPS-721 was rejected on 17 July 2026. OPS-721 was not approved on 2026-07-18."],["Review Other.txt","OPS-7213 was approved on July 20, 2026."],["Excluded.txt","OPS-721 was rejected on 2026-08-20. PRIVATE-EXCLUDED."]];
             await p.setInputFiles('#choose',data.map(([name,content])=>({name,mimeType:'text/plain',buffer:Buffer.from(content)})));
             await p.evaluate(()=>location.hash='#mine-explore');
-            await p.locator('#find').fill('Review-');
-            await p.locator('.dx-investigate>summary').first().click();
-            await p.locator('[data-own="dxSelectPage"]').first().click();
-            await p.locator('[data-own="dxStudy"]').first().click();
-            const box=p.locator('#dxProjects .wg-panel');
-            await box.waitFor();assert.doesNotMatch(await box.textContent(),/SECRET-UNSELECTED|Other.txt|OPS-7213/);
-            
-            const ticket=box.locator('.wg-group').filter({hasText:'OPS-721'}),title=ticket.locator('summary');
-            await title.click();
+            await p.locator('#find').fill('Review');
+            await p.locator('#dxAsk[data-own="investigateList:ask"]').click();
+            const q=p.locator('#localQuery'),a=p.locator('#localAnswer');
+            const ask=async text=>{await q.fill(text);await q.press('Enter');await snap();console.log('answer',text,(await a.innerText()).slice(0,380),errors.slice(0,2));assert.doesNotMatch(await a.innerText(),/Excluded|2026-08-20|OPS-7213|PRIVATE-EXCLUDED/);};
+            await ask('What happened to OPS-721?');
+            const notes=a.locator('.it-item');
+            assert.equal(await notes.count(),4);
+            assert.equal(await a.locator('.it-ten').count(),2);
+            assert.equal(await a.locator('.it-pos').count(),1);
+            assert.equal(await a.locator('time[datetime="2026-07-17"]').count(),2);
             for(const width of [1340,390]){
-             await p.setViewportSize({width,height:1280});
-             await box.evaluate(e=>e.scrollIntoView({block:"start"}));await snap();
-             assert.equal(await title.evaluate(e=>getComputedStyle(e,'::before').content),'"▾"');
-             assert.ok(await title.evaluate(e=>e.offsetHeight < 80));
-             const b=await box.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);
+             await p.setViewportSize({width,height:1180});await snap();
+             const b=await a.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);
              console.log('bounds',b);
-             assert.ok(b.every(n=>n<=1));
-             for(const [key,el] of [['summary',title],['evidence',ticket.locator('.wg-card').first()]]){
-              await el.evaluate(e=>e.scrollIntoView({block:'center'}));await snap();
-              const img=await el.screenshot({type:'jpeg',quality:66,animations:'disabled'});
-              console.log('SHOT'+width+key+' '+img.toString('base64'));
-             }
+             const img=await notes.first().screenshot({type:'jpeg',quality:70,animations:'disabled'});
+             console.log('SHOT'+width+'ask '+img.toString('base64'));assert.ok(b.every(x=>x<=1));
             }
+            await notes.filter({hasText:'was rejected'}).getByText('Open passage').click();
+            const detail=p.locator('#detail[open]');await detail.waitFor();assert.match(await detail.innerText(),/Review West/);
+            assert.equal(await detail.locator('mark').first().innerText(),'OPS-721');
+            await p.keyboard.press('Escape');
+            await ask('When was it approved?');
+            assert.equal(await q.inputValue(),'When was OPS-721 approved?');
+            assert.equal(await notes.count(),4);
+            assert.match(await p.locator('#dxAskLabel').innerText(),/3 chosen files/);
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
