@@ -33,6 +33,7 @@
 
 - **Find what takes up space.** Open **Analytics**. In **Storage explorer**, switch between file types and folders. Select **Modified** to group files by the year they last changed. Use **Inside each folder** to drill into subfolders. Choose a bar, slice or heatmap cell to inspect the files or ask about that group.
 - **Ask about just one folder.** Choose a folder in Explorer, filter the results and select **Ask about** with the file count. Try `Show deadlines` or `Find "renewal"`. Open the source to check your answer, or investigate the matching files together.
+- **Find related work.** In Explorer, select notes and choose **Investigate selection**. Compare passages that share a ticket ID or initiative name, then build a timeline from just those files.
 - **Follow a reference.** Open **Data Atlas** for a full-width map. Use **Folders** or **Details** to open a panel, then press **Escape** to close it. Select a file in the relationship map to see direct and indirect links. Open the highlighted reference to verify the passage. In a personal map, choose **Trace paths**, then **Ask about these files** on a route to review the exact chain, read the cited passages and ask follow-ups within those files.
 - **Explore AI uses.** Select files in Explorer to see suggested pilots and the passages behind them. Compare your trial times and errors with manual work, then enter costs to estimate how many tasks would cover them in the first year.
 
