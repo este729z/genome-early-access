@@ -34,29 +34,11 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 ## Try your own files in a minute
 
-In Explorer, select an inventory with **Path** and **Bytes**, open its investigation, choose **Largest folders**, then **Check destination names**. Compare affected files and logical bytes across Windows, macOS and Linux. A file with several naming issues counts once per destination. This preview does not copy files or test destination access.
-
-For loaded documents, select the files you might move and choose **Trace relocation impact across loaded files**. If links cross your selection, **Review by selected file** opens the incoming and outgoing mentions behind each count. Verify the original passages before assuming a dependency.
-
-Open **How to judge this opportunity** in AI Studio to compare a candidate with a simpler method. Ask can flag denials and tentative dates in supported timeline questions before calculating elapsed days. Compare object listings to see which paths account for the largest share of increases or decreases. A missing key alone does not prove deletion.
-
-In **AI Replay**, run an imported ticket trial and enter your financial assumptions. Expand **Test cost and review limits** to see which changes in review time, workload or fees would erase the estimated benefit. Each limit changes one input at a time. GENOME withholds these limits if the model introduces more routing errors than it corrects. Labor capacity does not guarantee cash savings.
-
-Ask **What does “Supplier license termination” require?** using an exact phrase from your files. GENOME shows matching text and prioritizes nearby wording such as “must” or “required”. Expand the passage or open the original file to check its meaning. Ranking uses up to eight matches per file. Unread text may contain additional evidence.
-
-When comparing two object listings, open a change with more than six paths and filter by key or bucket. For example, `north -archive` keeps paths containing “north” and excludes “archive”. Open the original record on either side to verify the change.
-
-In **Connections**, choose **Files and folders**, **File inventory**, **Cloud storage** or **Remote source**. **Help me choose** explains which route fits. On HTTPS, the S3 and Azure guides can open a separate reader for a temporary listing link. Review the names and sizes before importing. If the reader disconnects, reopen it or choose a saved JSON export. Direct account sign-in requires GENOME Desktop.
-
-In **Data Atlas**, trace a path and expand **Check the direction of each link** for routes with multiple links. The arrows show which file mentions which. A reference alone cannot establish a dependency.
-
-Ask can interpret small spelling mistakes in supported billing and work questions. Review the interpretation alongside the answer. When comparing object inventories, check the shared paths and paths listed only once. Matching sizes alone cannot establish identical content.
-
-On phones, open **…** to switch workspaces, change the theme or connect data.
-
 1. [Open your workspace](https://este729z.github.io/genome-early-access/#mine). Choose a folder or a few related files you have permission to read. Use **Menu** on a phone.
 2. In **Ask GENOME**, try `Which documents mention both “budget” and “approval”?` with two terms from your documents. Follow up with `Which of those also mention “renewal”?`
 3. Open a matching passage. Check **Search coverage** to see which files GENOME could read in full. Your selection stays in this tab as you change views. Reloading or closing the tab clears it. **Clear workspace** leaves the originals in place.
+
+On phones, open **…** to switch workspaces, change the theme or connect data.
 
 **Home** summarizes your selection. Pick a task in the sidebar to open one view at a time.
 
@@ -73,6 +55,8 @@ On phones, open **…** to switch workspaces, change the theme or connect data.
 **Plan a migration.** Select files in Explorer and choose **Investigate selection**. Check the destination, plan the copy order and set a cutover date. See which files would miss the deadline without moving any data. After a destination check, trace matching files that refer to missing or different copies back to the exact source text.
 
 **Plan a storage expansion.** Open a fresh workspace with only CSV or TSV exports listing paths and byte counts. One export offers **Explore largest folders**, two offer **Compare both inventories**, and 3–12 offer **Compare storage over time**. For a forecast, enter a planning date, your quoted storage price and an optional monthly budget. Enter the number of days needed to add capacity. Compare when to start, how many days the budget buys and which files drove the change.
+
+**Go deeper** · [Check a quoted requirement](GUIDE.md#search-your-documents) · [Review a proposed move](GUIDE.md#plan-a-move-and-check-the-copy) · [Test AI costs against ticket history](GUIDE.md#find-a-use-for-ai)
 
 ## Explore a fictional company
 

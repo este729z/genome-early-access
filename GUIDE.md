@@ -44,10 +44,6 @@ Under **My files**, choose the task that fits the evidence you have. The results
 
 ## Open your files
 
-Ask **What does “Supplier license termination” require?** using an exact phrase from your files. GENOME shows matching text and prioritizes nearby wording such as “must” or “required”. Expand the passage or open the original file to check its meaning. Ranking uses up to eight matches per file. Unread text may contain additional evidence.
-
-When comparing two object listings, open a change with more than six paths and filter by key or bucket. For example, `north -archive` keeps paths containing “north” and excludes “archive”. Open the original record on either side to verify the change.
-
 [Use my own data](https://este729z.github.io/genome-early-access/#mine) opens an empty workspace. Choose files, drop a folder or use the folder picker where available. Select a file type or **Extra copies** to narrow the list. Clear filters and search for a phrase, then select a match to read the highlighted text. **Clear workspace** forgets your selection without editing the originals.
 
 **Getting started.** In My workspace, use the blue **Choose files** button for individual files or **Choose folder** for a directory where supported. The highlighted sidebar item marks your current view in both themes.
@@ -95,6 +91,8 @@ In **Notebook**, search pinned questions and passages, then choose **Review** or
 At [Get desktop → Browser app](https://este729z.github.io/genome-early-access/#download), wait for **Offline copy checked** before disconnecting. If needed, choose **Prepare offline access** or **Check for updates** online. Updating the app does not save selected files or reopen them for you.
 
 ## Search your documents
+
+Ask **What does “Supplier license termination” require?** using an exact phrase from your files. GENOME shows matching text and prioritizes nearby wording such as “must” or “required”. Expand the passage or open the original file to check its meaning. Ranking uses up to eight matches per file. Unread text may contain additional evidence.
 
 **Check for missing terms.** In [Ask GENOME](https://este729z.github.io/genome-early-access/#mine-ask), try `Which documents mention “renewal” but are missing at least one of “owner”, “notice” and “approval”?` Replace the words with terms from your records. **Missing terms** lists fully searched files and the terms absent from their extracted text. **Incomplete text** separates files that need review. Select a term’s bar to see which fully searched files lack it. Each count uses only fully searched files mentioning the first phrase. One file may lack several terms. Open a match to see the highlighted wording and which terms were absent from the extracted text. When several terms match, choose one under **Show in text** to highlight its passage in the same file. Expand **Modified** for the exact timestamp when available. Use up to five terms after the first phrase. To narrow a prior result, start with `Which of these files mention`. This check searches literal text. A missing term alone does not establish a missing obligation.
 
@@ -217,9 +215,7 @@ Use additive amounts in consistent units. GENOME rejects incompatible recognized
 
 ## Storage and folders
 
-In Explorer, select an inventory with **Path** and **Bytes**, open its investigation, choose **Largest folders**, then **Check destination names**. Compare affected files and logical bytes across Windows, macOS and Linux. A file with several naming issues counts once per destination. This preview does not copy files or test destination access.
-
-For loaded documents, select the files you might move and choose **Trace relocation impact across loaded files**. If links cross your selection, **Review by selected file** opens the incoming and outgoing mentions behind each count. Verify the original passages before assuming a dependency.
+When comparing two object listings, open a change with more than six paths and filter by key or bucket. For example, `north -archive` keeps paths containing “north” and excludes “archive”. Open the original record on either side to verify the change.
 
 In the demo, choose **Drivers** under **Storage over time** to see which groups grew or shrank. Select a row to inspect the change. Percentages use total increases before decreases are deducted.
 
@@ -432,6 +428,8 @@ An order needs exactly one contract, at least one invoice, one currency and no m
 
 ## Follow links between files
 
+In **Data Atlas**, trace a path and expand **Check the direction of each link** for routes with multiple links. The arrows show which file mentions which. A reference alone cannot establish a dependency.
+
 **What would a change affect?** Use Data Atlas before moving, renaming or retiring a file. Start with the work that could be interrupted, then open the records to decide what needs testing.
 
 **Try the [order history example](https://este729z.github.io/genome-early-access/#atlas-3-impact).** A database exports orders at 02:00 UTC. Dispatch reads that file at 03:00 UTC to prepare warehouse pick lists. If you move the file without updating Dispatch, warehouse staff could get their lists late.
@@ -506,6 +504,10 @@ In **Trace paths**, follow the arrows to distinguish a chain of references from 
 
 ## Plan a move and check the copy
 
+In Explorer, select an inventory with **Path** and **Bytes**, open its investigation, choose **Largest folders**, then **Check destination names**. Compare affected files and logical bytes across Windows, macOS and Linux. A file with several naming issues counts once per destination. This preview does not copy files or test destination access.
+
+For loaded documents, select the files you might move and choose **Trace relocation impact across loaded files**. If links cross your selection, **Review by selected file** opens the incoming and outgoing mentions behind each count. Verify the original passages before assuming a dependency.
+
 Planning to move a folder? In **Data Atlas**, narrow the view to the folder or filter and choose **Check links outside this view**. Only other files already loaded in this tab are checked. Separate counts show who refers to the view, which files it mentions, and who cites it through another file. Open a direct quotation or choose **Trace references** on an indirect route to ask about those files alone. Follow the same links from an investigation with **Check links to other loaded files**. A reference is a reason to check a path before a move. It does not establish that an application depends on it.
 
 **Preview a move in Data Atlas.** Filter the map to the files you plan to move, then choose **Check links outside this view**. Try including another file to compare links that would stay inside the group with new ones to check. Open a mention for the original wording. Undo or reset the preview at any time. This uses checked filename references in loaded files. It cannot prove application dependencies, change your filters or move data.
@@ -565,8 +567,6 @@ From an AI use case in Ask, AI Studio or the guided demo, open **Compare pilot r
 ## Connect a source
 
 In **Connections**, choose **Files and folders**, **File inventory**, **Cloud storage** or **Remote source**. **Help me choose** explains which route fits. On HTTPS, the S3 and Azure guides can open a separate reader for a temporary listing link. Review the names and sizes before importing. If the reader disconnects, reopen it or choose a saved JSON export. Direct account sign-in requires GENOME Desktop.
-
-In **Data Atlas**, trace a path and expand **Check the direction of each link** for routes with multiple links. The arrows show which file mentions which. A reference alone cannot establish a dependency.
 
 **Choose how to access your data.** [Connections](https://este729z.github.io/genome-early-access/#connections) separates mounted folders, synced files and saved object listings from **Live setup** in GENOME Desktop. For a direct, read-only Amazon S3 or Azure Blob listing, use a temporary access link in the separate reader. Select Live setup and a provider to open its configuration in your running desktop app. Keep credentials out of the workspace, search and Ask.
 
