@@ -3289,6 +3289,8 @@ background:linear-gradient(90deg,var(--ga-bg,#15191d) 40%,#0000) left/28px 100% 
 .ga .ga-growth__name{overflow-wrap:anywhere;white-space:normal}
 .ga-widget:has([data-plot=drivers]:not([hidden]))>.ga-bars{display:none}
 
+@container (min-width:410px) and (max-width:640px){.ga-growth .ga-growth__row{grid-template-columns:20px minmax(94px,1fr) minmax(50px,1fr) 62px 56px}.ga-growth .ga-growth__bar{display:block}}
+
 .wo{--wo-fg:#1c2430;--wo-mu:#5b6676;--wo-bd:#d7dde5;--wo-bg:#fff;--wo-hv:#f3f6fa;--wo-trk:#e4e8ee;--wo-bar:#7d93b2;--wo-ov:#c2410c;--wo-fc:#2563eb;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--wo-fg);min-width:0;max-width:620px}
 html[data-theme=dark] .wo,body[data-theme=dark] .wo{--wo-fg:#e6ebf2;--wo-mu:#9aa6b6;--wo-bd:#2e3846;--wo-bg:#161c25;--wo-hv:#1e2632;--wo-trk:#2a3340;--wo-bar:#6f87a8;--wo-ov:#fb923c;--wo-fc:#60a5fa}
 .wo-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -9659,7 +9661,7 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rf-list li { display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 16px;
   padding: 6px 0; border-bottom: 1px solid var(--border, #f0f1f3); }
 .rf-list li:last-child { border-bottom: 0; }
-.rf-list button { color: var(--accent, #0f6b5f); font-weight: 600; text-decoration: none;
+.rf-list button { border:0; background:none; justify-self:start; padding:5px 0; color: var(--accent, #0f6b5f); font-weight: 600; text-decoration: none;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rf-list button:hover { text-decoration: underline; }
 .rf-list button:focus-visible { outline: 2px solid var(--accent, #0f6b5f); outline-offset: 2px; border-radius: 2px; }
@@ -37038,7 +37040,7 @@ function routingFailureComparison(groups, esc) {
       'Errors AI introduced where the original route was correct, of tickets AI routed.',
       'AI introduced no new errors.',
       r => item(r, r.introduced, r.routed,
-        `<span class="rf-sub">${r.prevented} potential corrections · net errors ${r.introduced - r.prevented > 0 ? '+' : ''}${r.introduced - r.prevented}</span>`)) +
+        `<span class="rf-sub">${r.prevented} potential ${r.prevented===1?'correction':'corrections'} · net change in errors ${r.introduced - r.prevented > 0 ? '+' : ''}${r.introduced - r.prevented}</span>`)) +
     `</section>`;
 }
 
@@ -46451,7 +46453,7 @@ function growthDrivers(series, period, esc, dates, department) {
   const count = k => rows.filter(r => r.kind === k).length;
   return `<section class="ga-growth" aria-label="Growth drivers">
 <div><h3>Growth drivers · ${esc(label(p))} → ${esc(label(last))}</h3>
-<p class="ga-growth__sum">Net ${signed(net)} TB · Gross increase +${fmt(gross)} · Gross decrease −${fmt(loss)} · ${count('up')} up, ${count('down')} down, ${count('flat')} unchanged</p></div>
+<p class="ga-growth__sum">Net ${signed(net)} TB · Increases ${fmt(gross)} TB · Decreases ${fmt(loss)} TB · ${count('up')} up, ${count('down')} down, ${count('flat')} unchanged</p></div>
 <div class="ga-growth__head" aria-hidden="true"><span>#</span><span>${department<0?'Department':'Source'}</span><span></span><span>Change</span><span>vs base</span><span>Share of gross ↑</span></div>
 <ol class="ga-growth__list">${valid.concat(invalid).map(row).join('')}</ol>
 <p class="ga-growth__note">Equal ranks mark ties. Share measures each increase against all increases before decreases are subtracted.</p>
