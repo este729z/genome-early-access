@@ -10041,6 +10041,15 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 
 .rpb-scroll{overflow:auto;max-width:100%}.rpb-sensitivity{min-width:0}.rpb-sensitivity summary{cursor:pointer;font-weight:650}.rpb-bp-t{min-width:34rem}.rpb-bp-t td:last-child,.rpb-bp-warn{color:inherit;background:transparent}
 
+
+.drv{margin:1rem 0;--drv-muted:var(--mut,inherit)}
+.drv-basis{font-size:.9rem;line-height:1.5}
+.drv-line{border-top:1px solid var(--bd,currentColor);padding:.75rem 0}
+.drv-line button{font-weight:650;overflow-wrap:anywhere;max-width:100%}
+.drv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.75rem;margin:.5rem 0}
+.drv-kv dt{font-size:.75rem;letter-spacing:.02em;text-transform:uppercase;color:var(--drv-muted)}
+.drv-kv dd{margin:0;font-variant-numeric:tabular-nums;font-weight:500;overflow-wrap:anywhere}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -36630,7 +36639,7 @@ function replayDecision(r,estimate){
  if(estimate.ruleCost&&!estimate.ruleCost.qualityWorse&&r.comparison.ruleWins>=r.comparison.modelWins&&
     r.comparison.rule.introduced<=r.introduced&&estimate.ruleCost.atLeastAsValuable)
   return result('Do not invest','The simpler rule matched or beat the model on overall accuracy and estimated first-year value with no more new errors. Test the rule under supervision first.');
- if(r.introduced||r.review||r.interval[0]<.85)return result('Proceed with human supervision','Keep every decision with an agent. Investigate errors and abstentions before expanding beyond a supervised test.');
+ if(r.introduced||r.covered!==r.n||r.review||r.interval[0]<.85)return result('Proceed with human supervision','Keep every decision with an agent. Investigate errors and abstentions before expanding beyond a supervised test.');
  return result('Proceed to pilot','The first-year estimate is positive, all tickets were covered and no new errors appeared. Validate on a new period with human review.');
 }
 
@@ -36708,9 +36717,37 @@ function replayBreakpoints(p){
 }
 
 
+// Choose destinations solely from frozen predictions. Score after grouping.
+function destinationReview(cases){
+ const groups=new Map();
+ for(const c of cases){
+  if(c.ai==null)continue;
+  const k=c.ai.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+  if(!groups.has(k))groups.set(k,{name:c.ai,rows:[]});
+  groups.get(k).rows.push(c);
+ }
+ return Array.from(groups.values(),({name,rows})=>{
+  const count=kind=>rows.filter(c=>c.kind===kind).length;
+  return {name,rows,avoided:count('introduced'),lost:count('prevented'),bothWrong:count('bothWrong')};
+ });
+}
+function destinationEconomics(report,model){
+ // Remove the selected destination's time benefit, preserving total intake and fixed costs.
+ const {volume,hourly,review}=model.limits.current;
+ const den=BigInt(report.n)*6000n;
+ return destinationReview(report.cases).map(g=>{
+  const removed=g.rows.reduce((total,row)=>total+BigInt(row.minutes)-review,0n);
+  const delta=-removed*12n*volume*hourly;
+  const remaining=report.covered-g.rows.length;
+  return {name:g.name,remaining,extra:g.rows.length,delta:formatReplayGap(delta,den),
+   first:formatReplayGap(model.scaledFirst+delta,den),
+   qualityWorse:report.introduced-g.avoided>report.prevented-g.lost};
+ });
+}
 function replayValue(r,inputs){
  const model=routingValue(r,inputs);
  if(!model)return null;
+ model.destinations=destinationEconomics(r,model);
  const {ruleMonthly,ruleSetup,ruleReview}=inputs;
  if(!r.comparison?.rule.suggested||[ruleMonthly,ruleSetup,ruleReview].every(v=>v==null||v==='')){
   delete model.scaledFirst;
@@ -36750,11 +36787,11 @@ function routingValue(r,inputs){
  return {limits,scaledFirst:first,reviewCeiling:limit&&limit.maxHundredths>0n?(Number(limit.maxHundredths)/100).toFixed(2)+' min':'No viable review time',
   volumeFloor:minimum==null?'No viable volume':minimum.toLocaleString('en-US')+' tickets',
   evaluated:r.n,hours:(Number(round(annual*10n,den))/10).toLocaleString('en-US',{maximumFractionDigits:1}),
-  checked:Number(volume)*r.covered/r.n,first:usd(round(first,den)),recurring:usd(round(net,den)),totalCost:usd(cost+initial),
+  checked:Number(volume)*r.covered/r.n,first:formatReplayGap(first,den),recurring:formatReplayGap(net,den),totalCost:usd(cost+initial),
   payback:p.qualityWorse?'Withheld · more errors':p.payback==null?'No positive monthly return':p.payback+(p.payback===1n?' month':' months'),
   positive:first>0n,loss:p.direction<=0,qualityWorse:p.qualityWorse};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={replayBreakpoints,replayTickets,replayExperiment,replayFit,replayDecision,replayValue,replayQueueBreakdown};
+if(typeof module!=='undefined'&&module.exports)module.exports={destinationReview,replayBreakpoints,replayTickets,replayExperiment,replayFit,replayDecision,replayValue,replayQueueBreakdown};
 
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
@@ -38124,24 +38161,11 @@ function routingFailureComparison(groups, esc) {
     `</section>`;
 }
 
-// Choose destinations solely from frozen predictions. Score after grouping.
-function destinationReview(cases){
- const groups=new Map();
- for(const c of cases){
-  if(c.ai==null)continue;
-  const k=c.ai.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
-  if(!groups.has(k))groups.set(k,{name:c.ai,rows:[]});
-  groups.get(k).rows.push(c);
- }
- return Array.from(groups.values(),({name,rows})=>{
-  const count=kind=>rows.filter(c=>c.kind===kind).length;
-  return {name,rows,avoided:count('introduced'),lost:count('prevented'),bothWrong:count('bothWrong')};
- });
-}
+if(typeof module!=='undefined'&&module.exports)var {destinationReview}=require('../intelligence/replay.js');
 function destinationReviewView(report,esc){
  const groups=destinationReview(report.cases);
  if(!groups.length)return '';
- return '<details class="rp-method"><summary>What if a person reviewed one destination?</summary><p>Choose a predicted queue. Each scenario replaces just those predictions with the original human routes. Compare these historical cases only. Choosing a queue after seeing results requires a fresh test before deployment.</p>'+
+ return '<details class="rp-method" id="rpReviewChoices"><summary>What if a person reviewed one destination?</summary><p>Choose a predicted queue. Each scenario replaces just those predictions with the original human routes. Compare these historical cases only. Choosing a queue after seeing results requires a fresh test before deployment.</p>'+
  groups.map(g=>{
   const change=g.lost-g.avoided;
   return '<details><summary>'+esc(g.name)+' · '+g.rows.length+' extra reviews · '+(change===0?'no net error change':Math.abs(change)+(change>0?' more':' fewer')+(Math.abs(change)===1?' error':' errors'))+'</summary>'+
@@ -38309,6 +38333,13 @@ function replayBreakpointsHTML(b,esc){
   '<p class="rpb-bp-note">Each limit moves one input only. Limits are exact for the replayed sample, not guarantees; uncertain tickets stay manual and no quality credit is given.</p></section>';
 }
 
+function destinationEstimate(x,esc){
+ if(!x.destinations?.length)return '';
+ const cell=(key,value)=>'<div class="drv-kv"><dt>'+key+'</dt><dd>'+esc(value)+'</dd></div>';
+ return '<section id="rpDestinations" class="drv"><h4>Where would human routing change the return?</h4><p class="drv-basis">Each option restores original handling times for one predicted queue. Volume, setup and monthly fees stay fixed. Compare with the current first-year estimate of '+esc(x.first)+'. Select a queue to inspect the tickets.</p>'+
+ x.destinations.map((d,i)=>'<div class="drv-line"><button type="button" data-own="rpDestination:'+i+'">'+esc(d.name)+' ↗</button><dl class="drv-grid">'+cell('Extra manual cases',String(d.extra))+cell('First-year net',d.first)+cell('Change',d.delta)+'</dl>'+
+ (d.qualityWorse?'<strong>More new errors than corrections remain. Labor estimate only.</strong>':'')+(!d.remaining?'<p>All tickets now follow the original process. Fixed costs still apply.</p>':'')+'</div>').join('')+'</section>';
+}
 function replayEstimate(x, esc) {
   const row = (k, v, strong) =>
     `<div class="rpb-kv${strong ? " rpb-key" : ""}"><dt>${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`;
@@ -38396,7 +38427,7 @@ function replayRows(run,filter,page){
 }
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Run|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -38422,6 +38453,17 @@ function replayClick(action){
   replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
  }
  const run=replayCurrent();if(!run)return;
+ if(op==='rpDestination'){
+  const box=one('rpReviewChoices'),index=Number(value);
+  if(!box||!Number.isSafeInteger(index))return;
+  const options=box.querySelectorAll(':scope > details'),item=options[index];
+  if(!item)return;
+  box.open=true;
+  options.forEach(option=>option.open=option===item);
+  const summary=item.querySelector('summary');
+  summary.focus({preventScroll:true});summary.scrollIntoView({block:'center'});
+  return;
+ }
  if(['rpRisk','rpErrors','rpReviews'].includes(op)){
   const index=Number(value),group=run.groups[index];
   if(!Number.isSafeInteger(index)||!group||(op==='rpRisk'&&(!group.wrong||group.wrong<group.correct)))return;
@@ -38470,7 +38512,7 @@ if(typeof document!=='undefined')document.addEventListener('submit',event=>{
  const run=replayCurrent();if(!run||event.target!==one('rpBudget')||!event.target.reportValidity())return;
  const x=replayValue(run.result,Object.fromEntries(new FormData(event.target)));
  const out=one('rpEstimate');
- out.innerHTML=x?replayEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
+ out.innerHTML=x?replayEstimate(x,h)+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
  replayEvaluation(run,x);
 });
 if(typeof document!=='undefined')document.addEventListener('input',event=>{
@@ -49931,7 +49973,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'decision-context-185';
+  const expectedRelease = 'review-economics-186';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

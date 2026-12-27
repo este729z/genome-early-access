@@ -221,7 +221,7 @@ In the demo, choose **Drivers** under **Storage over time** to see which groups 
 
 In AI Replay, after testing imported tickets, expand **Compare new errors and review workload** to open the tickets behind each leading queue.
 
-In AI Studio, compare each opportunity’s suggested next step. After testing tickets, open **What if a person reviewed one destination?** to compare original human routes with the AI predictions for that queue. Inspect the input and outcome for each case. These retrospective comparisons need fresh validation. Queue results show 95% Wilson intervals for new errors among routed tickets.
+In AI Studio, compare each opportunity’s suggested next step. After testing tickets, open **What if a person reviewed one destination?** to compare original human routes with the AI predictions for that queue. Inspect the input and outcome for each case. These retrospective comparisons need fresh validation. Queue results show 95% Wilson intervals for new errors among routed tickets. Enter your budget to see how sending each predicted queue back to people changes first-year net value. Select a queue to inspect its tickets. Each comparison keeps setup costs and monthly fees unchanged and assumes the original handling time for those tickets.
 
 Ask **Which folders use the most space?** or filter by size and modification date. Select a folder in the breakdown to investigate its matching files. The figures count each file location once, excluding nested folders from their parents. They do not estimate disk space you can reclaim.
 
