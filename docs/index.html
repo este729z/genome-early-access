@@ -20624,7 +20624,7 @@ function followScope(answer){
   }
   return ids.size>1?{ids,question:'Direct filename links and '+answer.file.path,route:true}:null;
  }
- if(!answer||!['issue','size','search','copies','largest','references','deadlines','timeline','sensitive','conflicts','amounts','statuses','ledger','invoiceAging'].includes(answer.kind)||!answer.rows.length)return null;
+ if(!answer||!['issue','size','search','copies','largest','references','deadlines','timeline','sensitive','conflicts','amounts','statuses','ledger','invoiceAging','business'].includes(answer.kind)||!answer.rows.length)return null;
  const ids=new Set();
  for(const row of answer.rows){
   if(typeof row.sourceIds==='function'){for(const id of row.sourceIds())ids.add(id)}
@@ -21431,9 +21431,10 @@ function showPersonalAsk(chosenEndpoints=null){
  }
  
  if(!one('localQuery').value&&!one('localAnswer').hasChildNodes())one('localQuery').value=personalQuestion;
- const issue=focusedFile==null&&issueQuery(personalQuestion);
- const variance=!issue&&focusedFile==null&&varianceQuestion(personalQuestion);
- const pilot=!variance&&focusedFile==null&&pilotQuestion(personalQuestion);
+ const signals=focusedFile==null&&businessQuestion(personalQuestion);
+ const issue=!signals&&focusedFile==null&&issueQuery(personalQuestion);
+ const variance=!signals&&!issue&&focusedFile==null&&varianceQuestion(personalQuestion);
+ const pilot=!signals&&!variance&&focusedFile==null&&pilotQuestion(personalQuestion);
  const atlas=locked&&focusedFile==null&&personalQuestion==='Explain this Atlas route'&&previousScope.atlas;
  const routePair=atlas||(!pilot&&focusedFile==null&&askRouteQuery(personalQuestion));
  const impactName=!pilot&&!routePair&&impactTarget(personalQuestion);
@@ -21441,13 +21442,13 @@ function showPersonalAsk(chosenEndpoints=null){
  const recordAsk=!routePair&&!agingQuery&&!impactName&&focusedFile==null&&recordAskQuery(personalQuestion);
  const metric=!routePair&&!impactName&&focusedFile==null&&!recordAsk&&metricQuestion(personalQuestion);
  const sizeQuery=metric||!routePair&&!impactName&&focusedFile==null&&!recordAsk&&measuredQuery(personalQuestion);
- const tabular=variance||!pilot&&!routePair&&!impactName&&!agingQuery&&focusedFile==null&&!sizeQuery&&tableQuestion(personalQuestion);
+ const tabular=variance||!signals&&!pilot&&!routePair&&!impactName&&!agingQuery&&focusedFile==null&&!sizeQuery&&tableQuestion(personalQuestion);
  const jointDue=!tabular&&!routePair&&!impactName&&focusedFile==null&&!recordAsk&&!sizeQuery&&fileDeadlineWindow(personalQuestion,calendarWindow);
  const phrases=!tabular&&!metric&&!jointDue&&!routePair&&!impactName&&focusedFile==null&&!recordAsk&&phraseQuery(personalQuestion);
  const range=agingQuery?{label:agingQuery.date}:jointDue||!routePair&&!impactName&&focusedFile==null&&!sizeQuery&&!phrases&&!recordAsk&&dueWindow(personalQuestion);
- let follow=issue?(locked?'issue':''):tabular?false:pilot?(locked||pilot.scoped||pilot.contextual&&previousScope?'aiPilots':''):routePair?(locked?'route':''):impactName?'':agingQuery?(agingQuery.scoped?'invoiceAging':''):recordAsk?(recordAsk.scoped?'recordReview':''):phrases?(phrases.scoped?'search':''):sizeQuery?(sizeQuery.scoped?'size':''):range?(range.scoped?(range.invalid?'clarify':'deadlines'):''):focusedFile==null&&followIntent(personalQuestion);
- const intent=issue?{k:'issue'}:tabular?{k:'tableCalc'}:pilot?{k:pilot.scoped&&!previousScope?'unsupported':'aiPilots'}:routePair?{k:'route'}:impactName?{k:'impact',term:impactName,fileId:focusedFile}:agingQuery?{k:follow&&!previousScope?'unsupported':'invoiceAging'}:recordAsk?{k:follow&&!previousScope?'unsupported':'recordReview',record:recordAsk}:phrases&&!follow?{k:'search'}:sizeQuery&&!follow?{k:'size'}:range&&!follow?{k:range.invalid?'unsupported':'deadlines'}:follow?{k:previousScope&&follow!=='clarify'?follow:'unsupported',term:follow==='search'?followSearch(personalQuestion):follow==='connections'?connectionFollowTarget(personalQuestion):''}:focusedFile!=null?{k:'connections',fileId:focusedFile,term:''}:localIntent(personalQuestion);
- const directStatement=!pilot&&!routePair&&!impactName&&!recordAsk&&!agingQuery&&focusedFile==null&&!phrases&&!sizeQuery&&!range&&!follow&&statementQuestion(personalQuestion);
+ let follow=signals?(locked||signals.scoped?'business':''):issue?(locked?'issue':''):tabular?false:pilot?(locked||pilot.scoped||pilot.contextual&&previousScope?'aiPilots':''):routePair?(locked?'route':''):impactName?'':agingQuery?(agingQuery.scoped?'invoiceAging':''):recordAsk?(recordAsk.scoped?'recordReview':''):phrases?(phrases.scoped?'search':''):sizeQuery?(sizeQuery.scoped?'size':''):range?(range.scoped?(range.invalid?'clarify':'deadlines'):''):focusedFile==null&&followIntent(personalQuestion);
+ const intent=signals?{k:follow&&!previousScope?'unsupported':'business'}:issue?{k:'issue'}:tabular?{k:'tableCalc'}:pilot?{k:pilot.scoped&&!previousScope?'unsupported':'aiPilots'}:routePair?{k:'route'}:impactName?{k:'impact',term:impactName,fileId:focusedFile}:agingQuery?{k:follow&&!previousScope?'unsupported':'invoiceAging'}:recordAsk?{k:follow&&!previousScope?'unsupported':'recordReview',record:recordAsk}:phrases&&!follow?{k:'search'}:sizeQuery&&!follow?{k:'size'}:range&&!follow?{k:range.invalid?'unsupported':'deadlines'}:follow?{k:previousScope&&follow!=='clarify'?follow:'unsupported',term:follow==='search'?followSearch(personalQuestion):follow==='connections'?connectionFollowTarget(personalQuestion):''}:focusedFile!=null?{k:'connections',fileId:focusedFile,term:''}:localIntent(personalQuestion);
+ const directStatement=!signals&&!pilot&&!routePair&&!impactName&&!recordAsk&&!agingQuery&&focusedFile==null&&!phrases&&!sizeQuery&&!range&&!follow&&statementQuestion(personalQuestion);
  const passagesFallback=directStatement||!session&&!follow&&!phrases&&!sizeQuery&&!range&&!routePair&&intent.k==='unsupported'&&!searchClarification(personalQuestion);
  if(passagesFallback&&!issue){intent.k='excerpt';intent.term=''} // Retrieval uses the entire original question, not a parsed filter.
  if(locked&&intent.k==='connections')follow='connections';
@@ -21471,7 +21472,7 @@ function showPersonalAsk(chosenEndpoints=null){
    '<p role="status" id="askLinkRefreshStatus"></p>';
   return;
  }
- if(atlas||jointDue&&(answered?.pairedIndex!==dateIndex||!liveAnswerScope(answered,items,previousScope))||linkAnswer&&answered?.reviewToken!==(focusedLinks?linkReview.token:null)||!answered||answered.question!==personalQuestion||answered.events!==events||answered.calendarRange!==range?.label||
+ if(signals||atlas||jointDue&&(answered?.pairedIndex!==dateIndex||!liveAnswerScope(answered,items,previousScope))||linkAnswer&&answered?.reviewToken!==(focusedLinks?linkReview.token:null)||!answered||answered.question!==personalQuestion||answered.events!==events||answered.calendarRange!==range?.label||
    (pilot&&(answered.pilotIndex!==dateIndex||answered.pilotPending!==!!inspector||answered.screen&&!aiSame(answered.screen,scope)||!liveAnswerScope(answered,items,previousScope)))){
   const within=rows=>rows.flatMap(row=>{
    const hits=row.hits.filter(hit=>previousScope.ids.has(hit.id));
@@ -21501,7 +21502,7 @@ function showPersonalAsk(chosenEndpoints=null){
   const evidence=scoped&&['connections','impact'].includes(intent.k)?connectionEvidence(scope,observations,scopeLinks):intent.k==='impact'?scopeLinks:internal?scopeLinks.filter(row=>row.kind==='reference'&&row.hits.length===2&&row.hits.every(hit=>previousScope.ids.has(hit.id))):!scoped&&scopeLinks.length&&(intent.k==='connections'||intent.k==='references')?
    [...observations.filter(row=>row.kind!=='reference'),...scopeLinks]:observations;
 
-  const result=intent.k==='issue'?issueAnswer(issue,scope,eligiblePassageSpan):intent.k==='tableCalc'?(variance?varianceAnswer(variance,scope):tableCalculation(tabular,scope)):intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
+  const result=signals?(intent.k==='business'?businessAnswer(signals,scope):{title:'Select files first',next:'Choose the source tables to review.',rows:[]}):intent.k==='issue'?issueAnswer(issue,scope,eligiblePassageSpan):intent.k==='tableCalc'?(variance?varianceAnswer(variance,scope):tableCalculation(tabular,scope)):intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
    metric&&intent.k==='size'?metricResponse(metric,scope):intent.k==='aiPilots'?(inspector||!dateIndex?
    {title:inspector?'Checking your files…':'AI pilot screening unavailable',next:inspector?'Suggestions will appear when the document checks finish.':'Retry the document checks before screening.',rows:[]}:
    screenPilotQuestion(scope)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
@@ -21660,6 +21661,7 @@ function showPersonalAsk(chosenEndpoints=null){
      button('subjectDate:'+(first+i)+':'+j,'Mention','link')+
      button('answer:'+(first+i)+':'+j,'Deadline'+(place?' · '+h(place):''),'secondary')+'</span>';
    }
+   if(f&&row.kind==='businessSignal')return button('answer:'+(first+i)+':'+j,h(f.file.name)+' · Row '+hit.row+' · '+h(hit.column));
    if(f&&hit.phrase)return button('answer:'+(first+i)+':'+j,(hit.pathOnly?'Path · ':place?h(place)+' · ':'Text · ')+h(hit.phrase));
    return f?button('answer:'+(first+i)+':'+j,pick?'Open file':h((row.kind==='dateConflict'?f.text.slice(hit.start,hit.end)+' · ':'')+f.path+(place?' · '+place:'')+(hit.row?' · Row '+hit.row+' · '+hit.column:''))):'';
   });
@@ -21687,11 +21689,11 @@ function showPersonalAsk(chosenEndpoints=null){
   }).join('')+pathPages('trails',trailStart,trails.length,5)+'</details>':'';
  const linkedStart=answered.linkedStart||0;
  const linkedPanel=answered.linked?.length?'<details id="answer-linked"'+(linkedStart?' open':'')+'><summary>Check possible deadlines in referenced or referring files ('+answered.linked.length+')</summary>'+answered.linked.slice(linkedStart,linkedStart+12).map((row,offset)=>{const i=linkedStart+offset;return '<p><strong>'+h(row.title)+'</strong> · '+h(row.reason)+'</p>'+changeLinks(row,i,'trace')+'<div class="actions">'+row.hits.map((hit,j)=>button('trace:'+i+':'+j,h(['Date in ','Reference in ','Named file · '][j]+byFileId.get(hit.id).path))).join('')+'</div>'}).join('')+pathPages('linked',linkedStart,answered.linked.length,12)+'</details>':'';
- const finding=!['tableCalc','excerpt','invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
+ const finding=!['business','tableCalc','excerpt','invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
  const scopeLabel=follow&&previousScope&&!previousScope.dashboard&&!previousScope.originView?
   '<p>Using only '+scope.length+(scope.length===1?' file':' files')+(previousScope.route?' from <em>':previousScope.comparison?' from the comparison, <em>':previousScope.key?' from your filtered list, <em>':' from your previous question, <em>')+h(previousScope.question)+'</em>.</p>':'';
  const canNarrow=(jointDue&&rows.length>0)||(intent.k==='route'&&rows[0]?.kind==='reference')||(follow==='clarify'&&previousScope)||
-  (['issue','size','search','copies','largest','references','sensitive','conflicts','amounts','statuses','ledger','invoiceAging'].includes(intent.k)&&rows.length);
+  (['issue','size','search','copies','largest','references','sensitive','conflicts','amounts','statuses','ledger','invoiceAging','business'].includes(intent.k)&&rows.length);
  const fileSet=canNarrow&&(follow==='clarify'?previousScope:followScope(answered));
  const combined=fileSet&&['amounts','statuses'].includes(intent.k)&&[...fileSet.ids].filter(id=>{
   const entry=dateIndex?.get(id);return entry?.states?.size&&entry.values?.size;
@@ -21741,7 +21743,7 @@ function showPersonalAsk(chosenEndpoints=null){
   +(answered.file&&answered.kind==='connections'?button('impactFile:'+answered.file.id,'Check before moving or renaming','secondary'):'')
   +(intent.k==='referenceRank'?referenceOverview(answered.ranks,h,answered.rankPage):'')
   +(intent.k==='moveGroups'?moveOverview(answered.groups,h,fmt):'')
-  +(answered.file&&followScope(answered)?button('askLocal:insideHere','Investigate direct filename links','secondary'):'')+(intent.k==='deadlines'?deadlinePlot(rows,h):'')+trailPanel+linkedPanel+(map|| (preview?'<ol start="'+(first+1)+'">'+preview+'</ol>':['tableCalc','excerpt','aiPilots','route','unsupported','impact','referenceRank','moveGroups','invoiceAging','reconcile'].includes(intent.k)?'':'<p>'+(inspector?'Checking previews…':'No matches in the checked material. This does not rule out other content.')+'</p>'))
+  +(answered.file&&followScope(answered)?button('askLocal:insideHere','Investigate direct filename links','secondary'):'')+(intent.k==='deadlines'?deadlinePlot(rows,h):'')+trailPanel+linkedPanel+(map|| (preview?'<ol start="'+(first+1)+'">'+preview+'</ol>':['tableCalc','excerpt','aiPilots','route','unsupported','impact','referenceRank','moveGroups','business','invoiceAging','reconcile'].includes(intent.k)?'':'<p>'+(inspector?'Checking previews…':'No matches in the checked material. This does not rule out other content.')+'</p>'))
   +(rows.length>8?'<div class="actions">'+(first?button('answerPage:'+(first/8-1),'Previous'):'')+'<span>'+(first+1)+'–'+Math.min(first+8,rows.length)+' of '+rows.length+'</span>'+(first+8<rows.length?button('answerPage:'+(first/8+1),'Next'):'')+'</div>':'')
   +coverage(scope,intent.k==='search'?'Search coverage':'Available text in this scope',coverageAllowed())+studyAction+narrowActions
   +(rows.length?'<details><summary>Continue this answer on desktop</summary><p>Save the question, filters and a source map for each result on this page, including collapsed groups, to a private text file. Paths, page numbers, slide and sheet labels, and row locations may be sensitive. No excerpts or cell values are added.</p><div class="actions">'+button('saveAnswer','Save with source locations','secondary')+'<span id="answerSaveStatus" role="status"></span><a href="#download">Desktop options</a></div></details>':'')+pinControl()+button('resetLocal','Clear answer');
@@ -31366,7 +31368,7 @@ function financialSignals(rows) {
   const gap=r.billing?a-b:b-a;
   if(gap<=0n)continue;
   const price=n=>show(r.currency,n);
-  out.push({kind:'margin',records:[r.proof],
+  out.push({kind:'margin',check:r.billing?'billing':'cost',records:[r.proof],
    title:r.billing?'Check the final bill for '+r.id:'Recorded cost exceeds revenue for '+r.id,
    metric:price(gap)+(r.billing?' billing gap':' cost gap'),
    why:r.billing?'The completed order lists '+price(a)+' contracted and '+price(b)+' billed.':
@@ -31374,7 +31376,7 @@ function financialSignals(rows) {
    next:r.billing?'Check credits, taxes, amendments and staged invoices before treating the difference as collectible.':
     'Check returns, cost allocation and one-time charges before reviewing price or delivery costs.'});
  }
- return out.slice(0,20);
+ return ['billing','cost'].flatMap(type=>out.filter(item=>item.check===type).slice(0,20));
 }
 
 function businessSignals(files) {
@@ -31428,7 +31430,7 @@ function businessSignals(files) {
    }else{
     if(!['complete','completed','fulfilled','closed'].includes(status)){skipped++;continue}
     const currency=get('currency').toUpperCase();
-    if(!/^[A-Z]{3}$/.test(currency)||!present(currency)){skipped++;continue}
+    if(!/^[A-Z]{3}$/.test(currency)||!present(currency)||/^(?:XXX|NAN|UNK)$/.test(currency)){skipped++;continue}
     const candidate={...base,currency,checks:[]};
     for(const [a,b,billing] of [['contract amount','billed amount',true],['revenue','cost',false]]){
      if(!has(a,b))continue;
@@ -31444,11 +31446,51 @@ function businessSignals(files) {
   sets[kind]=rows.filter(r=>counts[kind].get(r.key)===1);
   skipped+=rows.length-sets[kind].length;
  }
+ const support={work:sets.work.length>0,process:sets.process.length>0,
+  billing:sets.margin.some(r=>r.checks.some(c=>c.billing)),cost:sets.margin.some(r=>r.checks.some(c=>!c.billing))};
  const items=[...workSignals(sets.work),...processSignals(sets.process),
   ...financialSignals(sets.margin.flatMap(r=>r.checks.map(c=>({...r,...c}))))];
- return {total:tables.length,matched,checked,skipped,items};
+ return {total:tables.length,matched,checked,skipped,support,items};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={businessSignals};
+
+// Require the entire request to match. Do not drop qualifiers, projects,
+// dates or extra operations. A scoped request without context fails closed.
+function businessQuestion(question){
+ let q=String(question||'').trim().toLowerCase().replace(/[?.!]+$/,'').replace(/\s+/g,' ');
+ const scoped=/ (?:in|within|among) (?:these|those|the selected) (?:files|results|tables|records|documents)$/.test(q);
+ if(scoped)q=q.replace(/ (?:in|within|among) (?:these|those|the selected) (?:files|results|tables|records|documents)$/,'');
+ const kinds=[];
+ for(let part of q.split(/(?:,\s*(?:and )?| and | & )/)){
+  part=part.replace(/^(?:please )?(?:(?:show|find|list|review|identify|check|flag)(?: me)?(?: for)?|are there(?: any)?|where (?:is|are) there) (?:the |any )?/,'');
+  if(/^(?:business signals|operational review)$/.test(part))kinds.push('work','process','billing','cost');
+  else if(/^(?:(?:overlapping|duplicate|duplicated|parallel) (?:work|assignments|effort|deliverables)|which teams (?:are working|work) on the same deliverable|where (?:is work overlapping|are teams duplicating work))$/.test(part))kinds.push('work');
+  else if(/^(?:(?:repeated |recorded )?rework(?: events)?|which steps (?:have|show) repeated rework|where (?:are we repeating work|do we see rework))$/.test(part))kinds.push('process');
+  else if(/^(?:billing (?:gaps?|differences)|underbilled orders|which orders (?:were|are) (?:underbilled|billed below contract)|where (?:are we|did we) (?:underbill|underbilling))$/.test(part))kinds.push('billing');
+  else if(/^(?:negative margins?|orders (?:sold )?below cost|which orders (?:are |were )?(?:sold below cost|have negative margins?)|where (?:do|did) costs exceed revenue)$/.test(part))kinds.push('cost');
+  else return null;
+ }
+ return {kinds:[...new Set(kinds)],scoped};
+}
+
+function businessAnswer(q,files){
+ const model=businessSignals(files);
+ const labels={work:'Overlapping assignments',process:'Repeated rework',billing:'Billing gaps',cost:'Cost above revenue'};
+ const rows=[],summary=[];
+ for(const type of q.kinds){
+  const leads=model.items.filter(item=>(item.check||item.kind)===type);
+  summary.push(labels[type]+' · '+(model.support[type]?leads.length:'missing qualifying data'));
+  for(const lead of leads)rows.push({
+    kind:'businessSignal',title:lead.title+' · '+lead.metric,reason:lead.why+' '+lead.next,
+    hits:lead.records.map(r=>({id:r.fileId,start:r.start,end:r.end,row:r.row,column:r.label,raw:r.raw}))
+  });
+ }
+ return {title:summary.join('  /  '),rows,
+  next:model.checked?model.checked+' of '+model.total+' tables checked. Excluded rows in checked tables · '+model.skipped+'. Up to 20 leads per check. Confirm scope and adjustments before acting.':
+   'Select complete CSV or TSV work assignments, process events or completed orders with matching columns. See the guide for required fields.',
+  businessBinding:workspaceBinding(files)};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={businessQuestion,businessAnswer};
 
 function businessSignalsView(model, h) {
   const esc = (v) => h(String(v == null ? '' : v));
@@ -31490,7 +31532,7 @@ function businessSignalsView(model, h) {
 
   const header =
     `<details class="bs-coverage"><summary>${fmt(checked)} of ${fmt(total)} ${total===1?"table":"tables"} checked · ${fmt(skipped)} ${skipped===1?"row":"rows"} excluded</summary>` +
-    '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 leads per category. Confirm with the people responsible before acting.</p></details>';
+    '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 leads per check. Confirm with the people responsible before acting.</p></details>';
   const filters =
     `<nav class="bs-filters" aria-label="${esc('Filter signals by category')}">` +
       filterBtn('all', 'All', counts.all) +
@@ -37354,6 +37396,13 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   const pos=Number(action.split(':')[2]),row=answered?.rows[Number(n)],hit=row?.hits[pos],lock=(previousScope?.bound||previousScope?.selected)?(previousScope.ids instanceof Set?previousScope.ids:new Set()):null;if(lock&&!lock.has(hit?.id))return;
   const f=items.find(t=>t.id===hit?.id);if(!f)return;
   if(answered.focusedLinks&&(!linkReview?.scan||answered.reviewToken!==linkReview.token||!currentLinkScan(linkReview.scan,items)))return;
+  if(answered.kind==='business'){
+   const live=liveAnswerScope(answered,items,previousScope);
+   if(session||!live||answered.events!==events||answered.question!==personalQuestion||live.ids&&!live.ids.has(f.id)||
+      !sameWorkspaceFiles(answered.businessBinding,live.ids?items.filter(t=>live.ids.has(t.id)):items)||
+      !hit.raw||hit.raw!==f.text?.slice(hit.start,hit.end)||hit.raw!==(f.searchText??f.text)?.slice(hit.start,hit.end))return;
+   return openFile(f,hit,undefined,live.ids||undefined);
+  }
   if(answered.kind==='issue'){
    const current=liveAnswerScope(answered,items,previousScope);
    if(!current||session||pos!==0||answered.events!==events||answered.question!==personalQuestion||
@@ -37487,7 +37536,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  focusedFile=null;answerPage=0;personalQuestion=paired?paired:what==='resetLocal'?'':n==='wordingHere'?'Compare shared wording in these files':n==='moveHere'?'Show move groups in these files':n==='insideHere'?'Show references between these files':n==='sizeHere'?'How big are those files?':n==='ledgerHere'?'Compare amounts and statuses in these files':n==='statusesHere'?'Compare statuses in these files':n==='conflictsHere'?'Compare conflicting dates in these files':n==='dueHere'?'Check deadlines in these files':n==='datesHere'?'Timeline for these files':(Object.prototype.hasOwnProperty.call(prompts,n)?prompts[n]:typed);
  const retry=answered?.kind==='unsupported'&&previousScope;
  const pilotIntent=pilotQuestion(personalQuestion);
- const explicitSubset=pilotIntent?(pilotIntent.scoped||pilotIntent.contextual):askRouteQuery(personalQuestion)||impactTarget(personalQuestion)?false:invoiceQuestion(personalQuestion)?invoiceQuestion(personalQuestion).scoped:recordAskQuery(personalQuestion)?recordAskQuery(personalQuestion).scoped:fileDeadlineWindow(personalQuestion,calendarWindow)?.scoped??phraseQuery(personalQuestion)?.scoped??(measuredQuery(personalQuestion)?.scoped||dueWindow(personalQuestion)?.scoped||followIntent(personalQuestion));
+ const explicitSubset=businessQuestion(personalQuestion)?.scoped??(pilotIntent?(pilotIntent.scoped||pilotIntent.contextual):askRouteQuery(personalQuestion)||impactTarget(personalQuestion)?false:invoiceQuestion(personalQuestion)?invoiceQuestion(personalQuestion).scoped:recordAskQuery(personalQuestion)?recordAskQuery(personalQuestion).scoped:fileDeadlineWindow(personalQuestion,calendarWindow)?.scoped??phraseQuery(personalQuestion)?.scoped??(measuredQuery(personalQuestion)?.scoped||dueWindow(personalQuestion)?.scoped||followIntent(personalQuestion)));
  const locked=(previousScope?.bound||previousScope?.selected)?previousScope:null;
  const subset=explicitSubset&&(retry||followScope(answered));
  const narrow=subset&&explicitSubset==='connections'?{...subset,bound:true}:subset;
@@ -41876,7 +41925,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'business-signals-140';
+  const expectedRelease = 'ask-business-evidence-141';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
