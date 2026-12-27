@@ -8935,6 +8935,40 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 
 .gi{--a:#0f766e;--m:#5e5e66;--r:#b42318;margin:.5rem 0}@media(prefers-color-scheme:dark){.gi{--a:#5eead4;--m:#a8a8b3;--r:#ff8a80}}.gi-l{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;list-style:none;margin:0;padding:0}.gi-l li{display:flex;align-items:center;gap:.35rem;min-width:0}.gi-k{font-size:.75rem;color:var(--m);text-transform:uppercase;letter-spacing:.04em}.gi-b{font:inherit;color:inherit;background:none;border:1px solid var(--m);border-radius:.4rem;padding:.25rem .55rem;overflow-wrap:anywhere;text-align:left}button.gi-b{color:var(--a);border-color:currentColor;cursor:pointer;min-height:2rem}button.gi-b:hover{background:color-mix(in srgb,currentColor 12%,transparent)}button.gi-b:focus-visible{outline:2px solid var(--a);outline-offset:2px}.gi-g{font-size:.85rem;color:var(--m)}.gi-r{color:var(--r);font-weight:600}@media(max-width:480px){.gi-l{flex-direction:column;align-items:stretch}}@media(forced-colors:active){button.gi-b{border-color:ButtonText}}
 
+.mc238{color:var(--ink);background:var(--surface);border:1px solid color-mix(in srgb,var(--muted) 25%,transparent);border-radius:12px;padding:16px;display:grid;gap:14px;font:inherit;max-width:100%;box-sizing:border-box}
+.mc238 *{box-sizing:border-box}
+.mc238-h{margin:0;font-size:1rem;font-weight:650;line-height:1.3}
+.mc238-n{margin:4px 0 0;color:var(--muted);font-size:.8125rem;line-height:1.4}
+.mc238-sides{display:grid;gap:8px}
+.mc238-btn{all:unset;box-sizing:border-box;cursor:pointer;border-radius:8px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.mc238-btn:hover{background:color-mix(in srgb,var(--teal) 7%,transparent)}
+.mc238-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.mc238-btn[aria-pressed="true"]{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 11%,transparent)}
+.mc238-side{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h c" "t t";gap:6px 12px;padding:10px 12px;width:100%}
+.mc238-sh{grid-area:h;display:flex;gap:10px;align-items:baseline;min-width:0}
+.mc238-sl{font-weight:600;font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc238-st{font-variant-numeric:tabular-nums;font-size:.875rem}
+.mc238-sc{grid-area:c;color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums;align-self:center}
+.mc238-track,.mc238-dbar{grid-area:t;display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--muted) 18%,transparent);overflow:hidden}
+.mc238-fill{display:block;height:100%;border-radius:inherit;background:var(--teal)}
+.mc238-s1 .mc238-fill,.mc238-f1{background:color-mix(in srgb,var(--teal) 50%,var(--ink))}
+.mc238-dw{border-top:1px solid color-mix(in srgb,var(--muted) 20%,transparent);padding-top:12px}
+.mc238-dt{margin:0 0 8px;font-size:.875rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mc238-dlist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mc238-dr{display:grid;gap:5px}
+.mc238-dh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:.8125rem}
+.mc238-dl{font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.mc238-dd{font-variant-numeric:tabular-nums;font-weight:600;color:var(--teal);overflow-wrap:anywhere}
+.mc238-d1{color:color-mix(in srgb,var(--teal) 50%,var(--ink))}
+.mc238-dbar{height:4px}
+.mc238-dp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mc238-db{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;font-size:.875rem;font-variant-numeric:tabular-nums;border-color:color-mix(in srgb,var(--muted) 22%,transparent);min-width:0;min-height:32px;align-items:center}
+.mc238-k{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:480px){.mc238{padding:12px}.mc238-dp{grid-template-columns:1fr}.mc238-side{grid-template-areas:"h h" "t t" "c c"}.mc238-sc{justify-self:start}.mc238-db{min-height:40px}}
+@media (prefers-reduced-motion:reduce){.mc238-btn{transition:none}}
+
+.mc238-h,.mc238-st,.mc238-sl{overflow-wrap:anywhere}.mc238 .mc238-btn{color:var(--ink);box-sizing:border-box;min-width:0}.mc238-dh{flex-wrap:wrap}.mc238 .mc238-dp{min-width:0}.mc238 .mc238-h{font-size:1.2rem}
+
 .gdelta-head {
   box-sizing: border-box;
   background: #102735;
@@ -23727,11 +23761,105 @@ function fileMetricAnswer(spec,files,select){
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{fileMetricRequest,fileMetricAnswer});
 
+// Recognize the whole comparison before interpreting either side. Preserve quoted
+// folder names (including "and", punctuation and case) exactly.
+function askStoragePair(text){
+ const names=[];
+ let q=text.trim().replace(/[?!.]+$/,'').replace(/"([^"]+)"|“([^”]+)”|'([^']+)'/gu,(_,a,b,c)=>'\x01'+names.push(a??b??c)+'\x02');
+ if(/["“”]/u.test(q))return null;
+ q=q.trim().toLowerCase().replace(/\s+/g,' ').replace(/^(?:please )?/,'')
+  .replace(/^(?:comapre|comprae|compar) /,'compare ').replace(/\b(?:sapce|spcae)\b/g,'space').replace(/\bfloders?\b/g,'folder');
+ let count=false,pair;
+ const diff=/^(?:compare |(?:what is |what's )?the difference in |difference in )(?:the )?(?:(file counts?|numbers? of files|number of files|storage|sizes?|space used|total sizes?) (?:in |of |between |for )?)?(.+?)(?: by (size|file count|count|space used))?$/.exec(q);
+ const more=/^(?:which (?:one )?(?:uses?|takes?(?: up)?|occupies?) more (?:storage|space)|which (?:is (?:bigger|larger)|has more files))[:,]? (.+)$/.exec(q);
+ const how=/^how much more (?:space|storage) (?:do|does) (.+?) (?:take up|use|occupy) than (.+)$/.exec(q);
+ if(diff){
+  if(diff[1]&&diff[3])return null;
+  count=/count|number/.test(diff[1]||diff[3]||'');pair=diff[2];
+ }else if(more){pair=more[1];count=q.startsWith('which has more files')}
+ else if(how)pair=how[1]+' vs '+how[2];
+ else return null;
+ const sides=pair.split(/ (?:and|or|vs\.?|versus|with) /);
+ if(sides.length!==2)return null;
+ if(names.length){
+  if(diff&&!diff[1]&&!diff[3]&&!/\bfolders?\b/.test(pair))return null;
+  if(names.length!==2||!sides.every((s,i)=>new RegExp('^(?:(?:the )?folders? )?\\x01'+(i+1)+'\\x02$').test(s)))return null;
+  const folders=names.map(n=>n.replace(/\/+$/,''));
+  if(folders.some(n=>!n))return null;
+  return {compare:'folders',labels:folders,count};
+ }
+ const labels=sides.map(s=>{
+  const ext=/^(?:the |my )?\.?([a-z0-9][a-z0-9+_-]{0,14})(?: files?| documents?)?$/.exec(s)?.[1];
+  if(!ext)return '';
+  const known=/^(pdf|csv|tsv|png|jpg|jpeg|zip|docx?|xlsx?|pptx?|txt|json|mp[34]|mov|md|html|xml|log|gif|tiff?|webp|psd|parquet|eml|dwg)s?$/.exec(ext);
+  return known?known[1]:s.startsWith('.')?ext:'';
+ });
+ return labels.every(Boolean)?{compare:'types',labels,count}:null;
+}
+function storagePairResponse(request,files){
+ const {labels,count,compare}=request,folders=compare==='folders';
+ const clarify=note=>({clarification:true,title:'Cannot compare these groups',next:note,rows:[]});
+ const selections=[];
+ for(const label of labels){
+  if(!folders){selections.push(files.filter(f=>f.file.name.toLowerCase().endsWith('.'+label)));continue}
+  const roots=new Set();
+  for(const f of files){
+   const path=f.path.replaceAll('\\','/');
+   for(let i=path.indexOf('/');i>=0;i=path.indexOf('/',i+1)){
+    const dir=path.slice(0,i);
+    if(dir===label||dir==='/'+label||!label.includes('/')&&dir.endsWith('/'+label))roots.add(dir);
+   }
+  }
+  if(roots.size!==1)return clarify(roots.size?'More than one folder matches “'+label+'”. Quote each full folder path.':'No files under “'+label+'” in this scope. Check the spelling and folder path.');
+  const root=Array.from(roots)[0];
+  selections.push(files.filter(f=>f.path.replaceAll('\\','/').startsWith(root+'/')));
+ }
+ if(selections.some(a=>!a.length))return clarify('Both groups need files in the current selection. No size was assumed for a missing group.');
+ const ids=new Set(selections[0].map(f=>f.id));
+ if(selections[1].some(f=>ids.has(f.id)))return clarify('These groups overlap. Choose two separate groups so files are counted once.');
+ if(!count&&selections.some(a=>a.some(f=>!Number.isSafeInteger(f.size)||f.size<0)))return clarify('Some sizes are unavailable. Try comparing file counts instead.');
+ const names=folders?labels:labels.map(x=>x.toUpperCase());
+ const sum=a=>count?BigInt(a.length):a.reduce((n,f)=>n+BigInt(f.size),0n);
+ const abs=n=>n<0n?-n:n;
+ const amount=n=>n.toLocaleString('en-US')+(count?' file':' byte')+(n===1n?'':'s');
+ const totals=selections.map(sum),diff=totals[0]-totals[1],winner=diff<0n?1:0;
+ const width=(a,b)=>b?Number(10000n*a/b)/100:0;
+ const sides=totals.map((n,i)=>({label:names[i],total:amount(n),count:selections[i].length,pct:width(n,totals[winner])}));
+ const headline=diff===0n?'Both groups have '+amount(totals[0]):names[winner]+(count?' has ':' uses ')+amount(abs(diff))+' more than '+names[1-winner];
+ const parts=[],drivers=[];
+ function add(list,label){
+  const a=fileMetricAnswer({kind:count?'file count':'total',corrections:[]},list);
+  parts.push({...a,label,title:label+' · '+(list.length?a.title:amount(0n)),next:list.length?a.next:'No matching files in this group.'});
+ }
+ selections.forEach((a,i)=>add(a,names[i]));
+ let note=count?'File counts in the current scope.':'Logical file sizes in the current scope. Identical copies count separately.';
+ if(folders){
+  const groups=new Map();
+  selections.forEach((a,i)=>a.forEach(f=>{
+   const name=f.file.name,dot=name.lastIndexOf('.');
+   const ext=dot>0&&dot<name.length-1?name.slice(dot+1).toLowerCase():'';
+   if(!groups.has(ext))groups.set(ext,[[],[]]);
+   groups.get(ext)[i].push(f);
+  }));
+  const ranked=Array.from(groups,([ext,lists])=>{
+   const [left,right]=lists.map(sum);
+   return {lists,label:ext?'.'+ext:'No extension',left,right,gap:left-right};
+  }).filter(g=>g.gap!==0n).sort((a,b)=>abs(a.gap)===abs(b.gap)?a.label.localeCompare(b.label):abs(a.gap)>abs(b.gap)?-1:1);
+  for(const g of ranked.slice(0,6)){
+   drivers.push({label:g.label,delta:amount(abs(g.gap)),left:amount(g.left),right:amount(g.right),pct:width(abs(g.gap),abs(ranked[0].gap)),side:g.gap>0n?0:1});
+   g.lists.forEach((a,i)=>add(a,names[i]+' · '+g.label));
+  }
+  if(ranked.length>6)note+=' Showing the six largest of '+ranked.length+' file type differences.';
+ }
+ return {...parts[winner],parts,activeMetric:winner,comparison:{headline,note,sides,drivers}};
+}
+
 function metricQuestion(text){
  if(typeof text!=='string'||text.length>600)return null;
  // Keep identifiers opaque. Split only outside a complete quoted folder name.
  const q=text.trim().replace(/[.!?]+$/,'').trim();
  if(!q||/[\x00-\x08]/.test(q))return null;
+ const comparison=askStoragePair(q);if(comparison)return comparison;
  const single=fileMetricRequest(q);
  if(single&&single.kind!=='range')return single;
  let literals=[];
@@ -23797,6 +23925,7 @@ function metricQuestion(text){
  return {parts:clauses,scoped:clauses.some(c=>c.scoped)};
 }
 function metricResponse(request,files){
+ if(request.compare)return storagePairResponse(request,files);
  if(request.parts){
    let population;
    const parts=request.parts.map(spec=>{
@@ -23842,6 +23971,39 @@ function fileConditionForm(){
 <label>Maximum unit<select name="maximumUnit">${units}</select></label>
 <button type="submit" class="secondary">Apply filters</button>
 <small role="alert"></small></form><small>Dates and sizes include both limits. Files without a known modification date are excluded when you filter by date.</small></details>`;
+}
+
+function metricComparisonView(c, active, esc) {
+  const e = v => esc(String(v == null ? '' : v));
+  const p = v => Math.max(0, Math.min(100, Number(v) || 0));
+  const sides = (c && c.sides || []).slice(0, 2);
+  const drivers = (c && c.drivers || []).slice(0, 6);
+  const btn = (part, cls, label, inner) =>
+    `<button type="button" class="mc238-btn ${cls}" data-own="metricPart:${part}" aria-pressed="${active === part}" aria-label="${e(label)}">${inner}</button>`;
+
+  const sideRows = sides.map((s, i) => btn(i, 'mc238-side mc238-s' + i,
+    `${s.label}: ${s.total}, ${s.count} files. Show files`,
+    `<span class="mc238-sh"><span class="mc238-sl">${e(s.label)}</span><span class="mc238-st">${e(s.total)}</span></span>
+     <span class="mc238-track" aria-hidden="true"><span class="mc238-fill" style="width:${p(s.pct)}%"></span></span>
+     <span class="mc238-sc">${e(s.count)} ${s.count===1?"file":"files"}</span>`)).join('');
+
+  const L = sides[0] ? sides[0].label : 'Left', R = sides[1] ? sides[1].label : 'Right';
+  const driverRows = drivers.map((d, i) => {
+    const base = 2 + i * 2, lead = d.side === 1 ? 1 : 0;
+    return `<li class="mc238-dr">
+      <div class="mc238-dh"><span class="mc238-dl">${e(d.label)}</span><span class="mc238-dd mc238-d${lead}">${e(d.delta)} more in ${e(lead===0?L:R)}</span></div>
+      <div class="mc238-dbar" aria-hidden="true"><span class="mc238-fill mc238-f${lead}" style="width:${p(d.pct)}%"></span></div>
+      <div class="mc238-dp">
+        ${btn(base, 'mc238-db', `${d.label} in ${L}: ${d.left}. Show files`, `<span class="mc238-k">${e(L)}</span><span>${e(d.left)}</span>`)}
+        ${btn(base + 1, 'mc238-db', `${d.label} in ${R}: ${d.right}. Show files`, `<span class="mc238-k">${e(R)}</span><span>${e(d.right)}</span>`)}
+      </div></li>`;
+  }).join('');
+
+  return `<section class="mc238" aria-label="${e(c && c.headline || 'Comparison')}">
+    <div class="mc238-hd"><h3 class="mc238-h">${e(c && c.headline)}</h3>${c && c.note ? `<p class="mc238-n">${e(c.note)}</p>` : ''}</div>
+    <div class="mc238-sides">${sideRows}</div>
+    ${drivers.length ? `<div class="mc238-dw"><h4 class="mc238-dt">What explains the difference</h4><ol class="mc238-dlist">${driverRows}</ol></div>` : ''}
+  </section>`;
 }
 
 const askRouteModel=typeof module!=='undefined'&&module.exports?require('./relationship-path.js'):{relationshipRoutes,routeConclusion,comparisonEntries};
@@ -25852,7 +26014,7 @@ function showPersonalAsk(chosenEndpoints=null){
   answered.chooseSide===1&&answered.routeIds?.[0]!=null?'<div class="actions">'+button('resetRouteChoice','Start with the first file again')+'</div>':'';
  one('localAnswer').innerHTML=(answered.gaps?.terms.length>2?'':'<small>'+h(personalQuestion)+'</small>')+routeSelection
   +(currentPairOrigin()?'<button type="button" class="secondary" data-own="phraseReturn">← Back to original search</button>':'')
-  +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+(answered.parts?metricSummary(answered.parts,answered.activeMetric,h):'')+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
+  +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+(answered.comparison?metricComparisonView(answered.comparison,answered.activeMetric,h):answered.parts?metricSummary(answered.parts,answered.activeMetric,h):'')+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
   +(answered.tableResult?tableCalculationView(answered.tableResult,h):'')
   +(answered.statements?.history?statementInterval(answered.statements.interval,h)+statementEvidence(answered.statements,h):answered.statements?statementView(answered.statements,h):'')
   +(intent.k==='route'&&answered.pathSteps?(answered.sourceComparison?axSourceComparison(answered.sourceComparison,h):askPathView(answered.pathSteps,h))+askRouteFiles(rows,byFileId,mapName,h):'')
@@ -48787,12 +48949,12 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
  }
  if(what==='metricPart'){
   if(session||answered?.kind!=='size'||answered.events!==events||answered.question!==personalQuestion||
-     !/^metricPart:[0-5]$/.test(action)||!liveAnswerScope(answered,items,previousScope))return;
+     !/^metricPart:(?:[0-9]|1[0-3])$/.test(action)||!liveAnswerScope(answered,items,previousScope))return;
   const part=answered.parts?.[Number(n)];
   if(!part)return;
   answered={...answered,...part,activeMetric:Number(n)};
   answerPage=0;showPersonalAsk();
-  one('localAnswer').querySelector('.ask-metrics [aria-pressed=true]')?.focus({preventScroll:true});
+  one('localAnswer').querySelector('.ask-metrics [aria-pressed=true],.mc238 [aria-pressed=true]')?.focus({preventScroll:true});
   return;
  }
  if(what==='unitSearch'){
@@ -53927,7 +54089,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'replay-isolation-236';
+  const expectedRelease = 'ask-comparisons-238';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
