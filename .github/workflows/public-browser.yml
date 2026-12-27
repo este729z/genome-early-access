@@ -37,22 +37,31 @@ jobs:
             
             
             
-            await p.goto(base+'#mine');
-            const files=[['policy.csv',"Policy ID,Subject,Action,Scope,Effect,Status,Approved At,Effective From,Effective To,Supersedes\nA,Finance,Read,North,allow,approved,2025-01-01,2025-01-01,,\nB,Finance,Read,North,deny,approved,2025-02-01,2025-02-01,,\nC,Finance,Read,North,allow,approved,2025-03-01,2025-03-01,2025-04-01,A;B"]];
-            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));await p.waitForTimeout(1200);await p.goto(base+'#mine-investigations');await snap();
-            if(await p.locator('[data-own^="useWorkspace:"]:visible').count())await p.locator('[data-own^="useWorkspace:"]:visible').first().click();
-            await snap();
-            await snap();console.log(await p.locator('[data-own^="listedSeriesStart"]').count(),errors,(await p.locator('body').innerText()).slice(0,900));
-            await p.click('[data-own="invGo:policy"]');await snap();
-            const box=p.locator('.policy225');console.log((await p.locator('#dxDecision').innerText()).slice(0,650),errors);
-            const set=async value=>{await box.locator('input').fill(value);assert.equal(await box.locator('.wrap:visible').count(),0);await box.locator('button[data-decision=policy]').click();await snap()};
-            await set('2025-03-01');assert.match(await box.locator('table').first().innerText(),/allow/);
-            await set('2025-02-12');assert.match(await box.locator('.sum').innerText(),/1 conflicting/);
-            await box.scrollIntoViewIfNeeded();await photo('policy');
-            assert.ok(await box.locator('thead th').evaluateAll(cells=>cells.every(c=>c.scrollWidth<=c.clientWidth+1)));
+            await p.goto(base+'#source-0');
+            await p.waitForSelector('.sh228');
+            await p.click('[data-sh-period="1-2"]');await p.click('[data-sh-mode="growth"]');
+            assert.match(await p.locator('.sh228 .kv').first().innerText(),/6 TB/);
+            assert.match(await p.locator('.sh228 .fr').first().innerText(),/4 TB/);
+            await p.locator('.sh228 .col').nth(1).click();
+            assert.match(await p.locator('dialog[open] mark').innerText(),/15 Aug: 42 TB/);
+            await p.keyboard.press('Escape');
+            await p.locator('.sh228 .fr').first().click();await p.waitForURL(/#folders-\d+-1-2$/);
+            await p.goBack();await p.waitForSelector('.sh228');
+            assert.equal(await p.locator('[data-sh-mode=growth]').getAttribute('aria-pressed'),'true');
+            for(const theme of ['light','dark']){
+              await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+              await snap();
+              const bad=await p.evaluate(()=>[...document.querySelectorAll('main *')].filter(el=>el.offsetWidth&&[...el.childNodes].some(x=>x.nodeType===3&&x.textContent.trim())).flatMap(el=>{
+                const rgb=s=>s.match(/[0-9.]+/g).map(Number);
+                let bg=el;while(bg&&getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)')bg=bg.parentElement;
+                if(!bg)return [];
+                const lum=s=>rgb(s).slice(0,3).map(n=>n/255).reduce((a,x,i)=>a+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4),.05);
+                let a=lum(getComputedStyle(el).color),b=lum(getComputedStyle(bg).backgroundColor);
+                return Math.max(a,b)/Math.min(a,b)<4.45?[[el.className,el.innerText.slice(0,35),a,b]]:[];
+              }));
+              console.log('contrast',theme,JSON.stringify(bad));assert.deepEqual(bad,[]);
+            }
             await p.setViewportSize({width:390,height:844});await snap();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-            await p.setViewportSize({width:1380,height:960});
-            await box.locator('table').first().locator('[data-record="3"]').click();await snap();
-            assert.match(await p.locator('dialog[open] mark').first().innerText(),/B,Finance,Read,North,deny/);assert.deepEqual(errors,[]);
+            await p.goto(base+'#source-1');await p.waitForSelector('.sh228 .empty');assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
