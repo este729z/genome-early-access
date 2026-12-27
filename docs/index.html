@@ -5514,8 +5514,8 @@ body.mine #drop .gn-lede,body:not(.simple) .hero p{font-size:.9375rem;line-heigh
 #gnav .gnav-link{font-size:.90625rem}
 body:not(.simple) .card small,.dl small,#browse .dx-kicker{font-size:.75rem;line-height:1.35;letter-spacing:.055em}
 #browse .dx-size,.rv-path{font-size:.8125rem}
-.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-id dt,.ax-id-short,.av-kind,.ax-proof,.ax-rest>summary>small,.ax-peer>button>small,.rel-bank>strong,.ax-hub>.av-kind,.ax-peer>details>summary,.ax-hub>details>summary),
-.rel-lens .ax-indirect :is(.ax-meta,.ax-full){font-size:.75rem;line-height:1.4}
+.rel-lens .rel-stage:has(>.ax-hub.rel-hub) :is(.ax-id-short,.av-kind,.ax-proof,.ax-rest>summary>small,.ax-peer>button>small,.rel-bank>strong,.ax-hub>.av-kind,.ax-peer>details>summary,.ax-hub>details>summary),
+.rel-lens .ax-indirect :is(.ax-meta,.ax-full){font-size:.8125rem;line-height:1.4}
 
 body:not(.simple){--teal:#0b6e78;--focus:#0b6e78}
 html[data-theme=dark] body:not(.simple){--teal:#5fd4c4;--focus:#a6f0e2}
@@ -5534,7 +5534,7 @@ body:not(.simple) main :is(.primary,.secondary,.arrow,.rv button){transition-pro
 @media(max-width:40rem){body:not(.simple) main :is(.db,.ga,.gh-hist){font-size:.9375rem}}
 
 #gnav button.gnav-link span{font:inherit;letter-spacing:inherit;opacity:1}
-main .atlas-me>small,main .av-rank dt,main .rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-id dt,main .rel-lens .ax-id dt,main .cite{font-size:.8125rem;line-height:1.4}
+main .atlas-me>small,main .av-rank dt,html body .rel-lens .ax-id dt,main .cite{font-size:.8125rem;line-height:1.4}
 html[data-theme=dark] main .atlas-me{background:var(--surface)}
 .mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
 .mine #cxHome{display:contents}
@@ -37746,7 +37746,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-evidence-labels-1';
+  const expectedRelease = 'atlas-evidence-labels-2';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
