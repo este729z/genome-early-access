@@ -5400,6 +5400,9 @@ html[data-theme=dark] #sentinelWorkspace :is(.sn-ghost,.sn-chip,.sn-prompt,.sn-n
 html[data-theme=dark] .path b{color:var(--teal)}
 html[data-theme=dark] #gnTheme{color:#8af2da}
 @media(max-width:480px){.simple .workspace>header{column-gap:5px}.simple .workspace>header .download{padding-inline:5px}.simple .wordmark{font-size:13px;gap:5px}}
+
+#gnSettings{border:1px solid var(--line);border-radius:12px;padding:0;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--surface);color:var(--ink)}#gnSettings[open]{animation:gns-in .18s ease-out}@keyframes gns-in{from{opacity:0;transform:translateY(8px)}}#gnSettings::backdrop{background:rgb(0 0 0/.45)}#gnSettings .gns-f{display:grid;gap:10px;padding:16px 18px}#gnSettings .gns-h{display:flex;align-items:center;justify-content:space-between}#gnSettings h2{margin:0;font-size:1.1rem}#gnSettings label{font-weight:600}#gnSettings .gns-c{display:flex;gap:8px;align-items:center;font-weight:400}#gnSettings .gns-n{margin:0;color:var(--muted);font-size:.85rem}#gnSettings select,#gnSettings button{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px}#gnSettings .gns-x{min-width:40px;padding:0;font-size:1.4rem;line-height:1}#gnSettings input{width:18px;height:18px;accent-color:var(--ink)}#gnSettings :focus-visible{outline:2px solid var(--ink);outline-offset:2px}#gnSettings .gns-b{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:6px}@media(max-width:480px){#gnSettings{width:100vw;max-width:100vw;margin:auto auto 0;border-radius:12px 12px 0 0}#gnSettings .gns-b button{flex:1}}html[data-compact=true] .panel,html[data-compact=true] .card{padding:10px;gap:8px}html[data-compact=true] .stat{padding:6px 8px;gap:4px}html[data-compact=true] #gnav .gnav-link{padding:4px 8px;min-height:32px}html[data-reduce-motion=true] *,html[data-reduce-motion=true] ::before,html[data-reduce-motion=true] ::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#gnav button.gnav-link{width:100%;text-align:left;background:transparent;border:0;color:inherit}#gnav button.gnav-link:hover{background:#224753;color:white}@media(min-width:861px){body:not(.simple) .app>aside{overflow-y:auto}body:not(.simple) #gnav .gnav-link{padding-block:.36rem}}
 .mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
 .mine #cxHome{display:contents}
 /* The shell owns navigation. A document can grow inside the selected view. */
@@ -34480,10 +34483,10 @@ function sameWorkspaceFiles(binding,files){
 if(typeof module!=='undefined'&&module.exports)module.exports={workspaceMatches,workspaceBinding,sameWorkspaceFiles};
 
 /* gnav-model:start */
-const GNAV=[['Workspace',[['home','Home'],['sources','Explore'],['atlas','Data Atlas'],['cases','Investigations'],['ask','Ask GENOME']]],['Review',[['radar','Priorities'],['ai','AI adoption'],['history-2','History']]],['Resources',[['how','How it works'],['download','Get desktop']]]];
+const GNAV=[['Workspace',[['home','Home'],['sources','Explorer'],['atlas','Data Atlas'],['ask','Ask GENOME'],['saved','Notebook']]],['Analyze',[['cases','Investigations'],['radar','Priorities'],['analytics','Analytics'],['ai','AI Studio'],['history-2','History'],['compare','Compare']]],['Manage',[['connect','Connections'],['assessments','Assessments'],['reports','Reports'],['settings','Settings'],['download','Get desktop']]]];
 const GNAV_ALIAS={folders:'sources',flow:'atlas',demo:'home',case:'cases',sentinel:'cases',source:'sources',history:'history-2'};
 function gnavKey(key){const k=Object.hasOwn(GNAV_ALIAS,key)?GNAV_ALIAS[key]:key;return GNAV.some(([,items])=>items.some(([to])=>to===k))?k:''}
-function gnavMarkup(groups=GNAV,personal=false){return groups.map(([group,items],g)=>`<div class="gnav-group"><p class="gnav-label" id="gnav-g${g}">${group}</p><ul class="gnav-list" aria-labelledby="gnav-g${g}">${items.map(([to,label])=>`<li><a class="gnav-link" href="#${personal&&to==='connect'?'connections':personal&&to!=='download'?(to==='home'?'mine':'mine-'+to):to}" data-nav="${to}" title="${label}">${spaceIcon(to)}<span>${label}</span></a></li>`).join('')}</ul></div>`).join('')}
+function gnavMarkup(groups=GNAV,personal=false){return groups.map(([group,items],g)=>`<div class="gnav-group"><p class="gnav-label" id="gnav-g${g}">${group}</p><ul class="gnav-list" aria-labelledby="gnav-g${g}">${items.map(([to,label])=>`<li>${to==="settings"?'<button type="button" class="gnav-link" data-nav="settings" title="Settings" aria-haspopup="dialog">'+spaceIcon(to)+'<span>Settings</span></button>':`<a class="gnav-link" href="#${personal&&to==='connect'?'connections':personal&&to!=='download'?(to==='home'?'mine':'mine-'+to):to}" data-nav="${to}" title="${label}">${spaceIcon(to)}<span>${label}</span></a>`}</li>`).join('')}</ul></div>`).join('')}
 function gnavSync(key,personal=false){const active=personal?key:gnavKey(key);let label='';document.querySelectorAll('#gnav .gnav-link').forEach(a=>{if(a.dataset.nav===active){a.setAttribute('aria-current','page');label=a.textContent}else a.removeAttribute('aria-current')});const c=document.getElementById('gnavCurrent');if(c)c.innerHTML=label?'<span class="visually-hidden">Current section: </span>'+label:''}
 function gnavSet(open,refocus){const t=document.getElementById('gnavToggle');if(!t)return;t.setAttribute('aria-expanded',open?'true':'false');t.closest('aside').classList.toggle('gnav-open',!!open);if(!open&&refocus)t.focus()}
 /* gnav-model:end */
@@ -34505,6 +34508,7 @@ const bar=(name,val,max,label,to,color)=>btn(`<span class="line"><span>${name}</
 // through to a sample route, even while a new selection is being read.
 function spaceIcon(key){
  const paths={
+  settings:'M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4v4h4V4zM14 10v4h4v-4zM6 16v4h4v-4z',
   home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   sources:'M2 6q0-2 2-2h5l2 3h9q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z',
   atlas:'M7 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M14 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M7 6l9-1M6 8l4 7m3 0 5-7',
@@ -34525,14 +34529,9 @@ function spaceIcon(key){
 const spaceEl=id=>document.getElementById(id);
 let railMode='',personalPage='home';
 const inPersonal=()=>/^#(?:mine|connections|download)(?:-|$)/.test(location.hash);
-function personalGroups(ready,state){
- const analysis=[['investigations','Investigations'],['insights','Priorities'],['analytics','Analytics'],['pilot','AI Studio'],['history','History']];
- if(ready&&state.compare)analysis.push(['compare','Compare folders']);
- return [
-  ['Workspace',[['home','Home'],['explore','Explorer'],['atlas','Data Atlas'],['ask','Ask GENOME'],['saved','Notebook']]],
-  ['Analyze',analysis],
-  ['Manage',[['connect','Connections'],['assessments','Assessments'],['reports','Reports'],['download','Get desktop']]]
- ];
+function personalGroups(){
+ const keys={sources:'explore',cases:'investigations',radar:'insights',ai:'pilot','history-2':'history'};
+ return GNAV.map(([group,links])=>[group,links.map(([key,label])=>[keys[key]||key,label])]);
 }
 function refreshPersonalNavigation(state){
  if(!inPersonal())return;
@@ -34686,6 +34685,7 @@ function initWorkspaceTools(){
  });
  spaceEl('gnav').addEventListener('click',e=>{
   const link=e.target.closest('[data-nav]');
+  if(link?.dataset.nav==='settings'){e.preventDefault();openGenomeSettings();return}
   if(!link||!inPersonal()||link.dataset.nav==='download')return;
   e.preventDefault();visitPersonal(link.dataset.nav);
  });
@@ -34756,8 +34756,16 @@ apply(get()||sys());
 b.addEventListener('click',()=>{const v=t==='dark'?'light':'dark';save(v);apply(v)});
 if(mq){const f=e=>{if(!get())apply(e.matches?'dark':'light')};mq.addEventListener?mq.addEventListener('change',f):mq.addListener(f)}
 window.addEventListener('storage',e=>{if(e.key===K&&ok(e.newValue)){mem=e.newValue;apply(e.newValue)}});
+window.genomeAppearance={read:()=>get()||'system',set(value){
+ if(ok(value)){save(value);apply(value)}
+ else if(value==='system'){mem=null;try{localStorage.removeItem(K)}catch{}apply(sys())}
+}};
 h.appendChild(b);
 })();
+function restoreGenomeSettings(){var r=document.documentElement,g=function(k){try{return localStorage.getItem('genome.'+k)==='1'}catch(e){return false}};r.setAttribute('data-compact',g('compact')?'true':'false');r.setAttribute('data-reduce-motion',g('motion')?'true':'false')}
+function openGenomeSettings(){var D=document,R=D.documentElement,d=D.getElementById('gnSettings'),A=window.genomeAppearance,q=function(i){return d.querySelector('#'+i)},ap=function(v){try{A&&A.set(v)}catch(e){}},put=function(k,v){try{v==null?localStorage.removeItem('genome.'+k):localStorage.setItem('genome.'+k,v?'1':'0')}catch(e){}R.setAttribute(k==='compact'?'data-compact':'data-reduce-motion',v?'true':'false')},sync=function(){var v='system';try{v=A&&A.read()||v}catch(e){}q('gnsA').value=/^(light|dark)$/.test(v)?v:'system';q('gnsC').checked=R.getAttribute('data-compact')==='true';q('gnsM').checked=R.getAttribute('data-reduce-motion')==='true'};if(!d){d=D.createElement('dialog');d.id='gnSettings';d.setAttribute('aria-labelledby','gnsT');d.innerHTML='<form method=dialog class=gns-f><header class=gns-h><h2 id=gnsT>Settings</h2><button class=gns-x aria-label=Close>&times;</button></header><label for=gnsA>Appearance</label><select id=gnsA><option value=system>System</option><option value=light>Light</option><option value=dark>Dark</option></select><label class=gns-c><input type=checkbox id=gnsC>Compact layout</label><label class=gns-c><input type=checkbox id=gnsM>Reduce motion</label><p class=gns-n>Your device’s reduced motion setting also applies. <a href="#how">How GENOME works</a></p><footer class=gns-b><button type=button id=gnsR>Reset preferences</button><button>Done</button></footer></form>';D.body.appendChild(d);q('gnsA').onchange=function(){ap(this.value)};q('gnsC').onchange=function(){put('compact',this.checked)};q('gnsM').onchange=function(){put('motion',this.checked)};q('gnsR').onclick=function(){put('compact');put('motion');ap('system');sync()};d.addEventListener('click',function(e){if(e.target===d||e.target.closest('a'))d.close()})}sync();if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');q('gnsA').focus()}
+restoreGenomeSettings();
+
 
 // The three snapshot columns use the same TB units as History.
 const growthPeriods = { all: [0, 2], first: [0, 1], last: [1, 2] };
@@ -35209,7 +35217,7 @@ function evidence(ref,proofMonth){
 function investigation(i){
  const [k,q,t,p,a,refs,action,next]=cases[i];
  const [vt,vb,ve]=gnVisual(i),r=priorities.findIndex(x=>x[0]===i);
- return hero(k+' · '+q,t,p,(i===3?btn('Reconstruct Sentinel →','sentinel','primary'):btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+(r>=0?btn('See it on the Radar','radar-'+r):''))+(i===2?btn('Explore AI pilots','ai','primary'):'')+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
+ return hero(k+' · '+q,t,p,(i===3?btn('Reconstruct Sentinel →','sentinel','primary'):btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+demoSaveButton(i)+(r>=0?btn('See it on the Radar','radar-'+r):''))+(i===2?btn('Explore AI pilots','ai','primary'):'')+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
 }
 
 
@@ -37175,7 +37183,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workspace-theme-1';
+  const expectedRelease = 'shared-workspace-settings-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -37775,6 +37783,45 @@ drawer.addEventListener('close',event=>{if(event.target!==drawer)return;if(lastF
 return {shell,unmount,mount,isProject,navigate,places,openRecord};
 })();
 
+const demoPins=new Set();
+function demoSaveButton(i){
+ return '<button type="button" class="secondary" data-demo-pin="'+i+'" aria-pressed="'+demoPins.has(i)+'">'+(demoPins.has(i)?'Remove from Notebook':'Save to Notebook')+'</button>';
+}
+function demoNotebook(){
+ const list=Array.from(demoPins);
+ return hero('Demo workspace · This tab','Notebook',list.length?'Saved investigations and their supporting records.':'Save a finding from any guided investigation to revisit it here.',btn('Browse investigations','cases','primary'))+
+ list.map(i=>panel(esc(cases[i][2]),'<p>'+esc(cases[i][3])+'</p>'+gnEvidence(cases[i][5]),btn('Open','case-'+i)+demoSaveButton(i))).join('');
+}
+function demoComparison(a=0,b=1){
+ const select=(id,selected)=>'<label>Source '+id+' <select data-demo-source="'+id+'">'+rows.map((r,i)=>'<option value="'+i+'" '+(selected===i?'selected':'')+'>'+esc(r[1])+'</option>').join('')+'</select></label>';
+ const metrics=[['Used on '+dates[2],r=>r[6]+' TB'],['Capacity used',r=>pct(r[6],r[7])],['Available',r=>fmt(r[7]-r[6])+' TB'],['Change since '+dates[0],r=>fmt(r[6]-r[4])+' TB'],['Owner',r=>esc(r[3])]];
+ return hero('Demo workspace · Simulated data','Compare sources','Compare storage and growth across the same reporting period.')+
+ panel('Storage and ownership','<div class="actions">'+select('A',a)+select('B',b)+'</div>'+(a===b?'<p>Select two different sources.</p>':'<div style="overflow:auto"><table><thead><tr><th>Measure</th><th>'+btn(esc(rows[a][1]),'source-'+a)+'</th><th>'+btn(esc(rows[b][1]),'source-'+b)+'</th></tr></thead><tbody>'+metrics.map(([label,fn])=>'<tr><th scope="row">'+label+'</th><td>'+fn(rows[a])+'</td><td>'+fn(rows[b])+'</td></tr>').join('')+'</tbody></table></div>'));
+}
+function demoReport(){
+ const selection=demoPins.size?Array.from(demoPins):cases.map((_,i)=>i);
+ return hero('Northstar Systems · Simulated data','Investigation report',demoPins.size?'Showing investigations in your demo Notebook.':'All guided investigations. Save findings in Notebook to narrow this report.','<button type="button" class="primary" data-demo-print>Print or save PDF</button>')+
+ selection.map(i=>panel(esc(cases[i][2]),'<p>'+esc(cases[i][3])+'</p>'+gnEvidence(cases[i][5]),btn('Open investigation','case-'+i))).join('');
+}
+document.addEventListener('change',e=>{
+ if(!e.target.matches('[data-demo-source]')||location.hash!=='#compare')return;
+ const a=Number(main.querySelector('[data-demo-source="A"]').value),b=Number(main.querySelector('[data-demo-source="B"]').value);
+ if(!rows[a]||!rows[b])return;
+ main.innerHTML=demoComparison(a,b);
+ main.querySelector('[data-demo-source="'+e.target.dataset.demoSource+'"]').focus();
+});
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-demo-print]')&&location.hash==='#reports')return window.print();
+ const pin=e.target.closest('[data-demo-pin]');
+ if(!pin)return;
+ const i=Number(pin.dataset.demoPin);
+ if(!cases[i])return;
+ if(demoPins.has(i))demoPins.delete(i);else demoPins.add(i);
+ if(location.hash==='#saved')return show();
+ pin.outerHTML=demoSaveButton(i);
+ main.querySelector('[data-demo-pin]')?.focus();
+});
+
 function show(){
  Sentinel.unmount();
  if(dialog.open)dialog.close();
@@ -37801,6 +37848,12 @@ function show(){
  case 'radar':content=gnRadarPage(i);break;
  case 'ai':content=hero('GENOME · Guided example','AI adoption','Choose a business problem, review the permitted data and compare the pilot with today’s process.',btn('Review case permissions','case-2','secondary')+btn('Explore my files','mine'))+
   demoPilotView(adoptionUses,facts,esc);break;
+ case 'saved':content=demoNotebook();break;
+ case 'analytics':content=hero('Demo workspace · Simulated data','Analytics','Explore growth, usage and available capacity.')+currentDemoDashboard();break;
+ case 'reports':content=demoReport();break;
+ case 'connect':content=hero('Demo workspace','Connections','Browse the sample sources, or switch to your workspace to connect your own data.',btn('Connect my data','connections','primary'))+panel('Simulated sources',gnEvidence(sourceRefs(ids)));break;
+ case 'assessments':content=hero('Demo workspace · Simulated data','Assessments','Open a recorded assessment to inspect capacity across all sample sources.')+panel('Recorded snapshots',dates.map((d,j)=>list(d+' 2026',fmt(sum(ids,j+4))+' TB across '+ids.length+' sources','history-'+j)).join(''));break;
+ case 'compare':content=demoComparison();break;
  case 'how':content=how();break;
  
  case 'ask':content=askView();break;
@@ -37823,7 +37876,7 @@ function show(){
  if(key==='sentinel')Sentinel.mount();
  gnRestore();rememberPage(location.hash);
  if(mine){
-  if(!connections&&!downloads&&v&&personalGroups(true,{compare:true}).some(([,links])=>links.some(([k])=>k===v&&k!=='connect'&&k!=='download')))visitPersonal(v);
+  if(!connections&&!downloads&&v&&v!=='settings'&&personalGroups(true,{compare:true}).some(([,links])=>links.some(([k])=>k===v&&k!=='connect'&&k!=='download')))visitPersonal(v);
   else Personal.connectionPage(connections,v,downloads);
  }
 }
@@ -37872,7 +37925,7 @@ document.addEventListener('click',event=>{
  if(!Number.isInteger(department)||department< -1||department>=departments.length||![0,1].includes(period))return;
  const template=document.createElement('template');
  template.innerHTML=demoAnalytics(rows,dates,department,period,months);
- if(location.hash==='#demo'||location.hash==='#home')demoDashboardFilters.set(location.hash,[department,period,months]);
+ if(location.hash==='#analytics'||location.hash==='#demo'||location.hash==='#home')demoDashboardFilters.set(location.hash,[department,period,months]);
  const next=template.content.firstElementChild;
  const pressure=box.querySelector('.ga-pressure[open]'),fresh=next.querySelector('.ga-pressure');
  if(pressure&&fresh){
