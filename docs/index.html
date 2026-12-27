@@ -6712,6 +6712,21 @@ html[data-theme=dark] .gbc-root,body[data-theme=dark] .gbc-root{--gbc-bg:#0d1117
 .gbc-scope .gbc-proof .gbc-actions{align-items:stretch}
 .gbc-scope :is(summary,button){cursor:pointer}
 
+.gbc-recon{display:grid;gap:var(--space-3,.75rem);margin-block:var(--space-3,.75rem)}
+.gbc-table{inline-size:100%;border-collapse:collapse;font-size:var(--font-size-sm,.875rem);font-variant-numeric:tabular-nums}
+.gbc-table caption{padding:var(--space-2,.5rem);text-align:start;font-weight:600;color:var(--text-color,inherit)}
+.gbc-table th,.gbc-table td{padding:.375rem .5rem;text-align:start;vertical-align:middle;border-block-start:1px solid var(--border-color,color-mix(in srgb,currentColor 15%,transparent))}
+.gbc-table thead th{position:sticky;inset-block-start:0;z-index:1;background:inherit;font-weight:600}
+.gbc-table tbody th{font-weight:500}
+.gbc-table tfoot th,.gbc-table tfoot td{font-weight:600;border-block-start-width:2px}
+.gbc-table bdi{overflow-wrap:anywhere}
+.gbc-table .gbc-num{text-align:end;white-space:nowrap}
+.gbc-table .gbc-btn{white-space:nowrap}
+.gbc-overall{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gbc-overall strong{font-size:1.4rem}
+.gbc-recon details{min-width:0;overflow:auto}
+.gbc-recon{grid-template-columns:minmax(0,1fr)}
+
 .ldx{--bg:#fff;--fg:#1b1d22;--mu:#5d6370;--ln:#e2e5ea;--ch:#f4f6f8;--p:#1a7f4b;--n:#b4322f;--ac:#00786f;
 font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:16px;display:grid;gap:12px}
 @media(prefers-color-scheme:dark){.ldx{--bg:#15171b;--fg:#e8eaee;--mu:#9aa1ad;--ln:#2b2f36;--ch:#1e2127;--p:#4fc987;--n:#f07a74;--ac:#8aa2ff}}
@@ -40427,6 +40442,47 @@ function sharedGrowthFields(headers){
    .map(field=>({field,indexes:columns.map(keys=>keys.indexOf(field))}));
 }
 
+
+// A missing listing is not evidence that an object was created or deleted.
+// Each side contributes its observed bytes to its own label exactly once.
+function reportedGrowth(histories){
+ const labels=new Map(),exceptions={between:[]};
+ let before=0n,after=0n,matched=0;
+ const components={lastOnly:0n,firstOnly:0n,relabelled:0n,other:0n};
+ const contribute=(history,label,from,to,basis)=>{
+  if(!labels.has(label))labels.set(label,{label:label??'No usable label',unlabelled:label===null,rows:[],gain:0n,loss:0n,net:0n,before:0n,after:0n});
+  const g=labels.get(label),delta=to-from;
+  g.before+=from;g.after+=to;g.net+=delta;
+  if(delta>0n)g.gain+=delta;else g.loss-=delta;
+  g.rows.push({...history,basis,delta});
+ };
+ for(const row of histories){
+  const first=row.readings[0],last=row.readings.at(-1);
+  if(!first&&!last){exceptions.between.push(row);continue;}
+  matched++;
+  const a=first?BigInt(first.bytes):0n,b=last?BigInt(last.bytes):0n;
+  before+=a;after+=b;
+  if(!first)components.lastOnly+=b;
+  else if(!last)components.firstOnly-=a;
+  else if(first.label!==last.label)components.relabelled+=b-a;
+  else if(first.label===null||row.readings.some(x=>!x||x.label!==first.label))components.other+=b-a;
+  if(!first)contribute(row,last.label,0n,b,'Listed at the end, absent at the start');
+  else if(!last)contribute(row,first.label,a,0n,'Listed at the start, absent at the end');
+  else if(first.label!==last.label){
+   contribute(row,first.label,a,0n,'Previous label · first reading removed from this group');
+   contribute(row,last.label,0n,b,'New label · last reading counted in this group');
+  }else contribute(row,first.label,a,b,row.readings.some(x=>!x)?'Gap in the listings':
+   row.readings.some(x=>x.label!==first.label)?'Label changed between readings':'Same path and label');
+ }
+ const desc=(a,b)=>a===b?0:a>b?-1:1;
+ const groups=[...labels.values()].sort((a,b)=>desc(a.net,b.net)||a.label.localeCompare(b.label));
+ for(const g of groups){
+  if(g.unlabelled&&labels.has(g.label))g.label+=' (unassigned)';
+  g.rows.sort((a,b)=>desc(a.delta,b.delta)||a.path.localeCompare(b.path));
+ }
+ return {groups,exceptions,components,before,after,net:after-before,count:matched};
+}
+
 function labelledGrowth(inputs,tables,request){
  const {bucket,folder,field}=request;
  if(inputs.length<2||inputs.length>12||inputs.length!==tables.length||
@@ -40454,9 +40510,9 @@ function labelledGrowth(inputs,tables,request){
    history.readings[i]={bytes,index,label:usable?label:null};
   }
  }
- return {...growthByLabel(byPath.values()),matched:byPath.size,fields:dimensions.map(d=>d.field)};
+ return {...growthByLabel(byPath.values()),reported:reportedGrowth(byPath.values()),matched:byPath.size,fields:dimensions.map(d=>d.field)};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={growthByLabel,businessGrowthQuestion,sharedGrowthFields,labelledGrowth};
+if(typeof module!=='undefined'&&module.exports)module.exports={reportedGrowth,growthByLabel,businessGrowthQuestion,sharedGrowthFields,labelledGrowth};
 
 function compareListings(a, b) {
   if (a.excluded > 0 || b.excluded > 0) return { error: 'excluded' };
@@ -42289,7 +42345,8 @@ function growthCompareEntry(files){
 }
 
 function businessGrowthView(state,h){
- const {data,request,ordered,choice,page,chartPage}=state;
+ const {request,ordered,choice,page,chartPage}=state;
+ const source=state.data,all=state.mode==='reported',data=all?source.reported:source;
  const fmt=n=>n.toLocaleString('en-US')+' B';
  const signed=n=>n<0n?'−'+fmt(-n):(n>0n?'+':'')+fmt(n);
  const btn=(suffix,text,pressed)=>'<button type="button" class="gbc-btn" data-own="listedBusiness'+suffix+'"'+
@@ -42301,11 +42358,11 @@ function businessGrowthView(state,h){
     (i?btn('Move:'+i+':-1','Earlier'):'<span></span>')+
     (i<ordered.length-1?btn('Move:'+i+':1','Later'):'')+'</div>').join('');
  const first=data.groups[0],largest=first&&first.net>0n,leaders=largest?data.groups.filter(g=>g.net===first.net):[];
- const headline=!data.count?'No paths have a consistent label across every export.':
+ const headline=all?(!data.count?'No paths listed in either endpoint.':!largest?'No label shows a net increase between the first and last exports.':(leaders.length===1?h(first.label)+' leads by reported size change at ':leaders.length+' labels tie at ')+signed(first.net)+'.'):!data.count?'No paths have a consistent label across every export.':
   !largest?'No group shows net growth among comparable paths.':
   (leaders.length===1?h(first.label)+' leads with ':leaders.length+' groups tie at ')+signed(first.net)+(leaders.length>1?' each':'')+' in net logical growth.';
- const options=data.fields.map((name,i)=>btn('Field:'+i,label(name),name===field)).join('');
- const issues={coverage:'Incomplete history',changed:'Changed label',missing:'Missing or unusable label'};
+ const options=source.fields.map((name,i)=>btn('Field:'+i,label(name),name===field)).join('');
+ const issues=all?{between:'Only in intermediate exports'}:{coverage:'Incomplete history',changed:'Changed label',missing:'Missing or unusable label'};
  const exceptions=Object.keys(issues).filter(k=>data.exceptions[k].length).map(k=>btn('Issue:'+k,issues[k]+' · '+data.exceptions[k].length,choice===k)).join('');
  const group=data.groups[choice];
  const records=group?.rows||data.exceptions[choice]||[];
@@ -42314,20 +42371,28 @@ function businessGrowthView(state,h){
     '<strong>#'+(i+1)+' · '+fmt(BigInt(r.bytes))+'</strong><span>'+h(r.label||'No usable label')+' · Row '+(r.index+1)+'</span>'):
      '<span>#'+(i+1)+' · Not listed</span>').join('');
    return '<div class="gbc-proof"><bdi>'+h((row.container?row.container+' / ':'')+row.path)+'</bdi>'+
-    (row.delta!=null?' · <strong>'+signed(row.delta)+'</strong>':'')+'<div class="gbc-actions">'+points+'</div></div>';
+    (row.delta!=null?' · <strong>'+signed(row.delta)+'</strong>':'')+(row.basis?'<div>'+h(row.basis)+'</div>':'')+'<div class="gbc-actions">'+points+'</div></div>';
  }).join('');
  const pager=records.length>4?'<div class="gbc-actions">'+(page?btn('Page:'+(page-1),'Previous paths'):'')+
    (page*4+1)+'–'+Math.min(records.length,page*4+4)+' of '+records.length+
    ((page+1)*4<records.length?btn('Page:'+(page+1),'Next paths'):'')+'</div>':'';
+ const R=source.reported,C=R.components;
+ const breakdown=[['Stable paths',source.net],['Absent at start',C.lastOnly],['Absent at end',C.firstOnly],['Different labels at each end',C.relabelled],['Missing labels or interrupted histories',C.other]];
+ const bridge='<div class="gbc-recon"><div class="gbc-overall"><strong>'+signed(R.net)+'</strong> reported change · '+fmt(R.before)+' → '+fmt(R.after)+'</div>'+
+  '<details><summary>What accounts for the change?</summary><table class="gbc-table"><thead><tr><th>Paths</th><th class="gbc-num">Net change</th></tr></thead><tbody>'+
+  breakdown.map(([name,value])=>'<tr><th scope="row">'+name+'</th><td class="gbc-num">'+signed(value)+'</td></tr>').join('')+'</tbody></table><small>Each path counts once. An absent listing alone cannot prove creation, deletion or a move.</small></details></div>';
+ const mode='<div class="gbc-switch gbc-actions">'+btn('Mode:stable','Stable paths',!all)+btn('Mode:reported','All reported paths',all)+'</div>';
+ const scopeText=all?R.count+' paths listed at either end. Changed labels shift bytes between groups without necessarily increasing total storage.':
+  source.count+' of '+source.matched+' paths compared · '+signed(source.net)+' net. Only paths with a stable '+h(field)+' in every export count.';
  return '<section class="gbc-scope" aria-label="Growth by business area"><h3>Storage growth by '+h(field)+scope+'</h3>'+
-  '<div class="gbc-actions">'+(data.fields.length>1?options:'')+'</div>'+
+  '<div class="gbc-actions">'+(source.fields.length>1?options:'')+'</div>'+
   '<details'+(state.orderOpen?' open':'')+'><summary>Export order · '+h(ordered[0].file.file.name)+' → '+h(ordered.at(-1).file.file.name)+'</summary>'+
   '<p>Use the same source and filters. Arrange the exports from earliest to latest.</p>'+order+'</details>'+
-  '<p><strong>'+headline+'</strong></p><p>'+data.count+' of '+data.matched+' paths compared · '+signed(data.net)+' net. Only paths with a stable '+h(field)+' in every export count. Check the underlying work before inferring a cause.</p>'+
+  bridge+mode+'<p><strong>'+headline+'</strong></p><p>'+scopeText+'</p>'+
   (data.groups.length?growthGroupChart(data.groups,Number.isInteger(choice)?choice:-1,chartPage,h,fmt):'')+
-  (exceptions?'<div class="gbc-actions">Excluded paths '+exceptions+'</div>':'')+
+  (exceptions?'<div class="gbc-actions">Outside this comparison '+exceptions+'</div>':'')+
   (records.length?'<div class="gbc-detail" tabindex="-1"><h3>'+h(group?.label||issues[choice])+' · '+records.length+' '+(records.length===1?'path':'paths')+'</h3>'+
-   '<p>Choose a reading to open its source row.</p>'+evidence+pager+'</div>':'')+'</section>';
+   (all&&group?'<p>Reported for this group: '+fmt(group.before)+' → '+fmt(group.after)+'</p>':'')+'<p>Choose a reading to open its source row.</p>'+evidence+pager+'</div>':'')+'</section>';
 }
 
 function businessGrowthAction(action,files,panel,query){
@@ -42355,16 +42420,24 @@ function businessGrowthAction(action,files,panel,query){
  }else if(!state||!listingSeriesCurrent(state,files)||state.ordered.some(o=>o.mapping!==signature(o.file))||
     !panel.querySelector('.gbc-scope'))return stop('The selection changed. Compare the reports again.');
  const at=(v,len)=>/^(0|[1-9]\d{0,4})$/.test(v)&&Number(v)<len;
- const rows=()=>state.data.groups[state.choice]?.rows||state.data.exceptions[state.choice]||[];
+ const current=()=>state.mode==='reported'?state.data.reported:state.data;
+ const rows=()=>current().groups[state.choice]?.rows||current().exceptions[state.choice]||[];
+ const firstPage=()=>{
+  const d=current();
+  state.chartPage=0;state.page=0;
+  state.choice=d.groups.length?0:Object.keys(d.exceptions).find(k=>d.exceptions[k].length);
+ };
  if(!reset){
    state.orderOpen=!!panel.querySelector('.gbc-scope details')?.open;
-   const d=state.data;
+   const d=current();
    if(op==='listedBusinessMove'){
      const i=Number(key),n=i+Number(arg);
      if(!at(key,files.length)||!['-1','1'].includes(arg)||!state.ordered[n])return;
      [state.ordered[i],state.ordered[n]]=[state.ordered[n],state.ordered[i]];
-   }else if(op==='listedBusinessField'&&at(key,d.fields.length)){
-     state.request={...state.request,field:d.fields[Number(key)]};
+   }else if(op==='listedBusinessField'&&at(key,state.data.fields.length)){
+     state.request={...state.request,field:state.data.fields[Number(key)]};
+   }else if(op==='listedBusinessMode'&&['stable','reported'].includes(key)){
+     state.mode=key;firstPage();
    }else if(op==='listedBusinessChart'&&at(key,Math.ceil(d.groups.length/6))){
      state.chartPage=Number(key);state.choice=6*state.chartPage;state.page=0;
    }else if(op==='listedBusinessGroup'&&at(key,d.groups.length)&&Math.floor(Number(key)/6)===state.chartPage){
@@ -42385,11 +42458,10 @@ function businessGrowthAction(action,files,panel,query){
  if(reset||op==='listedBusinessMove'||op==='listedBusinessField'){
    const data=labelledGrowth(state.ordered.map(o=>o.input),state.ordered.map(o=>o.table),state.request);
    if(data.error)return stop(data.error);
-   state.data=data;state.chartPage=0;state.page=0;
-   state.choice=data.groups.length?0:Object.keys(data.exceptions).find(k=>data.exceptions[k].length);
+   state.data=data;firstPage();
  }
  panel.innerHTML=listingCoverageNote(files)+businessGrowthView(state,h);
- const focus=op==='listedBusinessMove'?panel.querySelector('.gbc-scope summary'):
+ const focus=op==='listedBusinessMode'?panel.querySelector('.gbc-switch [aria-pressed=true]'):op==='listedBusinessMove'?panel.querySelector('.gbc-scope summary'):
    ['listedBusinessGroup','listedBusinessIssue','listedBusinessPage'].includes(op)?panel.querySelector('.gbc-detail'):
     op==='listedBusinessChart'?panel.querySelector('.gbc-sel'):null;
  (focus||panel).focus();
@@ -50095,7 +50167,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'move-portability-188';
+  const expectedRelease = 'growth-balance-189';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

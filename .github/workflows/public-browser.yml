@@ -42,12 +42,19 @@ jobs:
              for(const name of chosen)await p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first().click();
              if(!await p.locator('#dxSelection .dx-study:visible').count())await p.click('[data-own=dxStudy]');await snap();
             }
-            await selectFiles({'guide.txt':'Read manual.txt and terms.txt.','archive':'Existing standalone file.','manual.txt':'See guide.txt for information.','terms.txt':'Requirements overview.'},['manual.txt','terms.txt']);
-            const box=p.locator('#bizImpact');await p.getByText('Trace relocation impact across loaded files',{exact:true}).click();await snap();await box.getByText('Preview a folder move',{exact:true}).first().click();
-            await p.fill('#relDestination','Archive');await box.getByText('Preview changes',{exact:true}).click();await snap();
-            const comp=box.locator('.rel-platforms');await comp.scrollIntoViewIfNeeded();await photo('move');assert(await comp.locator('button.primary').first().evaluate(b=>getComputedStyle(b).color===getComputedStyle(b.querySelector('small')).color));
-            assert.match(await comp.innerText(),/Windows/);assert.match(await comp.innerText(),/macOS/);assert.match(await comp.innerText(),/Linux/);
-            await comp.locator('button').first().click();await snap();assert.match(await box.innerText(),/file and folder/);
-            await box.locator('li button').filter({hasText:'archive'}).first().click();await snap();assert.match(await p.locator('#detail').innerText(),/Existing standalone file/);assert.deepEqual(errors,[]);
+            const files={'01.csv':'Path,Bytes,Department\nTeam/stable,100,Ops\nTeam/moved,900,Ops\nTeam/gone,250,Ops','02.csv':'Path,Bytes,Department\nTeam/stable,110,Ops\nTeam/moved,900,Design\nTeam/new,1250,Design'};
+            await selectFiles(files,Object.keys(files));
+            await p.locator('[data-own=listedBusinessStart]:visible').first().click();await snap();
+            const panel=p.locator('.gbc-scope:visible').first();
+            assert.match(await panel.innerText(),/1,010 B/);
+            await panel.locator('[data-own="listedBusinessMode:reported"]').click();await snap();
+            assert.match(await panel.innerText(),/2,150 B/);assert.match(await panel.innerText(),/Team\/new/);
+            await panel.scrollIntoViewIfNeeded();await photo('growth');
+            await panel.locator('[data-own="listedBusinessRecord:0:1"]').click();await snap();
+            assert.match(await p.locator('#listingSource').innerText(),/Team\/new/);
+            await p.keyboard.press('Escape');await snap();
+            await panel.locator('summary').first().click();await panel.locator('[data-own="listedBusinessMove:1:-1"]').click();await snap();assert.match(await panel.innerText(),/−1,010 B/);
+            await panel.locator('[data-own="listedBusinessMode:stable"]').click();await snap();
+            assert.match(await panel.innerText(),/−10 B/);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
