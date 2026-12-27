@@ -38,26 +38,14 @@ jobs:
             
             
             await p.goto(base+'#home');await snap();
-            assert.match(await p.locator('.ax-growth').innerText(),/70%/);
-            await p.locator('.ax-growth button').first().click();await snap();
-            await p.locator('.ax-work').scrollIntoViewIfNeeded();
-            await p.locator('.atlas-n[data-ax-select="3"]').click();await snap();
-            assert.match(await p.locator('.ax-inspect').innerText(),/Order history/);
-            await p.locator('.ax-preview').click();await snap();
-            assert.match(await p.locator('.ax-inspect').innerText(),/Dispatch/);
-            assert.ok(await p.locator('.atlas-n.ax-risk').count());
-            await p.locator('.ax-impact summary').first().click();
-            await photo('atlas');
-            await p.locator('.atlas-n[data-ax-select="3"]').press('Enter');
-            assert.match(p.url(),/#atlas-3$/);
-            await p.setViewportSize({width:390,height:844});
-            await p.selectOption('#focus','0');await snap();
-            assert.match(await p.locator('.ax-inspect').innerText(),/Design archive/);
-            await p.locator('.ax-preview').click();
-            assert.match(await p.locator('.ax-inspect').innerText(),/Sentinel/);
-            assert.ok(await p.locator('.ax-inspect h3').evaluate(el=>el.clientWidth>200&&el.offsetHeight<64));
-            await photo('mobile');
-            assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-            assert.deepEqual(errors,[]);
+            const lead=p.locator('.ga .fp-lead');assert.equal(await lead.count(),1);assert.match(await lead.innerText(),/70%/);
+            await photo('light');
+            await p.locator('[data-ga-range="1"]').first().click();await snap();
+            assert.match(await lead.innerText(),/4 TB/);
+            await p.locator('[data-ga-dept="1"]').first().click();await snap();
+            assert.doesNotMatch(await lead.innerText(),/Trial captures/);
+            await p.evaluate(()=>document.documentElement.dataset.theme='dark');await snap();await photo('dark');
+            await lead.locator('.fp-impact').click();await snap();
+            assert.ok(await p.locator('.ax-inspect').isVisible());assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
