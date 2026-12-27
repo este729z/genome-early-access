@@ -2788,14 +2788,6 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
 
 .bs-review{color:#1c2433;background:#f7f8fa;border:1px solid #dde2ea;border-radius:14px;padding:20px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;gap:16px}
 .bs-review *{box-sizing:border-box}
-.bs-review .bs-head{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:12px 24px;align-items:end}
-.bs-review .bs-eyebrow{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0f8a80;font-weight:600}
-.bs-review .bs-title{margin:2px 0 0;font-size:20px;font-weight:650;color:#141b2d}
-.bs-review .bs-stats{display:flex;flex-wrap:wrap;gap:10px;margin:0;justify-content:flex-end}
-.bs-review .bs-stat{background:#fff;border:1px solid #dde2ea;border-radius:10px;padding:8px 14px;min-width:120px}
-.bs-review .bs-stat dt{font-size:11px;color:#5b6577;text-transform:uppercase;letter-spacing:.05em}
-.bs-review .bs-stat dd{margin:2px 0 0;font-size:22px;font-weight:650;font-variant-numeric:tabular-nums;color:#141b2d}
-.bs-review .bs-stat-lead{border-color:#0f8a80;box-shadow:inset 3px 0 0 #0f8a80}
 .bs-review .bs-of{font-size:14px;color:#5b6577;font-weight:500}
 .bs-review .bs-coverage{grid-column:1/-1;margin:0;color:#4a5466;font-size:13px}
 .bs-review .bs-filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -2852,6 +2844,15 @@ body[data-theme=dark] .bs-review .bs-kind-margin,html[data-theme=dark] .bs-revie
 #dxSignals .bs-review :is(.bs-stat,.bs-stat dd,.bs-card-top,.bs-pager){flex-wrap:wrap}
 #dxSignals .bs-review .bs-metric{white-space:normal}
 @container(max-width:680px){.bs-review{padding:12px}.bs-review .bs-head{grid-template-columns:1fr}.bs-review .bs-stats{justify-content:flex-start}.bs-review .bs-stat{flex:1 1 7rem;min-width:0}.bs-review .bs-grid{grid-template-columns:1fr}.bs-review .bs-card-top{flex-wrap:wrap}}
+
+#browse .dx-study:has(details[open]>#dxSignals){max-height:77vh;max-height:77dvh}
+#dxSignals .bs-coverage{background:transparent;border:0;margin:0;padding:0}
+#dxSignals .bs-coverage summary{cursor:pointer;font-size:14px;color:inherit}
+#dxSignals .bs-coverage p{margin:6px 0}
+#dxSignals .bs-card-top{display:grid;justify-content:start;gap:3px}
+#dxSignals .bs-metric{text-align:left}
+#dxSignals .bs-review .bs-card{align-content:start}
+@container(max-width:480px){#dxSignals .bs-review{gap:10px;padding:10px}#dxSignals .bs-filter{padding:5px 9px;font-size:13px}#dxSignals .bs-review .bs-filters{gap:5px}}
 
 .pilot{color:var(--ink);background:var(--surface);padding:18px;min-width:0;border:1px solid var(--line);border-radius:10px}
 .pilot>details{border:0;border-top:1px solid var(--line);padding:12px 0;background:transparent}
@@ -20733,6 +20734,7 @@ function updateNext(){
  const key=items.length&&!session&&!inspector&&!personalQuestion?recommend():null;
  const result=!key?null:['amounts','statuses'].includes(key)?tableInsight(dateIndex,items):suggestedFinding(items,observations,events,key);
  const shortcut=key&&inventoryShortcut(items,studyIds);
+ panel.business=null;
  panel.inventory=shortcut?items.slice():null;
  if(shortcut){
   const count=items.length;
@@ -20746,6 +20748,25 @@ function updateNext(){
    '<div class="gn-actions">'+button('dxInventoryStart',shortcut.label,'primary')+
    (result?button('askLocal:'+result.key,h(result.action),'link'):'')+'</div></article>';
   return;
+ }
+ if(items.length&&!inspector&&!session&&!studyIds.size&&!personalQuestion){
+  const tables=items.filter(f=>/\.(csv|tsv)$/i.test(f.file?.name||''));
+  if(tables.length){
+   const review=businessSignals(tables),lead=review.items[0];
+   if(lead){
+    panel.business=workspaceBinding(tables);
+    const action=button('dxBsStart','Review business signals ('+review.items.length+')','primary');
+    panel.hidden=false;
+    if(result&&['conflicts','sensitive'].includes(key)){
+     panel.innerHTML=nextFinding(result,h,button)+'<div class="actions">'+action+'</div>';
+    }else{
+     panel.innerHTML='<article class="gn gn-finding"><p class="gn-kicker">Business signals · '+review.checked+' of '+review.total+' tables checked</p>'+
+      '<h2 class="gn-title">'+h(lead.title)+'</h2><p class="gn-lede"><strong>'+h(lead.metric)+'</strong> · '+h(lead.why)+'</p>'+
+      '<div class="gn-actions">'+action+(result?button('askLocal:'+result.key,h(result.action),'link'):'')+'</div></article>';
+    }
+    return;
+   }
+  }
  }
  panel.hidden=!result;panel.innerHTML=result?nextFinding(result,h,button):''
 }
@@ -31468,16 +31489,8 @@ function businessSignalsView(model, h) {
     `<span class="bs-filter-count">${fmt(count)}</span><span class="bs-filter-label">${esc(label)}</span></button>`;
 
   const header =
-    `<header class="bs-head">` +
-      `<div class="bs-title-wrap"><h2 class="bs-title">${esc('Business signals')}</h2></div>` +
-      `<dl class="bs-stats">` +
-        `<div class="bs-stat bs-stat-lead"><dt>${esc('Review leads')}</dt><dd>${fmt(counts.all)}</dd></div>` +
-        `<div class="bs-stat"><dt>${esc('Tables checked')}</dt><dd>${fmt(checked)}<span class="bs-of"> / ${fmt(total)}</span></dd></div>` +
-        `<div class="bs-stat"><dt>${esc('Rows excluded')}</dt><dd>${fmt(skipped)}</dd></div>` +
-      `</dl>` +
-      '<p class="bs-coverage">Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 leads per category. Confirm with the people responsible before acting.</p>' +
-    `</header>`;
-
+    `<details class="bs-coverage"><summary>${fmt(checked)} of ${fmt(total)} tables checked · ${fmt(skipped)} rows excluded</summary>` +
+    '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 leads per category. Confirm with the people responsible before acting.</p></details>';
   const filters =
     `<nav class="bs-filters" aria-label="${esc('Filter signals by category')}">` +
       filterBtn('all', 'All', counts.all) +
@@ -36235,7 +36248,7 @@ function directoryAction(what,key,x,action=''){
   if(root.id==='dxAiStudio')root.open=true;
   root.tabIndex=-1;root.focus({preventScroll:true});root.scrollIntoView?.({block:'start'});return;
  }
- if(['dxInventoryStart','dxAnswerStudy','dxAnswerReplace','dxAnswerCancel','dxChartStudy','dxChartMerge','dxRestore','dxCurrent','dxPick','dxUnpick','dxUnpickAll','dxStudy','dxQuery','dxSelectPage'].includes(what)){
+ if(['dxBsStart','dxInventoryStart','dxAnswerStudy','dxAnswerReplace','dxAnswerCancel','dxChartStudy','dxChartMerge','dxRestore','dxCurrent','dxPick','dxUnpick','dxUnpickAll','dxStudy','dxQuery','dxSelectPage'].includes(what)){
   if(session)return;
   if(what==='dxQuery'){
    const q=key==='ask'?one('dxQuestion').value.trim():investigationPrompt(key),files=studyFiles();
@@ -36266,7 +36279,15 @@ function directoryAction(what,key,x,action=''){
   }
   const fromAnswer=what==='dxAnswerStudy'||what==='dxAnswerReplace'||what==='dxAnswerCancel';
   let inventoryRoute=null;
-  if(what==='dxInventoryStart'){
+  if(what==='dxBsStart'){
+   const offered=one('nextAction')?.business;
+   const tables=items.filter(f=>/\.(csv|tsv)$/i.test(f.file?.name||''));
+   if(session||inspector||studyIds.size||personalQuestion||!sameWorkspaceFiles(offered,tables)||
+      !tables.every(f=>model.parentByFile.has(f.id))||!businessSignals(tables).items.length){updateNext();return}
+   personalSection('explore');
+   for(const f of tables)studyIds.add(f.id);
+   reviewOffset=0;reviewTerm='';studyOpen=true;collapseStudy(false);
+  }else if(what==='dxInventoryStart'){
    const offered=one('nextAction')?.inventory;
    const shortcut=inventoryShortcut(items,studyIds);
    if(!shortcut||!offered||personalQuestion||inspector||offered.length!==items.length||
@@ -36330,6 +36351,12 @@ function directoryAction(what,key,x,action=''){
    control.querySelector('[aria-hidden]').textContent=picked?'✓':'+';
   }
   if(what==='dxPick'||what==='dxUnpick'||what==='dxUnpickAll'||what==='dxSelectPage'||one('nextAction')?.inventory)updateNext();
+  if(what==='dxBsStart'){
+   updateNext();
+   const box=one('dxSignals');
+   if(box){box.parentElement.open=true;box.focus({preventScroll:true});box.scrollIntoView({block:'start'})}
+   return;
+  }
   if(inventoryRoute){
    if(inventoryRoute.startsWith('invStudy'))return inventoryStudy(inventoryRoute);
    return listingAction(inventoryRoute);

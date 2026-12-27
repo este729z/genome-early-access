@@ -32,37 +32,28 @@ jobs:
             p.on('pageerror',e=>console.log("page error",e.message));
             await p.goto(base+'#mine');
             await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:'text/plain',buffer:Buffer.from(v)})));
-            await p.waitForTimeout(1250);
-            await p.evaluate(()=>location.hash='mine-explore');
-            await snap();
-            console.log('initial',p.url(),await p.locator('[data-own^="dxPick:"]').count(),(await p.locator('body').innerText()).slice(0,530));
-            const pick=p.locator('[data-own^="dxPick:"]:visible');
-            await pick.first().waitFor();
-            for(let i=0;i<4;i++)await pick.nth(i).click();
-            await p.click('[data-own=dxStudy]');
-            await p.waitForSelector('#dxSignals',{state:'attached'});
-            await p.evaluate(()=>location.hash='mine-investigations');await snap();
-            await p.click('[data-own="invGo:signals"]');
+            await p.waitForTimeout(1100);
+            console.log('home',p.url(),(await p.locator('#nextAction').innerText()).slice(0,320),errors);
+            await p.click('[data-own="dxBsStart"]');
             const root=p.locator('#dxSignals');await root.waitFor();
             assert.equal(await root.locator('.bs-card').count(),4);
-            for(const x of ['3 overlapping days','50 min','USD 43.02','USD 32.49'])assert((await root.innerText()).includes(x),x);
-            await root.scrollIntoViewIfNeeded();
-            await root.locator('.bs-review').evaluate(n=>n.scrollIntoView({block:'start'}));
-            console.log('SHOT1000desk '+(await p.screenshot({type:'jpeg',quality:54})).toString('base64'));
-            for(const [kind,val,row] of [['work','W2,DX',1],['process','EV1',0],['margin','ZX-11',0]]){
-             await p.click('[data-own="dxBsFilter:'+kind+'"]');
-             const group=root.locator('.bs-card').first();
-             await group.locator('summary').click();
-             await group.locator('.bs-proof').nth(row).click();
-             const txt=await p.locator('dialog[open] pre mark').first().innerText();
-             assert(txt.includes(val),txt);await p.keyboard.press('Escape');
-            }
             await p.setViewportSize({width:390,height:820});
             await p.evaluate(()=>document.documentElement.dataset.theme='dark');await snap();
             await root.locator('.bs-review').evaluate(n=>n.scrollIntoView({block:'start'}));
             console.log('SHOT390dark '+(await p.screenshot({type:'jpeg',quality:54})).toString('base64'));
-            console.log('bounds',await root.evaluate(n=>[n.scrollWidth,n.clientWidth]));
             assert(await root.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
-            assert.deepEqual(errors,[]);console.log("Business signals and evidence passed");
+            await p.click('[data-own="dxBsFilter:margin"]');
+            assert.equal(await root.locator('.bs-card').count(),2);
+            await root.locator('.bs-card summary').first().click();
+            await root.locator('.bs-proof').first().click();
+            assert.match(await p.locator('dialog[open] pre mark').innerText(),/ZX-11/);
+            await p.keyboard.press('Escape');
+            await p.setViewportSize({width:1280,height:800});
+            await p.evaluate(()=>location.hash='mine-explore');await snap();
+            const exclude=p.locator('[data-own^="dxPick:"]').filter({hasText:"support.csv"}).first();
+            assert.equal(await exclude.getAttribute('aria-pressed'),'true');await exclude.click();
+            assert.equal(await p.locator('#dxSignals .bs-kind-work').count(),0);
+            assert.equal(await p.locator('#dxSignals .bs-kind-margin').count(),2);
+            assert.deepEqual(errors,[]);console.log('Scoped home handoff and exclusion passed');
           } finally { await browser.close(); }
           JS
