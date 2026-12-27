@@ -8351,17 +8351,25 @@ html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363
 }
 
 
-.rp{--bg:#fff;--fg:#1e293b;--mu:#64748b;--ln:#e2e8f0;--tr:#f1f5f9;--ai:#2563eb;--hu:#94a3b8;--am:#d97706;--te:#0d9488;font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:16px;display:grid;gap:14px}
-html[data-theme=dark] .rp{--bg:#0f172a;--fg:#e2e8f0;--mu:#94a3b8;--ln:#1e293b;--tr:#1e293b;--ai:#60a5fa;--hu:#64748b;--am:#fbbf24;--te:#2dd4bf}
-.rp p{margin:4px 0 0}.rp-k{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600}
+.rp{--bg:var(--surface);--fg:var(--ink);--mu:var(--muted);--ln:var(--line);--tr:var(--well);--ai:var(--accent);--hu:#64748b;--am:#975009;--te:var(--link);font:var(--type-ui)/1.45 var(--sans);color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:16px;display:grid;gap:14px}
+html[data-theme=dark] .rp{--hu:#93a4b9;--am:#fbbf24}
+.rp p{margin:4px 0 0}.rp-k{display:block;font-size:var(--type-caption);letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600}
 .rp-dec{font-size:18px;font-weight:600}.rp-why,.rp-cmp,.rp-unc p{color:var(--mu)}
 .rp-chart{margin:0;display:grid;gap:6px}.rp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .rp-row{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:8px}
 .rp-track{position:relative;height:12px;background:var(--tr);border-radius:6px}
 .rp-bar{position:absolute;inset:0 auto 0 0;border-radius:6px}.rp-ai{background:var(--ai)}.rp-hu{background:var(--hu)}
-.rp-ci{position:absolute;top:-3px;bottom:-3px;border:2px solid var(--am);border-radius:4px}
+.rp-scale{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;font-variant-numeric:tabular-nums;color:var(--mu);font-size:var(--type-caption)}
+.rp-axis{position:relative;background:var(--ln);height:2px}
+.rp-ci{position:absolute;top:-4px;height:10px;border-inline:2px solid var(--ai)}
+.rp-ci::after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid var(--ai)}
+.rp-rec{border-inline-start:3px solid var(--strongLine);padding-left:12px}
+.rp-unc{margin-top:6px}
+.rp-unc p{font-variant-numeric:tabular-nums}
+.rp-chart .rp-cmp{font-size:var(--type-ui);color:var(--fg)}
+@media (forced-colors:active){.rp-ci,.rp-ci::after{border-color:CanvasText}.rp-axis{background:GrayText}}
 .rp-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.rp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0}
+.rp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
 .rp-stats div{border:1px solid var(--ln);border-radius:8px;padding:8px}.rp-stats dt{font-size:12px;color:var(--mu)}
 .rp-stats dd{margin:0;font-size:18px;font-weight:600}.rp-stats small{display:block;font-size:12px;font-weight:400;color:var(--mu)}
 .rp-trade ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:2px}.rp-t-p{color:var(--te)}.rp-t-i{color:var(--am)}
@@ -8432,7 +8440,7 @@ html[data-theme=dark] .rpb-btn:hover{background:#4a7de0}
 #rpResult .rpc-a,#rpResult .rpc-fs,#rpResult .rpc-p{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
 #rpResult .rpc-f[aria-pressed=true]{outline:2px solid var(--a)}
 #rpResult .rp,.rpb,.rpc{min-width:0;max-width:100%;box-sizing:border-box}
-@media(max-width:600px){#rpStart{padding:.6rem}#rpResult .rp-stats,#rpResult .rpb-set{grid-template-columns:1fr}#rpResult .rpc summary{display:grid;grid-template-columns:1fr}}
+@media(max-width:600px){#rpStart{padding:.6rem}.rp .rp-stats,#rpResult .rpb-set{grid-template-columns:1fr}.rp .rp-stats{gap:0}.rp .rp-stats div{border:0;border-top:1px solid var(--ln);border-radius:0;display:grid;grid-template-columns:40% minmax(0,1fr);align-items:baseline;padding:8px 0}.rp .rp-stats dt,.rp .rp-stats small{font-size:var(--type-caption)}.rp .rp-stats dd{text-align:right;font-size:1rem}#rpResult .rpc summary{display:grid;grid-template-columns:1fr}}
 
 
 .rq153{--bg:#fff;--fg:#111;--mu:#444;--bd:#767676;--c:#0a6b2e;--w:#b00020;--r:#8a5a00;--f:#0047ab;background:var(--bg);color:var(--fg);font:14px/1.35 system-ui,sans-serif;padding:.75rem;border:1px solid var(--bd);border-radius:8px;max-width:100%}
@@ -35704,23 +35712,23 @@ const N=x=>Number.isFinite(+x)?+x:0,e=x=>esc(String(x??'')),f=x=>N(x).toLocaleSt
 const n=N(r.n),c=N(r.covered),k=N(r.correct),h=N(r.human),p=N(r.prevented),i=N(r.introduced),b=N(r.bothWrong),v=N(r.review);
 const fr=(a,d)=>d>0?a/d:null,pct=x=>x==null?'—':(Math.round(x*1000)/10)+'%',w=x=>x==null?0:Math.max(0,Math.min(100,x*100));
 const ai=fr(k,c),hu=fr(h,c),cov=fr(c,n);
-const iv=Array.isArray(r.interval)&&r.interval.length===2&&r.interval.every(Number.isFinite)?r.interval:null;
+const iv=c>0&&Array.isArray(r.interval)&&r.interval.length===2&&r.interval.every(Number.isFinite)?r.interval:null;
 const d=ai!=null&&hu!=null?Math.round((ai-hu)*1000)/10:null;
 const cmp=c===0?'No predictions were made on held-out cases, so accuracy cannot be compared.':d>0?`AI was ${d} points more accurate than the original decisions on the same ${f(c)} cases.`:d<0?`AI was ${-d} points less accurate than the original decisions on the same ${f(c)} cases.`:`AI and the original decisions were equally accurate on the same ${f(c)} cases.`;
 const ci=iv?`<span class="rp-ci" style="left:${w(iv[0])}%;width:${w(iv[1])-w(iv[0])}%"></span>`:'';
-const row=(l,x,m,extra='')=>`<div class="rp-row"><span class="rp-lbl">${l}</span><span class="rp-track" aria-hidden="true"><span class="rp-bar rp-${m}" style="width:${w(x)}%"></span>${extra}</span><span class="rp-val">${pct(x)}</span></div>`;
+const row=(l,x,m)=>`<div class="rp-row"><span class="rp-lbl">${l}</span><span class="rp-track" aria-hidden="true"><span class="rp-bar rp-${m}" style="width:${w(x)}%"></span></span><span class="rp-val">${pct(x)}</span></div>`;
 const ivText=iv?`95% Wilson interval for AI accuracy: ${pct(iv[0])} to ${pct(iv[1])}, based on ${f(c)} covered cases.`:'No confidence interval is available for these results.';
 return `<section class="rp" aria-label="AI replay summary">
 <div class="rp-rec"><span class="rp-k">Recommendation</span><p class="rp-dec">${e(r.decision)||'—'}</p>${r.reason?`<p class="rp-why">${e(r.reason)}</p>`:''}</div>
-<figure class="rp-chart"><figcaption><span class="rp-k">Accuracy on covered cases</span><span class="rp-sr">AI ${pct(ai)}, original decisions ${pct(hu)}. ${iv?'AI interval '+pct(iv[0])+' to '+pct(iv[1])+'.':''}</span></figcaption>
-${row('AI',ai,'ai',ci)}${row('Original',hu,'hu')}
+<figure class="rp-chart"><figcaption><span class="rp-k">Accuracy on covered cases · ${f(c)} of ${f(n)}</span><span class="rp-sr">AI ${pct(ai)}, original decisions ${pct(hu)}. ${iv?'AI interval '+pct(iv[0])+' to '+pct(iv[1])+'.':''}</span></figcaption>
+${row('AI',ai,'ai')}${row('Original',hu,'hu')}
+<div class="rp-unc"><span class="rp-k">Uncertainty</span><p>${ivText}</p>${ci?'<div class="rp-scale" aria-hidden="true"><span>0%</span><span class="rp-axis">'+ci+'</span><span>100%</span></div>':''}</div>
 <p class="rp-cmp">${cmp}</p></figure>
 <dl class="rp-stats">
 <div><dt>Coverage</dt><dd>${pct(cov)}<small>${f(c)} of ${f(n)} held-out cases predicted</small></dd></div>
 <div><dt>Sent to review</dt><dd>${f(v)}<small>AI deferred</small></dd></div>
 <div><dt>Training cases</dt><dd>${f(r.training)}<small>not used in scoring</small></dd></div>
 </dl>
-<div class="rp-unc"><span class="rp-k">Uncertainty</span><p>${ivText}</p></div>
 <div class="rp-trade"><span class="rp-k">Tradeoffs on covered cases</span>
 <ul><li><b class="rp-t-p">${f(p)}</b> potential corrections · original wrong, AI right</li>
 <li><b class="rp-t-i">${f(i)}</b> new errors · original right, AI wrong</li>
@@ -46943,7 +46951,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'visual-system-163';
+  const expectedRelease = 'replay-interval-164';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

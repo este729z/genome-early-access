@@ -306,7 +306,7 @@ Enter the cost of overestimating and underestimating each unit, setup and per-pe
 
 ### GENOME AI Replay for ticket routing
 
-[**Open GENOME AI Replay**](https://este729z.github.io/genome-early-access/#mine-pilot) and choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets and replays eight later cases. The practice run stays separate from personal data.
+[**Open GENOME AI Replay**](https://este729z.github.io/genome-early-access/#mine-pilot) and choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets and replays eight later cases. The practice run stays separate from personal data. Read accuracy alongside coverage and the 95% interval. In this example the model gets six predictions right and sends two cases to review. Six correct predictions are too few to recommend a pilot.
 
 In **My workspace**, search for **AI Replay** or open **AI Studio**. Select your files and choose **Review test** beside a matching experiment. All detected tests are available here, including those outside the eight-item opportunity shortlist. Confirm the inputs before running one. Choose **File requirements** or **Try sample tickets** without clearing your selection.
 
