@@ -43,22 +43,21 @@ jobs:
              return [['questions.csv',history.join('\n')],['workshop.csv',articles.join('\n')]];
             }
             const inputs=archive();
-            p.on('pageerror',e=>console.log('Discovery error',e.message));await p.goto(base+'#mine');
+            p.on('pageerror',e=>console.log('Discovery error',e.message));await p.goto(base+'#mine-pilot');
             await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(v)})));
             await p.waitForTimeout(1500);
-            await p.evaluate(()=>location.hash='mine-explore');await snap();
-            for(const [name] of inputs){
-             const row=p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first();if((await row.getAttribute('aria-pressed'))!=='true')await row.click();
-            }
-            await p.click('[data-own="dxPilot"]');await snap();
-            
-            
+            await snap();
+            if(await p.locator('[data-own="useWorkspace:pilot"]').isVisible())await p.click('[data-own="useWorkspace:pilot"]');
+            await snap();
+            console.log('Direct entry',p.url(),(await p.locator('body').innerText()).slice(0,460));
             console.log('Studio',(await p.locator('#dxAiStudio').innerText()).slice(0,560));
             const out=p.locator('#srOutput');
             await p.click('[data-own="srRun:0"]');assert.match(await out.innerText(),/confirm/);
             await p.check('#srConsent');await p.click('[data-own="srRun:0"]');
             console.log('Summary',(await out.innerText()).slice(0,520));
             assert.match(await out.innerText(),/5 of 6/);
+            await p.click('.sr161-reasons summary');assert.match(await out.innerText(),/No words in common/);
+            await p.click('.sr161-row:first-child summary');assert.match(await out.innerText(),/pump, seal/);
             await p.click('[data-own="srExpected:0"]');assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/Old pump seal/);
             await p.keyboard.press('Escape');await snap();
             await p.click('[data-own="srFilter:miss"]');
@@ -67,9 +66,9 @@ jobs:
             await p.keyboard.press('Escape');await snap();
             await p.click('[data-own="srFilter:all"]');await p.click('[data-own="srPage:1"]');
             assert.equal(await out.locator('li.sr161-row').count(),2);
-            await p.setViewportSize({width:390,height:844});await snap();
+            await p.setViewportSize({width:390,height:844});await snap();await out.evaluate(n=>n.scrollIntoView({block:'start'}));await p.waitForTimeout(400);
             const wrap=out.locator('.sr161-wrap');
-            console.log('SHOT390test '+(await wrap.screenshot({type:'jpeg',quality:78})).toString('base64'));
+            console.log('SHOT390test '+(await p.screenshot({type:'jpeg',quality:78})).toString('base64'));
             assert(await wrap.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
             await p.uncheck('#srConsent');assert.equal(await out.innerText(),'');
             assert.deepEqual(errors,[]);

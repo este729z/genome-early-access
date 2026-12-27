@@ -8004,6 +8004,10 @@ html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m
 #srTrial .sr161-btn {max-width:100%;white-space:normal;overflow-wrap:anywhere}
 #srTrial .sr161-on,#srTrial .sr161-hit{color:white;background:#185cc2}
 #srTrial .sr161-q{text-decoration:underline;text-underline-offset:3px}
+#srTrial .sr161-bar,#srOutput {scroll-margin-top:6rem}
+#srTrial .sr161-row details {margin-top:.5rem}
+#srTrial .sr161-wrap details {background:transparent;color:inherit}
+#srTrial .sr161-wrap summary {cursor:pointer;font-size:.92rem;color:inherit}
 
 
 .fr154{--fr-bg:#fff;--fr-fg:#111;--fr-mut:#4a4f57;--fr-grid:#d5d8dd;--fr-a:#111;--fr-m:#0050c8;--fr-b:#b33a00;--fr-sel:#7a00b8;background:var(--fr-bg);color:var(--fr-fg);font:14px/1.4 system-ui,sans-serif;border:1px solid var(--fr-grid);border-radius:12px;padding:16px;max-width:760px;min-width:0;box-sizing:border-box}
@@ -32979,7 +32983,7 @@ function searchHistory(tables,clock,blocked){
   const words=searchTokens(get('article text'));
   if(!validId(id)||!Number.isFinite(start)||!(end>start)||words.length<3)
     return fail('Check the article IDs, text and version dates. Use complete UTC timestamps.');
-  const signature=words.join(' ');
+  const signature=' '+words.join(' ')+' ';
   const freq=new Map();
   for(const w of words)freq.set(w,(freq.get(w)||0)+1);
   const previous=versions.get(key(id))||[];
@@ -33003,7 +33007,7 @@ function searchHistory(tables,clock,blocked){
   if(new Set(eligible.map(d=>d.signature)).size!==eligible.length)return fail('Identical articles were in use at the same time. Reconcile duplicate copies before comparing ranks.');
   const padded=' '+sig+' ';
   if(eligible.some(d=>padded.includes(' '+searchTokens(d.id).join(' ')+' ')||
-   (' '+d.signature+' ').includes(padded)))return fail('A question names an available article ID or repeats article text verbatim. Check for answer clues and copied cases.');
+   d.signature.includes(padded)))return fail('A question names an available article ID or repeats article text verbatim. Check for answer clues and copied cases.');
   cases.push({question,at,expected,ref:r.ref});
  }
  if(cases.length<4)return fail('Include at least four independent reviewed questions.');
@@ -33045,9 +33049,15 @@ function replaySearch(trial){
   const {hits,simple}=rankHistoricalSearch(question,available);
   const options=hits.map(d=>d.id),pick=options[0]??null,base=simple?.id??null;
   const correct=pick===expected,baseOK=base===expected;
+  const reference=available.find(d=>d.id===expected);
+  const terms=[...new Set(searchTokens(question))];
+  const matches=d=>terms.filter(w=>d.freq.has(w));
+  const shared=matches(reference);
+  const gap=correct?null:!shared.length?'words':!pick?'tie':options.includes(expected)?'order':'outside';
   return {question,expected,pick,base,correct,options,rank:options.indexOf(expected)+1||null,
+   available:available.length,at,shared,gap,topWords:pick?matches(hits[0]):[],
    fixed:correct&&!baseOK,harmed:!correct&&baseOK,
-   questionRef:ref,expectedRef:available.find(d=>d.id===expected).ref,
+   questionRef:ref,expectedRef:reference.ref,
    baseRef:simple?.ref,refs:hits.map(d=>d.ref)};
  });
  const count=fn=>rows.filter(fn).length;
@@ -34875,14 +34885,30 @@ document.addEventListener('change',event=>{
  }
 });
 
+function searchFindings(rows){
+ const buckets=[
+  ['words','No words in common','Check terminology and abbreviations. Compare synonyms with semantic search on new questions.'],
+  ['tie','Tied at the top','Check overlapping guidance and add distinguishing terms where they help readers.'],
+  ['order','Verified article lower in the list','Test whether a short list is sufficient before building an assistant.'],
+  ['outside','Other ranking misses','Inspect competing articles and verify the review labels before tuning search.']
+ ].map(([key,title,next])=>({title,next,count:rows.filter(r=>r.gap===key).length})).filter(b=>b.count);
+ if(!buckets.length)return '';
+ return '<details class="sr161-reasons"><summary>Why were verified articles missed?</summary>'+
+  buckets.sort((a,b)=>b.count-a.count).map(b=>'<p><strong>'+b.title+' · '+b.count+'</strong><br>'+b.next+'</p>').join('')+
+  '<p>Look under Misses for the individual questions and matched words.</p></details>';
+}
 function searchScore(report,filter,page,esc){const r=report||{},rows=Array.isArray(r.rows)?r.rows:[],t=Number(r.total)||0,n=k=>Number(r[k])||0,p=k=>t?Math.round(n(k)/t*1000)/10+"%":"—",e=v=>esc(String(v==null?"—":v)),L={all:"All",miss:"Misses",fixed:"Gained",harmed:"Lost"},f=L[filter]?filter:"all",list=rows.map((row,i)=>({row:row||{},i})).filter(x=>f==="all"||(f==="miss"?!x.row.correct:!!x.row[f])),pages=Math.max(1,Math.ceil(list.length/4)),pg=Math.min(Math.max(0,Math.floor(Number(page))||0),pages-1),
  keep=n("correct")<=n("baseCorrect")||n("harmed")>=n("fixed"),b=(a,l,c,d)=>`<button type="button" class="sr161-btn ${c||""}" data-own="${a}"${d?" disabled":""}>${l}</button>`,
  kind=x=>x.correct?["ok","Correct top hit"]:x.expected==null?["muted","No reference label"]:x.pick==null?["muted","No clear hit"]:x.rank!=null?["near","Reference ranked "+e(x.rank)]:["err","Reference outside returned results"];
- const cards=[["Weighted top hit",p("correct"),n("correct")+" of "+t],["Word overlap top hit",p("baseCorrect"),n("baseCorrect")+" of "+t],["Weighted top 3",p("top3"),n("top3")+" of "+t],["Gained / lost",n("fixed")+" / "+n("harmed"),p("fixed")+" / "+p("harmed")],["No clear hit",p("abstained"),n("abstained")+" of "+t]].map(c=>`<div class="sr161-card"><span>${c[0]}</span><strong>${c[1]}</strong><small>${c[2]}</small></div>`).join("");
+ const cards=[["Weighted top hit",p("correct"),n("correct")+" of "+t],["Word overlap top hit",p("baseCorrect"),n("baseCorrect")+" of "+t],["Weighted top 3",p("top3"),n("top3")+" of "+t],["Gained / lost",n("fixed")+" / "+n("harmed"),p("fixed")+" / "+p("harmed")],["Weighted · no clear hit",p("abstained"),n("abstained")+" of "+t]].map(c=>`<div class="sr161-card"><span>${c[0]}</span><strong>${c[1]}</strong><small>${c[2]}</small></div>`).join("");
  const items=list.slice(pg*4,pg*4+4).map(({row:x,i})=>{const k=kind(x),o=(Array.isArray(x.options)?x.options:[]).slice(0,3);return `<li class="sr161-row sr161-${k[0]}"><div class="sr161-head">${b("srQuestion:"+i,e(x.question),"sr161-q")}<span class="sr161-tag">${k[1]}${x.fixed?" · Gained":""}${x.harmed?" · Lost":""}</span></div><dl><div><dt>Verified article</dt><dd>${x.expected==null?"—":b("srExpected:"+i,e(x.expected))}</dd></div>
 <div><dt>Weighted top 3</dt><dd>${o.length?o.map((a,j)=>b("srArticle:"+i+":"+j,(j+1)+". "+e(a),x.rank===j+1?"sr161-hit":"")).join(""):"None"}</dd></div>
-<div><dt>Word overlap</dt><dd>${x.base==null?"—":b("srBase:"+i,e(x.base))}</dd></div></dl></li>`}).join("");
- return `<section class="sr161-wrap" aria-label="Search replay comparison"><div><h2 class="sr161-h">Which search found the verified article?</h2><p class="sr161-decision sr161-${n("correct")===0&&n("baseCorrect")===0?"Neither search found a verified article first. Check the archive and wording with a subject expert.":keep?"keep":"switch"}"><strong>Decision:</strong> ${keep?"Weighted search did not win on first matches. Review misses before investing in an assistant.":"Weighted search found more verified articles first in this sample. Check lost matches and test fresh questions before changing search."}</p></div><div class="sr161-cards">${cards}</div><p class="sr161-note">Rates use all ${t} questions. Gained and lost count first matches compared with word overlap. A different article may also be useful. Word overlap had no clear hit for ${n("baseAbstained")} questions.</p>
+<div><dt>Word overlap</dt><dd>${x.base==null?"—":b("srBase:"+i,e(x.base))}</dd></div></dl>
+<details><summary>Compare the words matched</summary>
+<p>${e(new Date(x.at).toISOString().slice(0,19).replace("T"," "))} UTC · ${x.available} articles in scope</p>
+<p>Verified article · ${e(x.shared.join(", ")||"No words in common")}</p>
+<p>First weighted result · ${e(x.topWords.join(", ")||"No clear hit")}</p></details></li>`}).join("");
+ return `<section class="sr161-wrap" aria-label="Search replay comparison"><div><h2 class="sr161-h">Which search found the verified article?</h2><p class="sr161-decision sr161-${keep?"keep":"switch"}"><strong>Decision:</strong> ${n("correct")===0&&n("baseCorrect")===0?"Neither search found a verified article first. Check the archive and wording with a subject expert.":keep?"Weighted search did not improve first matches. Keep the simpler approach as your benchmark.":"Weighted search found more verified articles first in this sample. Check lost matches and test fresh questions before changing search."}</p></div><div class="sr161-cards">${cards}</div><p class="sr161-note">Rates use all ${t} questions. Gained and lost count first matches compared with word overlap. A different article may also be useful. Word overlap had no clear hit for ${n("baseAbstained")} ${n("baseAbstained")===1?"question":"questions"}.</p>${searchFindings(rows)}
 <div role="group" class="sr161-bar" aria-label="Filter">${Object.keys(L).map(x=>`<button type="button" class="sr161-btn${x===f?" sr161-on":""}" aria-pressed="${x===f}" data-own="srFilter:${x}">${L[x]}</button>`).join("")}</div>${items?`<ol class="sr161-rows">${items}</ol>`:`<p class="sr161-note">No questions match this filter.</p>`}
 <div role="group" class="sr161-bar sr161-pager" aria-label="Pages">${b("srPage:"+(pg-1),"Previous","",pg<1)}<span>Page ${pg+1} of ${pages} · ${list.length} questions</span>${b("srPage:"+(pg+1),"Next","",pg>=pages-1)}</div></section>`}
 function searchOffer(trial){
