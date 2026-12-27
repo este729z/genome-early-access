@@ -3235,6 +3235,27 @@ background:linear-gradient(90deg,var(--ga-bg,#15191d) 40%,#0000) left/28px 100% 
  .ga[data-ga-scope] .ga-head>.ga-tabs>button{flex:0 0 auto}
  .ga[data-ga-scope] .ga-head>.ga-tabs:last-child button{flex:1}
 }
+.ga-widget .ga-ring span[hidden]{display:none}
+.ga-widget .ga-inspect small{font-size:12px;color:var(--m);font-variant-numeric:tabular-nums}
+.ga-widget .ga-ring .ga-inspect b{font-size:clamp(12px,3.3cqi,18px);overflow-wrap:anywhere}
+.ga[data-ga-scope] .ga-grid>div>.ga-widget[data-widget="demo-mix"]{
+  margin-block:0;align-content:stretch;grid-template-rows:auto 1fr;align-items:center
+}
+.ga[data-ga-scope] [data-widget="demo-mix"] .ga-bars{gap:6px;align-self:center}
+.ga[data-ga-scope] [data-widget="demo-mix"] .ga-bars button{min-height:46px;row-gap:6px;font-size:13px}
+.ga[data-ga-scope] [data-widget="demo-mix"] .ga-bars b small{min-width:5.6ch;text-align:end;display:inline-block}
+.ga[data-ga-scope] [data-widget="demo-mix"] .ga-bars em{height:5px}
+.ga[data-ga-scope] [data-widget="demo-mix"] .ga-ring>span:not(.ga-inspect) b{font-size:clamp(18px,4.5cqi,28px);letter-spacing:-.02em;font-weight:650}
+@container (min-width:496px){
+  .ga[data-ga-scope] [data-widget="demo-mix"]:has(:is([data-plot=ring],[data-plot=pie]):not([hidden])){
+    grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:clamp(14px,3cqi,32px)
+  }
+}
+@container (max-width:495px){
+  .ga[data-ga-scope] .ga-grid>div>.ga-widget[data-widget="demo-mix"]{grid-template-rows:auto auto auto}
+  .ga[data-ga-scope] [data-widget="demo-mix"] .ga-ring{max-width:clamp(160px,55cqi,208px)}
+}
+
 .wo{--wo-fg:#1c2430;--wo-mu:#5b6676;--wo-bd:#d7dde5;--wo-bg:#fff;--wo-hv:#f3f6fa;--wo-trk:#e4e8ee;--wo-bar:#7d93b2;--wo-ov:#c2410c;--wo-fc:#2563eb;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--wo-fg);min-width:0;max-width:620px}
 html[data-theme=dark] .wo,body[data-theme=dark] .wo{--wo-fg:#e6ebf2;--wo-mu:#9aa6b6;--wo-bd:#2e3846;--wo-bg:#161c25;--wo-hv:#1e2632;--wo-trk:#2a3340;--wo-bar:#6f87a8;--wo-ov:#fb923c;--wo-fc:#60a5fa}
 .wo-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -7316,6 +7337,90 @@ body.mine #cxPage:focus-visible{outline:2px solid var(--strongLine);outline-offs
 }
 
 @media (max-width:540px){#spaceTools #spaceFind{justify-content:center}#spaceTools #spaceFind span{display:none}#spaceTools #spaceFind::after{content:"Search";font-size:var(--type-ui)}}
+
+.gx-more{display:none}
+
+@media (max-width:760px){
+  html.gx-ready{
+    --gx-bar:52px; --gx-tools:153px;
+    --gx-surface:var(--surface,Canvas);             
+    --gx-line:var(--line,color-mix(in srgb,currentColor 14%,transparent));
+    --gx-hover:color-mix(in srgb,currentColor 8%,transparent);
+    scroll-padding-top:calc(var(--gx-bar) + 8px);
+  }
+
+  /* Bar: DNA mark + page menu */
+  html.gx-ready body:not(.simple) .app>aside.gx-rail{
+    position:sticky; top:0; z-index:10;
+    display:flex; flex-wrap:wrap; align-items:center; column-gap:4px;
+    min-height:var(--gx-bar); height:auto; width:auto; margin:0; padding:0 10px;
+    background:var(--nav);color:var(--nav-ink);border:0; border-bottom:1px solid var(--gx-line);
+  }
+  html.gx-ready body:not(.simple) .gx-rail>a:first-child{flex:none; display:flex; align-items:center; gap:8px; height:var(--gx-bar); padding:0 6px 0 2px}
+  html.gx-ready body:not(.simple) .gx-rail>a:first-child img{width:28px; height:28px}
+  html.gx-ready body:not(.simple) .gx-rail>a:first-child span,
+  html.gx-ready body:not(.simple) .gnav-toggle-label{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+  html.gx-ready body:not(.simple) .gnav-toggle:has(.gnav-current:empty) .gnav-toggle-label{position:static; width:auto; height:auto; clip-path:none}
+  @media (min-width:480px){
+    html.gx-ready body:not(.simple) .gx-rail>a:first-child span{position:static; width:auto; height:auto; clip-path:none}
+  }
+  html.gx-ready body:not(.simple) .gnav-toggle{
+    flex:1 1 0; min-width:0; height:44px; margin:0 var(--gx-tools) 0 0;
+    display:flex; align-items:center; gap:10px; padding:0 10px;
+    border:0; border-radius:8px; background:transparent; box-shadow:none; color:inherit;
+    font-size:15px; font-weight:600; text-align:start;
+  }
+  html.gx-ready body:not(.simple) .gnav-toggle:hover,
+  html.gx-ready body:not(.simple) .gnav-toggle[aria-expanded="true"]{background:var(--gx-hover)}
+  html.gx-ready body:not(.simple) .gnav-current{min-width:0; margin:0; padding:0; border:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  html.gx-ready body:not(.simple) .gx-rail>#gnav,
+  html.gx-ready body:not(.simple) .gx-rail>.asidefoot{flex:0 0 100%}
+  html.gx-ready body:not(.simple) .gx-rail>#gnav{max-height:calc(100dvh - var(--gx-bar)); overflow-y:auto; overscroll-behavior:contain}
+  html.gx-ready body:not(.simple) .gx-rail:has(#gnavToggle[aria-expanded="false"])>.asidefoot{display:none}
+
+
+  html.gx-ready body:not(.simple):has(#spaceAsk[hidden]){--gx-tools:96px}
+  html.gx-ready body:not(.simple) .gx-rail #gnavCurrent{padding:0;border:0;max-width:none;font-weight:600}
+  html.gx-ready body:not(.simple) #workspaceBar{
+    position:fixed;inset:0 0 auto;z-index:11;
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;
+    grid-template-rows:var(--gx-bar);align-items:center;column-gap:4px;row-gap:0;
+    margin:0;padding:0 8px;width:auto;height:auto;min-height:0;
+    background:transparent;border:0;box-shadow:none;backdrop-filter:none;
+    pointer-events:none;
+  }
+  #workspaceBar #spaceTools{display:contents}
+  #workspaceBar :is(#spaceFind,#spaceAsk,.gx-more):not([hidden]){
+    grid-row:1;pointer-events:auto;height:44px;min-width:44px;margin:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    color:var(--nav-ink);background:transparent;border:0;box-shadow:none;padding:0;
+    border-radius:8px;
+  }
+  #workspaceBar #spaceTools #spaceFind:not([hidden]){grid-column:2;width:44px;background:transparent;color:var(--nav-ink);border:none;padding:0}
+  #workspaceBar #spaceFind :is(kbd,span),#workspaceBar #spaceFind::after{display:none}
+  #workspaceBar #spaceFind svg{display:block;width:19px;height:19px}
+  #workspaceBar #spaceTools #spaceAsk:not([hidden]){grid-column:3;font-size:0;gap:0;width:48px;background:transparent;color:#93efe0}
+  #workspaceBar #spaceAsk::after{content:attr(data-short);font-size:14px;font-weight:650}
+  #workspaceBar .gx-more{grid-column:4}
+  #workspaceBar .gx-more svg{fill:currentColor;stroke:none}
+  #workspaceBar .gx-more[aria-expanded=true]{background:#ffffff20}
+  #workspaceBar :is(#spaceFind,#spaceAsk,.gx-more):focus-visible{outline:2px solid #93efe0;outline-offset:-3px}
+  #workspaceBar:not(.gx-open) :is(#solutionsToggle,.switcher,#spaceConnect,#gnTheme){display:none}
+  #workspaceBar.gx-open{max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;pointer-events:none}
+  html.gx-ready body:not(.simple) #workspaceBar.gx-open{
+    background:linear-gradient(transparent var(--gx-bar),var(--surface) var(--gx-bar));
+    border-bottom:1px solid var(--line);padding-bottom:10px;box-shadow:0 12px 16px -14px #0006;
+  }
+  #workspaceBar.gx-open :is(.switcher,#solutionsToggle,#spaceConnect,#gnTheme){
+    grid-column:1/-1;pointer-events:auto;width:100%;min-height:44px;height:auto;margin-block:2px;
+    justify-content:flex-start;gap:8px;border-radius:8px;font-size:14px;
+  }
+  #workspaceBar.gx-open #gnTheme{padding:0 12px}
+  #workspaceBar.gx-open #gnTheme::after{content:attr(aria-label)}
+  #workspaceBar.gx-open .switcher a{display:flex;align-items:center;justify-content:center}
+  #workspaceBar.gx-open #solutionsToggle{padding:0 12px}
+  #workspaceBar.gx-open #spaceConnect{display:flex;align-items:center;padding:0 12px}
+}
 .mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
 .mine #cxHome{display:contents}
 /* The shell owns navigation. A document can grow inside the selected view. */
@@ -10918,14 +11023,14 @@ if(typeof module!=='undefined'&&module.exports)module.exports={cxMethod,cxListin
 const GenomeCharts=(()=>{
  const colors=['#46e1bf','#75b7ff','#c1a0ff','#ffbd71','#f489a3','#a8dc78','#77d3df','#acb9c6'];
  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function ring(parts,label,unit,format){
+ function ring(parts,label,unit,format,share){
   const sum=parts.reduce((n,x)=>n+x.value,0);
   let start=0;
   const arcs=parts.map((part,i)=>{
    const length=sum?100*part.value/sum:0,offset=start;start+=length;
-   return length?'<circle '+(format?'data-mark="'+i+'" ':'')+'pathLength="100" cx="70" cy="70" r="57" stroke="'+colors[i%8]+'" stroke-dasharray="'+Math.max(length*.94,length-.7)+' 100" stroke-dashoffset="'+(-offset)+'">'+(format?'<title>'+esc(part.name+' · '+format(part.value))+'</title>':'')+'</circle>':'';
+   return length?'<circle '+(format?'data-mark="'+i+'" '+(share?'data-amount="'+esc(format(part.value))+'" data-share="'+esc(share(part.value))+'" ':''):'')+'pathLength="100" cx="70" cy="70" r="57" stroke="'+colors[i%8]+'" stroke-dasharray="'+Math.max(length*.94,length-.7)+' 100" stroke-dashoffset="'+(-offset)+'">'+(format?'<title>'+esc(part.name+' · '+format(part.value))+'</title>':'')+'</circle>':'';
   }).join('');
-  return '<div class="ga-ring"><svg viewBox="0 0 140 140" aria-hidden="true"><g transform="rotate(-90 70 70)" fill="none" stroke-width="15"><circle cx="70" cy="70" r="57" stroke="#244650"/>'+arcs+'</g></svg><span><b>'+esc(label)+'</b>'+esc(unit)+'</span></div>';
+  return '<div class="ga-ring"><svg viewBox="0 0 140 140" aria-hidden="true"><g transform="rotate(-90 70 70)" fill="none" stroke-width="15"><circle cx="70" cy="70" r="57" stroke="#244650"/>'+arcs+'</g></svg><span><b>'+esc(label)+'</b>'+esc(unit)+'</span>'+(share?'<span class="ga-inspect" aria-hidden="true" hidden><b></b><small></small></span>':'')+'</div>';
  }
  function bars(parts,format,action,detail,total){
   const max=total||Math.max(1,...parts.map(x=>x.value));
@@ -10976,7 +11081,7 @@ const GenomeCharts=(()=>{
    return '<path data-mark="'+i+'" fill="'+colors[i%8]+'" d="'+path+'"><title>'+esc(p.name+' · '+format(p.value)+' · '+(100*p.value/sum).toFixed(1)+'%')+'</title></path>';
   }).join('');
   const pie='<svg aria-hidden="true" viewBox="0 0 200 200">'+slices+'</svg>';
-  const donut=ring(parts,label,unit,format);
+  const donut=ring(parts,label,unit,format,validTotal?share:null);
   const max=Math.max(...parts.map(p=>p.value));
   const tiles='<div class="ga-tiles">'+parts.map((p,i)=>'<button type="button" data-mark="'+i+'" style="--intensity:'+(0.09+0.74*Math.sqrt(p.value/max)).toFixed(3)+'"><span>'+esc(p.name)+'</span><strong>'+esc(format(p.value))+'</strong></button>').join('')+'</div>';
   const views=[['ring','Donut',donut],['pie','Pie',pie],['bars','Bars',''],['tiles','Heatmap',tiles]];
@@ -10995,6 +11100,16 @@ const GenomeCharts=(()=>{
   for(const panel of grid===box?[box]:grid.querySelectorAll('.ga-widget')){
    const legend=panel.querySelectorAll('.ga-bars button');
    for(const item of panel.querySelectorAll('[data-linked]'))item.removeAttribute('data-linked');
+   const center=panel.querySelector('.ga-inspect');
+   if(center){
+    const arc=on&&legend[index]&&Array.from(panel.querySelectorAll('.ga-ring [data-share]')).find(node=>node.dataset.mark===index);
+    center.hidden=!arc;
+    center.previousElementSibling.hidden=!!arc;
+    if(arc){
+     center.querySelector('b').textContent=arc.dataset.amount;
+     center.querySelector('small').textContent=arc.dataset.share;
+    }
+   }
    if(!on||!legend[index])continue;
    legend[index].setAttribute('data-linked','');
    for(const mark of panel.querySelectorAll('[data-mark]'))if(mark.dataset.mark===index)mark.setAttribute('data-linked','');
@@ -45372,6 +45487,78 @@ function openGenomeSettings(){var D=document,R=D.documentElement,d=D.getElementB
 restoreGenomeSettings();
 
 
+;(() => {
+  const header = document.querySelector('.workspace > header');
+  const toggle = document.getElementById('gnavToggle');
+  const rail = toggle?.closest('aside');
+  if (!header || !rail || !window.matchMedia || header.querySelector('.gx-more')) return;
+
+  const mq = matchMedia('(max-width: 760px)');
+  const root = document.documentElement;
+  const find = document.getElementById('spaceFind');
+  const ask = document.getElementById('spaceAsk');
+  const solutions = document.getElementById('solutionsToggle');
+  const solMenu = () => document.getElementById('solutionMenu');
+
+  rail.classList.add('gx-rail');
+  header.id = 'workspaceBar';
+  if (find && !find.hasAttribute('aria-label')) find.setAttribute('aria-label', 'Search');
+  if (ask) {
+    ask.setAttribute('aria-label', ask.getAttribute('aria-label') || ask.textContent.trim() || 'Ask GENOME');
+    ask.dataset.short = 'Ask';
+  }
+
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'gx-more';
+  more.title = 'More workspace tools';
+  more.setAttribute('aria-label', 'More workspace tools');
+  more.setAttribute('aria-expanded', 'false');
+  more.setAttribute('aria-controls', 'solutionsToggle spaceConnect gnTheme');
+  more.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></svg>';
+  header.append(more);
+
+  const isOpen = () => header.classList.contains('gx-open');
+  const inScope = (el) => el && (header.contains(el) || solMenu()?.contains(el));
+  const panelItems = () => [...header.querySelectorAll('a[href],button,input,select,[tabindex]:not([tabindex="-1"])')]
+    .filter((el) => ![more, find, ask].includes(el) && el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+
+  function setOpen(open, focus = false) {
+    if (open === isOpen()) return;
+    if (open && toggle.getAttribute('aria-expanded') === 'true') toggle.click(); // reuse existing menu logic
+    header.classList.toggle('gx-open', open);
+    more.setAttribute('aria-expanded', String(open));
+    if (focus) (open ? panelItems()[0] : more)?.focus();
+  }
+
+  more.addEventListener('click', (e) => setOpen(!isOpen(), !isOpen() && e.detail === 0));
+  toggle.addEventListener('click', () => setOpen(false));
+
+  header.addEventListener('click', (e) => {
+    if (isOpen() && e.target.closest('a[href], #spaceFind, #spaceAsk')) setOpen(false);
+  });
+  header.addEventListener('focusout', (e) => {
+    if (isOpen() && e.relatedTarget && !inScope(e.relatedTarget)) setOpen(false);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (isOpen() && !inScope(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !isOpen()) return;
+    if (e.defaultPrevented || solutions?.getAttribute('aria-expanded') === 'true') return; // let Solutions close first
+    setOpen(false, header.contains(document.activeElement));
+  });
+  window.addEventListener('hashchange', () => setOpen(false));
+
+  const reset = () => {
+    if (isOpen()) setOpen(false);
+    if (document.activeElement===more && !mq.matches) solutions?.focus();
+  };
+  if (mq.addEventListener) mq.addEventListener('change', reset);
+  else mq.addListener?.(reset);
+  root.classList.add('gx-ready');
+})();
+
 // The three snapshot columns use the same TB units as History.
 const growthPeriods = { all: [0, 2], first: [0, 1], last: [1, 2] };
 
@@ -48103,7 +48290,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'term-navigation-168';
+  const expectedRelease = 'workspace-navigation-169';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
