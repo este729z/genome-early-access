@@ -5359,6 +5359,47 @@ body.mine main :is(section,details,input,select,#myHeading,#work,#dxHeading){scr
 @media(forced-colors:active){#gnav .gnav-link[aria-current=page]{outline:2px solid Highlight}}
 
 @media(min-width:901px){body.mine #gnav .gnav-link{padding-block:.42rem}body.mine .app>aside{overflow-y:auto}}
+
+#gnTheme{--gn-teal:#0f766e;display:inline-flex;align-items:center;justify-content:center;flex:none;inline-size:2.25rem;block-size:2.25rem;padding:0;margin-inline-start:auto;border:1px solid currentColor;border-radius:999px;background:transparent;color:var(--gn-teal);cursor:pointer;transition:background-color .15s,color .15s}
+#gnTheme[data-theme=dark]{--gn-teal:#2dd4bf}
+#gnTheme svg{inline-size:1.25rem;block-size:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gnTheme .gn-sun,#gnTheme[data-theme=dark] .gn-moon{display:none}
+#gnTheme[data-theme=dark] .gn-sun{display:inline}
+#gnTheme:hover{background:color-mix(in srgb,var(--gn-teal) 14%,transparent)}
+#gnTheme:focus{outline:none}
+#gnTheme:focus-visible{outline:2px solid var(--gn-teal);outline-offset:2px}
+@media (max-width:480px){#gnTheme{inline-size:2.75rem;block-size:2.75rem}#gnTheme svg{inline-size:1.375rem;block-size:1.375rem}}
+@media (prefers-reduced-motion:reduce){#gnTheme{transition:none}}
+@media (forced-colors:active){#gnTheme{color:ButtonText;background:ButtonFace;border-color:ButtonText}#gnTheme:hover{color:HighlightText;background:Highlight;border-color:Highlight}#gnTheme:focus-visible{outline:2px solid Highlight}}
+.simple #gnTheme{color:#97f5df}
+@media(max-width:700px){
+ body:not(.simple) .workspace>header .switcher{flex:1 1 auto;min-width:0;width:auto}
+ body:not(.simple) .workspace>header .switcher a{padding-inline:3px;font-size:clamp(10px,3.25vw,13px)}
+ body:not(.simple) #spaceTools{order:3}
+ body:not(.simple) #gnTheme{margin-inline-start:0}
+}
+html[data-theme=light]{color-scheme:light}
+html[data-theme=dark],html[data-theme=dark] body{
+ color-scheme:dark;--ink:#e5f4f5;--paper:#0b1b23;--muted:#b2cbd0;--surface:#142d37;--line:#36515c;
+ --teal:#65e1c9;--cobalt:#9fcaff;--indigo:#c1bcff;--amber:#ffc16d;--focus:#75e5d1;--warn:#ffae85;
+}
+html[data-theme=dark] body:not(.simple) .workspace>header,
+html[data-theme=dark] :is(.path,dialog,.skip,.mine details,.mine input[type=search],.minebar button,.switcher a[aria-current],#spacePalette,#spaceTools #spaceAsk,#spaceDismiss){
+ background:var(--surface);color:var(--ink);border-color:var(--line)
+}
+html[data-theme=dark] :is(.intro h1,.mine h1,.path h2,.path strong,.minehead h1,.hero h1,#railSize){color:var(--ink)}
+html[data-theme=dark] :is(.quiet,.intro p,.path p,.mine small,.fileline small,#spaceFind kbd){color:var(--muted)}
+html[data-theme=dark] :is(.switcher,.stat:hover,.row:hover,.barlist button:hover,.secondary:hover,.close:hover,#spaceTools #spaceFind,#railSize:hover,.switcher a:hover){color:var(--ink);background:#203f4a;border-color:var(--line)}
+html[data-theme=dark] :is(.switcher a[aria-current],.minebar button[aria-pressed=true]){color:#8df1df;background:#104942}
+html[data-theme=dark] #browse{--dx-border:#38545f;--dx-muted:#b4ccd2;--dx-dark:#e2f2f3;--dx-tint:#153e42;--dx-accent:#7be4d4}
+html[data-theme=dark] #browse :is(.dx-jump,.dx-box,.dx-tools,#order,#dxFlat,#dxToggle,.dx-side,.dx-empty,.dx-rail .dx-excerpt,.dx-rail .snippet,.dx-bars .dx-tile,[data-atlas-toggle],.dx-tools #dxAsk){background:var(--surface);border-color:var(--line);color:var(--ink)}
+html[data-theme=dark] #browse :is(.dx-line:hover,.dx-line[aria-current],.dx-line[aria-selected=true]){background:#1c454c;color:var(--ink)}
+html[data-theme=dark] #sentinelWorkspace{--accent-dark:#8fe4d6;--light-teal:#17423f;--red:#ffac98;--red-bg:#482c2a;--amber:#ffdb93;--amber-bg:#49351d;--green:#9de0c7;--green-bg:#133f37}
+html[data-theme=dark] #sentinelWorkspace :is(.sn-box,.sn-ghost,.sn-chip,.sn-metric,.mini-source,.finding-card .why,.sn-prompt,.sn-ask-form,.sn-message,.question-evidence button,.sn-node,.sn-chart,table,th,tr:hover td,.sn-input-control){background:var(--surface);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] #sentinelWorkspace :is(.sn-ghost,.sn-chip,.sn-prompt,.sn-node):hover{background:var(--light-teal)}
+html[data-theme=dark] .path b{color:var(--teal)}
+html[data-theme=dark] #gnTheme{color:#8af2da}
+@media(max-width:480px){.simple .workspace>header{column-gap:5px}.simple .workspace>header .download{padding-inline:5px}.simple .wordmark{font-size:13px;gap:5px}}
 .mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
 .mine #cxHome{display:contents}
 /* The shell owns navigation. A document can grow inside the selected view. */
@@ -34681,6 +34722,43 @@ function initWorkspaceTools(){
  });
 }
 
+(()=>{
+if(typeof document==='undefined')return;const K='genome.theme',d=document,r=d.documentElement,h=d.querySelector('.workspace>header');
+if(!h||d.getElementById('gnTheme'))return;
+const NS='http://www.w3.org/2000/svg',ok=v=>v==='light'||v==='dark';
+let mem=null,t;
+const get=()=>{if(mem)return mem;try{const v=localStorage.getItem(K);if(ok(v))return v}catch(e){}return mem};
+const save=v=>{mem=v;try{localStorage.setItem(K,v)}catch(e){}};
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+const sys=()=>mq&&mq.matches?'dark':'light';
+const el=(n,a,p)=>{const e=d.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const b=d.createElement('button');b.id='gnTheme';b.type='button';
+const s=el('svg',{viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false'},b);
+const sun=el('g',{class:'gn-sun'},s);
+el('circle',{cx:'12',cy:'12',r:'4'},sun);
+el('path',{d:'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41'},sun);
+el('path',{d:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'},el('g',{class:'gn-moon'},s));
+
+// Preserve the original media rules so the manual choice also controls
+// components that previously listened only to the device color scheme.
+const darkRules=[];
+for(const sheet of d.styleSheets){
+ if(sheet.ownerNode?.tagName!=='STYLE')continue;
+ for(const rule of sheet.cssRules){
+  if(rule.media&&/^\(prefers-color-scheme:\s*dark\)$/.test(rule.media.mediaText))darkRules.push(rule.media);
+ }
+}
+function matchPanels(v){
+ for(const media of darkRules)media.mediaText=v==='dark'?'all':'not all';
+}
+const apply=v=>{matchPanels(v);t=v;r.dataset.theme=v;b.dataset.theme=v;const l=v==='dark'?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',l);b.title=l};
+apply(get()||sys());
+b.addEventListener('click',()=>{const v=t==='dark'?'light':'dark';save(v);apply(v)});
+if(mq){const f=e=>{if(!get())apply(e.matches?'dark':'light')};mq.addEventListener?mq.addEventListener('change',f):mq.addListener(f)}
+window.addEventListener('storage',e=>{if(e.key===K&&ok(e.newValue)){mem=e.newValue;apply(e.newValue)}});
+h.appendChild(b);
+})();
+
 // The three snapshot columns use the same TB units as History.
 const growthPeriods = { all: [0, 2], first: [0, 1], last: [1, 2] };
 
@@ -37097,7 +37175,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-decision-intervals-1';
+  const expectedRelease = 'workspace-theme-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
