@@ -42,28 +42,16 @@ jobs:
              for(const name of chosen)await p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first().click();
              if(!await p.locator('#dxSelection .dx-study:visible').count())await p.click('[data-own=dxStudy]');await snap();
             }
-            const sets=[{"Dispatch.csv":"Case ID,Stage,Timestamp\nJob-0,Emergency,2023-01-01T12:00:00Z\nJob-0,Dispatch,2023-01-01T12:01:00Z\nJob-0,Audit,2023-01-01T12:02:00Z\nJob-1,Routine,2023-01-02T12:00:00Z\nJob-1,Dispatch,2023-01-02T12:01:00Z\nJob-1,Review,2023-01-02T12:02:00Z\nJob-2,Routine,2023-01-03T12:00:00Z\nJob-2,Dispatch,2023-01-03T12:01:00Z\nJob-2,Review,2023-01-03T12:02:00Z\nJob-3,Emergency,2023-01-04T12:00:00Z\nJob-3,Dispatch,2023-01-04T12:01:00Z\nJob-3,Repair,2023-01-04T12:02:00Z\nJob-4,Routine,2023-01-05T12:00:00Z\nJob-4,Dispatch,2023-01-05T12:01:00Z\nJob-4,Review,2023-01-05T12:02:00Z\nJob-5,Routine,2023-01-06T12:00:00Z\nJob-5,Dispatch,2023-01-06T12:01:00Z\nJob-5,Review,2023-01-06T12:02:00Z\nJob-6,Emergency,2023-01-07T12:00:00Z\nJob-6,Dispatch,2023-01-07T12:01:00Z\nJob-6,Repair,2023-01-07T12:02:00Z\nJob-7,Routine,2023-01-08T12:00:00Z\nJob-7,Dispatch,2023-01-08T12:01:00Z\nJob-7,Review,2023-01-08T12:02:00Z\nJob-8,Routine,2023-01-09T12:00:00Z\nJob-8,Dispatch,2023-01-09T12:01:00Z\nJob-8,Review,2023-01-09T12:02:00Z\nJob-9,Emergency,2023-01-10T12:00:00Z\nJob-9,Dispatch,2023-01-10T12:01:00Z\nJob-9,Repair,2023-01-10T12:02:00Z\nJob-10,Routine,2023-01-11T12:00:00Z\nJob-10,Dispatch,2023-01-11T12:01:00Z\nJob-10,Review,2023-01-11T12:02:00Z\nJob-11,Routine,2023-01-12T12:00:00Z\nJob-11,Dispatch,2023-01-12T12:01:00Z\nJob-11,Review,2023-01-12T12:02:00Z\nJob-12,Emergency,2023-01-13T12:00:00Z\nJob-12,Dispatch,2023-01-13T12:01:00Z\nJob-12,Repair,2023-01-13T12:02:00Z\nJob-13,Routine,2023-01-14T12:00:00Z\nJob-13,Dispatch,2023-01-14T12:01:00Z\nJob-13,Review,2023-01-14T12:02:00Z\nJob-14,Routine,2023-01-15T12:00:00Z\nJob-14,Dispatch,2023-01-15T12:01:00Z\nJob-14,Review,2023-01-15T12:02:00Z\nJob-15,Emergency,2023-01-16T12:00:00Z\nJob-15,Dispatch,2023-01-16T12:01:00Z\nJob-15,Repair,2023-01-16T12:02:00Z\nJob-16,Routine,2023-01-17T12:00:00Z\nJob-16,Dispatch,2023-01-17T12:01:00Z\nJob-16,Review,2023-01-17T12:02:00Z\nJob-17,Routine,2023-01-18T12:00:00Z\nJob-17,Dispatch,2023-01-18T12:01:00Z\nJob-17,Review,2023-01-18T12:02:00Z\nJob-18,Emergency,2023-01-19T12:00:00Z\nJob-18,Dispatch,2023-01-19T12:01:00Z\nJob-18,Repair,2023-01-19T12:02:00Z\nJob-19,Routine,2023-01-20T12:00:00Z\nJob-19,Dispatch,2023-01-20T12:01:00Z\nJob-19,Review,2023-01-20T12:02:00Z\nJob-20,Routine,2023-01-21T12:00:00Z\nJob-20,Dispatch,2023-01-21T12:01:00Z\nJob-20,Review,2023-01-21T12:02:00Z\nJob-21,Emergency,2023-01-22T12:00:00Z\nJob-21,Dispatch,2023-01-22T12:01:00Z\nJob-21,Repair,2023-01-22T12:02:00Z\nJob-22,Routine,2023-01-23T12:00:00Z\nJob-22,Dispatch,2023-01-23T12:01:00Z\nJob-22,Review,2023-01-23T12:02:00Z\nJob-23,Routine,2023-01-24T12:00:00Z\nJob-23,Dispatch,2023-01-24T12:01:00Z\nJob-23,Review,2023-01-24T12:02:00Z\nJob-24,Emergency,2023-01-25T12:00:00Z\nJob-24,Dispatch,2023-01-25T12:01:00Z\nJob-24,Repair,2023-01-25T12:02:00Z\nJob-25,Routine,2023-01-26T12:00:00Z\nJob-25,Dispatch,2023-01-26T12:01:00Z\nJob-25,Review,2023-01-26T12:02:00Z\nJob-26,Routine,2023-01-27T12:00:00Z\nJob-26,Dispatch,2023-01-27T12:01:00Z\nJob-26,Review,2023-01-27T12:02:00Z\nJob-27,Emergency,2023-01-28T12:00:00Z\nJob-27,Dispatch,2023-01-28T12:01:00Z\nJob-27,Review,2023-01-28T12:02:00Z\nJob-28,Routine,2023-01-29T12:00:00Z\nJob-28,Dispatch,2023-01-29T12:01:00Z\nJob-28,Review,2023-01-29T12:02:00Z\nJob-29,Routine,2023-01-30T12:00:00Z\nJob-29,Dispatch,2023-01-30T12:01:00Z\nJob-29,Review,2023-01-30T12:02:00Z\nJob-30,Emergency,2023-01-31T12:00:00Z\nJob-30,Dispatch,2023-01-31T12:01:00Z\nJob-30,Repair,2023-01-31T12:02:00Z\nJob-31,Routine,2023-02-01T12:00:00Z\nJob-31,Dispatch,2023-02-01T12:01:00Z\nJob-31,Review,2023-02-01T12:02:00Z\nJob-32,Routine,2023-02-02T12:00:00Z\nJob-32,Dispatch,2023-02-02T12:01:00Z\nJob-32,Repair,2023-02-02T12:02:00Z\nJob-33,Emergency,2023-02-03T12:00:00Z\nJob-33,Dispatch,2023-02-03T12:01:00Z\nJob-33,Repair,2023-02-03T12:02:00Z\nJob-34,Routine,2023-02-04T12:00:00Z\nJob-34,Dispatch,2023-02-04T12:01:00Z\nJob-34,Repair,2023-02-04T12:02:00Z\nJob-35,Routine,2023-02-05T12:00:00Z\nJob-35,Dispatch,2023-02-05T12:01:00Z\nSingle,Intake,2023-01-04T00:00:00Z"}];
-            async function pick201(n,label){
-             if(n)await p.reload();
-             const files=sets[n];await selectFiles(files,Object.keys(files));
-             const studio=p.locator('#dxAiStudio');if(!await studio.evaluate(el=>el.open))await studio.locator('summary').first().click();
-             await p.locator('[data-own^="oppPick:"]').filter({hasText:label}).first().click();
-            }
-            async function evidence201(sel,re){
-             await p.click(sel);await snap();assert.match((await p.locator('mark:visible').allTextContents()).join(''),re);
-            }
             
-            await pick201(0,'Predict the next handoff');await p.check('#wrConsent');await p.click('[data-own="wrRun:0"]');
-            const earlier=p.locator('#wrCases .wr-prior').first();
-            await earlier.locator('summary').first().click();
-            const opening=earlier.locator('section').first();
-            assert.match(await opening.innerText(),/Repair · 7 of 8/);assert.match(await opening.innerText(),/Audit · 1 of 8/);
-            assert.match(await earlier.locator('section').last().innerText(),/Review · 16 of 24/);
-            await opening.locator('summary').filter({hasText:'Audit'}).click();
-            await opening.scrollIntoViewIfNeeded();await photo('earlier');
-            assert.equal(await opening.locator('[data-own^="wrEarlier:0:"]').count(),3);
-            assert.equal(await earlier.locator('[data-own^="wrEarlier:24:"]').count(),0);
-            await evidence201('[data-own="wrEarlier:0:2"]:visible',/Job-0,Audit/);
-            assert.deepEqual(errors,[]);
+            const files={'Baseline.txt':'Approved revision for the annual energy budget.'.padEnd(55,' '),'Checklist.txt':'Read Baseline.txt for the energy totals.'.padEnd(50,' '),'BudgetNotes.txt':'Use Baseline.txt before signing the energy report.'.padEnd(62,' ')};
+            await selectFiles(files,Object.keys(files));await p.click('#preflight > summary');await p.click('[data-own="destTarget:linux"]');await p.fill('#waveForm input','0.000000070');await p.click('#waveForm button');
+            await snap();console.log('copy', (await p.locator('#waveResult').innerText()).slice(0,530));
+            const v=p.locator('#cutPanel .cut-volume');
+            assert.match(await v.innerText(),/55 bytes/);
+            await p.locator('#cutPanel .cut-bar').last().click();assert.match(await v.innerText(),/0 bytes/);
+            await v.locator('button').click();assert.match(await v.innerText(),/after wave 1 · 55 bytes/);
+            await v.scrollIntoViewIfNeeded();await photo('volume');
+            await p.locator('[data-own^="waveCutEvidence:"]').first().click();await snap();
+            assert.match((await p.locator('mark:visible').allTextContents()).join(''),/Baseline.txt/);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
