@@ -33578,8 +33578,11 @@ if(typeof module!=='undefined'&&module.exports)module.exports.fitCopyWindows=fit
 
 // One complete copy window per eligible calendar day, in existing wave order.
 // UTC day numbers keep the schedule independent of DST and the viewer's zone.
-function copyCalendar(count,start,finish,pattern,blocked){
- if(!start&&!finish&&!blocked&&pattern==='daily')return null;
+function copyCalendar(count,start,finish,pattern,blocked,reserve){
+ const detailed=reserve!==undefined;
+ if(detailed&&!/^\d{1,4}$/.test(reserve)||Number(reserve)>1500)return {error:"Reserve 0 to 1,500 whole days for verification and recovery."};
+ const extra=Number(reserve||0);
+ if(!start&&!finish&&!blocked&&!extra&&pattern==='daily')return null;
  const day=s=>{
   if(!/^[1-9]\d{3}-\d\d-\d\d$/.test(s))return null;
   const t=Date.parse(s+'T00:00:00Z');
@@ -33597,17 +33600,36 @@ function copyCalendar(count,start,finish,pattern,blocked){
   skip.add(n);
   if(skip.size>100)return {error:'Enter up to 100 unavailable dates.'};
  }
- const dates=[],end=day('9999-12-31');
- let missed=0,closed=0,firstLate=null;
- for(let d=from;dates.length<count;d++){
-  if(d>end)return {error:'This schedule extends beyond the supported calendar.'};
+ const dates=[],reserved=[],end=day('9999-12-31');
+ const eligible=d=>{
   const weekDay=new Date(d*86400000).getUTCDay(),weekend=weekDay===0||weekDay===6;
-  if(pattern==='weekday'&&weekend||pattern==='weekend'&&!weekend)continue;
+  return pattern==='daily'||(pattern==='weekday'?!weekend:weekend);
+ };
+ let closed=0;
+ for(let d=from;dates.length+reserved.length<count+extra;d++){
+  if(d>end)return {error:'This schedule extends beyond the supported calendar.'};
+  if(!eligible(d))continue;
   if(skip.has(d)){closed++;continue}
-  if(due!==null&&d>due){missed++;firstLate??=dates.length+1}
-  dates.push(date(d));
+  (dates.length<count?dates:reserved).push(date(d));
  }
- return {dates,closed,missed,firstLate,last:dates.at(-1),finish};
+ const result={dates,closed,missed:0,firstLate:null,last:dates.at(-1),finish};
+ let latest=null,slots=null,margin=null;
+ if(due!==null){
+  const span=due-from+1;
+  slots=Math.floor(span/7)*(pattern==='daily'?7:pattern==='weekday'?5:2);
+  for(let d=due-span%7+1;d<=due;d++)if(eligible(d))slots++;
+  for(const d of skip)if(d<=due&&eligible(d))slots--;
+  margin=slots-count-extra;
+  result.missed=Math.min(count,Math.max(0,-margin));
+  if(result.missed)result.firstLate=count-result.missed+1;
+  else if(detailed){
+   let required=count+extra;
+   for(let d=due;d>=from;d--){
+    if(eligible(d)&&!skip.has(d)&&--required===0){latest=date(d);break}
+   }
+  }
+ }
+ return detailed?{...result,reserved,slots,margin,latest,ready:reserved.at(-1)||result.last}:result;
 }
 if(typeof module!=='undefined'&&module.exports)module.exports.copyCalendar=copyCalendar;
 
@@ -33687,10 +33709,11 @@ function forecastControls(){
  '<label>Minutes per window <input required name="minutes" inputmode="numeric" placeholder="1–1440"></label> '+
  '<label>Setup per file (ms) <input required name="overhead" inputmode="numeric" value="0"></label> '+
  '<details class="wt-calendar"><summary>Check a cutover date (optional)</summary>'+
- '<p>Allow one copy window per available day. Leave time for verification and recovery after the final copy.</p>'+
+ '<p>Allow one copy window per available day. Reserve whole eligible days after copying for verification and recovery.</p>'+
  '<label>First available date <input name="firstDay" type="date"></label>'+
- '<label>Copy by (inclusive) <input name="finishDay" type="date"></label>'+
+ '<label>Cutover deadline (inclusive) <input name="finishDay" type="date"></label>'+
  '<label>Available days <select name="pattern"><option value="daily">Every day</option><option value="weekday">Monday to Friday</option><option value="weekend">Weekends only</option></select></label>'+
+ '<label>Days to reserve after copying <input name="reserveDays" inputmode="numeric" maxlength="4" value="0"></label>'+
  '<label>Unavailable dates <input name="blockedDates" placeholder="YYYY-MM-DD, YYYY-MM-DD" maxlength="1200" autocomplete="off"></label></details>'+
  '<button type="submit">Estimate time</button></form>'+
  '<div id="forecastResult" tabindex="-1" aria-live="polite"></div>';
@@ -33714,17 +33737,24 @@ function copyWindowOption(fit,files,minutes,esc){
 }
 function copyCalendarView(schedule,plan,proposal){
  if(!schedule)return '';
- const {dates,missed,closed,last,firstLate,finish}=schedule;
+ const {dates,missed,closed,last,firstLate,finish,reserved=[],ready,margin,latest}=schedule;
+ const late=firstLate?plan.waves.slice(firstLate-1):[];
+ const affected=late.reduce((n,w)=>n+w.ids.length,0);
+ const bytes=late.reduce((n,w)=>n+BigInt(w.bytes),0n);
+ const days=n=>n+(n===1?' day':' days');
  const held=plan.excluded.reduce((n,g)=>n+g.ids.length,0);
  const windowLink=i=>proposal?'Window '+i:button('forecastWindow:'+i,'Window '+i,'link');
- const outcome=!finish?'Last copy window · '+last:missed?missed+' '+(missed===1?'window finishes':'windows finish')+' after '+finish:'Scheduled copies fit by '+finish;
+ const outcome=!finish?'Last copy window · '+last:missed?days(-margin)+' short for cutover by '+finish:
+  reserved.length?'Copies and reserved days fit by '+finish:'Scheduled copies fit by '+finish;
  return '<section class="wt-plan wt-dates"><h3>'+(proposal?'Proposed schedule · ':'')+outcome+'</h3>'+
   '<p>'+dates.length+' copy '+(dates.length===1?'day':'days')+' · '+dates[0]+' to '+last+
-  (closed?' · '+closed+' unavailable '+(closed===1?'day':'days')+' skipped':'')+'</p>'+
-  (firstLate?'<p class="wt-bad">First late copy · '+windowLink(firstLate)+' on '+dates[firstLate-1]+'. Allow more days or review the window limits.</p>':'')+
+  (closed?' · '+days(closed)+' skipped':'')+'</p>'+
+  (reserved.length?'<p>Verification and recovery · '+days(reserved.length)+' reserved from '+reserved[0]+' through '+ready+'</p>':'')+
+  (latest?'<p><strong>Latest start · '+latest+'</strong> · '+days(margin)+' to spare on the current schedule.</p>':'')+
+  (firstLate?'<p class="wt-bad">'+affected+' '+(affected===1?'file':'files')+' · '+bytes.toLocaleString('en-US')+' logical bytes outside the available copy days. First affected · '+windowLink(firstLate)+' on '+dates[firstLate-1]+'. With this schedule, allow through '+ready+'.</p>':'')+
   (held?'<p class="wt-bad">'+held+' held '+(held===1?'file is':'files are')+' outside this schedule.</p>':'')+
-  '<details><summary>See the copy calendar</summary><ol>'+dates.map((date,i)=>'<li>'+windowLink(i+1)+' · '+date+' · '+plan.waves[i].ids.length+' files'+(firstLate&&i+1>=firstLate?' · Late':'')+'</li>').join('')+
-  '</ol></details><small>'+(proposal?'Apply this proposal to inspect files by date. ':'')+'Copy time only. No verification or rollback time included.</small></section>';
+  '<details><summary>See the copy calendar</summary><ol>'+dates.map((date,i)=>'<li>'+windowLink(i+1)+' · '+date+' · '+plan.waves[i].ids.length+' files'+(firstLate&&i+1>=firstLate?' · Outside copy budget':'')+'</li>').join('')+
+  '</ol>'+(reserved.length?'<p>Reserved days · '+reserved.join(', ')+'</p>':'')+'</details><small>'+(proposal?'Apply this proposal to inspect files by date. ':'')+'Reserved days are your allowance. Verify that the checks and any rollback can finish within it.</small></section>';
 }
 function forecastAction(snap,files,kind,arg){
  const form=one('forecastForm'),panel=one('forecastResult');
@@ -33740,7 +33770,7 @@ function forecastAction(snap,files,kind,arg){
  const result=fit.baseline;
  const planned=result.overCount?fit.plan:snap.plan;
  const {firstDay,finishDay,pattern,blockedDates}=form.elements;
- const calendar=planned?copyCalendar(planned.waves.length,firstDay.value,finishDay.value,pattern.value,blockedDates.value.trim()):null;
+ const calendar=planned?copyCalendar(planned.waves.length,firstDay.value,finishDay.value,pattern.value,blockedDates.value.trim(),form.elements.reserveDays.value.trim()):null;
  if(calendar?.error){panel.proposal=null;panel.textContent=calendar.error;panel.focus();return;}
  if(kind==='forecastApply'){
   const proposal=panel.proposal;
@@ -50921,7 +50951,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'cutover-volume-206';
+  const expectedRelease = 'cutover-calendar-207';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

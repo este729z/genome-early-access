@@ -52,7 +52,7 @@ On phones, open **…** to switch workspaces, change the theme or connect data.
 
 [Browse connections](https://este729z.github.io/genome-early-access/#connections) · [Browser guide](GUIDE.md) · [Supported formats and connections](GUIDE.md#connect-a-source)
 
-**Plan a migration.** Select files in Explorer and choose **Investigate selection**. Check the destination, plan the copy order and set a cutover date. See which files would miss the deadline without moving any data. After a destination check, trace matching files that refer to missing or different copies back to the exact source text.
+**Plan a migration.** Select files in Explorer and choose **Investigate selection**. Check the destination, plan the copy order and set a cutover date. Reserve verification and recovery days, check the latest start date and inspect which files would miss the deadline without moving any data. After a destination check, trace matching files that refer to missing or different copies back to the exact source text.
 
 **Plan a storage expansion.** Open a fresh workspace with only CSV or TSV exports listing paths and byte counts. One export offers **Explore largest folders**, two offer **Compare both inventories**, and 3–12 offer **Compare storage over time**. For a forecast, enter a planning date, your quoted storage price and an optional monthly budget. Enter the number of days needed to add capacity. Compare when to start, how many days the budget buys and which files drove the change.
 
