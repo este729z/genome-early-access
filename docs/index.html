@@ -42712,23 +42712,23 @@ function directoryEvidenceNote(files,inputs){
  if(!rows.length)return '';
  const state=panel.folderProof={rows,files:files.slice(),snapshot:files.map(listingFileSnapshot),offset:0};
  return '<details class="folder-proof"><summary>'+rows.length+' folder '+(rows.length===1?'row':'rows')+
-   ' excluded from file totals</summary><div aria-live="polite">'+directoryPage(state)+'</div></details>';
+   ' excluded from file totals</summary><div aria-live="polite">'+listingFolderProofPage(state)+'</div></details>';
 }
-function directoryPage({rows,offset}){
+function listingFolderProofPage({rows,offset}){
  const list=rows.slice(offset,offset+6).map(({file,dir},i)=>'<li>'+button('listedFolders:open:'+(offset+i),
-    h(file.name)+' · Row '+(dir.index+1)+' · '+h([dir.container,dir.path].filter(Boolean).join('/')),'link')+'</li>');
+    h(file.path)+' · Row '+(dir.index+1)+' · '+h([dir.container,dir.path].filter(Boolean).join('/')),'link')+'</li>');
  return '<ul style="overflow-wrap:anywhere">'+list.join('')+'</ul>'+
    (offset?button('listedFolders:page:'+(offset-6),'Previous folders','link'):'')+
    (offset+6<rows.length?button('listedFolders:page:'+(offset+6),'More folders','link'):'');
 }
-function directoryAction(action,selected,panel){
+function listingFolderProofAction(action,selected,panel){
  const state=panel.folderProof,body=panel.querySelector('.folder-proof[open] > div');
  if(!state||!body||!/^listedFolders:(open|page):\d+$/.test(action)||!body.querySelector('[data-own="'+action+'"]')||
    !state.files.every(f=>selected.includes(f))||!listingSeriesCurrent(state,state.files))return;
  const [,op,arg]=action.split(':'),n=Number(arg);
  if(!state.rows[n])return;
  if(op==='page'){
-   state.offset=n;body.innerHTML=directoryPage(state);body.querySelector('button')?.focus();return;
+   state.offset=n;body.innerHTML=listingFolderProofPage(state);body.querySelector('button')?.focus();return;
  }
  const {file,dir}=state.rows[n],input=inventoryFileListing(listingRows(file),exportMap(file));
  if(!input||input.excluded||!input.directories.some(d=>d.index===dir.index&&d.path===dir.path&&d.container===dir.container))return;
@@ -42930,7 +42930,7 @@ function listingAction(action,query=null,initialFilter=null){
  const selected=studyFiles();
  if(selected.length<2||selected.length>12||selected.length!==studyIds.size||
    !selected.every(f=>studyIds.has(f.id)&&hasInventoryHeader(f)))return;
- if(action.startsWith('listedFolders:'))return directoryAction(action,selected,panel);
+ if(action.startsWith('listedFolders:'))return listingFolderProofAction(action,selected,panel);
  if(action.startsWith('listedOverlap:'))return reportOverlapAction(action,selected,panel);
  panel.overlap=null;
  if(action.startsWith('listedBusiness'))return businessGrowthAction(action,selected,panel,query);
