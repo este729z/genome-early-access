@@ -8990,6 +8990,22 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 
 .mc238-h,.mc238-st,.mc238-sl{overflow-wrap:anywhere}.mc238 .mc238-btn{color:var(--ink);box-sizing:border-box;min-width:0}.mc238-dh{flex-wrap:wrap}.mc238 .mc238-dp{min-width:0}.mc238 .mc238-h{font-size:1.2rem}
 
+
+.mc242{color:var(--ink);font:inherit}
+.mc242 .mc242-t{margin:0 0 .5rem;overflow-wrap:anywhere;font-size:.9rem;color:var(--muted)}
+.mc242 .mc242-g{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr))}
+.mc242 .mc242-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem .5rem;width:100%;box-sizing:border-box;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.5rem;background:var(--surface);color:inherit;font:inherit;text-align:left}
+.mc242 button.mc242-i{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.mc242 button.mc242-i:hover{border-color:var(--teal)}
+.mc242 button.mc242-i:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.mc242 button.mc242-i[aria-pressed="true"]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.mc242 .mc242-z{background:transparent}
+.mc242 .mc242-l{overflow-wrap:anywhere;font-size:.9rem;color:var(--muted)}
+.mc242 .mc242-n{font-weight:600;font-variant-numeric:tabular-nums}
+.mc242 .mc242-b{grid-column:1/-1;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.mc242 .mc242-b i{display:block;height:100%;background:var(--teal)}
+@media (prefers-reduced-motion:reduce){.mc242 button.mc242-i{transition:none}}
+
 .gdelta-head {
   box-sizing: border-box;
   background: #102735;
@@ -23786,11 +23802,12 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{fil
 // folder names (including "and", punctuation and case) exactly.
 function askStoragePair(text){
  const names=[];
- let q=text.trim().replace(/[?!.]+$/,'').replace(/"([^"]+)"|“([^”]+)”|'([^']+)'/gu,(_,a,b,c)=>'\x01'+names.push(a??b??c)+'\x02');
+ let q=text.trim().replace(/[?!.]+$/,'').replace(/"([^"]+)"|“([^”]+)”|'([^']+)'|‘([^’]+)’/gu,(_,a,b,c,d)=>'\x01'+names.push(a??b??c??d)+'\x02');
  if(/["“”]/u.test(q))return null;
  q=q.trim().toLowerCase().replace(/\s+/g,' ').replace(/^(?:please )?/,'')
   .replace(/^(?:comapre|comprae|compar) /,'compare ').replace(/\b(?:sapce|spcae)\b/g,'space').replace(/\bfloders?\b/g,'folder');
  let count=false,pair;
+ const pathQuery=/^(?:which|what) (?:files|paths) (?:differ|are different|are missing|are unique|have different sizes) (?:between|in) (.+)$/.exec(q);
  const diff=/^(?:compare |(?:what is |what's )?the difference in |difference in )(?:the )?(?:(file counts?|numbers? of files|number of files|storage|sizes?|space used|total sizes?) (?:in |of |between |for )?)?(.+?)(?: by (size|file count|count|space used))?$/.exec(q);
  const more=/^(?:which (?:one )?(?:uses?|takes?(?: up)?|occupies?) more (?:storage|space)|which (?:is (?:bigger|larger)|has more files))[:,]? (.+)$/.exec(q);
  const how=/^how much more (?:space|storage) (?:do|does) (.+?) (?:take up|use|occupy) than (.+)$/.exec(q);
@@ -23799,7 +23816,9 @@ function askStoragePair(text){
   count=/count|number/.test(diff[1]||diff[3]||'');pair=diff[2];
  }else if(more){pair=more[1];count=q.startsWith('which has more files')}
  else if(how)pair=how[1]+' vs '+how[2];
+ else if(pathQuery)pair=pathQuery[1];
  else return null;
+ if(pathQuery&&!names.length)return null;
  const sides=pair.split(/ (?:and|or|vs\.?|versus|with) /);
  if(sides.length!==2)return null;
  if(names.length){
@@ -23807,7 +23826,7 @@ function askStoragePair(text){
   if(names.length!==2||!sides.every((s,i)=>new RegExp('^(?:(?:the )?folders? )?\\x01'+(i+1)+'\\x02$').test(s)))return null;
   const folders=names.map(n=>n.replace(/\/+$/,''));
   if(folders.some(n=>!n))return null;
-  return {compare:'folders',labels:folders,count};
+  return {compare:'folders',labels:folders,count:count||!!pathQuery,paths:pathQuery?q.includes("different sizes")?"sizes":/are missing|are unique/.test(q)?"unique":"all":null};
  }
  const labels=sides.map(s=>{
   const ext=/^(?:the |my )?\.?([a-z0-9][a-z0-9+_-]{0,14})(?: files?| documents?)?$/.exec(s)?.[1];
@@ -23817,10 +23836,51 @@ function askStoragePair(text){
  });
  return labels.every(Boolean)?{compare:'types',labels,count}:null;
 }
+function compareRelativePaths(lists,roots,names,parts){
+ const KINDS=['left','right','different','equal','unknown','ambiguous'];
+ const hasSize=f=>Number.isSafeInteger(f.size)&&f.size>=0;
+ const byKey=new Map();
+ for(const [i,list] of lists.entries()){
+  for(const file of list){
+   const key=file.path.replaceAll('\\','/').slice(roots[i].length+1);
+   if(!byKey.has(key))byKey.set(key,{key,left:[],right:[]});
+   byKey.get(key)[i?'right':'left'].push(file);
+  }
+ }
+ const groups = new Map(KINDS.map(k => [k, []]));
+
+  for (const entry of byKey.values()) {
+    const l = entry.left.length;
+    const r = entry.right.length;
+    let kind;
+    if (l > 1 || r > 1) kind = 'ambiguous';
+    else if (r === 0) kind = 'left';
+    else if (l === 0) kind = 'right';
+    else {
+      const a = entry.left[0];
+      const b = entry.right[0];
+      // A missing size never implies equality.
+      if (!hasSize(a) || !hasSize(b)) kind = 'unknown';
+      else kind = a.size === b.size ? 'equal' : 'different';
+    }
+    groups.get(kind).push(entry);
+  }
+
+ const labels=['Only in '+names[0],'Only in '+names[1],'Different sizes','Same size','Size unknown','Ambiguous paths'];
+ return KINDS.map((kind,i)=>{
+  const entries=groups.get(kind),label=labels[i],part=parts.length;
+  const rows=entries.map(({key,left,right})=>{
+   const describe=(files,side)=>names[side]+': '+(files.length>1?files.length+' entries':files.length?hasSize(files[0])?files[0].size.toLocaleString('en-US')+' bytes':'size unavailable':'not listed');
+   return {title:key,reason:describe(left,0)+' · '+describe(right,1),hits:left.concat(right).map(f=>({id:f.id,start:0,end:0}))};
+  });
+  parts.push({label,title:label+' · '+rows.length+(rows.length===1?' path':' paths'),rows,next:kind==='ambiguous'?'Multiple entries share a path. Review each file before matching.':kind==='equal'?'Matching sizes do not establish identical content.':'Exact relative paths within the selected files. Missing entries do not prove deletion.'});
+  return {label,part,count:rows.length};
+ });
+}
 function storagePairResponse(request,files){
  const {labels,count,compare}=request,folders=compare==='folders';
  const clarify=note=>({clarification:true,title:'Cannot compare these groups',next:note,rows:[]});
- const selections=[];
+ const selections=[],folderRoots=[];
  for(const label of labels){
   if(!folders){selections.push(files.filter(f=>f.file.name.toLowerCase().endsWith('.'+label)));continue}
   const roots=new Set();
@@ -23832,7 +23892,7 @@ function storagePairResponse(request,files){
    }
   }
   if(roots.size!==1)return clarify(roots.size?'More than one folder matches “'+label+'”. Quote each full folder path.':'No files under “'+label+'” in this scope. Check the spelling and folder path.');
-  const root=Array.from(roots)[0];
+  const root=Array.from(roots)[0];folderRoots.push(root);
   selections.push(files.filter(f=>f.path.replaceAll('\\','/').startsWith(root+'/')));
  }
  if(selections.some(a=>!a.length))return clarify('Both groups need files in the current selection. No size was assumed for a missing group.');
@@ -23872,7 +23932,16 @@ function storagePairResponse(request,files){
   }
   if(ranked.length>6)note+=' Showing the six largest of '+ranked.length+' file type differences.';
  }
- return {...parts[winner],parts,activeMetric:winner,comparison:{headline,note,sides,drivers}};
+ const paths=folders?compareRelativePaths(selections,folderRoots,names,parts):null;
+ let active=winner;
+ if(request.paths&&paths){
+  const [left,right,different]=paths;
+  const candidates=request.paths==='sizes'?[different]:request.paths==='unique'?[left,right]:[different,left,right,paths[5],paths[4]];
+  active=(candidates.find(g=>g.count)||candidates[0]).part;
+  if(!candidates.some(g=>g.count))parts[active].title=request.paths==='sizes'?'No measured size differences':request.paths==='unique'?'No unambiguous one-sided paths':'All relative paths match in size';
+  if(paths[4].count||paths[5].count)note+=' Review unknown sizes and ambiguous paths separately.';
+ }
+ return {...parts[active],parts,activeMetric:active,comparison:{headline,note,sides,drivers,paths}};
 }
 
 function metricQuestion(text){
@@ -23994,6 +24063,26 @@ function fileConditionForm(){
 <small role="alert"></small></form><small>Dates and sizes include both limits. Files without a known modification date are excluded when you filter by date.</small></details>`;
 }
 
+
+function pathBreakdown(groups, active, esc) {
+  const list = Array.isArray(groups) ? groups : [];
+  const num = g => Math.max(0, Math.floor(+g.count || 0));
+  const total = list.reduce((s, g) => s + num(g), 0);
+  const items = list.map((g) => {
+    const n = num(g);
+    const on = active === g.part;
+    const pct = total ? Math.round(n / total * 100) : 0;
+    const body =
+      `<span class="mc242-l">${esc(String(g.label ?? g.part ?? ''))}</span>` +
+      `<span class="mc242-n">${n.toLocaleString()}</span>` +
+      `<span class="mc242-b" aria-hidden="true"><i style="width:${pct}%"></i></span>`;
+    return n
+      ? `<li><button type="button" class="mc242-i" data-own="metricPart:${g.part}" aria-pressed="${on}">${body}</button></li>`
+      : `<li class="mc242-i mc242-z">${body}</li>`;
+  }).join('');
+  return `<section class="mc242" aria-label="Path comparison"><p class="mc242-t">${total.toLocaleString()} relative paths · Select a group to inspect files</p><ul class="mc242-g" role="list">${items}</ul></section>`;
+}
+
 function metricComparisonView(c, active, esc) {
   const e = v => esc(String(v == null ? '' : v));
   const p = v => Math.max(0, Math.min(100, Number(v) || 0));
@@ -24023,6 +24112,7 @@ function metricComparisonView(c, active, esc) {
   return `<section class="mc238" aria-label="${e(c && c.headline || 'Comparison')}">
     <div class="mc238-hd"><h3 class="mc238-h">${e(c && c.headline)}</h3>${c && c.note ? `<p class="mc238-n">${e(c.note)}</p>` : ''}</div>
     <div class="mc238-sides">${sideRows}</div>
+    ${c.paths?pathBreakdown(c.paths,active,esc):""}
     ${drivers.length ? `<div class="mc238-dw"><h4 class="mc238-dt">What explains the difference</h4><ol class="mc238-dlist">${driverRows}</ol></div>` : ''}
   </section>`;
 }
@@ -48970,7 +49060,7 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
  }
  if(what==='metricPart'){
   if(session||answered?.kind!=='size'||answered.events!==events||answered.question!==personalQuestion||
-     !/^metricPart:(?:[0-9]|1[0-3])$/.test(action)||!liveAnswerScope(answered,items,previousScope))return;
+     !/^metricPart:(?:[0-9]|1[0-9])$/.test(action)||!liveAnswerScope(answered,items,previousScope))return;
   const part=answered.parts?.[Number(n)];
   if(!part)return;
   answered={...answered,...part,activeMetric:Number(n)};
@@ -49111,6 +49201,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   return;
  }
  if(what==='answer'){
+  if(answered?.kind==='size'&&(session||answered.events!==events||answered.question!==personalQuestion||!liveAnswerScope(answered,items,previousScope)))return;
   const pos=Number(action.split(':')[2]),row=answered?.rows[Number(n)],hit=row?.hits[pos],lock=(previousScope?.bound||previousScope?.selected)?(previousScope.ids instanceof Set?previousScope.ids:new Set()):null;if(lock&&!lock.has(hit?.id))return;
   const f=items.find(t=>t.id===hit?.id);if(!f)return;
   if(answered.focusedLinks&&(!linkReview?.scan||answered.reviewToken!==linkReview.token||!currentLinkScan(linkReview.scan,items)))return;
@@ -54188,7 +54279,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'source-growth-240';
+  const expectedRelease = 'ask-paths-242';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

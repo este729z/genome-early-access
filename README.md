@@ -37,6 +37,8 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 **Compare storage in Ask.** Choose a folder with subfolders in [My workspace](https://este729z.github.io/genome-early-access/#mine). Ask “Compare folder "Design" and folder "Finance" by size” or “Compare file counts in "Design" vs "Finance"” using your own folder names. Use full paths for ambiguous names. For file types, try “Which takes more space, PDFs or CSVs?” Select a side to inspect its files. Folder comparisons show up to six file types with the biggest differences. Sizes are logical bytes, including repeated copies.
 
+**Check two folder trees.** Ask “Which files differ between ‘Design’ and ‘Finance’?” Substitute two folder names or full paths from your selection. Choose a group to open the underlying files. GENOME compares exact, case-sensitive paths relative to each folder. Equal byte counts cannot confirm equal contents. An entry on one side alone may reflect incomplete selection.
+
 **Explore storage changes in the demo.** Open [Design archive](https://este729z.github.io/genome-early-access/#source-0), choose two dates and switch between Usage and Change. Select a bar to see the recorded value or a folder to trace its contribution and dependencies. Sources without folder snapshots show the recorded totals only.
 
 **Compare two sources.** Under **Compare growth**, choose a second simulated source. The dates above control both rows. Compare the change in TB with the percentage increase, then select a measurement to inspect its dated inventory record. Try comparing Design archive with People exports from July to September.
