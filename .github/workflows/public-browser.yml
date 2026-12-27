@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Distinguish Atlas labels and open exact files
+      - name: Trace late and returning inventory paths to exact rows
         shell: bash
         run: |
           set -euo pipefail
@@ -25,26 +25,27 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('atlas-short-1'));
-            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            const names=['North','South'].map(x=>'Quarterly_Project_'+x+'_2026_final.txt');
-            names.push('Department_Review_CRITERION_SCORECARD.md');
-            await p.setInputFiles('#choose',[file('Plan.txt',names.map(n=>'See '+n+' for scope.').join('\n')),file(names[0],'North contract.'),file(names[1],'South budget.'),file(names[2],'Annual scope.')]);
-            await p.locator('#gnav [data-nav="atlas"]').click();
-            const lens=p.locator('#browse .rel-lens').first(),center=lens.locator('[data-center]');
-            for(const [i,name] of names.entries()){
-              if(i)await p.setViewportSize({width:390,height:840});
-              const option=center.locator('option[data-label="'+name+'"]');
-              assert.ok((await option.textContent()).includes(['…North…','…South…','…SCORECARD.md'][i]));
-              await center.selectOption(await option.getAttribute('value'));
-              const hub=lens.locator('.ax-hub');
-              await hub.locator('.ax-id summary').click();
-              assert.equal(await hub.locator('.ax-id-file').innerText(),name);
-              await hub.locator('[data-own^="open:"]').click();
-              assert.ok((await p.locator('#detail[open] #proof-title').innerText()).includes(name));
+            assert.ok((await p.content()).includes('inventory-history-gaps-1'));
+            const csv=(name,rows)=>({name,mimeType:'text/csv',buffer:Buffer.from(['Path,Bytes','Reports/base,1',...rows].join('\n'))});
+            await p.setInputFiles('#choose',[csv('A.csv',['Logs/back,4']),csv('B.csv',['Exports/late,5']),csv('C.csv',['Logs/back,0','Exports/late,25'])]);
+            const picks=p.locator('[data-own^="dxPick:"]');
+            await picks.nth(2).waitFor();
+            for(let i=0;i<3;i++)await picks.nth(i).click();
+            await p.locator('[data-own="dxStudy"]').click();
+            const press=k=>p.locator('[data-own="listedSeries'+k+'"]').first().click();
+            await press('Start:all');
+            const proof=async (i,pattern)=>{
+              await press('GapRecord:0:'+i);
+              assert.match(await p.locator('#detail[open] #listingSource').innerText(),pattern);
               await p.keyboard.press('Escape');
-            }
+            };
+            await proof(2,/Exports\/late/);
+            await p.setViewportSize({width:390,height:840});
+            await press('GapKind:returned');
+            assert.equal(await p.locator('[data-own="listedSeriesGapRecord:0:1"]').count(),0);
+            await proof(0,/Logs\/back/);
+            await proof(2,/Logs\/back/);
             assert.deepEqual(errors,[]);
-            console.log('Verified distinct short labels, full details and original files on desktop and mobile.');
+            console.log('Verified current and missing readings, late listings, reappearance, exact records and mobile.');
           } finally { await browser.close(); }
           JS
