@@ -9843,6 +9843,12 @@ html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4
 .oa150-chip-go,.oa150-v-go{color:var(--accent,inherit)}
 .oa150-v-hold,.oa150-chip-hold{border-bottom:2px dotted currentColor}
 
+.route-trip-list{list-style:none;padding:0;overflow-wrap:anywhere}
+.route-trip-list li{margin-top:1rem}
+.route-trip-list li>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem;margin-top:.4rem}
+.route-trip-list li button.ob150-btn{display:grid;align-content:start;gap:.25rem;text-align:left;white-space:normal;min-width:0;overflow-wrap:anywhere;height:auto}
+.route-trip-list small{font-size:.875rem}
+
 .da158{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--bd:#d6dbe1;--ac:#0b5cad;--acf:#fff;--soft:#f3f6f9;list-style:none;margin:0 0 .75rem;padding:1rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font:inherit;line-height:1.5;display:grid;gap:.6rem;min-width:0}
 html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--ac:#4c9be8;--acf:#0d1117;--soft:#1f262e}
 .da158 *{box-sizing:border-box}
@@ -36255,6 +36261,76 @@ function opportunityTime(v){
  const t=Date.parse(v);
  return Number.isFinite(t)&&t<=Date.now()&&new Date(t).toISOString().replace('.000Z','Z').startsWith(v)?t:NaN;
 }
+// A transfer back to the sender can be a valid review. Report the observed
+// sequence, never infer labor, avoidable waste or financial savings from time.
+function teamReturnApplications(table,events,name,add){
+ const columns=table.keys.map((key,i)=>/^(team|queue|assignment group|assigned group|department|workgroup|owning team)$/.test(key)?i:-1).filter(i=>i>=0);
+ if(columns.length!==1)return;
+ const teams=columns[0],labels=new Map(),cases=new Map(),aliases=new Map(),signatures=new Map();
+ const key=s=>s.normalize('NFKC').toLowerCase().replace(/\s+/gu,' ');
+ for(const event of events){
+  const id=event.caseId,group=key(id);
+  if(!group||id.length>120||/^(?:unknown|n\/a|null|none|-)$/.test(group)||aliases.has(group)&&aliases.get(group)!==id)return;
+  aliases.set(group,id);
+  if(!cases.has(id))cases.set(id,[]);
+  const team=table.rows[event.id].cells[teams]||'';
+  if(labels.has(key(team))&&labels.get(key(team))!==team)return;
+  labels.set(key(team),team);
+  cases.get(id).push({...event,team});
+ }
+ const eligible=[];
+ for(const seq of cases.values()){
+  seq.sort((a,b)=>a.at-b.at);
+  if(seq.length<2||seq.some((x,i)=>!x.team||x.team.length>90||/^(?:unknown|n\/a|null|none|unassigned|pending|-+)$/i.test(x.team)||i&&seq[i-1].at===x.at))continue;
+  const signature=JSON.stringify(seq.map(x=>[x.at,key(x.team),key(x.step)]));
+  signatures.set(signature,(signatures.get(signature)||0)+1);
+  eligible.push({seq,signature});
+ }
+ let checked=0;
+ const routes=new Map();
+ for(const {seq,signature} of eligible){
+  if(signatures.get(signature)!==1)continue;
+  checked++;
+  const visits=[];
+  for(const event of seq){
+   const team=key(event.team),last=visits.at(-1);
+   if(last?.team===team)last.end=event;
+   else visits.push({team,start:event,end:event});
+  }
+  for(let i=1;i<visits.length;i++){
+   const a=visits[i-1],b=visits[i],c=visits[i+1],id=a.end.caseId;
+   const route=JSON.stringify([a.team,b.team]);
+   if(!routes.has(route))routes.set(route,{from:a.end.team,via:b.start.team,sent:new Set(),returns:new Map()});
+   const pair=routes.get(route);
+   pair.sent.add(id);
+   if(c?.team!==a.team||pair.returns.has(id))continue;
+   pair.returns.set(id,{id,ms:c.start.at-b.start.at,events:[a.end,b.start,c.start]});
+  }
+ }
+ const ranked=[...routes.values()].filter(r=>r.returns.size>=2)
+  .sort((a,b)=>b.returns.size-a.returns.size||b.sent.size-a.sent.size);
+ for(const pair of ranked.slice(0,3)){
+  const {from,via}=pair,items=[...pair.returns.values()].sort((a,b)=>b.ms-a.ms||a.id.localeCompare(b.id));
+  const n=items.length,m=Math.floor(n/2),median=(items[m].ms+items[n-1-m].ms)/2;
+  const units=(n,u)=>+n.toFixed(1)+' '+u+(+n.toFixed(1)===1?'':'s');
+  const duration=ms=>ms>=86400000?units(ms/86400000,'day'):ms>=3600000?units(ms/3600000,'hour'):ms>=60000?+(ms/60000).toFixed(1)+' min':ms/1000+' sec';
+  const skipped=cases.size-checked;
+  add({name:'Review handoffs · '+from+' → '+via+' → '+from,metric:n+' of '+pair.sent.size+' cases returned',traditional:true,tech:'Handoff analysis',
+   readiness:'Check exceptions',impact:3,reach:n,effort:'Low',
+   value:n+' of '+pair.sent.size+' cases sent from '+from+' to '+via+' came back on the next team change. Median time from arrival to return: '+duration(median)+'.',
+   problem:name+' · Check whether these handoffs were necessary reviews or missing information sent work back.',
+   mechanism:'Follow each case in time order. Combine consecutive events with the same team. Count each case once per route and time its first direct return.',
+   why:'The sequence is observable without a model. Time between records includes waiting and does not measure labor or savings.',
+   example:'What was missing when '+from+' sent a case to '+via+'?',
+   output:'Cases to review, longest intervals first. Open each event to compare the recorded steps.',
+   gaps:checked+' of '+cases.size+' cases checked. '+skipped+' skipped for incomplete history, missing teams, tied times or matching event histories. A case may still be open. Confirm that team labels and time coverage are consistent.',
+   resources:'Both team leads and the handoff criteria.',
+   steps:['Check the returns with both teams.','Separate mandatory reviews from avoidable transfers.','Test a revised checklist on new cases before changing routing.'],
+   trips:items.map(x=>({id:x.id,elapsed:duration(x.ms),teams:x.events.map(event=>event.team),steps:x.events.map(event=>event.step)})),
+   proofs:items.flatMap(x=>x.events.map(event=>event.ref))});
+ }
+}
+
 function tableApplications(t,add){
  const {file,header,keys,rows}=t;
  const col=re=>keys.findIndex(k=>re.test(k));
@@ -36271,6 +36347,7 @@ function tableApplications(t,add){
    unique(/^(date|timestamp|observed at|event time|occurred at|event at|period|recorded at)$/)){
    const offer=typeof module!=='undefined'&&module.exports?require('./workflow-replay.js').handoffApplication:handoffApplication;
    offer(events,name,add);
+   teamReturnApplications(t,events,name,add);
   }
   const ties=flow.ties.length?' Skipped '+flow.ties.length+' cases with tied timestamps.':'';
   for(const s of flow.steps){
@@ -38051,6 +38128,19 @@ document.addEventListener('submit',event=>{
  one('frEstimate').innerHTML=x?forecastCostView(x,h):'Enter all four costs in USD. Use zero or a positive amount with up to two decimal places.';
 });
 
+function teamReturnView(trips,proofs,esc){
+ const phases=['Sent by','Received by','Returned to'];
+ return `<section class="ob150-sec"><h3>Follow the handoffs</h3>
+ <p>Open a step to check its original record. Elapsed time includes waiting.</p>
+ <ol class="route-trip-list">${trips.map((trip,i)=>`<li>
+ <strong>${esc(trip.id)} · ${esc(trip.elapsed)} until return</strong>
+ <div>${trip.teams.map((team,j)=>{
+  const index=3*i+j,proof=proofs[index];
+  return `<button type="button" class="ob150-btn ob150-ghost" data-own="oppProof:${index}">
+   <small>${phases[j]}</small><strong>${esc(team)}</strong>
+   <span>${esc(trip.steps[j])} · ${esc(proof.label)} ↗</span></button>`;
+ }).join('')}</div></li>`).join('')}</ol></section>`;
+}
 function opportunityPlanModel(x){
  const sources=new Set(x.proofs.map(p=>p.id)).size;
  const routing=/^(\d+) of (\d+) routes differed$/.exec(x.metric||'');
@@ -38190,7 +38280,7 @@ ${has(x.example) ? `<div class="ob150-ask"><span class="ob150-k">What you could 
 <dl class="ob150-dl">${field('problem', 'Problem')}${field('output', 'You receive')}${field('why', 'Why it matters')}</dl>
 </section>` : '';
 
-  const evidence = x.fieldAudit ? '<div id="faCompare" tabindex="-1">'+fieldAuditView(x.fieldAudit,x.fieldPage||0,esc)+'</div>' : `<section class="ob150-sec" aria-label="Evidence">
+  const evidence = x.trips ? teamReturnView(x.trips,proofs,esc) : x.fieldAudit ? '<div id="faCompare" tabindex="-1">'+fieldAuditView(x.fieldAudit,x.fieldPage||0,esc)+'</div>' : `<section class="ob150-sec" aria-label="Evidence">
 <h3>Evidence</h3>
 ${proofs.length ? `<ul class="ob150-proofs">${proofs.map((p, i) => {
     p = p || {};
@@ -38226,7 +38316,7 @@ function opportunityBody(s){
  const page=s.opportunityPage,start=page*6,count=x.proofs.length;
  return opportunityList(rows.slice(0,8),s.selectedOpportunity,h)+
  '<p class="opp-foot">Screened '+checked+' of '+total+' files · Showing '+Math.min(rows.length,8)+' of '+found+' candidates. Complete, unrestricted sources only. Confirm permission before any pilot.</p>'+
- '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,proofs:x.proofs.slice(start,start+6)},h)+opportunityPlan(x,h)+
+ '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,trips:x.trips?.slice(start/3,start/3+2),proofs:x.proofs.slice(start,start+6)},h)+opportunityPlan(x,h)+
  (x.fieldAudit?'':proofPager(page,count,h))+'</div>';
 }
 function opportunityView(s){
@@ -38287,7 +38377,7 @@ function opportunityClick(action){
  else if(op==='oppPage'&&idx>=0&&idx*6<selected.proofs.length)s.opportunityPage=idx;
  else return;
  box.innerHTML=opportunityBody(s);
- const dest=op==='oppPage'?box.querySelector('.ob150-proofs'):one('oppDetail');
+ const dest=op==='oppPage'?box.querySelector('.ob150-proofs, .route-trip-list'):one('oppDetail');
  if(dest){dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'center'})}
 }
 
@@ -50557,7 +50647,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-later-evidence-197';
+  const expectedRelease = 'workflow-returns-200';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

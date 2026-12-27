@@ -312,6 +312,12 @@ Compare the share of questions with the verified article first, anywhere in the 
 
 Weighted search (BM25) emphasizes distinctive terms and accounts for article length. The comparison counts distinct words in common. Both rank the historical text from the question alone. A tie or zero score ends the returned list. The rates include every accepted question, even when there is no clear hit. **Gained** and **Lost** compare first matches. Open **Why were verified articles missed?** to see vocabulary gaps, ties and lower rankings. Use **Compare the words matched** to inspect individual cases. Choose a question or article ID to inspect its row. A missed reference can have other useful alternatives. Review the sample and repeat on fresh questions before investing. This measures retrieval, without generating answers or estimating financial returns.
 
+### Where does work come back to the same team?
+
+Select a complete CSV or TSV event log in Explorer and open AI Studio. Use one row per event with **Case ID**, **Stage**, **Timestamp** and **Team**. Use unambiguous timestamps with a time zone. Look for **Review handoffs** when at least two distinct cases return directly to the sending team. Open any step to see the original row.
+
+GENOME groups consecutive events from the same team. For each route it counts each case once and measures the first direct return from receipt to return. The denominator includes cases sent along the route that have no recorded return. Histories with tied times, missing teams or identical event sequences are skipped. Up to three recurring routes can be suggested per log. Elapsed time includes waiting. Check whether a return is required before changing the process.
+
 ### GENOME AI Replay for workflow handoffs
 
 **Scored** shows the share of all later cases with both a prediction and a clear outcome. Accuracy uses only those cases. Select **Needs review** or **Unknown outcome** to inspect gaps. **Check first** appears when the two methods disagree on cases with missing or ambiguous outcomes. Replay shows how much these cases could change the difference in correct predictions. Open **Excluded** to check the records left out before scoring. 
