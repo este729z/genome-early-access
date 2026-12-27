@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Answer natural file questions and open the source of a new question
+      - name: Check compound file calculations and evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -25,7 +25,7 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('ask-evidence-routing-1'));
+            assert.ok((await p.content()).includes('ask-compound-files-1'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
             await p.setInputFiles('#choose',[file('Tiny.txt','A'),file('Memo.txt','Mira approved the Maple budget.'),file('Other.txt','Annual planning')]);
             await p.locator('#gnav [data-nav="explore"]').click();
@@ -33,14 +33,24 @@ jobs:
             await p.evaluate(()=>location.hash='#mine-ask');
             const field=p.locator('#localQuery'),box=p.locator('#localAnswer');
             const ask=async q=>{await field.fill(q);await field.press('Enter');await p.waitForTimeout(250);return box.innerText()};
-            assert.match(await ask('Who approved the Maple budget?'),/Mira approved the Maple budget/);
+            await ask('Show the smallest, largest and median file size.');
+            const part=i=>box.locator('[data-own="metricPart:'+i+'"]');
+            await part(2).waitFor();
+            assert.match(await part(0).innerText(),/Tiny.txt/);
+            assert.match(await part(1).innerText(),/Memo.txt/);
+            assert.match(await part(2).innerText(),/15 bytes/);
+            await part(1).click();
             await box.locator('[data-own^="answer:"]').first().click();
             assert.match(await p.locator('#detail[open] #proof-title').innerText(),/Memo.txt/);
             await p.keyboard.press('Escape');
             await p.setViewportSize({width:390,height:840});
-            assert.match(await ask('what is the largest file?'),/Memo.txt/);
-            assert.match(await ask('What is the median file size?'),/15 bytes/);
+            await ask('How many files are over 1 byte and what is their total size?');
+            assert.match(await part(0).innerText(),/2 files/);
+            assert.match(await part(1).innerText(),/46 bytes/);
+            await part(1).click();
+            assert.equal(await part(1).getAttribute('aria-pressed'),'true');
+            assert.doesNotMatch(await box.innerText(),/Tiny.txt/);
             assert.deepEqual(errors,[]);
-            console.log('Verified natural question with exact source, mobile largest and median.');
+            console.log('Verified 3 linked answers, exact source, threshold retained on mobile and exclusions.');
           } finally { await browser.close(); }
           JS
