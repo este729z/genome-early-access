@@ -4754,6 +4754,31 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 #localAnswer .match-calc-row button{padding:.6rem 1rem;border-radius:.45rem;background:var(--ink);color:var(--paper);font-weight:600}
 
 #localAnswer .match-calc-filter{margin:.8rem 0}#localAnswer .match-calc-filter summary{cursor:pointer}#localAnswer .match-calc-filter input{padding:.625rem;border:1px solid var(--line);border-radius:.35rem;background:var(--surface);color:var(--ink);min-width:0}#matchFilterHint{font-size:.875rem;color:var(--muted)}
+
+.fq{--fq-a:#08776d;--fq-line:color-mix(in srgb,currentColor 14%,transparent);color:inherit;font:inherit;margin:.75rem 0;padding:.75rem .9rem;border:1px solid var(--fq-line);border-radius:10px}
+:root[data-theme=dark] .fq{--fq-a:#5ee0c4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fq{--fq-a:#5ee0c4}}
+.fq-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .5rem;margin-bottom:.35rem}
+.fq-title{margin:0;font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.fq-term{font-size:.85rem;color:var(--fq-a);overflow-wrap:anywhere}
+.fq-cover,.fq-more,.fq-note,.fq-empty,.fq-limit{margin:.3rem 0;font-size:.8rem;line-height:1.4}
+.fq-cover,.fq-more,.fq-note{opacity:.88}
+.fq-note{margin-top:.6rem;padding-top:.5rem;border-top:1px solid var(--fq-line)}
+.fq-limit{padding:.3rem .5rem;border-left:3px solid var(--fq-a);background:color-mix(in srgb,var(--fq-a) 9%,transparent);border-radius:0 6px 6px 0}
+.fq-list{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.4rem}
+.fq-row{display:grid;grid-template-columns:minmax(0,11rem) minmax(3rem,1fr) auto auto;align-items:center;gap:.6rem;font-size:.85rem}
+.fq-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fq-bar{height:.45rem;border-radius:99px;background:var(--fq-line);overflow:hidden}
+.fq-fill{display:block;height:100%;width:var(--fq-w);min-width:1px;background:var(--fq-a);border-radius:inherit;transition:width .3s ease}
+.fq-count{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:3.5ch}
+.fq-tag{margin-left:.35rem;padding:0 .3rem;font-size:.68rem;text-decoration:none;border:1px solid currentColor;border-radius:4px;opacity:.65}
+.fq-tie .fq-fill{background:repeating-linear-gradient(135deg,var(--fq-a) 0 5px,color-mix(in srgb,var(--fq-a) 65%,transparent) 5px 8px)}
+.fq-btn{font:inherit;font-size:.84rem;color:inherit;background:transparent;border:1px solid var(--fq-line);border-radius:6px;padding:.35rem .65rem;cursor:pointer}
+.fq-btn:hover{border-color:var(--fq-a);color:var(--fq-a)}
+.fq-btn:focus-visible{outline:2px solid var(--fq-a);outline-offset:2px}
+@media (max-width:480px){.fq-row{grid-template-columns:minmax(0,1fr) auto auto}.fq-bar{grid-column:1/-1;grid-row:2}}
+@media (prefers-reduced-motion:reduce){.fq-fill{transition:none}}
+@media (forced-colors:active){.fq-fill{background:CanvasText}}
 .phraseGroups{--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569;background:white;color:var(--tx);padding:12px;font:14px/1.45 system-ui,sans-serif}@media(prefers-color-scheme:dark){.phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}}[data-theme=dark] .phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}[data-theme=light] .phraseGroups{background:white;--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569}.phraseGroups ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phraseGroups li,.phraseGroups .pgAll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}.phraseGroups .pgT{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}.phraseGroups .pgK{color:var(--mu);font-size:.85em}.phraseGroups .pgBar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--tr);overflow:hidden}.phraseGroups .pgBar i{display:block;height:100%;background:var(--a);border-radius:inherit}.phraseGroups .pgN{color:var(--mu);font-variant-numeric:tabular-nums}.phraseGroups .pgLow .pgN{color:var(--a);font-weight:600}.phraseGroups .pgAll{margin-top:10px;padding-top:8px;border-top:1px solid var(--tr)}@media(max-width:480px){.phraseGroups .pgBar{flex-basis:100%}}
 .pg-review{--b:#d6d9de;--m:#5f6670;--hl:#fff1a8;--bg:#f6f7f9;--a:#2563eb;border:1px solid var(--b);border-radius:8px;margin:8px 0;font-size:13px}@media(prefers-color-scheme:dark){.pg-review{--b:#3a3f47;--m:#9aa3ad;--hl:#6b5a12;--bg:#1d2127;--a:#7aa7ff}}.pg-review>summary{cursor:pointer;padding:8px 10px}.pg-review>summary span,.pg-review small,.pg-cav{color:var(--m)}.pg-review .pg-in{padding:0 10px 10px}.pg-review .pg-cav{margin:0 0 8px;font-size:12px}.pg-review .pg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pg-review button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--b);border-radius:6px;padding:3px 8px;cursor:pointer}.pg-review button[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}.pg-review button:disabled{opacity:.4;cursor:default}.pg-review button:focus-visible{outline:2px solid var(--a);outline-offset:1px}.pg-review .pg-files{list-style:none;margin:0;padding:0}.pg-review .pg-files li{padding:6px 0;border-top:1px solid var(--b);display:flex;flex-direction:column;gap:4px;min-width:0}.pg-review .pg-loc summary{cursor:pointer;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-review .pg-loc code{display:block;font-size:11px;color:var(--m);word-break:break-all;margin-top:2px}.pg-review .pg-hit{text-align:left;line-height:1.4;max-width:100%;overflow-wrap:anywhere}.pg-review mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}.pg-review .pg-pg{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:6px;color:var(--m)}
 .ev-tray {
@@ -15803,7 +15828,141 @@ function singleLocationQuery(text, quoted) {
   return null;
 }
 
+function mentionFrequencyQuery(question, scanLiterals) {
+  if (typeof question !== 'string' || typeof scanLiterals !== 'function') return null;
+  if (question.length > 500 || question.indexOf('\u0001') !== -1) return null;
+  const lits = scanLiterals(question);
+  if (!Array.isArray(lits) || lits.length !== 1) return null;
+  const lit = lits[0];
+  if (!lit || typeof lit.value !== 'string' || !lit.value.trim()) return null;
+  const { index, end } = lit;
+  if (!Number.isInteger(index) || !Number.isInteger(end) || index < 0 || end <= index || end > question.length) return null;
+
+  let text = (question.slice(0, index) + ' \u0001 ' + question.slice(end))
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim().replace(/^please /,'');
+  while (text.length && '?.!'.indexOf(text[text.length - 1]) !== -1) text = text.slice(0, -1).trimEnd();
+  if (!text.length) return null;
+
+  const Q = '\u0001';
+  const D = '(?:these|those|the|my|our|all|all of (?:the|my|our|these|those)|all (?:the|my|our|these|those)|each|every|the previous|the above|previous|above)';
+  const N = '(?:files|documents|docs|results)';
+  const S = '(?: (?:in|across|within|among|throughout) (?:(?:' + D + ' )?(?:search )?' + N + '|(?:each|every) (?:file|document)))?';
+  const V = '(?:appear|appears|occur|occurs|show up|shows up|come up|comes up|get mentioned|gets mentioned|mentioned|used|referenced|cited|been mentioned|been used)';
+  const AUX = '(?:does|do|is|are|did|has|have)';
+  const MOST = '(?:the )?most(?: often| frequently| times)?';
+  const WHICH = '(?:(?:file|document|doc)s? |(?:one |ones )?of ' + D + ' ' + N + ' )';
+
+  const patterns = [
+    'how many times ' + AUX + ' ' + Q + ' ' + V + S,
+    'how often ' + AUX + ' ' + Q + ' ' + V + S,
+    '(?:count|tally) (?:the )?(?:number of |total )?(?:occurrences|occurences|occurrances|mentions|instances|appearances|uses|references) of ' + Q + S,
+    '(?:count|tally) (?:the )?(?:number of )?times ' + Q + ' (?:appears|occurs|shows up|comes up|is mentioned|is used)' + S,
+    '(?:count|tally) ' + Q + S,
+    'how many (?:occurrences|mentions|instances|appearances|references) of ' + Q + '(?: (?:are there|exist|appear|show up))?' + S + '(?: (?:are there|exist))?',
+    'which ' + WHICH + '(?:mentions?|contains?|uses?|references?|includes?|has|have) ' + Q + ' ' + MOST + S,
+    'which ' + WHICH + '(?:has|have|contains?|includes?) the most (?:mentions|occurrences|instances|references|uses) of ' + Q + S,
+    'where (?:does|do|is|are) ' + Q + ' ' + V + ' ' + MOST + S
+  ];
+
+  let ok = false;
+  for (let i = 0; i < patterns.length && !ok; i++) {
+    if (new RegExp('^' + patterns[i] + '$').test(text)) ok = true;
+  }
+  if (!ok) return null;
+
+  const scoped = /(?:^| )(?:these|those|previous|above|results)(?: |$)/.test(text);
+  return { terms: [lit.value], all: true, contentOnly: true, frequency: true, scoped };
+}
+
+function frequencySummary(rows, files, term, limited) {
+  if (!Array.isArray(rows) || !Array.isArray(files) || typeof term !== "string" || typeof limited !== "boolean") return null;
+  const isId = v => typeof v === "number" && Number.isSafeInteger(v);
+  const scope = new Map();
+  let withText = 0;
+  for (const f of files) {
+    if (!f || typeof f !== "object" || !isId(f.id) || scope.has(f.id)) return null;
+    if (!f.file || typeof f.file.name !== "string" || typeof f.text !== "string" || typeof f.path !== "string") return null;
+    const st = f.searchText;
+    if (st != null && typeof st !== "string") return null;
+    scope.set(f.id, f);
+    if (/[^\s\u0000]/u.test(st ?? f.text)) withText++;
+  }
+  const seen = new Set();
+  const items = [];
+  let total = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (!r || typeof r !== "object" || !Array.isArray(r.hits) || r.hits.length === 0) return null;
+    const c = r.occurrencesCount;
+    if (!Number.isSafeInteger(c) || c < 1) return null;
+    const h0 = r.hits[0];
+    if (!h0 || !isId(h0.id) || !scope.has(h0.id) || seen.has(h0.id)) return null;
+    for (const h of r.hits) if (!h || h.id !== h0.id) return null;
+    seen.add(h0.id);
+    total += c;
+    if (!Number.isSafeInteger(total)) return null;
+    items.push({ r, c, i, id: h0.id });
+  }
+  if (!limited) items.sort((a, b) => b.c - a.c || a.i - b.i);
+  const sorted = items.map(x => x.r);
+  const top = items.slice(0, 5);
+  let moreTied = 0;
+  if (!limited && top.length === 5) {
+    const last = top[4].c;
+    for (let k = 5; k < items.length && items[k].c === last; k++) moreTied++;
+  }
+  const folders = f => {
+    const segs = f.path.split(/[\\/]+/).filter(Boolean);
+    if (segs.length && segs[segs.length - 1] === f.file.name) segs.pop();
+    return segs;
+  };
+  const groups = new Map();
+  for (const f of files) {
+    const g = groups.get(f.file.name);
+    if (g) g.push(f); else groups.set(f.file.name, [f]);
+  }
+  const names = new Map();
+  const want = new Set(top.map(x => scope.get(x.id).file.name));
+  for (const base of want) {
+    const g = groups.get(base);
+    if (g.length === 1) { names.set(g[0].id, base); continue; }
+    const info = g.map(f => ({ f, d: folders(f), k: -1 }));
+    const maxD = Math.min(2, info.reduce((m, x) => Math.max(m, x.d.length), 0));
+    const key = (x, k) => x.d.slice(Math.max(0, x.d.length - k)).join("\u0000");
+    let pending = info;
+    for (let k = 1; k <= maxD && pending.length; k++) {
+      const cnt = new Map();
+      for (const x of info) { const s = key(x, k); cnt.set(s, (cnt.get(s) || 0) + 1); }
+      pending = pending.filter(x => {
+        if (cnt.get(key(x, k)) === 1) { x.k = k; return false; }
+        return true;
+      });
+    }
+    const fmt = (x, k) => {
+      const s = x.d.slice(Math.max(0, x.d.length - k));
+      return s.length ? s.join("/") + "/" + base : base;
+    };
+    for (const x of info) if (x.k > 0) names.set(x.f.id, fmt(x, x.k));
+    const dup = new Map();
+    for (const x of pending) {
+      const n = fmt(x, maxD);
+      const idx = (dup.get(n) || 0) + 1;
+      dup.set(n, idx);
+      names.set(x.f.id, n + " (" + idx + ")");
+    }
+  }
+  const leaders = top.map((x, index) => ({ index, name: names.get(x.id), count: x.c }));
+  return {
+    rows: sorted,
+    stats: { term, total, matched: rows.length, files: files.length, withText, limited, leaders, moreTied }
+  };
+}
+
 function phraseQuery(question){
+ const frequency=mentionFrequencyQuery(question,scanLiterals);if(frequency)return frequency;
  const grouped=groupedPhraseQuery(question);if(grouped)return grouped;
  const gap=gapQuery(question);if(gap)return gap;
  let text=String(question).trim();
@@ -15929,6 +16088,8 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
  // original AND result, counts and follow-up scope stay exact.
  let alternatives=query.all&&terms.length>=3&&!query.proximity&&!query.textOnly&&!query.unit?[]:null;
  let limited=0,nearby=0,remaining=60000,located=0,locations=0;
+ const frequency=query.frequency===true&&terms.length===1&&query.contentOnly===true&&!query.unit&&!expand;
+ let budgetLeft=60000,partialCount=false;
  const unit=query.unit,tableStats={files:0,incomplete:0,workbooks:0,jsonFiles:0,partialLines:0,skippedLines:0,arrayFiles:0,unsupportedJson:0,skippedObjects:0,cappedArrays:0};
  for(const f of files){
   const source=f.text||'',text=f.searchText??source,first=[],hits=[];
@@ -16055,11 +16216,22 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
    continue;
   }
   let passage=null;const passages=[];let capped=false,nextStart=null;
+  let occurrencesCount=0,countCapped=false;
   if(terms.length===1&&first[0]){
    // Keep literal hits within one source unit, even if the extracted pages
    // happen to form the same phrase across their boundary.
    const occurrence=hit=>({start:hit.start,end:hit.end,span:hit.span,hits:[hit]});
+
    passage=occurrence(first[0]);passages.push(passage);
+   if(frequency){
+    // Continue the exact citation iterator. Only the first match is retained.
+    // Keep finding the first match in later files even if counting hits its cap.
+    occurrencesCount=1;
+    while(next(0)){
+     if(occurrencesCount>=10000||budgetLeft===0){partialCount=countCapped=true;break}
+     budgetLeft--;occurrencesCount++;
+    }
+   }
    if(expand){
     for(let hit=next(0);hit;hit=next(0)){
      if(passages.length===8){capped=true;nextStart=hit.start;break}
@@ -16103,13 +16275,21 @@ function phraseAnswer(query,files,expand=false,occurrenceStart=0){
   if(query.proximity&&!passage)continue;
   const paths=hits.filter(h=>h.pathOnly).length;
   if(passage&&terms.length>1)nearby++;
-  rows.push({title:f.file.name,reason:f.path+' · '+(terms.length===1?(paths?'Path match only':'Text match'):passage?'Together in one passage':hits.length+' of '+terms.length+' phrases'+(paths?' · '+paths+' in the path only':'')),hits:passage?passage.hits:hits,passage,...(expand?{passages,limited:capped,activePassage:0,...(nextStart===null?{}:{nextStart})}:{})});
+  rows.push({title:f.file.name,...(frequency?{occurrencesCount,countCapped}:{}),reason:frequency?(countCapped?'At least ':'')+occurrencesCount+(occurrencesCount===1?' match':' matches')+' · '+f.path:f.path+' · '+(terms.length===1?(paths?'Path match only':'Text match'):passage?'Together in one passage':hits.length+' of '+terms.length+' phrases'+(paths?' · '+paths+' in the path only':'')),hits:passage?passage.hits:hits,passage,...(expand?{passages,limited:capped,activePassage:0,...(nextStart===null?{}:{nextStart})}:{})});
  }
  rows.sort((a,b)=>Number(!!b.passage)-Number(!!a.passage)||b.hits.length-a.hits.length);
  if(unit)return {title:terms.length===1?locations+' matching '+unit+(locations===1?'':'s')+' in '+rows.length+' file'+(rows.length===1?'':'s'):rows.length+' '+(rows.length===1?'file matches':'files match')+' on the same '+unit,rows,
   passages:{terms,counts,unit,located,locations,tableStats,matched:rows.length,total:files.length,allRows:rows,sourceFiles:new Set(files),contentOnly:true,filter:'all'},
   next:(terms.length===1?located+' of '+files.length+' files had searchable '+unit+'s. ':locations+' matching '+unit+(locations===1?'':'s')+' across the results. Open each phrase to check its source. ')+
    (unit==='row'?rowCoverageNote(tableStats):'Only visible extracted text with recorded '+unit+' numbers was checked.')+' Unread content may contain more matches.'};
+ if(frequency){
+  const result=frequencySummary(rows,files,terms[0],partialCount);
+  if(!result)return {title:'Could not verify this selection',rows:[],next:'Select the files again to refresh the count.'};
+  const {stats,rows:ranked}=result;
+  const title=!stats.withText?'No searchable text':(partialCount?'At least ':'')+stats.total.toLocaleString()+(stats.total===1?' match':' matches')+' in '+ranked.length+' file'+(ranked.length===1?'':'s');
+  return {title,rows:ranked,frequency:stats,passages:{terms,counts,contentOnly:true,sourceFiles:new Set(files),matched:ranked.length,total:files.length,allRows:ranked,filter:'all'},
+   next:(tableStats.files?rowCoverageNote(tableStats)+' ':'')+'Unread content may contain more matches.'};
+ }
  return {title:query.proximity?rows.length+' '+(rows.length===1?'file contains':'files contain')+' all phrases in one passage':terms.length===1?rows.length+' file'+(rows.length===1?'':'s')+' matching “'+terms[0]+'”':rows.length+' '+(rows.length===1?'file matches':'files match')+(query.all?' all phrases':' at least one phrase'),rows,
   passages:{terms,counts,termFiles,evidenceCounts:phraseEvidenceCounts(rows),...(alternatives?.length?{alternatives}:{}),nearby,proximity:!!query.proximity,contentOnly:!!query.contentOnly,sourceFiles:new Set(files),matched:rows.length,total:files.length,filter:'all',allRows:rows,limited},
   next:(terms.length===1&&rows.some(r=>r.passage)?'Choose a match to open the source. For repeated text, select a passage to change the highlight. ':'')+(query.contentOnly?'Checked available text only. ':'Checked paths and available text. ')+(tableStats.files?rowCoverageNote(tableStats)+' ':'')+'Unread content may contain more matches.'+(limited?' Proximity scan limited in '+limited+' files.':'')};
@@ -17631,6 +17811,44 @@ function locationRefineView(unit, terms, h) {
 }
 
 function phraseEvidenceView(p,esc){const c=p&&p.evidenceCounts;if(!c||typeof c!=='object')return '';const n=v=>Number.isFinite(+v)&&+v>0?Math.floor(+v):0;const k={text:n(c.text),mixed:n(c.mixed),path:n(c.path)};const total=k.text+k.mixed+k.path;if(!total||!(k.mixed||k.path))return '';const s=v=>esc(String(v));const fl=v=>v===1?'file':'files';const f=p.filter;const on=f==='text'||f==='mixed'||f==='path';const D=[['text','In the text','All matching phrases appear in the searched text'],['mixed','Text and name','Some phrases match only the file name or folder'],['path','Name or folder only','No match in the text checked']];const L={text:'in the text',mixed:'text and name',path:'name or folder only'};const seg=D.filter(d=>k[d[0]]).map(d=>`<span class="pev-seg pev-${d[0]}" style="flex-grow:${s(k[d[0]])}"></span>`).join('');const btns=D.filter(([key])=>k[key]||key===f).map(([key,label,desc])=>{const v=k[key],cur=f===key;return `<button type="button" class="pev-btn pev-${key}" data-own="passages:${key}" aria-pressed="${cur?'true':'false'}"${v||cur?'':' disabled'}><span class="pev-sw" aria-hidden="true"></span><span class="pev-l"><strong>${s(v)}</strong> ${s(label)}</span><small>${s(desc)}</small></button>`}).join('');const sum=`Where the words were found, out of ${total} ${fl(total)}: ${k.text} ${L.text}, ${k.mixed} ${L.mixed}, ${k.path} ${L.path}`;const foot=on?`<div class="pev-foot"><p>Showing <strong>${s(k[f])}</strong> ${fl(k[f])}: ${s(L[f])}</p><button type="button" class="pev-all" data-own="passages:all">Show all matches</button></div>`:'';return `<section class="pev" aria-label="Where the words were found"><p class="pev-head"><span>Where the words were found</span><span>${s(total)} ${fl(total)}</span></p><div class="pev-bar" role="img" aria-label="${s(sum)}">${seg}</div><div class="pev-btns" role="group" aria-label="Show files by where the words were found">${btns}</div><p class="pev-note">Only a text match confirms the phrase appeared in the searched content.</p>${foot}</section>`}
+
+function frequencyView(stats, esc) {
+  const s = stats || {};
+  const n = v => Math.max(0, Math.floor(Number(v) || 0));
+  const fmt = v => n(v).toLocaleString();
+  const pl = (v, one, many) => `${fmt(v)} ${n(v) === 1 ? one : many}`;
+  const t = v => esc(String(v));
+  const term = String(s.term == null ? '' : s.term);
+  const total = n(s.total), matched = n(s.matched), files = n(s.files), withText = n(s.withText);
+  const limited = !!s.limited;
+  const leaders = (Array.isArray(s.leaders) ? s.leaders : [])
+    .filter(l => l && Number.isInteger(Number(l.index)) && Number(l.index) >= 0)
+    .slice(0, 5)
+    .map(l => ({ name: String(l.name), count: n(l.count), index: Number(l.index) }));
+  const head = `<div class="fq-head"><h3 class="fq-title" id="fq-h">Matches by file</h3>${term ? `<span class="fq-term">“${t(term)}”</span>` : ''}</div>`;
+  const note = `<p class="fq-note">Checked text only. Capitalization is ignored and overlapping matches count separately.</p>`;
+  const wrap = body => `<section class="fq" aria-labelledby="fq-h">${head}${body}${note}</section>`;
+  if (!files || !withText) {
+    return wrap(`<p class="fq-empty" role="status">${!files ? 'No files are in scope. Check files to include them.' : `None of the ${pl(files, 'file', 'files')} in scope has readable text.`}</p>`);
+  }
+  const cover = `<p class="fq-cover">${t(pl(matched, 'file', 'files'))} with matches · ${t(fmt(withText))} of ${t(pl(files, 'file', 'files'))} with text</p>`;
+  if (!total || !leaders.length) {
+    return wrap(`${cover}<p class="fq-empty" role="status">No matches${term ? ` for “${t(term)}”` : ''} in checked text.</p>`);
+  }
+  const max = Math.max(1, ...leaders.map(l => l.count));
+  const counts = leaders.reduce((m, l) => (m[l.count] = (m[l.count] || 0) + 1, m), {});
+  const rows = leaders.map(l => {
+    const tie = !limited && (counts[l.count] > 1 || (s.moreTied && l.count === leaders.at(-1).count));
+    const w = l.count / max * 100;
+    const shown = (limited ? '≥ ' : '') + fmt(l.count);
+    const label = `Inspect ${limited ? 'at least ' : ''}${pl(l.count, 'match', 'matches')} in ${l.name}${tie ? ' (tied)' : ''}`;
+    return `<li class="fq-row${tie ? ' fq-tie' : ''}"><span class="fq-name" title="${t(l.name)}">${t(l.name)}</span><span class="fq-bar" aria-hidden="true"><span class="fq-fill" style="--fq-w:${w}%"></span></span><span class="fq-count">${t(shown)}${tie ? '<abbr class="fq-tag" title="Same count as another file">tie</abbr>' : ''}</span><button type="button" class="fq-btn" data-own="answer:${t(l.index)}:0" aria-label="${t(label)}">Inspect</button></li>`;
+  }).join('');
+  const lim = limited ? `<p class="fq-limit" role="note">Some counts are lower bounds. Narrow your selection for a full ranking.</p>` : '';
+  const more = matched > leaders.length ? `<p class="fq-more">Showing ${t(fmt(leaders.length))} of ${t(pl(matched, 'matching file', 'matching files'))}.${s.moreTied?' Another '+t(fmt(s.moreTied))+' tied at the cutoff.':''}</p>` : '';
+  return wrap(`${cover}${lim}<ol class="fq-list" aria-label="${t(limited ? 'Matches per file, partial counts' : 'Files with most matches')}">${rows}</ol>${more}`);
+}
+
 
 function groupedPhraseView(data,esc){var g=data.groups||[],t=+data.total||0,m=+data.matched||0,p=function(n){return t?Math.min(100,n/t*100):0},s=function(v){return esc(String(v))},min=Math.min.apply(null,g.map(function(x){return +x.count||0})),bar=function(n){return '<span class="pgBar" aria-hidden="true"><i style="width:'+p(n)+'%"></i></span>'};var r=g.map(function(x,i){var c=+x.count||0,b=c===min&&g.some(y=>y.count>min);return '<li'+(b?' class="pgLow"':'')+'><span class="pgT"><span class="pgK">Condition '+(i+1)+'</span> '+(x.terms||[]).map(function(w){return '<q><bdi>'+s(w)+'</bdi></q>'}).join(' or ')+'</span>'+bar(c)+'<span class="pgN">'+s(c)+' of '+s(t)+' files'+(b?' · narrowest':'')+'</span></li>'}).join('');return '<section class="phraseGroups" aria-label="Coverage by condition"><ol>'+r+'</ol><p class="pgAll"><span class="pgT">All conditions together</span>'+bar(m)+'<span class="pgN"><b>'+s(m)+' of '+s(t)+'</b> files in scope</span></p></section>'}
 function groupReviewView(data,missing,page,esc){var G=(data&&data.groups)||[],R=(data&&data.review)||[],P=4,t=0,i,k,e=function(v){return esc(v==null?'':String(v))},n=function(i){return (R[i]||[]).length},L=function(i){return ((G[i]&&G[i].terms)||[]).map(e).join(' / ')||'condition '+(i+1)},cut=function(s,a){s=String(s==null?'':s);return s.length>36?(a?'…'+s.slice(-36):s.slice(0,36)+'…'):s};for(i=0;i<G.length;i++)t+=n(i);if(!t)return '';missing=+missing|0;if(!n(missing))for(missing=0;!n(missing);missing++);var F=R[missing],pc=Math.ceil(F.length/P),pg=Math.min(Math.max(+page|0,0),pc-1),s=pg*P,end=Math.min(s+P,F.length),h='<details class="pg-review"><summary><b>'+t+'</b> near match'+(t>1?'es':'')+'<span> · meet all conditions but one</span></summary><div class="pg-in"><p class="pg-cav">Not full matches. A missing condition means only that it was not found in the searched text.</p><div class="pg-tabs" role="group" aria-label="Missing condition">';for(i=0;i<G.length;i++)if(n(i))h+='<button type="button" data-own="groupMissing:'+i+'" aria-pressed="'+(i===missing)+'">Not found · '+L(i)+' <small>'+n(i)+'</small></button>';h+='</div><ul class="pg-files">';for(i=s;i<end;i++){var f=F[i]||{},H=f.hits||[];h+='<li><details class="pg-loc"><summary title="Show location">'+e(f.name)+(f.partial?' <small>partial text</small>':'')+'</summary><code>'+e(f.full)+'</code></details>';for(k=0;k<H.length;k++){var x=H[k]||{};h+='<button type="button" class="pg-hit" data-own="groupProof:'+i+':'+k+'" title="Open passage: '+e(x.phrase)+'">'+e(cut(x.pre,1))+'<mark>'+e(x.hit)+'</mark>'+e(cut(x.post))+'</button>';}h+='</li>';}h+='</ul>';if(pc>1)h+='<nav class="pg-pg" aria-label="Pages"><button type="button" aria-label="Previous page" data-own="groupPage:'+(pg-1)+'"'+(pg?'':' disabled')+'>‹</button><span>'+(s+1)+'–'+end+' of '+F.length+'</span><button type="button" aria-label="Next page" data-own="groupPage:'+(pg+1)+'"'+(pg<pc-1?'':' disabled')+'>›</button></nav>';return h+'</div></details>';}
@@ -21158,7 +21376,8 @@ function showPersonalAsk(chosenEndpoints=null){
   +(answered.passages?.unit&&answered.rows.length?locationRefineView(answered.passages.unit,answered.passages.terms,h):'')
   +(answered.gaps?gapSummary(answered.gaps,answered.gaps.active,h):'')
   +(answered.passages?.terms.length===2?'<div class="actions">'+[0,1].map(i=>button('gapStart:'+i,h('Find “'+answered.passages.terms[i]+'” without “'+answered.passages.terms[1-i]+'”'),'secondary')).join('')+'</div>':'')
-  +(answered.passages&&!answered.grouped&&!answered.gaps?phraseEvidenceView(answered.passages,h):'')
+  +(answered.frequency?frequencyView(answered.frequency,h):answered.passages&&!answered.grouped&&!answered.gaps?phraseEvidenceView(answered.passages,h):'')
+  +(answered.passages?.terms.length===1&&!answered.frequency&&!answered.passages.unit&&answered.rows.length?button('countMentions','Count mentions in text','secondary'):'')
   +(answered.grouped?groupedPhraseView(answered.grouped,h)+groupReviewView(answered.grouped,answered.grouped.missing,answered.grouped.page,h):answered.passages&&answered.passages.terms.length>1?passageView(answered.passages,h)+(!answered.passages.unit?['page','slide','row'].map(k=>{
    const followup=unitFollowup(answered,k,items,previousScope?.ids);
    if(!followup)return '';
@@ -36303,6 +36522,15 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
   if(next)return investigateSelection({ids:next.ids,selected:true,question:personalQuestion,dashboard:previousScope?.dashboard},next.query);
   return;
  }
+ if(action==='countMentions'){
+  if(session||answered?.kind!=='search'||answered.events!==events||answered.question!==personalQuestion||
+     answered.frequency||answered.passages?.terms.length!==1||answered.passages.unit||!liveAnswerScope(answered,items,previousScope))return;
+  const q='Count mentions of '+quoteSearchTerm(answered.passages.terms[0])+(answered.scoped?' in these files':'');
+  const parsed=phraseQuery(q);
+  if(!parsed?.frequency||parsed.terms[0]!==answered.passages.terms[0])return;
+  personalQuestion=q;one('localQuery').value=q;answered=null;answerPage=0;
+  showPersonalAsk();one('localAnswer')?.querySelector('.fq-btn')?.focus({preventScroll:true});return;
+ }
  if(what==='phraseMatches'){
   if(session||answered?.kind!=='search'||answered.events!==events||answered.question!==personalQuestion||!/^phraseMatches:[0-5]$/.test(action))return;
   const next=phraseSelection(answered.passages,Number(n),items,previousScope?.ids);
@@ -36459,6 +36687,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
    return openFile(f,hit,undefined,previousScope?.ids??new Set([...g.sources].map(file=>file.id)));
   }
   if(row.kind==='dateConflict'&&((previousScope&&!previousScope.ids.has(hit.id))||!dateIndex||inspector||answered.events!==events||answered.question!==personalQuestion||hit.raw!=null&&(f.text.slice(hit.start,hit.end)!==hit.raw||(f.searchText??f.text).slice(hit.start,hit.end)!==hit.raw)))return;
+  if(answered.frequency&&!liveAnswerScope(answered,items,previousScope))return;
   if(answered.passages&&previousScope&&!previousScope.ids.has(hit.id))return;
   if(answered.passages&&(session||answered.events!==events||answered.question!==personalQuestion||!currentPhraseEvidence(row,f,answered.passages)))return;
   if(answered.passages&&previousScope)return openFile(f,hit,undefined,previousScope.ids);
@@ -40723,7 +40952,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'dashboard-capacity-crossings-136';
+  const expectedRelease = 'ask-mention-counts-137';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
