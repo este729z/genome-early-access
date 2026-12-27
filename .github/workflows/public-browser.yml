@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Download a private printable comparison and inspect it offline
+      - name: Verify exact paths and Unicode offsets in the deployed discovery worker
         shell: bash
         run: |
           set -euo pipefail
@@ -25,43 +25,27 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('comparison-brief-1'));
-            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            const nav=k=>p.locator('#gnav [data-nav="'+k+'"]').click();
-            await p.setInputFiles('#choose',[file('SampleA.txt','A short sentence.'),file('SampleB.txt','Two.')]);
-            await p.waitForURL('**/#mine-explore');
-            await nav('assessments');
-            await p.locator('.asmt').waitFor();
-            await nav('home');
-            await p.setInputFiles('#choose',[file('SampleA.txt','Completely different updated contents.'),file('OnlyHere.txt','An extra file.')]);
-            await p.waitForURL('**/#mine-explore');
-            await nav('assessments');
-            const pick=p.locator('[data-own="batchSelect:0"]');
-            await pick.waitFor();
-            assert.equal(await p.locator('.asmt-row[data-own^="batchSelect:"]').count(),3);
-            await pick.click();
-            await p.locator('[data-own="batchCompare"]').click();
-            await p.waitForURL('**/#mine-compare');
-            const result=p.locator('#compareOutput');
-            await result.locator('[data-own="reviewFilter:changed"]').click();
-            await p.locator('#saveComparison summary').filter({hasText:'Save this comparison'}).click();
-            const [download]=await Promise.all([p.waitForEvent('download'),p.locator('[data-own="saveBrief"]').click()]);
-            assert.equal(download.suggestedFilename(),'GENOME-comparison.html');
-            const path=process.cwd()+'/brief.html';
-            await download.saveAs(path);
-            const report=await browser.newPage({viewport:{width:390,height:844}});
-            await report.context().setOffline(true);
-            await report.goto('file://'+path);
-            const output=await report.locator('.cb-report').innerText();
-            assert.match(output,/SampleA.txt/);
-            assert.match(output,/17 B/);
-            assert.match(output,/38 B/);
-            assert.doesNotMatch(output,/OnlyHere.txt|SampleB.txt|Completely different|A short sentence/);
-            assert.equal(await report.locator('script,img,iframe,link,form').count(),0);
-            assert.equal(await report.locator('.cb-files tbody tr').count(),1);
-            const pdf=await report.pdf({format:'A4'});
-            assert.equal(pdf.subarray(0,4).toString(),'%PDF');
+            assert.ok((await p.content()).includes('reference-scan-compact-1'));
+            const results=await p.evaluate(async()=>{
+              const text='📂 See "../plans/Project Budget.csv" and Cafe\u0301.pdf.';
+              const paths=['p/docs/notes.txt','p/plans/Project Budget.csv','p/Budget.csv','p/Café.pdf','p/plans/Project Budget.csv'];
+              const files=paths.map((path,i)=>({file:{name:path.split('/').pop()},pick:i===4?2:1,path,id:i+1,text:i?'':text,inScope:true}));
+              const code=document.querySelector('#discovery-worker').textContent;
+              const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+              const worker=new Worker(url);
+              try{
+                return await new Promise((resolve,reject)=>{
+                  worker.onerror=e=>reject(Error(e.message));
+                  worker.onmessage=e=>{
+                    if(e.data.type==='progress')return;
+                    resolve(e.data.summary.filter(row=>row.kind==='reference').map(row=>[row.hits[1].id,text.slice(row.hits[0].start,row.hits[0].end)]));
+                  };
+                  worker.postMessage({type:'references',files});
+                });
+              }finally{worker.terminate();URL.revokeObjectURL(url)}
+            });
+            console.log(results);
+            assert.deepEqual(results,[[2,'../plans/Project Budget.csv'],[4,'Cafe\u0301.pdf']]);
             assert.deepEqual(errors,[]);
-            console.log('Verified filtered HTML, no file contents, offline reading and PDF print.');
           } finally { await browser.close(); }
           JS
