@@ -2600,6 +2600,22 @@ button.gsx-src:focus-visible { outline: 2px solid var(--gsx-teal); outline-offse
 .ga .ga-review button:hover{outline:1px solid var(--a);outline-offset:-2px}
 .ga-review button[data-overlap=none]:not(:hover){opacity:.55}
 
+.ga .ga-grid>div>.ga-widget{margin-block:0 auto;align-self:stretch;align-content:start}
+.ga .ga-widget>.ga-tabs{align-self:start;min-height:34px}
+.ga .ga-widget .ga-bars button{grid-template-columns:minmax(0,1fr) auto;align-items:baseline}
+.ga .ga-widget .ga-bars b{white-space:nowrap;color:var(--fg);font-variant-numeric:tabular-nums}
+.ga .ga-widget .ga-bars button[data-linked]{background:#1d4a4f;color:#9fffe9}
+.ga .ga-kpis>button:last-child{border-inline-start:1px solid var(--g)}
+.ga .ga-widget[data-widget="demo-trend"]:has(:is([data-plot=area],[data-plot=line]):not([hidden])) .ga-bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(156px,100%),1fr));gap:4px 10px}
+.ga .ga-widget[data-widget="demo-trend"] .ga-bars button{width:100%;padding:5px 6px}
+.ga .ga-bars b small{display:inline-block;color:var(--m);font:inherit;font-weight:450;margin-inline-start:.55em;min-width:4.2em;text-align:end}
+.ga .ga-widget[data-widget="demo-mix"] .ga-bars button{padding-block:8px}
+.ga-grid>div{container-type:inline-size}
+@container (max-width:495px){
+ .ga .ga-widget:has(:is([data-plot=ring],[data-plot=pie]):not([hidden])){grid-template-columns:minmax(0,1fr)}
+ .ga .ga-widget .ga-ring,.ga .ga-widget [data-plot=pie] svg{max-width:165px}
+}
+
 .pilot{color:var(--ink);background:var(--surface);padding:18px;min-width:0;border:1px solid var(--line);border-radius:10px}
 .pilot>details{border:0;border-top:1px solid var(--line);padding:12px 0;background:transparent}
 .pilot summary{cursor:pointer;font-weight:650;color:var(--ink);padding:5px 0}
@@ -7853,9 +7869,9 @@ const GenomeCharts=(()=>{
   }).join('');
   return '<div class="ga-ring"><svg viewBox="0 0 140 140" aria-hidden="true"><g transform="rotate(-90 70 70)" fill="none" stroke-width="15"><circle cx="70" cy="70" r="57" stroke="#244650"/>'+arcs+'</g></svg><span><b>'+esc(label)+'</b>'+esc(unit)+'</span></div>';
  }
- function bars(parts,format,action){
+ function bars(parts,format,action,detail){
   const max=Math.max(1,...parts.map(x=>x.value));
-  return '<div class="ga-bars">'+parts.map((p,i)=>'<button type="button" '+action(p,i)+'><span><i style="background:'+colors[i%8]+'"></i>'+esc(p.name)+'</span><b>'+esc(format(p.value))+'</b><em><i style="width:'+100*p.value/max+'%;background:'+colors[i%8]+'"></i></em></button>').join('')+'</div>';
+  return '<div class="ga-bars">'+parts.map((p,i)=>'<button type="button" '+action(p,i)+'><span><i style="background:'+colors[i%8]+'"></i>'+esc(p.name)+'</span><b>'+esc(format(p.value))+(detail?'<small>'+esc(detail(p))+'</small>':'')+'</b><em><i style="width:'+100*p.value/max+'%;background:'+colors[i%8]+'"></i></em></button>').join('')+'</div>';
  }
  // Only presentation preferences survive a redraw. File names and values stay in the current view.
  const preferences=new Map();
@@ -7889,7 +7905,9 @@ const GenomeCharts=(()=>{
  }
  function composition(key,parts,format,action,label,unit,defaultBars=false){
   const sum=parts.reduce((n,p)=>n+p.value,0);
-  const legend=bars(parts,format,action);
+  const validTotal=Number.isFinite(sum)&&sum>0&&parts.every(p=>Number.isFinite(p.value)&&p.value>=0);
+  const share=v=>{if(v<=0)return '0%';const pct=100*v/sum;if(pct<0.1)return '<0.1%';if(v<sum&&pct>=99.95)return '>99.9%';return pct.toFixed(1)+'%';};
+  const legend=bars(parts,format,action,validTotal?p=>share(p.value):null);
   if(!sum)return legend;
   let degrees=0;
   const slices=parts.map((p,i)=>{
@@ -35693,7 +35711,7 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3){
    p.values.map((v,i)=>'<circle data-snapshot="'+i+'" cx="'+x(i)+'" cy="'+lineY(v)+'" r="5"><title>'+esc(p.name+' · '+dates[i]+' · '+v+' TB')+'</title></circle>').join('')+'</g>').join('')+'</svg>';
  const heat='<div class="ga-timeheat"><span>TB</span>'+dates.map(d=>'<span>'+esc(d)+'</span>').join('')+
   series.map((p,i)=>'<strong>'+esc(p.name)+'</strong>'+p.values.map((v,k)=>'<button type="button" data-mark="'+i+'" data-snapshot="'+k+'" aria-pressed="false" aria-label="'+esc(p.name+' · '+dates[k]+' · '+v+' TB')+'" style="--intensity:'+(0.08+.76*Math.sqrt(v/peak)).toFixed(3)+'">'+v+'</button>').join('')).join('')+'</div>';
- const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat]],'<div class="ga-snapshot" aria-live="polite" hidden></div>'+bars(series,p=>p+' TB',select));
+ const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat]],'<div class="ga-snapshot" aria-live="polite" hidden></div>'+bars(series,p=>p+' TB',select,p=>sign(p.value-p.values[period])+' TB'));
  const scenario=capacityScenario(data,ids,period,months);
  const table=sorted.map(i=>{
   const [provider,name,dept,owner,a,b,c,cap]=data[i],change=c-data[i][4+period],pct=100*c/cap;
@@ -35703,7 +35721,7 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3){
  const toggles=(key,labels,selected,first=0)=>'<div class="ga-tabs">'+labels.map((n,i)=>'<button data-ga-'+key+'="'+(i+first)+'" aria-pressed="'+(i+first===selected)+'">'+esc(n)+'</button>').join('')+'</div>';
  return '<section class="ga" data-ga-scope="'+department+'" data-ga-period="'+period+'" data-ga-months="'+months+'" aria-label="Demo storage analytics"><div class="ga-head">'+toggles('dept',['All departments',...names],department,-1)+toggles('range',['Since July','Since August'],period)+'</div>'+
  '<div class="ga-kpis"><div>Used<strong>'+used+' TB</strong>'+pc(used,limit)+' of '+limit+' TB</div><div>Net growth<strong>'+sign(delta)+' TB</strong>'+pc(delta,totals[period])+' since '+esc(dates[period])+'</div><div>Free capacity<strong>'+(limit-used)+' TB</strong>Across '+ids.length+' sources</div><button data-to="source-'+sorted[0]+'">Fullest source<strong>'+pc(top[6],top[7])+'</strong>'+esc(top[1])+' ↗</button></div>'+
- '<div class="ga-grid"><div><h2>Storage over time <small>TB · 2026</small></h2>'+timeline+'</div><div><h2>Storage by '+(department<0?'department':'source')+' <small>15 Sep</small></h2>'+demoCharts.composition('demo-mix',series,n=>n+' TB',select,used,'TB')+'</div></div>'+
+ '<div class="ga-grid"><div><h2>Storage over time <small>Change since '+esc(dates[period])+' · 2026</small></h2>'+timeline+'</div><div><h2>Storage by '+(department<0?'department':'source')+' <small>15 Sep</small></h2>'+demoCharts.composition('demo-mix',series,n=>n+' TB',select,used,'TB')+'</div></div>'+
  (typeof demoGrowthFinding==='function'?demoGrowthFinding(data,ids,period):'')+
  pressureView(scenario,months,dates,period)+
  '<div class="ga-list"><div class="ga-source ga-label"><span>Source · fullest first</span><span>Jul–Sep</span><span>Change</span><span>Used</span><span>Free</span></div>'+table+'</div>'+capacityChart(scenario,period,months,dates,names[department],capacityContrast(data,ids,months))+'</section>';
@@ -37823,7 +37841,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'decision-sentences-1';
+  const expectedRelease = 'storage-comparisons-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
