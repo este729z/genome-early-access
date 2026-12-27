@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Investigate just the unmatched citing file on mobile
+      - name: Review limited coverage beyond row 500 on desktop and mobile
         shell: bash
         run: |
           set -euo pipefail
@@ -25,32 +25,38 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('ask-reference-subsets-2'));
-            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await p.setInputFiles('#choose',[file('Memo.txt','See Contract.txt for prices. Review Terms.txt.'),file('Review.txt','Approve Contract.txt this week. Check Terms.txt.'),file('Contract.txt','Price list'),file('Terms.txt','Unrelated renewal.'),file('Log.txt','See Terms.txt only. Check renewal.')]);
+            assert.ok((await p.content()).includes('function mountLimitedCoverage('));
+            const files=Array.from({length:506},(_,i)=>({name:'file-'+String(i).padStart(4,'0')+'.bin',mimeType:'application/octet-stream',buffer:Buffer.from([i>>8,i%256,0,9,1])}));
+            files.push({name:'full.txt',mimeType:'text/plain',buffer:Buffer.from('renewal reminder')});
+            await p.setInputFiles('#choose',files);
             await p.locator('#gnav [data-nav="explore"]').click();
-            await p.locator('#browse .dx-list').waitFor();
+            const box=p.locator('#dxCoverage details.cv-files');
+            await box.locator('summary').waitFor({timeout:55000});
+            await box.locator('summary').click();
+            await box.locator('.cv-open').first().waitFor();
+            assert.equal(await box.locator('.cv-open').count(),20);
+            assert.match(await box.innerText(),/506/);
+            await box.locator('[data-cv-step="1"]').click();
+            assert.match(await box.locator('.cv-count').innerText(),/21–40/);
+            await box.locator('select').selectOption('name');
+            await box.locator('input').fill('FILE-0505');
+            assert.equal(await box.locator('.cv-open').count(),1);
+            await box.locator('.cv-open').click();
+            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/file-0505.bin/);
+            await p.keyboard.press('Escape');
             await p.evaluate(()=>location.hash='#mine-ask');
             await p.setViewportSize({width:390,height:840});
             const field=p.locator('#localQuery');
-            await field.fill('Which files cite both “Terms.txt” and “Contract.txt”?');
-            await field.press('Enter');
-            const matrix=p.locator('#localAnswer .ax-sc');
-            await matrix.locator('[data-own="compareFilter:both"]').click();
-            assert.equal(await matrix.locator('tbody tr').count(),2);
-            await matrix.locator('[data-own="compareFilter:left"]').click();
-            assert.equal(await matrix.locator('tbody tr').count(),1);
-            assert.match(await matrix.locator('tbody').innerText(),/Log.txt/);
-            await matrix.locator('[data-own="compareAsk:left"]').click();
-            assert.match(await p.locator('#dxAskLabel').innerText(),/1 chosen file/);
             await field.fill('Which files mention “renewal”?');
             await field.press('Enter');
-            const open=p.locator('#localAnswer [data-own="answer:0:0"]');
-            await open.waitFor();
-            assert.equal(await p.locator('#localAnswer [data-own="answer:1:0"]').count(),0);
-            await open.click();
-            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/Log.txt/);
+            const ask=p.locator('#localAnswer details.cv-files');
+            await ask.locator('summary').click();
+            await ask.locator('input').fill('full.txt');
+            assert.equal(await ask.locator('.cv-open').count(),0);
+            await ask.locator('input').fill('0504');
+            await ask.locator('.cv-open').click();
+            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/file-0504.bin/);
             assert.deepEqual(errors,[]);
-            console.log('Only Log.txt included despite a matching word outside the selected group.');
+            console.log('Verified bounded lists, filtering and exact file reopening beyond the former limit.');
           } finally { await browser.close(); }
           JS
