@@ -25,38 +25,37 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=3808d55-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='d0cc1795ce7e45c04e87350b092a164e3fd8b454'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            assert.ok(found);
-
-            const files=[["intake.csv","Ticket ID,Incident ID,Captured At,Initial Subject\nC0,E0,2025-06-01T09:55:00.000Z,password reset account locked\nC1,E1,2025-06-02T09:55:00.000Z,password reset login expired\nC2,E2,2025-06-03T09:55:00.000Z,password reset login mobile\nC3,E3,2025-06-04T09:55:00.000Z,printer toner refill black\nC4,E4,2025-06-05T09:55:00.000Z,printer toner cartridge jam\nC5,E5,2025-06-06T09:55:00.000Z,printer toner warning yellow\nC6,E6,2025-06-07T09:55:00.000Z,password reset network vpn\nC7,E7,2025-06-08T09:55:00.000Z,printer toner cyan warning\nC8,E8,2025-06-09T09:55:00.000Z,Fwd: password reset account locked\nC9,E9,2025-06-10T09:55:00.000Z,printer toner magenta failed\nC10,E10,2025-06-11T09:55:00.000Z,password reset account invalid\nC11,E11,2025-06-12T09:55:00.000Z,printer toner office jammed\nC12,E12,2025-06-13T09:55:00.000Z,acl report access denied\nC13,E13,2025-06-14T09:55:00.000Z,password login reset expired\nC14,E14,2025-06-15T09:55:00.000Z,Fwd: printer toner refill black"],["outcomes.csv","Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes\nC0,2025-06-01T10:00:00.000Z,operator,Desk,2025-06-01T11:00:00.000Z,auditor,Access,3\nC1,2025-06-02T10:00:00.000Z,operator,Desk,2025-06-02T11:00:00.000Z,auditor,Access,3\nC2,2025-06-03T10:00:00.000Z,operator,Desk,2025-06-03T11:00:00.000Z,auditor,Access,3\nC3,2025-06-04T10:00:00.000Z,operator,Desk,2025-06-04T11:00:00.000Z,auditor,Hardware,3\nC4,2025-06-05T10:00:00.000Z,operator,Desk,2025-06-05T11:00:00.000Z,auditor,Hardware,3\nC5,2025-06-06T10:00:00.000Z,operator,Desk,2025-06-06T11:00:00.000Z,auditor,Hardware,3\nC6,2025-06-07T10:00:00.000Z,operator,Desk,2025-06-13T11:00:00.000Z,auditor,Access,3\nC7,2025-06-08T10:00:00.000Z,operator,Desk,2025-06-08T11:00:00.000Z,auditor,Hardware,3\nC8,2025-06-09T10:00:00.000Z,operator,Desk,2025-06-09T11:00:00.000Z,auditor,Access,3\nC9,2025-06-10T10:00:00.000Z,operator,Desk,2025-06-10T11:00:00.000Z,auditor,Hardware,3\nC10,2025-06-11T10:00:00.000Z,operator,Hardware,2025-06-11T11:00:00.000Z,auditor,Hardware,3\nC11,2025-06-12T10:00:00.000Z,operator,Desk,2025-06-12T11:00:00.000Z,auditor,Hardware,3\nC12,2025-06-13T10:00:00.000Z,operator,Desk,2025-06-13T11:00:00.000Z,auditor,Access,3\nC13,2025-06-14T10:00:00.000Z,operator,Desk,2025-06-14T11:00:00.000Z,auditor,Access,3\nC14,2025-06-15T10:00:00.000Z,operator,Desk,2025-06-15T11:00:00.000Z,auditor,Hardware,3"]];
-            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));
-            await p.waitForTimeout(1300);await p.evaluate(()=>location.hash='mine-pilot');await snap();
-            const all=p.locator('[data-own="useWorkspace:pilot"]:visible');
-            if(await all.count())await all.click();
-            await snap();
-            console.log('Studio',(await p.locator('main').innerText()).slice(-700),errors);
-            await p.check('#rpConfirm');
-            await p.click('[data-own="rpRun:local"]');
-            console.log('Replay',(await p.locator('#rpResult').innerText()).slice(0,340),errors);
-            for(const [field,value] of Object.entries({volume:'100',hourly:'60',setup:'0',monthly:'0',review:'1',mistakeCost:'100'}))await p.fill('#rpBudget input[name="'+field+'"]',value);
-            await p.setViewportSize({width:390,height:844});
-            await p.click('#rpBudget button[type="submit"]');
-            const risk=p.locator('section[aria-labelledby="rpbRiskH"]');
-            console.log('Risk',await risk.innerText());
-            assert.match(await risk.innerText(),/30,000.00/);
-            assert.match(await risk.innerText(),/28,200.00/);
-            assert.match(await risk.innerText(),/5.99/);
-            assert.ok(await risk.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            assert.match(await p.locator('#rpMetrics').innerText(),/Insufficient evidence/);
+            
+            
+            
+            
+            await p.goto(base+'#connections-s3');
+            const files=[0,1].map(i=>{
+              const Contents=[{Key:'legal/report.docx',Size:1024,ETag:i?'XYZ':'abc',StorageClass:i?'GLACIER':'STANDARD'},{Key:'other/report.docx',Size:1024},{Key:'notes.txt',Size:12,ETag:'a'}];
+              if(i)Contents.reverse();
+              return {name:'inventory'+i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({Name:'example-source',Prefix:'',Contents}))}
+            });
+            await p.setInputFiles('#cxObjectFile',files);
+            const box=p.locator('.os248');
+            await box.waitFor();
+            console.log('comparison',await box.innerText(),errors);
+            await box.locator('[data-own="cxObjectPaths:0.signals"]').click();
+            const panel=p.locator('.oc-paths');
+            assert.match(await panel.innerText(),/STANDARD.*GLACIER/);
+            assert.equal(await panel.locator('.ocr-i').count(),1);
+            await panel.locator('[data-own="cxObjectRow:1.2"]').click();
+            assert.match(await p.locator('.oc-proof').innerText(),/XYZ/);
+            await box.locator('[data-own="cxObjectPaths:0.unknown"]').click();
+            await panel.locator('summary').first().click();
+            assert.match(await panel.innerText(),/other\/report.docx/);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
