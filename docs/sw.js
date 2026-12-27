@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'forecast-comparison-194';
+const RELEASE = 'replay-coverage-195';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
