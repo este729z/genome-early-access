@@ -4970,6 +4970,8 @@ h2 .ldx-n{color:var(--n)}h2 .ldx-z{color:var(--mu)}
 .lsOffset button{background:#1f2633;border-color:#3b465c;color:#a9c4ff}
 }
 
+.ls .ls-gap{--gap-bg:color-mix(in srgb,currentColor 7%,transparent);display:grid;gap:.6rem;min-width:0}.ls .ls-gap-h{margin:0;font-size:1rem}.ls .ls-gap-head{margin:0}.ls .ls-gap-head strong{font-size:1.4rem;font-variant-numeric:tabular-nums}.ls .ls-gap-note{margin:0;padding:.5rem .7rem;border-left:3px solid var(--ac,currentColor);background:var(--gap-bg);font-size:.9rem}.ls .ls-gap-info,.ls .ls-gap-empty{margin:0;font-size:.9rem}.ls .ls-gap-tabs{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:1px solid var(--ln,currentColor)}.ls .ls-gap-tabs button[aria-pressed=true]{font-weight:600;box-shadow:inset 0 -3px 0 var(--ac,currentColor)}.ls .ls-gap-n{display:inline-block;min-width:1.5em;padding:0 .35em;border-radius:1em;background:var(--gap-bg);text-align:center;font-variant-numeric:tabular-nums}.ls .ls-gap-list,.ls .ls-gap-reads{list-style:none;margin:0;padding:0}.ls .ls-gap-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,auto);gap:.4rem 1rem;padding:.75rem 0;border-bottom:1px solid var(--ln,currentColor)}.ls .ls-gap-id{display:flex;flex-direction:column;min-width:0}.ls .ls-gap-path{font-weight:600;overflow-wrap:anywhere}.ls .ls-gap-ct,.ls .ls-gap-dl,.ls .ls-gap-end,.ls .ls-gap-sub{font-size:.85rem}.ls .ls-gap-end{font-style:italic}.ls .ls-gap-sz{display:flex;flex-direction:column;text-align:end;font-variant-numeric:tabular-nums}.ls .ls-gap-reads{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.35rem}.ls .ls-gap-cell{display:flex;flex-direction:column;align-items:flex-start;padding:.1rem .45rem;border:1px solid var(--ln,currentColor);border-radius:.4rem;font-size:.85rem;font-variant-numeric:tabular-nums}.ls .ls-gap-cell button{padding:.15rem 0}.ls .ls-gap-off{border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--gap-bg) 6px 12px)}.ls .ls-gap-miss{padding:.15rem 0;font-style:italic}.ls .ls-gap-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.ls .ls-gap-pg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;font-size:.9rem}@media (max-width:36rem){.ls .ls-gap-row{grid-template-columns:minmax(0,1fr)}.ls .ls-gap-sz{text-align:start}}@media (forced-colors:active){.ls .ls-gap-tabs button[aria-pressed=true]{text-decoration:underline}.ls .ls-gap-off{background:none}}
+
 .inv-shifts{color:inherit;font:inherit;margin:1em 0}
 .inv-shifts h3{font-size:1.05em;margin:0 0 .25em}
 .inv-shifts-note{margin:0 0 .5em;opacity:.8;font-size:.9em}
@@ -28290,7 +28292,7 @@ function listingSeries(inputs) {
   const totals = [], common = new Map();
   // Compare adjacent inventories separately from the all-snapshot cohort.
   // Only paths present on both sides can have a measured size change.
-  const intervals=[];
+  const intervals=[],histories=new Map();
   let previous=new Map(),previousAreas=new Map();
   // A top-level area (bucket plus first folder) that is absent from one side of
   // an interval is evidence of a coverage change or of wholly new or removed data.
@@ -28318,6 +28320,12 @@ function listingSeries(inputs) {
       seen.add(key);
       const amount=BigInt(e.bytes);
       bytes += amount;
+      let item=histories.get(key);
+      if(!item){
+        item={key,container:e.container,path:e.path,readings:Array(inputs.length).fill(null)};
+        histories.set(key,item);
+      }
+      item.readings[i]=e;
       current.set(key,amount);
       const ak=area(e),at=areas.get(ak);
       if(at){at.bytes+=amount;at.count++}
@@ -28363,7 +28371,20 @@ function listingSeries(inputs) {
   for (const group of Object.values(drivers)) {
     group.sort((a,b)=>a.variation===b.variation ? 0 : a.variation>b.variation ? -1 : 1);
   }
-  return {totals,drivers,common:common.size,steady,intervals};
+  const gaps={late:[],returned:[]};
+  for(const item of histories.values()){
+    const r=item.readings,start=r.findIndex(Boolean),end=r.findLastIndex(Boolean);
+    if(start===0&&end===inputs.length-1&&common.has(item.key))continue;
+    const row={container:item.container,path:item.path,readings:r,delta:null};
+    if(r.slice(start,end+1).includes(null))gaps.returned.push(row);
+    else if(start>0&&end===inputs.length-1){
+      if(start!==end)row.delta=BigInt(r[end].bytes)-BigInt(r[start].bytes);
+      gaps.late.push(row);
+    }
+  }
+  const latest=row=>BigInt(row.readings.findLast(Boolean).bytes);
+  for(const group of Object.values(gaps))group.sort((a,b)=>latest(a)>latest(b)?-1:latest(a)<latest(b)?1:0);
+  return {totals,drivers,common:common.size,steady,intervals,gaps};
 }
 
 function listingSeriesQuestion(text) {
@@ -30216,6 +30237,7 @@ function offsetView(intervals,control,fmt,signed){const f=offsetFinding(interval
 if(typeof module!=='undefined'&&module.exports)module.exports={offsetFinding,offsetView};
 
 if(typeof module!=='undefined'&&module.exports){var {offsetView}=require('../models/listing-offset.js')}
+function seriesGapsView(gaps,mode,page,control,fmt,signed,esc){const L=gaps&&gaps.late||[],R=gaps&&gaps.returned||[];if(!L.length&&!R.length)return'';const N=4,m=mode==='returned'?'returned':'late',rows=m==='late'?L:R,B=BigInt,pl=(c,w)=>c+' '+w+(c===1?'':'s'),last=g=>{const r=g.readings||[];for(let i=r.length-1;i>=0;i--)if(r[i])return r[i];return null};let tot=0n;for(const g of L){const r=last(g);if(r)tot+=B(r.bytes)}const pages=Math.max(1,Math.ceil(rows.length/N)),p=Math.min(Math.max(0,Math.floor(+page)||0),pages-1),s=p*N;const tab=(k,t,c)=>control('GapKind:'+k,`${t} <span class='ls-gap-n'>${c}</span>`,`aria-pressed='${m===k}'`+(c||m===k?'':' disabled'));const row=(g,i)=>{const a=s+i,rd=g.readings||[],lt=last(g),seen=rd.filter(Boolean).length;const d=g.delta!=null?`<span class='ls-gap-d'>${esc(signed(g.delta))}</span> measured change since first listed`:m==='late'?'One reading only — no change measured':'Change not measured across gaps';const end=m==='returned'?(rd.length&&!rd[rd.length-1]?'Not listed in latest export':'Listed in latest export'):'';const cells=rd.map((r,j)=>`<li class='ls-gap-cell${r?'':' ls-gap-off'}'>${control('Source:'+j,'Export '+(j+1),`aria-label='Open source export ${j+1}'`)}${r?control('GapRecord:'+a+':'+j,`<span class='ls-gap-sr'>${esc(g.path)}, export ${j+1}: </span>${esc(fmt(B(r.bytes)))}`):`<span class='ls-gap-miss'>not listed</span>`}</li>`).join('');return `<li class='ls-gap-row'><div class='ls-gap-id'><code class='ls-gap-path'>${esc(g.path)}</code>${g.container!=null&&g.container!==''?`<span class='ls-gap-ct'>${esc(g.container)}</span>`:''}</div><div class='ls-gap-sz'><strong>${lt?esc(fmt(B(lt.bytes))):'—'}</strong><span class='ls-gap-dl'>${m==='late'?'latest listed size':'last listed size'}</span><span class='ls-gap-dl'>${d}</span>${end?`<span class='ls-gap-end'>${end}</span>`:''}</div><ol class='ls-gap-reads' aria-label='Readings by export, ${seen} of ${rd.length} listed'>${cells}</ol></li>`};const info=m==='late'?'First seen after export 1 and listed continuously since. Only changes between readings count as growth.':'These paths disappeared from the listings and later returned. Check export coverage before assuming files moved.';const nav=pages>1?`<nav class='ls-gap-pg' aria-label='Gap pages'>${control('GapPage:'+(p-1),'Previous',p?'':'disabled')}<span aria-live='polite'>Page ${p+1} of ${pages} · ${s+1}–${Math.min(s+N,rows.length)} of ${rows.length}</span>${control('GapPage:'+(p+1),'Next',p<pages-1?'':'disabled')}</nav>`:'';return `<section class='ls-gap' aria-labelledby='ls-gap-h'><h3 id='ls-gap-h' class='ls-gap-h'>Listing gaps</h3><p class='ls-gap-head'><strong>${esc(fmt(tot))}</strong> latest size across ${pl(L.length,'later arrival')}<span class='ls-gap-sub'> · ${pl(R.length,'intermittent path')}</span></p><div class='ls-gap-tabs' role='group' aria-label='Gap type'>${tab('late','Newly listed',L.length)}${tab('returned','Reappeared',R.length)}</div><p class='ls-gap-info'>${info}</p>${rows.length?`<ul class='ls-gap-list'>${rows.slice(s,s+N).map(row).join('')}</ul>`:`<p class='ls-gap-empty'>No paths of this type.</p>`}${nav}</section>`}
 function intervalDrivers(model,control,fmt,signed){
  const intervals=model.intervals;
  if(!intervals?.length)return '';
@@ -30244,7 +30266,7 @@ function intervalDrivers(model,control,fmt,signed){
   '<small>Choose a value to inspect its records. Bars share one scale. Striped bars show one-sided listings, which may reflect coverage or moves. Logical bytes alone cannot establish physical savings.</small></section>';
 }
 
-function listingSeriesView(model, files, kind, page, esc, planControls='') {
+function listingSeriesView(model, files, kind, page, esc, planControls='',gapKind,gapPage=0) {
   const fmt=n=>n.toLocaleString('en-US')+' B';
   const signed=n=>(n>0n?'+':'')+fmt(n);
   const {totals,drivers,common,steady}=model;
@@ -30281,6 +30303,7 @@ function listingSeriesView(model, files, kind, page, esc, planControls='') {
     '<p role="status">'+(common?'<strong>'+signed(stableChange)+'</strong> across '+common+' paths present in every export. '+signed(change-stableChange)+' from all other paths.':'No paths common to all exports.')+
     ' Differences in coverage can change totals. A missing path does not prove deletion.</p>'+
     offsetView(model.intervals,control,fmt,signed)+intervalDrivers(model,control,fmt,signed)+planControls+
+    (model.gaps?seriesGapsView(model.gaps,gapKind||(model.gaps.late.length?'late':'returned'),gapPage,control,fmt,signed,esc):'')+
     (common?'<div class="ldx-f" role="group" aria-label="Path changes">'+tabs+'</div>'+
     '<p>'+steady+' stayed the same size. Ranked by total bytes of change in either direction. Open a reading for its source record.</p>'+
     (detail?'<ul class="ls-list">'+detail+'</ul>':'<p>No shared paths in this category.</p>')+
@@ -30346,6 +30369,27 @@ function listingSeriesAction(action,files,panel) {
   }
   if(op==='listedSeriesSource'&&index(arg,s.files))return openFile(s.files[Number(arg)],undefined,undefined,new Set(studyIds));
   if(model.error)return;
+  if(op==='listedSeriesShift'||op==='listedSeriesStart'){
+    s.gapKind=model.gaps.late.length?'late':'returned';
+    s.gapPage=0;
+  }
+  if(op==='listedSeriesGapKind'){
+    if(s.pair||!Object.hasOwn(model.gaps,arg)||!model.gaps[arg].length)return;
+    s.gapKind=arg;s.gapPage=0;
+  }
+  const gapRows=model.gaps[s.gapKind];
+  if(op==='listedSeriesGapPage'){
+    if(s.pair||!gapRows||!index(arg,{length:Math.ceil(gapRows.length/4)}))return;
+    s.gapPage=Number(arg);
+  }
+  if(op==='listedSeriesGapRecord'){
+    if(s.pair||!gapRows||!index(arg,gapRows)||!index(other,s.files)||Math.floor(Number(arg)/4)!==s.gapPage)return;
+    const file=s.files[Number(other)],entry=gapRows[Number(arg)].readings[Number(other)];
+    if(!entry)return;
+    openFile(file,undefined,undefined,new Set(studyIds));
+    if(inventoryOpen?.file===file)inventoryRecord(entry.index);
+    return;
+  }
   if(op==='listedSeriesDriver'){
     const i=Number(arg);
     if(s.pair||!index(arg,model.intervals)||!['first','second','larger','smaller'].includes(other)||!model.intervals[i].counts[other])return;
@@ -30377,7 +30421,7 @@ function listingSeriesAction(action,files,panel) {
     return;
   }
   s.pair=null;panel.comparison=null;
-  panel.innerHTML=listingCoverageNote(s.files)+listingSeriesView(model,s.files,s.kind,s.page,h,runwayForm(s.files,h,arg==='runway'||!!s.plan?.open));
+  panel.innerHTML=listingCoverageNote(s.files)+listingSeriesView(model,s.files,s.kind,s.page,h,runwayForm(s.files,h,arg==='runway'||!!s.plan?.open),s.gapKind,s.gapPage);
   const next=panel.querySelector?.('.ls-plan');
   if(next){
     if(s.plan){
@@ -35850,7 +35894,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-short-1';
+  const expectedRelease = 'inventory-history-gaps-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
