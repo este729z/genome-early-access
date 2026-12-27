@@ -10129,6 +10129,22 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rq153-effect i{position:absolute;top:0;bottom:0;border-radius:2px}
 .rq153-impact{font-weight:600;line-height:1.5}
 
+.rp-ev-wrap { overflow-x: auto; }
+.rp-ev-table { width: 100%; border-collapse: collapse; font: inherit; }
+.rp-ev-table caption { text-align: left; padding: .5rem 0; font-size: .9em; }
+.rp-ev-table th, .rp-ev-table td { padding: .4rem .6rem; border-bottom: 1px solid color-mix(in srgb,currentColor 22%,transparent); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.rp-ev-warn { background: color-mix(in srgb,#ea9524 12%,transparent); }
+.rp-ev-warn td[data-label="New errors"] { font-weight: 700; color: inherit; }
+.rp-ev-sum { font-weight: 600; margin: 0 0 .5rem; }
+.rp-ev-btn { color:inherit; background:transparent; font: inherit; padding: .2rem .6rem; min-height: 2rem; cursor: pointer; text-decoration: underline; }
+.rp-ev-btn:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+@media (max-width: 40rem) {
+  .rp-ev-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .rp-ev-table tr { display: block; border: 1px solid color-mix(in srgb,currentColor 22%,transparent); margin-bottom: .75rem; }
+  .rp-ev-table th[scope="row"], .rp-ev-table td { display: grid; grid-template-columns: 7rem 1fr; gap: .5rem; }
+  .rp-ev-table th[scope="row"]::before, .rp-ev-table td::before { content: attr(data-label); font-weight: 600; }
+}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -37182,7 +37198,39 @@ function replayExperiment(rows){
  const count=k=>cases.filter(x=>x.kind===k).length,n=cases.length,review=count('review'),covered=n-review;
  const prevented=count('prevented'),introduced=count('introduced'),bothWrong=count('bothWrong'),correct=prevented+count('bothCorrect'),human=introduced+count('bothCorrect');
  const comparison=helpers.routingComparisonData(cases,rules.patterns.length);
- return {cases,omitted,comparison,paired:replayPairedEvidence(prevented,introduced),coverageAudit:replayCoverage(earlier,cases,omitted),patterns:rules.patterns,earlier,training:training.length,cutoff,n,review,covered,prevented,introduced,bothWrong,correct,human,interval:replayInterval(correct,covered),humanInterval:replayInterval(human,covered)};
+ return {cases,omitted,comparison,paired:replayPairedEvidence(prevented,introduced),coverageAudit:replayRouteReview(earlier,cases,omitted),patterns:rules.patterns,earlier,training:training.length,cutoff,n,review,covered,prevented,introduced,bothWrong,correct,human,interval:replayInterval(correct,covered),humanInterval:replayInterval(human,covered)};
+}
+
+function replayRouteReview(earlier,cases,omitted){
+ const audit=replayCoverage(earlier,cases,omitted);
+ const key=name=>name.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+ const training=new Map(),tested=new Map();
+ earlier.forEach((row,i)=>{const k=key(row.actual);if(!training.has(k))training.set(k,i)});
+ replayQueueBreakdown(cases).forEach((g,i)=>tested.set(key(g.name),{g,i}));
+ for(const q of audit.queues){
+  const k=key(q.name),match=tested.get(k);
+  q.groupIndex=match?.i??null;
+  q.example=training.get(k)??null;
+  q.introduced=match?.g.introduced??0;
+  q.prevented=match?.g.prevented??0;
+  if(match)q.name=match.g.name;
+ }
+ return audit;
+}
+
+function replayRouteLimit(r){
+ const queues=r.coverageAudit?.queues;
+ if(!queues?.length)return 'Queue evidence is missing. Repeat the test before recommending a pilot.';
+ const unseen=queues.filter(q=>!q.training).length;
+ const absent=queues.filter(q=>!q.test).length;
+ const deferred=queues.filter(q=>q.test&&!q.answered).length;
+ const worse=queues.filter(q=>q.introduced>q.prevented).length;
+ const issues=[];
+ if(unseen)issues.push('No training examples for '+unseen);
+ if(absent)issues.push('No independent tests for '+absent);
+ if(deferred)issues.push('No model answers for '+deferred);
+ if(worse)issues.push('More new errors than corrections for '+worse);
+ return issues.map(x=>x+(x.endsWith(' 1')?' queue.':' queues.')).join(' ');
 }
 
 function replayDecision(r,estimate){
@@ -37205,6 +37253,8 @@ function replayDecision(r,estimate){
  if(!estimate.positive)return result('Do not invest','This scenario does not return a positive first-year net value. Reconsider if your investment horizon is longer.');
  if(weak.length)
   return result('Improve the underlying data first','In at least one verified queue the model made as many mistakes as correct suggestions or more. Check those cases and retest before expanding.');
+ const gap=replayRouteLimit(r);
+ if(gap)return result(r.coverageAudit?.queues.some(q=>q.introduced>q.prevented)?'Improve the underlying data first':'Insufficient evidence',gap+' Keep these queues manual and test more independent tickets before expanding.');
  if(r.comparison?.ruleCompetitive&&!estimate.ruleCost)return result('Insufficient evidence','The rule matched or beat AI when people handled deferred tickets. Enter the rule costs to compare the workloads before choosing AI.');
  if(estimate.ruleCost&&!estimate.ruleCost.qualityWorse&&r.comparison.ruleWins>=r.comparison.modelWins&&
     r.comparison.rule.introduced<=r.introduced&&estimate.ruleCost.atLeastAsValuable)
@@ -39029,14 +39079,48 @@ function pilotEvidence(checks,practice,esc){
  <ul>${quality.map(x=>'<li>'+x+'</li>').join('')}${practice?'':'<li>'+esc(checks.economics)+'</li>'+(checks.rule?'<li>'+esc(checks.rule)+'</li>':'')}</ul>
  ${risks?'<strong>Queues with at least as many mistakes as correct routes</strong><ul>'+risks+'</ul>':''}</details></div>`;
 }
-function replayCoverageView(r,e){
+function replayRouteTable(rows, esc, practice) {
+  const n = v => (Number.isFinite(+v) ? Math.max(0, Math.trunc(+v)) : 0);
+  const ix = v => (Number.isInteger(v) && v >= 0 ? v : null);
+  const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  const btn = (own, label, text) => practice ? esc(text) :
+    `<button type="button" class="rp-ev-btn" data-own="${esc(own)}" aria-label="${esc(label)}">${esc(text)}</button>`;
+  let sumI = 0, sumP = 0, hidden = 0;
+  const body = (rows || []).map(r => {
+    const name = String(r?.name ?? 'Unnamed');
+    const t = n(r.training), q = n(r.test), a = Math.min(n(r.answered), q);
+    const i = n(r.introduced), p = n(r.prevented), g = ix(r.groupIndex), ex = ix(r.example);
+    sumI += i; sumP += p;
+    const notes = [];
+    if (t && !q) notes.push('Training only: no test cases, so this shows nothing about new cases.');
+    if (!t && q) notes.push('New queue: appears only in test, with no training history.');
+    if (q && !a) notes.push('All deferred: no test case was answered, so there is no result yet.');
+    if (i) { notes.push(`${plural(i, 'new error')} introduced here.`); if (i > p) hidden++; }
+    const trainCell = t && !q && ex !== null ? btn(`rpVerified:${ex}`, `Show verified training route for ${name}`, String(t)) : String(t);
+    const testCell = q && g !== null ? btn(`rpQueue:${g}`, `Open test group for ${name}`, String(q)) : String(q);
+    return `<tr${i ? ' class="rp-ev-warn"' : ''}><th scope="row" data-label="Queue">${esc(name)}</th>` +
+      `<td data-label="Training">${trainCell}</td><td data-label="Test">${testCell}</td>` +
+      `<td data-label="Answered">${esc(`${a} of ${q}`)}</td><td data-label="New errors">${i}</td>` +
+      `<td data-label="Corrections">${p}</td><td data-label="Notes">${esc(notes.join(' ') || '—')}</td></tr>`;
+  }).join('');
+  let summary = `${sumP} potential corrections · ${sumI} new errors`;
+  if(hidden)summary+=' · '+plural(hidden,'queue')+' with more errors than corrections';
+  if (!body) return `<p class="rp-ev-empty">No evidence yet.</p>`;
+  return `<section class="rp-ev" aria-label="Evidence by queue"><p class="rp-ev-sum" role="status">${esc(summary)}</p>` +
+    `<div class="rp-ev-wrap"><table class="rp-ev-table"><caption>Training and test results per queue. ` +
+    `New errors are correct human routes the model missed. Corrections are the reverse.</caption>` +
+    `<thead><tr><th scope="col">Verified queue</th><th scope="col">Training</th><th scope="col">Test</th>` +
+    `<th scope="col">Answered</th><th scope="col">New errors</th><th scope="col">Corrections</th><th scope="col">Notes</th></tr></thead>` +
+    `<tbody>${body}</tbody></table></div></section>`;
+}
+
+function replayCoverageView(r,e,practice){
  const audit=r.coverageAudit;
  if(!audit)return '';
  const gaps=audit.queues.filter(q=>!q.training||!q.answered).length;
  return '<details><summary>'+ (gaps?gaps+' queues missing training or scored examples':'Training and test coverage by queue')+'</summary>'+
  '<p>Each queue needs earlier examples to learn from and independently checked answers to assess. A single example gives little evidence.</p>'+
- '<div style="overflow:auto"><table><thead><tr><th>Verified queue</th><th>Training</th><th>Test</th><th>Scored</th></tr></thead><tbody>'+
- audit.queues.map(q=>'<tr><th scope="row">'+e(q.name)+'</th><td>'+q.training+'</td><td>'+q.test+'</td><td>'+q.answered+'</td></tr>').join('')+'</tbody></table></div>'+
+ replayRouteTable(audit.queues,e,practice)+
  audit.excluded.map(([reason,count])=>'<p>'+count+' excluded · '+e(reason)+'</p>').join('')+'</details>';
 }
 function replayPairNote(pair){
@@ -39074,7 +39158,7 @@ ${n?'<div class="rp-split" aria-hidden="true">'+segments+'</div>':''}</div>
 ${c?`<figure class="rp-chart"><figcaption>Correct routes on the same ${f(c)} ${c===1?'ticket':'tickets'}</figcaption>
 ${row('AI',k,ai,r.interval)}${row('Original',h,hu,r.humanInterval)}
 <p class="rp-cmp">${cmp} This comparison describes the test tickets only.</p><details><summary>What do the ranges mean?</summary><p>The dot marks observed accuracy. Each 95% Wilson interval estimates accuracy on tickets the AI answered. A wider range means more uncertainty. These ranges do not establish whether either approach is better.</p>${replayPairNote(r.paired)}</details></figure>`:n?'<p>AI deferred every test ticket. There is no accuracy comparison.</p>':'<p>No test tickets were available for comparison.</p>'}
-${replayCoverageView(r,e)}<div class="rp-outcomes"><strong>Inspect test tickets</strong>
+${replayCoverageView(r,e,practice)}<div class="rp-outcomes"><strong>Inspect test tickets</strong>
 ${outcome('prevented','AI corrected the original route',p)}
 ${outcome('introduced','AI introduced an error',i)}
 ${outcome('bothWrong','Both missed the route',b)}
@@ -39338,7 +39422,11 @@ function replayClick(action){
  }
  if(op==='rpQueue'||op==='rpGroupPage'){
   if(op==='rpQueue')run.lens='all';
-  if(op==='rpQueue')run.queue=value==='all'?-1:Number(value);
+  if(op==='rpQueue'){
+   if(value!=='all'&&(!Number.isSafeInteger(Number(value))||!run.groups[Number(value)]))return;
+   run.queue=value==='all'?-1:Number(value);
+   if(run.queue>=0)run.groupPage=Math.floor(run.queue/5);
+  }
   else run.groupPage=Number(value);
   const box=one('rpByQueue');
   box.innerHTML=replayQueues(run.groups,run.queue,h,run.groupPage);
@@ -51096,7 +51184,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'rules-ranks-210';
+  const expectedRelease = 'queue-readiness-212';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
