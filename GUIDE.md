@@ -356,3 +356,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Ask several file questions together.** Try “How many files are over 20 MB and what is their total size?” or “Show the smallest, largest and median file size.” Select an answer to see its supporting files. Up to six compatible file measurements can be combined. Each question uses the active file selection.
 
 **Check near matches.** Try `Find ("renewal" or "extension") and "notice"`. Files meeting every condition stay in the results. Expand near matches to review files one condition short and open their original passages. An unseen phrase may still occur outside the searched preview.
+
+**Compare reported answers.** Try “Who approved the Maple budget?” or “When was the Maple budget approved?” using the exact subject in your documents. Ask recognizes direct statements and dates written as YYYY-MM-DD. Open each reported value to check its source. Other phrasing can be missed, and multiple answers may be valid.

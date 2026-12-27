@@ -6040,6 +6040,8 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .asScope .asNav button:disabled{opacity:.4;cursor:default}
 
 .ask-metrics{--am-a:#0f766e;--am-bg:#f0fdfa;--am-bd:#cbd5e1;--am-tx:#0f172a;--am-mu:#64748b;--am-on:#ccfbf1;margin:0 0 .5rem;color:var(--am-tx)}@media(prefers-color-scheme:dark){.ask-metrics{--am-a:#5eead4;--am-bg:#0f1f1e;--am-bd:#334155;--am-tx:#e2e8f0;--am-mu:#94a3b8;--am-on:#134e4a}}.ask-metrics__hint{margin:0 0 .375rem;font-size:.75rem;color:var(--am-mu)}.ask-metrics__list{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.375rem;margin:0;padding:0;list-style:none}.ask-metrics__item{display:flex;flex-direction:column;gap:.125rem;width:100%;height:100%;padding:.5rem .625rem;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid var(--am-bd);border-radius:.5rem;cursor:pointer;transition:border-color .15s,background .15s}.ask-metrics__item:hover{border-color:var(--am-a);background:var(--am-bg)}.ask-metrics__item:focus-visible{outline:2px solid var(--am-a);outline-offset:2px}.ask-metrics__item[aria-pressed=true]{border-color:var(--am-a);background:var(--am-on);box-shadow:inset 3px 0 0 var(--am-a)}.ask-metrics__label{font-size:.6875rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--am-a)}.ask-metrics__value{font-size:.875rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ask-metrics__src{margin-top:auto;font-size:.6875rem;color:var(--am-mu)}.ask-metrics__item[aria-pressed=true] .ask-metrics__src{color:var(--am-a);font-weight:600}@media(prefers-reduced-motion:reduce){.ask-metrics__item{transition:none}}@media(forced-colors:active){.ask-metrics__item[aria-pressed=true]{outline:2px solid Highlight}}
+
+.ask-stated{--a:#0f766e;--b:#f0fdfa;--t:#134e4a;border-left:3px solid var(--a);background:var(--b);color:var(--t);padding:.6rem .8rem;border-radius:6px;margin:.5rem 0}.ask-stated p{margin:0 0 .4rem}.ask-stated ul{list-style:none;margin:0;padding:0}.ask-stated li{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.3rem 0;border-top:1px solid rgba(20,184,166,.25)}.ask-stated-v{font-weight:600;flex:1 1 10rem;overflow-wrap:anywhere}.ask-stated-n{font-size:.85em;opacity:.85}.ask-stated button{font:inherit;font-size:.85em;color:var(--a);background:none;border:1px solid var(--a);border-radius:4px;padding:.15rem .5rem;cursor:pointer}.ask-stated button:hover{background:var(--a);color:var(--b)}.ask-stated button:focus-visible,.ask-stated summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}.ask-stated summary{cursor:pointer;color:var(--a);margin-top:.3rem}@media(prefers-color-scheme:dark){.ask-stated{--a:#5eead4;--b:#042f2e;--t:#ccfbf1}}@media(max-width:480px){.ask-stated li{flex-direction:column;align-items:flex-start}}
 .invDesk{--t:#0b5d5e;--tl:#e8f3f2;--ln:#d6e6e5;--mu:#4a6463;background:#fff;color:#16302f;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:960px;margin:0 auto;padding:24px 20px;box-sizing:border-box}
 .invDesk *{box-sizing:inherit}
 .invDesk h2{margin:0;color:var(--t);font-size:1.6rem}
@@ -14873,6 +14875,85 @@ return{title:rows.length?(rows.some(r=>r.g)?'Relevant passages':'Weak matches on
 
 if(typeof module!=='undefined'&&module.exports)module.exports.questionEvidence=questionEvidence;
 
+function statementQuestion(text){
+ if(typeof text!=='string'||text.length>220)return null;
+ const q=text.trim().replace(/[?.!]$/,'').trim().replace(/\s+/g,' ');
+ const actions='approved|reviewed|signed|prepared|submitted|created|authored|published|released|completed';
+ const active=new RegExp('^who ('+actions+'|owns|manages) (.+)$','iu').exec(q);
+ const passive=new RegExp('^(who) (was|is) (.+?) ('+actions+'|owned|managed) by$','iu').exec(q);
+ const date=new RegExp('^(?:when|on what date) was (.+?) ('+actions+')$','iu').exec(q);
+ if(!active&&!passive&&!date||passive&&passive[2].toLowerCase()!=='is'&&/^(owned|managed)$/i.test(passive[4]))return null;
+ const subject=active?.[2]||passive?.[3]||date[1];
+ if(!/^[\p{L}\p{N}][\p{L}\p{N}\p{M} &’'()_./-]{0,135}$/u.test(subject)||/\b(?:it|this|they|these|those|their|them|not|except|without|before|after|between|instead|only)\b/i.test(subject))return null;
+ const verb=(active?.[1]||passive?.[4]||date[2]).toLowerCase();
+ return {subject,verb,field:date?'date':'name'};
+}
+function statedAnswer(query,files){
+ if(!query)return null;
+ const clean=s=>s.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+ const subject=clean(query.subject).replace(/^the /,'');
+ const names=new Map(),rows=[];
+ const ongoing=['owns','manages','owned','managed'].includes(query.verb);
+ const verb=ongoing?(query.verb.startsWith('own')?'owns':'manages'):query.verb;
+ const past=verb==='owns'?'owned':verb==='manages'?'managed':verb;
+ const active=new RegExp('^(.{1,80}?) '+verb+' (.+)$','iu');
+ const passive=new RegExp('^(.+?) '+(ongoing?'is':'was')+' '+past+'(?: by (.+))?$','iu');
+ const nameOK=s=>/^\p{Lu}[\p{L}\p{M}’'-]*(?: (?:de |van |von |da |del )?\p{Lu}[\p{L}\p{M}’'-]*){0,5}$/u.test(s)&&
+  !/\b(?:it|we|you|she|he|they|i|who|nobody|someone|everyone|none|unknown|n\/a|tbd|unconfirmed|not|never|no|if|unless|possibly|probably|allegedly|draft|proposed|example|pending|unverified|nobody|nothing|yesterday|today|tomorrow|later|formerly|reportedly)\b/i.test(s);
+ let budget=2000000,limited=false;
+ for(const f of files){
+  if(budget<=0||rows.length>=120){limited=true;break}
+  if(!f.text||['name','unreadable'].includes(f.coverage)){limited=true;continue}
+  const text=f.text,search=f.searchText??text;
+  if(search.length!==text.length){limited=true;continue}
+  const n=Math.min(text.length,200000,budget);
+  budget-=n;
+  if(n<text.length||f.coverage!=='full')limited=true;
+  const spans=f.spans?.length?f.spans:[{start:0,end:text.length}];
+  let prev=0;
+  if(spans.some(s=>!s||s.start<prev||(prev=s.end)>text.length)){limited=true;continue}
+  for(const span of spans){
+   if(!eligiblePassageSpan(span)){limited=true;continue}
+   if(span.start>=n||rows.length>=120){limited=true;break}
+   const segment=text.slice(span.start,Math.min(span.end,n));
+   for(const m of segment.matchAll(/[^\r\n]+/g)){
+    if(m[0].length>4096){limited=true;continue}
+    if(/[!?]/.test(m[0]))continue;
+    const line=m[0],offset=span.start+m.index;
+    for(const sentence of line.matchAll(/(?:^|(?<=\.)\s+)(.*?)(?:\.(?=\s|$)|$)/g)){
+     const raw=sentence[0].trim();
+     if(!raw||raw.length>300){if(raw.length>300)limited=true;continue;}
+     const start=offset+sentence.index+sentence[0].indexOf(raw),end=start+raw.length;
+     if(end===n&&n<text.length&&n<span.end||search.slice(start,end)!==raw)continue;
+     let core=raw.replace(/\.$/,'').replace(/\s+/g,' '),day=null;
+     const stamp=/ on (\d{4}-\d\d-\d\d)$/i.exec(core);
+     if(stamp){
+       day=stamp[1];const d=new Date(day+'T00:00:00Z');
+       if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==day)continue;
+       core=core.slice(0,stamp.index);
+     }
+     if(query.field==='date'&&!day)continue;
+     const p=passive.exec(core),a=p?null:active.exec(core);
+     if(!p&&!a)continue;
+     const actor=p?p[2]:a[1],target=p?p[1]:a[2];
+     if(clean(target).replace(/^the /,'')!==subject||actor&&!nameOK(actor)||!actor&&query.field!=='date')continue;
+     const value=query.field==='date'?day:actor,key=clean(value);
+     if(rows.length===120){limited=true;break}
+     if(!names.has(key))names.set(key,{label:value,index:rows.length,ids:new Set(),count:0});
+     const item=names.get(key);item.ids.add(f.id);item.count++;
+     rows.push({title:f.file?.name||f.path,reason:raw,hits:[{id:f.id,start,end,raw}]});
+    }
+   }
+  }
+ }
+ if(!rows.length)return null;
+ const values=[...names.values()].map(({label,index,ids,count})=>({label,index,sources:ids.size,count}));
+ return {title:values.length===1?'Reported '+query.field+' · '+values[0].label:values.length+' different '+query.field+'s reported',
+   next:'Direct statements about '+query.subject+'. '+(values.length>1?'Check the context before choosing between them. ':'')+(limited?'Only part of the text was checked. ':'')+'Other wording may give additional details.',
+   rows,statements:{values,field:query.field,subject:query.subject}};
+}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{statementQuestion,statedAnswer});
+
 function phrasePairsView(pairs, terms, esc, alternatives=false) {
   if (!Array.isArray(pairs) || !Array.isArray(terms)) return '';
   const valid = pairs.filter(p => p && Number.isInteger(p.i) && Number.isInteger(p.j) &&
@@ -17625,7 +17706,8 @@ function showPersonalAsk(chosenEndpoints=null){
  const range=agingQuery?{label:agingQuery.date}:jointDue||!routePair&&!impactName&&focusedFile==null&&!sizeQuery&&!phrases&&!recordAsk&&dueWindow(personalQuestion);
  let follow=pilot?(locked||pilot.scoped||pilot.contextual&&previousScope?'aiPilots':''):routePair?(locked?'route':''):impactName?'':agingQuery?(agingQuery.scoped?'invoiceAging':''):recordAsk?(recordAsk.scoped?'recordReview':''):phrases?(phrases.scoped?'search':''):sizeQuery?(sizeQuery.scoped?'size':''):range?(range.scoped?(range.invalid?'clarify':'deadlines'):''):focusedFile==null&&followIntent(personalQuestion);
  const intent=pilot?{k:pilot.scoped&&!previousScope?'unsupported':'aiPilots'}:routePair?{k:'route'}:impactName?{k:'impact',term:impactName,fileId:focusedFile}:agingQuery?{k:follow&&!previousScope?'unsupported':'invoiceAging'}:recordAsk?{k:follow&&!previousScope?'unsupported':'recordReview',record:recordAsk}:phrases&&!follow?{k:'search'}:sizeQuery&&!follow?{k:'size'}:range&&!follow?{k:range.invalid?'unsupported':'deadlines'}:follow?{k:previousScope&&follow!=='clarify'?follow:'unsupported',term:follow==='search'?followSearch(personalQuestion):follow==='connections'?connectionFollowTarget(personalQuestion):''}:focusedFile!=null?{k:'connections',fileId:focusedFile,term:''}:localIntent(personalQuestion);
- const passagesFallback=!session&&!follow&&!phrases&&!sizeQuery&&!range&&!routePair&&intent.k==='unsupported'&&!searchClarification(personalQuestion);
+ const directStatement=!pilot&&!routePair&&!impactName&&!recordAsk&&!agingQuery&&focusedFile==null&&!phrases&&!sizeQuery&&!range&&!follow&&statementQuestion(personalQuestion);
+ const passagesFallback=directStatement||!session&&!follow&&!phrases&&!sizeQuery&&!range&&!routePair&&intent.k==='unsupported'&&!searchClarification(personalQuestion);
  if(passagesFallback){intent.k='excerpt';intent.term=''} // Retrieval uses the entire original question, not a parsed filter.
  if(locked&&intent.k==='connections')follow='connections';
  if(locked&&!follow){
@@ -17678,7 +17760,7 @@ function showPersonalAsk(chosenEndpoints=null){
   const evidence=scoped&&['connections','impact'].includes(intent.k)?connectionEvidence(scope,observations,scopeLinks):intent.k==='impact'?scopeLinks:internal?scopeLinks.filter(row=>row.kind==='reference'&&row.hits.length===2&&row.hits.every(hit=>previousScope.ids.has(hit.id))):!scoped&&scopeLinks.length&&(intent.k==='connections'||intent.k==='references')?
    [...observations.filter(row=>row.kind!=='reference'),...scopeLinks]:observations;
 
-  const result=intent.k==='excerpt'?(questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
+  const result=intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
    metric&&intent.k==='size'?metricResponse(metric,scope):intent.k==='aiPilots'?(inspector||!dateIndex?
    {title:inspector?'Checking your files…':'AI pilot screening unavailable',next:inspector?'Suggestions will appear when the document checks finish.':'Retry the document checks before screening.',rows:[]}:
    screenPilotQuestion(scope)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
@@ -17889,6 +17971,7 @@ function showPersonalAsk(chosenEndpoints=null){
  one('localAnswer').innerHTML='<small>'+h(personalQuestion)+'</small>'+routeSelection
   +(currentPairOrigin()?'<button type="button" class="secondary" data-own="phraseReturn">← Back to original search</button>':'')
   +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+(answered.parts?metricSummary(answered.parts,answered.activeMetric,h):'')+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
+  +(answered.statements?statementView(answered.statements,h):'')
   +(intent.k==='route'&&answered.pathSteps?(answered.sourceComparison?axSourceComparison(answered.sourceComparison,h):askPathView(answered.pathSteps,h))+askRouteFiles(rows,byFileId,mapName,h):'')
   +(finding?'<small>'+h(focusedLinks&&['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='route'||intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
   +(['conflicts','deadlines'].includes(intent.k)&&scope.some(x=>/\.(csv|tsv)$/i.test(x.path))?
@@ -33056,6 +33139,8 @@ function mountLimitedCoverage(root,scope,answer=null){
 
 function metricSummary(parts,active,esc){parts=(Array.isArray(parts)?parts:[]).slice(0,6);if(!parts.length)return"";var n=parts.length,a=Math.min(Math.max(parseInt(active,10)||0,0),n-1),s=function(v){return v==null?"":String(v)},b=function(v){return s(v).replace(/(?:[^\s/]*\/)+([^\s/]*[A-Za-z_][^\s/]*)/g,"$1")};return'<div class="ask-metrics"><p class="ask-metrics__hint">'+n+' answers · select one to show its source files below</p><ul class="ask-metrics__list" role="list">'+parts.map(function(p,i){p=p||{};var on=i===a,c=Array.isArray(p.rows)?p.rows.length:0,t=s(p.title),src=c?(on?"Showing ":"")+c+" source file"+(c>1?"s":""):"No source files";return'<li><button type="button" class="ask-metrics__item" data-own="metricPart:'+i+'" aria-pressed="'+on+'" title="'+esc(t)+'"><span class="ask-metrics__label">'+esc(s(p.label)||"Answer "+(i+1))+'</span><span class="ask-metrics__value">'+esc(b(t))+'</span><span class="ask-metrics__src">'+esc(src)+'</span></button></li>'}).join("")+"</ul></div>"}
 
+function statementView(data,esc){var v=(data&&data.values)||[],s=Object.create(null),u=[];v.forEach(function(x){var k=String(x&&x.label||'').trim().toLowerCase();if(k&&!s[k]){s[k]=1;u.push(x)}});if(u.length<2)return'';function li(x){var n=+x.sources||0,i=parseInt(x.index,10),l=esc(String(x.label));return'<li><span class="ask-stated-v">'+l+'</span> <span class="ask-stated-n">'+esc(String(n))+' source'+(n==1?'':'s')+'</span>'+(i>=0?' <button type="button" data-own="answer:'+i+':0" aria-label="Open passage stating '+l+'">View passage</button>':'')+'</li>'}var f=esc(String(data.field||'values')),b=esc(String(data.subject||'this subject')),h='<div class="ask-stated"><p>Each count shows how many files mention that value. More than one answer may be correct.</p><ul>'+u.slice(0,4).map(li).join('')+'</ul>';if(u.length>4)h+='<details><summary>'+(u.length-4)+' more</summary><ul>'+u.slice(4).map(li).join('')+'</ul></details>';return h+'</div>'}
+
 function investigationChoices(root){'use strict';var out=[],seen=new Set(),names=new Set();if(!root||typeof root.querySelector!=='function'||typeof root.querySelectorAll!=='function')return out;
 function attr(e,n){return e&&typeof e.getAttribute==='function'?e.getAttribute(n):null}
 function off(e){return !e||e.disabled===true||e.hidden===true||attr(e,'disabled')!==null||attr(e,'hidden')!==null||attr(e,'aria-disabled')==='true'}
@@ -36654,7 +36739,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-review-conditions-1';
+  const expectedRelease = 'ask-stated-evidence-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
