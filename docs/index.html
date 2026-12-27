@@ -22408,7 +22408,7 @@ function showPersonalAsk(chosenEndpoints=null){
   }).join('')+pathPages('trails',trailStart,trails.length,5)+'</details>':'';
  const linkedStart=answered.linkedStart||0;
  const linkedPanel=answered.linked?.length?'<details id="answer-linked"'+(linkedStart?' open':'')+'><summary>Check possible deadlines in referenced or referring files ('+answered.linked.length+')</summary>'+answered.linked.slice(linkedStart,linkedStart+12).map((row,offset)=>{const i=linkedStart+offset;return '<p><strong>'+h(row.title)+'</strong> · '+h(row.reason)+'</p>'+changeLinks(row,i,'trace')+'<div class="actions">'+row.hits.map((hit,j)=>button('trace:'+i+':'+j,h(['Date in ','Reference in ','Named file · '][j]+byFileId.get(hit.id).path))).join('')+'</div>'}).join('')+pathPages('linked',linkedStart,answered.linked.length,12)+'</details>':'';
- const finding=!['business','tableCalc','excerpt','invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
+ const finding=!['aiPilots','business','tableCalc','excerpt','invoiceAging','reconcile','size','largest','copies','search','unsupported'].includes(intent.k);
  const scopeLabel=follow&&previousScope&&!previousScope.dashboard&&!previousScope.originView?
   '<p>Using only '+scope.length+(scope.length===1?' file':' files')+(previousScope.route?' from <em>':previousScope.comparison?' from the comparison, <em>':previousScope.key?' from your filtered list, <em>':' from your previous question, <em>')+h(previousScope.question)+'</em>.</p>':'';
  const canNarrow=(jointDue&&rows.length>0)||(intent.k==='route'&&rows[0]?.kind==='reference')||(follow==='clarify'&&previousScope)||
