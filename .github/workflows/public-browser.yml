@@ -30,8 +30,9 @@ jobs:
             const url=base+'?v=95d8014#source-0';
             await assert.doesNotReject(async()=>{
               for(let attempt=0;attempt<12;attempt++){
-                const r=await p.goto(url,{waitUntil:'domcontentloaded'});
-                if(r.ok()&&(await r.text())===html)return;
+                const r=await p.goto(url.replace('95d8014','95d8014-'+attempt),{waitUntil:'domcontentloaded'});
+                if(r?.ok()&&(await r.text())===html)return;
+                console.log('Deployment',r?.status(),await p.title(),await p.locator('.sh228').count());
                 await p.waitForTimeout(5000);
               }
               throw Error('Live site has not delivered reviewed HTML');
