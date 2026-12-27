@@ -6667,6 +6667,13 @@ button.gtc-item:focus-visible{outline:2px solid var(--tqd,#2a8a7a);outline-offse
 
 .imv-reflow{max-width:100%;overflow:auto}.imv-rc{min-width:0;grid-template-columns:minmax(0,1fr)}.imv-rc code{overflow-wrap:anywhere}
 
+.iov{display:grid;gap:.65rem;min-width:0;overflow-wrap:anywhere}
+.iov .ov-lead{margin:0;font-weight:600}
+.iov .ov-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem}
+.iov .ov-totals>div{border-inline-start:3px solid var(--accent,currentColor);padding-inline-start:.75rem}
+.iov .ov-totals strong{display:block;font-size:1.18rem;font-variant-numeric:tabular-nums}
+.iov p{margin:0}
+
 .iaReview{font:14px/1.45 system-ui,sans-serif;color:#e8f1f8;background:#0f2340;border-radius:12px;padding:16px;box-sizing:border-box;max-width:100%}.iaReview *{box-sizing:border-box}.iaReview h3{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7fd8c6}.iaReview .iaLead{margin:0 0 12px;font-size:16px}.iaReview .iaLead strong{color:#5fe0b7}.iaReview .iaBar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#1c3558;margin-bottom:12px}.iaReview .iaBar span{background:var(--c)}.iaReview [data-k=before]{--c:#5fe0b7}.iaReview [data-k=recent]{--c:#1fa3a3}.iaReview [data-k=unknown]{--c:#8a9bb3}.iaReview .iaGrp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}.iaReview .iaBtn{display:flex;flex-direction:column;gap:2px;min-height:44px;text-align:left;font:inherit;color:inherit;background:#16304f;border:1px solid #2a4a72;border-left:4px solid var(--c);border-radius:8px;padding:10px;cursor:pointer}.iaReview .iaBtn span{font-size:12px;color:#b5c7da}.iaReview .iaBtn:hover:not(:disabled){background:#1c3a5e}.iaReview .iaBtn:focus-visible{outline:2px solid #5fe0b7;outline-offset:2px}.iaReview .iaBtn[aria-pressed=true]{background:#1d4a5a;border-color:var(--c)}.iaReview .iaBtn:disabled{opacity:.45;cursor:not-allowed}.iaReview .iaNote{margin:12px 0 0;font-size:12px;color:#9fb3c8}
 .iaCut{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.65rem 0}.iaCut input{max-width:100%}.iaReview{overflow-wrap:anywhere}.iaReview .iaBtn{min-width:0}.iaReview .iaLead{color:#e8f1f8}
 .cxMap{--t:#0f766e;font:14px/1.45 system-ui,sans-serif;color:#1f2a2e;background:#fff;border:1px solid #cfe6e2;border-radius:10px;padding:16px;max-width:760px}.cxMap h3{margin:0 0 4px;font-size:16px;color:var(--t)}.cxMap>p{margin:0 0 12px;color:#4a5a5e}.cxMap-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.cxMap-g label{display:flex;flex-direction:column;margin-bottom:4px}.cxMap small{color:#56666a;font-size:12px}.cxMap select{width:100%;min-height:36px;padding:6px 8px;border:1px solid #b9d3cf;border-radius:6px;background:#fff;font:inherit;color:inherit}.cxMap :focus-visible{outline:2px solid var(--t);outline-offset:2px}.cxMap-c{display:flex;gap:8px;align-items:flex-start;margin:14px 0;padding:10px;background:#e6f4f2;border-radius:8px}.cxMap-c input{flex:none;width:16px;height:16px;margin-top:2px;accent-color:var(--t)}.cxMap-a{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.cxMap button{min-height:36px;padding:8px 16px;border:0;border-radius:6px;background:var(--t);color:#fff;font:inherit;font-weight:600;cursor:pointer}.cxMap button:hover{background:#115e59}.cxMap [role=status]{margin:0;font-size:13px;color:#134e4a}
@@ -39875,8 +39882,9 @@ function exportProblem(head,m){
 }
 function exportFileKind(v){
  const value=v.trim().toLowerCase();
+ if(/^(?:text|image|video|audio|font|model|application)\/[a-z0-9.+_-]+$/.test(value)&&!['application/x-directory','application/x-symlink'].includes(value))return 'file';
  if(['file','regular','regular file','reg','f','object','blob','blockblob','appendblob','pageblob'].includes(value))return 'file';
- if(['folder','directory','dir','d'].includes(value))return 'directory';
+ if(['folder','directory','dir','d','file folder','inode/directory','application/x-directory','httpd/unix-directory'].includes(value))return 'directory';
  return 'other';
 }
 
@@ -39885,7 +39893,7 @@ function inventorySummary(rows, compare, includeRecords, mapping) {
   if (!Array.isArray(rows) || rows.length === 0 || !Array.isArray(rows[0])) return null;
   var PATH = ["path", "full path", "object key", "key", "blob name"];
   var SIZE = ["bytes", "size bytes", "content length", "size in bytes"];
-  var CONT = ["container", "bucket", "container name", "bucket name"];
+  var CONT = ["container", "bucket", "container name", "bucket name", "share", "share name", "filesystem", "file system", "volume", "namespace"];
   var header = rows[0], width = header.length, pi = -1, si = -1, ci = -1;
   function norm(h) {
     return String(h).replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[\s_\-.]+/g, " ");
@@ -39905,7 +39913,8 @@ function inventorySummary(rows, compare, includeRecords, mapping) {
 
   // Explicit directory markers indicate a mixed export. Never count folder rollups as files.
   const typeFields=header.flatMap((name,i)=>exportFields([name]).kind===0?[i]:[]);
-  const mixed=typeFields.filter(i=>rows.slice(1).some(r=>typeof r?.[i]==='string'&&exportFileKind(r[i])==='directory'));
+  const mixed=typeFields.filter(i=>rows.some((r,j)=>j>0&&typeof r?.[i]==='string'&&
+    (exportFileKind(r[i])==='directory'||/^(?:symlink|inode\/symlink|application\/x-symlink|symbolic link|junction|socket|fifo|named pipe|block device|character device|reparse point)$/i.test(r[i].trim()))));
   if(mixed.length>1||mixed.length===1&&mapping&&ti!==mixed[0])return null;
   if(mixed.length)ti=mixed[0];
   var excluded = [], cand = [], seen = new Map();
@@ -39959,6 +39968,44 @@ function inventorySummary(rows, compare, includeRecords, mapping) {
   });
   excluded.sort(function (x, y) { return x.index - y.index; });
   return { total: total.toString(), accepted: accepted, groups: out, excluded: excluded, ...(includeRecords?{entries}:{}) };
+}
+
+
+// Repeated rows are observations, never evidence of identical content or savings.
+function inventoryOverlap(tables,maps=[]){
+ if(!Array.isArray(tables)||tables.length<2||tables.length>12)return {error:'Choose 2–12 complete reports.'};
+ const paths=new Map();
+ let located=null,folders=0,readings=0,listed=0n;
+ for(const [i,table] of tables.entries()){
+  const input=inventorySummary(table,true,false,maps[i]);
+  const invalid=()=>({error:'Check report '+(i+1)+'. Use complete file listings with unique paths and whole logical byte counts.'});
+  if(!input||!input.entries.length)return invalid();
+  if(input.excluded){
+   const audit=inventorySummary(table,false,false,maps[i]);
+   if(!audit||audit.excluded.some(x=>x.reason!=='directory'))return invalid();
+   folders+=input.excluded;
+  }
+  if(located!==null&&located!==input.bucketed)return {error:'Use the same location columns in all reports. A path without its location cannot be matched safely.'};
+  located=input.bucketed;
+  for(const row of input.entries){
+   const key=JSON.stringify([row.container,row.path]);
+   if(!paths.has(key))paths.set(key,{path:row.path,container:row.container,points:[]});
+   const bytes=BigInt(row.bytes);
+   paths.get(key).points.push({file:i,index:row.index,bytes});
+   readings++;listed+=bytes;
+  }
+ }
+ const groups={different:[],same:[],once:[]};
+ let repeated=0n,consistent=0n,disputed=0n;
+ for(const row of paths.values()){
+  const value=row.points[0].bytes;
+  const kind=row.points.length===1?'once':row.points.every(p=>p.bytes===value)?'same':'different';
+  groups[kind].push(row);
+  if(kind==='different')for(const p of row.points)disputed+=p.bytes;
+  else{consistent+=value;repeated+=value*BigInt(row.points.length-1)}
+ }
+ for(const rows of Object.values(groups))rows.sort((a,b)=>b.points.length-a.points.length||a.path.localeCompare(b.path)||a.container.localeCompare(b.container));
+ return {groups,count:paths.size,readings,folders,listed,consistent,repeated,disputed,located};
 }
 
 function inventoryMatches(entries,query) {
@@ -40133,7 +40180,7 @@ function inventoryNavigate(state,kind,n) {
 }
 
 if (typeof module !== "undefined" && module && module.exports) {
-  module.exports = { inventoryMoveModel, inventoryMoveAction, inventoryMovePanel, inventoryMatrix, inventoryCell, exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, allocationField, attachAllocation, allocationTotals, inventoryTiers, inventoryBreakdown, inventoryNavigate, inventorySelection, inventoryRefine };
+  module.exports = { inventoryOverlap, inventoryMoveModel, inventoryMoveAction, inventoryMovePanel, inventoryMatrix, inventoryCell, exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, allocationField, attachAllocation, allocationTotals, inventoryTiers, inventoryBreakdown, inventoryNavigate, inventorySelection, inventoryRefine };
 }
 
 // Reuse the inventory grouping rules so the matrix and list agree on
@@ -42764,12 +42811,12 @@ function inventoryShortcut(files,selected,recognize=hasInventoryHeader){
 function listingComparisonEntry(files){
  if(files.length===1&&hasInventoryHeader(files[0]))return inventoryStudyEntry(files[0]);
  if(files.length>2&&files.length<=12&&files.every(hasInventoryHeader))return '<section aria-label="Storage history">'+
-  button('listedSeriesStart:all','Compare storage over time','secondary')+growthCompareEntry(files)+
+  button('listedSeriesStart:all','Compare storage over time','secondary')+button('listedOverlap:start','Check report overlap','secondary')+growthCompareEntry(files)+
   button('listedSeriesStart:runway','When could we hit a storage limit?','link')+
   button('listedSeriesStart:increasing','Which paths grew every time?','link')+
   '<div tabindex="-1" id="listedResult"></div></section>';
  if(files.length!==2||!files.every(hasInventoryHeader))return '';
- return '<section aria-label="Storage listing comparison">'+button('listedCompare:0','Compare storage listings','secondary')+growthCompareEntry(files)+
+ return '<section aria-label="Storage listing comparison">'+button('listedCompare:0','Compare storage listings','secondary')+button('listedOverlap:start','Check report overlap','secondary')+growthCompareEntry(files)+
   button('listedArrival:0','Check a destination report','secondary')+
   button('listedMoves:0','Which files might have moved?','link')+
   (files.every(hasOwnerField)?button('listedOwners:0','Compare owners','secondary'):'')+
@@ -42777,12 +42824,67 @@ function listingComparisonEntry(files){
   button('listedDrivers:0','Which folders drove the change?','link')+
   '<details><summary>Ask about a bucket or folder</summary><p>In Ask selection, try “What grew under &quot;Finance/&quot; in bucket &quot;Ops&quot;?” Substitute your exact path prefix and bucket name. Both filters are optional and case-sensitive.</p></details><div tabindex="-1" id="listedResult"></div></section>';
 }
+function reportOverlapView(state,files,esc){
+ const {data,choice,page}=state;
+ const titles={different:'Conflicting sizes',same:'Same listed size',once:'Seen once'};
+ const fmt=n=>n.toLocaleString('en-US')+' B';
+ const btn=(key,label,active)=>'<button type="button" class="gbc-btn" data-own="listedOverlap:'+key+'"'+(active==null?'':' aria-pressed="'+active+'"')+'>'+label+'</button>';
+ const rows=data.groups[choice],start=page*5;
+ const tabs=Object.entries(titles).map(([key,title])=>data.groups[key].length?btn('group:'+key,title+' · '+data.groups[key].length,key===choice):'').join('');
+ const detail=rows.slice(start,start+5).map((row,j)=>{
+  const links=row.points.map((point,i)=>btn('row:'+(start+j)+':'+i,'<strong>'+fmt(point.bytes)+'</strong><span><bdi>'+esc(files[point.file].path)+'</bdi> · Row '+(point.index+1)+'</span>')).join('');
+  return '<div class="gbc-proof">'+(row.container?'<strong>'+esc(row.container)+'</strong> · ':'')+'<bdi>'+esc(row.path)+'</bdi><div class="gbc-actions">'+links+'</div></div>';
+ }).join('');
+ const nav=(start?btn('page:'+(page-1),'Previous paths'):'')+(start+5<rows.length?btn('page:'+(page+1),'Next paths'):'');
+ return '<section class="iov gbc-scope" tabindex="-1" aria-label="Report overlap"><h3>Report overlap</h3>'+
+  '<p class="ov-lead">'+data.count+' distinct '+(data.located?'location and path pairs':'paths')+' across '+data.readings+' file readings · '+files.length+' reports</p>'+
+  '<div class="ov-totals"><div>Counted once where sizes agree<strong>'+fmt(data.consistent)+'</strong></div><div>Repeat readings set aside<strong>'+fmt(data.repeated)+'</strong></div><div>Conflicting readings withheld<strong>'+fmt(data.disputed)+'</strong></div></div>'+
+  '<p>These sum to '+fmt(data.listed)+' reported across all rows. '+(data.folders?data.folders+' folder rows excluded. ':'')+
+  (data.located?'Matched exact location and path. ':'No location column. Only compare exports from one source. ')+
+  'Equal sizes do not establish identical content or space savings.</p>'+
+  '<div class="gbc-actions">'+tabs+'</div><p>'+titles[choice]+' · '+(start+1)+'–'+Math.min(rows.length,start+5)+' of '+rows.length+' paths. Choose a reading to open the source row.</p>'+detail+'<div class="gbc-actions">'+nav+'</div></section>';
+}
+function reportOverlapAction(action,files,panel){
+ const [,op,key,arg]=action.split(':');
+ const stop=message=>{panel.overlap=null;panel.textContent=message;panel.focus()};
+ const signature=f=>JSON.stringify(exportMap(f));
+ let state=panel.overlap;
+ if(files.some(f=>f.cut||f.coverage!=='full'||f.searchText!=null&&f.searchText!==f.text)||!sameListingScope(files))
+  return stop('Use complete listings from the same source and scope.');
+ if(op==='start'){
+  panel.series=null;panel.comparison=null;panel.growth=null;panel.arrival=null;
+  const data=inventoryOverlap(files.map(f=>listingRows(f)),files.map(f=>exportMap(f)));
+  if(data.error)return stop(data.error);
+  state=panel.overlap={data,page:0,choice:Object.keys(data.groups).find(k=>data.groups[k].length),
+   snapshot:files.map(f=>({item:f,id:f.id,file:f.file,type:f.type,text:f.text,searchText:f.searchText,path:f.path,coverage:f.coverage,mapping:signature(f)}))};
+ }else{
+  if(!state||!listingSeriesCurrent(state,files)||files.some((f,i)=>signature(f)!==state.snapshot[i].mapping)||
+    !panel.querySelector('.iov')||!/^listedOverlap:[a-z]+:[a-z0-9]+(?::[0-9]+)?$/.test(action)||
+    !panel.querySelector('button[data-own="'+action+'"]'))return stop('The selection changed. Check report overlap again.');
+  const groups=state.data.groups,rows=groups[state.choice];
+  if(op==='group'&&Object.hasOwn(groups,key)&&groups[key].length){state.choice=key;state.page=0}
+  else if(op==='page'&&/^\d+$/.test(key)&&Number(key)*5<rows.length)state.page=Number(key);
+  else if(op==='row'&&/^\d+$/.test(key)&&Math.floor(Number(key)/5)===state.page){
+   const point=rows[Number(key)]?.points[Number(arg)];
+   if(!point)return;
+   const file=files[point.file];
+   openFile(file,undefined,undefined,new Set(studyIds));
+   if(inventoryOpen?.file===file)inventoryRecord(point.index);
+   return;
+  }else return;
+ }
+ panel.innerHTML=listingCoverageNote(files)+reportOverlapView(state,files,h);
+ panel.querySelector('.iov').focus();
+}
+
 function listingAction(action,query=null,initialFilter=null){
  const panel=one('listedResult');
  if(!panel||!studyOpen||session)return;
  const selected=studyFiles();
  if(selected.length<2||selected.length>12||selected.length!==studyIds.size||
    !selected.every(f=>studyIds.has(f.id)&&hasInventoryHeader(f)))return;
+ if(action.startsWith('listedOverlap:'))return reportOverlapAction(action,selected,panel);
+ panel.overlap=null;
  if(action.startsWith('listedBusiness'))return businessGrowthAction(action,selected,panel,query);
  panel.growth=null;
  const series=selected.length>2?panel.series:null;
@@ -50233,7 +50335,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ownership-trends-190';
+  const expectedRelease = 'inventory-overlap-191';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
