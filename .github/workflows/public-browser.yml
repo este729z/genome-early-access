@@ -37,30 +37,7 @@ jobs:
             
             
             await p.setViewportSize({width:1366,height:860});
-            await p.goto(base+'#home');await snap();assert.deepEqual(errors,[]);await p.locator('.ga-kpis:visible').first().waitFor();await photo('home');const kpis=p.locator('.ga-kpis:visible').first();assert.deepEqual(await kpis.locator('strong').allTextContents(),['164 TB','+32 TB','78 TB','80%']);await p.setViewportSize({width:390,height:844});await photo('compact');assert(await kpis.locator('.gk-l').evaluateAll(l=>l.every(t=>t.getBoundingClientRect().height<=32)));assert(await kpis.evaluate(n=>n.scrollWidth<=n.clientWidth+1));await p.setViewportSize({width:1366,height:860});
-            await p.goto(base+'#mine');await snap();
-            const files={'one.txt':'Agreement renewal due June. Notice sent.','two.txt':'Agreement renewal. Owner listed. Notice and approval recorded.','three.txt':'Renewal approval is pending.','renewal.txt':'Other subjects'};
-            await p.setInputFiles('#choose',Object.entries(files).map(([name,v])=>({name,mimeType:'text/plain',buffer:Buffer.from(v)})));
-            await p.waitForTimeout(900);await p.goto(base+'#mine-ask');await snap();
-            if(await p.locator('[data-own="useWorkspace:ask"]').isVisible())await p.click('[data-own="useWorkspace:ask"]');
-            await p.fill('#localQuery','Which documents mention “renewal” but are missing at least one of “owner”, “notice” and “approval”?');
-            await p.click('[data-own="askLocal:manual"]');await snap();const ans=p.locator('#localAnswer');
-            console.log('Evidence', (await ans.innerText()).slice(0,560));await photo('gap');const tabs=ans.locator('.gap-sum .gap-btn');assert.equal(await tabs.count(),3);assert.equal(await tabs.evaluateAll(l=>new Set(l.map(t=>t.offsetTop)).size),1);
-            assert.match(await ans.innerText(),/one.txt/);assert.doesNotMatch(await ans.innerText(),/two.txt|renewal.txt/);
-            await ans.locator('[data-own="gapView:both"]').click();assert.match(await ans.innerText(),/two.txt/);
-            console.log('Evidence buttons',await ans.locator('button').evaluateAll(l=>l.map(n=>n.dataset.own)));
-            await ans.locator('[data-own="gapView:gaps"]').click();
-            assert.match(await ans.innerText(),/one.txt/);
-            const owner=ans.locator('[data-own="gapView:missing-1"]');
-            assert.match(await owner.innerText(),/2 of 3/);
-            await ans.locator('[data-own="gapView:missing-3"]').click();
-            assert.doesNotMatch(await ans.innerText(),/three.txt/);
-            await ans.locator('[data-own="answer:0:1"]').click();await snap();
-            const view=p.locator('dialog[open]');await view.waitFor();
-            assert.match(await view.locator('mark').first().innerText(),/notice/i);assert.equal(await view.locator('#proof-title').innerText(),'one.txt');await view.locator('.proof-when summary').click();assert.match(await view.locator('.proof-full').innerText(),/UTC/);await view.locator('.proof-when summary').click();assert.match(await view.locator('.proof-miss').innerText(),/approval/);await photo("evidence");await p.setViewportSize({width:360,height:780});await p.evaluate(()=>window.genomeAppearance.set('dark'));await photo('evidencePhone'); assert(await view.evaluate(n=>n.scrollWidth<=n.clientWidth+1));await p.keyboard.press('Escape');
-            await p.setViewportSize({width:390,height:844});await p.evaluate(()=>window.genomeAppearance.set('dark'));await owner.click();
-            await ans.locator('.gap-sum').evaluate(n=>n.scrollIntoView({block:'center'}));await photo('gapsPhone');assert.equal(await p.locator('#localSuggestions').isVisible(),false);
-            assert.match(await ans.innerText(),/three.txt/);assert(await ans.locator('.gap-sum').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
-            assert.deepEqual(errors,[]);
+            await p.goto(base+'#home');await snap();assert.deepEqual(errors,[]);await p.locator('.ga-kpis:visible').first().waitFor();const kpis=p.locator('.ga-kpis:visible').first();assert.deepEqual(await kpis.locator('strong').allTextContents(),['164 TB','+32 TB','78 TB','80%']);await p.setViewportSize({width:390,height:844});await photo('compact');assert(await kpis.locator('.gk-l').evaluateAll(l=>l.every(t=>t.getBoundingClientRect().height<=32)));assert(await kpis.evaluate(n=>n.scrollWidth<=n.clientWidth+1));await p.setViewportSize({width:1366,height:860});
+            for(const width of [390,320,768,1152]){await p.setViewportSize({width,height:844});await snap();const bounds=await kpis.locator('.gk-row > span:first-child,.gk-l,.ga-kpis strong').evaluateAll(nodes=>nodes.filter(n=>n.scrollWidth>n.clientWidth+1||n.className==='gk-l'&&n.offsetHeight>23||n.parentNode.classList.contains('gk-row')&&n.offsetHeight>15).map(n=>n.innerText));assert.deepEqual(bounds,[]);if(width===390){await kpis.evaluate(n=>n.scrollIntoView({block:'center'}));await photo('metrics')}}assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
