@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Conversational file questions
+      - name: Decision history and original evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -25,22 +25,23 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('ask-natural-metrics-1'));
+            assert.ok((await p.content()).includes('ask-linked-decisions-1'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await p.setInputFiles('#choose',[file('Small.txt','1'),file('East.csv','x,y\n2,3'),file('West.csv','x,y\n1,234567')]);
+            await p.setInputFiles('#choose',[file('Release.txt','On March 8, 2025, Mei Wong approved the Maple budget.'),file('Review.txt','Maple budget was reviewed by Jude Banks on 2 Mar 2025.')]);
             await p.locator('#gnav [data-nav="explore"]').click();
             await p.locator('#browse .dx-list').waitFor();
             await p.evaluate(()=>location.hash='#mine-ask');
             const field=p.locator('#localQuery'),box=p.locator('#localAnswer');
             const ask=async q=>{await field.fill(q);await field.press('Enter');await p.waitForTimeout(250);return box.innerText()};
-            const small=await ask('What is the smalest flie?');
-            assert.match(small,/Small.txt/);
-            const east=await ask('Which of my CSVs uses the least storage?');
-            assert.match(east,/East.csv/);
-            assert.doesNotMatch(east,/Small.txt/);
-            const west=await ask('What weighs the most?');
-            assert.match(west,/West.csv/);
+            await ask('Who reviewed and approved the Maple budget, and when?');
+            const rows=box.locator('.ah-row');
+            await rows.first().waitFor();
+            assert.equal(await rows.count(),2);
+            assert.match(await rows.first().innerText(),/Jude Banks/);
+            assert.match(await rows.last().innerText(),/2025-03-08/);
+            await rows.first().locator('button').click();
+            assert.match(await p.locator('#detail[open] pre mark').first().innerText(),/reviewed by Jude Banks on 2 Mar 2025/);
             assert.deepEqual(errors,[]);
-            console.log('Verified misspelled, type-filtered and conversational file size questions.');
+            console.log('Verified cross-file action dates and original review evidence.');
           } finally { await browser.close(); }
           JS
