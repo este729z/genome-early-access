@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Assess independent personal file selections
+      - name: Compare independent file picks and open source evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -25,7 +25,7 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('personal-assessment-batches-1'));
+            assert.ok((await p.content()).includes('compare-file-selections-1'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
             const nav=k=>p.locator('#gnav [data-nav="'+k+'"]').click();
             await p.setInputFiles('#choose',[file('SampleA.txt','A short sentence.'),file('SampleB.txt','Two.')]);
@@ -33,25 +33,29 @@ jobs:
             await nav('assessments');
             await p.locator('.asmt').waitFor();
             await nav('home');
-            await p.setInputFiles('#choose',[file('Other.txt','An unrelated file that is much larger than SampleA or SampleB.'.repeat(20))]);
+            await p.setInputFiles('#choose',[file('SampleA.txt','Completely different updated contents.'),file('OnlyHere.txt','An extra file.')]);
             await p.waitForURL('**/#mine-explore');
             await nav('assessments');
             const pick=p.locator('[data-own="batchSelect:0"]');
             await pick.waitFor();
             assert.equal(await p.locator('.asmt-row[data-own^="batchSelect:"]').count(),3);
             await pick.click();
-            assert.equal(await p.locator('[data-own^="batchFile:"]').count(),2);
-            await p.locator('[data-own^="batchFile:"]').first().click();
-            assert.match(await p.locator('#detail[open]').innerText(),/SampleA/);
-            await p.keyboard.press('Escape');
-            await p.setViewportSize({width:390,height:844});
-            await p.locator('[data-own="batchSize"]').click();
-            const result=p.locator('#localAnswer');
+            await p.locator('[data-own="batchCompare"]').click();
+            await p.waitForURL('**/#mine-compare');
+            const result=p.locator('#compareOutput');
             await result.waitFor();
-            const output=await result.innerText();
-            console.log(output.slice(0,400));
-            assert.match(output,/SampleA/);assert.doesNotMatch(output,/Other.txt/);
+            console.log((await result.innerText()).slice(0,360));
+            assert.match(await result.innerText(),/Partial selection/);
+            for(const kind of ['changed','sourceOnly','destinationOnly'])assert.equal(await result.locator('[data-own="reviewFilter:'+kind+'"]').count(),1,kind);
+            await result.locator('[data-own="reviewFilter:changed"]').click();
+            const files=result.locator('[data-own^="reviewFile:"]');
+            assert.equal(await files.count(),2);
+            await files.first().click();
+            assert.match(await p.locator('#detail[open]').innerText(),/SampleA.txt/);
+            await p.keyboard.press('Escape');
+            await p.locator('[data-own="reverseFolders"]').click();
+            assert.match(await p.locator('#checkFrom option:checked').innerText(),/selection 2/i);
             assert.deepEqual(errors,[]);
-            console.log('Verified separate selections, file inspection and bounded mobile Ask.');
+            console.log('Verified changed, unmatched, reverse direction and exact file evidence.');
           } finally { await browser.close(); }
           JS
