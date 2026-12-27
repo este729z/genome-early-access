@@ -6046,6 +6046,13 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .ask-history{--ah-c:#0f766e;--ah-t:#1f2937;--ah-m:#5b6470;--ah-l:#cfe3e0;color:var(--ah-t)}@media(prefers-color-scheme:dark){.ask-history{--ah-c:#5eead4;--ah-t:#e5e7eb;--ah-m:#a3adb8;--ah-l:#2a4a46}}.dark .ask-history,[data-theme=dark] .ask-history{--ah-c:#5eead4;--ah-t:#e5e7eb;--ah-m:#a3adb8;--ah-l:#2a4a46}.ask-history .ah-list{list-style:none;margin:0 0 0 .4rem;padding:0 0 0 1.25rem;border-left:2px solid var(--ah-l)}.ask-history .ah-row{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;padding:.55rem 0;line-height:1.5}.ask-history .ah-row::before{content:"";position:absolute;left:calc(-1.25rem - 6px);top:1rem;width:10px;height:10px;border-radius:50%;background:var(--ah-c)}.ask-history .ah-verb{font-weight:600}.ask-history .ah-none{color:var(--ah-m);font-style:italic}.ask-history time{color:var(--ah-m);font-variant-numeric:tabular-nums}.ask-history .ah-src{margin-left:auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-size:.875em;color:var(--ah-c);background:none;border:1px solid currentColor;border-radius:999px;padding:.15rem .65rem;cursor:pointer}.ask-history .ah-src:hover{text-decoration:underline}.ask-history .ah-src:focus-visible,.ask-history summary:focus-visible{outline:2px solid var(--ah-c);outline-offset:2px}.ask-history .ah-more summary{cursor:pointer;color:var(--ah-c);padding:.6rem 0 .6rem 1.65rem}@media(max-width:480px){.ask-history .ah-src{margin-left:0}}
 
 .ask-table{--t:#2dd4bf;--bg:#0f1719;--sf:#162226;--ln:#2a3b40;--tx:#e6f1f0;--mu:#9fb5b3;--ng:#f59e8b;color:var(--tx);background:var(--bg);font:14px/1.45 system-ui,sans-serif;padding:12px;border-radius:8px}.ask-table h3,.ask-table h4{margin:0 0 4px}.ask-table-meta{color:var(--mu);margin:0;font-size:12px}.ask-table-path{word-break:break-all}.ask-table-summary{margin:6px 0}.ask-table-file{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:10px;margin-top:10px}.ask-table-error{color:#ffb4a8;border-left:3px solid #ff8a75;padding-left:8px;margin:6px 0 0}.ask-table-empty{color:var(--mu);margin:6px 0 0}.ask-table-groups,.ask-table-list{list-style:none;margin:6px 0 0;padding:0}.ask-table-group summary{display:grid;grid-template-columns:minmax(6em,1fr) 2fr auto auto;gap:8px;align-items:center;cursor:pointer;padding:4px;border-radius:4px;list-style:none}.ask-table-group summary::-webkit-details-marker{display:none}.ask-table-group summary:hover{background:var(--ln)}.ask-table-label{overflow-wrap:anywhere}.ask-table-bar{display:flex;height:8px;background:var(--ln);border-radius:4px;overflow:hidden}.ask-table-bar>span{height:100%;background:var(--t)}.is-neg .ask-table-bar{justify-content:flex-end}.is-neg .ask-table-bar>span{background:var(--ng)}.ask-table-num{font:13px ui-monospace,monospace;font-variant-numeric:tabular-nums;text-align:right}.is-neg>details>summary .ask-table-num{color:var(--ng)}.ask-table-rows{padding:4px 0 6px 12px}.ask-table button{font:inherit;color:var(--tx);background:transparent;border:1px solid var(--ln);border-radius:4px;padding:3px 8px;min-height:28px;cursor:pointer}.ask-table button:hover:not(:disabled){border-color:var(--t);color:var(--t)}.ask-table button:disabled{opacity:.5;cursor:default}.ask-table summary:focus-visible,.ask-table button:focus-visible{outline:2px solid var(--t);outline-offset:2px}.ask-table-proof{display:flex;justify-content:space-between;gap:12px;width:100%;margin-top:3px;text-align:left}.ask-table-pager{display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--mu);font-size:12px}@media(max-width:520px){.ask-table-group summary{grid-template-columns:1fr auto}.ask-table-bar{grid-column:1/-1;order:3}}
+
+.ask-table .ask-table-file h4,.ask-table .ask-table-path,.ask-table .ask-table-label,.ask-table .ask-table-error{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.ask-table .ask-table-sheet{display:block}
+.ask-table .ask-table-book{display:block;font-size:.8em;font-weight:400;opacity:.8}
+.ask-table .ask-table-note{font-size:.8em;opacity:.8;margin:.25em 0}
+.ask-table .ask-table-addr{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ask-table .ask-table-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .invDesk{--t:#0b5d5e;--tl:#e8f3f2;--ln:#d6e6e5;--mu:#4a6463;background:#fff;color:#16302f;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:960px;margin:0 auto;padding:24px 20px;box-sizing:border-box}
 .invDesk *{box-sizing:inherit}
 .invDesk h2{margin:0;color:var(--t);font-size:1.6rem}
@@ -8663,7 +8670,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports.pilotAnswerRow=pil
     let count = 0;
     let textClipped = false;
     let itemLimit = false;
-    function add(label, value, cells, searchable = value) {
+    function add(label, value, cells, searchable = value, cellInfo = null) {
       if (count >= MAX_OFFICE_ITEMS) {
         itemLimit = true;
         return false;
@@ -8677,7 +8684,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports.pilotAnswerRow=pil
       }
       const kept = value.slice(0, space);
       const start = length + prefix.length;
-      if (kept.length) spans.push({start, end: start + kept.length, label});
+      if (kept.length) spans.push({start, end: start + kept.length, label, ...(cellInfo ? {cellInfo} : {})});
       parts.push(prefix + kept + '\n');
       searchParts.push(hideGenerated(prefix) + searchable.slice(0, space) + '\n');
       length += prefix.length + kept.length + 1;
@@ -8788,7 +8795,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports.pilotAnswerRow=pil
     const output = officeOutput(['Sheet', 'Cell', 'Value', 'Qualification', 'Formula (not evaluated)']);
     const seenNames = new Set();
     const seenWorksheetParts = new Set();
-    let scannedCells = 0;
+    let scannedCells = 0, cutCells = false;
     let scanLimited = false;
     let sheetNumber = 0;
     outer: for (const declaration of directElements(sheetsRoot, namespace, 'sheet')) {
@@ -8818,6 +8825,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports.pilotAnswerRow=pil
       const seenCells = new Set();
       const sheetLabel = "'" + name.replaceAll("'", "''") + "'!";
       const hidden = declaration.getAttribute('state');
+      const restricted = Boolean(hidden && hidden!=='visible') ||
+        Array.from(sheet.getElementsByTagNameNS(sheetNs,'col')).some(c=>/^(?:1|true)$/i.test(c.getAttribute('hidden'))) ||
+        Boolean(direct(sheet,sheetNs,'mergeCells'));
       for (const row of directElements(sheetData, sheetNs, 'row')) {
         for (const cell of directElements(row, sheetNs, 'c')) {
           if (++scannedCells > MAX_OFFICE_VISITS) { scanLimited = true; break outer; }
@@ -8839,7 +8849,12 @@ if(typeof module!=='undefined'&&module.exports)module.exports.pilotAnswerRow=pil
           const formulaNote = entry.hasFormula ? formulaPrefix + formulaDisplay : '';
           const formulaSearch = entry.hasFormula ? hideGenerated(formulaPrefix) + (entry.formula || hideGenerated(formulaDisplay)) : '';
           if (!output.add(sheetLabel + reference + ' [' + qualification + ']', entry.value + formulaNote,
-              [name, reference, entry.value, qualification, entry.formula], entry.value + formulaSearch)) break outer;
+              [name, reference, entry.value, qualification, entry.formula], entry.value + formulaSearch,
+              {sheet:name,address:reference,restricted:restricted||/^(?:1|true)$/i.test(row.getAttribute('hidden')),
+               formula:entry.hasFormula,clipped:entry.clipped,kind:cell.getAttribute('t')||'n'})) {
+            cutCells = true;
+            break outer;
+          }
           if (budget.visitLimited) break outer;
         }
       }
@@ -8850,7 +8865,12 @@ if(typeof module!=='undefined'&&module.exports)module.exports.pilotAnswerRow=pil
     if (omitted) details.push('Some sheets lacked a supported local worksheet relation or exceeded the 24-sheet preview limit.');
     if (budgetLimited) details.push('The combined XML preview reached its size or markup limit.');
     if (budget.visitLimited) details.push('The XML node preview limit was reached; later text locations were not read.');
-    return output.finish('XLSX worksheet and cell preview.', details);
+    const result = output.finish('XLSX worksheet and cell preview.', details);
+    // Office previews remain partial for prose search. Table arithmetic requires
+    // separate confirmation that every stored cell was examined.
+    if (result.spans?.length && !cutCells && !omitted && !unresolved && !scanLimited && !budgetLimited && !budget.visitLimited)
+      result.spans[0].workbookCellsComplete = true;
+    return result;
   }
 
   function shapeIdentity(shape, namespace, frame = false) {
@@ -15013,18 +15033,62 @@ function tableQuestion(text){
  const op=({mean:'average',total:'sum',min:'minimum',max:'maximum'})[m[1].toLowerCase()]||m[1].toLowerCase();
  return {op,value,group,filter,equals};
 }
+
+function calculationTables(file){
+ if(!/\.xlsx$/i.test(file.file.name))return [{file}];
+ const fail=error=>[{file,workbook:true,error}];
+ if(!file.spans?.[0]?.workbookCellsComplete||!file.text||file.searchText?.length!==file.text.length)
+   return fail('The workbook preview is incomplete. Export the required sheet as CSV or TSV.');
+ const sheets=new Map();
+ for(const span of file.spans){
+   const meta=span.cellInfo;
+   const match=/^([A-Z]{1,3})([1-9]\d{0,6})$/.exec(meta?.address||'');
+   if(!match||!meta.sheet||span.start<0||span.end<=span.start||span.end>file.text.length)
+     return fail('Cell locations could not be verified.');
+   if(!sheets.has(meta.sheet))sheets.set(meta.sheet,{file,workbook:true,sheet:meta.sheet,rows:new Map()});
+   const t=sheets.get(meta.sheet);
+   if(t.error)continue;
+   const row=Number(match[2]),col=[...match[1]].reduce((s,c)=>26*s+c.charCodeAt(0)-64,0)-1;
+   const raw=file.text.slice(span.start,span.end);
+   if(meta.restricted||span.hidden||span.masked){t.error='Hidden or merged cells. Export a visible rectangular table to compare.';continue}
+   if(meta.clipped||meta.formula||!['inlineStr','s','n','str'].includes(meta.kind)||raw!==file.searchText.slice(span.start,span.end)||/^\s*=/.test(raw)){
+     t.error='Check '+meta.address+'. Use plain values without formulas, errors or masked text.';continue;
+   }
+   if(col>=80||row>501){t.error='Use columns A–CB and at most 500 data rows below the header.';continue}
+   if(!t.rows.has(row))t.rows.set(row,{row,cells:[],starts:[],ends:[],addresses:[]});
+   const r=t.rows.get(row);
+   if(Object.hasOwn(r.cells,col)){t.error='Repeated cell '+meta.address;continue}
+   r.cells[col]=raw;r.starts[col]=span.start;r.ends[col]=span.end;r.addresses[col]=meta.address;
+ }
+ for(const t of sheets.values()){
+   if(t.error)continue;
+   t.rows=[...t.rows.values()].sort((a,b)=>a.row-b.row);
+   if(!t.rows.length||t.rows.some((r,i)=>r.row!==i+1||Object.keys(r.cells).length!==r.cells.length||r.cells.length!==t.rows[0].cells.length))
+     t.error='Use a complete table with headers in row 1 and no missing cells.';
+ }
+ return [...sheets.values()];
+}
+function* storedTableRows(rows){yield* rows;return true}
+function calculationBound(result){
+ const f=result?.source;
+ if(!f||f.file!==result.original||f.path!==result.path||f.text!==result.text)return false;
+ return result.workbook?f.spans===result.spans&&f.searchText===result.search&&f.spans?.[0]?.workbookCellsComplete===true:
+   f.coverage==='full'&&(f.searchText??f.text)===f.text&&!f.spans?.length;
+}
+
 function tableCalculation(q,files){
- const tables=files.filter(f=>/\.(?:csv|tsv)$/i.test(f.file?.name||''));
+ const tables=files.filter(f=>/\.(?:csv|tsv|xlsx)$/i.test(f.file?.name||''));
  const measure=q.op+' of '+q.value;
  const filter=q.filter?q.filter+' = '+q.equals:'';
  const rows=[];
- if(!tables.length||tables.length>8)return {title:tables.length?'Select up to 8 tables':'Choose a CSV or TSV file',next:'Use complete exports with up to 500 data rows each.',rows};
+ if(!tables.length||tables.length>8)return {title:tables.length?'Select up to 8 tables':'Choose a CSV, TSV or XLSX file',next:'Use complete exports with up to 500 data rows each.',rows};
  const key=s=>s.trim().normalize('NFC').toLowerCase();
  const abs=n=>n<0n?-n:n;
- function calculate(f){
-  const base={name:f.file.name,path:f.path},fail=error=>({...base,error});
-  if(f.coverage!=='full'||!f.text||f.spans?.length||(f.searchText??f.text)!==f.text)return fail('A complete, visible table is required.');
-  const iter=tableRows(f.text,/\.tsv$/i.test(f.file.name)?'\t':',',false,true);
+ function calculate({file:f,workbook=false,sheet,error,rows:cellsByRow}){
+  const base={name:f.file.name,path:f.path,workbook,sheet},fail=error=>({...base,error});
+  if(error)return fail(error);
+  if(!workbook&&(f.coverage!=='full'||!f.text||f.spans?.length||(f.searchText??f.text)!==f.text))return fail('A complete, visible table is required.');
+  const iter=workbook?storedTableRows(cellsByRow):tableRows(f.text,/\.tsv$/i.test(f.file.name)?'\t':',',false,true);
   const header=iter.next().value?.cells;
   if(!header)return fail('Could not read the header.');
   const names=header.map(key);
@@ -15046,7 +15110,7 @@ function tableCalculation(q,files){
    if(!/^[+-]?\d{1,32}(?:\.\d{1,12})?$/.test(value))return fail('Row '+row+' needs a plain decimal in '+q.value+'. No partial result calculated.');
    const places=value.split('.')[1]?.length||0;
    scale=Math.max(scale,places);
-   selected.push({row,label,value,places,start:starts[vi],end:ends[vi]});
+   selected.push({row,label,value,places,address:r.value.addresses?.[vi],start:starts[vi],end:ends[vi]});
   }
   if(!r.value)return fail('Check the table format and the limit of 500 rows and 80 columns.');
   if(!selected.length)return fail('No matching rows.');
@@ -15088,19 +15152,20 @@ function tableCalculation(q,files){
    g.negative=g.num<0n;
    delete g.num;delete g.den;
   }
-  return {...base,source:f,original:f.file,text:f.text,summary:measureOf(overall).value,groups:list,count:selected.length,column:vi+1};
+  return {...base,source:f,spans:f.spans,search:f.searchText,original:f.file,text:f.text,summary:measureOf(overall).value,groups:list,count:selected.length,column:vi+1};
  }
- const model={measure,group:q.group,filter,files:tables.map(calculate)};
+ const model={measure,group:q.group,filter,files:tables.flatMap(calculationTables).map(calculate)};
  const ok=model.files.filter(f=>!f.error);
  return {title:measure+(q.group?' by '+q.group:'')+(model.files.length===1&&ok.length?' · '+ok[0].summary:''),
-  next:ok.length+' of '+tables.length+' tables calculated separately. '+(filter?'Exact match: '+filter+'. ':'')+'Check the units in each source.',tableResult:model,rows};
+  next:ok.length+' of '+model.files.length+' tables calculated separately. '+(filter?'Exact match: '+filter+'. ':'')+'Check the units in each source.',tableResult:model,rows};
 }
 function calculationSource(result,group,record){
  const f=result?.source,r=result?.groups?.[group]?.records?.[record];
- if(!r||!f||f.file!==result.original||f.path!==result.path||f.text!==result.text||f.coverage!=='full'||(f.searchText??f.text)!==f.text||f.spans?.length)return null;
+ if(!r||!calculationBound(result))return null;
+ if(result.workbook&&!f.spans.some(s=>s.cellInfo?.sheet===result.sheet&&s.cellInfo.address===r.address&&s.start===r.start&&s.end===r.end&&!s.hidden&&!s.masked&&!s.cellInfo.formula&&!s.cellInfo.restricted))return null;
  const raw=f.text.slice(r.start,r.end);
  if(raw.trim()!==r.value)return null;
- return {id:f.id,start:r.start,end:r.end,raw,row:r.row,column:'Column '+result.column};
+ return {id:f.id,start:r.start,end:r.end,raw,row:r.row,column:r.address?result.sheet+' · '+r.address:'Column '+result.column};
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{tableQuestion,tableCalculation,calculationSource});
 
@@ -15410,8 +15475,8 @@ if(typeof module!=='undefined'&&module.exports)module.exports={recordWindowView}
 
 function sourceRecordView(record,esc){if(!record)return'';var t=String(record.text==null?'':record.text),r=Array.isArray(record.ranges)?record.ranges:[],h='',p=0;for(var i=0;i<r.length;i++){var s=r[i].start,e=r[i].end;h+=esc(t.slice(p,s))+'<mark>'+esc(t.slice(s,e))+'</mark>';p=e;}h+=esc(t.slice(p));var n=r.length,c=!!record.clipped,m=n+(n===1?' match':' matches');return'<details class="raw-record"><summary>Original record <span class="raw-meta">('+m+(c?', clipped':'')+')</span></summary>'+(c?'<p class="raw-note">Clipped excerpt: the full record is longer than shown.</p>':'')+'<pre class="raw-text" tabindex="0" aria-label="Original record text'+(c?', clipped':'')+'">'+h+'</pre></details>';}
 
-function tableRecordPage(group,fi,gi,page,esc){var e=function(v){return esc(v==null?'':String(v))},per=8,r=(group&&group.records)||[],n=Math.max(1,Math.ceil(r.length/per)),p=Math.min(Math.max(0,page|0),n-1),s=p*per,h;if(!r.length)return '<p class="ask-table-empty">No supporting rows.</p>';h='<ol class="ask-table-list">';r.slice(s,s+per).forEach(function(x,i){h+='<li><button type="button" class="ask-table-proof" data-own="tableProof:'+fi+':'+gi+':'+(s+i)+'" aria-label="Open row '+e(x.row)+' value '+e(x.value)+'"><span>Row '+e(x.row)+'</span><span class="ask-table-num">'+e(x.value)+'</span></button></li>'});h+='</ol>';if(n>1){var b=function(k,t,l){var c=Math.min(Math.max(k,0),n-1);return '<button type="button" data-own="tablePage:'+fi+':'+gi+':'+c+'" aria-label="'+l+'"'+(k<0||k>=n?' disabled':'')+'>'+t+'</button>'};h+='<nav class="ask-table-pager" aria-label="Supporting rows pages">'+b(p-1,'Prev','Previous page')+'<span aria-live="polite">Page '+(p+1)+' of '+n+'</span>'+b(p+1,'Next','Next page')+'</nav>'}return h}
-function tableCalculationView(model,esc){var e=function(v){return esc(v==null?'':String(v))},m=model||{},fs=m.files||[],h='<section class="ask-table" aria-label="Table calculation">';if(!fs.length)h+='<p class="ask-table-empty">No files.</p>';fs.forEach(function(f,fi){h+='<article class="ask-table-file"><h4>'+e(f.name)+'</h4>'+(f.path!==f.name?'<details><summary>Location</summary><p class="ask-table-path">'+e(f.path)+'</p></details>':'');if(f.error){h+='<p class="ask-table-error" role="alert">'+e(f.error)+'</p></article>';return}h+='<p class="ask-table-summary">'+e(f.summary)+' <span class="ask-table-meta">('+e(f.count)+' records)</span></p>';var gs=f.groups||[];if(!gs.length){h+='<p class="ask-table-empty">No matching records.</p></article>';return}h+='<ul class="ask-table-groups">';var page=f.page||0;gs.slice(page*16,page*16+16).forEach(function(g,index){var gi=page*16+index;var w=Math.max(0,Math.min(100,+g.width||0));h+='<li class="ask-table-group'+(g.negative?' is-neg':'')+'"><details><summary><span class="ask-table-label">'+e(g.label)+'</span><span class="ask-table-bar" aria-hidden="true"><span style="width:'+w+'%"></span></span><span class="ask-table-num">'+e(g.value)+'</span><span class="ask-table-meta">'+e(g.count)+' rows</span></summary><div class="ask-table-rows">'+tableRecordPage(g,fi,gi,0,esc)+'</div></details></li>'});h+='</ul>';if(gs.length>16){h+='<nav class="ask-table-pager">'+(page?'<button type="button" data-own="tableGroup:'+fi+':'+(page-1)+'">Previous groups</button>':'')+'<span>Groups '+(page*16+1)+'–'+Math.min(page*16+16,gs.length)+' of '+gs.length+'</span>'+(page*16+16<gs.length?'<button type="button" data-own="tableGroup:'+fi+':'+(page+1)+'">Next groups</button>':'')+'</nav>'}h+='</article>'});return h+'</section>'}
+function tableRecordPage(group,fi,gi,page,esc){var e=function(v){return esc(v==null?'':String(v))},per=8,r=(group&&group.records)||[],n=Math.max(1,Math.ceil(r.length/per)),p=Math.min(Math.max(0,page|0),n-1),s=p*per,h;if(!r.length)return '<p class="ask-table-empty">No supporting rows.</p>';h='<ol class="ask-table-list">';r.slice(s,s+per).forEach(function(x,i){x=x||{};var a=x.address!=null&&String(x.address)!=='';h+='<li><button type="button" class="ask-table-proof" data-own="tableProof:'+fi+':'+gi+':'+(s+i)+'" aria-label="'+(a?'Open cell '+e(x.address):'Open row '+e(x.row))+' value '+e(x.value)+'"><span'+(a?' class="ask-table-addr"':'')+'>'+(a?e(x.address):'Row '+e(x.row))+'</span><span class="ask-table-num">'+e(x.value)+'</span></button></li>'});h+='</ol>';if(n>1){var b=function(k,t,l){var c=Math.min(Math.max(k,0),n-1);return '<button type="button" data-own="tablePage:'+fi+':'+gi+':'+c+'" aria-label="'+l+'"'+(k<0||k>=n?' disabled':'')+'>'+t+'</button>'};h+='<nav class="ask-table-pager" aria-label="Supporting rows pages">'+b(p-1,'Prev','Previous page')+'<span aria-live="polite">Page '+(p+1)+' of '+n+'</span>'+b(p+1,'Next','Next page')+'</nav>'}return h}
+function tableCalculationView(model,esc){var e=function(v){return esc(v==null?'':String(v))},m=model||{},fs=m.files||[],h='<section class="ask-table" aria-label="Table calculation">';if(!fs.length)h+='<p class="ask-table-empty">No files.</p>';fs.forEach(function(f,fi){f=f||{};var wb=f.workbook===true,sh=wb&&f.sheet!=null&&String(f.sheet)!=='',hp=f.path!=null&&String(f.path)!==''&&f.path!==f.name;h+='<article class="ask-table-file'+(wb?' is-workbook':'')+'"><h4>'+(sh?'<span class="ask-table-sheet">'+e(f.sheet)+'</span><span class="ask-table-book"><span class="ask-table-sr">in workbook </span>'+e(f.name)+'</span>':e(f.name))+'</h4>'+(hp?'<details><summary>Location</summary><p class="ask-table-path">'+e(f.path)+'</p></details>':'');if(f.error){h+='<p class="ask-table-error" role="alert">'+e(f.error)+'</p></article>';return}h+='<p class="ask-table-summary">'+e(f.summary)+' <span class="ask-table-meta">('+e(f.count)+' records)</span></p>';if(wb)h+='<p class="ask-table-note">Uses stored cell values only; number formats and formulas are not evaluated.</p>';var gs=f.groups||[];if(!gs.length){h+='<p class="ask-table-empty">No matching records.</p></article>';return}h+='<ul class="ask-table-groups">';var page=f.page||0;gs.slice(page*16,page*16+16).forEach(function(g,index){g=g||{};var gi=page*16+index;var w=Math.max(0,Math.min(100,+g.width||0));h+='<li class="ask-table-group'+(g.negative?' is-neg':'')+'"><details><summary><span class="ask-table-label">'+e(g.label)+'</span><span class="ask-table-bar" aria-hidden="true"><span style="width:'+w+'%"></span></span><span class="ask-table-num">'+e(g.value)+'</span><span class="ask-table-meta">'+e(g.count)+' rows</span></summary><div class="ask-table-rows">'+tableRecordPage(g,fi,gi,0,esc)+'</div></details></li>'});h+='</ul>';if(gs.length>16){h+='<nav class="ask-table-pager" aria-label="Group pages">'+(page?'<button type="button" data-own="tableGroup:'+fi+':'+(page-1)+'">Previous groups</button>':'')+'<span aria-live="polite">Groups '+(page*16+1)+'–'+Math.min(page*16+16,gs.length)+' of '+gs.length+'</span>'+(page*16+16<gs.length?'<button type="button" data-own="tableGroup:'+fi+':'+(page+1)+'">Next groups</button>':'')+'</nav>'}h+='</article>'});return h+'</section>'}
 
 // Tab-local references only. A replacement with the same path or numeric ID
 // must never inherit an earlier selection or become its citation.
@@ -32825,8 +32890,7 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
   const live=liveAnswerScope(answered,items,previousScope);
   const [,fi,gi,ri]=action.split(':').map(Number);
   const model=answered.tableResult,entry=model?.files[fi],f=entry?.source;
-  if(!live||!f||!items.includes(f)||live.ids&&!live.ids.has(f.id)||!entry.groups||entry.original!==f.file||entry.text!==f.text||
-     (f.searchText??f.text)!==entry.text||f.coverage!=='full'||f.spans?.length)return;
+  if(!live||!f||!items.includes(f)||live.ids&&!live.ids.has(f.id)||!entry.groups||!calculationBound(entry))return;
   const panel=one('localAnswer').querySelector('.ask-table');
   if(!panel)return;
   if(what==='tableGroup'){
@@ -36931,7 +36995,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-table-calculations-1';
+  const expectedRelease = 'ask-workbook-cells-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
