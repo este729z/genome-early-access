@@ -28631,6 +28631,55 @@ function projectEvidence(action, files, observations, references) {
 
 // Title-free, bounded project/deadline rows from the discovery payload (falls back to capped summary).
 
+// Group only loops that cross the proposed boundary. Every displayed edge
+// retains its original reference index for scope-checked evidence reopening.
+function boundaryLoops(edges,selected){
+ function sccs(ids, adj) {
+  let idx = 0; const index = new Map(), low = new Map(), on = new Set(), st = [], out = [];
+  const visit = (v, work) => { index.set(v, idx); low.set(v, idx++); st.push(v); on.add(v); work.push([v, 0]); };
+  for (const s of ids) {
+    if (index.has(s)) continue;
+    const work = []; visit(s, work);
+    while (work.length) {
+      const top = work[work.length - 1], v = top[0], nb = adj.get(v) || [];
+      if (top[1] < nb.length) {
+        const w = nb[top[1]++];
+        if (!index.has(w)) visit(w, work); else if (on.has(w)) low.set(v, Math.min(low.get(v), index.get(w)));
+      } else {
+        work.pop();
+        if (work.length) { const u = work[work.length - 1][0]; low.set(u, Math.min(low.get(u), low.get(v))); }
+        if (low.get(v) === index.get(v)) { const c = []; let w; do { w = st.pop(); on.delete(w); c.push(w); } while (w !== v); out.push(c); }
+      }
+    }
+  }
+  return out;
+}
+
+ const adj=new Map(),ids=new Set();
+ for(const {from:{id:a},to:{id:b}} of edges){
+  if(a===b)continue;
+  ids.add(a);ids.add(b);
+  if(!adj.has(a))adj.set(a,[]);
+  adj.get(a).push(b);
+ }
+ const groups=[],membership=new Map();
+ for(const component of sccs(ids,adj)){
+  const inside=component.filter(id=>selected.has(id));
+  if(!inside.length||inside.length===component.length)continue;
+  const group={inside:inside.length,outside:component.length-inside.length,links:[]};
+  groups.push(group);
+  for(const id of component)membership.set(id,group);
+ }
+ const pairs=new Set();
+ for(const edge of edges){
+  const a=edge.from.id,b=edge.to.id,g=membership.get(a);
+  if(!g||g!==membership.get(b)||a===b)continue;
+  const key=JSON.stringify([a,b]);
+  if(pairs.has(key))continue;
+  pairs.add(key);g.links.push({a,b,index:edge.index,sourceInside:selected.has(a),targetInside:selected.has(b)});
+ }
+ return groups.sort((a,b)=>b.outside-a.outside||b.links.length-a.links.length);
+}
 // Starting at every selected file, follow mentions in reverse. A record
 // citing an outside file is a reason to review it, not proof of a dependency.
 function folderImpact(edges,selected){
@@ -28669,9 +28718,10 @@ function folderImpact(edges,selected){
   }
   indirect.push({path,multiple});
  }
- return {direct,indirect,citing:outside.size,mentioned:outbound.size};
+ const loops=boundaryLoops(edges,selected);
+ return {direct,indirect,citing:outside.size,mentioned:outbound.size,...(loops.length?{loops}:{})};
 }
-function moveBoundary(edges, base, extra, files) {
+function folderMoveBoundary(edges, base, extra, files) {
   const isId = (v) => Number.isSafeInteger(v) && v > 0;
   const isObj = (v) => v !== null && typeof v === 'object';
   if (!Array.isArray(edges) || !(base instanceof Set) || !(extra instanceof Set) || !(files instanceof Map)) return null;
@@ -28745,7 +28795,7 @@ function moveBoundary(edges, base, extra, files) {
   };
 }
 
-if(typeof module!=='undefined'&&module.exports)module.exports={folderImpact,moveBoundary};
+if(typeof module!=='undefined'&&module.exports)module.exports={folderImpact,moveBoundary:folderMoveBoundary};
 
 function outsideViewControl(list){
  if(!visibleSearch||!list.length||list.length===items.length||session||inspector||!dateIndex)return '';
@@ -28758,6 +28808,17 @@ function outsideImpactView(model,files,esc,prefix){
  if(!citing&&!mentioned)return '';
  const bar=(n,label)=>'<div><strong>'+n+'</strong><span>'+label+'</span><i aria-hidden="true" style="width:'+100*n/Math.max(citing,mentioned,indirect.length,1)+'%"></i></div>';
  const pathLabel=id=>'<bdi>'+esc(files.get(id).path)+'</bdi>';
+ const name=id=>{
+  const path=files.get(id).path,base=path.split(/[\\/]/).at(-1);
+  return '<bdi title="'+esc(path)+'">'+esc(base.length>42?base.slice(0,24)+'…'+base.slice(-14):base)+'</bdi>';
+ };
+ const loops=(model.loops||[]).map(group=>{
+  const links=group.links.map(l=>'<li><div>'+
+    (l.sourceInside?'Selected · ':'Outside · ')+name(l.a)+' → '+(l.targetInside?'Selected · ':'Outside · ')+name(l.b)+
+    '<details><summary>Full paths</summary>'+pathLabel(l.a)+' → '+pathLabel(l.b)+'</details></div>'+
+    button(prefix+'Mention:'+l.index,'Show mention','secondary')+'</li>').join('');
+  return '<details class="impact-loop"><summary>'+group.inside+' selected ↔ '+group.outside+' outside · '+group.links.length+' links</summary><ul>'+links+'</ul></details>';
+ }).join('');
  const rows=indirect.map(({path,multiple},index)=>'<li><div>'+pathLabel(path[0])+' → '+pathLabel(path[1])+
   (path.length>3?' → …':'')+' → '+pathLabel(path.at(-1))+
   (multiple?'<small>One of several shortest routes</small>':'')+'</div>'+
@@ -28765,6 +28826,7 @@ function outsideImpactView(model,files,esc,prefix){
  return '<section class="out-impact"><h3>Before changing these paths</h3><div class="out-bars">'+
   bar(citing,'Files that cite this view')+bar(indirect.length,'Further files upstream')+bar(mentioned,'Outside files cited here')+
   '</div><p>Check citing files for paths that may need updating. A filename mention alone does not prove an application would break.</p>'+
+  (loops?'<h4>Review together · linked in both directions</h4><p>These files refer back to each other, directly or through other files. Check both sides before changing paths.</p>'+loops:'')+
   (rows?'<details><summary>Follow indirect references ('+indirect.length+')</summary><p>Each route follows named references toward this view. Open it in Ask to check every step.</p><ul>'+rows+'</ul></details>':'')+'</section>';
 }
 function moveBoundaryView(model,files,prefix,esc,fmt){
@@ -28786,7 +28848,7 @@ return `<section class="mvb" aria-label="Move boundary preview"><div class="mvb-
 }
 function paintMovePreview(panel,review,files,prefix,extras,refocus){
  if(review.edges.some(e=>!files.has(e.from.id)||!files.has(e.to.id))||[...extras].some(id=>!files.has(id)))return false;
- const scenario=moveBoundary(review.edges,review.ids,extras,files);
+ const scenario=folderMoveBoundary(review.edges,review.ids,extras,files);
  if(!scenario)return false;
  const box=panel.querySelector('[data-move-preview]');
  if(!box)return false;
@@ -28947,7 +29009,9 @@ function outsideReferences(what,key){
   path=review.model.indirect[Number(key)]?.path;
   if(!path)return;
  }else{
-  const edge=review.model.direct.find(e=>e.index===Number(key));
+  const index=Number(key);
+  const loop=action==='Mention'&&review.model.loops?.some(g=>g.links.some(l=>l.index===index));
+  const edge=(loop?review.edges:review.model.direct).find(e=>e.index===index);
   if(!edge)return;
   const witness=referencePassages(referenceHits[edge.index],files,validMentionRange);
   if(!witness||witness.from.id!==edge.from.id||witness.to.id!==edge.to.id)return stale();
@@ -52110,7 +52174,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'arrival-leads-220';
+  const expectedRelease = 'atlas-loops-221';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
