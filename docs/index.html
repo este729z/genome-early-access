@@ -5405,6 +5405,8 @@ html[data-theme=dark] #gnTheme{color:#8af2da}
 #gnav button.gnav-link{width:100%;text-align:left;background:transparent;border:0;color:inherit}#gnav button.gnav-link:hover{background:#224753;color:white}@media(min-width:861px){body:not(.simple) .app>aside{overflow-y:auto}body:not(.simple) #gnav .gnav-link{padding-block:.36rem}}
 
 .asmt{color:var(--ink);background:var(--paper);padding:clamp(12px,3vw,24px);display:grid;gap:14px}.asmt *{box-sizing:border-box}.asmt h1{margin:0;font-size:1.5rem;letter-spacing:-.02em}.asmt header p{margin:2px 0 0;color:var(--muted);font-size:.85rem}.asmt-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0}.asmt-sum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.asmt-sum dt{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}.asmt-sum dd{margin:2px 0 0;font-size:1.25rem;font-weight:650;font-variant-numeric:tabular-nums}.asmt-list{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}.asmt-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);border-left:3px solid transparent;cursor:pointer;color:var(--ink)}.asmt-row:first-child{border-top:0}.asmt-row:hover,.asmt-row[aria-pressed=true]{background:var(--paper)}.asmt-row[aria-pressed=true]{border-left-color:var(--teal)}.asmt-row:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}.asmt-n{display:flex;flex-direction:column;min-width:0}.asmt-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.asmt-n small,.asmt-c{color:var(--muted);font-size:.8rem}.asmt-c{font-variant-numeric:tabular-nums;text-align:right}.asmt-w{grid-column:1/-1;justify-self:start;font-size:.78rem;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:2px 8px}.asmt-empty{color:var(--muted);margin:0;font-size:.85rem}@media(max-width:520px){.asmt-row{grid-template-columns:minmax(0,1fr)}.asmt-c{text-align:left}}.asmt .asmt-list{max-height:22rem;overflow:auto}.asmt h2,.asmt-n small{overflow-wrap:anywhere}.asmt-row[aria-pressed=true] .asmt-n b{color:var(--teal)}
+
+.asmt #batchDestination{max-width:100%;min-width:0;background:var(--surface);color:var(--ink);padding:.55rem;border:1px solid var(--line)}.asmt{grid-template-columns:minmax(0,1fr)}
 .mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
 .mine #cxHome{display:contents}
 /* The shell owns navigation. A document can grow inside the selected view. */
@@ -11289,11 +11291,50 @@ function defaultFolderPair(choices,allowed){
  }
  return null
 }
+function comparisonChoices(files){
+ const choices=folderChoices(files);
+ const selections=new Map();
+ for(const f of files){
+  if(!f.selection)continue;
+  if(!selections.has(f.selection))selections.set(f.selection,[]);
+  selections.get(f.selection).push(f);
+ }
+ if(selections.size<2)return choices;
+ // Reuse a real folder when it covers the whole pick. Without a single
+ // root, keep every displayed path, including same-name collisions.
+ const roots=new Set();
+ for(const c of choices){
+  if(c.files.length===selections.get(c.selection)?.length&&c.label.indexOf('/')<0)roots.add(c.selection);
+ }
+ let i=0;
+ for(const [selection,entries] of selections){
+  i++;
+  if(roots.has(selection))continue;
+  choices.push({selection,label:'File selection '+i,loose:true,files:entries.map(f=>({id:f.id,relative:f.path,size:f.size,group:f.group}))});
+ }
+ return choices;
+}
+function batchPairIndices(choices,source,destination){
+ if(!source?.length||!destination?.length||source.length+destination.length>500)return null;
+ const seen=new Set();
+ const pair=[];
+ for(const files of [source,destination]){
+  const ids=new Set();
+  for(const f of files){
+   if(!f.selection||f.selection!==files[0].selection||seen.has(f.id))return null;
+   seen.add(f.id);ids.add(f.id);
+  }
+  const i=choices.findIndex(o=>o.selection===files[0].selection&&o.files.length===ids.size&&o.files.every(f=>ids.has(f.id)));
+  if(i<0)return null;
+  pair.push(i);
+ }
+ return pair;
+}
 function comparisonSetup(){
  const box=one('folderReview');if(!box)return;
  const signature=items.map(({id})=>id).join(',');
  if(!session&&folderReview?.signature===signature&&box.querySelector('#folderReviewTitle'))return;
- const choices=folderChoices(items);
+ const choices=comparisonChoices(items);
  if(session||!choices.length){
   folderReview=null;folderPick=null;box.hidden=true;box.open=false;box.replaceChildren();return
  }
@@ -11303,7 +11344,7 @@ function comparisonSetup(){
  const canPick='webkitdirectory' in document.createElement('input')&&items.length<1500;
  const add=canPick?button('folder','Add another folder','secondary'):'';
  box.hidden=false;
- const intro='<summary id="folderReviewTitle">Compare two folders</summary>';
+ const intro='<summary id="folderReviewTitle">'+(choices.some(c=>c.loose)?'Compare folders or file selections':'Compare two folders')+'</summary>';
  const allowed=(a,b)=>a!==b&&(a.selection!==b.selection||
    !a.label.startsWith(b.label+'/')&&!b.label.startsWith(a.label+'/'));
  const startPair=defaultFolderPair(choices,allowed);
@@ -11316,7 +11357,7 @@ function comparisonSetup(){
  const choose=folderPick.field;
  box.innerHTML=intro+'<p>Check a copy by relative path and contents. Only the files selected in this tab are compared.</p>'+
   '<div class="folder-pair">'+choose('checkFrom','Source',first)+choose('checkTo','Destination',second)+'</div>'+
-  '<div class="actions">'+button('compareFolders','Compare folders','primary')+button('reverseFolders','Swap sides','secondary')+add+'</div>'+
+  '<div class="actions">'+button('compareFolders',choices.some(c=>c.loose)?'Compare files':'Compare folders','primary')+button('reverseFolders','Swap sides','secondary')+add+'</div>'+
   '<div id="compareOutput" tabindex="-1"></div>'
 }
 let folderPick=null;const folderBound=new WeakSet();
@@ -11632,6 +11673,9 @@ function runComparison(){
  if(!a||!b||b.files.some(f=>ids.has(f.id))){
   out.textContent='Choose separate folders. The current selections overlap.';out.focus();return
  }
+ if(a.files.length+b.files.length>500){
+  out.textContent='Choose smaller selections with at most 500 files combined.';out.focus();return;
+ }
  const {rows}=compareFolderFiles(a.files,b.files);
  let totals;
  try{totals=folderSummary(rows)}catch(e){out.textContent=e.message;return}
@@ -11639,10 +11683,10 @@ function runComparison(){
  folderReview.rows=rows;folderReview.totals=totals;
  folderReview.roots=[a,b].map(root=>({folder:root.label,choice:folderReview.choices.indexOf(root)+1}));
  folderReview.other=otherPlacements(rows);folderReview.expanded=new Set();
- const partial=overflow||interruptedListing||excluded||items.some(x=>x.selection?.removed);
+ const partial=a.loose||b.loose||overflow||interruptedListing||excluded||items.some(x=>x.selection?.removed);
  folderReview.partial=!!partial;
  const same=a.label===b.label?'<p class="review-warning">Both selections have the same folder name. Confirm they came from different locations.</p>':'';
- const warning=partial?'<p class="review-warning">Partial selection. Some files were skipped, removed or not listed. A path seen on only one side may still exist on the other.</p>':'';
+ const warning=partial?'<p class="review-warning">Partial selection. Files outside the selection cannot be checked. A path seen on only one side may still exist on the other.</p>':'';
  const summary=totals.counts.match+' exact '+(totals.counts.match===1?'match':'matches')+' across '+totals.source+' source and '+totals.destination+' destination files';
  const counts={...totals.counts,elsewhere:folderReview.other.size};
  const choices=['all',...Object.keys(reviewLabels).filter(k=>counts[k])];
@@ -32686,7 +32730,7 @@ function refineMatchedLocation(extra,field){
  investigateSelection({ids:next.ids,selected:true,question:personalQuestion,dashboard:previousScope?.dashboard,originView:previousScope?.originView},next.query);
 }
 function click(action){
- if(/^(?:batchSelect:(?:all|[0-9]+)|batchPage:[0-9]+|batchFile:[0-9]+|batchAsk|batchSize)$/.test(action))return assessmentAction(action);
+ if(/^(?:batchSelect:(?:all|[0-9]+)|batchPage:[0-9]+|batchFile:[0-9]+|batchAsk|batchSize|batchCompare)$/.test(action))return assessmentAction(action);
  if(action==='unitRefine'){
   const field=one('unitExtra');
   return refineMatchedLocation({term:field?.value},field);
@@ -33737,6 +33781,9 @@ function* personalPlaces(){
  for(const [index,p] of cxCatalog.entries())yield {label:p.name,context:p.group+' · Connection',kind:'Source',aliases:p.aliases,index};
 }
 function assessmentView(m,h){const e=x=>h(String(x)),b=Array.isArray(m.batches)?m.batches:[],a=m.active,r=(k,on,t,s,c,z,w)=>`<button type='button' class='asmt-row' data-own='batchSelect:${k}' aria-pressed='${on}'><span class='asmt-n'><b>${e(t)}</b><small>${e(s)}</small></span><span class='asmt-c'>${e(c)} ${c===1?"file":"files"} · ${e(z)}</span>${w?`<span class='asmt-w'>⚠ ${e(w)}</span>`:''}</button>`;return `<section class='asmt'><header><h1>Assessments</h1><p>File selections in this tab · processed locally</p></header><dl class='asmt-sum'><div><dt>Files available</dt><dd>${e(m.total)}</dd></div><div><dt>Logical size</dt><dd>${e(m.size)}</dd></div><div><dt>Selections</dt><dd>${b.length}</dd></div></dl><div class='asmt-list' role='group' aria-label='Selections'>${r('all',a===-1,'All selections',b.length+(b.length===1?' selection':' selections'),m.total,m.size,'')}${b.map((x,i)=>r(i,a===i,x.label,x.time,x.count,x.size,x.issues)).join('')}</div>${b.length?'':`<p class='asmt-empty'>No files selected yet.</p>`}${m.coverageHtml||''}${m.trayHtml||''}</section>`}
+
+function batchPairView(b,s,h){s=+s;if(!Array.isArray(b)||s<0||!b[s]||b.length<2)return'';const L=500,e=v=>h(String(v)),c=b[s],n=+c.count||0,o=b.map((x,i)=>i!==s&&n+(+x.count||0)<=L?`<option value="${i}">${e(x.label)} (${e(x.count)} ${x.count===1?"file":"files"}, ${e(x.size)})</option>`:'').join(''),r=`<p id="batchPairHelp">Compare the files selected here by name or relative path and content. Pairs above ${L} files are excluded.</p>`;return o?r+`<label for="batchDestination">Compare with</label> <select id="batchDestination" aria-describedby="batchPairHelp">${o}</select> <button type="button" class="secondary" data-own="batchCompare">Compare selections</button>`:r+`<p role="status">No other selection can be compared: ${b.length<2?'there is no other selection':`each pair would exceed ${L} files in total`}.</p>`}
+
 function assessmentBatches(files,format){
  const buckets=new Map();
  for(const f of files){
@@ -33781,7 +33828,7 @@ function showAssessment(index=-1,offset=0){
  button('batchSize','Largest files','secondary')+'<a href="#connections">Add a source</a></div><h2>'+h(headline)+'</h2><div class="asmt-list">'+cards+'</div><div class="actions">'+
  (offset?button('batchPage:'+(offset-12),'Previous','secondary'):'')+'<span>'+(offset+1)+'–'+(offset+visible.length)+' of '+files.length+'</span>'+
  (offset+12<files.length?button('batchPage:'+(offset+12),'Next','secondary'):'')+'</div>';
- page.innerHTML=assessmentView({...model,active:index,coverageHtml:coverage(files,'Search coverage · outside the selection counts as excluded'),trayHtml},h);
+ page.innerHTML=assessmentView({...model,active:index,coverageHtml:coverage(files,'Search coverage · outside the selection counts as excluded'),trayHtml:batchPairView(model.batches,index,h)+trayHtml},h);
  page.assessment={index,binding:workspaceBinding(items),ids:new Set(files.map(f=>f.id)),visible,headline};
  one('cxHome').hidden=true;page.hidden=false;
  mountLimitedCoverage(page,files);
@@ -33793,6 +33840,18 @@ function assessmentAction(action){
  if(!sameWorkspaceFiles(state.binding,items))return showAssessment();
  const [kind,key]=action.split(':');
  if(kind==='batchSelect')return showAssessment(key==='all'?-1:Number(key));
+ if(kind==='batchCompare'){
+  const select=one('batchDestination');
+  if(!select||!/^\d+$/.test(select.value))return;
+  const {batches}=assessmentBatches(items,fmt);
+  const pair=folderReview&&folderPick&&batchPairIndices(folderReview.choices,batches[state.index]?.entries,batches[Number(select.value)]?.entries);
+  if(!pair)return showAssessment(state.index);
+  visitPersonal('compare');
+  folderPick.show('checkFrom',pair[0],'',0);
+  folderPick.show('checkTo',pair[1],'',0);
+  runComparison();
+  return;
+ }
  if(kind==='batchPage')return showAssessment(state.index,Number(key));
  if(kind==='batchFile'){
   const f=state.visible.find(f=>f.id===Number(key));
@@ -37255,7 +37314,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'personal-assessment-batches-1';
+  const expectedRelease = 'compare-file-selections-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
