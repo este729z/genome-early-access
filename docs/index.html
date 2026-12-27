@@ -9588,6 +9588,17 @@ html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m
 .wr156 .wrc156-btns{flex-wrap:wrap}
 .wr156 .wrc156-sr{padding:0}
 
+.wr156-breakdown{margin:1rem 0;--score:#15857e;--hold:#bb7209;--missing:#7c8497}
+.wr156-split,.wr156-legend{display:flex;align-items:center}
+.wr156-split{height:.65rem;margin:.5rem 0;border-radius:.3rem;overflow:hidden}
+.wr156-split span{height:100%}
+.wr156-legend{gap:.35rem;flex-wrap:wrap}
+.wr156-legend button:before{content:"";width:.65rem;height:.65rem;display:inline-block;border-radius:50%;margin-right:.35rem}
+.wr156-split span:first-child,.wr156-legend button:first-child:before{background:var(--score)}
+.wr156-split span:nth-child(2),.wr156-legend button:nth-child(2):before{background:var(--hold)}
+.wr156-split span:last-child,.wr156-legend button:last-child:before{background:var(--missing)}
+.wr156-impact{border-inline-start:3px solid currentColor;padding:.5rem .75rem}
+
 .sr161-wrap{font:inherit;color:inherit;overflow-wrap:anywhere;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--step-3)}
 .sr161-h{margin:0;font-size:1.1rem}
 .sr161-decision{margin:6px 0 0;padding:10px 12px;border-radius:8px;border-left:4px solid var(--action);background:var(--genome-muted-bg,rgba(127,127,127,.08))}
@@ -35510,7 +35521,9 @@ function replayHandoffs(trial){
   const baseline=best(stage.get(current)).step;
   const {support,hits,step}=best(pair.get(key({first,stage:current})));
   const model=baseline&&support>=3&&hits*4>=3*support?step:null;
-  return {model,baseline,support,hits};
+  const hold=!baseline?'No unique stage-only prediction':support<3?'Fewer than three earlier matches':
+    !model?'Earlier matches agree less than 75% of the time':null;
+  return {model,baseline,support,hits,hold};
  }
  const rows=[];
  for(const c of later){
@@ -35518,20 +35531,27 @@ function replayHandoffs(trial){
   const guess=predict(c.first,c.stage);
   const actual=c.outcome?.step??null;
   const scored=actual!==null&&guess.model!==null;
+  // Missing labels can change the paired advantage only where both
+  // methods predicted different stages. No unresolved case is scored.
+  const unresolved=actual===null&&guess.model!==null&&guess.model!==guess.baseline;
   const right=scored&&guess.model===actual,base=scored&&guess.baseline===actual;
   rows.push({index:rows.length,caseId:c.caseId,first:c.first,stage:c.stage,...guess,actual,
-   scored,right,base,fixed:right&&!base,harmed:base&&!right,refs:[...c.inputs,...(c.ties||[c.outcome?.ref])],tied:!!c.ties});
+   scored,right,base,unresolved,fixed:right&&!base,harmed:base&&!right,refs:[...c.inputs,...(c.ties||[c.outcome?.ref])],tied:!!c.ties});
  }
  const count=k=>rows.filter(x=>x[k]).length;
  const total=rows.length,known=count('actual'),covered=count('scored'),fixed=count('fixed'),harmed=count('harmed');
+ const pending=count('unresolved'),low=fixed-harmed-pending,high=fixed-harmed+pending;
  let decision='Gather more evidence',reason='Confirm more later cases before relying on a difference in accuracy.';
  if(!covered)reason='No comparable suggestions. The same two stages must occur at least three times with a clear next step and a unique stage-only benchmark.';
+ else if(pending&&low<=0&&high>=0){
+  reason='The missing outcomes could change which method wins or leave them tied. Review cases where the predictions differ first.';
+ }
  else if(fixed<=harmed){decision='Keep the simpler approach';reason='Earlier context did not reduce errors on the compared cases.'}
  else if(covered>=20&&covered*4>=total*3&&fixed>=3&&!harmed){
   decision='Test under supervision';
   reason='Try recommendations alongside the existing workflow. Check independently whether the observed handoffs were appropriate.';
  }
- return {rows,train:training.length,excluded,exclusions:trial.exclusions,total,known,covered,unknown:total-known,correct:count('right'),
+ return {rows,pending,low,high,train:training.length,excluded,exclusions:trial.exclusions,total,known,covered,unknown:total-known,correct:count('right'),
   baseCorrect:count('base'),fixed,harmed,decision,reason};
 }
 function handoffApplication(events,name,add){
@@ -37601,9 +37621,14 @@ function fieldAuditView(item, page, esc) {
 
 function workflowReport(r,esc){r=r||{};
  var n=function(v){v=Number(v);
- return isFinite(v)?Math.max(0,Math.round(v)):0},p=function(a,b){return b>0?Math.round(a/b*100):null},f=function(x){return x===null?'n/a':x+'%'};
- var tr=n(r.train),ex=n(r.excluded),total=n(r.total),known=n(r.known),unk=n(r.unknown),cov=n(r.covered),c=n(r.correct),b=n(r.baseCorrect),fx=n(r.fixed),h=n(r.harmed),ab=Math.max(0,known-cov),ma=p(c,cov),ba=p(b,cov),cp=p(cov,known),net=fx-h;
+ return isFinite(v)?Math.max(0,Math.round(v)):0},p=function(a,b){return b>0?Math.round(a/b*1000)/10:null},f=function(x){return x===null?'n/a':x+'%'};
+ var tr=n(r.train),ex=n(r.excluded),total=n(r.total),known=n(r.known),unk=n(r.unknown),cov=n(r.covered),c=n(r.correct),b=n(r.baseCorrect),fx=n(r.fixed),h=n(r.harmed),ab=Math.max(0,known-cov),ma=p(c,cov),ba=p(b,cov),cp=p(cov,total),net=fx-h;
  function bar(l,v,k,cnt){return '<div class="wr156-row"><span class="wr156-lab">'+esc(l)+'</span><div class="wr156-track" role="img" aria-label="'+esc(l+': '+f(v)+', '+cnt+' of '+cov+' cases')+'"><span class="wr156-fill '+k+'" style="width:'+(v||0)+'%"></span></div><span class="wr156-val">'+esc(f(v))+' <small>('+cnt+'/'+cov+')</small></span></div>'}
+ const pending=n(r.pending);
+ const signed=v=>v>0?'+'+v:String(v);
+ const bounds=pending?'<p class="wr156-impact"><strong>Net change in correct predictions: '+signed(r.low)+' to '+signed(r.high)+
+  '</strong> if the missing outcomes are resolved. The methods disagree on '+pending+' unscored '+(pending===1?'case':'cases')+
+  '. The range assumes either method could be correct in each of those cases.</p>':'';
  var coverage='<details class="wr156-coverage"><summary>How '+(tr+total+ex)+' cases were used</summary>'+
    '<p>Training '+tr+' · Later cases '+total+' · Excluded '+ex+'</p>'+
    '<p>Of '+total+' later cases, '+cov+' were scored, '+ab+' needed review and '+unk+' had no clear outcome.</p>';
@@ -37612,13 +37637,16 @@ function workflowReport(r,esc){r=r||{};
  if(reasons.size)coverage+='<ul>'+[...reasons].map(([label,count])=>'<li>'+esc(label)+' · '+count+'</li>').join('')+'</ul>';
  coverage+='</details>';
  var msg;
- if(cov===0)msg='The model made no suggestions on cases with a known outcome, so there is nothing to compare yet.';
+ if(!known)msg='No unique next steps were recorded for these later cases.';
+ else if(cov===0)msg='The model made no suggestions on cases with a known outcome, so there is nothing to compare yet.';
  else if(net>0)msg='Looking one step further back fixed '+fx+' case'+(fx===1?'':'s')+' the simple stage rule got wrong, while introducing '+h+' new error'+(h===1?'':'s')+'.';
  else if(net<0)msg='Looking one step further back introduced more new errors ('+h+') than it fixed ('+fx+'), so it did not help on this sample.';
  else msg='Fixes ('+fx+') and new errors ('+h+') balance out. No clear gain over the simple stage rule.';
  var unc=cov<30?'Only '+cov+' compared cases. A few cases could change the picture.':'Based on '+cov+' compared cases. A difference of only a few cases could still be chance.';
  function btn(k,l,cnt){return '<button type="button" class="wr156-btn" data-own="wrFilter:'+k+'" aria-controls="wrCases">'+esc(l)+' <span class="wr156-badge">'+cnt+'</span></button>'}
- return '<section class="wr156" aria-labelledby="wr156-h"><h2 id="wr156-h">Could looking one step further back improve handoff suggestions?</h2><div class="wr156-dec" role="status"><strong>'+esc(String(r.decision==null?'Not decided':r.decision))+'</strong>'+(r.reason?'<p>'+esc(String(r.reason))+'</p>':'')+'</div><p class="wr156-msg">'+esc(msg)+'</p><p class="wr156-unc">'+esc(unc)+'</p><h3>Accuracy on the same '+cov+' scored cases</h3>'+bar('First two stages',ma,'wr156-m',c)+bar('Simple stage rule',ba,'wr156-b',b)+'<dl class="wr156-stats"><div><dt>Coverage</dt><dd>'+esc(f(cp))+' <small>('+cov+' of '+known+' known)</small></dd></div><div><dt>Fixed</dt><dd>'+fx+'</dd></div><div><dt>New errors</dt><dd class="wr156-bad">'+h+'</dd></div><div><dt>Needs review</dt><dd>'+ab+'</dd></div><div><dt>Outcome unknown</dt><dd>'+unk+' <small>of '+total+'</small></dd></div></dl>'+coverage+'<div class="wr156-btns" role="group" aria-label="Filter review cases">'+btn('all','Later cases',total)+btn('fixed','Fixed',fx)+btn('harmed','New errors',h)+btn('review','Needs review',ab)+(unk?btn('unknown','Unknown outcome',unk):'')+(ex?btn('excluded','Excluded',ex):'')+'</div><div id="wrCases" aria-live="polite"></div></section>'}
+ return '<section class="wr156" aria-labelledby="wr156-h"><h2 id="wr156-h">Could looking one step further back improve handoff suggestions?</h2><div class="wr156-dec" role="status"><strong>'+esc(String(r.decision==null?'Not decided':r.decision))+'</strong>'+(r.reason?'<p>'+esc(String(r.reason))+'</p>':'')+'</div><p class="wr156-msg">'+esc(msg)+'</p>'+bounds+'<p class="wr156-unc">'+esc(unc)+'</p><h3>Accuracy on the same '+cov+' scored cases</h3>'+bar('First two stages',ma,'wr156-m',c)+bar('Simple stage rule',ba,'wr156-b',b)+'<div class="wr156-breakdown"><strong>'+esc(f(cp))+' scored · '+cov+' of '+total+' later cases</strong>'+
+  '<div class="wr156-split" aria-hidden="true">'+[cov,ab,unk].map(cnt=>'<span style="flex:'+cnt+' 0 0"></span>').join('')+'</div>'+
+  '<div class="wr156-legend">'+btn('scored','Scored',cov)+btn('review','Needs review',ab)+btn('unknown','Unknown outcome',unk)+'</div></div>'+coverage+'<div class="wr156-btns" role="group" aria-label="Filter review cases">'+btn('all','Later cases',total)+(pending?btn('unresolved','Check first',pending):'')+btn('fixed','Fixed',fx)+btn('harmed','New errors',h)+(ex?btn('excluded','Excluded',ex):'')+'</div><div id="wrCases" aria-live="polite"></div></section>'}
 
 function workflowCases(rows,page,esc){var L=Array.isArray(rows)?rows:[],n=Math.max(1,Math.ceil(L.length/5)),p=Math.min(Math.max(0,Math.floor(Number(page))||0),n-1),e=function(v){return esc(String(v))},has=function(v){return v!=null&&v!==''},val=function(v){return has(v)?e(v):'<span class="wrc156-na">None</span>'};
  var h='<section class="wrc156" aria-label="Replay evidence review">';
@@ -37629,11 +37657,11 @@ function workflowCases(rows,page,esc){var L=Array.isArray(rows)?rows:[],n=Math.m
   const links=r.refs.map((ref,i)=>'<button type="button" class="wrc156-btn" data-own="wrProof:'+r.index+':'+i+'">'+e(ref.label||('Event '+(i+1)))+'</button>').join('');
   h+='<li class="wrc156-case"><div class="wrc156-head"><strong>'+e(r.caseId)+'</strong><span>'+e(r.reason)+'</span></div><div class="wrc156-btns">'+links+'</div></li>';return;
  }
- if(!a){s=r.tied?'Two next events share a timestamp':'No next event recorded';
+ if(!a){s=r.unresolved?'Predictions disagree · check outcome':r.tied?'Two next events share a timestamp':'No next event recorded';
  k='wait'}else if(r.fixed){s='Model corrected the rule';
  k='fix'}else if(r.harmed){s='New error';
  k='harm'}else if(mo){s=bo?'Both correct':'Model correct';
- k='ok'}else if(!m){s='No model suggestion';
+ k='ok'}else if(!m){s=r.hold||'No model suggestion';
  k='wait'}else{s=bo?'Model missed':'Both missed';
  k='miss'}
  var btn=function(i,lab,v){return has(v)?'<button type="button" class="wrc156-btn" data-own="wrProof:'+e(r.index)+':'+i+'" aria-label="Open '+lab+' event for case '+e(r.caseId)+'">'+lab+'</button>':''};
@@ -37651,7 +37679,7 @@ function workflowOffer(trial){
 }
 function workflowAction(action){
  const s=aiReview,root=one('dxAiStudio'),area=one('wrTrial'),out=one('wrOutput');
- if(!/^wr(?:Run:0|Proof:\d+:[0123]|Filter:(?:all|harmed|fixed|review|unknown|excluded)|Page:\d+)$/.test(action)||
+ if(!/^wr(?:Run:0|Proof:\d+:[0123]|Filter:(?:all|harmed|fixed|review|unknown|excluded|scored|unresolved)|Page:\d+)$/.test(action)||
    !active()||!studyOpen||session||inspector||!root?.open||!area||!out||!root.contains(area)||!s?.opportunities||
    s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen)||
    !area.querySelector('[data-own="'+action+'"]:not(:disabled)'))return;
@@ -50510,7 +50538,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'replay-coverage-195';
+  const expectedRelease = 'handoff-sensitivity-196';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
