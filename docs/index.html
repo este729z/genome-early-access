@@ -7871,6 +7871,75 @@ html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m
 }
 
 </style><style>
+.wr156{color:inherit;font:inherit;line-height:1.45;max-width:46rem;padding:1rem;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:.6rem}
+.wr156 h2{font-size:1.2rem;margin:0 0 .6rem}
+.wr156 h3{font-size:1rem;margin:1rem 0 .4rem}
+.wr156 p{margin:.4rem 0}
+.wr156 small{opacity:.8}
+.wr156-dec{padding:.6rem .8rem;border-left:4px solid currentColor;background:color-mix(in srgb,currentColor 7%,transparent);border-radius:.3rem}
+.wr156-unc,.wr156-note{font-size:.9rem;opacity:.85}
+.wr156-row{display:grid;grid-template-columns:minmax(5.5rem,10rem) minmax(2rem,1fr) minmax(4rem,7rem);gap:.5rem;align-items:center;margin:.35rem 0}
+.wr156-track{height:.9rem;border-radius:.45rem;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden;outline:1px solid color-mix(in srgb,currentColor 30%,transparent)}
+.wr156-fill{display:block;height:100%}
+.wr156-m{background:#1f77b4}
+.wr156-b{background:repeating-linear-gradient(45deg,#8a8a8a 0 4px,#6b6b6b 4px 8px)}
+.wr156-val{text-align:right;font-variant-numeric:tabular-nums}
+.wr156-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.5rem;margin:1rem 0}
+.wr156-stats div{padding:.5rem;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:.4rem}
+.wr156 dt{font-size:.8rem;opacity:.85}
+.wr156 dd{margin:0;font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
+.wr156-bad{font-weight:700}
+.wr156-btns{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}
+.wr156-btn{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.4rem;padding:.45rem .8rem;min-height:44px;cursor:pointer}
+.wr156-btn:hover,.wr156-btn[aria-pressed=true]{background:color-mix(in srgb,currentColor 14%,transparent)}
+.wr156-btn:focus-visible{outline:3px solid #1f77b4;outline-offset:2px}
+.wr156-badge{display:inline-block;min-width:1.5em;padding:0 .3em;border-radius:1em;background:color-mix(in srgb,currentColor 15%,transparent);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.wr156{padding:.75rem}
+.wr156-row{grid-template-columns:1fr auto}
+.wr156-lab{grid-column:1/-1}
+.wr156-btn{flex:1 1 45%}
+}
+@media (forced-colors:active){.wr156-fill{background:Highlight}
+}
+.wrc156{color:inherit;background:inherit;font:inherit;--l:color-mix(in srgb,currentColor 18%,transparent)}
+.wrc156 *{box-sizing:border-box}
+.wrc156-list{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.wrc156-case{border:1px solid var(--l);border-left:4px solid var(--l);border-radius:.5rem;padding:.6rem .75rem;display:grid;gap:.45rem}
+.wrc156-fix{border-left-color:#2e9d5b}
+.wrc156-harm{border-left-color:#d0453b}
+.wrc156-ok{border-left-color:#4a7fd6}
+.wrc156-miss{border-left-color:#c98a1c}
+.wrc156-head,.wrc156-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem}
+.wrc156-id{font-weight:600;overflow-wrap:anywhere}
+.wrc156-status{font-size:.82em;padding:.1rem .5rem;border-radius:1rem;border:1px solid var(--l)}
+.wrc156-path{margin:0;display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;overflow-wrap:anywhere}
+.wrc156-path span:not([aria-hidden]):not(.wrc156-sr){padding:.05rem .4rem;border-radius:.3rem;background:color-mix(in srgb,currentColor 7%,transparent)}
+.wrc156-cmp{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+.wrc156-cell{border:1px solid var(--l);border-radius:.35rem;padding:.3rem .45rem;min-width:0}
+.wrc156-cell dt{font-size:.75em;opacity:.75}
+.wrc156-cell dd{margin:0;overflow-wrap:anywhere}
+.wrc156-hit{border-color:#2e9d5b}
+.wrc156-off{border-style:dashed}
+.wrc156-tag{font-size:.72em;opacity:.8}
+.wrc156-na{opacity:.6;font-style:italic}
+.wrc156-sup{font-size:.82em;opacity:.8}
+.wrc156-btns{display:flex;gap:.3rem;flex-wrap:wrap}
+.wrc156-btn{font:inherit;font-size:.82em;color:inherit;background:transparent;border:1px solid var(--l);border-radius:.35rem;padding:.3rem .6rem;min-height:2rem;cursor:pointer}
+.wrc156-btn:hover:not(:disabled){background:color-mix(in srgb,currentColor 8%,transparent)}
+.wrc156-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.wrc156-btn:disabled{opacity:.4;cursor:default}
+.wrc156-nav{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.6rem;font-size:.9em}
+.wrc156-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrc156-empty{opacity:.75;margin:0}
+@media(max-width:520px){.wrc156-cmp{grid-template-columns:1fr}
+.wrc156-btn{min-height:2.5rem}
+}
+.wr156,.wrc156{min-width:0;overflow-wrap:anywhere}
+.wr156 .wrc156-nav{display:flex;flex-wrap:wrap}
+.wr156 .wr156-track{min-width:2rem}
+.wr156 .wrc156-btns{flex-wrap:wrap}
+.wr156 .wrc156-sr{padding:0}
+
 
 .fr154{--fr-bg:#fff;--fr-fg:#111;--fr-mut:#4a4f57;--fr-grid:#d5d8dd;--fr-a:#111;--fr-m:#0050c8;--fr-b:#b33a00;--fr-sel:#7a00b8;background:var(--fr-bg);color:var(--fr-fg);font:14px/1.4 system-ui,sans-serif;border:1px solid var(--fr-grid);border-radius:12px;padding:16px;max-width:760px;min-width:0;box-sizing:border-box}
 html[data-theme=dark] .fr154{--fr-bg:#0f1115;--fr-fg:#f3f4f6;--fr-mut:#b8bec8;--fr-grid:#353a43;--fr-a:#fff;--fr-m:#6fb0ff;--fr-b:#ff9a5c;--fr-sel:#e0a6ff}
@@ -32509,6 +32578,111 @@ if(typeof module!=='undefined'&&module.exports)module.exports={topicTerms,...req
 
 return topicTerms;
 })();
+// One decision per case. Later events, event times, IDs and optional columns are never features.
+function handoffTrial(events){
+ const groups=new Map(),keys=new Map();
+ for(const e of events){
+  const k=e.caseId.normalize('NFKC').toLowerCase();
+  if(!k||k.length>120||/[\p{Cc}\p{Cf}]/u.test(e.caseId+e.step)||!e.step||
+     !Number.isSafeInteger(e.at)||keys.has(k)&&keys.get(k)!==e.caseId)return null;
+  keys.set(k,e.caseId);
+  if(!groups.has(k))groups.set(k,[]);
+  groups.get(k).push(e);
+ }
+ const cases=[],signatures=new Map();
+ for(const seq of groups.values()){
+  seq.sort((a,b)=>a.at-b.at);
+  const [a,b,c,d]=seq;
+  if(!b||a.at===b.at||b.at===c?.at)continue;
+  const sig=JSON.stringify([a.at,a.step,b.at,b.step]);
+  signatures.set(sig,(signatures.get(sig)||0)+1);
+  cases.push({sig,caseId:a.caseId,first:a.step,stage:b.step,at:b.at,
+   inputs:[a.ref,b.ref],outcome:c&&c.at!==d?.at?{at:c.at,step:c.step,ref:c.ref}:null});
+ }
+ // Ambiguous duplicates in the same timestamp batch cannot straddle the split.
+ const distinct=cases.filter(c=>signatures.get(c.sig)===1).sort((a,b)=>a.at-b.at);
+ if(distinct.length<18)return null;
+ const cut=distinct[distinct.length-Math.floor(distinct.length/3)].at;
+ const training=distinct.filter(c=>c.at<cut&&c.outcome&&c.outcome.at<cut);
+ const later=distinct.filter(c=>c.at>=cut);
+ if(training.length<12||later.length<6)return null;
+ const transitions=new Map();
+ for(const c of training){
+  if(!transitions.has(c.stage))transitions.set(c.stage,{from:new Set(),to:new Set()});
+  const s=transitions.get(c.stage);s.from.add(c.first);s.to.add(c.outcome.step);
+ }
+ const signal=[...transitions].filter(([,s])=>s.from.size>1&&s.to.size>1);
+ if(!signal.length)return null;
+ return {training,later,cut,excluded:groups.size-training.length-later.length,
+  example:signal.sort((a,b)=>b[1].to.size-a[1].to.size)[0][0]};
+}
+function replayHandoffs(trial){
+ const {training,later,cut,excluded}=trial;
+ const stage=new Map(),pair=new Map();
+ const key=x=>JSON.stringify([x.first,x.stage]);
+ function observe(map,k,value){
+  if(!map.has(k))map.set(k,new Map());
+  const counts=map.get(k);
+  counts.set(value,(counts.get(value)||0)+1);
+ }
+ for(const c of training){
+  if(!(c.at<c.outcome.at&&c.outcome.at<cut))return null;
+  observe(stage,c.stage,c.outcome.step);observe(pair,key(c),c.outcome.step);
+ }
+ function best(hist){
+  const ranked=[...(hist||[])].sort((a,b)=>b[1]-a[1]);
+  return {support:ranked.reduce((s,x)=>s+x[1],0),hits:ranked[0]?.[1]||0,
+    step:ranked[0]?.[1]!==ranked[1]?.[1]?ranked[0][0]:null};
+ }
+ function predict(first,current){
+  const baseline=best(stage.get(current)).step;
+  const {support,hits,step}=best(pair.get(key({first,stage:current})));
+  const model=baseline&&support>=3&&hits*4>=3*support?step:null;
+  return {model,baseline,support,hits};
+ }
+ const rows=[];
+ for(const c of later){
+  if(c.at<cut||c.outcome&&c.outcome.at<=c.at)return null;
+  const guess=predict(c.first,c.stage);
+  const actual=c.outcome?.step??null;
+  const scored=actual!==null&&guess.model!==null;
+  const right=scored&&guess.model===actual,base=scored&&guess.baseline===actual;
+  rows.push({index:rows.length,caseId:c.caseId,first:c.first,stage:c.stage,...guess,actual,
+   scored,right,base,fixed:right&&!base,harmed:base&&!right,refs:[...c.inputs,c.outcome?.ref]});
+ }
+ const count=k=>rows.filter(x=>x[k]).length;
+ const total=rows.length,known=count('actual'),covered=count('scored'),fixed=count('fixed'),harmed=count('harmed');
+ let decision='Gather more evidence',reason='Confirm more later cases before relying on a difference in accuracy.';
+ if(!covered)reason='No comparable suggestions. The same two stages must occur at least three times with a clear next step and a unique stage-only benchmark.';
+ else if(fixed<=harmed){decision='Keep the simpler approach';reason='Earlier context did not reduce errors on the compared cases.'}
+ else if(covered>=20&&covered*4>=total*3&&fixed>=3&&!harmed){
+  decision='Test under supervision';
+  reason='Try recommendations alongside the existing workflow. Check independently whether the observed handoffs were appropriate.';
+ }
+ return {rows,train:training.length,excluded,total,known,covered,unknown:total-known,correct:count('right'),
+  baseCorrect:count('base'),fixed,harmed,decision,reason};
+}
+function handoffApplication(events,name,add){
+ const workflowTrial=handoffTrial(events);
+ if(!workflowTrial)return;
+ const {training,later,example}=workflowTrial;
+ const steps=training.filter(c=>c.stage===example);
+ const routes=new Set(steps.map(c=>c.outcome.step));
+ add({workflowTrial,name:'Predict the next handoff · '+name,tech:'Two-stage transition model',
+  problem:steps.length+' earlier cases reached '+example+' as the second step and continued to '+routes.size+' different next steps.',
+  metric:later.length+' later cases to test',reach:later.length,impact:3,effort:'Low',readiness:'Check event order',
+  traditional:false,example:'After '+steps[0].first+' → '+example+', which step usually follows?',
+  mechanism:'Learn how often each next step followed the first two events. Compare against the most common destination from the current stage alone.',
+  why:'Different paths converge at the same step. Historical counts can test whether the previous step helps without a language model.',
+  output:'A next step to consider or a request for manual review. No cases are changed.',
+  value:'Test whether the earlier path could reduce incorrect handoff suggestions. Measure handling time separately before estimating savings.',
+  resources:'A process owner, an analyst and one ordered event export. Runs in this browser.',
+  gaps:'Confirm case IDs are unique, events start at intake and staff could see both stages. Observed actions can be incorrect.',
+  steps:['Check the early paths and timing.','Replay later cases and review every new error.','Validate on fresh cases with the process owner.'],
+  proofs:training.flatMap(c=>[...c.inputs,c.outcome.ref])});
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={handoffTrial,replayHandoffs,handoffApplication};
+
 // One-step forecasts. Each fit sees only values observed before the target period.
 function replayRidge(history){
  const n=history.length,m=n-3;
@@ -32542,18 +32716,23 @@ function replayForecast(candidate){
   ['Three-period mean',v=>(v.at(-1)+v.at(-2)+v.at(-3))/3],
   ['Three-period trend',v=>Math.max(0,(v.at(-1)+v.at(-2)+v.at(-3))/3+v.at(-1)-v.at(-3))]
  ];
- const gap=all[1].at-all[0].at,season=gap===86400000?7:gap>=28*86400000&&gap<=31*86400000?12:0;
+ const gap=all[1].at-all[0].at,day=86400000;
+ const fixed=all.every((p,i)=>!i||p.at-all[i-1].at===gap);
+ // deriveSeries admits only fixed intervals or consecutive calendar months.
+ const season=!fixed?12:gap===day?7:gap===28*day?13:gap===7*day?52:gap===3600000?24:0;
  if(season&&start>=2*season)methods.push([season+' periods earlier',v=>v.at(-season)]);
  const calibration=Math.max(Math.floor(start/2),methods.length===4?season:3);
  const quantize=v=>Math.round(v*100000)/100000;
- let best=Infinity,baselineName,forecast;
+ const unit=v=>BigInt(Math.round(v*100000));
+ let best=null,baselineName,forecast;
  for(const [name,predict] of methods){
-  let err=0;
+  let err=0n;
   for(let i=calibration;i<start;i++){
    const history=all.slice(0,i).map(p=>p.value);
-   err+=Math.abs(quantize(predict(history))-all[i].value);
+   const delta=unit(quantize(predict(history)))-unit(all[i].value);
+   err+=delta<0n?-delta:delta;
   }
-  if(err<best){best=err;baselineName=name;forecast=predict}
+  if(best===null||err<best){best=err;baselineName=name;forecast=predict}
  }
  const rows=[],history=all.slice(0,start).map(p=>p.value);
  const hasOriginal=priorOffered&&all.slice(start).every((x,i)=>Number.isFinite(x.original)&&x.original>=0&&
@@ -32565,17 +32744,22 @@ function replayForecast(candidate){
   const error=y=>Math.abs(Math.round(y*100000)-Math.round(x.value*100000))/100000;
   rows.push({at:x.at,baseline,model,actual:x.value,original:hasOriginal?x.original:null,
    miss:error(model),baseMiss:error(baseline),originalMiss:hasOriginal?error(x.original):null,
-   proof:x.ref,inputs:all.slice(i-3,i).map(p=>p.ref)});
+   proof:x.ref,seasonRef:baselineName===season+' periods earlier'?all[i-season].ref:null,inputs:all.slice(i-3,i).map(p=>p.ref)});
   history.push(x.value);
  }
- const avg=k=>rows.reduce((s,x)=>s+x[k],0)/rows.length;
+ const total=k=>rows.reduce((sum,x)=>sum+unit(x[k]),0n);
+ const avg=k=>Number(total(k))/(100000*rows.length);
  const mae=avg('miss'),baseMae=avg('baseMiss'),originalMae=hasOriginal?avg('originalMiss'):null;
  const better=rows.filter(r=>r.miss<r.baseMiss).length,worse=rows.filter(r=>r.miss>r.baseMiss).length;
  const short=rows.length<12;
  let decision='Test under supervision',reason='The learned model reduced average error. Check costs and try an untouched period before changing plans.';
- if(mae>=baseMae||originalMae!==null&&mae>=originalMae){
+ const noGain=total('miss')>=total('baseMiss');
+ if(noGain||originalMae!==null&&total('miss')>=total('originalMiss')){
   decision='Keep the simpler approach';
-  reason='The model did not beat '+(mae>=baseMae?'the simple benchmark':'the recorded forecast')+' on average absolute error.';
+  reason='The model did not beat '+(noGain?'the simple benchmark':'the recorded forecast')+' on average absolute error.';
+ }else if(priorOffered&&!hasOriginal){
+  decision='Gather more evidence';
+  reason='Some recorded forecasts are missing or late. Repair the history before comparing an investment with your current process.';
  }else if(short||better<=worse){
   decision='Gather more evidence';
   reason=short?'Fewer than 12 test periods. Check another period before investing.':'A few large gains may drive the average. The model did not win more often than it lost.';
@@ -33022,7 +33206,14 @@ function tableApplications(t,add){
  if(ti<0||rows.some(r=>!Number.isFinite(opportunityTime(r.cells[ti]))))return;
  if(ci>=0&&si>=0){
   if(rows.some(r=>!r.cells[ci]||!r.cells[si]||r.cells[si].length>90))return;
-  const flow=deriveProcess(rows.map((r,id)=>({id,caseId:r.cells[ci],step:r.cells[si],at:opportunityTime(r.cells[ti])})));
+  const events=rows.map((r,id)=>({id,caseId:r.cells[ci],step:r.cells[si],at:opportunityTime(r.cells[ti]),ref:r.ref}));
+  const flow=deriveProcess(events);
+  const unique=re=>keys.filter(k=>re.test(k)).length===1;
+  if(unique(/^(case|process instance|workflow|request) id$/)&&unique(/^(step|activity|event|stage)$/)&&
+   unique(/^(date|timestamp|observed at|event time|occurred at|event at|period|recorded at)$/)){
+   const offer=typeof module!=='undefined'&&module.exports?require('./workflow-replay.js').handoffApplication:handoffApplication;
+   offer(events,name,add);
+  }
   const ties=flow.ties.length?' Skipped '+flow.ties.length+' cases with tied timestamps.':'';
   for(const s of flow.steps){
    if(s.repeatCases<2&&!s.ruleCandidate)continue;
@@ -33926,6 +34117,94 @@ ${task ? `<span class="wo-task">${t(task)}</span>` : ''}
   return html;
 }
 
+function workflowReport(r,esc){r=r||{};
+ var n=function(v){v=Number(v);
+ return isFinite(v)?Math.max(0,Math.round(v)):0},p=function(a,b){return b>0?Math.round(a/b*100):null},f=function(x){return x===null?'n/a':x+'%'};
+ var tr=n(r.train),ex=n(r.excluded),total=n(r.total),known=n(r.known),unk=n(r.unknown),cov=n(r.covered),c=n(r.correct),b=n(r.baseCorrect),fx=n(r.fixed),h=n(r.harmed),ab=Math.max(0,known-cov),ma=p(c,cov),ba=p(b,cov),cp=p(cov,known),net=fx-h;
+ function bar(l,v,k,cnt){return '<div class="wr156-row"><span class="wr156-lab">'+esc(l)+'</span><div class="wr156-track" role="img" aria-label="'+esc(l+': '+f(v)+', '+cnt+' of '+cov+' cases')+'"><span class="wr156-fill '+k+'" style="width:'+(v||0)+'%"></span></div><span class="wr156-val">'+esc(f(v))+' <small>('+cnt+'/'+cov+')</small></span></div>'}
+ var msg;
+ if(cov===0)msg='The model made no suggestions on cases with a known outcome, so there is nothing to compare yet.';
+ else if(net>0)msg='Looking one step further back fixed '+fx+' case'+(fx===1?'':'s')+' the simple stage rule got wrong, while introducing '+h+' new error'+(h===1?'':'s')+'.';
+ else if(net<0)msg='Looking one step further back introduced more new errors ('+h+') than it fixed ('+fx+'), so it did not help on this sample.';
+ else msg='Fixes ('+fx+') and new errors ('+h+') balance out. No clear gain over the simple stage rule.';
+ var unc=cov<30?'Only '+cov+' compared cases. A few cases could change the picture.':'Based on '+cov+' compared cases. A difference of only a few cases could still be chance.';
+ function btn(k,l,cnt){return '<button type="button" class="wr156-btn" data-own="wrFilter:'+k+'" aria-controls="wrCases">'+esc(l)+' <span class="wr156-badge">'+cnt+'</span></button>'}
+ return '<section class="wr156" aria-labelledby="wr156-h"><h2 id="wr156-h">Could looking one step further back improve handoff suggestions?</h2><div class="wr156-dec" role="status"><strong>'+esc(String(r.decision==null?'Not decided':r.decision))+'</strong>'+(r.reason?'<p>'+esc(String(r.reason))+'</p>':'')+'</div><p class="wr156-msg">'+esc(msg)+'</p><p class="wr156-unc">'+esc(unc)+'</p><h3>Accuracy on the same '+cov+' scored cases</h3>'+bar('First two stages',ma,'wr156-m',c)+bar('Simple stage rule',ba,'wr156-b',b)+'<dl class="wr156-stats"><div><dt>Coverage</dt><dd>'+esc(f(cp))+' <small>('+cov+' of '+known+' known)</small></dd></div><div><dt>Fixed</dt><dd>'+fx+'</dd></div><div><dt>New errors</dt><dd class="wr156-bad">'+h+'</dd></div><div><dt>Needs review</dt><dd>'+ab+'</dd></div><div><dt>Outcome unknown</dt><dd>'+unk+' <small>of '+total+'</small></dd></div></dl><p class="wr156-note">'+esc('Trained on '+tr+' cases. '+ex+' excluded. Later cases with at least two events: '+total+', third stage observed in '+known+'.')+'</p><div class="wr156-btns" role="group" aria-label="Filter review cases">'+btn('all','All cases',total)+btn('fixed','Fixed',fx)+btn('harmed','New errors',h)+btn('review','Needs review',ab)+'</div><div id="wrCases" aria-live="polite"></div></section>'}
+
+function workflowCases(rows,page,esc){var L=Array.isArray(rows)?rows:[],n=Math.max(1,Math.ceil(L.length/5)),p=Math.min(Math.max(0,Math.floor(Number(page))||0),n-1),e=function(v){return esc(String(v))},has=function(v){return v!=null&&v!==''},val=function(v){return has(v)?e(v):'<span class="wrc156-na">None</span>'};
+ var h='<section class="wrc156" aria-label="Replay evidence review">';
+ if(!L.length)return h+'<p class="wrc156-empty" role="status">No cases match the current filters.</p></section>';
+ h+='<ol class="wrc156-list" start="'+e(p*5+1)+'">';
+ L.slice(p*5,p*5+5).forEach(function(r){var a=has(r.actual),m=has(r.model),b=has(r.baseline),mo=a&&m&&r.model===r.actual,bo=a&&b&&r.baseline===r.actual,s,k;
+ if(!a){s='Next step missing or ambiguous';
+ k='wait'}else if(r.fixed){s='Model corrected the rule';
+ k='fix'}else if(r.harmed){s='New error';
+ k='harm'}else if(mo){s=bo?'Both correct':'Model correct';
+ k='ok'}else if(!m){s='No model suggestion';
+ k='wait'}else{s=bo?'Model missed':'Both missed';
+ k='miss'}
+ var btn=function(i,lab,v){return has(v)?'<button type="button" class="wrc156-btn" data-own="wrProof:'+e(r.index)+':'+i+'" aria-label="Open '+lab+' event for case '+e(r.caseId)+'">'+lab+'</button>':''};
+ var cell=function(lab,v,ok,cmp){return '<div class="wrc156-cell'+(cmp&&a&&has(v)?(ok?' wrc156-hit':' wrc156-off'):'')+'"><dt>'+lab+'</dt><dd>'+val(v)+(cmp&&a&&has(v)?' <span class="wrc156-tag">'+(ok?'matches':'differs')+'</span>':'')+'</dd></div>'};
+ h+='<li class="wrc156-case wrc156-'+k+'"><div class="wrc156-head"><span class="wrc156-id">'+e(r.caseId)+'</span><span class="wrc156-status" role="note">'+e(s)+'</span></div><p class="wrc156-path" aria-label="Path"><span>'+val(r.first)+'</span><span aria-hidden="true">\u2192</span><span class="wrc156-sr">then</span><span>'+val(r.stage)+'</span><span aria-hidden="true">\u2192</span><span class="wrc156-sr">next</span><span>'+val(r.actual)+'</span></p><dl class="wrc156-cmp">'+cell('Observed next',r.actual,true,false)+cell('Model predicted',r.model,mo,true)+cell('Baseline',r.baseline,bo,true)+'</dl><div class="wrc156-foot"><span class="wrc156-sup">'+(m?e(r.hits)+' of '+e(r.support)+' earlier cases followed this path':e(r.support)+' training cases for this pair')+'</span><span class="wrc156-btns">'+btn(0,'First',r.first)+btn(1,'Second',r.stage)+btn(2,'Outcome',r.actual)+'</span></div></li>'});
+ h+='</ol><nav class="wrc156-nav" aria-label="Case pages"><button type="button" class="wrc156-btn" data-own="wrPage:'+e(Math.max(0,p-1))+'"'+(p<1?' disabled':'')+'>Previous</button><span aria-live="polite">Page '+e(p+1)+' of '+e(n)+'</span><button type="button" class="wrc156-btn" data-own="wrPage:'+e(Math.min(n-1,p+1))+'"'+(p>=n-1?' disabled':'')+'>Next</button></nav></section>';
+ return h}
+
+function workflowOffer(trial){
+ return '<section id="wrTrial"><h3>Replay historical handoffs</h3>'+
+  '<p>Use '+trial.training.length+' earlier cases to predict what happened after the first two stages in '+trial.later.length+' later cases.</p>'+
+  '<label><input type="checkbox" id="wrConsent"> I checked that each case is independent, starts at intake and records the order staff saw at the time.</label>'+
+  '<button class="primary" type="button" data-own="wrRun:0">Test against my historical data</button>'+
+  '<div id="wrOutput" tabindex="-1"></div></section>';
+}
+function workflowAction(action){
+ const s=aiReview,root=one('dxAiStudio'),area=one('wrTrial'),out=one('wrOutput');
+ if(!/^wr(?:Run:0|Proof:\d+:[012]|Filter:(?:all|harmed|fixed|review)|Page:\d+)$/.test(action)||
+   !active()||!studyOpen||session||inspector||!root?.open||!area||!out||!root.contains(area)||!s?.opportunities||
+   s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen)||
+   !area.querySelector('[data-own="'+action+'"]:not(:disabled)'))return;
+ const trial=s.opportunities.rows[s.selectedOpportunity]?.workflowTrial;
+ if(!trial)return;
+ const source=s.files.find(f=>f.id===trial.training[0].inputs[0].id);
+ if(!source||aiRestrictedIds(s.files).has(source.id)||source.cut||source.coverage!=='full'||
+  source.searchText!=null&&source.searchText!==source.text)return;
+ const [op,arg,pos]=action.split(':');
+ if(!one('wrConsent').checked){
+  out.textContent='Check the case history and confirm before running Replay.';out.focus();return;
+ }
+ if(op==='wrRun'){
+  const report=replayHandoffs(trial);
+  if(!report)return;
+  out.context={trial,report,filter:'all'};
+  out.innerHTML=workflowReport(report,h)+
+  '<details><summary>What the test measures</summary><p>Training ends before '+h(new Date(trial.cut).toISOString())+
+  '. Only the first two stages are inputs. Replay compares the most frequent next stage after this pair with the most frequent next stage after the second step alone. It requires at least three earlier examples, 75% agreement and a unique stage-only benchmark.</p>'+
+  '<p>Cases with incomplete or tied first steps, repeated opening timestamps and stages, or no outcome before the training cutoff are excluded from training. Later cases without a unique third event are unscored. An observed handoff is evidence of what happened, not proof it was the right choice. Similar cases under different IDs may remain.</p></details>';
+ }
+ const ctx=out.context;
+ if(!ctx||ctx.trial!==trial)return;
+ const {rows}=ctx.report;
+ if(op==='wrProof'){
+  const hit=rows[Number(arg)]?.refs[Number(pos)];
+  if(hit&&hit.id===source.id&&hit.start>=0&&hit.end<=source.text.length&&hit.start<hit.end)
+   openFile(source,hit,undefined,new Set([source.id]));
+  return;
+ }
+ if(op==='wrFilter')ctx.filter=arg;
+ for(const b of out.querySelectorAll('[data-own^="wrFilter:"]'))b.setAttribute('aria-pressed',String(b.dataset.own==='wrFilter:'+ctx.filter));
+ const subset=rows.filter(x=>ctx.filter==='all'||(ctx.filter==='review'?x.actual!==null&&x.model===null:x[ctx.filter]));
+ const panel=one('wrCases');
+ panel.innerHTML=workflowCases(subset,op==='wrPage'?Number(arg):0,h);
+ panel.tabIndex=-1;
+ if(op==='wrRun')out.focus();
+ else if(op==='wrPage'){panel.focus();panel.scrollIntoView({block:'center'})}
+}
+document.addEventListener('change',event=>{
+ if(event.target.id==='wrConsent'){
+  const panel=one('wrOutput');
+  if(panel){panel.context=null;panel.replaceChildren()}
+ }
+});
+
 function forecastReplayChart(report, selected, esc) {
   const r = report || {}, rows = Array.isArray(r.rows) ? r.rows : [], n = rows.length;
   const metric = esc(String(r.metric || 'Value')), base = esc(String(r.baselineName || 'Baseline'));
@@ -34043,6 +34322,7 @@ function forecastPeriod(result,index){
  const box=one('frPlot');
  box.innerHTML=forecastReplayChart(report,index,h)+
   '<p>'+source(0,'Open actual · '+at)+(point.original!==null?' · Recorded forecast '+h(String(point.original)):'')+'</p>'+
+  (point.seasonRef?'<p>'+source(4,'Open seasonal benchmark · '+point.seasonRef.label)+'</p>':'')+
   '<details><summary>Check the model inputs</summary><p>Three preceding observations, oldest first. Earlier history was used to fit the model.</p>'+
   '<div class="actions">'+point.inputs.map((p,i)=>source(i+1,p.name+' · '+p.label)).join('')+'</div></details>';
 }
@@ -34068,7 +34348,7 @@ function forecastReplayAction(action){
  if(!result)return;
  const rows=result.report.rows;
  if(op==='frSource'){
-  const point=rows[result.index],ref=index===0?point.proof:point.inputs[index-1];
+  const point=rows[result.index],ref=index===0?point.proof:index===4?point.seasonRef:point.inputs[index-1];
   if(ref&&ref.id===source.id&&ref.start>=0&&ref.start<ref.end&&ref.end<=source.text.length)
     openFile(source,ref,undefined,new Set([source.id]));
   return;
@@ -34174,7 +34454,7 @@ ${proofs.length ? `<ul class="ob150-proofs">${proofs.map((p, i) => {
     const l = has(p.label) ? t(p.label) : 'View';
     return `<li><span class="ob150-pn">${n}</span><button type="button" class="ob150-btn ob150-ghost" data-own="oppProof:${i}" aria-label="${n ? n + ' – ' : ''}${l}">${l}</button></li>`;
   }).join('')}</ul>` : `<p class="ob150-muted">No evidence items have been attached yet.</p>`}
-${x.forecastTrial ? forecastOffer(x.forecastTrial) : x.replay === true
+${x.workflowTrial ? workflowOffer(x.workflowTrial) : x.forecastTrial ? forecastOffer(x.forecastTrial) : x.replay === true
     ? `<div class="ob150-test"><button type="button" class="ob150-btn ob150-primary" data-own="oppReplay:run">Test against my historical data</button></div>`
     : `<p class="ob150-note" role="note">This opportunity has no automated routing trial. Use the validation steps below.</p>`}
 </section>`;
@@ -34480,10 +34760,16 @@ document.addEventListener('input',event=>{
 function replayWelcome(){
  return '<section id="replayWelcome" aria-labelledby="replayHeading">'+
   '<p class="rp-tag">AI Studio</p><h1 id="replayHeading">GENOME AI Replay</h1>'+
-  '<p>Would AI send fewer support tickets to the wrong team? Test a local classifier on past decisions and inspect each result.</p>'+
+  '<p>Try ticket routing, workflow handoffs or forecasting. Compare past results with a simpler approach and inspect the original evidence.</p>'+
   '<div class="actions"><button class="primary" type="button" data-own="practiceTrial">Try AI Replay with sample tickets</button>'+
   '<button class="secondary" type="button" data-own="practiceHelp">Prepare my own data</button></div>'+
-  '<details id="rpGuide"><summary>What files do I need?</summary><p>Choose two complete CSV or TSV exports with matching ticket IDs. Use UTC timestamps and pseudonyms. Keep original subjects separate from later decisions.</p>'+
+  '<details id="rpGuide"><summary>What files do I need?</summary>'+
+  '<h3>Workflow handoffs</h3><p>One event log with at least 18 independent cases. Start each case at intake and use ordered UTC timestamps.</p>'+
+  '<code>Case ID,Stage,Timestamp</code>'+
+  '<h3>Forecasts</h3><p>One series with 24–500 evenly spaced observations. Use one row per date and consistent units.</p>'+
+  '<code>Date,Units</code>'+
+  '<p>For either comparison, choose your CSV or TSV in <a href="#mine">My workspace</a>, select it in Explorer and choose <strong>Explore AI uses</strong>. Open a matching opportunity to start Replay.</p>'+
+  '<h3>Ticket routing</h3><p>Choose two complete CSV or TSV exports with matching ticket IDs. Use UTC timestamps and pseudonyms. Keep original subjects separate from later decisions.</p>'+
   '<strong>Intake</strong><code>Ticket ID,Incident ID,Captured At,Initial Subject</code>'+
   '<strong>Outcomes</strong><code>Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes</code>'+
   '<p>Use the same incident ID for related tickets. Confirm that the intake comes before routing and a different reviewer verified each outcome later. Include at least six cases and two earlier routes.</p></details>'+
@@ -40309,6 +40595,7 @@ function click(action){
  if(action==='retryPreviews')return retrySelectedPreviews();
  if(action==='retryDiscovery'||action==='stopDiscovery')return discoveryCommand(action);
  if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close|Linked)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse|waveCut(?:Window|Evidence|Links|Page)):/.test(action))return preflightClick(action);
+ if(typeof action==='string'&&/^wr(?:Run|Proof|Filter|Page):/.test(action))return workflowAction(action);
  if(typeof action==='string'&&action.startsWith('fr'))return forecastReplayAction(action);
  if(typeof action==='string'&&action.startsWith('opp'))return opportunityClick(action);
  if(typeof action==='string'&&action.startsWith('rp'))return replayClick(action);
@@ -45328,7 +45615,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'forecast-replay-155';
+  const expectedRelease = 'workflow-replay-156';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

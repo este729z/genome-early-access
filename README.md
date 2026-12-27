@@ -142,6 +142,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 [**Open GENOME AI Replay**](https://este729z.github.io/genome-early-access/#mine-pilot) and choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets and replays eight later cases. The practice run stays separate from personal data.
 
+**Would earlier context improve handoffs?** Select an event log with `Case ID`, `Stage` and `Timestamp`. Use **Explore AI uses** to find **Predict the next handoff** when the history supports a comparison. Review new mistakes and open each original event.
+
 **Could a trained forecast beat a simple rule?** Select a CSV with 24–500 regular observations such as `Date` and `Units` in Explorer. Choose **Explore AI uses**, then **Units planning** to replay past periods, check the source rows behind errors and compare costs using your own assumptions.
 
 **Could AI help route IT tickets?** Open two historical exports in **My workspace**. Select **Test ticket routing in AI Studio**, check the source confirmation and choose **Test against my historical data**. GENOME trains a local classifier on earlier verified examples. Compare its decisions with actual human routes, inspect original rows and enter your own costs. This is a retrospective test, with no live routing or external inference. Filter by verified queue to check new mistakes and deferred tickets. The calculator also shows the review time and monthly ticket volume needed for a positive first year.

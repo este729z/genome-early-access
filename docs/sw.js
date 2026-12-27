@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'forecast-replay-155';
+const RELEASE = 'workflow-replay-156';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
