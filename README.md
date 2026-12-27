@@ -144,7 +144,7 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 [**Open GENOME AI Replay**](https://este729z.github.io/genome-early-access/#mine-pilot) and choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets and replays eight later cases. The practice run stays separate from personal data. Read accuracy alongside coverage and the 95% interval. In this example the model gets six predictions right and sends two cases to review. Six correct predictions are too few to recommend a pilot.
 
-In **My workspace**, search for **AI Replay** or open **AI Studio**. Select your files and choose **Review test** beside a matching experiment. All detected tests are available here, including those outside the eight-item opportunity shortlist. Confirm the inputs before running one. Choose **File requirements** or **Try sample tickets** without clearing your selection.
+In either workspace, press **/** outside a text field or choose **Search** in the header. Type **AI Replay**, move through matches with the arrow keys and press **Enter**. You can also open **AI Studio** in My workspace. Select your files and choose **Review test** beside a matching experiment. All detected tests are available here, including those outside the eight-item opportunity shortlist. Confirm the inputs before running one. Choose **File requirements** or **Try sample tickets** without clearing your selection.
 
 Ask **What AI solutions could we build with our data?** to find opportunities with evidence. Use **Which workflows can I test with AI Replay?** to focus on historical tests.
 
