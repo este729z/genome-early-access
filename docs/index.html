@@ -39235,7 +39235,7 @@ function replayDecision(r,estimate){
  const queues=replayQueueBreakdown(r.cases||[]);
  const weak=queues.flatMap((q,index)=>q.wrong>0&&q.wrong>=q.correct?[{index,name:q.name,wrong:q.wrong,correct:q.correct}]:[]);
  const checks={requirements,short,weak,coverage:r.n?r.covered/r.n:null,lower:r.interval?.[0]??null,
-  economics:estimate?(estimate.loss?'Running costs exceed or match the benefit':estimate.positive?'Positive first-year estimate':'No positive first-year return'):'No cost estimate',
+  economics:estimate?.risk&&!estimate.risk.positive?'No positive first-year return after mistake costs':estimate?(estimate.loss?'Running costs exceed or match the benefit':estimate.positive?'Positive first-year estimate':'No positive first-year return'):'No cost estimate',
   rule:r.comparison?.ruleCompetitive&&!estimate?.ruleCost?'Compare the simpler rule’s costs':estimate?.ruleCost?'Rule costs included':null};
  const result=(decision,reason)=>({decision,reason,checks});
  if(short)return result('Insufficient evidence','Test more independent tickets before considering a pilot.');
@@ -39247,13 +39247,14 @@ function replayDecision(r,estimate){
  if(estimate?.loss)return result('Do not invest','At these costs, the supervised workflow would not recover its running costs. Keep manual routing.');
  if(!estimate)return result('Insufficient evidence','Add the expected volume, review time and costs to test the investment case.');
  if(!estimate.positive)return result('Do not invest','This scenario does not return a positive first-year net value. Reconsider if your investment horizon is longer.');
+ if(estimate.risk&&!estimate.risk.positive)return result('Do not invest','At the entered cost per new routing mistake, the first-year estimate falls to '+estimate.risk.first+'. Review the affected tickets and retest the workflow.');
  if(weak.length)
   return result('Improve the underlying data first','In at least one verified queue the model made as many mistakes as correct suggestions or more. Check those cases and retest before expanding.');
  const gap=replayRouteLimit(r);
  if(gap)return result(r.coverageAudit?.queues.some(q=>q.introduced>q.prevented)?'Improve the underlying data first':'Insufficient evidence',gap+' Keep these queues manual and test more independent tickets before expanding.');
  if(r.comparison?.ruleCompetitive&&!estimate.ruleCost)return result('Insufficient evidence','The rule matched or beat AI when people handled deferred tickets. Enter the rule costs to compare the workloads before choosing AI.');
  if(estimate.ruleCost&&!estimate.ruleCost.qualityWorse&&r.comparison.ruleWins>=r.comparison.modelWins&&
-    r.comparison.rule.introduced<=r.introduced&&estimate.ruleCost.atLeastAsValuable)
+    r.comparison.rule.introduced<=r.introduced&&(estimate.risk?.ruleAtLeast??estimate.ruleCost.atLeastAsValuable))
   return result('Do not invest','The simpler rule matched or beat the model on overall accuracy and estimated first-year value with no more new errors. Test the rule under supervision first.');
  if(r.introduced||r.covered!==r.n||r.review||r.interval[0]<.85)return result('Proceed with human supervision','Keep every decision with an agent. Investigate errors and abstentions before expanding beyond a supervised test.');
  return result('Proceed to pilot','The first-year estimate is positive, all tickets were covered and no new errors appeared. Validate on a new period with human review.');
@@ -39373,12 +39374,103 @@ function routingTrade(comparison,difference,volume){
  }
  return {fewer,higher,threshold,gap:Math.abs(gain),comparison};
 }
+function replayDownside(r,inputs,model,ruleModel){
+ const raw=inputs.mistakeCost;
+ if(raw==null||raw==='')return model;
+ if(typeof raw!=='string'||!/^\d{1,9}(?:\.\d{1,2})?$/.test(raw))return null;
+ const cents=s=>BigInt(s.split('.')[0]+(s.split('.')[1]||'').padEnd(2,'0'));
+ const cost=cents(raw),den=BigInt(r.n)*6000n;
+ const DEN_UNIT = 6000n;
+const MONTHS_PER_YEAR = 12n;
+
+function assertBigInt(name, v) {
+  if (typeof v !== 'bigint') throw new TypeError(`${name} must be a BigInt`);
+}
+
+function assertNonNegative(name, v) {
+  assertBigInt(name, v);
+  if (v < 0n) throw new RangeError(`${name} must be nonnegative`);
+}
+
+/**
+ * All money values are cents expressed as numerators over `den`,
+ * where den = 6000n * cohortSize.
+ *
+ * annualErrors       = introduced * monthlyVolume * 12 / cohortSize
+ * penalty (cents)    = annualErrors * cost
+ * penaltyNum (/den)  = introduced * monthlyVolume * 12 * cost * 6000
+ *
+ * Only introduced errors are penalized; corrections earn no credit.
+ */
+function stressValue(first, recurring, den, monthlyVolume, introduced, cost) {
+  assertBigInt('first', first);
+  assertBigInt('recurring', recurring);
+  assertNonNegative('den', den);
+  assertNonNegative('monthlyVolume', monthlyVolume);
+  assertNonNegative('introduced', introduced);
+  assertNonNegative('cost', cost);
+  if (den === 0n || den % DEN_UNIT !== 0n) {
+    throw new RangeError('den must be a positive multiple of 6000n');
+  }
+
+  const cohortSize = den / DEN_UNIT;
+
+  // Annual introduced errors as an exact fraction over cohortSize.
+  const annualErrorsNum = introduced * monthlyVolume * MONTHS_PER_YEAR;
+
+  // Penalty numerator per whole cent of cost per error, over den.
+  const penaltyPerCentNum = annualErrorsNum * DEN_UNIT;
+
+  const penaltyNum = penaltyPerCentNum * cost;
+  const netFirstNum = first - penaltyNum;
+  const netRecurringNum = recurring - penaltyNum;
+
+  // Largest whole c >= 0 with first - penaltyPerCentNum * c > 0.
+  let maxCostPerError = null;
+  let unbounded = false;
+  if (first > 0n) {
+    if (penaltyPerCentNum === 0n) {
+      unbounded = true; // no introduced errors at volume: any cost works
+    } else {
+      maxCostPerError = (first - 1n) / penaltyPerCentNum;
+    }
+  }
+
+  return {
+    den,
+    cohortSize,
+    annualErrorsNum,          // annual errors = annualErrorsNum / cohortSize
+    annualErrorsDen: cohortSize,
+    penaltyNum,
+    netFirstNum,
+    netRecurringNum,
+    firstYearPositive: netFirstNum > 0n,
+    maxCostPerError,          // BigInt cents, or null
+    unbounded,
+  };
+}
+
+
+ const apply=(value,count,setup)=>stressValue(value.scaledFirst,value.scaledFirst+cents(setup)*den,den,BigInt(inputs.volume),BigInt(count),cost);
+ const ai=apply(model,r.introduced,inputs.setup);
+ const rule=ruleModel?apply(ruleModel,r.comparison.rule.introduced,inputs.ruleSetup):null;
+ const adjusted=ai.netFirstNum-(rule?.netFirstNum??0n);
+ const months=ai.netRecurringNum>0n?(cents(inputs.setup)*den*12n+ai.netRecurringNum-1n)/ai.netRecurringNum:null;
+ model.risk={cost:formatReplayGap(cost,1n),introduced:r.introduced,cohort:r.n,
+  annualPenalty:formatReplayGap(ai.penaltyNum,den),first:formatReplayGap(ai.netFirstNum,den),recurring:formatReplayGap(ai.netRecurringNum,den),
+  payback:months==null?'No positive monthly return':months.toLocaleString('en-US')+(months===1n?' month':' months'),
+  positive:ai.firstYearPositive,limit:ai.maxCostPerError!=null?formatReplayGap(ai.maxCostPerError,1n):r.introduced?'No positive first-year margin':'No new mistakes observed',
+  ruleFirst:rule?formatReplayGap(rule.netFirstNum,den):null,ruleErrors:rule?r.comparison.rule.introduced:null,
+  ruleAtLeast:!!rule&&adjusted<=0n};
+ return model;
+}
 function replayValue(r,inputs){
  const model=routingValue(r,inputs);
  if(!model)return null;
  model.destinations=destinationEconomics(r,model);
  const {ruleMonthly,ruleSetup,ruleReview}=inputs;
  if(!r.comparison?.rule.suggested||[ruleMonthly,ruleSetup,ruleReview].every(v=>v==null||v==='')){
+  if(!replayDownside(r,inputs,model,null))return null;
   delete model.scaledFirst;
   return model;
  }
@@ -39390,6 +39482,7 @@ function replayValue(r,inputs){
  const difference=model.scaledFirst-cost.scaledFirst;
  model.trade=routingTrade(r.comparison,difference,model.limits.current.volume);
  model.ruleCost={...cost,atLeastAsValuable:difference<=0n,delta:formatReplayGap(difference,BigInt(r.n)*6000n)};
+ if(!replayDownside(r,inputs,model,cost))return null;
  delete model.scaledFirst;delete model.ruleCost.scaledFirst;
  return model;
 }
@@ -41307,6 +41400,32 @@ ${view.length?`<ul class="rpc-l">${items}</ul>`:'<p class="rpc-e">No cases match
 <nav class="rpc-p" aria-label="Case pages"><button type="button" data-own="rpPage:${p-1}"${p<=0?' disabled':''}>Previous</button><span aria-live="polite">Page ${p+1} of ${pages} · ${sel.length} ${sel.length===1?'case':'cases'}</span><button type="button" data-own="rpPage:${p+1}"${p>=pages-1?' disabled':''}>Next</button></nav></section>`;
 return html;
 }
+
+function replayRiskInput(){
+return `<fieldset class="rpb-set"><legend>Routing mistakes</legend>
+<div class="rpb-row"><label for="mistakeCost">Cost per new routing mistake (USD, optional)</label>
+<input id="mistakeCost" name="mistakeCost" type="number" min="0" step="0.01" inputmode="decimal" aria-describedby="mistakeCostHint"></div>
+<p id="mistakeCostHint" class="rpb-hint">Enter the average downstream cost across all new mistakes, including zero for those caught in review. Exclude review time. Leave blank to skip this estimate.</p>
+</fieldset>`;
+}
+
+function replayRiskView(r,esc){
+const kv=(k,v)=>`<div class="rpb-kv"><dt class="rpb-key">${k}</dt><dd>${esc(String(v))}</dd></div>`;
+return `<section class="rpb-set" aria-labelledby="rpbRiskH"><h3 id="rpbRiskH">Routing mistake risk</h3>
+<dl class="rpb-dl">
+${kv("New AI mistakes in test",r.introduced+" of "+r.cohort)}
+${kv("Cost per new mistake",r.cost)}
+${kv("Yearly mistake cost",r.annualPenalty)}
+${kv("First-year net after mistake costs",r.first)}
+${kv("Subsequent annual net",r.recurring)}
+${kv("Adjusted payback",r.payback)}
+${kv("Maximum cost for positive first-year net",r.limit)}
+${r.ruleFirst!=null?kv("Rule · adjusted first-year net",r.ruleFirst)+kv("New rule mistakes in test",r.ruleErrors):""}
+</dl>
+<p class="rpb-hint">Applies the observed rate to your monthly volume for 12 months. Only newly introduced errors incur this cost. Corrections receive no financial credit. Future error rates may differ.</p>
+</section>`;
+}
+
 function replayBudget(esc,report) {
   const f = (id, label, hint, step, min) =>
     `<div class="rpb-row"><label for="rp-${id}">${esc(label)}<span class="rpb-hint">${esc(hint)}</span></label>` +
@@ -41321,6 +41440,7 @@ ${f("setup", "Implementation", "One-time USD", "0.01", "0")}
 ${f("monthly", "Operations", "USD per month", "0.01", "0")}
 ${f("review", "Human check", "Minutes per prediction", "0.01", "0.01")}
 </fieldset>
+${replayRiskInput()}
 ${report?routingCosts(report)+replayTimeCheck(report):''}
 <button type="submit" class="rpb-btn">Calculate</button>
 <div id="rpEstimate" class="rpb-out" aria-live="polite" aria-atomic="true"></div>
@@ -41799,7 +41919,7 @@ if(typeof document!=='undefined')document.addEventListener('submit',event=>{
  const inputs=Object.fromEntries(new FormData(event.target));
  const x=replayValue(run.result,inputs);
  const out=one('rpEstimate');
- out.innerHTML=x?routingDecisionMatrix(x,h)+replayEstimate(x,h)+(x.qualityWorse?'':replayAnalysisViews.sensitivityView(routingScenarios(run.result,inputs),h))+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
+ out.innerHTML=x?(x.risk?replayRiskView(x.risk,h)+'<h3>Before mistake costs</h3><p>The comparisons, payback and sensitivity estimates below cover labor and operating assumptions only.</p>':'')+routingDecisionMatrix(x,h)+replayEstimate(x,h)+(x.qualityWorse?'':replayAnalysisViews.sensitivityView(routingScenarios(run.result,inputs),h))+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
  replayEvaluation(run,x);
 });
 if(typeof document!=='undefined')document.addEventListener('input',event=>{
@@ -54459,7 +54579,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-content-244';
+  const expectedRelease = 'replay-risk-246';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
