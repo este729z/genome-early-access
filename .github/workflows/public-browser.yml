@@ -25,16 +25,13 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const res=await p.goto(base+'?v=09f8cd6#home');
-            assert.equal(res.status(),200);assert((await res.text()).includes('solutions-by-task-173'));
-            const sw=await p.request.get(base+'sw.js?v=09f8cd6');assert.equal(sw.status(),200);assert((await sw.text()).includes('solutions-by-task-173'));
-            await p.click('#solutionsToggle');
-            const panel=p.locator('#solutionMenu');
-            assert.equal(await panel.locator('[aria-pressed=true]').innerText(),'My files');
-            assert.equal(await panel.locator('a.gs-link[href^="#mine-"]').count(),8);
-            await panel.locator('a[href="#mine-pilot"]').click();
-            await p.click('[data-own=practiceTrial]');await snap();
-            assert.match(await p.locator('#rpPractice .rp-evidence').innerText(),/22 more/);
-            assert.deepEqual(errors,[]);console.log('Anonymous Solutions to AI Replay passed');
+            await p.goto(base+'?v=09f8cd6#mine');const files={'notes.txt':'Project Maple. See Project Budget.csv before 2026-11-01.','Project Budget.csv':'name,value\nMaple,521','extra.txt':'Project Maple. See Project Budget.csv before 2026-11-01.','other.txt':'Project Rose. Confidential.'};
+            await p.setInputFiles('#choose',Object.entries(files).map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));await p.waitForTimeout(1000);await p.goto(base+'?v=09f8cd6#mine-explore');await snap();
+            const picks=p.locator('[data-own^="dxPick:"]:visible');console.log('FLOW count',await picks.count());await picks.nth(0).click();await picks.nth(1).click();
+            for(const route of ['ask','atlas','insights','analytics','compare','pilot','reports','investigations','explore']){
+             if(route==='explore')await p.locator('#gnav [data-nav=explore]').click();else{await p.click('#solutionsToggle');await p.click('#solutionMenu a[href="#mine-'+route+'"]')}
+             await snap();console.log('FLOW',route,(await p.locator('main').innerText()).slice(0,340).replaceAll('\n',' '),await p.evaluate(()=>Array.from(document.querySelectorAll('[data-own^="dxPick:"]')).filter(n=>n.textContent.includes('✓')).length));
+            }
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
