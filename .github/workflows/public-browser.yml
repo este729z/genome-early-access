@@ -42,19 +42,21 @@ jobs:
              for(const name of chosen)await p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first().click();
              if(!await p.locator('#dxSelection .dx-study:visible').count())await p.click('[data-own=dxStudy]');await snap();
             }
-            const files={'01.csv':'Path,Bytes,Department\nTeam/stable,100,Ops\nTeam/moved,900,Ops\nTeam/gone,250,Ops','02.csv':'Path,Bytes,Department\nTeam/stable,110,Ops\nTeam/moved,900,Design\nTeam/new,1250,Design'};
+            const files={'01.csv':'Path,Bytes,Department\nTeam/guide,100,Ops\nTeam/plan,900,Ops\nOther/extra,6000,Sales','02.csv':'Path,Bytes,Department\nTeam/guide,65,Ops\nTeam/plan,750,Design\nOther/extra,100,Ops','03.csv':'Path,Bytes,Department\nTeam/guide,55,Ops\nTeam/plan,900,Ops\nOther/extra,55,Ops'};
             await selectFiles(files,Object.keys(files));
-            await p.locator('[data-own=listedBusinessStart]:visible').first().click();await snap();
+            const ask=async q=>{await p.fill('#dxQuestion',q);await p.press('#dxQuestion','Enter');await snap()};
+            await ask('Which department shrank most in folder "Team"?');
             const panel=p.locator('.gbc-scope:visible').first();
-            assert.match(await panel.innerText(),/1,010 B/);
-            await panel.locator('[data-own="listedBusinessMode:reported"]').click();await snap();
-            assert.match(await panel.innerText(),/2,150 B/);assert.match(await panel.innerText(),/Team\/new/);
-            await panel.scrollIntoViewIfNeeded();await photo('growth');
-            await panel.locator('[data-own="listedBusinessRecord:0:1"]').click();await snap();
-            assert.match(await p.locator('#listingSource').innerText(),/Team\/new/);
-            await p.keyboard.press('Escape');await snap();
-            await panel.locator('summary').first().click();await panel.locator('[data-own="listedBusinessMove:1:-1"]').click();await snap();assert.match(await panel.innerText(),/−1,010 B/);
-            await panel.locator('[data-own="listedBusinessMode:stable"]').click();await snap();
-            assert.match(await panel.innerText(),/−10 B/);assert.deepEqual(errors,[]);
+            assert.match(await panel.innerText(),/−45 B/);
+            assert.doesNotMatch(await panel.innerText(),/Sales/);
+            await ask('Which files changed department in folder "Team"?');
+            assert.match(await panel.innerText(),/2 label changes across 1 distinct path/);
+            assert.doesNotMatch(await panel.innerText(),/Sales/);
+            await panel.locator('[data-own="listedBusinessGroup:1"]').click();await snap();
+            const proof=panel.locator('.gbc-proof').first();
+            assert.equal(await proof.locator('button').count(),2);
+            assert.match(await proof.innerText(),/Team\/plan/);await panel.scrollIntoViewIfNeeded();await photo('changes');
+            await proof.locator('button').last().click();await snap();assert.match(await p.locator('#listingSource').innerText(),/750/);
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
