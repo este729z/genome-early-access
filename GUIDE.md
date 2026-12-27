@@ -338,3 +338,5 @@ In an investigation of one inventory, ask `Storage by file type owned by "Financ
 **Investigate just the overlap or differences.** In an Ask reference comparison, filter the table to **Both** or **Only** one document. Select **Ask about these files** to start a question limited to the listed files. For example, check deadlines in the sources both documents cite. A one-sided result describes the checked mentions only.
 
 **Find gaps in search coverage.** In Explorer or under an Ask answer, expand the limited coverage list. Search by filename or folder, filter by reading status, and page through all affected files in scope. Open a result to inspect it. A missing match in a preview does not rule out a match elsewhere in the file.
+
+**Retry unreadable files.** Reconnect the drive or make files available offline. In Explorer or Ask, filter the limited coverage list and retry unreadable previews on the visible page. GENOME reads only those previews, then updates discoveries from the available text. Review and resubmit your question after recovery. If a file changed, select it again. This does not repeat duplicate checks.
