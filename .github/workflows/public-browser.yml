@@ -36,14 +36,14 @@ jobs:
             
             
             
-            await p.goto(base+'#mine');const files={'notes.txt':'Project Maple. See Project Budget.csv before 2026-11-01.','Project Budget.csv':'name,value\nMaple,521','extra.txt':'Project Maple. See Project Budget.csv before 2026-11-01.','other.txt':'Project Rose. Confidential.'};
+            await p.goto(base+'#mine');const files={'notes.txt':'Project Maple. See Project Budget.csv before 2026-11-01.','Project Budget.csv':'name,value\nMaple,521','extra.txt':'Project Maple. See Project Budget.csv before 2026-11-01.','other.txt':'A'};
             await p.setInputFiles('#choose',Object.entries(files).map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));await p.waitForTimeout(1000);await p.goto(base+'#mine-explore');await snap();
-            const picks=p.locator('[data-own^="dxPick:"]:visible');console.log('FLOW count',await picks.count());await picks.nth(0).click();await picks.nth(1).click();
+            const picks=p.locator('[data-own^="dxPick:"]:visible');console.log('FLOW count',await picks.count());for(const file of ['notes.txt','Project Budget.csv'])await p.locator('li.dx-line:visible').filter({hasText:file}).locator('[data-own^="dxPick:"]').first().click();
             
             await p.click('#solutionsToggle');await photo('scoped');await p.click('[data-gs-selected]');await snap();await photo('chosen');
             assert.match(await p.innerText('#dxAskLabel'),/2 chosen files/);assert.equal(await p.evaluate(()=>location.hash),'#mine-ask');
             await p.fill('#localQuery','What is the smallest file?');await p.click('[data-own="askLocal:manual"]');await snap();await photo('answer');
-            const answer=await p.innerText('#localAnswer');console.log('RESULT',answer.slice(0,280));assert.match(answer,/Project Budget.csv/);assert.doesNotMatch(answer,/other.txt/);
+            const answer=await p.innerText('#localAnswer');console.log('RESULT',answer.slice(0,280));assert.match(answer,/Project Budget.csv/);assert.doesNotMatch(answer,/other.txt/);assert.match(answer,/2 excluded/);
             await p.click('#solutionsToggle');await p.click('#solutionMenu a[href="#mine-reports"]');await snap();assert.match(await p.locator('main').innerText(),/Selected items\s*2/i);
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
