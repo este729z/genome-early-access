@@ -5534,7 +5534,7 @@ body:not(.simple) main :is(.primary,.secondary,.arrow,.rv button){transition-pro
 @media(max-width:40rem){body:not(.simple) main :is(.db,.ga,.gh-hist){font-size:.9375rem}}
 
 #gnav button.gnav-link span{font:inherit;letter-spacing:inherit;opacity:1}
-main .atlas-me>small,main .av-rank dt,main .rel-lens .ax-id dt,main .cite{font-size:.8125rem;line-height:1.4}
+main .atlas-me>small,main .av-rank dt,main .rel-lens .rel-stage:has(>.ax-hub.rel-hub) .ax-id dt,main .rel-lens .ax-id dt,main .cite{font-size:.8125rem;line-height:1.4}
 html[data-theme=dark] main .atlas-me{background:var(--surface)}
 .mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
 .mine #cxHome{display:contents}
@@ -37746,7 +37746,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'matched-row-calculations-1';
+  const expectedRelease = 'atlas-evidence-labels-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

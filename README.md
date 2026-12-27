@@ -276,3 +276,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Appearance.** Use the theme button to switch between light and dark. To follow the device theme, choose Settings → Appearance → System. The preference applies to both workspaces.
 
 **Calculate matching rows.** Ask “Which rows contain ‘Overdue’?” then “Total Amount by Owner for those rows”. Or select a column and operation below the answer. Each complete CSV, TSV or eligible Excel sheet is calculated separately, using only matching data rows. Open a group to inspect its original values. Phrase matches can occur in any visible cell.
+
+**Data Atlas.** Expand the file details on a relationship to inspect the original name and location behind a shortened label.
