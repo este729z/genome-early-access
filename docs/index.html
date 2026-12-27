@@ -6475,6 +6475,19 @@ html[data-theme=dark] .cut-ref{--cut-ref-bg:#14161c;--cut-ref-row:#1b1e26;--cut-
 .rel-options .rel-bands{display:flex;width:100%;height:.6rem;overflow:hidden;border-radius:3px;background:color-mix(in srgb,currentColor 15%,transparent)}
 .rel-band-kept{background:#22bd9f}.rel-band-risk{background:#f7b25e}.rel-band-blocked{background:#ec7186}.rel-band-other{background:#99a8b4}
 
+.rel-platforms{margin-top:1rem;margin-bottom:.8rem;padding-top:.75rem;border-top:1px solid var(--rel-line,#d0d4da);display:grid;gap:.6rem}
+.rel-platforms h4{margin:0;font-size:1rem}
+.rel-tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.5rem}
+.rel-tcards>button,.rel-tcards>div{display:grid;gap:.3rem;text-align:start;padding:.55rem .7rem;min-height:2.75rem}
+.rel-tcards small{opacity:.85}
+.rel-tbar{display:flex;height:.4rem;border-radius:.2rem;overflow:hidden;background:var(--rel-track,#e7e9ed)}
+.rel-tbar i{display:block;height:100%}
+.rel-t-def{background:var(--rel-danger,#b3261e)}
+.rel-t-pos{background:var(--rel-warn,#b26a00)}
+.rel-platforms .rel-tcards>*{min-width:0;white-space:normal;overflow-wrap:anywhere}.rel-platforms .rel-tbar{width:100%}
+
+.rel-platforms .rel-tcards button small{color:inherit!important;opacity:1}.rel-platforms .rel-tcards button.primary{outline-offset:2px}
+
 .wave-check{font:14px/1.4 system-ui,sans-serif;color:inherit;max-width:60rem}
 .wave-check h2{font-size:1.1rem;margin:0 0 .25rem}
 .wave-check .wc-sum,.wave-check .wc-note{color:inherit;margin:.25rem 0}
@@ -31550,7 +31563,7 @@ const DestPreflight = (()=>{
           'One cannot be created; copy fails or overwrites', 'Rename either the file or the folder in a copy of the source', all);
       var k = dpFold(win ? path.split('/').map(c=>c.replace(/[. ]+$/,'')).join('/') : path), e = folds.get(k);
       if (!e) folds.set(k, e = { paths: [], ids: new Set(), dir: false });
-      e.paths.push(path); e.dir = e.dir || node.dir.size > 0;
+      e.paths.push(path); e.dir = e.dir || node.dir.size > 0; e.file = e.file || node.file.size > 0;
       all.forEach(function (i) { e.ids.add(i); });
     });
     folds.forEach(function (e) {
@@ -31558,8 +31571,8 @@ const DestPreflight = (()=>{
       e.paths.sort();
       var uni = new Set(e.paths.map(function (s) { return s.toLowerCase(); })).size < e.paths.length ? 'case' : 'Unicode-normalization';
       flag('name-collision', 'conditional', e.paths.join(' | '),
-        'Names may collide after ' + (win?'Windows name folding or ':'') + uni + (e.dir ? '; folders would merge' : ''),
-        'On case/normalization-insensitive filesystems (Windows/macOS defaults, casefold/exFAT/SMB on Linux) items overwrite or merge',
+        'Names may collide after ' + (win?'Windows name folding or ':'') + uni + (e.dir && e.file ? '; a file and folder could share a path' : e.dir ? '; folders could merge' : ''),
+        e.dir && e.file ? 'A file may block creation of the destination folder on a case- or normalization-insensitive volume' : 'On case/normalization-insensitive filesystems (Windows/macOS defaults, casefold/exFAT/SMB on Linux) items may overwrite or merge',
         'Check destination filesystem sensitivity; rename in a copy; do not delete either side', e.ids);
     });
 
@@ -32095,7 +32108,38 @@ function linkedMoveAlternative(files,selected,refs,original,validate){
  }
  return {result,added,bytes,unknown,compared};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={simulateRelocation,relocationBase,linkedMoveAlternative};
+// Compare the proposed paths to all loaded paths, including unselected neighbors.
+function relocationPortability(files,moved){
+ const check=typeof module!=='undefined'&&module.exports?require('./dest-preflight.js').destinationConflicts:DestPreflight.destinationConflicts;
+ const proposed=new Map(moved.map(row=>[row.id,row.after]));
+ const size=new Map(files.map(f=>[f.id,f.size]));
+ const before=files.map(({id,path})=>({id,path}));
+ const after=before.map(({id,path})=>({id,path:proposed.get(id)??path}));
+ const names=new Map(after.map(f=>[f.id,f.path]));
+ const touched=({sourceIds})=>sourceIds.some(id=>proposed.has(id));
+ const summarize=groups=>{
+  const ids=new Set();
+  for(const g of groups)for(const id of g.sourceIds)if(proposed.has(id))ids.add(id);
+  return ids;
+ };
+ return ['windows','mac','linux'].map(target=>{
+  const prior=summarize(check(before,target).groups.filter(touched));
+  const groups=check(after,target).groups.filter(touched);
+  const affected=summarize(groups);
+  const others=new Set();
+  for(const g of groups)for(const id of g.sourceIds)if(!proposed.has(id))others.add(id);
+  let bytes=0n,unknown=0,added=0,cleared=0;
+  for(const id of affected){
+   if(!prior.has(id))added++;
+   const n=size.get(id);
+   if(Number.isSafeInteger(n)&&n>=0)bytes+=BigInt(n);else unknown++;
+  }
+  for(const id of prior)if(!affected.has(id))cleared++;
+  return {target,groups,names,prior:prior.size,affected:affected.size,neighbors:others.size,
+   bytes:String(bytes),unknown,added,cleared,definite:summarize(groups.filter(g=>g.severity==='definite')).size};
+ });
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={relocationPortability,simulateRelocation,relocationBase,linkedMoveAlternative};
 
 // Only prior outcomes are retained. Never retain a previous destination File.
 function waveBaseline(result) {
@@ -34400,6 +34444,7 @@ function waveImpactAction(kind,arg,panel,snap,files){
  }
  out.focus();
 }
+const relocationTargetCache=new WeakMap();
 function relocationPanel(state,make,esc){
  const sim=state.simulation;
  const path=value=>'<bdi>'+esc(value)+'</bdi>';
@@ -34441,7 +34486,26 @@ function relocationPanel(state,make,esc){
    '<small>Only explicit relative paths are followed, in both directions. The larger group replaces '+(expanded.root?path(expanded.root):'the top level')+
    ' with '+path(expanded.destination)+'. Review the proposed paths before planning any move.</small>';
  }
+ let targets=relocationTargetCache.get(r);
+ if(!targets){
+  targets=relocationPortability([...state.g.byId.values()],r.moved);
+  relocationTargetCache.set(r,targets);
+ }
+ const labels={windows:'Windows',mac:'macOS',linux:'Linux'};
+ function platformView(){
+  const card=t=>{
+   const group='risk-'+t.target,total=r.moved.length;
+   const bar='<span class="rel-tbar" aria-hidden="true"><i class="rel-t-def" style="width:'+100*t.definite/total+'%"></i><i class="rel-t-pos" style="width:'+100*(t.affected-t.definite)/total+'%"></i></span>';
+   const content='<strong>'+labels[t.target]+' · '+t.affected+' of '+total+' flagged</strong>'+bar+
+    '<span>'+t.definite+' definite · '+(t.affected-t.definite)+' conditional</span>'+
+    '<small>'+t.added+' newly flagged · '+t.cleared+' cleared</small>'+
+    '<small>'+BigInt(t.bytes).toLocaleString()+' logical bytes'+(t.unknown?' + '+t.unknown+' unknown sizes':'')+' · '+t.neighbors+' outside '+(t.neighbors===1?'file':'files')+'</small>';
+   return t.groups.length?make('scenarioTab',content,group===key?'primary':'secondary',{group}):'<div>'+content+'</div>';
+  };
+  return '<section class="rel-platforms"><h4>Destination name checks</h4><div class="rel-tcards">'+targets.map(card).join('')+'</div><small>Each previewed file counts once per platform. Open a flagged platform for details. Case and Unicode behavior depend on the volume.</small></section>';
+ }
  const sections=[
+  ...targets.map(t=>['risk-'+t.target,labels[t.target]+' name checks',t.groups]),
   ...(alt?.result?[['changed','Changed outcomes',alt.compared],['added','Why include these files?',alt.added]]:[]),
   ['conflicts','Path conflicts',r.conflicts],['redirect','Different file',r.groups.redirect],
   ['missing','No loaded target',r.groups.missing],['blocked','Blocked by conflicts',r.groups.blocked],
@@ -34449,10 +34513,16 @@ function relocationPanel(state,make,esc){
   ['moved','Proposed paths',r.moved]
  ].filter(x=>x[2].length);
  const [key,title,rows]=sections.find(x=>x[0]===sim.group)||sections[0];
- const tabs=sections.map(([group,label,list])=>make('scenarioTab',label+' · '+list.length,group===key?'primary':'secondary',{group})).join('');
+ const tabs=sections.filter(x=>!x[0].startsWith('risk-')).map(([group,label,list])=>make('scenarioTab',label+' · '+list.length,group===key?'primary':'secondary',{group})).join('');
  const open=(id,label,edge)=>make('scenarioOpen',label,'link',{id,edge});
  const page=Math.min(sim.page,Math.floor((rows.length-1)/5));
  const body=rows.slice(page*5,page*5+5).map(row=>{
+  if(key.startsWith('risk-')){
+   const target=targets.find(t=>'risk-'+t.target===key);
+   const entries=row.sourceIds.map(id=>open(id,file(id))+(state.g.byId.get(id).path!==target.names.get(id)?' → '+path(target.names.get(id)):''));
+   return '<li><strong>'+title+' · '+row.severity+'</strong><div>'+esc(row.reason)+'</div><p>'+esc(row.nextStep)+'</p><div class="actions">'+entries.slice(0,4).join('')+'</div>'+
+    (entries.length>4?'<details><summary>'+(entries.length-4)+' more files</summary>'+entries.slice(4).join('<br>')+'</details>':'')+'</li>';
+  }
   if(key==='added'||key==='changed'){
    const e=row.edge;
    const note=key==='added'?'<strong>'+file(row.id)+'</strong> · '+(row.depth===1?'Direct link':row.depth+' links from selection'):
@@ -34475,13 +34545,13 @@ function relocationPanel(state,make,esc){
  }).join('');
  const nav=(page?make('scenarioPage','Previous','secondary',{page:page-1}):'')+
   (page*5+5<rows.length?make('scenarioPage','Next','secondary',{page:page+1}):'');
- return layout('<div id="relOutcome">'+comparison()+'<p role="status">'+(sim.expanded?'Linked group':'Selection')+' preview for '+path(r.destination)+' · '+r.groups.redirect.length+' redirected, '+r.groups.missing.length+' without a loaded target, '+r.conflicts.length+' path conflicts</p>'+
+ return layout('<div id="relOutcome">'+comparison()+'<p role="status">'+(sim.expanded?'Linked group':'Selection')+' preview for '+path(r.destination)+' · '+r.groups.redirect.length+' redirected, '+r.groups.missing.length+' without a loaded target, '+r.conflicts.length+' exact path conflicts</p>'+platformView()+
   '<div class="actions">'+tabs+'</div><ol aria-label="'+title+'" start="'+(page*5+1)+'">'+body+'</ol><div class="actions">'+nav+'</div>'+
   '<small>Only explicit ./ and ../ references are resolved. '+r.omitted+' ambiguous or invalid mentions excluded. Exact spelling matters. Unloaded files, application behavior, links and permissions remain unverified.'+
   (state.g.limited||state.limited?' Some previews or reference results were limited.':'')+'</small></div>');
 }
 if(typeof module!=='undefined'&&module.exports){
- var {relocationBase}=require('../models/relocation.js');
+ var {relocationBase,relocationPortability}=require('../models/relocation.js');
  module.exports={relocationPanel};
 }
 
@@ -50025,7 +50095,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'routing-investment-187';
+  const expectedRelease = 'move-portability-188';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

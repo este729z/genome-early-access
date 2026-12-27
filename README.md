@@ -8,7 +8,7 @@
 
 **Browser license** · Free for personal use and internal evaluation. Business production use requires a separate agreement. [Read the terms](GENOME-LICENSE.md).
 
-[Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data.
+[Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data. Use **Preview a folder move** to check proposed paths against loaded files for Windows, macOS and Linux.
 
 After selecting files in Explorer, open **Solutions** in your workspace and choose **Ask about selected files** to limit a new question to those files. The regular Ask link keeps your current Ask scope.
 
