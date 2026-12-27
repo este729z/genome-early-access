@@ -7707,6 +7707,40 @@ html[data-theme] body.mine #cxHome #drop:not(.populated) ~ #workspaceHelp{width:
  body:not(.simple) .app>aside #activeSpace{padding-top:8px}
 }
 body.mine #browse .dx-map-toggle svg{display:block;flex:0 0 18px;width:18px;height:18px;min-height:0;max-height:18px}
+
+#cxPage .gti{--gti-bg:#fff;--gti-ink:#111;--gti-mute:#4a4a4a;--gti-line:#d6d6d6;--gti-mint:#076961;--gti-mint-ink:#fff;--gti-mint-soft:#e6f4ef;
+  box-sizing:border-box;max-width:40rem;margin:2rem auto;padding:1.75rem 1.5rem;background:var(--gti-bg);color:var(--gti-ink);
+  border:1px solid var(--gti-line);border-radius:6px;font:400 1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=dark] #cxPage .gti{--gti-bg:#161e29;--gti-ink:#f2f2f2;--gti-mute:#b8b8b8;--gti-line:#333;--gti-mint:#5fd3ad;--gti-mint-ink:#06231a;--gti-mint-soft:#10261f}
+:root[data-theme=light] #cxPage .gti{--gti-bg:#fff;--gti-ink:#111;--gti-mute:#4a4a4a;--gti-line:#d6d6d6;--gti-mint:#0f7a5c;--gti-mint-ink:#fff;--gti-mint-soft:#e6f4ef}
+#cxPage .gti *{box-sizing:border-box}
+#cxPage .gti-head{padding-bottom:0}
+#cxPage .gti-kicker{margin:0 0 .5rem;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gti-mute)}
+#cxPage .gti-title{margin:0;font-size:1.5rem;line-height:1.25;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+#cxPage .gti-sum{margin:.625rem 0 0;color:var(--gti-mute);max-width:34rem;overflow-wrap:anywhere}
+#cxPage .gti-body{padding-top:1.25rem}
+
+
+#cxPage .gti-actions{display:flex;flex-wrap:wrap;gap:.625rem}
+#cxPage .gti-btn{appearance:none;min-height:2.75rem;padding:.625rem 1.125rem;font:inherit;font-weight:500;cursor:pointer;
+  color:var(--gti-ink);background:transparent;border:1px solid var(--gti-ink);border-radius:4px;transition:background .15s,color .15s}
+#cxPage .gti-btn:hover{background:var(--gti-mint-soft)}
+#cxPage .gti-primary{background:var(--gti-mint);border-color:var(--gti-mint);color:var(--gti-mint-ink)}
+#cxPage .gti-primary:hover{background:var(--gti-mint);filter:brightness(1.08)}
+#cxPage .gti-btn:focus-visible,#cxPage .gti-link:focus-visible{outline:2px solid var(--gti-mint);outline-offset:2px}
+#cxPage .gti-note{margin:1rem 0 0;padding-left:.75rem;border-left:2px solid var(--gti-mint);font-size:.875rem;color:var(--gti-mute)}
+#cxPage .gti-link{display:inline-block;margin-top:1rem;font-size:.875rem;color:var(--gti-mute);text-decoration:underline;text-underline-offset:3px}
+#cxPage .gti-link:hover{color:var(--gti-ink)}
+@media (max-width:480px){
+  #cxPage .gti{margin:1rem;padding:1.25rem 1rem;border-radius:4px}
+  #cxPage .gti-title{font-size:1.25rem}
+  #cxPage .gti-actions{flex-direction:column}
+  #cxPage .gti-btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){#cxPage .gti-btn{transition:none}}
+@media (forced-colors:active){#cxPage .gti-btn,#cxPage .gti-primary{border:1px solid ButtonText}}
+
+#cxPage .gst{--gst-bg:#fff;--gst-bd:#dbe4e0;--gst-tx:#17201c;--gst-mu:#5b6862;--gst-ac:#076961;--gst-at:#fff;--gst-ah:#05524d;--gst-fo:#076961;box-sizing:border-box;max-width:36rem;margin:1.5rem auto;padding:clamp(1rem,4vw,1.75rem);background:var(--gst-bg);color:var(--gst-tx);border:1px solid var(--gst-bd);border-left:3px solid var(--gst-ac);border-radius:10px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}:root[data-theme=dark] #cxPage .gst{--gst-bg:#161e29;--gst-bd:#26332e;--gst-tx:#e6ece9;--gst-mu:#9aa8a2;--gst-ac:#4fd1a5;--gst-at:#06231a;--gst-ah:#6fe0ba;--gst-fo:#4fd1a5;}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #cxPage .gst{--gst-bg:#161e29;--gst-bd:#26332e;--gst-tx:#e6ece9;--gst-mu:#9aa8a2;--gst-ac:#4fd1a5;--gst-at:#06231a;--gst-ah:#6fe0ba;--gst-fo:#4fd1a5;}}#cxPage .gst *{box-sizing:border-box}#cxPage .gst .gst-k{margin:0 0 .25rem;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gst-ac)}#cxPage .gst .gst-h{margin:0 0 .5rem;font-size:1.2rem;font-weight:600;line-height:1.3}#cxPage .gst .gst-s,#cxPage .gst .gst-f{margin:0 0 .75rem;color:var(--gst-mu)}#cxPage .gst .gst-n{margin:0 0 1rem}#cxPage .gst .gst-a{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin-bottom:.75rem}#cxPage .gst .gst-p{min-height:2.5rem;padding:.5rem 1.1rem;border:0;border-radius:6px;background:var(--gst-ac);color:var(--gst-at);font:inherit;font-weight:600;cursor:pointer}#cxPage .gst .gst-p:hover{background:var(--gst-ah)}#cxPage .gst .gst-l{color:var(--gst-ac);font-weight:500;text-underline-offset:3px}#cxPage .gst .gst-p:focus-visible,#cxPage .gst .gst-l:focus-visible{outline:2px solid var(--gst-fo);outline-offset:2px}#cxPage .gst .gst-f{margin:0;font-size:.8rem}@media (max-width:420px){#cxPage .gst .gst-a{flex-direction:column;align-items:stretch}#cxPage .gst .gst-p{width:100%}#cxPage .gst .gst-l{text-align:center;padding:.4rem}}
 </style>
 </head>
 <body class="starting simple"><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#start" aria-label="GENOME home"><img src="genome.svg" alt=""><span>GENOME</span></a><button type="button" class="gnav-toggle" id="gnavToggle" aria-expanded="false" aria-controls="gnav"><span class="gnav-burger" aria-hidden="true"></span><span class="gnav-toggle-label">Menu</span><span class="gnav-current" id="gnavCurrent"></span></button><nav id="gnav" class="gnav" aria-label="Explore GENOME"></nav><div class="asidefoot" id="activeSpace"></div></aside>
@@ -36071,6 +36105,7 @@ async function retrySelectedPreviews(subset=null){
 async function add(input,linkedPaths,openFiles=false){
  const startRoute=location.hash;
  if(session||!input.length)return;
+ const returnToTask=beginTaskIntake(startRoute);
  const selection={},job=session={done:0,max:0,omitted:0,listed:false,full:false},pending=[],room=1500-items.length;let missing=0,full=false,skipped=0,lastPaint=0;cancelTasks();
  const reads=selectionReads(job,check);
  job.flow=selectionFlow(progress);
@@ -36110,7 +36145,11 @@ async function add(input,linkedPaths,openFiles=false){
   const start=root.children[0];directoryId=start.id;folder=start.path;directoryOpen.add(start.id);directoryBack.push({...directorySnapshot(),id:'root',pick:null})
  }
  scan();render();
- if(added&&openFiles&&location.hash===startRoute&&active())visitPersonal('explore');
+ if(added&&location.hash===startRoute&&active()){
+  const chosen=returnToTask?.();
+  if(chosen)visitPersonal(chosen);
+  else if(!returnToTask&&openFiles)visitPersonal('explore');
+ }
  }catch(e){if(session===job){preservePartial(job);status='Reading stopped. You can explore the completed files or try adding a smaller selection.';render()}}
  finally{job.flow.stop();reads.clear()}
 }
@@ -36307,6 +36346,7 @@ function click(action){
  if(typeof action==='string'&&/^dxProjectTarget:/.test(action))return projectLinkTargetAction(action);
 if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return projectAction(action);
  const [what,n]=action.split(':'),x=items.find(t=>t.id===Number(n));
+ if(what==='useWorkspace')return acceptTaskSelection(n);
  if(what.startsWith('cx'))return cxAction(what,n);
  if(what.startsWith('listed'))return listingAction(action);
  if(what==='invAccess'||what.startsWith('invStudy'))return inventoryStudy(action);
@@ -37396,6 +37436,139 @@ if(typeof module!=="undefined"&&module.exports)module.exports={historyViewPerson
 function historyMonthPicker(all,sel,h){if(!Array.isArray(all)||all.length<=12)return '';const o=all.map(k=>`<option value='${h(k)}'${k===sel?' selected':''}>${h(k.slice(0,4)+'-'+k.slice(4))}</option>`).join('');return `<label class='hist-older' for='histOlder'><span>Jump to month</span><select id='histOlder'>${all.includes(sel)?'':`<option value='' selected disabled>Select month…</option>`}${o}</select></label>`;}
 function historyPager(total,page){const P=30,t=Math.max(0,total|0);if(t<=P)return '';const n=Math.ceil(t/P),p=Math.min(Math.max(0,page|0),n-1),a=p*P+1,b=Math.min(t,a+P-1);const btn=(x,q,d,l)=>`<button type='button' class='hist-pg-btn' data-own='histPage:${Math.min(Math.max(0,q),n-1)}'${d?' disabled':''} aria-label='${l}'>${x}</button>`;return `<div role="navigation" class='hist-pager' aria-label='File pages'>${btn('‹ Prev',p-1,p===0,'Previous page')}<span class='hist-pg-info' aria-live='polite'>${a}–${b} of ${t} · page ${p+1}/${n}</span>${btn('Next ›',p+1,p>=n-1,'Next page')}</div>`;}
 
+function taskIntakeView(target, title, summary, canFolder, esc) {
+  const t = esc(String(title || ''));
+  const s = esc(String(summary || ''));
+  const id = esc(String(target || ''));
+  return `<section class="gti" data-task="${id}" aria-labelledby="gti-h-${id}">
+  <div class="gti-head">
+    <p class="gti-kicker">My workspace</p>
+    <h2 class="gti-title" id="gti-h-${id}">${t}</h2>
+    ${s ? `<p class="gti-sum">${s}</p>` : ''}
+  </div>
+  <div class="gti-body">
+    <div class="gti-actions">
+      <button type="button" class="gti-btn gti-primary" data-own="files" data-task="${id}" aria-describedby="gti-n-${id}">Choose files</button>
+      ${canFolder ? `<button type="button" class="gti-btn" data-own="folder" data-task="${id}" aria-describedby="gti-n-${id}">Choose folder</button>` : ''}
+    </div>
+    <p class="gti-note" id="gti-n-${id}">Files are read in this tab and stay on your device.</p>
+    <a class="gti-link" href="#connections">Other ways to add files</a>
+  </div>
+</section>`;
+}
+
+
+const GST_TARGETS = { pilot: 'AI Studio', reports: 'Reports', investigations: 'Investigations' };
+
+function taskSelectionView(target, title, summary, count, esc) {
+  if (typeof esc !== 'function') throw new TypeError('esc must be a function');
+  if (!Object.prototype.hasOwnProperty.call(GST_TARGETS, target)) throw new RangeError('Unknown target');
+  if (!Number.isSafeInteger(count) || count < 1) throw new RangeError('Invalid count');
+  const e = v => esc(String(v));
+  const area = GST_TARGETS[target];
+  const all = count === 1 ? 'Use this file' : 'Use all ' + count + ' files';
+  return '<section class="gst" aria-labelledby="gst-h-' + e(target) + '">' +
+    '<p class="gst-k">My workspace</p>' +
+    '<h2 class="gst-h" id="gst-h-' + e(target) + '">' + e(title) + '</h2>' +
+    (summary ? '<p class="gst-s">' + e(summary) + '</p>' : '') +
+    '<p class="gst-n">Choose which files to use for ' + e(area) + '.</p>' +
+    '<div class="gst-a">' +
+    '<button type="button" class="gst-p" data-own="useWorkspace:' + e(target) + '">' + e(all) + '</button>' +
+    '<a class="gst-l" href="#mine-explore">Select in Explorer</a>' +
+    '</div>' +
+    '<p class="gst-f">You can change this selection in Explorer. Nothing is uploaded or exported.</p>' +
+    '</section>';
+}
+
+
+function solutionTaskGuidance(target) {
+  const guidance = {
+    ask: {
+      example: "Choose meeting notes or project briefs, then ask a question and check the original passages.",
+      action: "Add files, then type your question."
+    },
+    atlas: {
+      example: "Pick text files that mention other files by name, such as a readme or notes that refer to drafts.",
+      action: "Add files to see which filenames appear in their previews."
+    },
+    explore: {
+      example: "Select any mix of files you want to browse, such as documents, images, or spreadsheets.",
+      action: "Add files to see them listed with their sizes."
+    },
+    analytics: {
+      example: "Choose reports, photos or spreadsheets to compare sizes by folder and file type.",
+      action: "Add a folder to see files grouped by type and location."
+    },
+    insights: {
+      example: "Pick a set of work files you want to look over, such as drafts or shared documents.",
+      action: "Add files to see simple signals that may be worth reviewing."
+    },
+    investigations: {
+      example: "Choose related files, like versions of a document or files from the same project.",
+      action: "Add files, then select the ones to compare by relationships or dates."
+    },
+    reports: {
+      example: "Pick the files you want summarized, such as one project's documents.",
+      action: "Add files, then select them to get a summary of your selection."
+    },
+    pilot: {
+      example: "Choose files from a task you repeat often, like weekly notes or recurring reports.",
+      action: "After adding files, select which ones to include."
+    },
+    history: {
+      example: "Select files you've worked on over time, such as drafts or ongoing notes.",
+      action: "Add files to see their last modified dates."
+    }
+  };
+
+  if (typeof target !== "string") return null;
+  const key = target.trim().toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(guidance, key)) return null;
+  const entry = guidance[key];
+  return { example: entry.example, action: entry.action };
+}
+
+
+function taskEntry(target,title,summary,page){
+ const guidance=solutionTaskGuidance(target);
+ if(!guidance||session||location.hash!=='#mine-'+target)return false;
+ if(!items.length){
+  const prompt=guidance.example+(Object.hasOwn(GST_TARGETS,target)?' Choose which files to include after they load.':'');
+  page.innerHTML=taskIntakeView(target,title,prompt,'webkitdirectory' in document.createElement('input'),h);
+  return true;
+ }
+ if(studyIds.size||!Object.hasOwn(GST_TARGETS,target))return false;
+ const purpose={investigations:'Trace dates, decisions and links across related documents.',pilot:'Compare possible AI uses and check what evidence supports each one.',reports:'Review the findings and their limits before sharing a summary.'};
+ page.innerHTML=taskSelectionView(target,title,purpose[target],items.length,h);
+ page.querySelector('.gst-p').selection=captureAnswerScope(items);
+ return true;
+}
+
+function acceptTaskSelection(target){
+ if(!Object.hasOwn(GST_TARGETS,target)||!active()||session||studyIds.size||location.hash!=='#mine-'+target)return;
+ const page=one('cxPage'),control=page?.querySelector('.gst-p');
+ if(!page||page.hidden||!control||control.dataset.own!=='useWorkspace:'+target)return;
+ const saved=control.selection;
+ const current=liveAnswerScope({sourceSet:saved,scoped:false},items,null);
+ const model=directoryData();
+ if(!current||!items.every(f=>model.parentByFile.has(f.id)))return journeyHint(target);
+ for(const file of items)studyIds.add(file.id);
+ reviewOffset=0;reviewTerm='';studyOpen=false;
+ visitPersonal(target);
+}
+
+function beginTaskIntake(route){
+ if(items.length||!active())return null;
+ const page=one('cxPage'),target=page?.querySelector('.gti')?.dataset.task;
+ if(!target||page.hidden||route!=='#mine-'+target||!solutionTaskGuidance(target))return null;
+ connectionPage(false);
+ // Leave progress and cancellation available on the Home surface. A later
+ // navigation invalidates this return even if the user comes back to the URL.
+ const marker=document.createComment('task import');
+ page.append(marker);
+ return ()=>marker.parentNode===page&&page.hidden&&location.hash===route&&active()?target:null;
+}
+
 // Personal navigation never serializes a file, question or path into a route.
 function workspaceState(){
  return {loaded:items.length>0, busy:!!session, selected:studyIds.size>0, saved:pinnedQuestions.size>0, compare:one("folderReview")?.hidden===false};
@@ -37518,6 +37691,7 @@ function journeyHint(target){
  const next=target==='assessments'?['#connections','Choose a source']:!items.length?['#mine','Add files']:target==='saved'?['#mine-ask','Open Ask']:['#mine-explore','Select in Explorer'];
  const page=one('cxPage');
  one('cxHome').hidden=true;page.hidden=false;
+ if(taskEntry(target,title,summary,page))return revealPlace(page);
  page.innerHTML='<div class="cx-head"><div><h1>'+title+'</h1><p>'+summary+'</p><div class="cx-actions"><a href="'+next[0]+'">'+next[1]+' →</a>'+
  (['assessments','reports'].includes(target)?'<a href="#download-'+target+'">Open on desktop</a>':'')+'</div></div></div>';
  return revealPlace(page);
@@ -41165,7 +41339,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'atlas-0a4f0a8f0509';
+  const expectedRelease = 'solutions-entry-138';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

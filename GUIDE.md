@@ -6,7 +6,7 @@
 
 **First visit?** Open **Solutions** and choose **Examples**. Pick a business question, read the answer and open a supporting record to check it. The examples use fictional data from Northstar Systems. You can try them without an account or any files.
 
-**Ready to try your data?** Choose **My files** in Solutions. If your workspace is empty, choose **Add files** or open [My workspace](https://este729z.github.io/genome-early-access/#mine). Select a few related files, open **Explorer** and choose which ones to investigate. You can switch between the demo and your files in the same tab. Reloading clears the selection.
+**Ready to try your data?** In **Solutions**, switch to **My files** and choose a task. Start Ask, Atlas or Analytics with **Choose files** or **Choose folder** where supported. When the files load, that task opens. For AI Studio, Investigations and Reports, use all loaded files or **Select in Explorer** to choose a smaller set. An existing selection stays in place. Reloading the tab clears your files.
 
 **Need a live connection or local AI?** Install the [desktop preview](#desktop-preview-guide). The first time you open it, GENOME downloads everything it needs, including the local AI models. The browser runs searches and calculations locally. It can read files and reports you choose, but it cannot sign in to your storage provider or run a live AI model.
 
