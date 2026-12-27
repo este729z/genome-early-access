@@ -7559,9 +7559,125 @@ html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m
  #sentinelWorkspace .ai-row{flex-wrap:wrap}
 }
 
-</style></head>
+</style><style>
+/* Solutions is available before users pick a workspace. */
+#solutionsToggle{display:inline-flex;align-items:center;gap:7px;min-height:38px;font:650 14px/1.3 var(--sans);border-radius:7px;white-space:nowrap;padding:7px 10px;color:var(--ink)}
+#solutionsToggle svg,.gs svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;flex:none}
+#solutionsToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#solutionsToggle:hover,#solutionsToggle[aria-expanded=true]{background:var(--well,#e9f5f4)}
+.simple #solutionsToggle{color:#93efe0}
+.simple #solutionsToggle:is(:hover,[aria-expanded=true]){background:#214551;color:white}
+.simple .workspace>header .wordmark{margin-right:0}
+.simple .workspace>header .switcher{margin-left:auto}
+.simple #gnTheme{margin-inline-start:0}
+#solutionMenu{position:fixed;inset:auto;margin:0;padding:0;width:min(934px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:88vh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:15px;box-shadow:0 22px 60px #0b202d35}
+#solutionMenu::backdrop{background:rgba(12,27,36,.22)}
+html:has(#solutionMenu[open]){overflow:hidden}
+.gs{--gs-accent:#0b7167;--gs-soft:#e3f6f1;--gs-well:#f1f5f6;--gs-ink:#102932;--gs-muted:#48616a;--gs-line:#dce5e6;--gs-bg:#fff;color:var(--gs-ink);background:var(--gs-bg);font:400 15px/1.5 var(--sans);letter-spacing:normal;text-align:left}
+html[data-theme=dark] .gs{--gs-accent:#77e2cb;--gs-soft:#183d3e;--gs-bg:#161c22;--gs-ink:#f2f6fa;--gs-muted:#b5c3cd;--gs-line:#35404c;--gs-well:#222d36}
+#solutionMenu.gs,#solutionPage.gs{background:var(--gs-bg);color:var(--gs-ink)}
+#solutionPage{border:1px solid var(--gs-line);border-radius:16px;box-shadow:0 4px 15px #092d3710}
+.gs-inner{padding:24px 30px 0}
+.gs-top{display:flex;align-items:center;gap:14px}
+.gs-top>div:first-child{flex:1}
+.gs .gs-top :is(h1,h2){color:var(--gs-ink);font:700 clamp(22px,2.1vw,27px)/1.2 var(--sans);letter-spacing:-.035em;text-wrap:balance;margin:0}
+.gs-modes{display:flex;gap:3px;background:var(--gs-well);border-radius:9px;padding:3px;flex:none}
+.gs-modes button,.gs-close{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:7px;min-height:35px;font-size:13px;font-weight:650;padding:7px 13px;white-space:nowrap;color:var(--gs-muted)}
+.gs-modes button[aria-pressed=true]{background:var(--gs-bg);box-shadow:0 1px 5px #143b4520;color:var(--gs-accent)}
+.gs-close{width:36px;height:36px;padding:0}
+.gs-close:hover,.gs-modes button:hover{color:var(--gs-ink);background:var(--gs-soft)}
+.gs .gs-help{font-size:14px;margin:5px 0 21px;color:var(--gs-muted);text-wrap:pretty}
+.gs-columns{display:grid;grid-template-columns:1fr 1fr;gap:0 38px}
+.gs-columns>section{padding:17px 0 12px;border-top:1px solid var(--gs-line);min-width:0}
+.gs-columns h3{display:flex;align-items:center;gap:10px;color:var(--gs-accent);font:700 17px/1.3 var(--sans);letter-spacing:-.015em;margin:0 0 6px}
+.gs a.gs-link{color:var(--gs-ink);display:flex;align-items:center;text-decoration:none;padding:9px 10px;margin:0 -10px;gap:10px;border-radius:9px}
+.gs-link>span{flex:1}
+.gs-link strong{display:block;font-size:15px;line-height:1.38;font-weight:650;letter-spacing:-.01em}
+.gs-link small{display:block;color:var(--gs-muted);line-height:1.45;font-size:13.5px;margin-top:3px}
+.gs-link svg{color:var(--gs-muted)}
+.gs .gs-link:hover,.gs .gs-link:focus-visible{background:var(--gs-soft);color:var(--gs-accent)}
+.gs :is(a,button):focus-visible,#solutionsToggle:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.gs-foot{display:flex;align-items:center;justify-content:space-between;gap:6px 18px;flex-wrap:wrap;border-top:1px solid var(--gs-line);padding:15px 0;font-size:14px;color:var(--gs-muted)}
+.gs .gs-foot a,.gs-prompt{font-weight:650;color:var(--gs-accent);text-decoration:underline;text-underline-offset:3px}
+.gs-prompt{color:var(--link,#086d64);font-size:15px;min-height:38px;margin-top:9px}
+.gs-intro{font-weight:400;line-height:1.5;color:var(--muted);font-size:15px;margin-top:8px}
+@media(max-width:1030px){
+ #solutionsToggle{font-size:13px;gap:4px;padding-inline:6px}
+ body:not(.simple) .workspace>header{padding-inline:12px;gap:6px}
+ body:not(.simple) #spaceTools{gap:6px}
+ body:not(.simple) #spaceTools button{padding-inline:8px}
+}
+@media(min-width:701px) and (max-width:940px){
+ body:not(.simple) .workspace>header .switcher a{padding-inline:5px;font-size:12px}
+ body:not(.simple) #spaceTools #spaceFind{flex:0 0 39px;justify-content:center}
+ body:not(.simple) #spaceTools #spaceFind span,body:not(.simple) #spaceConnect:before{display:none}
+}
+@media(max-width:700px){
+ .gs-inner{padding:16px 19px 0}
+ .gs-top{flex-wrap:wrap;gap:12px}
+ .gs-top>div:first-child{flex-basis:calc(100% - 50px)}
+ .gs-top .gs-modes{order:3;width:100%}
+ .gs-top .gs-modes button{flex:1;min-height:38px}
+ .gs .gs-help{margin:10px 0 14px}
+ .gs-columns{grid-template-columns:minmax(0,1fr)}
+ .gs-columns>section{padding-block:14px 10px}
+ #solutionMenu{width:calc(100vw - 16px);border-radius:13px}
+ .simple .workspace>header .switcher{order:3;width:auto;margin-left:0;flex:1}
+ .simple .workspace>header #gnTheme{margin-inline-start:auto}
+ .simple .workspace>header .download{order:4;margin:0}
+ .simple .workspace>header .wordmark{margin-right:auto}
+ body:not(.simple) .workspace>header .switcher{flex:1}
+ body:not(.simple) #spaceTools{flex-basis:100%}
+}
+@media(max-width:480px){
+ .simple .workspace>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto}
+ .simple .workspace>header .switcher{grid-column:1/2;min-width:0}
+ .simple .workspace>header .download{grid-column:2/4;text-align:center;font-size:11px}
+ .workspace>header .switcher a{font-size:0!important;padding-inline:3px}
+ .workspace>header .switcher a::after{font-size:12px;line-height:1.6}
+ .workspace>header .switcher a[href="#demo"]::after{content:"Demo"}
+ .workspace>header .switcher a[href="#mine"]::after{content:"My files"}
+ .workspace>header #solutionsToggle{font-size:12px;padding-inline:3px;gap:3px}
+}
+@media(max-width:360px){
+ .workspace>header .switcher a::after{font-size:11px}
+ .workspace>header .switcher a{min-width:0}
+}
+.av-outcome{display:grid;gap:10px;min-width:0}
+.av-outcome h1{font:700 clamp(24px,2.6vw,34px)/1.17 var(--sans);letter-spacing:-.035em;max-width:38ch}
+.av-outcome>p,.av-next p{font-size:15px;line-height:1.5;max-width:84ch;color:var(--muted)}
+.av-steps{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0}
+.av-steps .av-action{flex:1 1 245px;display:grid;min-width:0;gap:4px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:3px solid #168c7e;border-radius:9px;text-align:left;padding:12px 16px;overflow-wrap:anywhere}
+.av-steps .av-action span{font-weight:650;font-size:15px}
+.av-steps .av-action small{font-size:13px;color:var(--muted)}
+.av-steps .av-action:hover{border-color:#148970;background:var(--hover,var(--surface))}
+.av-next{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.av-next p{flex:1 1 330px;font-size:14px}
+.av-next strong{display:block;color:var(--ink)}
+.av-next .actions{margin:0;gap:12px}
+.av-next .actions button{font-size:13px;overflow-wrap:anywhere}
+.av-meaning{margin:6px 0 12px;font-size:14px;color:var(--muted);line-height:1.5}
+.rel-stage .rel-hub p.av-advice{font-size:13px;text-align:left;color:inherit;line-height:1.45;margin:8px 0 3px;width:100%}
+.rel-stage .rel-hub p.av-advice strong{display:inline;color:inherit;font:inherit;font-weight:650}
+@media(max-width:700px){.simple .workspace>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+.simple .workspace>header .switcher{grid-column:1/2;min-width:0}
+.simple .workspace>header .download{grid-column:2/4;text-align:center}}
+@media(min-width:481px) and (max-width:535px){.simple .workspace>header .switcher a{font-size:12px;padding:6px}}
+html[data-theme] body.mine #cxHome #drop:not(.populated) ~ #workspaceHelp{width:100%;max-width:40rem;box-sizing:border-box}
+@media(min-width:861px) and (max-height:1024px){
+ body:not(.simple) .app>aside{padding-block:12px;gap:10px;overflow-y:auto}
+ body:not(.simple) .app>aside>.brand{padding-bottom:10px}
+ body:not(.simple) .app>aside #gnav{gap:10px;flex:none}
+ body:not(.simple) .app>aside #gnav .gnav-group{margin:0;gap:3px}
+ body:not(.simple) .app>aside #gnav .gnav-list{gap:1px}
+ body:not(.simple) .app>aside #gnav .gnav-link{padding-block:3px;min-height:clamp(28px,calc((100dvh - 255px)/17),42px)}
+ body:not(.simple) .app>aside #activeSpace{padding-top:8px}
+}
+body.mine #browse .dx-map-toggle svg{display:block;flex:0 0 18px;width:18px;height:18px;min-height:0;max-height:18px}
+</style>
+</head>
 <body class="starting simple"><button type="button" class="skip" onclick="document.querySelector('main').focus()">Skip navigation</button><div class="app"><aside><a class="brand" href="#start" aria-label="GENOME home"><img src="genome.svg" alt=""><span>GENOME</span></a><button type="button" class="gnav-toggle" id="gnavToggle" aria-expanded="false" aria-controls="gnav"><span class="gnav-burger" aria-hidden="true"></span><span class="gnav-toggle-label">Menu</span><span class="gnav-current" id="gnavCurrent"></span></button><nav id="gnav" class="gnav" aria-label="Explore GENOME"></nav><div class="asidefoot" id="activeSpace"></div></aside>
-<div class="workspace"><header><a class="wordmark" href="#start"><img alt="" src="genome.svg"> GENOME</a><button id="railSize" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="gnav" aria-expanded="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg></button><div class="switcher" role="group" aria-label="Switch workspace"><a href="#demo">Demo workspace</a><a href="#mine">My workspace</a></div><div id="spaceTools"><button id="spaceFind" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"></button><button id="spaceAsk" type="button">Ask GENOME</button><button id="spaceConnect" type="button">Connections</button></div><a href="#download" class="download">Download GENOME</a></header>
+<div class="workspace"><header><a class="wordmark" href="#start"><img alt="" src="genome.svg"> GENOME</a><button id="railSize" type="button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-controls="gnav" aria-expanded="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M8 3v14"/></svg></button><button id="solutionsToggle" type="button" aria-label="Solutions" aria-expanded="false" aria-controls="solutionMenu" aria-haspopup="dialog">Solutions<svg aria-hidden="true" width="15" height="15" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></button><div class="switcher" role="group" aria-label="Switch workspace"><a href="#demo" aria-label="Demo workspace">Demo workspace</a><a href="#mine" aria-label="My workspace">My workspace</a></div><div id="spaceTools"><button id="spaceFind" type="button" aria-haspopup="dialog" aria-keyshortcuts="/"></button><button id="spaceAsk" type="button">Ask GENOME</button><button id="spaceConnect" type="button">Connections</button></div><a href="#download" class="download">Download GENOME</a></header>
 <main id="main" tabindex="-1">
 <section class="intro" id="launch-help" aria-labelledby="launch-title">
   <img src="./genome.svg" width="52" height="52" alt="">
@@ -7576,6 +7692,7 @@ html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m
 </main>
 <footer>Illustrative workflows · No live connections or AI · <a href="https://github.com/este729z/genome-early-access">GENOME on GitHub</a> · <a href="https://github.com/este729z/genome-early-access/blob/main/NOTICE.md" target="_blank" rel="noopener noreferrer">Usage and privacy</a> · <a href="#sentinel">Sentinel project</a></footer></div></div>
 <dialog id="spacePalette" aria-labelledby="spaceTitle"><div class="space-heading"><h2 id="spaceTitle">Search</h2><button type="button" id="spaceDismiss">Close</button></div><input id="spaceTerm" type="search" maxlength="160" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Search workspace" aria-controls="spaceMatches"><p id="spaceStatus" role="status"></p><div id="spaceMatches"></div></dialog>
+<dialog id="solutionMenu" class="gs" aria-labelledby="solutionHeading"></dialog>
 <dialog id="detail" aria-labelledby="proof-title"></dialog>
 
 <script type="text/plain" id="discovery-worker">function describeConflict(values){
@@ -10507,7 +10624,7 @@ function welcome(controls) {
     </svg>
     <div class='gn-intake-heading'>
       <p class='gn-kicker'>Private workspace</p>
-      <h1 class='gn-title'>Explore your own files</h1>
+      <h1 class='gn-title'>Explore your own files</h1><p class='gs-intro'>Find duplicates, compare documents and trace decisions to the original text.</p><button type='button' class='gs-prompt' data-gs-open>See what GENOME can do →</button>
     </div>
   </div>
   <div class='gn-intake-zone'>
@@ -10605,7 +10722,7 @@ function nextFinding(result, h, button) {
 </article>`;
 }
 
-const start='<section class="intro"><h1>What’s inside your files?</h1><p>Find connections, check deadlines and see the original evidence. Start in your browser without signing in.</p></section>'+
+const start='<section class="intro"><h1>What can your files tell you?</h1><p>GENOME helps you find duplicate files, explain changes in business reports and see which documents a project depends on. Open the source behind each finding.</p><button type="button" class="gs-prompt" data-gs-open>Explore business solutions →</button></section>'+
 '<div class="paths choices"><a class="path" href="#mine">'+svg('<path d="M3 32V8H16L20 12H37V32ZM14 22H26M20 16V28"/>')+'<strong>Use my own data</strong><small>Choose files to find duplicates, dates and connections. Your files stay on this device.</small><b>Choose files →</b></a>'+
 '<a class="path" href="#demo">'+svg('<circle cx="17" cy="17" r="12"/><path d="M26 26L36 36M11 18L15 14L19 18L24 12"/>')+'<strong>Explore a guided example</strong><small>Follow a business question from a finding to its source using fictional data.</small><b>Explore the example →</b></a>'+
 '<a class="path" href="#download">'+svg('<path d="M4 6H36V28H4ZM20 28V35M12 35H28M20 10V23M14 17L20 23L26 17"/>')+'<strong>Download the desktop app</strong><small>Connect storage, save investigations and use local AI. Check availability for your device.</small><b>See downloads →</b></a></div>'+
@@ -11519,7 +11636,7 @@ function cxSteps(p){
  const path=p.kind?'/genome/connections?create='+p.kind:'';
  const note=access[0],live=cxMode==='desktop'&&cxMethod(p,'desktop');
  const setup='<section class="cx-path"><h2>'+(p.kind?'Set up in GENOME Desktop':'Choose the share protocol')+'</h2><p>'+h(p.summary)+'</p><p>'+h(p.setup)+'</p>'+
- (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get desktop</a>'+desktopShortcuts(path,'Open setup')+'</div><small>Start your installed app and sign in first. Use only the port shown in your running GENOME app. Only the connector type is passed.</small><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path within your installed GENOME app. Only the connector type is included.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>';
+ (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get desktop</a>'+desktopShortcuts(path,'Open setup')+'</div><small>Start your installed app and sign in first. Use only the port shown in your running GENOME app. The link opens the setup form without sending your address or credentials.</small><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path in GENOME Desktop. The link identifies the type of storage.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>';
  return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>Browser · '+h(note)+' · No remote sign-in</p></div></div>'+
  (live?setup+'<h2>Browser alternatives</h2>':'')+
  (power?'<p class="cx-status"><a href="#folders-top-0-2">Explore a simulated PowerScale investigation →</a> · Follow a design archive from storage growth to the files used by a test runner.</p>':'')+
@@ -11528,7 +11645,7 @@ function cxSteps(p){
  '<div class="cx-paths"><section class="cx-path"><h2>'+note+'</h2><p>'+local+'</p><div class="cx-actions">'+controls()+'</div></section>'+
  (live?'':setup)+
  '<section class="cx-path"><h2>Import an inventory</h2><p>Use CSV or TSV with Path and Bytes. Include Bucket for multiple buckets. Compare up to 12 complete exports. Listings describe metadata, not file contents.</p><div class="cx-actions">'+button('files','Choose inventory files','secondary')+(!inventory?button('cxPick:inventory','Collector options','link'):'')+'</div></section>'+
- '<section class="cx-path"><h2>Scope and connection health</h2><p>In the desktop app, preview the smallest authorized scope. Test access where offered, review coverage and exclusions, then start an assessment.</p><details><summary>Advanced configuration</summary><p>'+h(p.advanced)+'</p></details>'+connectionTroubleshooter(p.help)+'</section></div>'+
+ '<section class="cx-path"><h2>What GENOME can read</h2><p>In the desktop app, choose the folder or records you have permission to read. Test access if available and review what the scan will include before you start.</p><details><summary>Advanced configuration</summary><p>'+h(p.advanced)+'</p></details>'+connectionTroubleshooter(p.help)+'</section></div>'+
  (routes.length?'<div class="cx-actions cx-section">'+routes.filter(id=>id!==p.id).map(id=>button('cxPick:'+id,h(cxCatalog.find(q=>q.id===id).name),'secondary')).join('')+'</div>':'')+
 
  '<p class="cx-note">Use only authorized data. Never enter credentials here. Protocol compatibility does not establish vendor qualification.</p>';
@@ -23439,9 +23556,10 @@ function routeView(edges, esc,study=false) {
   const pl = (c, w) => `${c} ${w}${c === 1 ? '' : 's'}`;
   const file = (f, cls) => `<button type="button" class="rv-file ${cls}" data-own="open:${esc(f.id)}" title="Open ${esc(f.path)}"><span class="rv-name" dir="auto">${esc(f.name)}</span><span class="rv-path" dir="auto">${esc(f.path)}</span></button>`;
   const head = `<div><h3 id="${study?'rv-study':'rv-h'}">Relationship map</h3>
+<p class="av-meaning">Before you move or rename a file, check which documents may need updating. An arrow means one file mentions another by name. Open a mention to see the wording before assuming the files depend on each other.</p>
 <ul class="rv-stats"><li>${pl(files.size, 'distinct file')}</li><li>${pl(groups.size, 'citing file')}</li><li>${pl(n, 'mention')}</li></ul>
-${study?'':'<details class=rv-help><summary>How to read the map</summary>'}<p class="rv-key">Arrows show mentions, not proven dependencies. Select a file to follow its links or a quote to read the source. Up to 120 links and eight passages per link from checked previews.</p>${study?'':'</details>'}</div>`;
-  if (!n) return `<section class="rv" aria-labelledby="${study?'rv-study':'rv-h'}">${head}<p class="rv-empty">No unambiguous references found within this selection.</p></section>`;
+${study?'':'<details class=rv-help><summary>How to read the map</summary>'}<p class="rv-key">Choose a file in the middle. Files on the left mention it. Files on the right are the ones it names. On smaller screens, follow the labels. The map shows up to 120 links and eight passages per link from the available previews.</p>${study?'':'</details>'}</div>`;
+  if (!n) return `<section class="rv" aria-labelledby="${study?'rv-study':'rv-h'}">${head}<p class="rv-empty">The checked text did not name another file clearly enough to link it. Try adding a report and an attachment it names. Files outside your selection may still rely on these documents.</p></section>`;
   const lens = neighborhoodGraph([...new Map(edges.flatMap(e=>[e.from,e.to]).map(n=>[n.id,{id:n.id,name:n.name,detail:n.path}])).values()],
     edges.flatMap(e=>Array.from({length:e.mentions||1},(_,pos)=>({a:e.from.id,b:e.to.id,label:'Show mention',proof:e.index,pos,quote:e.source&&e.hits?.[pos]?mentionQuote(e.source,e.hits[pos])||undefined:undefined}))),null,study?'study':'files');
   const rows = [...groups.values()].map(g => `<li class="rv-row">
@@ -37350,17 +37468,17 @@ function assessmentAction(action){
 function journeyHint(target){
  const guides={
   explore:['Explorer','Browse folders, inspect files and compare what takes up space.'],
-  atlas:['Data Atlas','Trace references between files. Select related documents together to see how they connect.'],
+  atlas:['Data Atlas','Before moving a file, see which documents mention it. Add related files together so GENOME can look for their names in the text.'],
   ask:['Ask GENOME','Ask about a project or a date and inspect the matching passages.'],
   insights:['Priorities','Look for duplicate files, dates and relationships worth checking.'],
-  analytics:['Analytics','Compare file types and folder sizes. For growth trends, load dated inventory exports.'],
-  investigations:['Investigations','Select files in Explorer to trace project evidence and investigate dependencies.'],
-  pilot:['AI Studio','Select files in Explorer to compare AI uses and review evidence gaps.'],
+  analytics:['Analytics','Compare file types and folder sizes. To see how storage use changed, add file lists from different dates.'],
+  investigations:['Investigations','Select related files in Explorer to see when decisions were made and which documents refer to each other.'],
+  pilot:['AI Studio','In Explorer, select the files you want to test. Compare possible AI tasks and check what the files can support.'],
   history:['History','Add files to explore last-modified dates and compare monthly file groups.'],
-  saved:['Notebook','Pin questions in Ask or save passages to revisit them during this session.'],
+  saved:['Notebook','Pin questions or save passages in Ask GENOME to revisit them while this tab is open.'],
   compare:['Compare folders','Add two folders to compare their contents.'],
-  reports:['Reports','Select files in Explorer for a decision summary. Desktop reports use saved assessments.'],
-  assessments:['Assessments','Choose a source to assess. The desktop app runs and saves assessments.']
+  reports:['Reports','Select files in Explorer to summarize findings and see what still needs checking. On desktop, reports use saved scans.'],
+  assessments:['Assessments','Choose a data source. The desktop app can scan it and save the results.']
  };
  const hint=guides[target];if(!hint)return false;
  const [title,summary]=hint;
@@ -37952,7 +38070,7 @@ const help='Ask about: where data is concentrated, recoverable storage, AI-ready
 const C=c=>R(cases[c][2],cases[c][3],cases[c][5],cases[c][4],c);
 const CF=[[3,[4,6,5],'Approval expired on 12 September. The 15 September decision records a hold after trial 3 exceeded 200 ms.'],[7,[12,13],'The sales update reports gross orders up 5%; the ledger shows net orders down $15,000 because returns rose $75,000. They measure different things.'],[8,[14,15],'The 12 Sep field note says check the snapshot, then retry; the newer 14 Sep guide also requires a validated snapshot and warehouse approval, and no backfill while the exporter runs.']];
 const F=()=>{const g=[1200000,1260000],r=[90000,165000],n=[g[0]-r[0],g[1]-r[1]];return R(cases[7][2],'Gross: '+$(g[0])+' → '+$(g[1])+' ('+$(g[1]-g[0])+', '+pct(g[1]-g[0],g[0])+'). Returns: '+$(r[0])+' → '+$(r[1])+' ('+$(r[1]-r[0])+', '+pct(r[1]-r[0],r[0])+'). Net: '+$(n[0])+' → '+$(n[1])+' ('+$(n[1]-n[0])+', '+pct(n[1]-n[0],n[0])+'). Return rate: '+pct(r[0],g[0])+' → '+pct(r[1],g[1])+' of gross. Both months are USD in the same reporting scope. The +5% sales headline excludes returns.',cases[7][5],cases[7][4],7)};
-if(has(/\b(train\w*|fine.?tun\w*)\b.*\b(model|llm|ai)\b|\b(model|llm) training\b/))return R('No training permission','The support cohort approval covers internal retrieval evaluation of 8,400 redacted cases only. The records give no training permission.',[2],[5],2);
+if(has(/\b(train\w*|fine.?tun\w*)\b.*\b(model|llm|ai)\b|\b(model|llm) training\b/))return R('No training permission','The team can use 8,400 cases with private details removed to test internal search only. The records give no training permission.',[2],[5],2);
 if(has(/^ (please )?(delete|remove|purge|move|migrate|approve|revoke|share|send|email|grant|disable|deploy|run|execute|restore|retry|backfill|cut ?over|fix|change|update|lock|unshare)\b/))return R('Action not supported','This demo only explains recorded evidence. It cannot delete, move, share, approve or change anything, and no action has been taken. Ask what the records show, e.g. what a change would affect.');
 const scenario=forecast(q,originalContext,rows,dates,estimate,AL);
 if(scenario)return scenario.scenario?.view==='links'&&scenario.scope.length?withAtlas(scenario):scenario;
@@ -38098,7 +38216,7 @@ function sameWorkspaceFiles(binding,files){
 if(typeof module!=='undefined'&&module.exports)module.exports={workspaceMatches,workspaceBinding,sameWorkspaceFiles};
 
 /* gnav-model:start */
-const GNAV=[['Workspace',[['home','Home'],['sources','Explorer'],['atlas','Data Atlas'],['ask','Ask GENOME'],['saved','Notebook']]],['Analyze',[['cases','Investigations'],['radar','Priorities'],['analytics','Analytics'],['ai','AI Studio'],['history-2','History'],['compare','Compare']]],['Manage',[['connect','Connections'],['assessments','Assessments'],['reports','Reports'],['settings','Settings'],['download','Get desktop']]]];
+const GNAV=[['Workspace',[['home','Home'],['sources','Explorer'],['atlas','Data Atlas'],['ask','Ask GENOME'],['saved','Notebook']]],['Analyze',[['cases','Investigations'],['radar','Priorities'],['analytics','Analytics'],['ai','AI Studio'],['history-2','History'],['compare','Compare']]],['Manage',[['connect','Connections'],['assessments','Assessments'],['reports','Reports'],['settings','Settings'],['how','How it works'],['download','Get desktop']]]];
 const GNAV_ALIAS={folders:'sources',flow:'atlas',demo:'home',case:'cases',sentinel:'cases',source:'sources',history:'history-2'};
 function gnavKey(key){const k=Object.hasOwn(GNAV_ALIAS,key)?GNAV_ALIAS[key]:key;return GNAV.some(([,items])=>items.some(([to])=>to===k))?k:''}
 function gnavMarkup(groups=GNAV,personal=false){return groups.map(([group,items],g)=>`<div class="gnav-group"><p class="gnav-label" id="gnav-g${g}">${group}</p><ul class="gnav-list" aria-labelledby="gnav-g${g}">${items.map(([to,label])=>`<li>${to==="settings"?'<button type="button" class="gnav-link" data-nav="settings" title="Settings" aria-haspopup="dialog">'+spaceIcon(to)+'<span>Settings</span></button>':`<a class="gnav-link" href="#${personal&&to==='connect'?'connections':personal&&to!=='download'?(to==='home'?'mine':'mine-'+to):to}" data-nav="${to}" title="${label}">${spaceIcon(to)}<span>${label}</span></a>`}</li>`).join('')}</ul></div>`).join('')}
@@ -38146,7 +38264,7 @@ let railMode='',personalPage='home';
 const inPersonal=()=>/^#(?:mine|connections|download)(?:-|$)/.test(location.hash);
 function personalGroups(){
  const keys={sources:'explore',cases:'investigations',radar:'insights',ai:'pilot','history-2':'history'};
- return GNAV.map(([group,links])=>[group,links.map(([key,label])=>[keys[key]||key,label])]);
+ return GNAV.map(([group,links])=>[group,links.filter(([key])=>key!=='how').map(([key,label])=>[keys[key]||key,label])]);
 }
 function refreshPersonalNavigation(state){
  if(!inPersonal())return;
@@ -38986,7 +39104,7 @@ function evidence(ref,proofMonth){
 function investigation(i){
  const [k,q,t,p,a,refs,action,next]=cases[i];
  const [vt,vb,ve]=gnVisual(i),r=priorities.findIndex(x=>x[0]===i);
- return hero(k+' · '+q,t,p,(i===3?btn('Reconstruct Sentinel →','sentinel','primary'):btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+demoSaveButton(i)+(r>=0?btn('See it on the Radar','radar-'+r):''))+(i===2?btn('Explore AI pilots','ai','primary'):'')+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
+ return hero(k+' · '+q,t,p,(i===3?btn('Reconstruct Sentinel →','sentinel','primary'):btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+demoSaveButton(i)+(r>=0?btn('View in Priorities','radar-'+r):''))+(i===2?btn('Explore AI pilots','ai','primary'):'')+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
 }
 
 
@@ -39098,21 +39216,58 @@ function atlasTracePanel(i,trace){
  const records=(selected.length?selected:trace.trace).map(x=>'<details><summary>'+e(facts[x.proof][1])+' · '+e(facts[x.proof][2])+'</summary><blockquote>'+e(facts[x.proof][3])+'</blockquote>'+
     btn('Open source record','proof-'+x.proof,'link')+'</details>').join('');
  return '<section class="at-impact" aria-label="Documented data flow">'+
-  '<div class="at-metrics">'+count(trace.before.size,'Upstream sources')+count(direct.length,'Direct links out')+
-  count(downstream.length-direct.length,'Further downstream')+'</div>'+
+  '<div class="at-metrics">'+count(trace.before.size,'Sources that feed this one')+count(direct.length,'Direct users of this data')+
+  count(downstream.length-direct.length,'Other systems reached through them')+'</div>'+
   (linksView?'<ol class="at-routes">'+linksView+'</ol>':'<p>No read or write is documented for '+e(root[1])+'. Check the related records before ruling out a dependency.</p>')+
-  (owners.length?'<p><strong>Before changing '+e(root[1])+'</strong> · Review downstream use with '+e(owners.join(', '))+'. Confirm that each reader still gets its input.</p>':'')+
+  (owners.length?'<p><strong>Before changing '+e(root[1])+'</strong> · Check with '+e(owners.join(', '))+'. Confirm each job can still get the files it needs.</p>':'')+
   (records?'<div class="at-quotes"><h2>Records for '+e(root[1])+'</h2>'+records+'</div>':'')+
   (extra?'<h2>Related decisions and guidance</h2><p>These records give context. They do not establish additional data flows.</p><ul class="at-context">'+extra+'</ul>':'')+'</section>';
 }
+// The demo describes a fixed sample. Keep business decisions and file permissions
+// separate from the jobs whose actual input and output records we can open.
+function atlasDecision(i,trace){
+ const e=atlasEsc,source=rows[i],owner=source[3];
+ const stories=[
+  ['Which files does the test runner need?','The Sentinel test runner reads camera recordings from the design archive. Moving them could interrupt the next test run.','Check the input folder with Maya Patel before moving any recordings.',archiveStudy.job,3],
+  ['Is the proposed move ready?','The move is still a proposal. Dispatch needs the nightly order file to prepare warehouse pick lists.','Test the new location with the warehouse team before switching.',11,6],
+  ['Which decision depends on the test results?','A valve took 211 milliseconds to close. The limit is 200 milliseconds. The release is on hold.','Keep the failed test and compare it with the retest before reopening the release.',4,3],
+  ['What could break if we move order history?','Warehouse staff could get their pick lists late. Dispatch needs the latest order file at 03:00 UTC, one hour after the export.','Ask Evan Fox to test Dispatch at the new location before retiring the old one.',10,6],
+  ['Can the team reuse the old approval?','The safety approval expired on 12 September. An archived approval cannot clear the release.','Check for renewed approval before reopening the decision.',6,3],
+  ['Which support cases can the AI team test?','The review cleared 8,400 cases for an internal search test. Another 1,600 are still awaiting review.','Keep pending cases out of the test. The review does not allow model training.',2,2],
+  ['What is keeping the release on hold?','The team needs both a passing retest and renewed safety approval. Updating the test results alone cannot clear the hold.','Check both records before changing the release decision.',5,3],
+  ['Who can see the benefits reports?','A shared link makes 36 reports available to all employees. The records do not show who opened them.','Ask Dina Ali to limit access to People Operations.',7,4],
+  ['What should the service team check first?','The recovery guide requires a validated snapshot and warehouse approval before retrying Dispatch.','Confirm both conditions before retrying the job.',15,8],
+  ['What if the warehouse pick lists are missing?','The field note points to the 02:00 order file. A newer guide also requires warehouse approval.','Compare the field note with the latest recovery guide before a retry.',14,8],
+  ['Which teams rely on the orders database?','Billing reads the database directly. The warehouse relies on a separate nightly export, so Billing can work while Dispatch is delayed.','Check both the billing job and the exported file before changing the database.',9,5],
+  ['What does Dispatch need each morning?','Dispatch reads the latest order file at 03:00 UTC. Without that file, the warehouse may receive pick lists late.','Check the latest export with Evan Fox before retrying Dispatch.',10,8]
+ ];
+ const [title,why,next,fact,which]=stories[i]||['What uses this data?','Review the available records before making a change.','Check with '+owner+' for uses outside this example.',null,null];
+ const steps=trace.trace.map(edge=>btn('<span>'+e(rows[edge.from][1])+' → '+e(edge.reader||rows[edge.to][1])+'</span><small>'+e((edge.time?edge.time+' · ':'')+edge.label)+'</small>','proof-'+edge.proof,'av-action')).join('');
+ return '<section class="av-outcome" aria-label="What a change could affect"><div class="eyebrow">Data Atlas · '+e(source[1])+' · Fictional example</div>'+
+  '<h1>'+e(title)+'</h1><p>'+e(why)+'</p>'+
+  (steps?'<div class="av-steps" aria-label="Recorded transfers">'+steps+'</div>':'')+
+  '<div class="av-next"><p><strong>Before you act</strong> '+e(next)+'</p><div class="actions">'+
+  (facts[fact]?btn('Check '+e(facts[fact][1]),'proof-'+fact,'secondary'):'')+
+  (cases[which]?btn('Open investigation →','case-'+which,'link'):'')+'</div></div></section>';
+}
+
+function atlasMentionSummary(ins,outs){
+ const total=ins.length,refs=outs.length;
+ const headline=total?(total===1?'1 file mentions this file':total+' files mention this file'):
+  'No other file in the checked previews names this file';
+ const advice=total?'Check '+(total===1?'that reference':'those references')+' before renaming or moving it.':
+  refs?'Check the files it names before moving it.':'Other files outside the selection may still use it.';
+ return '<p class="av-advice"><strong>'+headline+'.</strong> '+advice+'</p>';
+}
+
 function atlas(i=3,impact=false){
  if(!rows[i])i=3;
  const e=atlasEsc,r=rows[i],trace=atlasTrace(i,rows,links,facts);
- const pick='<label class="atlas-pick">Center on <select id="focus" data-view="'+(impact?'impact':'map')+'">'+rows.map((q,k)=>`<option value="${k}"${k===i?' selected':''}>${e(q[0])} · ${e(q[1])}</option>`).join('')+'</select></label>';
+ const pick='<label class="atlas-pick">Check a source <select id="focus" data-view="'+(impact?'impact':'map')+'">'+rows.map((q,k)=>`<option value="${k}"${k===i?' selected':''}>${e(q[0])} · ${e(q[1])}</option>`).join('')+'</select></label>';
  const modes='<div class="at-tools">'+pick+'<div class="pills" role="group" aria-label="Atlas view">'+
   '<button data-to="atlas-'+i+'" aria-pressed="'+!impact+'">Relationship map</button>'+
   '<button data-to="atlas-'+i+'-impact" aria-pressed="'+impact+'">Trace data flow</button></div></div>';
- if(impact)return hero('Semantic Atlas · simulated data flow',e(r[1]),'Follow recorded reads and writes. Select a step to see its evidence or choose another source to trace.')+modes+atlasTracePanel(i,trace);
+ if(impact)return atlasDecision(i,trace)+modes+'<p class="av-meaning">Each step below shows where a job reads or writes data. Open the record in the middle to check it.</p>'+atlasTracePanel(i,trace);
  const g=atlasGraph(),U=atlasReach(i,'up'),D=atlasReach(i,'down'),inc=g.ins[i],out=g.outs[i],linked=inc.length+out.length>0;
  const tone={dim:'#b9c2be',up:'#b86e00',down:'#0b5f58'},state=k=>k===i?'focus':U.has(k)?'up':D.has(k)?'down':'dim',flow=x=>x.a===i||D.has(x.a)?'down':x.b===i||U.has(x.b)?'up':'dim';
  const used=k=>fmt(rows[k][6])+' of '+fmt(rows[k][7])+' TB',share=k=>rows[k][7]?Math.min(1,rows[k][6]/rows[k][7]):0,band=k=>g.bands.findIndex(b=>b.dep===rows[k][2]);
@@ -39121,11 +39276,11 @@ function atlas(i=3,impact=false){
  const arrows=g.edges.slice().sort((x,y)=>(flow(x)!=='dim')-(flow(y)!=='dim')||x.k-y.k).map(x=>{const s=flow(x);return `<path class="atlas-hit" data-to="proof-${x.e}" d="${x.path}"><title>${e(x.t)} · Open record</title></path><path class="atlas-e is-${s}${x.a===i||x.b===i?' is-direct':''}" data-edge="${x.k}" d="${x.path}" marker-end="url(#atlas-m-${s})"><title>${e(rows[x.a][1]+' → '+rows[x.b][1]+': '+x.t)}</title></path>`}).join('');
  const node=k=>{
   const p=g.pos[k],q=rows[k],col=atlasColor(k),fl=atlasFlags(k),alone=!g.ins[k].length&&!g.outs[k].length,me=k===i,name=q[1].length>21?q[1].slice(0,20)+'…':q[1];
-  const label=(me?'Selected: ':'')+q[1]+', '+q[0]+', '+q[2]+', '+used(k)+' used. '+(alone?'No documented relationships':atlasPlural(g.ins[k].length,'relationship')+' in, '+g.outs[k].length+' out')+(fl.length?'. On Discovery Radar: '+fl.map(([,s,l])=>s+' · '+l).join(', '):'')+'. '+(me?'Inspect source':'Center the map here');
+  const label=(me?'Selected: ':'')+q[1]+', '+q[0]+', '+q[2]+', '+used(k)+' used. '+(alone?'No documented relationships':atlasPlural(g.ins[k].length,'relationship')+' in, '+g.outs[k].length+' out')+(fl.length?'. Flagged in Priorities: '+fl.map(([,s,l])=>s+' · '+l).join(', '):'')+'. '+(me?'Inspect source':'Center the map here');
   return `<g role="button" tabindex="0" class="atlas-n is-${state(k)}${alone?' is-alone':''}" data-to="${me?'source':'atlas'}-${k}" aria-label="${e(label)}"><rect class="atlas-ring" x="${p.x-4}" y="${p.y-4}" width="${g.NW+8}" height="${g.NH+8}" rx="11"/><rect class="atlas-card" x="${p.x}" y="${p.y}" width="${g.NW}" height="${g.NH}" rx="8" stroke="${col}"/>${me?`<rect x="${p.x}" y="${p.y}" width="${g.NW}" height="${g.NH}" rx="8" fill="${col}" fill-opacity=".13"/>`:''}<rect x="${p.x+4}" y="${p.y+8}" width="4" height="${g.NH-16}" rx="2" fill="${col}"/><text class="atlas-t1" x="${p.x+16}" y="${p.y+19}">${e(name)}</text><text class="atlas-t2" x="${p.x+16}" y="${p.y+33}">${e(used(k))} · ${pct(q[6],q[7])}</text><rect x="${p.x+16}" y="${p.y+38}" width="${g.NW-32}" height="3" rx="1.5" fill="#e4e9e6"/><rect x="${p.x+16}" y="${p.y+38}" width="${((g.NW-32)*share(k)).toFixed(1)}" height="3" rx="1.5" fill="${col}"/>${fl.length?`<circle cx="${p.x+g.NW-12}" cy="${p.y+12}" r="4.5" fill="#9a3412"/>`:''}</g>`;
  };
  const svg=`<div class="atlas-scroll"><svg class="atlas-map" viewBox="0 0 ${g.W} ${g.H}" width="100%" role="group" aria-label="${e('Map of all '+links.length+' documented relationships grouped by department. Selected: '+r[1])}"><defs>${Object.keys(tone).map(s=>`<marker id="atlas-m-${s}" viewBox="0 0 8 8" markerWidth="8" markerHeight="8" refX="7.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8z" fill="${tone[s]}"/></marker>`).join('')}</defs><g class="atlas-bg" aria-hidden="true">${lanes}${arrows}</g>${ids.slice().sort((a,b)=>band(a)-band(b)||g.pos[a].col-g.pos[b].col||g.pos[a].row-g.pos[b].row).map(node).join('')}</svg></div>`;
- const legend=`<div class="atlas-legend"><span><i class="up"></i>Leads into ${e(r[1])}</span><span><i class="down"></i>Leads on from ${e(r[1])}</span><span><i></i>Other relationship</span><span><b></b>On Discovery Radar</span><span><b class="alone"></b>Not linked</span></div>`;
+ const legend=`<div class="atlas-legend"><span><i class="up"></i>Leads into ${e(r[1])}</span><span><i class="down"></i>Leads on from ${e(r[1])}</span><span><i></i>Other relationship</span><span><b></b>Flagged in Priorities</span><span><b class="alone"></b>Not linked</span></div>`;
  const ledger=`<details class="atlas-ledger"><summary>All ${links.length} relationships and their records</summary><div class="atlas-ledger-list">${links.map(([a,b,t,f],n)=>list(e(t),e(rows[a][1]+' → '+rows[b][1]+' · '+facts[f][1]),'proof-'+f,n+1)).join('')}</div></details>`;
  const rec=f=>{const x=facts[f];return `<details class="atlas-record"><summary>Record: ${e(x[1])} · ${e(x[2])}</summary><blockquote>${e(x[3])}</blockquote><p class="atlas-meta">Kept in ${e(rows[x[0]][1])} · ${e(rows[x[0]][0])}</p><div class="actions">${btn('Open evidence','proof-'+f,'cite')}${atlasCasesFor(f).map(j=>btn(e('Investigation: '+cases[j][1]),'case-'+j,'cite')).join('')}</div></details>`};
  const edgeBtn=x=>btn(`<span class="visually-hidden">Evidence: </span>${e(x.t)}`,'proof-'+x.e,'atlas-label');
@@ -39136,14 +39291,13 @@ function atlas(i=3,impact=false){
  const chip=k=>k===i?`<strong class="atlas-chip is-here">${dot(k)}${e(rows[k][1])}</strong>`:btn(dot(k)+e(rows[k][1]),'atlas-'+k,'atlas-chip');
  const chain=p=>'<li class="atlas-chain">'+p.nodes.map((k,j)=>(j?`<span class="atlas-step">${edgeBtn(g.edges[p.hops[j-1]])}<span aria-hidden="true">→</span></span>`:'')+chip(k)).join('')+'</li>';
  const ups=atlasPaths(i,'up').filter(p=>p.hops.length>1),downs=atlasPaths(i,'down').filter(p=>p.hops.length>1);
- const chains=linked?`<div class="atlas-chains-wrap"><h3>Follow the chain</h3><p class="atlas-meta">Each arrow is its own documented relationship with its own record. A chain shows how records connect; it is not a separately recorded dependency.</p>${ups.length?`<h4>Leading into ${e(r[1])}</h4><ul class="atlas-chains">${ups.map(chain).join('')}</ul>`:''}${downs.length?`<h4>Leading on from ${e(r[1])}</h4><ul class="atlas-chains">${downs.map(chain).join('')}</ul>`:''}${ups.length||downs.length?'':'<p class="atlas-none">Each relationship here is a single step; no longer chains are documented.</p>'}</div>`:'';
+ const chains=linked?`<div class="atlas-chains-wrap"><h3>Follow the chain</h3><p class="atlas-meta">Each arrow has a supporting record. Follow the links to see which teams to check with before changing this source.</p>${ups.length?`<h4>Leading into ${e(r[1])}</h4><ul class="atlas-chains">${ups.map(chain).join('')}</ul>`:''}${downs.length?`<h4>Leading on from ${e(r[1])}</h4><ul class="atlas-chains">${downs.map(chain).join('')}</ul>`:''}${ups.length||downs.length?'':'<p class="atlas-none">Each relationship here is a single step; no longer chains are documented.</p>'}</div>`:'';
  const mine=facts.flatMap((x,k)=>x[0]===i?[k]:[]),inv=cases.flatMap((x,j)=>x[4].includes(i)?[j]:[]);
 
  const neighborhood=neighborhoodGraph(ids.map(k=>({id:k,name:rows[k][1],detail:rows[k][2]+' · '+rows[k][3]})),
   links.map(([a,b,label,proof])=>({a,b,label,proof})),i,'demo');
- const lead=linked?`${e(r[2])} · owned by ${e(r[3])}. ${atlasPlural(inc.length,'relationship')} in, ${out.length} out; connected to ${atlasPlural(new Set([...U,...D]).size,'other source')}, including indirect links. Trace data flow to isolate reads and writes.`:'No documented relationships for this source. Explore the inventory or choose another system.';
- return hero('Semantic Atlas · simulated relationships',e(r[1]),lead)+modes+archiveInvestigation(i)+
-  panel('Relationship map',`<p class="atlas-meta">The ${links.length} links include plans, policies and decisions. Select an arrow for its record or a source to recenter. Bars show storage use.</p>${legend}${svg}<p class="atlas-hint">Swipe sideways to see the whole map.</p>${ledger}${neighborhood}`,btn('Inspect '+e(r[1]),'source-'+i))+
+ return atlasDecision(i,trace)+modes+archiveInvestigation(i)+
+  panel('Relationship map',`<p class="atlas-meta">An arrow can represent a data transfer, a plan or a policy. Open it to check the record. Choose <strong>Trace data flow</strong> to see only documented reads and writes.</p>${legend}${svg}<p class="atlas-hint">Swipe sideways to see the whole map.</p>${ledger}${neighborhood}`,btn('Inspect '+e(r[1]),'source-'+i))+
   panel('Around '+e(r[1]),`<div class="atlas-ego">${side('atlas-in','Comes from',inc.map(x=>hop(x,'in')),'No documented relationship leads into this source.')}${card}${side('atlas-out','Leads to',out.map(x=>hop(x,'out')),'No documented relationship leads out of this source.')}</div>${chains}`)+
   panel('Records kept in '+e(r[1]),mine.length?'<div class="atlas-records">'+mine.map(k=>rec(k)).join('')+'</div>':'<p class="atlas-none">No sample records are kept in this source.</p>'+citations(['s'+i]))+
   panel('Investigations involving '+e(r[1]),inv.length?cards(inv):'<p class="atlas-none">No investigation involves this source yet.</p>',btn('All investigations','cases'));
@@ -40001,7 +40155,7 @@ function neighborhoodView(nodes,edges,id,kind){
  const jump=(dir,n,text)=>'<button type="button" data-atlas-jump="'+dir+'"'+(n?'':' disabled')+'>'+text+'</button>';
  const hub='<div class="rel-hub ax-hub">'+(ins.length?'<i class="ax-trunk ax-trunk-in" aria-hidden="true"></i>':'')+(outs.length?'<i class="ax-trunk ax-trunk-out" aria-hidden="true"></i>':'')+
   '<span class="av-kind">'+(demo?'Selected source':'Selected · '+type(center))+'</span><strong><bdi>'+label(center)+'</bdi></strong>'+atlasIdentity(center)+
-  '<div class="ax-jumps" role="group" aria-label="Jump to linked '+noun+'s">'+
+  (demo?'':atlasMentionSummary(ins,outs))+'<div class="ax-jumps" role="group" aria-label="Jump to linked '+noun+'s">'+
    jump('in',ins.length,'<span aria-hidden="true">←</span> <b>'+ins.length+'</b> '+(demo?'lead here':'cite this'))+
    jump('out',outs.length,'<b>'+outs.length+'</b> '+(demo?'lead on':'it names')+' <span aria-hidden="true">→</span>')+'</div>'+
   '<div class="ax-act"><button type="button" '+(demo?'data-to="source-'+key(id)+'"':'data-own="open:'+key(id)+'"')+'>'+(demo?'Inspect source':'Open file')+' ↗</button>'+
@@ -40856,7 +41010,7 @@ function addQuestion(q,idx){
  let a=idx==null?answer(q,conversations.at(-1)?.a||null):{title:cases[idx][2],text:cases[idx][3],refs:cases[idx][5],scope:cases[idx][4],topic:idx};
  conversations.push({q,a});if(conversations.length>30)conversations.shift()
 }
-function how(){return hero('How it works','Follow one finding back to its source','Northstar Systems, its people, projects and records are fictional. Figures represent a simulated estate, not a benchmark. This browser tour illustrates workflows. It does not connect to live providers or scan your files.')+panel('Try it in three steps',list('Start with a question','Which storage could we recover?','case-1',1)+list('Follow the relationship','Which services depend on order snapshots?','atlas-3',2)+list('Test the explanation','Compare the financial update with the ledger.','ask-7',3))+btn('See desktop options','download','primary')}
+function how(){return hero('How it works','Follow one finding back to its source','This tour uses a fictional company. Open the records behind each answer to see how GENOME reached it. To explore your own documents, choose My workspace.')+panel('Try it in three steps',list('Start with a question','Which storage could we recover?','case-1',1)+list('Check before a move','Could moving order history delay warehouse pick lists?','atlas-3-impact',2)+list('Test the explanation','Compare the financial update with the ledger.','ask-7',3))+btn('See desktop options','download','primary')}
 async function deviceHint(nav) {
   const UNKNOWN = Object.freeze({ os: 'unknown', arch: 'unknown' });
   if (!nav || typeof nav !== 'object') return UNKNOWN;
@@ -40952,7 +41106,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-mention-counts-137';
+  const expectedRelease = 'solutions-mention-counts-137';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -41228,7 +41382,7 @@ const records=[
  {id:'R06',source:'nas',name:'Retest procedure',file:'S17-retest.md',path:'/engineering/sentinel/tests/S17-retest.md',type:'Procedure',owner:'Maya Patel',date:'2026-09-15',revision:'r01',locator:'Lines 5–8',text:'Retest plan: TEST-S17-08\nInspect the actuator, adjust the closure profile and repeat validation.\nMaya Patel owns the retest. No new result has been recorded.'},
  {id:'R07',source:'archive',name:'Recorded safety approval',file:'S17-safety-approval.txt',path:'/approvals/sentinel/2026/S17-safety-approval.txt',type:'Approval',owner:'Eli Morgan',date:'2026-08-12',revision:'r02',locator:'Lines 5–7',text:'Approval status: Approved\nApproval valid through: 2026-09-12\nApproval valid from: 2026-08-12'},
  {id:'R08',source:'archive',name:'Earlier pressure-control specification',file:'REQ-S17-pressure-r03.md',path:'/archive/sentinel/specifications/REQ-S17-pressure-r03.md',type:'Superseded specification',owner:'Maya Patel',date:'2026-08-28',revision:'r03',locator:'Header and section 3',text:'Revision: R03\nRequirement ID: REQ-S17-08\nMaximum valve closure time: 230 ms.\nArchive role: superseded by R04.'},
- {id:'R09',source:'archive',name:'Data-use review',file:'S17-data-use.md',path:'/approvals/sentinel/data-use-review.md',type:'Purpose review',owner:'Robin Park',date:'2026-09-11',revision:'r01',locator:'Lines 10–13',text:'Approved demonstration use: synthetic test measurements and technical specification.\nExclude individual access logs and employee identifiers from the demonstration research package.'},
+ {id:'R09',source:'archive',name:'Data-use review',file:'S17-data-use.md',path:'/approvals/sentinel/data-use-review.md',type:'Purpose review',owner:'Robin Park',date:'2026-09-11',revision:'r01',locator:'Lines 10–13',text:'Approved for the demo: synthetic test measurements and technical specification.\nExclude individual access logs and employee identifiers from the demonstration research package.'},
  {id:'R10',source:'ops',name:'Pilot operations handover',file:'pilot-handover.md',path:'/operations/sentinel/pilot-handover.md',type:'Workflow',owner:'Sam Rivera',date:'2026-09-15',revision:'r05',locator:'Step 4, Lines 14–17',text:'Workflow step 4: Pilot deployment.\nPrerequisite: Release decision marked GO.\nStatus: Waiting for release authorization.\nOperations owner: Sam Rivera.'},
  {id:'R11',source:'ops',name:'Capacity planning note',file:'sentinel-capacity-plan.md',path:'/operations/sentinel/sentinel-capacity-plan.md',type:'Business measure',owner:'Robin Park',date:'2026-09-10',revision:'r02',locator:'Section 2, Lines 5–7',text:'Planning estimate: 8 pilot sites.\nProduction rollout estimate requires pilot completion.\nThis note records a planning estimate, without committed rollout capacity.'},
  {id:'R12',source:'ops',name:'Access inventory',file:'access-inventory.csv',path:'/operations/sentinel/access-inventory.csv',type:'Restricted-use inventory',owner:'Robin Park',date:'2026-09-11',revision:'r01',locator:'Review classification',text:'Collection: synthetic workforce access events.\nRecorded use decision: exclude from research package.\nIndividual identifiers are omitted from this demo.'}
@@ -41242,7 +41396,7 @@ let graphObserver=null, lastFocused=null;
 const findings=[
  {id:'hold',kind:'Release',severity:'red',title:'Pilot release is on hold',summary:'Trial 3 measured 211 ms against the 200 ms closure limit. The release decision records HOLD.',why:'The release and handover both depend on completed validation. The documented deadline is three days after the evidence snapshot.',evidence:['R04','R05','R02','R10'],ask:'hold'},
  {id:'expiry',kind:'Authority',severity:'amber',title:'Safety approval window has ended',summary:'The recorded approval expired on 12 September 2026. Renewal is pending at the 15 September snapshot.',why:'A historical approval and a current authorization have different evidence needs. The renewal request does not establish renewed approval.',evidence:['R07','R03'],ask:'approval'},
- {id:'research',kind:'AI readiness',severity:'teal',title:'A reviewed research cohort is available',summary:'The data-use review identifies the technical specification and test measurements as eligible for this demonstration.',why:'Excluded access records remain outside the reviewed research selection, supporting purpose-specific reuse.',evidence:['R09','R04','R05'],ask:'ai'}
+ {id:'research',kind:'AI readiness',severity:'teal',title:'Two files qualify for the research trial',summary:'The data-use review identifies the technical specification and test measurements as eligible for this demonstration.',why:'Excluded access records remain outside the reviewed research selection, supporting purpose-specific reuse.',evidence:['R09','R04','R05'],ask:'ai'}
 ];
 const nodes=[
  {id:'project',class:'project',kind:'Project',name:'Sentinel pilot',code:'PRJ-S17',state:'In review',tone:'amber',records:['R01']},
@@ -41251,7 +41405,7 @@ const nodes=[
  {id:'test',class:'test',kind:'Validation',name:'Trial 3 · 211 ms',code:'TEST-S17-08',state:'Fail',tone:'red',records:['R05','R06']},
  {id:'ops',class:'ops',kind:'Workflow',name:'Operations handover',code:'Step 4',state:'Waiting',tone:'gray',records:['R10']},
  {id:'release',class:'release',kind:'Decision',name:'Pilot release HOLD',code:'DEC-S17-14',state:'Blocked',tone:'red',records:['R02']},
- {id:'data',class:'data',kind:'Data use',name:'Reviewed research cohort',code:'S17 research',state:'Eligible',tone:'green',records:['R09','R04','R05','R12']}
+ {id:'data',class:'data',kind:'Data use',name:'Files approved for research',code:'S17 research',state:'Eligible',tone:'green',records:['R09','R04','R05','R12']}
 ];
 const edges=[
  {from:'project',to:'req',label:'requires',evidence:'R01'},
@@ -41265,10 +41419,10 @@ const edges=[
 ];
 const answers={
  hold:{question:'Why is the Sentinel release on hold?',title:'One failed test and an outstanding approval block release.',summary:'The decision register records HOLD on 15 September. A passing pressure-control retest and renewed approval are required before a GO decision. The evidence does not establish a new release date.',steps:[['Validation failed','Trial 3 exceeded the recorded 200 ms limit by 11 ms (5.5%).',['R04','R05']],['Approval requires review','The existing approval expired 12 September. The renewal request is pending.',['R07','R03']],['Operations is gated by release','The existing handover requires a GO decision. The register still records HOLD.',['R02','R10']]],refs:['R04','R05','R07','R03','R02','R10'],next:'project'},
- approval:{question:'Can we use the recorded approval for current operations?',title:'The recorded approval window ended on 12 September.',summary:'On the snapshot date of 15 September 2026, the approval is historical. A renewal has been requested and its status is pending. Current authorization needs a renewed decision.',steps:[['Recorded period','The source states approval from 12 August through 12 September 2026.',['R07']],['Renewal status','The project record states pending renewal, with Eli Morgan assigned.',['R03']],['Release relevance','The charter requires approved safety review before release.',['R01']]],refs:['R07','R03','R01'],next:'radar'},
- measurement:{question:'What evidence supports the 211 ms result?',title:'The test dataset records the failed measurement in row 4.',summary:'The current requirement (record R04) specifies 200 ms and the test dataset (record R05) records 211 ms. The archived earlier specification (record R08, revision r03) states a superseded limit of 230 ms.',steps:[['Current stated requirement','R04 specifies a maximum closure time of 200 ms.',['R04']],['Reported result','TEST-S17-08, Trial 3 records 211 ms and FAIL.',['R05']],['Earlier revision','The earlier specification (record R08, revision r03) states 230 ms and identifies revision r04 as its successor.',['R08']]],refs:['R04','R05','R08'],next:'atlas'},
- ai:{question:'Which data can be included in the reviewed AI research cohort?',title:'Two technical records meet the recorded demonstration-use decision.',summary:'The reviewed demonstration cohort contains the technical specification and test measurements. The access inventory remains excluded under the recorded data-use decision.',steps:[['Technical specification','R04 documents the requirement and its limit.',['R04']],['Test measurements','The synthetic test dataset supplies the recorded trial measurements.',['R05']],['Purpose boundary','The data-use review explicitly excludes workforce access records and identifiers.',['R09','R12']]],refs:['R09','R04','R05','R12'],next:'ai'},
- owners:{question:'Who owns the next steps?',title:'Four recorded roles explain the handover path.',summary:'The charter identifies Nora Chen as accountable project owner. Maya Patel owns retest, Eli Morgan handles approval renewal, and Sam Rivera owns the dependent operations handover.',steps:[['Engineering','Retest owner: Maya Patel.',['R06']],['Safety review','Renewal owner: Eli Morgan.',['R03']],['Release and operations','Accountable owner Nora Chen and operations owner Sam Rivera.',['R01','R10']]],refs:['R06','R03','R01','R10'],next:'project'}
+ approval:{question:'Can we use the recorded approval for current operations?',title:'The safety approval expired on 12 September.',summary:'As of 15 September 2026, the team had requested renewal and was waiting for a decision. The expired approval no longer covers the work.',steps:[['Recorded period','The source states approval from 12 August through 12 September 2026.',['R07']],['Renewal status','The project record states pending renewal, with Eli Morgan assigned.',['R03']],['Release relevance','The charter requires approved safety review before release.',['R01']]],refs:['R07','R03','R01'],next:'radar'},
+ measurement:{question:'What evidence supports the 211 ms result?',title:'Row 4 of the test file shows the failed measurement.',summary:'The current requirement (record R04) specifies 200 ms and the test dataset (record R05) records 211 ms. The archived earlier specification (record R08, revision r03) states a superseded limit of 230 ms.',steps:[['Current stated requirement','R04 specifies a maximum closure time of 200 ms.',['R04']],['Reported result','TEST-S17-08, Trial 3 records 211 ms and FAIL.',['R05']],['Earlier revision','The earlier specification (record R08, revision r03) states 230 ms and identifies revision r04 as its successor.',['R08']]],refs:['R04','R05','R08'],next:'atlas'},
+ ai:{question:'Which files can the research team use for its AI test?',title:'The review allows two files for this demo.',summary:'The team may use the technical specification and test measurements. The review excludes the access list.',steps:[['Technical specification','R04 documents the requirement and its limit.',['R04']],['Test measurements','The sample test file lists the three measurements.',['R05']],['Purpose boundary','The data-use review explicitly excludes workforce access records and identifiers.',['R09','R12']]],refs:['R09','R04','R05','R12'],next:'ai'},
+ owners:{question:'Who owns the next steps?',title:'Four people are responsible for the next steps.',summary:'The charter identifies Nora Chen as accountable project owner. Maya Patel owns retest, Eli Morgan handles approval renewal, and Sam Rivera owns the dependent operations handover.',steps:[['Engineering','Retest owner: Maya Patel.',['R06']],['Safety review','Renewal owner: Eli Morgan.',['R03']],['Release and operations','Accountable owner Nora Chen and operations owner Sam Rivera.',['R01','R10']]],refs:['R06','R03','R01','R10'],next:'project'}
 };
 const pill=(label,tone='teal')=>'<span class="status-pill '+esc(tone)+'">'+esc(label)+'</span>';
 const cite=(id,label)=>'<button class="cite" data-evidence="'+esc(id)+'">'+esc(label||id)+'</button>';
@@ -41409,24 +41563,24 @@ function projectSteps(){
 }
 function home(){
   return '<section class="sn-hero"><div><div class="eyebrow">ENGINEERING · PRESSURE CONTROL</div><h2>What’s holding up the pilot?</h2><p>Trial 3 took 11 ms too long and the safety approval expired on 12 September. The team needs a passing retest and renewed approval before release.</p><div class="sn-actions">'+askButton('Investigate release hold →','hold','dark-cta')+button('Open project brief','project','sn-ghost')+'</div></div><div class="hero-side"><small>VALVE CLOSURE · TRIAL 3</small><div class="hero-compare"><div><strong>211 ms</strong><small>Reported result</small></div><div><strong>200 ms</strong><small>Recorded limit</small></div></div><p>11 ms above the acceptance limit. Result recorded as FAIL.</p><div class="sn-actions">'+cite('R05','Test record')+cite('R04','Requirement')+'</div></div></section>'+
-  '<div class="sn-stats">'+metric('Connected source types','4','Synthetic source records')+metric('Recorded files','12','Selected demonstration cohort')+metric('Recorded relationships','8','Evidence-linked graph')+metric('Review priorities','3','2 release prerequisites',true)+'</div>'+
-  '<div class="sn-grid2"><section class="sn-box">'+sectionHead('What needs attention','Findings surfaced from the recorded evidence.',button('View priorities','radar','sn-ghost'))+'<div class="sn-list">'+findings.map(findingRow).join('')+'</div></section><section class="sn-box">'+sectionHead('Project release path','Follow the recorded prerequisites.')+projectSteps()+'</section></div>'+
+  '<div class="sn-stats">'+metric('Connected source types','4','Fictional systems')+metric('Recorded files','12','Files in this example')+metric('Recorded relationships','8','Links between records')+metric('Review priorities','3','2 issues block release',true)+'</div>'+
+  '<div class="sn-grid2"><section class="sn-box">'+sectionHead('What needs attention','Open a finding to see the records behind it.',button('View priorities','radar','sn-ghost'))+'<div class="sn-list">'+findings.map(findingRow).join('')+'</div></section><section class="sn-box">'+sectionHead('Project release path','Follow the recorded prerequisites.')+projectSteps()+'</section></div>'+
   '<section class="sn-box">'+sectionHead('Sources in this assessment','Open a source to inspect its sample records.',button('Explore source records','data','sn-ghost'))+'<div class="sources-mini">'+sources.map(s=>'<button class="mini-source" data-source="'+s.id+'" style="text-align:left;cursor:pointer"><span class="source-icon">'+s.abbr+'</span><strong>'+esc(s.name)+'</strong><small>'+s.count+' files · '+esc(s.kind)+'</small></button>').join('')+'</div></section>';
 }
 function renderAnswer(entry){
   const ans=answers[entry.id];
-  return '<div class="sn-message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="sn-message answer"><div class="eyebrow">GENOME · PRECOMPUTED RESPONSE</div><h2>'+esc(ans.title)+'</h2><p>'+esc(ans.summary)+'</p><div>'+ans.steps.map((step,i)=>'<div class="answer-step"><div class="list-mark" aria-hidden="true">'+(i+1)+'</div><div class="sn-grow"><strong>'+esc(step[0])+'</strong><p>'+esc(step[1])+'</p>'+evidenceList(step[2])+'</div></div>').join('')+'</div><div class="sn-actions">'+button('Continue investigation →',ans.next,'sn-secondary')+'</div></div>';
+  return '<div class="sn-message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="sn-message answer"><div class="eyebrow">GENOME · PREPARED DEMO ANSWER</div><h2>'+esc(ans.title)+'</h2><p>'+esc(ans.summary)+'</p><div>'+ans.steps.map((step,i)=>'<div class="answer-step"><div class="list-mark" aria-hidden="true">'+(i+1)+'</div><div class="sn-grow"><strong>'+esc(step[0])+'</strong><p>'+esc(step[1])+'</p>'+evidenceList(step[2])+'</div></div>').join('')+'</div><div class="sn-actions">'+button('Continue investigation →',ans.next,'sn-secondary')+'</div></div>';
 }
 function ask(){
   const latest=lastAsked&&answers[lastAsked];
-  return pageHead('Ask GENOME','Explore the recorded synthetic evidence through guided questions.')+
-  '<div class="ask-space"><div><form class="sn-ask-form" id="ask-form"><input id="ask-input" name="question" placeholder="Ask about the Sentinel release…" aria-label="Question about the demo" maxlength="300" autocomplete="off"><button class="sn-primary" type="submit">Ask →</button></form><div class="muted-note">The demo matches your question to five precomputed response paths. Each result links to the exact synthetic record.</div><div id="ask-messages">'+(askHistory.length?askHistory.map(entry=>entry.id?renderAnswer(entry):'<div class="sn-message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="sn-message answer"><h2>Choose an available demo question</h2><p>The five prepared questions cover release, approval, measurement, AI use and owners.</p></div>').join(''):'<section class="sn-box" style="margin-top:14px"><h2>Start with a question</h2><p class="sn-sub">Ask about a recorded issue or select a guided question.</p><div class="prompt-list">'+Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'sn-prompt')).join('')+'</div></section>')+'</div></div><div><section class="sn-box"><h2>'+ (latest?'Answer evidence':'Explore questions')+'</h2><p class="sn-sub">'+(latest?'Original records supporting the selected response.':'Suggested questions available in this offline demo.')+'</p><div class="question-evidence">'+(latest?latest.refs.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.revision)+' · '+esc(r.locator)+'</small></button>'}).join(''):Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'sn-prompt')).join(''))+'</div></section></div></div>';
+  return pageHead('Ask GENOME','Choose a question to see how the sample records support the answer.')+
+  '<div class="ask-space"><div><form class="sn-ask-form" id="ask-form"><input id="ask-input" name="question" placeholder="Ask about the Sentinel release…" aria-label="Question about the demo" maxlength="300" autocomplete="off"><button class="sn-primary" type="submit">Ask →</button></form><div class="muted-note">This demo has five prepared answers. Ask about a topic below to see the answer and its sample records.</div><div id="ask-messages">'+(askHistory.length?askHistory.map(entry=>entry.id?renderAnswer(entry):'<div class="sn-message user"><strong>You</strong><p>'+esc(entry.question)+'</p></div><div class="sn-message answer"><h2>Choose an available demo question</h2><p>The five prepared questions cover release, approval, measurement, AI use and owners.</p></div>').join(''):'<section class="sn-box" style="margin-top:14px"><h2>Start with a question</h2><p class="sn-sub">Ask about a recorded issue or select a guided question.</p><div class="prompt-list">'+Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'sn-prompt')).join('')+'</div></section>')+'</div></div><div><section class="sn-box"><h2>'+ (latest?'Answer evidence':'Explore questions')+'</h2><p class="sn-sub">'+(latest?'Original records supporting the selected response.':'Suggested questions available in this offline demo.')+'</p><div class="question-evidence">'+(latest?latest.refs.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.revision)+' · '+esc(r.locator)+'</small></button>'}).join(''):Object.entries(answers).map(([id,ans])=>askButton(ans.question,id,'sn-prompt')).join(''))+'</div></section></div></div>';
 }
 function atlas(){
   const selected=nodes.find(n=>n.id===selectedNode);
   const related=edges.filter(e=>e.from===selectedNode||e.to===selectedNode);
-  return pageHead('Data Atlas','Navigate documented relationships across projects, validation, authority and data use.',button('View project brief','project','sn-secondary'))+
-  '<div class="graph-layout"><section class="sn-box">'+sectionHead('Sentinel · recorded relationships',nodes.length+' objects · '+edges.length+' relationships')+'<div class="network" id="network"><canvas id="relationship-canvas" aria-hidden="true"></canvas><div class="nodes">'+nodes.map(n=>'<button class="sn-node '+n.class+(n.id===selectedNode?' selected':'')+'" data-node="'+n.id+'" id="node-'+n.id+'" aria-pressed="'+(n.id===selectedNode)+'"><span class="node-type">'+esc(n.kind)+'</span><strong>'+esc(n.name)+'</strong><small>'+esc(n.code)+'</small><div style="margin-top:8px">'+pill(n.state,n.tone)+'</div></button>').join('')+'</div></div><div class="network-key"><span><i class="line-key"></i>Recorded relationship</span><span><i class="line-key alert"></i>Release constraint</span><span>Select an object to inspect evidence.</span></div></section><div class="sn-box selected-details"><div class="eyebrow">'+esc(selected.kind)+'</div><h2 class="record-title">'+esc(selected.name)+'</h2>'+pill(selected.state,selected.tone)+'<div class="question-evidence">'+selected.records.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.locator)+'</small></button>'}).join('')+'</div><h3 style="margin-top:20px">Related objects</h3><ul class="relationship-list">'+related.map(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to),other=e.from===selectedNode?b:a;return '<li><b>'+esc(a.name)+'</b>'+esc(e.label)+' <strong>'+esc(b.name)+'</strong><br><button class="text-action" data-node="'+other.id+'">Explore '+esc(other.kind.toLowerCase())+'</button> '+cite(e.evidence)+'</li>'}).join('')+'</ul></div></div>';
+  return pageHead('Data Atlas','Follow the failed test and expired approval to the release decision. Select a step to see the evidence and what must happen before operations can take over.',button('View project brief','project','sn-secondary'))+
+  '<div class="graph-layout"><section class="sn-box">'+sectionHead('Sentinel · recorded relationships',nodes.length+' objects · '+edges.length+' relationships')+'<div class="network" id="network"><canvas id="relationship-canvas" aria-hidden="true"></canvas><div class="nodes">'+nodes.map(n=>'<button class="sn-node '+n.class+(n.id===selectedNode?' selected':'')+'" data-node="'+n.id+'" id="node-'+n.id+'" aria-pressed="'+(n.id===selectedNode)+'"><span class="node-type">'+esc(n.kind)+'</span><strong>'+esc(n.name)+'</strong><small>'+esc(n.code)+'</small><div style="margin-top:8px">'+pill(n.state,n.tone)+'</div></button>').join('')+'</div></div><div class="network-key"><span><i class="line-key"></i>Recorded relationship</span><span><i class="line-key alert"></i>Release constraint</span><span>Choose a step to see its source.</span></div></section><div class="sn-box selected-details"><div class="eyebrow">'+esc(selected.kind)+'</div><h2 class="record-title">'+esc(selected.name)+'</h2>'+pill(selected.state,selected.tone)+'<div class="question-evidence">'+selected.records.map(id=>{const r=byId(id);return '<button data-evidence="'+id+'">'+esc(r.name)+'<small>'+esc(r.locator)+'</small></button>'}).join('')+'</div><h3 style="margin-top:20px">Related objects</h3><ul class="relationship-list">'+related.map(e=>{const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to),other=e.from===selectedNode?b:a;return '<li><b>'+esc(a.name)+'</b>'+esc(e.label)+' <strong>'+esc(b.name)+'</strong><br><button class="text-action" data-node="'+other.id+'">Explore '+esc(other.kind.toLowerCase())+'</button> '+cite(e.evidence)+'</li>'}).join('')+'</ul></div></div>';
 }
 function drawGraph(){
  if(!root||currentView!=='atlas')return;
@@ -41443,35 +41597,35 @@ function drawGraph(){
  }
 }
 function radar(){
- return pageHead('Priorities','Three consequential signals from the recorded Sentinel evidence.')+
+ return pageHead('Priorities','Two issues block the release. A separate review identifies files for an AI test.')+
   '<div class="filter-row" aria-label="Filter findings">'+['all','Release','Authority','AI readiness'].map(category=>'<button class="sn-chip" data-radar-filter="'+esc(category)+'" aria-pressed="'+(radarFilter===category)+'">'+esc(category==='all'?'All findings':category)+'</button>').join('')+'</div>'+
   '<div class="finding-grid">'+findings.filter(f=>radarFilter==='all'||f.kind===radarFilter).map(f=>'<article class="sn-box finding-card '+(f.severity==='red'?'severe':f.severity==='amber'?'caution':'')+'">'+pill(f.kind,f.severity)+'<h2>'+esc(f.title)+'</h2><p>'+esc(f.summary)+'</p><div class="why"><strong>Why this matters</strong><br>'+esc(f.why)+'</div><div class="eyebrow">Recorded evidence</div>'+evidenceList(f.evidence)+'<div class="sn-actions" style="margin-top:15px">'+askButton('Investigate →',f.ask)+button('Open records','data','sn-secondary')+'</div></article>').join('')+'</div>';
 }
 function project(){
  const timeline=[['02 Sep 2026','Project charter recorded','Pilot planned for 18 September with defined release prerequisites.','R01'],['03 Sep 2026','R04 requirement recorded','Maximum valve closure time is 200 ms.','R04'],['12 Sep 2026','Recorded approval window ends','Historical authority ends on this date.','R07'],['13 Sep 2026','Trial 3 fails validation','Reported closure time of 211 ms exceeds the limit.','R05'],['14 Sep 2026','Renewal requested','Safety review is pending.','R03'],['15 Sep 2026','Release register records HOLD','Retest and renewed approval required.','R02'],['18 Sep 2026','Original pilot deadline','Recorded planning date remains visible. Latest decision is HOLD.','R01']];
  return pageHead('Project brief','PRJ-S17 · Reconstructed from the supporting project records.',button('Explore relationships','atlas','sn-secondary'))+
-  '<section class="sn-hero"><div><div class="eyebrow">PILOT RELEASE · SEPTEMBER 2026</div>'+pill('Hold recorded','red')+'<h2>Two gates need resolution.</h2><p>Validation exceeds the maximum closure time and the safety approval window has ended. The operations handover remains gated by the release decision.</p><div class="sn-actions">'+askButton('Ask who owns the next steps','owners','dark-cta')+cite('R02','Recorded decision')+'</div></div><div class="hero-side"><small>ORIGINAL PILOT DEADLINE</small><strong>18 Sep</strong><p>Planning estimate: 8 pilot sites. A production rollout estimate requires pilot completion.</p>'+cite('R11','Planning evidence')+'</div></section>'+
+  '<section class="sn-hero"><div><div class="eyebrow">PILOT RELEASE · SEPTEMBER 2026</div>'+pill('Hold recorded','red')+'<h2>Two issues block the release.</h2><p>The valve took too long to close and the safety approval expired. The operations handover remains gated by the release decision.</p><div class="sn-actions">'+askButton('Ask who owns the next steps','owners','dark-cta')+cite('R02','Recorded decision')+'</div></div><div class="hero-side"><small>ORIGINAL PILOT DEADLINE</small><strong>18 Sep</strong><p>Planning estimate: 8 pilot sites. A production rollout estimate requires pilot completion.</p>'+cite('R11','Planning evidence')+'</div></section>'+
   '<div class="sn-grid2"><section class="sn-box">'+sectionHead('Recorded validation','TEST-S17-08 · Closure time, milliseconds')+'<div class="sn-chart" role="img" aria-label="Trial 1, 186 milliseconds pass. Trial 2, 194 milliseconds pass. Trial 3, 211 milliseconds, fail. Limit 200 milliseconds.">'+byId('R05').rows.map((row,i)=>{let value=parseInt(row[1]);return '<div class="bar-row"><span>Trial '+row[0]+'</span><div class="bar-track"><span class="sn-bar '+(i===2?'bad':'')+'" style="width:'+value/250*100+'%"></span></div><span class="sn-number">'+row[1]+'</span></div>'}).join('')+'<div class="chart-caption">Dashed line = 200 ms acceptance limit</div></div><div class="sn-actions">'+cite('R05','Open test result')+cite('R04','Open current specification')+cite('R08','Earlier revision')+'</div><div class="muted-note" style="margin-top:12px">The 230 ms limit in archived record R08 (revision r03) is superseded by record R04 (revision r04).</div></section><section class="sn-box">'+sectionHead('Release prerequisites','Current status from the demonstration snapshot.')+projectSteps()+'</section></div>'+
-  '<section class="sn-box">'+sectionHead('Recorded history','Events and dates used in this reconstruction.')+'<div class="sn-timeline">'+timeline.map(event=>'<div class="timeline-item"><span class="sn-date">'+event[0]+'</span><h3>'+esc(event[1])+'</h3><p>'+esc(event[2])+'</p>'+cite(event[3],'Open source')+'</div>').join('')+'</div></section>';
+  '<section class="sn-box">'+sectionHead('Recorded history','See what happened and when.')+'<div class="sn-timeline">'+timeline.map(event=>'<div class="timeline-item"><span class="sn-date">'+event[0]+'</span><h3>'+esc(event[1])+'</h3><p>'+esc(event[2])+'</p>'+cite(event[3],'Open source')+'</div>').join('')+'</div></section>';
 }
 function dataTable(){
  const q=dataQuery.trim().toLowerCase();
  const selected=records.filter(r=>(currentSource==='all'||r.source===currentSource)&&(!q||[r.name,r.file,r.path,r.owner,r.type,sourceOf(r).name].some(x=>x.toLowerCase().includes(q))));
- return '<div class="sn-sub" style="margin:0 0 10px">'+selected.length+' of '+records.length+' synthetic records</div><div class="table-wrap"><table><thead><tr><th scope="col">File / record</th><th scope="col">Source</th><th scope="col">Owner</th><th scope="col">Revision</th><th scope="col">Evidence</th></tr></thead><tbody>'+selected.map(r=>'<tr><td><div class="table-file"><span class="source-icon">'+esc(r.file.split('.').at(-1).toUpperCase())+'</span><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.path)+'</small></div></div></td><td>'+esc(sourceOf(r).name)+'<small>'+esc(r.type)+'</small></td><td>'+esc(r.owner)+'</td><td>'+esc(r.revision)+'<small>'+esc(r.date)+'</small></td><td>'+cite(r.id,'Open record →')+'</td></tr>').join('')+(selected.length?'':'<tr><td colspan="5" class="sn-empty">No matching sample records. Try another source or search.</td></tr>')+'</tbody></table></div>';
+ return '<div class="sn-sub" style="margin:0 0 10px">'+selected.length+' of '+records.length+' sample records</div><div class="table-wrap"><table><thead><tr><th scope="col">File / record</th><th scope="col">Source</th><th scope="col">Owner</th><th scope="col">Revision</th><th scope="col">Evidence</th></tr></thead><tbody>'+selected.map(r=>'<tr><td><div class="table-file"><span class="source-icon">'+esc(r.file.split('.').at(-1).toUpperCase())+'</span><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.path)+'</small></div></div></td><td>'+esc(sourceOf(r).name)+'<small>'+esc(r.type)+'</small></td><td>'+esc(r.owner)+'</td><td>'+esc(r.revision)+'<small>'+esc(r.date)+'</small></td><td>'+cite(r.id,'Open record →')+'</td></tr>').join('')+(selected.length?'':'<tr><td colspan="5" class="sn-empty">No matching sample records. Try another source or search.</td></tr>')+'</tbody></table></div>';
 }
 function data(){
- return pageHead('Records and sources','Inspect the synthetic records that support the demo findings.')+
+ return pageHead('Records and sources','Open the sample files behind each finding.')+
  '<div class="source-grid">'+sources.map(s=>'<button class="source-card" data-source-filter="'+s.id+'" aria-pressed="'+(currentSource===s.id)+'"><span class="source-icon">'+s.abbr+'</span><strong>'+esc(s.name)+'</strong><small>'+esc(s.kind)+' · '+s.count+' records</small></button>').join('')+'</div>'+
- '<section class="sn-box"><div class="sn-section-head"><div><h2>Recorded inventory</h2><p class="sn-sub">Select individual records to open their exact saved locations.</p></div></div><div class="filter-row"><label for="source-select" class="sn-sub" style="margin:0">Source</label><select id="source-select" class="sn-input-control"><option value="all"'+(currentSource==='all'?' selected':'')+'>All sources</option>'+sources.map(s=>'<option value="'+s.id+'"'+(currentSource===s.id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><input id="data-search" class="sn-input-control sn-search" type="search" aria-label="Search synthetic records" placeholder="Search file, owner or type" value="'+esc(dataQuery)+'"></div><div id="data-table">'+dataTable()+'</div></section>';
+ '<section class="sn-box"><div class="sn-section-head"><div><h2>Recorded inventory</h2><p class="sn-sub">Choose a record to see where the information came from.</p></div></div><div class="filter-row"><label for="source-select" class="sn-sub" style="margin:0">Source</label><select id="source-select" class="sn-input-control"><option value="all"'+(currentSource==='all'?' selected':'')+'>All sources</option>'+sources.map(s=>'<option value="'+s.id+'"'+(currentSource===s.id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><input id="data-search" class="sn-input-control sn-search" type="search" aria-label="Search synthetic records" placeholder="Search file, owner or type" value="'+esc(dataQuery)+'"></div><div id="data-table">'+dataTable()+'</div></section>';
 }
 function aiRows(){
- const cohort=[['R04','Technical specification','Eligible under reviewed demonstration use',true],['R05','Test measurements','Eligible under reviewed demonstration use',true],['R08','Earlier specification','Superseded revision',false],['R12','Access inventory','Excluded by recorded purpose review',false]];
+ const cohort=[['R04','Technical specification','Approved for this demo',true],['R05','Test measurements','Approved for this demo',true],['R08','Earlier specification','Replaced by a newer version',false],['R12','Access inventory','Excluded by the data-use review',false]];
  return '<div class="ai-rows">'+cohort.map(([id,title,desc,enabled])=>'<label class="ai-row"><input type="checkbox" data-ai="'+id+'" '+(aiSelected.has(id)?'checked ':'')+(!enabled?'disabled':'')+'><div class="sn-grow"><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small></div>'+pill(enabled?'Eligible':'Withheld',enabled?'green':'amber')+'</label><div style="margin:-4px 0 1px 27px">'+cite(id,'Open '+id)+'</div>').join('')+'</div>';
 }
 function ai(){
- return pageHead('AI readiness','Check the recorded purpose and choose a bounded research cohort.')+
- '<div class="sn-stats">'+metric('Eligible records','2','Reviewed demonstration use')+metric('Withheld records','2','Authority or purpose boundary')+metric('Source types','2','Technical data and review')+metric('Selected records',String(aiSelected.size),'Local demo package')+'</div>'+
- '<div class="sn-grid2"><section class="sn-box">'+sectionHead('Reviewed data cohort','Technical specification and measurements are eligible in the sample.')+aiRows()+'<div class="panel-total"><strong>'+aiSelected.size+'</strong><div><b>Records selected for the demo package</b><small>Manifest contains synthetic metadata and citations.</small></div></div><div class="sn-actions"><button class="sn-primary" data-action="download" '+(aiSelected.size?'':'disabled')+'>Download demo research package</button>'+askButton('Ask about this cohort','ai')+'</div></section><section class="sn-box">'+sectionHead('Purpose and lineage','Follow the recorded decision behind eligibility.')+'<div class="sn-list"><div class="list-row"><span class="list-mark">✓</span><div class="sn-grow"><strong>Approved demonstration use</strong><p>Technical specification and synthetic test measurements.</p>'+cite('R09','Data-use review')+'</div></div><div class="list-row"><span class="list-mark amber">!</span><div class="sn-grow"><strong>Excluded workforce access inventory</strong><p>Record R12 carries an exclusion for this research use.</p>'+cite('R12','Recorded exclusion')+'</div></div><div class="list-row"><span class="list-mark">◇</span><div class="sn-grow"><strong>Trace any selected record</strong><p>Exact source, path, revision and location accompany each sample entry.</p>'+cite('R04')+' '+cite('R05')+'</div></div></div><div class="muted-note">This demo records a reviewed purpose. Model training and production readiness require further checks in a deployed environment.</div></section></div>';
+ return pageHead('AI readiness','Choose which approved files to include in the sample AI test.')+
+ '<div class="sn-stats">'+metric('Eligible records','2','Reviewed demonstration use')+metric('Withheld records','2','Outdated or excluded by policy')+metric('Source types','2','Technical data and review')+metric('Selected records',String(aiSelected.size),'Local demo package')+'</div>'+
+ '<div class="sn-grid2"><section class="sn-box">'+sectionHead('Files reviewed for this test','The team can use the specification and test measurements for this example.')+aiRows()+'<div class="panel-total"><strong>'+aiSelected.size+'</strong><div><b>Records selected for the demo package</b><small>The download lists the sample files and their sources.</small></div></div><div class="sn-actions"><button class="sn-primary" data-action="download" '+(aiSelected.size?'':'disabled')+'>Download demo research package</button>'+askButton('Why these files?','ai')+'</div></section><section class="sn-box">'+sectionHead('Why these files qualify','Check who approved this use and which files they excluded.')+'<div class="sn-list"><div class="list-row"><span class="list-mark">✓</span><div class="sn-grow"><strong>Approved for the demo</strong><p>The specification and sample test results.</p>'+cite('R09','Data-use review')+'</div></div><div class="list-row"><span class="list-mark amber">!</span><div class="sn-grow"><strong>Excluded workforce access inventory</strong><p>Record R12 carries an exclusion for this research use.</p>'+cite('R12','Recorded exclusion')+'</div></div><div class="list-row"><span class="list-mark">◇</span><div class="sn-grow"><strong>Trace any selected record</strong><p>Exact source, path, revision and location accompany each sample entry.</p>'+cite('R04')+' '+cite('R05')+'</div></div></div><div class="muted-note">This demo records a reviewed purpose. Model training and production readiness require further checks in a deployed environment.</div></section></div>';
 }
 const renderers={home,ask,atlas,radar,project,data,ai};
 function submitAsk(id,question){
@@ -41494,13 +41648,13 @@ function openEvidence(id){
  const r=byId(id);if(!r)return;
  const reference='demo:'+r.id+':'+r.revision+':'+r.locator.replaceAll(' ','-');
  lastFocused=document.activeElement;
- drawer.querySelector('#toast')?.classList.remove('visible');drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">Source evidence · '+r.id+'</span><button class="sn-close" data-action="close" aria-label="Close evidence">×</button></div><div><h2>'+esc(r.name)+'</h2><p>'+esc(sourceOf(r).name)+' · '+esc(r.type)+'</p></div><dl><dt>Source</dt><dd>'+esc(sourceOf(r).kind)+'</dd><dt>Original path</dt><dd>'+esc(r.path)+'</dd><dt>Owner</dt><dd>'+esc(r.owner)+'</dd><dt>Revision</dt><dd>'+esc(r.revision)+'</dd><dt>Recorded date</dt><dd>'+esc(r.date)+'</dd><dt>Location</dt><dd>'+esc(r.locator)+'</dd></dl><div><div class="eyebrow">Recorded excerpt</div><blockquote class="quoted">'+esc(r.text)+'</blockquote></div>'+(r.rows?'<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>Trial</th><th>Measured</th><th>Limit</th><th>Result</th></tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+'<div class="verified-ref"><p class="eyebrow" style="margin-bottom:5px">Exact demo reference</p><code>'+esc(reference)+'</code><p style="margin-top:7px">The reference identifies the sample revision and location shown above. This demo uses local identifiers.</p></div><div class="sn-actions"><button class="sn-primary" data-copy="'+esc(reference)+'">Copy reference</button><button class="sn-secondary" data-source="'+r.source+'">Inspect source records</button></div><div class="muted-note">Synthetic source evidence · recorded snapshot of 15 September 2026.</div>';
+ drawer.querySelector('#toast')?.classList.remove('visible');drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">Source evidence · '+r.id+'</span><button class="sn-close" data-action="close" aria-label="Close evidence">×</button></div><div><h2>'+esc(r.name)+'</h2><p>'+esc(sourceOf(r).name)+' · '+esc(r.type)+'</p></div><dl><dt>Source</dt><dd>'+esc(sourceOf(r).kind)+'</dd><dt>Original path</dt><dd>'+esc(r.path)+'</dd><dt>Owner</dt><dd>'+esc(r.owner)+'</dd><dt>Revision</dt><dd>'+esc(r.revision)+'</dd><dt>Recorded date</dt><dd>'+esc(r.date)+'</dd><dt>Location</dt><dd>'+esc(r.locator)+'</dd></dl><div><div class="eyebrow">Recorded excerpt</div><blockquote class="quoted">'+esc(r.text)+'</blockquote></div>'+(r.rows?'<div class="table-wrap"><table style="min-width:340px"><thead><tr><th>Trial</th><th>Measured</th><th>Limit</th><th>Result</th></tr></thead><tbody>'+r.rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+'<div class="verified-ref"><p class="eyebrow" style="margin-bottom:5px">Exact demo reference</p><code>'+esc(reference)+'</code><p style="margin-top:7px">The reference identifies the sample revision and location shown above. This demo uses local identifiers.</p></div><div class="sn-actions"><button class="sn-primary" data-copy="'+esc(reference)+'">Copy reference</button><button class="sn-secondary" data-source="'+r.source+'">Inspect source records</button></div><div class="muted-note">Fictional record · 15 September 2026</div>';
  if(!drawer.open)drawer.showModal();
  drawer.querySelector('.sn-close').focus();
 }
 function openAbout(){
  lastFocused=document.activeElement;
- drawer.querySelector('#toast')?.classList.remove('visible');drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">About demo</span><button class="sn-close" data-action="close" aria-label="Close demo information">×</button></div><h2>GENOME enterprise intelligence</h2><p>Sentinel is a simulated engineering investigation at Northstar Systems. All records in this project are fictional.</p><div class="sn-box"><h3>Included capabilities</h3><p style="margin-top:8px">Browse a curated 12-record dataset across four synthetic source types, explore documented dependencies, investigate precomputed answers, inspect exact source locations and download selected demonstration metadata.</p></div><div class="sn-box"><h3>Demo scope</h3><p style="margin-top:8px">All findings are precomputed and all data is fictional. The HTML opens directly in a browser and stores its sample data locally. Live connector access, model execution and cryptographic signing require the installed product.</p></div><button class="sn-primary" data-action="close">Return to workspace</button>';
+ drawer.querySelector('#toast')?.classList.remove('visible');drawer.scrollTop=0;drawerBody.innerHTML='<div class="drawer-head"><span class="eyebrow" style="margin:0">About demo</span><button class="sn-close" data-action="close" aria-label="Close demo information">×</button></div><h2>About Sentinel</h2><p>Sentinel is a simulated engineering investigation at Northstar Systems. All records in this project are fictional.</p><div class="sn-box"><h3>Included capabilities</h3><p style="margin-top:8px">Explore 12 fictional records across four types of storage. Follow a release decision back to its test and approval, or download a list of the sample files approved for the AI trial.</p></div><div class="sn-box"><h3>Demo scope</h3><p style="margin-top:8px">The demo uses prepared answers. You can open it offline. Use GENOME Desktop to connect to a live system, run local AI or sign an export.</p></div><button class="sn-primary" data-action="close">Return to workspace</button>';
  if(!drawer.open)drawer.showModal();
  drawer.querySelector('.sn-close').focus();
 }
@@ -41591,7 +41745,107 @@ document.addEventListener('click',e=>{
  main.querySelector('[data-demo-pin]')?.focus();
 });
 
+// Customer goals use the same routes and selection controls as the workspace.
+const solutionMenu=(()=>{
+ const toggle=document.getElementById('solutionsToggle');
+ const panel=document.getElementById('solutionMenu');
+ const groups=[
+  ['Business decisions','M3 20h18M5 16v-4m5 4V7m5 9v-6m5 6V3',[
+   ['case-7','Why did net orders fall?','See how higher returns erased sales growth and cut net orders by $15,000.'],
+   ['case-3','What’s delaying a release?','Trace a failed valve test and an expired approval to the people who can resolve them.']
+  ],[
+   ['mine-ask','Check a claim across files','Ask a question and open the passages behind the answer.'],
+   ['mine-investigations','Reconstruct a project decision','Select related files to investigate dates, decisions and dependencies.']
+  ]],
+  ['Storage costs','M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',[
+   ['case-1','Which copies could we remove?','Separate 6 TB of duplicates for review from 2 TB protected by a legal hold.'],
+   ['case-9','Where is storage growing fastest?','Find the archive that grew by 10 TB and compare growth across teams.']
+  ],[
+   ['mine-insights','Find duplicate files to review','Check possible copies before deciding what to keep. GENOME leaves the originals alone.'],
+   ['mine-analytics','Find what takes up space','Compare folder sizes and file types. Use dated inventory exports to see growth.']
+  ]],
+  ['Operational risk','M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5L12 2ZM8.5 12l2.5 2.5 5-5',[
+   ['case-4','Who has access to sensitive reports?','See how a shared link exposed 36 benefits reports and who can restrict it.'],
+   ['case-6','What could break if we move data?','Follow a nightly export to the warehouse job that needs it before dispatch.']
+  ],[
+   ['mine-compare','Check for missing files after a move','Compare two folders and investigate missing or changed files.'],
+   ['mine-atlas','Trace dependencies before a move','Follow references in your documents to see which files may need to stay together.']
+  ]],
+  ['AI opportunities','M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9ZM19 2v6m-3-3h6',[
+   ['case-2','Which records can we use for AI?','See why 8,400 support cases qualify for an internal search test and 1,600 stay out.'],
+   ['ai','Is an AI pilot worth the cost?','Compare candidate tasks, staff time and estimated costs before funding a trial.']
+  ],[
+   ['mine-pilot','Find AI tasks worth testing','Select files to compare possible uses and see what evidence is missing.'],
+   ['mine-reports','Prepare a decision summary','Select files and review the findings and limits before sharing a recommendation.']
+  ]]
+ ];
+ function body(personal,standalone){
+  const separate=!personal&&inPersonal();
+  const copy=personal?'Choose a task for your files. You can add files or select them in Explorer.':
+   'Explore fictional examples from Northstar Systems.'+(separate?' Examples open in a new tab to keep your workspace in place.':' Select a question to see the answer and its sources.');
+  const title=standalone?'h1':'h2';
+  const prefix=standalone?'goals':'solution';
+  return '<div class="gs-inner"><div class="gs-top"><div><'+title+' id="'+prefix+'Heading">What do you want to solve?</'+title+'></div>'+
+   '<div class="gs-modes" role="group" aria-label="Choose data for solutions">'+['Examples','My files'].map((name,i)=>'<button type="button" data-gs-mode="'+i+'" aria-pressed="'+(i===Number(personal))+'">'+name+'</button>').join('')+'</div>'+
+   (standalone?'':'<button type="button" class="gs-close" aria-label="Close solutions" data-gs-close><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg></button>')+
+   '</div><p class="gs-help">'+copy+'</p><div class="gs-columns">'+groups.map(([label,icon,examples,own],i)=>
+    '<section aria-labelledby="'+prefix+i+'"><h3 id="'+prefix+i+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="'+icon+'"/></svg>'+label+'</h3>'+
+    (personal?own:examples).map(([route,question,answer])=>'<a class="gs-link" href="#'+route+'"'+(separate?' target="_blank" rel="noopener"':'')+'><span><strong>'+question+'</strong><small>'+answer+'</small></span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(separate?'M5 19 19 5M7 5h12v12':'M4 12h16m-6-6 6 6-6 6')+'"/></svg></a>').join('')+'</section>').join('')+
+    '</div><div class="gs-foot"><span>'+(personal?'Your files stay in this browser tab.':'Try GENOME with a few related documents.')+'</span><a href="#'+(personal?'connections':'mine')+'">'+(personal?'Choose a data source':'Explore my files')+' <span aria-hidden="true">→</span></a></div></div>';
+ }
+ function close(){
+  if(panel.open)panel.close();
+  toggle.setAttribute('aria-expanded','false');
+ }
+ function position(){
+  if(!panel.open)return;
+  const rect=toggle.getBoundingClientRect();
+  const top=Math.max(8,Math.min(rect.bottom+12,window.innerHeight-400));
+  panel.style.top=top+'px';
+  panel.style.left=Math.max(8,Math.min(window.innerWidth-panel.offsetWidth-8,rect.left-28))+'px';
+  panel.style.maxHeight='calc(100dvh - '+(top+12)+'px)';
+ }
+ function open(){
+  if(panel.open)return close();
+  gnavSet(false);
+  const state=Personal.workspaceState();
+  panel.innerHTML=body(inPersonal()&&(state.loaded||state.busy),false);
+  toggle.setAttribute('aria-expanded','true');
+  panel.showModal();position();panel.scrollTop=0;
+  panel.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+ }
+ toggle.addEventListener('click',open);
+ toggle.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();open()}});
+ panel.addEventListener('close',()=>{if(!panel.open){toggle.setAttribute('aria-expanded','false');panel.replaceChildren()}});
+ panel.addEventListener('click',e=>{if(e.target===panel||e.target.closest('[data-gs-close]'))close()});
+ panel.addEventListener('keydown',e=>{
+  if(!['ArrowDown','ArrowUp'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey)return;
+  const links=[...panel.querySelectorAll('.gs-link')],index=links.indexOf(e.target);
+  e.preventDefault();links[index<0?(e.key==='ArrowDown'?0:links.length-1):(index+(e.key==='ArrowDown'?1:-1)+links.length)%links.length].focus();
+ });
+ window.addEventListener('resize',position);
+ document.addEventListener('click',e=>{
+  if(e.target.closest('[data-gs-open]')){open();return}
+  const box=e.target.closest('#solutionMenu,#solutionPage');
+  if(!box)return;
+  const control=e.target.closest('[data-gs-mode]');
+  if(control){
+    if(control.getAttribute('aria-pressed')==='true')return;
+    box.innerHTML=body(control.dataset.gsMode==='1',box!==panel);
+    box.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    box.scrollTop=0;position();return
+  }
+  const link=e.target.closest('a');
+  if(!link||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  close();
+  if(link.target==='_blank')return;
+  e.preventDefault();go(link.hash.slice(1));
+ });
+ return {close,page:()=>'<div id="solutionPage" class="gs">'+body(false,true)+'</div>'};
+})();
+
 function show(){
+ solutionMenu.close();
  Sentinel.unmount();
  if(dialog.open)dialog.close();
  closePalette();
@@ -41599,14 +41853,15 @@ function show(){
  if(!Number.isInteger(i)||i<0)i=undefined;
  const connections=key==='connections',downloads=key==='download';
  if(connections||downloads)key='mine';
- const start=!key||key==='start',mine=key==='mine',simple=start;
+ const start=!key||key==='start',mine=key==='mine',simple=start||key==='solutions';
  document.body.classList.toggle('simple',simple);document.body.classList.toggle('mine',mine);document.body.classList.toggle('start',start);
  document.querySelectorAll('.switcher a').forEach(a=>{if(mine?a.hash==='#mine':!simple&&a.hash==='#demo')a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  switch(key){
+ case 'solutions':content=solutionMenu.page();break;
  case '':case 'start':content=Personal.start;break;
  case 'mine':content=Personal.shell();break;
  case 'demo':content=hero('Guided demo · Simulated data','What would you like to find out?','Follow a question to the records behind it. All the people, systems and figures belong to a fictional company.',btn('View the dashboard','home')+btn('All 10 investigations','cases'))+currentDemoDashboard()+'<div class="paths">'+[[1,'Where am I wasting storage?'],[4,'Who has access to sensitive information?'],[6,'What would break if I moved this dataset?'],[7,'Why did net orders fall?']].map(([j,label])=>'<a class="path" href="#case-'+j+'"><small>'+cases[j][0]+'</small><strong>'+label+'</strong><b>Show finding →</b></a>').join('')+'</div>';break;
- case 'cases':content=hero('Ten investigations','Start with a business question','Explore the simulated estate. Every finding opens its supporting records.')+cards(cases.map((_,k)=>k));break;
+ case 'cases':content=hero('Ten investigations','Start with a business question','Choose a question about this fictional company, then open the records behind the answer.')+cards(cases.map((_,k)=>k));break;
  case 'sentinel':content=Sentinel.shell;break;
  case 'case':content=investigation(cases[i]?i:0);break;
  case 'flow':case 'folders':content=folderInvestigation(location.hash);break;
@@ -41615,7 +41870,7 @@ function show(){
  case 'atlas':content=atlas(rows[i]?i:3,/^#atlas-\d+-impact$/.test(location.hash));break;
  case 'history':content=historyView(i<=2?i:2);break;
  case 'radar':content=gnRadarPage(i);break;
- case 'ai':content=hero('GENOME · Guided example','AI adoption','Choose a business problem, review the permitted data and compare the pilot with today’s process.',btn('Review case permissions','case-2','secondary')+btn('Explore my files','mine'))+
+ case 'ai':content=hero('GENOME · Guided example','AI adoption','Choose a task, check which records the team can use and compare the estimated cost with how they work today.',btn('Review case permissions','case-2','secondary')+btn('Explore my files','mine'))+
   demoPilotView(adoptionUses,facts,esc);break;
  case 'saved':content=demoNotebook();break;
  case 'analytics':content=hero('Demo workspace · Simulated data','Analytics','Explore growth, usage and available capacity.')+currentDemoDashboard();break;
