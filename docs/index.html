@@ -10129,6 +10129,27 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rc159-sources{max-height:18rem;overflow:auto}
 html[data-theme=dark] .rc159-warn dd{color:#ffac9b}
 
+.rdm{--rdm-line:color-mix(in srgb,currentColor 18%,transparent);--rdm-warn:#b4531a;--rdm-good:#2f7a4a;display:grid;gap:.75rem;margin-block:1rem;font-size:.9rem}
+.rdm-head h3{margin:.1rem 0 0;font-size:1.05rem}
+.rdm-kicker{margin:0;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.rdm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.rdm-card{border:1px solid var(--rdm-line);border-radius:.5rem;padding:.6rem .7rem;min-width:0}
+.rdm-card h4{margin:0 0 .35rem;font-size:.95rem}
+.rdm-card h4 small{display:block;font-weight:400;opacity:.7}
+.rdm-card.is-dom{opacity:.62;border-style:dashed}
+.rdm-badge{display:inline-block;margin:0 0 .35rem;padding:.05rem .45rem;border-radius:999px;font-size:.72rem;background:var(--rdm-line)}
+.rdm-card dl{margin:0;display:grid;gap:.3rem}
+.rdm-card dl div{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--rdm-line);padding-top:.3rem}
+.rdm-card dt{opacity:.75}
+.rdm-card dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.rdm-card dd small{display:block;opacity:.7}
+.rdm-net dd{font-weight:600}
+
+.rdm-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+.rdm-card dd{overflow-wrap:anywhere}
+.rdm-acts{display:flex;gap:.5rem;flex-wrap:wrap}
+.rdm p{margin:0}
+
 /* Solutions is available before users pick a workspace. */
 #solutionsToggle{display:inline-flex;align-items:center;gap:7px;min-height:38px;font:650 14px/1.3 var(--sans);border-radius:7px;white-space:nowrap;padding:7px 10px;color:var(--ink)}
 #solutionsToggle svg,.gs svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;flex:none}
@@ -36428,13 +36449,13 @@ function routingComparisonData(cases,patterns){
   c.winner=rule===model?null:rule?'rule':'model';
   if(c.winner)s[c.winner+'Wins']++;
  }
- s.ruleCompetitive=s.rule.suggested>0&&s.rule.suggested>=s.model.suggested&&s.ruleWins>=s.modelWins&&s.rule.introduced<=s.model.introduced;
+ s.ruleCompetitive=s.rule.suggested>0&&s.ruleWins>=s.modelWins&&s.rule.introduced<=s.model.introduced;
  if(!s.rule.suggested){
   s.verdict='No usable keyword rule on these tickets';
   s.reason='Keep manual routing as the benchmark. Other rules may work better.';
  }else if(s.ruleCompetitive){
   s.verdict='Compare the simpler rule before investing';
-  s.reason='It covered at least as many tickets, matched or beat the classifier overall and introduced no more errors. Check review effort and costs.';
+  s.reason='With people handling deferred tickets, the rule matched or beat the classifier overall and introduced no more errors. Compare handling time and costs.';
  }else if(s.modelWins>s.ruleWins){
   s.verdict='The classifier matched more verified routes';
   s.reason='Inspect the extra correct decisions alongside any new errors. Compare costs before choosing an approach.';
@@ -36635,7 +36656,7 @@ function replayDecision(r,estimate){
  if(!estimate.positive)return result('Do not invest','This scenario does not return a positive first-year net value. Reconsider if your investment horizon is longer.');
  if(weak.length)
   return result('Improve the underlying data first','In at least one verified queue the model made as many mistakes as correct suggestions or more. Check those cases and retest before expanding.');
- if(r.comparison?.ruleCompetitive&&!estimate.ruleCost)return result('Insufficient evidence','The simpler rule did at least as well with comparable coverage. Enter its costs before deciding on AI.');
+ if(r.comparison?.ruleCompetitive&&!estimate.ruleCost)return result('Insufficient evidence','The rule matched or beat AI when people handled deferred tickets. Enter the rule costs to compare the workloads before choosing AI.');
  if(estimate.ruleCost&&!estimate.ruleCost.qualityWorse&&r.comparison.ruleWins>=r.comparison.modelWins&&
     r.comparison.rule.introduced<=r.introduced&&estimate.ruleCost.atLeastAsValuable)
   return result('Do not invest','The simpler rule matched or beat the model on overall accuracy and estimated first-year value with no more new errors. Test the rule under supervision first.');
@@ -36744,6 +36765,19 @@ function destinationEconomics(report,model){
    qualityWorse:report.introduced-g.avoided>report.prevented-g.lost};
  });
 }
+function routingTrade(comparison,difference,volume){
+ const gain=comparison.model.correctWithFallback-comparison.rule.correctWithFallback;
+ const fewer=gain>0?'AI':gain<0?'Keyword rule':null;
+ const higher=difference>0n?'AI':difference<0n?'Keyword rule':null;
+ let threshold=null;
+ if(fewer&&higher&&fewer!==higher){
+  // Net difference is in cents scaled by 6000 * n. Annual avoided errors scale by 12 * volume / n.
+  const magnitude=difference<0n?-difference:difference;
+  const cents=magnitude/(6000n*12n*volume*BigInt(Math.abs(gain)))+1n;
+  threshold=formatReplayGap(cents,1n);
+ }
+ return {fewer,higher,threshold,gap:Math.abs(gain),comparison};
+}
 function replayValue(r,inputs){
  const model=routingValue(r,inputs);
  if(!model)return null;
@@ -36759,6 +36793,7 @@ function replayValue(r,inputs){
  if(!cost)return null;
  // Both estimates use the same total test volume and denominator.
  const difference=model.scaledFirst-cost.scaledFirst;
+ model.trade=routingTrade(r.comparison,difference,model.limits.current.volume);
  model.ruleCost={...cost,atLeastAsValuable:difference<=0n,delta:formatReplayGap(difference,BigInt(r.n)*6000n)};
  delete model.scaledFirst;delete model.ruleCost.scaledFirst;
  return model;
@@ -38340,6 +38375,23 @@ function destinationEstimate(x,esc){
  x.destinations.map((d,i)=>'<div class="drv-line"><button type="button" data-own="rpDestination:'+i+'">'+esc(d.name)+' ↗</button><dl class="drv-grid">'+cell('Extra manual cases',String(d.extra))+cell('First-year net',d.first)+cell('Change',d.delta)+'</dl>'+
  (d.qualityWorse?'<strong>More new errors than corrections remain. Labor estimate only.</strong>':'')+(!d.remaining?'<p>All tickets now follow the original process. Fixed costs still apply.</p>':'')+'</div>').join('')+'</section>';
 }
+function routingDecisionMatrix(x,esc){
+ if(!x.trade)return '';
+ const {comparison:s,higher,fewer,threshold,gap}=x.trade;
+ const card=(label,net,correct,added)=>`<article class="rdm-card"><h4>${label}</h4><dl>
+ <div class="rdm-net"><dt>First-year net</dt><dd>${esc(net)}</dd></div>
+ <div><dt>Correct final routes</dt><dd>${correct} / ${s.n}</dd></div>
+ <div><dt>New errors</dt><dd>${added}</dd></div></dl></article>`;
+ const lens=(k,label,count)=>count?`<button type="button" class="rc159-btn" data-own="rpLens:${k}">${label} · ${count}</button>`:'';
+ const quality=fewer?fewer+' had '+gap+' fewer '+(gap===1?'error':'errors')+'.':'Both made the same number of errors.';
+ const money=higher?higher+' had the higher first-year estimate.':'Both had the same first-year estimate.';
+ const explain=threshold?`<p><strong>${esc(threshold)} per avoided error</strong> is the lowest whole-cent cost that would put ${fewer} ahead of the other automated option. This assumes equal error costs and the same error-rate gap at your volume. Validate on fresh tickets before investing.</p>`:'';
+ return `<section id="rpTrade" class="rdm" aria-label="Compare cost and quality">
+ <header class="rdm-head"><h4>AI vs keyword rule</h4><p>${quality} ${money}</p></header>
+ <div class="rdm-grid">${card('Original decisions','Baseline',s.human,'—')}${card('Keyword rule',x.ruleCost.first,s.rule.correctWithFallback,s.rule.introduced)}${card('AI',x.first,s.model.correctWithFallback,s.model.introduced)}</div>
+ <p>Deferred tickets keep their original route. Net values compare labor and costs with the original process. They exclude the cost of mistakes.</p>${explain}
+ <div class="rdm-acts">${lens('rule','Only rule correct',s.ruleWins)}${lens('model','Only AI correct',s.modelWins)}${lens('different','Different routes',s.disagree)}</div></section>`;
+}
 function replayEstimate(x, esc) {
   const row = (k, v, strong) =>
     `<div class="rpb-kv${strong ? " rpb-key" : ""}"><dt>${esc(k)}</dt><dd>${esc(String(v))}</dd></div>`;
@@ -38512,7 +38564,7 @@ if(typeof document!=='undefined')document.addEventListener('submit',event=>{
  const run=replayCurrent();if(!run||event.target!==one('rpBudget')||!event.target.reportValidity())return;
  const x=replayValue(run.result,Object.fromEntries(new FormData(event.target)));
  const out=one('rpEstimate');
- out.innerHTML=x?replayEstimate(x,h)+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
+ out.innerHTML=x?routingDecisionMatrix(x,h)+replayEstimate(x,h)+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
  replayEvaluation(run,x);
 });
 if(typeof document!=='undefined')document.addEventListener('input',event=>{
@@ -49973,7 +50025,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'review-economics-186';
+  const expectedRelease = 'routing-investment-187';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
