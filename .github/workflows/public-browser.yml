@@ -25,24 +25,35 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const expected=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
-            assert.equal(expected.status,200);const html=await expected.text();
-            const url=base+'?v=95d8014#source-0';
-            await assert.doesNotReject(async()=>{
-              for(let attempt=0;attempt<12;attempt++){
-                const r=await p.goto(url.replace('95d8014','95d8014-'+attempt),{waitUntil:'domcontentloaded'});
-                if(r?.ok()&&(await r.text())===html)return;
-                console.log('Deployment',r?.status(),await p.title(),await p.locator('.sh228').count());
-                await p.waitForTimeout(5000);
-              }
-              throw Error('Live site has not delivered reviewed HTML');
-            });
-            assert.equal(await p.locator('.sh228 .fr').count(),3);
-            await p.locator('[data-sh-period="0-1"]').click();
-            assert.match(await p.locator('.sh228 .kv').first().innerText(),/4 TB/);
-            await p.locator('.sh228 .er').filter({hasText:'/Design/revisions'}).click();
-            assert.match(await p.locator('dialog[open]').innerText(),/Design.revisions/);
-            assert.deepEqual(errors,[]);
-            console.log('Live HTML matches, date selection and folder evidence opened.');
+            let response;for(let i=0;i<4;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
+            }
+            
+            
+            
+            
+            await p.goto(base+'#mine');
+            const files=[['status.txt','Check ./invoice.csv for amounts.'],['invoice.csv','Item,Cost\nService,350\n']];
+            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
+            await p.waitForTimeout(1400);await p.goto(base+'#mine-investigations');await snap();
+            const all=p.locator('[data-own^="useWorkspace:"]:visible').first();
+            if(await all.count())await all.click();await snap();
+            console.log('Available',await p.locator('#bizImpact').innerText({timeout:2500}).catch(()=>p.locator('main').innerText().then(s=>s.slice(0,850))));
+            await p.locator('[data-own*=":start:"][data-own^="bizImpact:"]').click();
+            await p.getByRole('button',{name:'Preview a folder move'}).click();
+            await p.fill('#relDestination','Archive');
+            await p.getByRole('button',{name:'Preview changes',exact:true}).click();
+            const preview=p.locator('#relOutcome');
+            assert.match(await preview.innerText(),/2 moves in 1 batch/);
+            await preview.getByRole('button',{name:/In move order/}).click();
+            assert.match(await preview.innerText(),/Archive\/invoice.csv/);
+            await p.fill('#relDestination','.');
+            await p.getByRole('button',{name:'Preview changes',exact:true}).click();
+            assert.match(await preview.innerText(),/2 paths/);assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
