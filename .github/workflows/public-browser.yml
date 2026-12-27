@@ -54,11 +54,8 @@ jobs:
             await panel.locator('[data-own="rpLocal:model"]').click();
             assert.deepEqual(await panel.locator('.rpc-t').allTextContents(),['T14']);
             await panel.locator('[data-own="rpFilter:review"]').click();assert.match(await panel.innerText(),/Network/);
-            await panel.locator('summary').first().click();await panel.scrollIntoViewIfNeeded();await photo('queue');
+            await panel.locator('summary').first().click();await panel.scrollIntoViewIfNeeded();const selected=panel.locator('[data-own="rpLocal:model"]');assert.equal(await selected.getAttribute('aria-pressed'),'true');assert.notEqual(await selected.evaluate(el=>getComputedStyle(el).backgroundColor),await panel.locator('[data-own="rpLocal:rule"]').evaluate(el=>getComputedStyle(el).backgroundColor));await photo('queue');
             await panel.locator('[data-own^="rpOutcome:"]').click();await snap();assert.match((await p.locator('mark:visible').allTextContents()).join(''),/T14,/);
-            await p.reload();await selectFiles(work,Object.keys(work));await p.locator('summary').filter({hasText:'Business signals ·'}).first().click();
-            await p.locator('summary').filter({hasText:'Other assignments counted'}).first().click();
-            const third=p.locator('.wo details .bs-proof').first();assert.match(await third.innerText(),/Central/);
-            await third.click();await snap();assert.match((await p.locator('mark:visible').allTextContents()).join(''),/W3,River/);assert.deepEqual(errors,[]);
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS

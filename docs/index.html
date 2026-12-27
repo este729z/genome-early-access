@@ -38635,7 +38635,7 @@ function localQueueFilters(group,lens){
   if(row.winner==='rule'||row.winner==='model')counts[row.winner]++;
  }
  const labels={all:'All in queue',rule:'Only rule correct',model:'Only classifier approach correct',different:'Different final routes'};
- return `<div class="rpc-fs" role="group" aria-label="Compare within this queue">${Object.keys(labels).map(k=>`<button type="button" class="rpc-f" data-own="rpLocal:${k}" aria-pressed="${lens===k}"${counts[k]?'':' disabled'}>${labels[k]} · ${counts[k]}</button>`).join('')}</div><p>Each method uses the original staff route when it defers. Case filters below describe the classifier compared with staff.</p>`;
+ return `<div class="rpc"><div class="rpc-fs" role="group" aria-label="Compare within this queue">${Object.keys(labels).map(k=>`<button type="button" class="rpc-f" data-own="rpLocal:${k}" aria-pressed="${lens===k}"${counts[k]?'':' disabled'}>${labels[k]} · ${counts[k]}</button>`).join('')}</div><p>Each method uses the original staff route when it defers. Case filters below describe the classifier compared with staff.</p></div>`;
 }
 function queueTradeoffs(rows){
  if(!rows?.length||rows.some(c=>!Object.hasOwn(c,'winner')))return '';
@@ -38824,11 +38824,11 @@ const key=Number.isInteger(r.key)?r.key:0;
 const ai=r.ai==null?'<em>Deferred to staff</em> · '+e(r.human):e(r.ai);
 const kd=K[r.kind]||'Unknown';
 return `<li class="rpc-i"><details><summary><span class="rpc-k rpc-${Object.prototype.hasOwnProperty.call(K,r.kind)?r.kind:'x'}">${e(kd)}</span><span class="rpc-t">${e(r.id)}</span><span class="rpc-r">${e(r.reason)}</span></summary>
-<dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Keyword rule</dt><dd>${e(r.rule??('Deferred to staff · '+r.human))}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
+<dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified route</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Keyword rule</dt><dd>${e(r.rule??('Deferred to staff · '+r.human))}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified at</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
 ${report?replayRuleEvidence(r,report,esc):''}<div class="rpc-a"><button type="button" data-own="rpInput:${key}">View input evidence</button><button type="button" data-own="rpOutcome:${key}">View outcome evidence</button></div></details></li>`}).join('');
 const html=`<section class="rpc" aria-label="Replay cases"><div class="rpc-fs" role="group" aria-label="Filter cases">${tabs}</div>
 ${view.length?`<ul class="rpc-l">${items}</ul>`:'<p class="rpc-e">No cases match this filter.</p>'}
-<nav class="rpc-p" aria-label="Case pages"><button type="button" data-own="rpPage:${p-1}"${p<=0?' disabled':''}>Previous</button><span aria-live="polite">Page ${p+1} of ${pages} · ${sel.length} cases</span><button type="button" data-own="rpPage:${p+1}"${p>=pages-1?' disabled':''}>Next</button></nav></section>`;
+<nav class="rpc-p" aria-label="Case pages"><button type="button" data-own="rpPage:${p-1}"${p<=0?' disabled':''}>Previous</button><span aria-live="polite">Page ${p+1} of ${pages} · ${sel.length} ${sel.length===1?'case':'cases'}</span><button type="button" data-own="rpPage:${p+1}"${p>=pages-1?' disabled':''}>Next</button></nav></section>`;
 return html;
 }
 function replayBudget(esc,report) {
