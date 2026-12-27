@@ -49,6 +49,9 @@ jobs:
             await set('2025-03-01');assert.match(await box.locator('table').first().innerText(),/allow/);
             await set('2025-02-12');assert.match(await box.locator('.sum').innerText(),/1 conflicting/);
             await box.scrollIntoViewIfNeeded();await photo('policy');
+            assert.ok(await box.locator('thead th').evaluateAll(cells=>cells.every(c=>c.scrollWidth<=c.clientWidth+1)));
+            await p.setViewportSize({width:390,height:844});await snap();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+            await p.setViewportSize({width:1380,height:960});
             await box.locator('table').first().locator('[data-record="3"]').click();await snap();
             assert.match(await p.locator('dialog[open] mark').first().innerText(),/B,Finance,Read,North,deny/);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
