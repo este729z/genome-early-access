@@ -34547,7 +34547,7 @@ function bindAvailabilityPreview(panel,snap,box){
  form.onsubmit=event=>{
   event.preventDefault();
   if(!waveCheckCurrent(panel,snap,base)||snap.timing){clear();out.textContent='Plan the copy order again before testing delays.';return}
-  const id=Number(form.elements.item.value),wave=Number(form.elements.earliest.value);
+  const id=Number(form.elements.namedItem('item').value),wave=Number(form.elements.earliest.value);
   if(!previous.has(id)||!Number.isInteger(wave)||wave<1||wave>9999)return;
   if(wave<=previous.get(id))rules.delete(id);else rules.set(id,wave);
   if(!rules.size){out.textContent='Choose a window later than the original schedule.';return}
