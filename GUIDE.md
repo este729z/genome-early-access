@@ -314,7 +314,7 @@ Weighted search (BM25) emphasizes distinctive terms and accounts for article len
 
 ### GENOME AI Replay for workflow handoffs
 
-Expand the **How … cases were used** summary to see which cases trained the model and which were tested. **Excluded** opens the cases left out and links to their source rows. **Unknown outcome** lists later cases without a clear next step. These cases do not count toward accuracy. 
+**Scored** shows the share of all later cases with both a prediction and a clear outcome. Accuracy uses only those cases. Select **Needs review** or **Unknown outcome** to inspect gaps. **Check first** appears when the two methods disagree on cases with missing or ambiguous outcomes. Replay shows how much these cases could change the difference in correct predictions. Open **Excluded** to check the records left out before scoring. 
 
 Select an event CSV or TSV in Explorer and choose **Explore AI uses**. Try columns `Case ID`, `Stage` and `Timestamp`, with one row per event and UTC times like `2025-06-03T09:15:00Z`. Use independent cases starting at intake. When several paths converge at the second stage and then split, open **Predict the next handoff**. Confirm the history and choose **Test against my historical data**.
 
