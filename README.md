@@ -182,6 +182,8 @@ Ask **What AI solutions could we build with our data?** to find opportunities wi
 
 **Which old paths might still matter?** In a copy plan, select a wave to review copied files still mentioned by later or held files. Open a mention to read its source. Keep originals available while checking real applications and permissions. A mention alone cannot establish an outage or prove an original can be retired.
 
+**Do these storage reports overlap?** Select 2–12 complete exports in Explorer and choose **Investigate selection → Check report overlap**. Use the same source and filters. Review repeated paths with matching sizes separately from conflicting readings. Select a report to inspect the original row. Matching names and sizes cannot establish identical content or physical savings.
+
 **Which projects grew most?** Select 2–12 complete CSV or TSV storage reports in Explorer. Choose **Investigate selection → Growth by business area** and check the export order. Select a project, department or other reported group to open the files and original byte counts behind its net change.
 
 Use **All reported paths** to reconcile first and last totals, including paths absent from one export. A changed label removes the first reading from its previous group and adds the last reading to its new group. This can shift a department’s total without changing overall storage. **Stable paths** isolates paths with the same usable label in every report. A missing path alone cannot establish creation or deletion. Choose **Largest decrease** to find shrinking groups or **Label changes** to compare consecutive exports and open both source rows. In Ask selection, try `Which files changed department in folder "Team"?` or `Which projects shrank most?`

@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'ownership-trends-190';
+const RELEASE = 'inventory-overlap-191';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
