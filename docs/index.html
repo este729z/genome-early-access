@@ -2854,6 +2854,42 @@ body[data-theme=dark] .bs-review .bs-kind-margin,html[data-theme=dark] .bs-revie
 #dxSignals .bs-review .bs-card{align-content:start}
 @container(max-width:480px){#dxSignals .bs-review{gap:10px;padding:10px}#dxSignals .bs-filter{padding:5px 9px;font-size:13px}#dxSignals .bs-review .bs-filters{gap:5px}}
 
+.rw-root{--rw-bg:#fff;--rw-fg:#0f1e3d;--rw-mut:#5b6785;--rw-line:#e3e7ef;--rw-trk:#eef1f6;--rw-bar:#1f3b73;--rw-acc:#2f5bd3;--rw-miss:#a15c07;background:var(--rw-bg);color:var(--rw-fg);font:400 13px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-width:0;max-width:100%;box-sizing:border-box;padding:6px 0}
+:root[data-theme="dark"] .rw-root,body[data-theme="dark"] .rw-root{--rw-bg:#0d1830;--rw-fg:#e8edf7;--rw-mut:#9aa6c2;--rw-line:#22304f;--rw-trk:#1a2744;--rw-bar:#8fb0ff;--rw-acc:#a9c1ff;--rw-miss:#f0b45c}
+.rw-root .rw-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.rw-root .rw-title{margin:0;font-size:13px;font-weight:600;letter-spacing:.01em}
+.rw-root .rw-total,.rw-root .rw-meta,.rw-root .rw-status{color:var(--rw-mut);font-size:13px;font-variant-numeric:tabular-nums}
+.rw-root .rw-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rw-root .rw-btn{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);gap:2px 10px;width:100%;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.rw-root .rw-btn:hover{background:var(--rw-trk)}
+.rw-root .rw-btn:focus-visible,.rw-root .rw-reset:focus-visible,.rw-root .rw-sum:focus-visible{outline:2px solid var(--rw-acc);outline-offset:2px}
+.rw-root .rw-on .rw-btn{border-color:var(--rw-acc);background:var(--rw-trk)}
+.rw-root .rw-label{font-weight:500;overflow-wrap:anywhere;min-width:0}
+.rw-root .rw-meta{text-align:left;overflow-wrap:anywhere}
+.rw-root .rw-bar{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:6px;border:0;border-radius:3px;background:var(--rw-trk);overflow:hidden}
+.rw-root .rw-bar::-webkit-progress-bar{background:var(--rw-trk);border-radius:3px}
+.rw-root .rw-bar::-webkit-progress-value{background:var(--rw-bar);border-radius:3px}
+.rw-root .rw-bar::-moz-progress-bar{background:var(--rw-bar);border-radius:3px}
+.rw-root .rw-miss .rw-bar::-webkit-progress-value{background:var(--rw-miss)}
+.rw-root .rw-miss .rw-bar::-moz-progress-bar{background:var(--rw-miss)}
+.rw-root .rw-more{margin-top:6px}
+.rw-root .rw-sum{cursor:pointer;color:var(--rw-acc);font-size:13px;font-weight:500;padding:4px 8px;border-radius:6px}
+.rw-root .rw-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rw-line)}
+.rw-root .rw-status{margin:0;overflow-wrap:anywhere;min-width:0}
+.rw-root .rw-reset{font:inherit;font-size:13px;font-weight:500;color:var(--rw-fg);background:transparent;border:1px solid var(--rw-line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.rw-root .rw-reset[aria-pressed="true"]{color:var(--rw-mut)}
+.rw-root .rw-reset:hover{border-color:var(--rw-acc)}
+@media (prefers-reduced-motion:no-preference){.rw-root .rw-btn{transition:background .15s,border-color .15s}}
+
+.rw-root .rw-list>li{list-style:none;padding:0;margin:0;min-width:0;border:0;background:transparent}
+.rw-root .rw-label{font-size:14px;font-weight:600}
+.rw-root .rw-bar{min-width:0}
+.rw-root .rw-proof{display:grid;justify-items:start;gap:3px;background:var(--rw-trk);color:var(--rw-fg);border:1px solid transparent;border-radius:6px;font:inherit;text-align:left;width:100%;padding:8px;cursor:pointer;overflow-wrap:anywhere}
+.rw-root .rw-proof>*{min-width:0;max-width:100%}
+.rw-root .rw-proof:hover,.rw-root .rw-proof:focus-visible{border-color:var(--rw-acc)}
+:is(#dxSignals,#localAnswer) .rw-root .rw-evidence{background:transparent;color:inherit;border:0;padding:0;margin:8px 0 0;overflow-wrap:anywhere}
+:is(#dxSignals,#localAnswer) .rw-root .rw-evidence summary{color:var(--rw-acc);font:600 14px/1.5 system-ui;cursor:pointer;padding:6px 0}
+
 
 .bl-bridge{--bl-fg:#1f2933;--bl-mute:#5b6775;--bl-track:#e6e9ee;--bl-c:#3d5a80;--bl-n:#2a9d8f;margin:0;padding:0;min-width:0;max-width:100%;color:var(--bl-fg);font:13px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 html[data-theme=dark] .bl-bridge{--bl-fg:#e4e8ee;--bl-mute:#9aa5b1;--bl-track:#2b323b;--bl-c:#7fa7d9;--bl-n:#5fd0c1}
@@ -21666,6 +21702,9 @@ function showPersonalAsk(chosenEndpoints=null){
    const panel=topicPanel(row,byFileId,'answer:'+(first+i));
    return answered.file?panel:'<li><strong>'+h(row.title)+'</strong><p>'+h(row.reason)+'</p>'+panel+'</li>';
   }
+  if(row.kind==='businessSignal'&&row.rework){
+   return '<li><strong>'+h(row.title)+'</strong><p>'+h(row.reason)+'</p>'+reworkChart(row.rework,first+i,'ask',h)+'</li>';
+  }
   const sources=row.hits.map((hit,j)=>{
    const f=byFileId.get(hit.id);
    const place=f&&(sourcePosition(f,hit.start,hit.end)||(row.unit==='row'&&hit.row&&hit.column?'Row '+hit.row+' · '+hit.column:''));
@@ -31433,6 +31472,69 @@ function workSignals(rows) {
   });
 }
 
+function explainRework(events) {
+  const MISSING_LABEL = 'Unspecified';
+  const nf = n => n.toLocaleString('en-US');
+  const unit = n => nf(n) + (n === 1 ? ' minute' : ' minutes');
+  const evs = n => nf(n) + (n === 1 ? ' event' : ' events');
+  const q = g => `“${g.label}”`;
+
+  let total = 0, missing = null;
+  const groups = new Map(), order = [];
+  for (const e of events) {
+    const label = typeof e.reason === 'string' ? e.reason.trim() : '';
+    let g;
+    if (!label) {
+      if (!missing) order.push(missing = { label: MISSING_LABEL, missing: true, minutes: 0, count: 0, events: [] });
+      g = missing;
+    } else {
+      g = groups.get(label);
+      if (!g) { groups.set(label, g = { label, missing: false, minutes: 0, count: 0, events: [] }); order.push(g); }
+    }
+    g.minutes += e.minutes; g.count++; g.events.push(e); total += e.minutes;
+  }
+
+  const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  for (const g of order) g.events.sort((a, b) => b.minutes - a.minutes || byId(a, b));
+  const reasons = order.map((g, i) => ({ g, i }))
+    .sort((a, b) => b.g.minutes - a.g.minutes || a.i - b.i).map(x => x.g);
+
+  const pct = m => {
+    const p = (m / total) * 100;
+    if (m === total) return 'all';
+    if (m === 0) return 'none';
+    if (p > 99) return 'over 99%';
+    if (p < 1) return 'under 1%';
+    return 'about ' + Math.round(p) + '%';
+  };
+
+  const recorded = reasons.filter(g => !g.missing);
+  const lead = recorded[0];
+  const leaders = lead ? recorded.filter(g => g.minutes === lead.minutes) : [];
+  let why, next;
+  if (!lead || lead.minutes === 0) {
+    why = `No usable reason covers the ${unit(total)} recorded across ${evs(events.length)}.`;
+  } else if (leaders.length > 1) {
+    const names = leaders.slice(0, 3).map(q).join(', ');
+    why = `${names}${leaders.length > 3 ? ' and '+nf(leaders.length-3)+' more' : ''} tie at ${unit(lead.minutes)} each.`;
+  } else {
+    why = `${q(lead)} accounts for ${unit(lead.minutes)} across ${evs(lead.count)}, ${pct(lead.minutes)} of the rework time.`;
+  }
+  if (missing?.minutes && lead?.minutes) {
+    why += ` ${unit(missing.minutes)} with no usable reason could affect the ranking.`;
+  }
+  if (!lead || missing && missing.minutes >= lead.minutes) {
+    next = `Check the reason for ${missing.events[0].id} (${unit(missing.events[0].minutes)}) before prioritizing changes.`;
+  } else if (leaders.length > 1) {
+    next = `Compare ${lead.events[0].id} and ${leaders[1].events[0].id} to see if the tied issues need different fixes.`;
+  } else if (lead.count > 1) {
+    next = `Compare ${lead.events[0].id} and ${lead.events[1].id} to see whether the same issue recurred.`;
+  } else {
+    next = `Review ${lead.events[0].id}. The leading reason comes from one event and may be exceptional.`;
+  }
+  return { total, count: events.length, reasons, why, next };
+}
+
 function processSignals(rows) {
   if (!Array.isArray(rows)) return [];
   const PLACEHOLDERS = new Set(['', 'unknown', 'n/a', 'na', 'none', 'null', 'undefined', 'tbd', 'todo', 'placeholder', 'tba', '-', '--', '?', '??', 'xxx', 'x', 'test', 'sample', 'dummy', 'default', 'pending', 'not set', 'unset']);
@@ -31454,7 +31556,7 @@ function processSignals(rows) {
     const key = JSON.stringify([process, step]);
     let g = groups.get(key);
     if (!g) groups.set(key, (g = { process, step, events: [] }));
-    g.events.push({ id, minutes, proof });
+    g.events.push({ id, minutes, proof, reason: r.reason });
   }
   const findings = [];
   for (const g of groups.values()) {
@@ -31467,24 +31569,19 @@ function processSignals(rows) {
     }
     if (overflow || total <= 0) continue;
     g.events.sort((a, b) => b.minutes - a.minutes || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-    const shown = g.events.slice(0, 8);
-    const extra = g.events.length - shown.length;
-    let shownMinutes = 0;
-    for (const e of shown) shownMinutes += e.minutes;
-    findings.push({g,shown,extra,shownMinutes});
+    findings.push({g,total});
   }
-  findings.sort((a,b)=>b.shownMinutes-a.shownMinutes || b.g.events.length-a.g.events.length);
-  return findings.slice(0,20).map(({g,shown,extra,shownMinutes})=>{
-    const metric = `${shownMinutes} min of rework`;
-    const why = `${shown.length} event records explicitly report rework at this step.` +
-      (extra ? ` Only the eight longest events count toward this total. ${extra} more are outside this review.` : '');
+  findings.sort((a,b)=>b.total-a.total || b.g.events.length-a.g.events.length);
+  return findings.slice(0,20).map(({g,total})=>{
+    const rework = explainRework(g.events);
+    // Stable evidence indexes refer to the full ranked set before filtering.
+    g.events.forEach((e,i)=>{ e.index=i; });
+    rework.events = g.events;
     return {
-      kind: 'process',
-      title: `${g.process} · ${g.step}`,
-      metric,
-      why,
-      next: 'Compare the inputs and handoffs for these events with the process owner. Some rework may be necessary.',
-      records: shown.map((e) => e.proof)
+      kind:'process', title:`${g.process} · ${g.step}`,
+      metric: `${total} min of rework · ${g.events.length} events`,
+      why:rework.why, next:rework.next, rework,
+      records:g.events.map(e=>e.proof)
     };
   });
 }
@@ -31588,7 +31685,10 @@ function businessSignals(files) {
    }else if(kind==='process'){
     const process=get('process'),name=get('step'),minutes=get('minutes'),outcome=get('outcome');
     if(![process,name,outcome].every(present)||!/^\d{1,9}$/.test(minutes)){skipped++;continue}
-    sets.process.push({...base,process,step:name,minutes:Number(minutes),outcome});
+    const reasons = ['rework reason','reason','reason code'].map(get).filter(Boolean);
+    // Conflicting labels cannot safely explain an event. Its minutes still count.
+    const reason = new Set(reasons).size===1 && present(reasons[0]) ? reasons[0] : '';
+    sets.process.push({...base,process,step:name,minutes:Number(minutes),outcome,reason});
    }else{
     if(!['complete','completed','fulfilled','closed'].includes(status)){skipped++;continue}
     const currency=get('currency').toUpperCase();
@@ -31654,6 +31754,20 @@ function billingIntent(part) {
   return null;
 }
 
+const reworkIntent=(part)=>{
+  if(typeof part!=="string")return false;
+  const s=part.trim();
+  const rules=[
+  /^why (?:is there|do we have) (?:so much |repeated )?rework$/,
+  /^why (?:are|is|do|does) (?:we|our teams?|the teams?) (?:keep )?(?:redoing|redo|repeating|repeat|reworking) (?:work|tasks|steps|things)$/,
+  /^what (?:drives|causes|is (?:driving|causing)|are the (?:main |top )?(?:reasons|causes|drivers) (?:for|of|behind)) (?:repeated |the )?rework$/,
+  /^(?:the )?(?:top |main |recorded )?(?:reasons|causes|drivers) (?:for|behind|of) (?:repeated )?rework$/,
+  /^(?:repeated )?rework (?:by|per) (?:reason|cause|step)$/,
+  /^which (?:steps|reasons|causes) (?:cost us|account for|cause|drive|have|generate) (?:the )?most (?:repeated )?rework(?: time| hours)?$/
+  ];
+  return rules.some(r=>r.test(s));
+};
+  
 // Require the entire request to match. Do not drop qualifiers, projects,
 // dates or extra operations. A scoped request without context fails closed.
 function businessQuestion(question){
@@ -31669,7 +31783,7 @@ function businessQuestion(question){
   if(billing)kinds.push(billing);
   else if(/^(?:business signals|operational review)$/.test(part))kinds.push('work','process','billing','cost');
   else if(/^(?:(?:overlapping|duplicate|duplicated|parallel) (?:work|assignments|effort|deliverables)|which teams (?:are working|work) on the same deliverable|where (?:is work overlapping|are teams duplicating work))$/.test(part))kinds.push('work');
-  else if(/^(?:(?:repeated |recorded )?rework(?: events)?|which steps (?:have|show) repeated rework|where (?:are we repeating work|do we see rework))$/.test(part))kinds.push('process');
+  else if(reworkIntent(part)||/^(?:(?:repeated |recorded )?rework(?: events)?|which steps (?:have|show) repeated rework|where (?:are we repeating work|do we see rework))$/.test(part))kinds.push('process');
   else if(/^(?:billing (?:gaps?|differences)|underbilled orders|which orders (?:were|are) (?:underbilled|billed below contract)|where (?:are we|did we) (?:underbill|underbilling))$/.test(part))kinds.push('billing');
   else if(/^(?:negative margins?|orders (?:sold )?below cost|which orders (?:are |were )?(?:sold below cost|have negative margins?)|where (?:do|did) costs exceed revenue)$/.test(part))kinds.push('cost');
   else return null;
@@ -31704,7 +31818,7 @@ function businessAnswer(q,files){
    if(shown.has(lead))continue;
    shown.add(lead);
    rows.push({
-    kind:'businessSignal',title:lead.title+' · '+lead.metric,reason:lead.why+' '+lead.next,
+    kind:'businessSignal',rework:lead.rework,title:lead.title+' · '+lead.metric,reason:lead.why+' '+lead.next,
     hits:lead.records.map(r=>({id:r.fileId,start:r.start,end:r.end,row:r.row,column:r.label,raw:r.raw}))
    });
   }
@@ -31734,6 +31848,74 @@ function billingBridge(data, h) {
     `<span class="bl-op">\u2212</span> <span class="bl-term"><b>${t(data.credits)}</b> ${t('credits')}</span></p></figure>`;
 }
 
+
+// Both Ask and Explorer use the same evidence indexes. Page controls carry
+// only numeric positions. File names and reason labels never enter actions.
+function reworkChart(a, index, context, h, selected='all', page=0, offset=0, opened=false) {
+ const esc=v=>h(String(v)), fmt=n=>n.toLocaleString();
+ const uid='rw-'+context+'-'+index;
+ const pick=selected==='all'?null:a.reasons[+selected];
+ const events=pick?pick.events:a.events;
+ const action=(choice,group,start)=>'rwFocus:'+context+'-'+index+'-'+choice+'-'+group+'-'+start;
+ const reset=action('all',0,0);
+ const control=(key,label)=>'<button type="button" class="rw-reset" data-own="'+key+'">'+label+'</button>';
+ const bar=(r,i)=>{
+  const on=selected===String(i), pct=100*r.minutes/a.total;
+  const share=pct>0&&pct<1?'&lt;1':pct>99&&pct<100?'&gt;99':Math.round(pct);
+  return `<li class="rw-row${on?' rw-on':''}${r.missing?' rw-miss':''}">
+   <button class="rw-btn" type="button" data-own="${action(i,page,0)}" aria-pressed="${on}" aria-controls="${uid}-e">
+    <span class="rw-label">${esc(r.label)}</span>
+    <span class="rw-meta">${fmt(r.minutes)} min · ${fmt(r.count)} ${r.count===1?'event':'events'} · ${share}%</span>
+    <progress class="rw-bar" max="${a.total}" value="${r.minutes}" aria-hidden="true"></progress>
+   </button></li>`;
+ };
+ const nav=(pos,length,limit,get,label)=>length<=limit?'':`<div class="rw-foot">
+   ${pos?control(get(pos-limit),'Previous '+label):''}
+   <span class="rw-meta">${fmt(pos+1)}–${fmt(Math.min(pos+limit,length))} of ${fmt(length)}</span>
+   ${pos+limit<length?control(get(pos+limit),'Next '+label):''}</div>`;
+ const hasReasons=a.reasons.some(r=>!r.missing);
+ const chart=hasReasons?`<div class="rw-head"><strong>Recorded reasons</strong>${pick?control(reset,'Show all'):''}</div>
+  <ul class="rw-list" role="list">${a.reasons.slice(page,page+4).map((r,i)=>bar(r,page+i)).join('')}</ul>
+  ${nav(page,a.reasons.length,4,n=>action(selected,n,offset),'reasons')}`:'';
+ const rows=events.slice(offset,offset+6).map(e=>{
+  const proof=e.proof;
+  const key=context==='ask'?'answer:'+index+':'+e.index:'dxBsProof:'+index+'-'+e.index;
+  return `<li><button type="button" class="rw-proof" data-own="${key}"><strong>${esc(e.id)} · ${fmt(e.minutes)} min</strong>
+    <span>${esc(e.reason||'Unspecified')}</span><span>${esc(proof.fileName)} · Row ${proof.row}</span></button></li>`;
+ }).join('');
+ return `<div id="${uid}" tabindex="-1" class="rw-root">${chart}
+  <details id="${uid}-e" class="rw-evidence"${opened?' open':''}><summary>Evidence · ${fmt(events.length)} ${events.length===1?'record':'records'}${pick?' · '+esc(pick.label):''}</summary>
+   <ul class="rw-list" role="list">${rows}</ul>${nav(offset,events.length,6,n=>action(selected,page,n),'records')}</details></div>`;
+}
+
+function filterRework(key) {
+ const m=/^(ask|dx)-(0|[1-9]\d{0,2})-(all|0|[1-9]\d{0,4})-(0|[1-9]\d{0,4})-(0|[1-9]\d{0,4})$/.exec(key);
+ if(!m||session)return;
+ const [,context,i,selected]=m, page=+m[4], offset=+m[5];
+ const el=one('rw-'+context+'-'+i);
+ if(!el||!el.querySelector('[data-own="rwFocus:'+key+'"]'))return;
+ let a;
+ if(context==='ask'){
+  if(inspector||!one('localAnswer')?.contains(el)||answered?.kind!=='business'||answered.events!==events||answered.question!==personalQuestion)return;
+  const live=liveAnswerScope(answered,items,previousScope);
+  if(!live||!sameWorkspaceFiles(answered.businessBinding,live.ids?items.filter(t=>live.ids.has(t.id)):items))return;
+  a=answered.rows[+i]?.rework;
+ }else{
+  const box=one('dxSignals'),scope=one('dxSelection')?.investigation,files=studyFiles();
+  if(!box?.contains(el)||!active()||!studyOpen||!scope?.open||studyIds.size!==files.length||!sameWorkspaceFiles(scope.files,files))return;
+  a=businessSignals(files).items[+i]?.rework;
+ }
+ if(!a||page%4||offset%6||page>=a.reasons.length)return;
+ const records=selected==='all'?a.events:a.reasons[+selected]?.events;
+ if(!records||offset>=records.length)return;
+ const pagingReasons=el.querySelector('.rw-foot:not(.rw-evidence *) [data-own="rwFocus:'+key+'"]');
+ const id=el.id;
+ el.outerHTML=reworkChart(a,+i,context,h,selected,page,offset,true);
+ const updated=one(id);
+ const focus=updated.querySelector(pagingReasons?'.rw-btn':'.rw-evidence summary');
+ focus.focus({preventScroll:true});
+ focus.scrollIntoView({block:'nearest'});
+}
 
 function businessSignalsView(model, h) {
   const esc = (v) => h(String(v == null ? '' : v));
@@ -31789,7 +31971,7 @@ function businessSignalsView(model, h) {
   const card = ({ item, index }) => {
     const records = Array.isArray(item.records) ? item.records : [];
     const kind = counts[item.kind] !== undefined ? item.kind : 'other';
-    const recordList = records.map((r, ri) => {
+    const recordList = item.rework?'':records.map((r, ri) => {
       const rec = r || {};
       const rowText = rec.row != null && rec.row !== '' ? `Row ${rec.row}` : 'Row n/a';
       return `<li class="bs-rec">` +
@@ -31805,9 +31987,9 @@ function businessSignalsView(model, h) {
       `<h3 class="bs-card-title">${esc(item.title || 'Untitled signal')}</h3>` +
       (item.bridge?billingBridge(item.bridge,h):item.why ? `<p class="bs-why">${esc(item.why)}</p>` : '') +
       (item.next ? `<p class="bs-next"><span class="bs-next-k">${esc('Next step')}</span>${esc(item.next)}</p>` : '') +
-      `<details class="bs-evidence"><summary>${esc('Evidence')} <span class="bs-ev-count">${fmt(records.length)} ${esc(records.length === 1 ? 'record' : 'records')}</span></summary>` +
+      (item.rework?reworkChart(item.rework,index,'dx',h):`<details class="bs-evidence"><summary>${esc('Evidence')} <span class="bs-ev-count">${fmt(records.length)} ${esc(records.length === 1 ? 'record' : 'records')}</span></summary>` +
         (records.length ? `<ul class="bs-recs">${recordList}</ul>` : `<p class="bs-empty-ev">${esc('No records attached.')}</p>`) +
-      `</details>` +
+      `</details>`) +
     `</article>`;
   };
 
@@ -31848,7 +32030,7 @@ function businessSignalAction(what,key){
  const allowed=['all','work','process','margin'];
  const visible=model.items.map((item,i)=>({item,i})).filter(x=>current.filter==='all'||x.item.kind===current.filter);
  if(what==='dxBsProof'){
-  const m=/^(0|[1-9]\d{0,2})-([0-9]|1[01])$/.exec(key);
+  const m=/^(0|[1-9]\d{0,2})-(0|[1-9]\d{0,4})$/.exec(key);
   if(!m)return;
   const row=visible.slice(current.offset,current.offset+6).find(x=>x.i===Number(m[1]))?.item.records[Number(m[2])];
   const file=row&&files.find(f=>f.id===row.fileId);
@@ -37622,6 +37804,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   return investigateSelection({ids,route:true,question:path(hits[0].id)+' → '+path(hits.at(-1).id)},'Show references between these files');
  }
  if(what==='trace'||what==='trail'){const lock=(previousScope?.bound||previousScope?.selected)?(previousScope.ids instanceof Set?previousScope.ids:new Set()):null,hit=(what==='trail'?answered?.paths:answered?.linked)?.[Number(n)]?.hits[Number(action.split(':')[2])],f=(!lock||lock.has(hit?.id))?items.find(t=>t.id===hit?.id):null;if(f)return openFile(f,hit,undefined,lock||undefined);return}
+ if(what==='rwFocus')return filterRework(n);
  if(what==='pilotHits'){
   if(session||inspector||!dateIndex||answered?.kind!=='aiPilots'||answered.question!==personalQuestion||
      answered.events!==events||!liveAnswerScope(answered,items,previousScope))return;
@@ -42172,7 +42355,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'order-reconciliation-142';
+  const expectedRelease = 'recorded-rework-144';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
