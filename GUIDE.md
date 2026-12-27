@@ -19,7 +19,7 @@
 | **Storage costs** | [Which extra copies can we review?](https://este729z.github.io/genome-early-access/#case-1) | Keep 2 TB under legal hold. Send the other 6 TB to the owner for review before removing anything. |
 | **Storage costs** | [Where did storage grow fastest?](https://este729z.github.io/genome-early-access/#case-9) | Plan for the design archive’s 10 TB increase. Check the smaller export that grew 50% separately. |
 | **Operational risk** | [Who can see the benefits reports?](https://este729z.github.io/genome-early-access/#case-4) | Check the sharing rule against the policy. The link exposed 36 reports to all employees. The records cannot tell you who opened them. |
-| **Operational risk** | [What could a storage move interrupt?](https://este729z.github.io/genome-early-access/#case-6) | Test the 03:00 Dispatch job against the new location before moving the order snapshots it reads. |
+| **Operational risk** | [What depends on the order file?](https://este729z.github.io/genome-early-access/#case-6) | Test the 03:00 Dispatch job against the new location before moving the order snapshots it reads. |
 | **AI opportunities** | [Which cases can we use for a trial?](https://este729z.github.io/genome-early-access/#case-2) | Limit the internal search test to 8,400 cleared support cases. Leave 1,600 out pending review. The approval excludes training. |
 | **AI opportunities** | [Would the trial pay off?](https://este729z.github.io/genome-early-access/#ai) | Compare time and errors on the same tasks. Include human review, setup and running costs before deciding whether to expand. |
 
@@ -279,9 +279,9 @@ Enter observation dates in **When could we reach a storage limit?** Set the capa
 
 **Try the [order history example](https://este729z.github.io/genome-early-access/#atlas-3-impact).** A database exports orders at 02:00 UTC. Dispatch reads that file at 03:00 UTC to prepare warehouse pick lists. If you move the file without updating Dispatch, warehouse staff could get their lists late.
 
-1. Open the first arrow to check which system writes the file and when.
-2. Open the second arrow to see which job needs it. Choose **Check services.json** to read the supporting record.
-3. Before retiring the old location, ask the owner to test Dispatch at the new one. **Open investigation** shows the wider impact.
+1. Choose **02:00 UTC** to see when the orders database exports the file.
+2. Choose **03:00 UTC** to see how Dispatch uses the file. **View source records** opens the export schedule, the Dispatch record and the proposed move.
+3. Before retiring the old location, ask the owner to test Dispatch at the new one. **See the investigation** shows the wider impact.
 
 **Try it with [your files](https://este729z.github.io/genome-early-access/#mine-atlas).** Choose a report and a document it names. Select the document to see which files mention it. Open a passage to check whether the report actually needs the document. A filename in a note is a reason to check. It cannot prove a live system depends on the file. Missing mentions can also mean GENOME could not read a file or you selected only part of a project.
 
