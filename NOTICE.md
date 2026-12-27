@@ -12,6 +12,12 @@ The guided demo uses fictional records, prepared responses and local calculation
 
 Reload or clear the workspace to discard the selection. An optional reminder saved to your device includes the search and filters you chose. Keep it private. GitHub hosts the site and the reader modules and receives ordinary web requests. Feedback submitted to GitHub Issues is public.
 
+### Optional online storage readers
+
+Only use temporary signed links in the separate Amazon S3 or Azure Blob reader. The reader sends the request directly from your browser to the reviewed provider after confirmation. The provider receives the signed URL, your network address and the site origin. Azure also receives any prefix you enter. Network diagnostics may record the URL. Treat the link as a secret and decline browser offers to save it.
+
+The reader processes listing metadata locally. It does not request object contents. **Review in GENOME** passes names, sizes and source scope to the original workspace tab without the access URL. **Save** creates a local listing that may reveal sensitive names. Protect any saved copy. The reader requires a network connection.
+
 ## Desktop application
 
 Desktop screenshots show a separate bundled sample. Desktop packages and runtime components are distributed through the linked releases. Check each release for supported hardware, package sizes, integrity values and third-party notices. Third-party licenses continue to govern their respective components.

@@ -265,7 +265,16 @@ Enter observation dates in **When could we reach a storage limit?** Set the capa
 
 ### Compare cloud exports
 
-**Inspect cloud storage without sharing credentials.** Choose [S3 or compatible](https://este729z.github.io/genome-early-access/#connections-s3), [Azure Blob](https://este729z.github.io/genome-early-access/#connections-azure) or [Google Cloud Storage](https://este729z.github.io/genome-early-access/#connections-gcs) in Connections. Select a saved ListObjectsV2, Azure CLI blob list or objects.list JSON file respectively. Review the names and sizes, choose **Analyze listing**, then select a record to inspect the source. Only exported metadata is analyzed locally. There is no remote sign-in, bucket scan or object download. Use complete ungrouped exports up to 128 KiB and 1,500 unique objects. Compare only matching scopes.
+**Review a live listing.** Choose [Amazon S3](https://este729z.github.io/genome-early-access/#connections-s3) or [Azure Blob](https://este729z.github.io/genome-early-access/#connections-azure) and open its reader. Use only an authorized temporary link in the separate reader tab. Confirm the destination and prefix before reading. Drill into folders, search keys and compare recurring names by size. Choose **Review in GENOME**, return to the original tab and select **Analyze listing**. No file contents are fetched. Matching sizes alone cannot establish duplicate content or savings.
+
+**What the reader accepts**
+
+- Amazon S3 requires a regional HTTPS presigned ListObjectsV2 GET, valid for at most one hour, with a standard bucket name without dots. Use a complete page of up to 1,000 objects. Request a narrower signed prefix if the page is truncated.
+- Azure Blob requires a public Azure endpoint and HTTPS container service SAS with list-only permission, expiring within the next hour. The optional prefix filters the results within the authorized container. It does not restrict the SAS. The reader accepts up to 1,500 objects in 12 pages.
+- Both require the storage owner to allow browser GET requests from `https://este729z.github.io` through CORS. Allow only trusted origins. The limit is 4 MiB of response data and 128 KiB of normalized listing JSON. Incomplete reads are discarded. These flows were checked with synthetic provider responses. Account settings and policies can prevent access.
+- Treat links as secrets. Never use account keys, passwords or long-lived tokens. Decline any offer to save a link. Network logs and developer tools may record it. Use **Clear** to remove the review from the reader. If the handoff expires, reopen the reader or save and inspect a JSON copy locally. Use a saved export when direct access is unavailable.
+
+**Inspect saved cloud listings.** Choose [S3 or compatible](https://este729z.github.io/genome-early-access/#connections-s3), [Azure Blob](https://este729z.github.io/genome-early-access/#connections-azure) or [Google Cloud Storage](https://este729z.github.io/genome-early-access/#connections-gcs) in Connections. Select a saved ListObjectsV2, Azure CLI blob list or objects.list JSON file respectively. Review the names and sizes, choose **Analyze listing**, then select a record to inspect the source. Only exported metadata is analyzed locally. There is no remote sign-in, bucket scan or object download. Use complete ungrouped exports up to 128 KiB and 1,500 unique objects. Compare only matching scopes.
 
 **Compare like-for-like cloud listings.** Import saved object listings through Connections. Select two in Explorer for a comparison, or 3–12 for history. GENOME flags different providers, reported locations or prefixes before calculating changes. When scope details are missing, check your export settings. An omitted path alone cannot establish a deletion.
 
@@ -401,7 +410,7 @@ From an AI use case in Ask, AI Studio or the guided demo, open **Compare pilot r
 
 ## Connect a source
 
-**Choose how to access your data.** [Connections](https://este729z.github.io/genome-early-access/#connections) separates mounted folders, synced files and saved object listings from **Live setup** in GENOME Desktop. Browser guides do not authenticate with remote providers. Select Live setup and a provider to open its configuration in your running desktop app. Never paste credentials into the browser workspace.
+**Choose how to access your data.** [Connections](https://este729z.github.io/genome-early-access/#connections) separates mounted folders, synced files and saved object listings from **Live setup** in GENOME Desktop. For a direct, read-only Amazon S3 or Azure Blob listing, use a temporary access link in the separate reader. Select Live setup and a provider to open its configuration in your running desktop app. Keep credentials out of the workspace, search and Ask.
 
 [Open Connections](https://este729z.github.io/genome-early-access/#connections) and search by product, vendor or protocol. For example, try **Isilon**, **AWS**, **MinIO**, **NetApp** or **CIFS**. These are source guides. The browser has no remote account sign-in, live bucket discovery or remote server assessment. It can analyze local exports and files your operating system already makes available.
 
