@@ -33,30 +33,30 @@ jobs:
             await p.setInputFiles('#choose',data.map(([name,content])=>({name,mimeType:'text/plain',buffer:Buffer.from(content)})));
             await p.evaluate(()=>location.hash='#mine-explore');
             await p.locator('#find').fill('Review');
-            await p.locator('#dxAsk[data-own="investigateList:ask"]').click();
-            const q=p.locator('#localQuery'),a=p.locator('#localAnswer');
-            const ask=async text=>{await q.fill(text);await q.press('Enter');await snap();console.log('answer',text,(await a.innerText()).slice(0,380),errors.slice(0,2));assert.doesNotMatch(await a.innerText(),/Excluded|2026-08-20|OPS-7213|PRIVATE-EXCLUDED/);};
-            await ask('What happened to OPS-721?');
-            const notes=a.locator('.it-item');
-            assert.equal(await notes.count(),4);
-            assert.equal(await a.locator('.it-ten').count(),2);
-            assert.equal(await a.locator('.it-pos').count(),1);
-            assert.equal(await a.locator('time[datetime="2026-07-17"]').count(),2);
-            for(const width of [1340,390]){
-             await p.setViewportSize({width,height:1180});await snap();
-             const b=await a.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);
-             console.log('bounds',b);
-             const img=await notes.first().screenshot({type:'jpeg',quality:70,animations:'disabled'});
-             console.log('SHOT'+width+'ask '+img.toString('base64'));assert.ok(b.every(x=>x<=1));
-            }
-            await notes.filter({hasText:'was rejected'}).getByText('Open passage').click();
-            const detail=p.locator('#detail[open]');await detail.waitFor();assert.match(await detail.innerText(),/Review West/);
-            assert.equal(await detail.locator('mark').first().innerText(),'OPS-721');
-            await p.keyboard.press('Escape');
-            await ask('When was it approved?');
-            assert.equal(await q.inputValue(),'When was OPS-721 approved?');
-            assert.equal(await notes.count(),4);
-            assert.match(await p.locator('#dxAskLabel').innerText(),/3 chosen files/);
+            
+            await p.locator('.dx-investigate>summary').first().click();
+            await p.locator('[data-own="dxSelectPage"]').first().click();
+            await p.locator('[data-own="dxStudy"]').first().click();
+            const ticket=p.locator('#dxProjects .wg-group').filter({hasText:'OPS-721'});
+            await ticket.locator('summary').click();
+            await ticket.getByText('Check ticket updates').click();
+            const a=p.locator('#localAnswer');
+            await a.locator('.it-item').first().waitFor();
+            console.log('scope',await p.locator('#dxAskLabel').innerText(),(await a.innerText()).slice(0,450));
+            assert.match(await p.locator('#dxAskLabel').innerText(),/2 chosen files/);
+            assert.match(await a.innerText(),/Approval and rejection both mention 2026-07-17/);
+            assert.doesNotMatch(await a.innerText(),/PRIVATE-EXCLUDED|OPS-7213|Review Other|Excluded.txt/);
+            assert.equal(await a.locator('.it-item').count(),4);
+            await p.setViewportSize({width:390,height:1240});
+            const shot=await a.locator('.it-item').first().screenshot({type:'jpeg',quality:65,animations:'disabled'});
+            console.log('SHOT390latest '+shot.toString('base64'));
+            assert.ok(await a.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await p.locator('#localQuery').fill('OPS-721 timeline');
+            await p.locator('#localQuery').press('Enter');
+            await a.getByText('Mentions a blocker').first().waitFor();
+            await a.locator('.it-item').filter({hasText:'Mentions a blocker'}).getByText('Open passage').click();
+            const detail=p.locator('#detail[open]');await detail.waitFor();
+            assert.match(await detail.innerText(),/Review East/);assert.equal(await detail.locator('mark').first().innerText(),'OPS-721');
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS

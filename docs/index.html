@@ -19521,6 +19521,8 @@ function issueContext(f,start,end,eligible){
   if(!eligible(unit)||unit.cellInfo?.restricted||unit.end<end||unit.start>start||unit.end>q.length)return null;
   lo=Math.max(lo,unit.start);hi=Math.min(hi,unit.end);
  }
+   if(/[\p{L}\p{M}\p{N}_./\\@-]$/u.test(q.slice(Math.max(lo,start-2),start))||
+      /^(?:[\p{L}\p{M}\p{N}_/\\@-]|\.[\p{L}\p{N}])/u.test(q.slice(end,Math.min(hi,end+3))))return null;
  const part=workExcerpt(q.slice(lo,hi),start-lo,end-lo);
  if(!part)return null;
  const from=start-part.markStart,to=from+part.excerpt.length;
@@ -19563,8 +19565,6 @@ function issueAnswer(query,files,eligible){
    if(++checked>80||rows.length>=400){limited=true;break}
    const end=start+key.length;
    after=end;
-   if(/[\p{L}\p{M}\p{N}_./\\@-]$/u.test(text.slice(Math.max(0,start-2),start))||
-      /^(?:[\p{L}\p{M}\p{N}_/\\@-]|\.[\p{L}\p{N}])/u.test(text.slice(end,end+3)))continue;
    const context=issueContext(f,start,end,eligible);
    if(!context)continue;
    after=Math.max(end,context.to);
@@ -19589,10 +19589,10 @@ function issueAnswer(query,files,eligible){
    }
   }
  }
- let clashes=0;
- for(const on of byDate.values()){
+ const clashes=[];
+ for(const [date,on] of byDate){
   if(!on.has('Approval language')||!on.has('Rejection language'))continue;
-  clashes++;
+  clashes.push(date);
   for(const side of ['Approval language','Rejection language'])for(const row of on.get(side))row.tension=true;
  }
  const focus=mode==='approval'?'Approval language':mode==='blocker'?'Blocker language':'';
@@ -19607,7 +19607,7 @@ function issueAnswer(query,files,eligible){
  const prefix=key+' · ';
  let title=prefix+(range||description);
  if(!rows.length)title=prefix+'No exact mention in the checked text';
- else if(clashes)title=prefix+'Approval and rejection mentioned for the same date';
+ else if(clashes.length)title=prefix+'Approval and rejection both mention '+clashes.sort().at(-1);
  else if(mode==='review')title=prefix+'No clear same-date approval and rejection found';
  else if(focus){
   const target=matches.filter(r=>r.date);
@@ -19620,7 +19620,7 @@ function issueAnswer(query,files,eligible){
  const next=[];
  if(rows.length){
   next.push(description+'. Dates appear in the same passage. Check the source for actual timing and current status.');
-  if(clashes)next.push('Review both accounts before relying on either.');
+  if(clashes.length)next.push('Review both accounts before relying on either.');
  }
  if(limited)next.push('Only a subset of passages is shown. Narrow the selection to check the remainder.');
  else if(partial||readable!==files.length){
@@ -19645,8 +19645,8 @@ function issueRow(row, ordinal, file, h, button) {
   const ok = d && mi >= 0 && mi < 12 && +d[3] >= 1 && +d[3] <= 31;
   const rail = ok
     ? `<time class="it-rail" datetime="${h(d[0])}" title="${h('Date mentioned in passage: ' + d[0])}"><span class="it-day">${+d[3]}</span><span class="it-my">${M[mi]} ${h(d[1])}</span></time>`
-    : '<div class="it-rail it-undated" title="No single reliable date in this passage"><span class="it-day">—</span><span class="it-my">Unclear</span></div>';
-  const sig = String(r.signal || '').trim();
+    : '<div class="it-rail it-undated" title="No single reliable date in this passage"><span class="it-day">—</span><span class="it-my">No date assigned</span></div>';
+  const sig = ({'Blocker language':'Mentions a blocker','Approval language':'Mentions approval','Rejection language':'Mentions rejection','Postponement language':'Mentions a delay','Waiting language':'Mentions a wait'})[r.signal]||'';
   const tone = /block|risk|reject|declin|deny|denied|concern|object|halt|fail/i.test(sig) ? 'it-neg'
     : /approv|agree|accept|sign|green|clear|endorse/i.test(sig) ? 'it-pos' : 'it-neu';
   const path = String(f.path || '');
@@ -19654,7 +19654,7 @@ function issueRow(row, ordinal, file, h, button) {
 
   const meta = [
     sig ? `<span class="it-sig">${h(sig)}</span>` : '',
-    r.tension === true ? '<span class="it-ten" title="Statements on this date may point in different directions">Compare accounts for this date</span>' : '',
+    r.tension === true ? '<span class="it-ten" title="Statements on this date may point in different directions">Conflicting reports</span>' : '',
 
   ].join('');
   const tid = 'it-t-' + ord;
