@@ -42,12 +42,19 @@ jobs:
              for(const name of chosen)await p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first().click();
              if(!await p.locator('#dxSelection .dx-study:visible').count())await p.click('[data-own=dxStudy]');await snap();
             }
-            const files={'east.csv':'Share,Path,Bytes,Node Type\nA,plan,100,file\nB,plan,220,file\nA,budget,200,file\nA,docs,5000,directory','west.csv':'Share,Path,Bytes,Node Type\nA,plan,100,file\nA,budget,350,file'};
-            await selectFiles(files,Object.keys(files));await p.locator('[data-own="listedOverlap:start"]:visible').first().click();await snap();
-            const box=p.locator('.iov:visible').first();
-            assert.match(await box.innerText(),/320 B/);assert.match(await box.innerText(),/550 B/);assert.match(await box.innerText(),/100 B/);
-            await box.locator('[data-own="listedOverlap:group:once"]').click();await snap();assert.match(await box.innerText(),/220 B/);
-            await box.locator('[data-own="listedOverlap:group:different"]').click();await snap();await box.scrollIntoViewIfNeeded();assert.match(await box.innerText(),/1 folder row excluded/);
-            await box.locator('[data-own="listedOverlap:row:0:1"]').click();await snap();assert.match(await p.locator('#listingSource').innerText(),/350/);assert.deepEqual(errors,[]);
+            const csv=(n,d)=>'Path,Bytes,Type,Department\nDocs,'+d+',directory,Ops\nDocs/plan,'+n+',file,Ops\nDocs/contract,200,file,Ops';
+            const reports={'01.csv':csv(100,9000),'02.csv':csv(175,12000),'03.csv':csv(250,15000)};
+            await selectFiles(reports,Object.keys(reports));
+            const panel=p.locator('#listedResult');
+            const act=async key=>{await p.locator('[data-own="'+key+'"]:visible').first().click();await snap()};
+            await act('listedSeriesStart:all');assert.match(await panel.innerText(),/450/);assert.doesNotMatch(await panel.innerText(),/15,000/);
+            await act('listedBusinessStart');assert.match(await panel.innerText(),/\+150 B/);
+            await p.reload();await selectFiles({'01.csv':reports['01.csv'],'02.csv':reports['02.csv']},['01.csv','02.csv']);
+            await act('listedCompare:0');await panel.scrollIntoViewIfNeeded();
+            
+            await panel.locator('.folder-proof summary').click();await photo('mixed');
+            await act('listedFolders:open:0');assert.match(await p.locator('#listingSource').innerText(),/9000/);
+            await p.keyboard.press('Escape');await snap();
+            await act('listedArrival:0');await act('listedArrivalRun:0');await p.locator('[data-own^="listedArrivalDestination:"]:visible').first().click();await snap();assert.match(await p.locator('#listingSource').innerText(),/175/);assert.deepEqual(errors,[])
           } finally { await browser.close(); }
           JS

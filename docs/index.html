@@ -39888,7 +39888,7 @@ function exportFileKind(v){
  return 'other';
 }
 
-function inventorySummary(rows, compare, includeRecords, mapping) {
+function inventorySummary(rows, compare, includeRecords, mapping, fileComparison) {
   "use strict";
   if (!Array.isArray(rows) || rows.length === 0 || !Array.isArray(rows[0])) return null;
   var PATH = ["path", "full path", "object key", "key", "blob name"];
@@ -39917,7 +39917,7 @@ function inventorySummary(rows, compare, includeRecords, mapping) {
     (exportFileKind(r[i])==='directory'||/^(?:symlink|inode\/symlink|application\/x-symlink|symbolic link|junction|socket|fifo|named pipe|block device|character device|reparse point)$/i.test(r[i].trim()))));
   if(mixed.length>1||mixed.length===1&&mapping&&ti!==mixed[0])return null;
   if(mixed.length)ti=mixed[0];
-  var excluded = [], cand = [], seen = new Map();
+  var directories=[], excluded = [], cand = [], seen = new Map();
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i];
     if (!Array.isArray(r) || r.length !== width) {
@@ -39932,7 +39932,12 @@ function inventorySummary(rows, compare, includeRecords, mapping) {
     for (var k = 0; k < width; k++) if (typeof r[k] !== "string") { bad = true; break; }
     if (bad) { excluded.push({ index: i, reason: "malformed_cell" }); continue; }
     if(ti>=0&&exportFileKind(r[ti])!=='file'){
-      excluded.push({index:i,reason:exportFileKind(r[ti])==='directory'?'directory':'non_file'});continue;
+      if(fileComparison&&exportFileKind(r[ti])==='directory'&&r[pi].trim()&&(ci<0||r[ci].trim())){
+        const container=ci<0?'':r[ci],path=r[pi],key=JSON.stringify([container,path]);
+        seen.set(key,(seen.get(key)||0)+1);
+        directories.push({index:i,container,path});
+      }else excluded.push({index:i,reason:exportFileKind(r[ti])==='directory'?'directory':'non_file'});
+      continue;
     }
     var p = r[pi], c = ci >= 0 ? r[ci] : "";
     if (p.trim() === "") { excluded.push({ index: i, reason: "blank_path" }); continue; }
@@ -39959,7 +39964,10 @@ function inventorySummary(rows, compare, includeRecords, mapping) {
     g.b += b; g.indices.push(e.index); total += b; accepted++;
   }
 
-  if(compare)return {bucketed:ci>=0,entries,excluded:excluded.length};
+  if(compare){
+    if(fileComparison&&directories.some(d=>seen.get(JSON.stringify([d.container,d.path]))>1))excluded.push({reason:'ambiguous_directory'});
+    return {bucketed:ci>=0,entries,excluded:excluded.length,...(fileComparison?{directories}:{})};
+  }
   function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
   var out = Array.from(groups.values()).sort(function (x, y) {
     return x.b > y.b ? -1 : x.b < y.b ? 1 : cmp(x.container, y.container) || cmp(x.folder, y.folder);
@@ -39972,19 +39980,20 @@ function inventorySummary(rows, compare, includeRecords, mapping) {
 
 
 // Repeated rows are observations, never evidence of identical content or savings.
+function inventoryFileListing(rows,mapping){
+ const result=inventorySummary(rows,true,false,mapping,true);
+ return result&&result.entries.length?result:null;
+}
+
 function inventoryOverlap(tables,maps=[]){
  if(!Array.isArray(tables)||tables.length<2||tables.length>12)return {error:'Choose 2–12 complete reports.'};
  const paths=new Map();
  let located=null,folders=0,readings=0,listed=0n;
  for(const [i,table] of tables.entries()){
-  const input=inventorySummary(table,true,false,maps[i]);
+  const input=inventoryFileListing(table,maps[i]);
   const invalid=()=>({error:'Check report '+(i+1)+'. Use complete file listings with unique paths and whole logical byte counts.'});
-  if(!input||!input.entries.length)return invalid();
-  if(input.excluded){
-   const audit=inventorySummary(table,false,false,maps[i]);
-   if(!audit||audit.excluded.some(x=>x.reason!=='directory'))return invalid();
-   folders+=input.excluded;
-  }
+  if(!input||input.excluded)return invalid();
+  folders+=input.directories.length;
   if(located!==null&&located!==input.bucketed)return {error:'Use the same location columns in all reports. A path without its location cannot be matched safely.'};
   located=input.bucketed;
   for(const row of input.entries){
@@ -40180,7 +40189,7 @@ function inventoryNavigate(state,kind,n) {
 }
 
 if (typeof module !== "undefined" && module && module.exports) {
-  module.exports = { inventoryOverlap, inventoryMoveModel, inventoryMoveAction, inventoryMovePanel, inventoryMatrix, inventoryCell, exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, allocationField, attachAllocation, allocationTotals, inventoryTiers, inventoryBreakdown, inventoryNavigate, inventorySelection, inventoryRefine };
+  module.exports = { inventoryFileListing, inventoryOverlap, inventoryMoveModel, inventoryMoveAction, inventoryMovePanel, inventoryMatrix, inventoryCell, exportFileKind, exportFields, exportProblem, inventorySummary: inventorySummary, inventoryMatches, allocationField, attachAllocation, allocationTotals, inventoryTiers, inventoryBreakdown, inventoryNavigate, inventorySelection, inventoryRefine };
 }
 
 // Reuse the inventory grouping rules so the matrix and list agree on
@@ -42518,13 +42527,13 @@ function businessGrowthAction(action,files,panel,query){
    panel.comparison=null;panel.series=null;panel.arrival=null;
    const ordered=order.map(file=>{
      const table=listingRows(file);
-     return {file,table,input:table&&inventorySummary(table,true,false,exportMap(file)),mapping:signature(file)};
+     return {file,table,input:table&&inventoryFileListing(table,exportMap(file)),mapping:signature(file)};
    });
    if(ordered.some(o=>!o.table||!o.input))return stop('Select complete reports with paths and sizes in logical bytes.');
    const dimensions=sharedGrowthFields(ordered.map(o=>o.table[0]));
    const request=query||{field:dimensions[0]?.field,folder:null,bucket:null};
    if(!request.field)return stop('Include the same project, team, department or other business column in each report.');
-   const snapshot=files.map(f=>({item:f,id:f.id,file:f.file,type:f.type,text:f.text,searchText:f.searchText,path:f.path,coverage:f.coverage}));
+   const snapshot=files.map(listingFileSnapshot);
    state=panel.growth={ordered,snapshot,request,mode:request.mode||'stable',decline:!!request.decline};
  }else if(!state||!listingSeriesCurrent(state,files)||state.ordered.some(o=>o.mapping!==signature(o.file))||
     !panel.querySelector('.gbc-scope'))return stop('The selection changed. Compare the reports again.');
@@ -42573,7 +42582,7 @@ function businessGrowthAction(action,files,panel,query){
    if(data.error)return stop(data.error);
    state.data=data;firstPage();
  }
- panel.innerHTML=listingCoverageNote(files)+businessGrowthView(state,h);
+ panel.innerHTML=listingCoverageNote(files)+directoryEvidenceNote(state.ordered.map(o=>o.file),state.ordered.map(o=>o.input))+businessGrowthView(state,h);
  const focus=op==='listedBusinessSort'?panel.querySelector('.gbc-sort [aria-pressed=true]'):op==='listedBusinessMode'?panel.querySelector('.gbc-switch [aria-pressed=true]'):op==='listedBusinessMove'?panel.querySelector('.gbc-scope summary'):
    ['listedBusinessGroup','listedBusinessIssue','listedBusinessPage'].includes(op)?panel.querySelector('.gbc-detail'):
     op==='listedBusinessChart'?panel.querySelector('.gbc-sel,.gbc-pairs button[aria-pressed=true]'):null;
@@ -42689,6 +42698,37 @@ function showTierChanges(panel,state,pair,order,labels,evidenceIds,kind,arg){
  panel.innerHTML=labels+button('listedSwap:0','Swap A and B','link')+(scope.length?'<p>'+h(scope.join(' · '))+'</p>':'')+(view.category?tierCoverageView(view.category,rows(),view.page,h):tierChangeView(view.data,h,view.group,view.page));
  panel.focus();
 }
+function directoryEvidenceNote(files,inputs){
+ const panel=one('listedResult');
+ if(!panel||files.length!==inputs.length||inputs.some(input=>!input||input.excluded))return '';
+ const rows=inputs.flatMap((input,i)=>(input.directories||[]).map(dir=>({file:files[i],dir})));
+ if(!rows.length)return '';
+ const state=panel.folderProof={rows,files:files.slice(),snapshot:files.map(listingFileSnapshot),offset:0};
+ return '<details class="folder-proof"><summary>'+rows.length+' folder '+(rows.length===1?'row':'rows')+
+   ' excluded from file totals</summary><div aria-live="polite">'+directoryPage(state)+'</div></details>';
+}
+function directoryPage({rows,offset}){
+ const list=rows.slice(offset,offset+6).map(({file,dir},i)=>'<li>'+button('listedFolders:open:'+(offset+i),
+    h(file.name)+' · Row '+(dir.index+1)+' · '+h([dir.container,dir.path].filter(Boolean).join('/')),'link')+'</li>');
+ return '<ul style="overflow-wrap:anywhere">'+list.join('')+'</ul>'+
+   (offset?button('listedFolders:page:'+(offset-6),'Previous folders','link'):'')+
+   (offset+6<rows.length?button('listedFolders:page:'+(offset+6),'More folders','link'):'');
+}
+function directoryAction(action,selected,panel){
+ const state=panel.folderProof,body=panel.querySelector('.folder-proof[open] > div');
+ if(!state||!body||!/^listedFolders:(open|page):\d+$/.test(action)||!body.querySelector('[data-own="'+action+'"]')||
+   !state.files.every(f=>selected.includes(f))||!listingSeriesCurrent(state,state.files))return;
+ const [,op,arg]=action.split(':'),n=Number(arg);
+ if(!state.rows[n])return;
+ if(op==='page'){
+   state.offset=n;body.innerHTML=directoryPage(state);body.querySelector('button')?.focus();return;
+ }
+ const {file,dir}=state.rows[n],input=inventoryFileListing(listingRows(file),exportMap(file));
+ if(!input||input.excluded||!input.directories.some(d=>d.index===dir.index&&d.path===dir.path&&d.container===dir.container))return;
+ openFile(file,undefined,undefined,new Set(studyIds));
+ if(inventoryOpen?.file===file)inventoryRecord(dir.index);
+}
+
 function listingCoverageNote(files){
  return unknownListingScope(files)?'<p class="cx-status">The exports omit a location or prefix. Compare only if you used the same source and filters. A path listed once does not prove a deletion.</p>':'';
 }
@@ -42883,6 +42923,7 @@ function listingAction(action,query=null,initialFilter=null){
  const selected=studyFiles();
  if(selected.length<2||selected.length>12||selected.length!==studyIds.size||
    !selected.every(f=>studyIds.has(f.id)&&hasInventoryHeader(f)))return;
+ if(action.startsWith('listedFolders:'))return directoryAction(action,selected,panel);
  if(action.startsWith('listedOverlap:'))return reportOverlapAction(action,selected,panel);
  panel.overlap=null;
  if(action.startsWith('listedBusiness'))return businessGrowthAction(action,selected,panel,query);
@@ -42912,20 +42953,25 @@ function listingAction(action,query=null,initialFilter=null){
    panel.textContent='Choose complete CSV or TSV listings with up to 1,500 records. Shortened previews cannot be compared.';
    panel.focus();return;
   }
-  const inputs=tables.map((rows,i)=>inventorySummary(rows,true,false,typeof exportMap==='function'?exportMap(files[i]):null));
-  if(!inputs.every(Boolean))return;
+  const inputs=tables.map((rows,i)=>inventoryFileListing(rows,typeof exportMap==='function'?exportMap(files[i]):null));
+  if(!inputs.every(Boolean)){
+   panel.comparison=null;panel.textContent='Each report needs at least one valid file row. Check paths, sizes and column mappings.';panel.focus();return;
+  }
   const old=panel.comparison;
   const reverse=!!((query||kind==='listedMoves'||ownerMode)&&old?.reverse&&old.files.every((file,i)=>file===files[i]));
   const filter=series&&['larger','smaller','first','second'].includes(initialFilter)?initialFilter:'all';
-  panel.comparison={files:[...files],inputs,ownerSources:ownerMode?files.map((f,i)=>ownerPairInput(f,tables[i])):null,tierSource:tierMode?tierPairInputs(files,tables,inputs):null,kind:filter,page:0,reverse,query,moving:kind==='listedMoves'};
+  panel.comparison={snapshot:files.map(listingFileSnapshot),files:[...files],inputs,ownerSources:ownerMode?files.map((f,i)=>ownerPairInput(f,tables[i])):null,tierSource:tierMode?tierPairInputs(files,tables,inputs):null,kind:filter,page:0,reverse,query,moving:kind==='listedMoves'};
  }
  const state=panel.comparison;
- if(!state||state.files.some((f,i)=>f!==files[i]))return;
+ if(!state)return;
+ if(!listingSeriesCurrent(state,files)){
+  panel.comparison=null;panel.textContent='The source or column mapping changed. Compare the reports again.';panel.focus();return;
+ }
  if(kind==='listedSwap'){state.ownerView=null;state.tierView=null;state.reverse=!state.reverse;state.data=null;state.moves=null;state.conflict=null;state.info=null;state.group=null;state.locationPage=0;state.page=0;state.kind='all'}
  const order=state.reverse?[1,0]:[0,1];
  const pair=order.map(i=>files[i]);
  const data=state.data??(state.data=compareListings(...order.map(i=>state.inputs[i])));
- const labels=listingCoverageNote(pair)+(series?button('listedSeriesBack:0','← All snapshots','link')+
+ const labels=listingCoverageNote(pair)+directoryEvidenceNote(pair,order.map(i=>state.inputs[i]))+(series?button('listedSeriesBack:0','← All snapshots','link')+
   (files.every(hasOwnerField)&&!state.ownerSources?button('listedOwners:0','Compare owners','link'):'')+
   (files.every(hasReportedTiers)&&!state.tierSource?button('listedTiers:0','Compare storage tiers','link'):'')+
   button('listedDrivers:0','Which folders drove this change?','link')+button('listedMoves:0','Possible moves','link'):'')+pair.map((file,i)=>'<div><strong>'+(i?'B':'A')+'</strong> · '+button('listedSource:'+i,h(file.path)+(pair[0].path===pair[1].path?' · selection #'+file.id:''),'link')+'</div>').join('');
@@ -43003,7 +43049,7 @@ function inventoryArrivalAction(panel,files,kind,arg){
   panel.comparison=null;
   const sides=files.map(file=>{
    const rows=listingRows(file),map=exportMap(file),reading=objectReading(file);
-   const table=rows&&inventorySummary(rows,true,false,map);
+   const table=rows&&inventoryFileListing(rows,map);
    if(!table||table.excluded||!table.entries.length)return null;
    const buckets=table.bucketed?[...new Set(table.entries.map(r=>r.container))].sort():[];
    if(buckets.some(x=>/[\r\n\0]/.test(x)))return null;
@@ -43054,7 +43100,7 @@ function inventoryArrivalAction(panel,files,kind,arg){
   }
  }
  const result=arrivalSlice(state.result,state.filter,state.page);
- panel.innerHTML=inventoryArrivalView({sides,error:state.error,result},h);
+ panel.innerHTML=directoryEvidenceNote(sides.map(s=>s.file),sides.map(s=>s.table))+inventoryArrivalView({sides,error:state.error,result},h);
  const invalidate=()=>{
   if(panel.arrival!==state)return;
   state.result=null;state.error='';
@@ -43317,10 +43363,16 @@ function listingSeriesView(model, files, kind, page, esc, planControls='',gapKin
     (pages>1?'<div class="ldx-pg">'+control('Page:'+(page-1),'Previous',page?'':'disabled')+' Page '+(page+1)+' of '+pages+' '+control('Page:'+(page+1),'Next',page+1<pages?'':'disabled')+'</div>':''):'')+'</section>';
 }
 
+function listingFileSnapshot(f){
+ return {item:f,id:f.id,file:f.file,type:f.type,text:f.text,searchText:f.searchText,path:f.path,coverage:f.coverage,
+   cut:f.cut,mapping:JSON.stringify(exportMap(f)),reading:objectReading(f)};
+}
 function listingSeriesCurrent(s,files){
   return s&&s.snapshot.length===files.length&&files.every((f,i)=>s.snapshot[i].id===f.id&&s.snapshot[i].item===f&&
     s.snapshot[i].file===f.file&&s.snapshot[i].type===f.type&&s.snapshot[i].text===f.text&&s.snapshot[i].searchText===f.searchText&&
-    s.snapshot[i].path===f.path&&s.snapshot[i].coverage===f.coverage);
+    s.snapshot[i].path===f.path&&s.snapshot[i].coverage===f.coverage&&
+    (!Object.hasOwn(s.snapshot[i],'mapping')||s.snapshot[i].mapping===JSON.stringify(exportMap(f)))&&
+    (!Object.hasOwn(s.snapshot[i],'reading')||s.snapshot[i].reading===objectReading(f)&&s.snapshot[i].cut===f.cut));
 }
 
 function listingSeriesAction(action,files,panel) {
@@ -43336,8 +43388,8 @@ function listingSeriesAction(action,files,panel) {
     if (op!=='listedSeriesStart') {
       panel.textContent='The selection changed. Compare the exports again.';return;
     }
-    s={snapshot:files.map(f=>({item:f,id:f.id,file:f.file,type:f.type,text:f.text,searchText:f.searchText,path:f.path,coverage:f.coverage})),
-      files:files.slice(),inputs:files.map(f=>inventorySummary(listingRows(f),true,false,typeof exportMap==='function'?exportMap(f):null)),page:0};
+    s={snapshot:files.map(listingFileSnapshot),
+      files:files.slice(),inputs:files.map(f=>inventoryFileListing(listingRows(f),typeof exportMap==='function'?exportMap(f):null)),page:0};
     panel.series=s;
   }
   const index=(v,a)=>/^\d+$/.test(v)&&Number(v)<a.length;
@@ -43467,7 +43519,7 @@ function listingSeriesAction(action,files,panel) {
     return;
   }
   s.pair=null;panel.comparison=null;
-  panel.innerHTML=listingCoverageNote(s.files)+listingSeriesView(model,s.files,s.kind,s.page,h,runwayForm(s.files,h,arg==='runway'||!!s.plan?.open),s.gapKind,s.gapPage,s.answer,s.answerPage);
+  panel.innerHTML=listingCoverageNote(s.files)+directoryEvidenceNote(s.files,s.inputs)+listingSeriesView(model,s.files,s.kind,s.page,h,runwayForm(s.files,h,arg==='runway'||!!s.plan?.open),s.gapKind,s.gapPage,s.answer,s.answerPage);
   const next=panel.querySelector?.('.ls-plan');
   if(next){
     if(s.plan){
@@ -50335,7 +50387,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-overlap-191';
+  const expectedRelease = 'mixed-listings-192';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
