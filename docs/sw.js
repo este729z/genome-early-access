@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'mixed-listings-192';
+const RELEASE = 'replay-queue-impact-193';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;

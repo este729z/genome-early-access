@@ -219,7 +219,9 @@ When comparing two object listings, open a change with more than six paths and f
 
 In the demo, choose **Drivers** under **Storage over time** to see which groups grew or shrank. Select a row to inspect the change. Percentages use total increases before decreases are deducted.
 
-In AI Replay, after testing imported tickets, expand **Compare new errors and review workload** to open the tickets behind each leading queue.
+After testing imported tickets, **Results by verified queue** compares Replay and staff on the same routed tickets. Select a queue to see its cases. Deferred tickets stay separate. Replay checks for repeated subjects even when replies and forwards add common mail prefixes. Review the original cases before drawing conclusions about future performance.
+
+In AI Replay, expand **Compare new errors and review workload** to open the tickets behind each leading queue.
 
 In AI Studio, compare each opportunity’s suggested next step. After testing tickets, open **What if a person reviewed one destination?** to compare original human routes with the AI predictions for that queue. Inspect the input and outcome for each case. These retrospective comparisons need fresh validation. Queue results show 95% Wilson intervals for new errors among routed tickets. Enter your budget to see how sending each predicted queue back to people changes first-year net value. Select a queue to inspect its tickets. Each comparison keeps setup costs and monthly fees unchanged and assumes the original handling time for those tickets.
 
