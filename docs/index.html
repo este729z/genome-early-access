@@ -19489,6 +19489,22 @@ function topicClue(topic,p,file){
  if(topic==='dates')return /\b(?:deadline|due|by|expires?|scheduled|effective|20\d\d[-/]\d{1,2}[-/]\d{1,2})\b/i.test(nearby);
  return false;
 }
+// Only compare complete, visible sentences with identical actor and action.
+function quotedRule(row,file){
+ const p=row.passage;
+ if(!passageStillVisible(p,file)||file.searchText!=null&&file.searchText!==file.text||
+   /\.(?:csv|tsv|json|jsonl|ndjson)$/i.test(file.path))return null;
+ const span=file.spans?.[p.span],src=file.text;
+ const lo=Math.max(span?.start??0,p.start-240),hi=Math.min(span?.end??src.length,p.end+320);
+ const left=src.slice(lo,p.start).split(/[\r\n\f]|[.!?]\s+/u).pop();
+ const right=src.slice(p.end,hi).split(/[\r\n\f]|(?<=[.!?])\s+/u)[0];
+ if(left.length>=240||right.length>=320||p.end+right.length===src.length&&file.coverage!=='full')return null;
+ const sentence=(left+src.slice(p.start,p.end)+right).normalize('NFC').toLowerCase().trim().replace(/\s+/gu,' ');
+ if(/[?;,:]|\b(?:unless|if|when|until|except|draft|proposed|may|possibly|should|would|might|could|pending|subject to|however|only|but|or|and|formerly|previously|no longer|not necessarily)\b/u.test(sentence))return null;
+ const m=/^(.+?) (must not|shall not|must|shall|is required to|are required to|need not|is not required to|are not required to) (.+?)[.!]?$/u.exec(sentence);
+ if(!m||/\b(?:must|shall|not|never|no|cannot|mustn't|isn't|was|allegedly)\b/u.test(m[1]+' '+m[3]))return null;
+ return {key:JSON.stringify([m[1],m[3]]),type:/^(must|shall) not$/.test(m[2])?'prohibition':m[2].includes('not')?'waiver':'requirement'};
+}
 function topicEvidence(q,files){
  const result=phraseAnswer(q,files,true),byId=new Map(files.map(f=>[f.id,f]));
  const priority=new Set();
@@ -19529,6 +19545,21 @@ function topicEvidence(q,files){
   row.reason=file.path===row.title?'Exact text match':file.path;
  }
  result.rows.sort((a,b)=>Number(priority.has(b))-Number(priority.has(a)));
+ if(q.topic==='requirements'){
+  const seen=new Map(),flagged=new Set();
+  for(const row of result.rows){
+   const rule=quotedRule(row,byId.get(row.hits[0].id));if(!rule)continue;
+   const group=seen.get(rule.key)||new Map();seen.set(rule.key,group);
+   const other=rule.type==='requirement'?(group.get('prohibition')||group.get('waiver')):group.get('requirement');
+   if(other){flagged.add(other);flagged.add(row)}
+   group.set(rule.type,row);
+  }
+  if(flagged.size){
+   result.rows.sort((a,b)=>Number(flagged.has(b))-Number(flagged.has(a)));
+   for(const row of flagged)row.reason='Compare wording · '+row.reason;
+   result.next='Possible conflicting instructions in the first '+flagged.size+' files. Check dates and applicability before acting. '+result.next;
+  }
+ }
  const what={exceptions:'possible exception wording',requirements:'requirement or exception wording',dates:'date or deadline wording',ownership:'responsibility wording'}[q.topic];
  result.title=result.rows.length?'Evidence for “'+q.terms[0]+'”':'No exact mention in the text checked';
  result.next=(result.rows.length&&what?(priority.size?'Showing passages near '+what+' first. ':'No nearby '+what+' identified. ')+(limited?'Some repeated mentions were not ranked. Browse the remaining matches in each file. ':''):'')+result.next;
@@ -22890,6 +22921,7 @@ function fileMetricRequest(text){
  if(/^(?:how many|average|median|total|size|how many do i have)$/i.test(q))return null;
  const scoped=/^which ones (?:are|were) /.test(q)||/ (?:of|in|among|from) (?:these|those)(?: files| results)?$/.test(q)||/^which of (?:these|those)(?: files)? /.test(q);
  q=q.replace(/ (?:of|in|among|from) (?:these|those)(?: files| results)?$/,'').replace(/^which of (?:these|those)(?: files)? /,'which file ').replace(/ (?:in|of|across|from) (?:all )?(?:(?:the|my|this) )?(?:workspace|selection|collection|files|dataset|data set)$/,'');
+ q=q.replace(/^(.*?\b)(top|bottom) ([1-9]\d{0,2}|one|two|three|four|five|six|seven|eight|nine|ten) (files?|documents?) by size$/,(_,head,dir,n,f)=>head+n+' '+(dir==='bottom'?'smallest':'largest')+' '+f);
  q=q.replace(/\bavg\b/g,'average').replace(/\b(?:fle|fil|fie|flie)\b/g,'file').replace(/\b(?:whats|wats|whatss)\b/g,'what is').replace(/\b(?:files|documents) (?:sorted )?by size(?: (ascending|descending))?$/,(_,dir)=>(dir==='ascending'?'smallest':'largest')+' files');
  const vocab='what which show find give tell smallest largest biggest heaviest lightest newest oldest latest earliest recent storage space tiniest weighs occupies consumes empty average median total count size files file documents document modified many'.split(' ');
  const nearby=(a,b)=>{
@@ -22913,6 +22945,9 @@ function fileMetricRequest(text){
  if(type)q=(q.slice(0,type.index)+' '+q.slice(type.index+type[0].length)).trim().replace(/\s+/g,' ');
  q=q.replace(/^how many(?: files| documents)?(?: do i have| are there)?$/,'file count').replace(/^(?:number|count) of (?:my |the )?files$/,'file count').replace(/^(?:files? )?(?:takes?|uses?) (?:up )?(?:the )?most (?:space|storage)$/,'largest').replace(/^(?:files? )?(?:takes?|uses?) (?:up )?(?:the )?least (?:space|storage)$/,'smallest');
  q=q.replace(/^(largest|smallest|biggest|oldest|newest) ([1-9]\d{0,2}|one|two|three|four|five|six|seven|eight|nine|ten) (?=files|documents)/,'$2 $1 ');
+ // Accept natural rankings without discarding unknown filters.
+ q=q.replace(/^(bottom|top) ([1-9]\d{0,2}|one|two|three|four|five|six|seven|eight|nine|ten) (files?|documents?)$/,(_,dir,n,f)=>n+' '+(dir==='bottom'?'smallest':'largest')+' '+f)
+    .replace(/^(minimum|maximum) (?:size )?(files?|documents?)$/,(_,dir,f)=>(dir==='minimum'?'smallest':'largest')+' '+f);
  const ranks=['one','two','three','four','five','six','seven','eight','nine','ten'];
  q=q.replace(/^(?:top )?(one|two|three|four|five|six|seven|eight|nine|ten) (?=smallest|largest|biggest|oldest|newest)/,(_,w)=>(ranks.indexOf(w)+1)+' ');
  const m=/^(?:(?:top )?([1-9]\d{0,2}) )?(smallest|lightest|largest|heaviest|biggest|newest|most recently modified|latest|oldest|earliest|empty|zero[- ]byte|average|median|total|file count)(?: files?| documents?)?(?: size)?(?: and (?:the )?(largest|biggest|smallest)(?: files?)?)?$/.exec(q);
@@ -22941,7 +22976,30 @@ function fileMetricAnswer(spec,files,select){
  const valid=scope.filter(f=>dated?modifiedStamp(f):Number.isSafeInteger(f.size)&&f.size>=0);
  if(!scope.length){select?.([]);return {title:'No matching files',next:note,rows:[]}}
  if(valid.length!==scope.length&&kind!=='file count')return {title:'Some '+(dated?'dates':'sizes')+' are unavailable',next:note+' No complete comparison is possible.',rows:[]};
- const sorted=scope.slice().sort((a,b)=>(asc?1:-1)*(value(a)-value(b))||a.path.localeCompare(b.path));
+ // Retain only the cutoff heap, then recover every tie in original scope.
+ let candidates=scope;
+ if(!agg&&!empty&&kind!=='range'&&Number.isSafeInteger(limit)&&limit>0&&scope.length>limit*2){
+  const sign=asc?1:-1,heap=[];
+  for(const file of scope){
+   const x=sign*value(file);
+   if(heap.length<limit){
+    let i=heap.length;
+    while(i>0){const parent=(i-1)>>1;if(heap[parent]>=x)break;heap[i]=heap[parent];i=parent}
+    heap[i]=x;
+   }else if(x<heap[0]){
+    let i=0;
+    while(2*i+1<limit){
+     let child=2*i+1;
+     if(child+1<limit&&heap[child+1]>heap[child])child++;
+     if(heap[child]<=x)break;
+     heap[i]=heap[child];i=child;
+    }
+    heap[i]=x;
+   }
+  }
+  candidates=scope.filter(f=>sign*value(f)<=heap[0]);
+ }
+ const sorted=candidates.slice().sort((a,b)=>(asc?1:-1)*(value(a)-value(b))||a.path.localeCompare(b.path));
  const amount=n=>n.toLocaleString('en-US')+(n===1||n===1n?' byte':' bytes');
  const metric=f=>dated?modifiedStamp(f):amount(f.size);
  let result=sorted,title='',next=note;
@@ -51038,7 +51096,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'paired-routing-209';
+  const expectedRelease = 'rules-ranks-210';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
