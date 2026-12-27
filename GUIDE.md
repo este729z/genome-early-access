@@ -265,6 +265,18 @@ Enter observation dates in **When could we reach a storage limit?** Set the capa
 
 ### Compare cloud exports
 
+**Review business signals.** Choose related CSV or TSV files in [My workspace](https://este729z.github.io/genome-early-access/#mine). When Home offers **Review business signals**, open it to check the loaded tables. To narrow the scope, select files in Explorer and choose **Investigate selection → Business signals** to compare active assignments across teams, review recorded rework or find completed orders where billing falls below contract or cost exceeds revenue. Open **Evidence** to check the original rows. These are leads for review. Confirm scope, credits and adjustments before acting.
+
+The panel appears when GENOME recognizes one of these sets of columns. Header case, spaces, hyphens and underscores are interchangeable.
+
+| Check | Required columns | Evidence |
+| --- | --- | --- |
+| Overlapping assignments | Work ID, Team, Project ID, Deliverable ID, Start Date, End Date, Status | Two distinct teams with active or in-progress assignments for the same project and deliverable IDs. Dates use YYYY-MM-DD and include both endpoints. The longest overlap per deliverable is shown. Confirm whether the teams have complementary duties. |
+| Repeated rework | Event ID, Process, Step, Minutes, Outcome | At least two events marked Rework or Reworked at the same process and step. Minutes must be nonnegative whole numbers. For more than eight events, the total covers the eight longest shown. Rework may be necessary. |
+| Billing and cost | Order ID, Status, Currency, plus Contract Amount and Billed Amount or Revenue and Cost | Complete, completed, fulfilled or closed records only. Use a three-letter currency code and nonnegative decimal amounts with up to six fractional digits. Amounts on each row must use the same currency, period and accounting basis. A gap alone cannot establish collectible revenue or lost profit. |
+
+Select related records that share an ID system. Within each check, repeated IDs are excluded even across files. GENOME uses complete, visible tables with one header row and up to 500 data rows and 80 columns per file. The review covers up to 12,000 rows and two million text characters across the selection. Unsupported, masked, malformed and incomplete tables can reduce coverage. The excluded row count applies to checked tables. Only the first 20 leads per category are shown. A missing signal does not establish that an issue is absent.
+
 **Review a live listing.** Choose [Amazon S3](https://este729z.github.io/genome-early-access/#connections-s3) or [Azure Blob](https://este729z.github.io/genome-early-access/#connections-azure) and open its reader. Use only an authorized temporary link in the separate reader tab. Confirm the destination and prefix before reading. Drill into folders, search keys and compare recurring names by size. Choose **Review in GENOME**, return to the original tab and select **Analyze listing**. No file contents are fetched. Matching sizes alone cannot establish duplicate content or savings.
 
 **What the reader accepts**
