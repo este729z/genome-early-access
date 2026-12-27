@@ -3523,6 +3523,51 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 
 .ax-sc .ax-choose{background:#fbf8f1;color:#1b2a4a;padding:.25rem 0 .6rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}.ax-choose-group{display:flex;flex-wrap:wrap;gap:.375rem}.ax-choose-btn{font:inherit;color:#1b2a4a;background:#fff;border:1px solid #1b2a4a;border-radius:999px;padding:.35rem .8rem;min-height:2.25rem;max-width:100%;overflow-wrap:anywhere;cursor:pointer}.ax-choose-btn:hover:not(:disabled){background:#e6f2f0}.ax-choose-btn[aria-pressed=true]{background:#1b2a4a;color:#fbf8f1}.ax-choose-btn:disabled{opacity:.5;cursor:not-allowed}.ax-choose-n{font-weight:700}.ax-choose-ask{font:inherit;font-weight:600;background:#0f766e;color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;min-height:2.5rem;margin-left:auto;cursor:pointer}.ax-choose-ask:hover:not(:disabled){background:#0b5f58}.ax-choose-ask:disabled{background:#8a9a98;cursor:not-allowed}.ax-sc button:focus-visible{outline:3px solid #14b8a6;outline-offset:2px}.ax-choose-note{flex-basis:100%;margin:0;font-size:.875rem;color:#3d4a66}@media(max-width:480px){.ax-choose-ask{margin-left:0;width:100%}}
 
+.rel-lens .ax-indirect{--ax-in:#5fd4b0;--ax-out:#8fb4ff;--ax-both:#d8c27e;--ax-c:var(--ax-in);border-color:#2f5866;background:#0d2230;color:#d6e6ea;font-size:13px}
+.rel-lens .ax-indirect.ax-in,.rel-lens .ax-indirect .ax-band.ax-in{--ax-c:var(--ax-in)}
+.rel-lens .ax-indirect.ax-out,.rel-lens .ax-indirect .ax-band.ax-out{--ax-c:var(--ax-out)}
+.rel-lens .ax-indirect.ax-both,.rel-lens .ax-indirect .ax-band.ax-both{--ax-c:var(--ax-both)}
+.rel-lens .ax-indirect:focus{outline:none}
+.rel-lens .ax-indirect:focus-visible{outline:2px solid #416572;outline-offset:2px}
+.rel-lens .ax-indirect>strong{color:#9be8cf}
+.rel-lens .ax-indirect .ax-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.rel-lens .ax-indirect .ax-lede{margin:4px 0 10px;color:#9fb8c0;font-size:12px;line-height:1.45}
+.rel-lens .ax-indirect .ax-bands{display:flex;flex-wrap:wrap;gap:6px}
+.rel-lens .ax-indirect .ax-band{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #2f4d5c;border-radius:999px;background:#112c3b;color:#cfe3e8;font:inherit;font-weight:600;cursor:pointer}
+.rel-lens .ax-indirect .ax-band:hover{background:#163849}
+.rel-lens .ax-indirect .ax-band[aria-pressed=true]{border-color:var(--ax-c);background:#123a44;color:#fff;box-shadow:inset 0 -2px 0 var(--ax-c)}
+.rel-lens .ax-indirect .ax-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ax-c)}
+.rel-lens .ax-indirect .ax-count{min-width:1.6em;padding:0 6px;border-radius:999px;background:#0a1c27;color:var(--ax-c);font-size:11px;line-height:18px;text-align:center}
+.rel-lens .ax-indirect .ax-why{margin-top:10px;padding:8px 10px;border-left:3px solid var(--ax-c);border-radius:0 7px 7px 0;background:#0a1d29}
+.rel-lens .ax-indirect .ax-why b{color:var(--ax-c);font-weight:600}
+.rel-lens .ax-indirect .ax-why p{margin:3px 0 0;line-height:1.45;color:#c3d6db}
+.rel-lens .ax-indirect .ax-why .ax-note{color:#8fa9b2;font-size:12px}
+.rel-lens .ax-indirect .ax-status,.rel-lens .ax-indirect .ax-empty{margin:10px 0 0;color:#8fa9b2;font-size:12px}
+.rel-lens .ax-indirect ul.ax-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-top:6px}
+.rel-lens .ax-indirect .ax-item{display:flex;flex-direction:column;min-width:0;border:1px solid #29495a;border-left:3px solid var(--ax-c);border-radius:7px;background:#102a39;overflow:hidden}
+.rel-lens .ax-indirect .ax-item>button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;height:auto;padding:8px 10px;border:0;border-radius:0;background:transparent;color:#eef6f8;font:inherit;text-align:left;cursor:pointer}
+.rel-lens .ax-indirect .ax-item>button:hover{background:#153445}
+.rel-lens .ax-indirect .ax-item>button:disabled{cursor:default;opacity:.6}
+.rel-lens .ax-indirect .ax-name{font-weight:600;overflow-wrap:anywhere}
+.rel-lens .ax-indirect .ax-hop{color:var(--ax-c);font-size:12px;overflow-wrap:anywhere}
+.rel-lens .ax-indirect .ax-meta{color:#8fa9b2;font-size:11px}
+.rel-lens .ax-indirect .ax-route{border-top:1px solid #213f4e;padding:0 10px}
+.rel-lens .ax-indirect .ax-route summary{padding:5px 0;color:#9fb8c0;font-size:12px;cursor:pointer}
+.rel-lens .ax-indirect .ax-route summary:hover{color:#eef6f8}
+.rel-lens .ax-indirect .ax-full{margin:0 0 6px;color:#8fa9b2;font-size:11px;overflow-wrap:anywhere}
+.rel-lens .ax-indirect .ax-route ol{margin:0 0 8px;padding:0}
+.rel-lens .ax-indirect .ax-route ol>li{margin:0;padding:2px 0;color:#d6e6ea;font-size:12px;overflow-wrap:anywhere}
+.rel-lens .ax-indirect .ax-link{display:block;color:var(--ax-c);font-size:10px;letter-spacing:.04em;text-transform:uppercase}
+.rel-lens .ax-indirect .ax-link::before{content:'↓ ';}
+.rel-lens .ax-indirect .ax-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.rel-lens .ax-indirect .ax-pager button{padding:5px 10px;border:1px solid #2f4d5c;border-radius:7px;background:#112c3b;color:#cfe3e8;font:inherit;cursor:pointer}
+.rel-lens .ax-indirect .ax-pager button:hover:not(:disabled){background:#163849}
+.rel-lens .ax-indirect .ax-pager button:disabled{opacity:.4;cursor:default}
+.rel-lens .ax-indirect .ax-pageno{color:#8fa9b2;font-size:12px}
+.rel-lens .ax-indirect button:focus-visible,.rel-lens .ax-indirect summary:focus-visible{outline:2px solid #9be8cf;outline-offset:2px}
+@media (max-width:480px){.rel-lens .ax-indirect .ax-band{flex:1 1 auto;justify-content:center}}
+@media (forced-colors:active){.rel-lens .ax-indirect .ax-band[aria-pressed=true]{outline:2px solid CanvasText}}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -9165,6 +9210,34 @@ function comparisonEntries(m,key){
  return m.entries.filter(e=>key==='all'||(e.left==null?'right':e.right==null?'left':'both')===key);
 }
 if(typeof module!=='undefined'&&module.exports)module.exports.comparisonEntries=comparisonEntries;
+
+// Classify only non-neighbours. A shared citation cannot establish a directed chain.
+// Cycles can put one file in both directed groups, never in the mixed group.
+function indirectCitationGroups(nodes,edges,center) {
+ const all=relationshipRoutes(nodes,edges,center,'both');
+ if(!all)return null;
+ const result={in:[],out:[],both:[]},directed=new Set();
+ const far=all.destinations.filter(id=>all.depth.get(id)>1);
+ if(!far.length)return result;
+ for(const direction of ['in','out','both']){
+  const route=direction==='both'?all:relationshipRoutes(nodes,edges,center,direction);
+  const ways=new Map([[center,1]]);
+  for(const id of route.destinations.slice().reverse()){
+   const parents=route.parents.get(id);
+   ways.set(id,Math.min(1000000,parents.reduce((sum,k)=>sum+ways.get(k),0)));
+  }
+  for(const id of far){
+   if(!route.depth.has(id)||(direction==='both'&&directed.has(id)))continue;
+   if(direction!=='both')directed.add(id);
+   const via=[];
+   for(let k=route.parents.get(id)[0];k!==center;k=route.parents.get(k)[0])via.push(k);
+   result[direction].push({id,steps:route.depth.get(id),routes:ways.get(id),via:via.reverse()});
+  }
+  result[direction].sort((a,b)=>a.steps-b.steps||b.routes-a.routes||a.id-b.id);
+ }
+ return result;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports.indirectCitationGroups=indirectCitationGroups;
 
 // Find articulation points across observed references. Keep direction on evidence only.
 // Iterative depth-first search keeps long chains off the JS call stack.
@@ -34587,7 +34660,7 @@ function capacityAnswerView(answer,data,dates,latest){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={capacityAnswerView};
 
-if(typeof module!=='undefined'&&module.exports){var {relationshipRoutes,routeConclusion,shortestCorridor}=require('../models/relationship-path.js')}
+if(typeof module!=='undefined'&&module.exports){var {relationshipRoutes,routeConclusion,shortestCorridor,indirectCitationGroups}=require('../models/relationship-path.js')}
 
 function relationshipEvidence(groups){
   function e(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';';});}
@@ -35345,7 +35418,138 @@ function neighborhoodView(nodes,edges,id,kind){
 function atlasCompactNodes(nodes,kind){
  return kind==='demo'?nodes:nodes.map(n=>({...n,original:n,name:atlasLabel(n,nodes),detail:''}));
 }
+function axIndirectView(groups, mode, page, esc) {
+  var KEYS = ['in', 'out', 'both'];
+  var PER = 6;
+  var META = {
+    'in': {
+      tab: 'Cite this file',
+      title: 'Before changing this file',
+      why: 'Review files that cite it through other documents.',
+      join: 'cites'
+    },
+    'out': {
+      tab: 'Cited by this file',
+      title: 'Follow the sources',
+      why: 'These files are cited along the way. Check the passages for context.',
+      join: 'cites'
+    },
+    'both': {
+      tab: 'Related',
+      title: 'Files that share context',
+      why: 'These links change direction. Look for shared sources or files that mention both.',
+      join: 'linked with'
+    }
+  };
+  var CAVEAT = 'Mentions alone don’t prove a dependency.';
+  var g = groups || {};
+  function list(k) { return Array.isArray(g[k]) ? g[k] : []; }
+  function num(x) { x = Number(x); return isFinite(x) && x > 0 ? Math.floor(x) : 0; }
+  function stepsTxt(s) { s = num(s); return s + (s === 1 ? ' step' : ' steps'); }
+  function routesTxt(r) {
+    r = num(r);
+    if (r >= 1e6) return '1,000,000+ routes';
+    return r.toLocaleString('en-US') + (r === 1 ? ' shortest route' : ' shortest routes');
+  }
+  function txt(v) { return v == null ? '' : String(v); }
+
+  if (KEYS.indexOf(mode) < 0) {
+    mode = 'in';
+    for (var i = 0; i < KEYS.length; i++) { if (list(KEYS[i]).length) { mode = KEYS[i]; break; } }
+  }
+  var meta = META[mode];
+  var items = list(mode);
+  var pages = Math.max(1, Math.ceil(items.length / PER));
+  var p = Math.floor(Number(page));
+  if (!(p >= 0)) p = 0;
+  if (p > pages - 1) p = pages - 1;
+
+  var h = '<div data-ax-current="' + mode + '" class="rel-ring ax-indirect ax-' + mode + '" tabindex="-1">';
+  h += '<strong>Indirect citations</strong>';
+  h += '<p class="ax-lede">Through other files. Citation loops can appear in both directions.</p>';
+
+  h += '<div class="ax-bands" role="group" aria-label="Connection direction">';
+  for (var k = 0; k < KEYS.length; k++) {
+    var key = KEYS[k];
+    var count = list(key).length;
+    h += '<button type="button" '+(count?'':'disabled ')+'class="ax-band ax-' + key + '" data-ax-band="' + key + '" aria-pressed="' + (key === mode ? 'true' : 'false') + '">' +
+      '<span class="ax-dot" aria-hidden="true"></span>' + esc(META[key].tab) +
+      ' <span class="ax-count"><span class="ax-sr">, </span>' + esc(String(count)) + '<span class="ax-sr"> ' + (count === 1 ? 'file' : 'files') + '</span></span></button>';
+  }
+  h += '</div>';
+
+  h += '<div class="ax-why"><b>' + esc(meta.title) + '</b><p>' + esc(meta.why) + '</p><p class="ax-note">' + esc(CAVEAT) + '</p></div>';
+
+  if (!items.length) {
+    h += '<p class="ax-empty" aria-live="polite">No files in this group.</p></div>';
+    return h;
+  }
+
+  var start = p * PER;
+  var slice = items.slice(start, start + PER);
+  h += '<p class="ax-status" aria-live="polite">Showing ' + esc(String(start + 1)) + '–' + esc(String(start + slice.length)) + ' of ' + esc(String(items.length)) + '</p>';
+  h += '<ul class="ax-list">';
+
+  for (var j = 0; j < slice.length; j++) {
+    var e = slice[j] || {};
+    var label = txt(e.label);
+    var full = e.full == null ? label : txt(e.full);
+    var via = Array.isArray(e.via) ? e.via : [];
+    var hop = via.length ? 'via ' + txt(via[0]) : 'no intermediary listed';
+    var info = stepsTxt(e.steps) + ' · ' + routesTxt(e.routes);
+    var id = Number(e.id);
+    var valid = isFinite(id);
+    var aria = label + ', ' + hop + ', ' + info + '. Open ' + (mode === 'both' ? 'connection details' : 'directional proof');
+
+    h += '<li class="ax-item">';
+    h += '<button type="button"' + (valid ? ' data-reach="' + esc(String(id)) + '" data-ax-flow="' + mode + '"' : ' disabled') +
+      ' title="' + esc(full) + '" aria-label="' + esc(aria) + '">' +
+      '<span class="ax-name">' + esc(label) + '</span>' +
+      '<small class="ax-hop">' + esc(hop) + '</small>' +
+      '<small class="ax-meta">' + esc(info) + '</small></button>';
+
+    if (via.length) {
+      var nodes = ['Selected file'];
+      for (var v = 0; v < via.length; v++) nodes.push(txt(via[v]));
+      nodes.push(label);
+      if (mode === 'in') nodes.reverse();
+      h += '<details class="ax-route"><summary>Show one route<span class="ax-sr"> for ' + esc(label) + '</span></summary>';
+      h += '<p class="ax-full">' + esc(full) + '</p><ol>';
+      for (var n = 0; n < nodes.length; n++) {
+        h += '<li>' + (n ? '<span class="ax-link">' + esc(meta.join) + '</span>' : '') + esc(nodes[n]) + '</li>';
+      }
+      h += '</ol></details>';
+    }
+    h += '</li>';
+  }
+  h += '</ul>';
+
+  if (pages > 1) {
+    h += '<nav class="ax-pager" aria-label="Result pages">';
+    h += '<button type="button" data-ax-page="' + esc(String(Math.max(0, p - 1))) + '"' + (p === 0 ? ' disabled' : '') + '>Previous<span class="ax-sr"> page</span></button>';
+    h += '<span class="ax-pageno">Page ' + esc(String(p + 1)) + ' of ' + esc(String(pages)) + '</span>';
+    h += '<button type="button" data-ax-page="' + esc(String(Math.min(pages - 1, p + 1))) + '"' + (p >= pages - 1 ? ' disabled' : '') + '>Next<span class="ax-sr"> page</span></button>';
+    h += '</nav>';
+  }
+  h += '</div>';
+  return h;
+}
+
+function axIndirectPanel(nodes,edges,id,mode,page=0){
+ const groups=indirectCitationGroups(nodes,edges,id);
+ if(!groups)return '';
+ const by=new Map(nodes.map(n=>[n.id,n]));
+ const label=i=>atlasLabel(by.get(i),nodes);
+ for(const list of Object.values(groups))for(const r of list){
+  const n=by.get(r.id);
+  r.label=label(r.id);r.full=[n.name,n.detail].filter(Boolean).join(' · ');r.via=r.via.map(label);
+ }
+ const key=mode||Object.keys(groups).find(k=>groups[k].length);
+ if(!Object.hasOwn(groups,key)||!groups[key].length||!Number.isSafeInteger(page)||page<0||page*6>=groups[key].length)return '';
+ return axIndirectView(groups,key,page,relationshipEscape);
+}
 function relationshipReach(nodes,edges,id,kind){
+ if(kind!=="demo")return axIndirectPanel(nodes,edges,id);
  nodes=atlasCompactNodes(nodes,kind);
  const route=relationshipRoutes(nodes,edges,id,'both');
  if(!route)return '';
@@ -35682,7 +35886,7 @@ function relationshipTrail(nodes,edges,origin,kind,direction='both',target,index
  return bar+selection+insight+routeStrip(reading.steps,esc)+choices+overview+options+'<div class="rel-route" aria-live="polite">'+steps+'</div><small>Shortest paths use only shown links. They do not establish a dependency.</small>'+alternatives+ask+'</div>';
 }
 function changeNeighborhood(event){
- const ctl=event.target.closest('[data-corridor-omit],[data-route-stop],[data-atlas-jump],[data-matrix-block],[data-matrix-step],[data-matrix-pair],[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
+ const ctl=event.target.closest('[data-ax-band],[data-ax-page],[data-corridor-omit],[data-route-stop],[data-atlas-jump],[data-matrix-block],[data-matrix-step],[data-matrix-pair],[data-center],[data-shift],[data-prev],[data-layout],[data-cell],[data-trace],[data-destination],[data-route],[data-direction-choice],[data-reachable],[data-reach],[data-omit],[data-restore-path],[data-prior-route]'),box=ctl?.closest('.rel-lens');
  if(!box||((event.type==='change')!==(ctl.hasAttribute('data-matrix-pair')||ctl.hasAttribute('data-matrix-block')||ctl.hasAttribute('data-center')||ctl.hasAttribute('data-destination')||ctl.hasAttribute('data-omit'))))return;
  const preview=ctl.closest('.ax-hinge');
  updateNeighborhood(ctl,box);
@@ -35708,6 +35912,19 @@ function updateNeighborhood(ctl,box){
   quote:e.dataset.hit?{pre:e.dataset.pre||'',hit:e.dataset.hit,post:e.dataset.post||'',place:e.dataset.place||''}:undefined}));
  const toggle=box.querySelector('[data-layout]'),stage=box.querySelector('.rel-stage'),kind=box.dataset.lens;
  const trace=box.querySelector('[data-trace]'),center=Number(pick.value);
+ if(ctl.hasAttribute('data-ax-band')||ctl.hasAttribute('data-ax-page')){
+  const panel=ctl.closest('.ax-indirect');
+  if(!panel||kind==='demo'||!stage.contains(panel))return;
+  const tab=ctl.dataset.axBand;
+  const html=axIndirectPanel(nodes,edges,center,tab??panel.dataset.axCurrent,Number(ctl.dataset.axPage??0));
+  if(!html)return;
+  panel.outerHTML=html;
+  const next=stage.querySelector('.ax-indirect');
+  const focus=tab?next.querySelector('[data-ax-band="'+tab+'"]'):next.querySelector('[data-reach]');
+  (focus||next).focus({preventScroll:true});
+  (focus||next).scrollIntoView({block:'nearest'});
+  return;
+ }
  if(ctl.hasAttribute('data-corridor-omit')){
   const omit=stage.querySelector('[data-omit]'),pair=ctl.dataset.corridorOmit;
   if(!omit||!/^\d+:\d+$/.test(pair)||!Array.from(omit.options).some(o=>o.value===pair))return;
@@ -35754,7 +35971,7 @@ function updateNeighborhood(ctl,box){
  if(avoid||restore||reach||ctl===trace||ctl.hasAttribute('data-reachable')||ctl.hasAttribute('data-destination')||ctl.hasAttribute('data-route')||ctl.hasAttribute('data-direction-choice')){
   if(reach&&!nodes.some(n=>n.id===Number(reachId)))return;
   const open=ctl!==trace||trace.getAttribute('aria-pressed')!=='true';
-  const dir=reach?'both':ctl.dataset.directionChoice||stage.querySelector('.rel-trail')?.dataset.direction||'both';
+  const dir=reach?(['in','out'].includes(ctl.dataset.axFlow)?ctl.dataset.axFlow:'both'):ctl.dataset.directionChoice||stage.querySelector('.rel-trail')?.dataset.direction||'both';
   const dest=reach?reachId:ctl.hasAttribute('data-reachable')?undefined:stage.querySelector('[data-destination]')?.value??stage.querySelector('.rel-trail')?.dataset.target;
   const end=dest==null?undefined:Number(dest);
   const keep=ctl.hasAttribute('data-route');
@@ -36141,7 +36358,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-ask-net-1';
+  const expectedRelease = 'atlas-citation-direction-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
