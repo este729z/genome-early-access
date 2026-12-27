@@ -358,3 +358,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Check near matches.** Try `Find ("renewal" or "extension") and "notice"`. Files meeting every condition stay in the results. Expand near matches to review files one condition short and open their original passages. An unseen phrase may still occur outside the searched preview.
 
 **Compare reported answers.** Try “Who approved the Maple budget?” or “When was the Maple budget approved?” using the exact subject in your documents. Ask recognizes direct statements and dates written as YYYY-MM-DD. Open each reported value to check its source. Other phrasing can be missed, and multiple answers may be valid.
+
+**Follow a decision across files.** Ask “Who approved the Maple budget and when?” or “What happened to the Maple budget?” Use the subject as written in your files. After a reported name, try “When?” or “Show the timeline.” Dates and names are kept together only when stated in the same passage. Open each entry to verify the source. This view can miss other wording and date formats.

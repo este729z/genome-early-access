@@ -6042,6 +6042,8 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .ask-metrics{--am-a:#0f766e;--am-bg:#f0fdfa;--am-bd:#cbd5e1;--am-tx:#0f172a;--am-mu:#64748b;--am-on:#ccfbf1;margin:0 0 .5rem;color:var(--am-tx)}@media(prefers-color-scheme:dark){.ask-metrics{--am-a:#5eead4;--am-bg:#0f1f1e;--am-bd:#334155;--am-tx:#e2e8f0;--am-mu:#94a3b8;--am-on:#134e4a}}.ask-metrics__hint{margin:0 0 .375rem;font-size:.75rem;color:var(--am-mu)}.ask-metrics__list{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.375rem;margin:0;padding:0;list-style:none}.ask-metrics__item{display:flex;flex-direction:column;gap:.125rem;width:100%;height:100%;padding:.5rem .625rem;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid var(--am-bd);border-radius:.5rem;cursor:pointer;transition:border-color .15s,background .15s}.ask-metrics__item:hover{border-color:var(--am-a);background:var(--am-bg)}.ask-metrics__item:focus-visible{outline:2px solid var(--am-a);outline-offset:2px}.ask-metrics__item[aria-pressed=true]{border-color:var(--am-a);background:var(--am-on);box-shadow:inset 3px 0 0 var(--am-a)}.ask-metrics__label{font-size:.6875rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--am-a)}.ask-metrics__value{font-size:.875rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ask-metrics__src{margin-top:auto;font-size:.6875rem;color:var(--am-mu)}.ask-metrics__item[aria-pressed=true] .ask-metrics__src{color:var(--am-a);font-weight:600}@media(prefers-reduced-motion:reduce){.ask-metrics__item{transition:none}}@media(forced-colors:active){.ask-metrics__item[aria-pressed=true]{outline:2px solid Highlight}}
 
 .ask-stated{--a:#0f766e;--b:#f0fdfa;--t:#134e4a;border-left:3px solid var(--a);background:var(--b);color:var(--t);padding:.6rem .8rem;border-radius:6px;margin:.5rem 0}.ask-stated p{margin:0 0 .4rem}.ask-stated ul{list-style:none;margin:0;padding:0}.ask-stated li{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.3rem 0;border-top:1px solid rgba(20,184,166,.25)}.ask-stated-v{font-weight:600;flex:1 1 10rem;overflow-wrap:anywhere}.ask-stated-n{font-size:.85em;opacity:.85}.ask-stated button{font:inherit;font-size:.85em;color:var(--a);background:none;border:1px solid var(--a);border-radius:4px;padding:.15rem .5rem;cursor:pointer}.ask-stated button:hover{background:var(--a);color:var(--b)}.ask-stated button:focus-visible,.ask-stated summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}.ask-stated summary{cursor:pointer;color:var(--a);margin-top:.3rem}@media(prefers-color-scheme:dark){.ask-stated{--a:#5eead4;--b:#042f2e;--t:#ccfbf1}}@media(max-width:480px){.ask-stated li{flex-direction:column;align-items:flex-start}}
+
+.ask-history{--ah-c:#0f766e;--ah-t:#1f2937;--ah-m:#5b6470;--ah-l:#cfe3e0;color:var(--ah-t)}@media(prefers-color-scheme:dark){.ask-history{--ah-c:#5eead4;--ah-t:#e5e7eb;--ah-m:#a3adb8;--ah-l:#2a4a46}}.dark .ask-history,[data-theme=dark] .ask-history{--ah-c:#5eead4;--ah-t:#e5e7eb;--ah-m:#a3adb8;--ah-l:#2a4a46}.ask-history .ah-list{list-style:none;margin:0 0 0 .4rem;padding:0 0 0 1.25rem;border-left:2px solid var(--ah-l)}.ask-history .ah-row{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;padding:.55rem 0;line-height:1.5}.ask-history .ah-row::before{content:"";position:absolute;left:calc(-1.25rem - 6px);top:1rem;width:10px;height:10px;border-radius:50%;background:var(--ah-c)}.ask-history .ah-verb{font-weight:600}.ask-history .ah-none{color:var(--ah-m);font-style:italic}.ask-history time{color:var(--ah-m);font-variant-numeric:tabular-nums}.ask-history .ah-src{margin-left:auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-size:.875em;color:var(--ah-c);background:none;border:1px solid currentColor;border-radius:999px;padding:.15rem .65rem;cursor:pointer}.ask-history .ah-src:hover{text-decoration:underline}.ask-history .ah-src:focus-visible,.ask-history summary:focus-visible{outline:2px solid var(--ah-c);outline-offset:2px}.ask-history .ah-more summary{cursor:pointer;color:var(--ah-c);padding:.6rem 0 .6rem 1.65rem}@media(max-width:480px){.ask-history .ah-src{margin-left:0}}
 .invDesk{--t:#0b5d5e;--tl:#e8f3f2;--ln:#d6e6e5;--mu:#4a6463;background:#fff;color:#16302f;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:960px;margin:0 auto;padding:24px 20px;box-sizing:border-box}
 .invDesk *{box-sizing:inherit}
 .invDesk h2{margin:0;color:var(--t);font-size:1.6rem}
@@ -14874,14 +14876,22 @@ rows.sort((a,b)=>b.sc-a.sc);rows=rows.slice(0,8);
 return{title:rows.length?(rows.some(r=>r.g)?'Relevant passages':'Weak matches only'):'No matching passages',next:(rows.length?'Open a passage to check the context. Keyword matches alone cannot confirm an answer.':'No visible passage covers enough of the question terms; try other keywords.')+(lim?' Search coverage was limited; some text was not searched.':''),rows:rows.map(({title,reason,hits})=>({title,reason,hits}))}}
 
 if(typeof module!=='undefined'&&module.exports)module.exports.questionEvidence=questionEvidence;
+const statementVerbs='approved|reviewed|signed|prepared|submitted|created|authored|published|released|completed|rejected|cancelled|canceled|reopened|revised';
 
 function statementQuestion(text){
  if(typeof text!=='string'||text.length>220)return null;
  const q=text.trim().replace(/[?.!]$/,'').trim().replace(/\s+/g,' ');
- const actions='approved|reviewed|signed|prepared|submitted|created|authored|published|released|completed';
- const active=new RegExp('^who ('+actions+'|owns|manages) (.+)$','iu').exec(q);
- const passive=new RegExp('^(who) (was|is) (.+?) ('+actions+'|owned|managed) by$','iu').exec(q);
- const date=new RegExp('^(?:when|on what date) was (.+?) ('+actions+')$','iu').exec(q);
+ 
+ const history=/^(?:what happened (?:to|with)|show (?:the )?(?:history|timeline) (?:of|for)) (.+)$/i.exec(q);
+ const joint=/^who (.+?)(?:,? and (?:when|on what date))$/i.exec(q);
+ if(history||joint){
+  const base=statementQuestion(history?'Who approved '+history[1]:'Who '+joint[1]);
+  if(!base||history&&base.field!=='name'||joint&&['owns','manages','owned','managed'].includes(base.verb))return null;
+  return {subject:base.subject,verb:history?'history':base.verb,field:history?'history':'pair'};
+ }
+ const active=new RegExp('^who ('+statementVerbs+'|owns|manages) (.+)$','iu').exec(q);
+ const passive=new RegExp('^(who) (was|is) (.+?) ('+statementVerbs+'|owned|managed) by$','iu').exec(q);
+ const date=new RegExp('^(?:when|on what date) was (.+?) ('+statementVerbs+')$','iu').exec(q);
  if(!active&&!passive&&!date||passive&&passive[2].toLowerCase()!=='is'&&/^(owned|managed)$/i.test(passive[4]))return null;
  const subject=active?.[2]||passive?.[3]||date[1];
  if(!/^[\p{L}\p{N}][\p{L}\p{N}\p{M} &’'()_./-]{0,135}$/u.test(subject)||/\b(?:it|this|they|these|those|their|them|not|except|without|before|after|between|instead|only)\b/i.test(subject))return null;
@@ -14892,12 +14902,14 @@ function statedAnswer(query,files){
  if(!query)return null;
  const clean=s=>s.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
  const subject=clean(query.subject).replace(/^the /,'');
- const names=new Map(),rows=[];
+ const names=new Map(),rows=[],history=[];
+ const timeline=query.field==='history',combine=timeline||query.field==='pair';
+ 
  const ongoing=['owns','manages','owned','managed'].includes(query.verb);
  const verb=ongoing?(query.verb.startsWith('own')?'owns':'manages'):query.verb;
  const past=verb==='owns'?'owned':verb==='manages'?'managed':verb;
- const active=new RegExp('^(.{1,80}?) '+verb+' (.+)$','iu');
- const passive=new RegExp('^(.+?) '+(ongoing?'is':'was')+' '+past+'(?: by (.+))?$','iu');
+ const active=timeline?new RegExp('^(.{1,80}?) ('+statementVerbs+') (.+)$','iu'):new RegExp('^(.{1,80}?) '+verb+' (.+)$','iu');
+ const passive=timeline?new RegExp('^(.+?) was ('+statementVerbs+')(?: by (.+))?$','iu'):new RegExp('^(.+?) '+(ongoing?'is':'was')+' '+past+'(?: by (.+))?$','iu');
  const nameOK=s=>/^\p{Lu}[\p{L}\p{M}’'-]*(?: (?:de |van |von |da |del )?\p{Lu}[\p{L}\p{M}’'-]*){0,5}$/u.test(s)&&
   !/\b(?:it|we|you|she|he|they|i|who|nobody|someone|everyone|none|unknown|n\/a|tbd|unconfirmed|not|never|no|if|unless|possibly|probably|allegedly|draft|proposed|example|pending|unverified|nobody|nothing|yesterday|today|tomorrow|later|formerly|reportedly)\b/i.test(s);
  let budget=2000000,limited=false;
@@ -14935,8 +14947,15 @@ function statedAnswer(query,files){
      if(query.field==='date'&&!day)continue;
      const p=passive.exec(core),a=p?null:active.exec(core);
      if(!p&&!a)continue;
-     const actor=p?p[2]:a[1],target=p?p[1]:a[2];
-     if(clean(target).replace(/^the /,'')!==subject||actor&&!nameOK(actor)||!actor&&query.field!=='date')continue;
+     const actor=p?p[timeline?3:2]:a[1],target=p?p[1]:a[timeline?3:2];
+     if(clean(target).replace(/^the /,'')!==subject||actor&&!nameOK(actor)||!actor&&!combine&&query.field!=='date')continue;
+     if(combine){
+       if(rows.length>=120){limited=true;break}
+       const file=f.file?.name||f.path;
+       history.push({actor:actor||null,day,verb:timeline?(p||a)[2].toLowerCase():verb,index:rows.length,file});
+       rows.push({title:file,reason:raw,hits:[{id:f.id,start,end,raw}]});
+       continue;
+     }
      const value=query.field==='date'?day:actor,key=clean(value);
      if(rows.length===120){limited=true;break}
      if(!names.has(key))names.set(key,{label:value,index:rows.length,ids:new Set(),count:0});
@@ -14947,12 +14966,36 @@ function statedAnswer(query,files){
   }
  }
  if(!rows.length)return null;
+ if(combine){
+  history.sort((a,b)=>a.day===b.day?a.index-b.index:!a.day?1:!b.day?-1:a.day<b.day?-1:1);
+  const complete=history.filter(e=>e.actor&&e.day).length;
+  return {title:query.subject+' · '+(timeline?'Reported history':verb),
+   next:complete+' of '+history.length+' statements name both a person or team and a date. '+(limited?'Coverage is partial. ':'')+'Each entry comes from one passage. Undated entries appear last.',
+   rows,statements:{context:query,history}};
+ }
  const values=[...names.values()].map(({label,index,ids,count})=>({label,index,sources:ids.size,count}));
  return {title:values.length===1?'Reported '+query.field+' · '+values[0].label:values.length+' different '+query.field+'s reported',
    next:'Direct statements about '+query.subject+'. '+(values.length>1?'Check the context before choosing between them. ':'')+(limited?'Only part of the text was checked. ':'')+'Other wording may give additional details.',
-   rows,statements:{values,field:query.field,subject:query.subject}};
+   rows,statements:{context:query,values,field:query.field,subject:query.subject}};
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{statementQuestion,statedAnswer});
+
+function statementFollowup(text,context){
+ if(!context||typeof text!=='string')return '';
+ const q=text.trim().replace(/[?!.]+$/,'').toLowerCase().replace(/\s+/g,' ').replace(/^and /,'');
+ const {verb,subject}=context;
+ if(/^(?:show (?:the )?(?:timeline|history)|what else happened|what happened to it)$/.test(q)){
+  return 'What happened to '+subject+'?';
+ }
+ if(verb==='history'||['owns','manages','owned','managed'].includes(verb))return '';
+ if(/^(?:who|by whom|who did (?:it|that)|when|when was (?:it|that)|on what date|who and when|when and by whom)$/.test(q)||
+    q==='who '+verb+' it'||q==='when was it '+verb){
+  return 'Who '+verb+' '+subject+' and when?';
+ }
+ const next=new RegExp('^who ('+statementVerbs+') (?:it|that)$').exec(q);
+ return next?'Who '+next[1]+' '+subject+'?':'';
+}
+if(typeof module!=='undefined'&&module.exports)module.exports.statementFollowup=statementFollowup;
 
 function phrasePairsView(pairs, terms, esc, alternatives=false) {
   if (!Array.isArray(pairs) || !Array.isArray(terms)) return '';
@@ -17971,7 +18014,7 @@ function showPersonalAsk(chosenEndpoints=null){
  one('localAnswer').innerHTML='<small>'+h(personalQuestion)+'</small>'+routeSelection
   +(currentPairOrigin()?'<button type="button" class="secondary" data-own="phraseReturn">← Back to original search</button>':'')
   +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+(answered.parts?metricSummary(answered.parts,answered.activeMetric,h):'')+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
-  +(answered.statements?statementView(answered.statements,h):'')
+  +(answered.statements?.history?statementTimeline(answered.statements.history,h):answered.statements?statementView(answered.statements,h):'')
   +(intent.k==='route'&&answered.pathSteps?(answered.sourceComparison?axSourceComparison(answered.sourceComparison,h):askPathView(answered.pathSteps,h))+askRouteFiles(rows,byFileId,mapName,h):'')
   +(finding?'<small>'+h(focusedLinks&&['route','references','referenceRank','moveGroups','impact','connections'].includes(intent.k)?'Focused link check. '+discoverySummary(linkReview.coverage):scanState)+((intent.k==='route'||intent.k==='impact'||intent.k==='connections'||intent.k==='referenceRank'||intent.k==='moveGroups'||intent.k==='references')?' Reference search uses up to 120 links across selected previews.'+(['impact','referenceRank'].includes(intent.k)?' Up to 8 mentions per file pair.':''):dateIndex&&['timeline','deadlines'].includes(intent.k)?' One passage per file and date, up to 300 distinct dates.':intent.k==='sensitive'?' One example per file and pattern.':intent.k==='conflicts'&&dateIndex?' Every indexed file location is listed for each conflicting date.':' Up to 21 suggestions per category or 300 dates, with up to 12 examples each.')+(intent.term&&['timeline','deadlines'].includes(intent.k)?' · Same record or within 140 characters in one passage.':'')+'</small>':'')
   +(['conflicts','deadlines'].includes(intent.k)&&scope.some(x=>/\.(csv|tsv)$/i.test(x.path))?
@@ -32863,7 +32906,11 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  }
  if(what==='askLocal'||what==='resetLocal'){
  const field=one('localQuery');if(session||!items.length||!field)return;
- const typed=n==='manual'?completeAskInput(field):'';
+ let typed=n==='manual'?completeAskInput(field):'';
+ if(typed&&answered?.statements?.context&&answered.events===events&&answered.question===personalQuestion&&liveAnswerScope(answered,items,previousScope)){
+  const expanded=statementFollowup(typed,answered.statements.context);
+  if(expanded)typed=expanded;
+ }
  if(typed===null)return;
  const extra=n==='manual'&&locationFollowup(typed);
  if(extra&&(extra.kind||answered?.passages?.unit))return refineMatchedLocation(extra,field);
@@ -33140,6 +33187,8 @@ function mountLimitedCoverage(root,scope,answer=null){
 function metricSummary(parts,active,esc){parts=(Array.isArray(parts)?parts:[]).slice(0,6);if(!parts.length)return"";var n=parts.length,a=Math.min(Math.max(parseInt(active,10)||0,0),n-1),s=function(v){return v==null?"":String(v)},b=function(v){return s(v).replace(/(?:[^\s/]*\/)+([^\s/]*[A-Za-z_][^\s/]*)/g,"$1")};return'<div class="ask-metrics"><p class="ask-metrics__hint">'+n+' answers · select one to show its source files below</p><ul class="ask-metrics__list" role="list">'+parts.map(function(p,i){p=p||{};var on=i===a,c=Array.isArray(p.rows)?p.rows.length:0,t=s(p.title),src=c?(on?"Showing ":"")+c+" source file"+(c>1?"s":""):"No source files";return'<li><button type="button" class="ask-metrics__item" data-own="metricPart:'+i+'" aria-pressed="'+on+'" title="'+esc(t)+'"><span class="ask-metrics__label">'+esc(s(p.label)||"Answer "+(i+1))+'</span><span class="ask-metrics__value">'+esc(b(t))+'</span><span class="ask-metrics__src">'+esc(src)+'</span></button></li>'}).join("")+"</ul></div>"}
 
 function statementView(data,esc){var v=(data&&data.values)||[],s=Object.create(null),u=[];v.forEach(function(x){var k=String(x&&x.label||'').trim().toLowerCase();if(k&&!s[k]){s[k]=1;u.push(x)}});if(u.length<2)return'';function li(x){var n=+x.sources||0,i=parseInt(x.index,10),l=esc(String(x.label));return'<li><span class="ask-stated-v">'+l+'</span> <span class="ask-stated-n">'+esc(String(n))+' source'+(n==1?'':'s')+'</span>'+(i>=0?' <button type="button" data-own="answer:'+i+':0" aria-label="Open passage stating '+l+'">View passage</button>':'')+'</li>'}var f=esc(String(data.field||'values')),b=esc(String(data.subject||'this subject')),h='<div class="ask-stated"><p>Each count shows how many files mention that value. More than one answer may be correct.</p><ul>'+u.slice(0,4).map(li).join('')+'</ul>';if(u.length>4)h+='<details><summary>'+(u.length-4)+' more</summary><ul>'+u.slice(4).map(li).join('')+'</ul></details>';return h+'</div>'}
+
+function statementTimeline(events,esc){var a=Array.isArray(events)?events:[];function r(e){e=e||{};var f=String(e.file==null?'':e.file),b=f.split(/[/\\]/).pop()||f;if(b.length>28)b=b.slice(0,13)+'…'+b.slice(-12);var d=e.day?String(e.day).slice(0,10):'';return '<li class="ah-row"><span class="ah-verb">'+esc(String(e.verb==null?'':e.verb))+'</span>'+(e.actor?'<span class="ah-who">'+esc(String(e.actor))+'</span>':'<span class="ah-none">Name not identified</span>')+(d?'<time datetime="'+esc(d)+'">'+esc(d)+'</time>':'<span class="ah-none">Date not identified</span>')+'<button type="button" class="ah-src" data-own="answer:'+esc(String(e.index))+':0" title="'+esc(f)+'" aria-label="'+esc('Open passage: '+f)+'">'+esc(b)+'</button></li>'}var h='<div class="ask-history"><ol class="ah-list">'+a.slice(0,5).map(r).join('')+'</ol>';if(a.length>5)h+='<details class="ah-more"><summary>'+esc('Show more observations')+'</summary><ol class="ah-list" start="6">'+a.slice(5).map(r).join('')+'</ol></details>';return h+'</div>'}
 
 function investigationChoices(root){'use strict';var out=[],seen=new Set(),names=new Set();if(!root||typeof root.querySelector!=='function'||typeof root.querySelectorAll!=='function')return out;
 function attr(e,n){return e&&typeof e.getAttribute==='function'?e.getAttribute(n):null}
@@ -36739,7 +36788,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-stated-evidence-1';
+  const expectedRelease = 'ask-document-history-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
