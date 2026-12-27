@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Verify exact paths and Unicode offsets in the deployed discovery worker
+      - name: Find and narrow exact record citations
         shell: bash
         run: |
           set -euo pipefail
@@ -25,27 +25,22 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('reference-scan-compact-1'));
-            const results=await p.evaluate(async()=>{
-              const text='📂 See "../plans/Project Budget.csv" and Cafe\u0301.pdf.';
-              const paths=['p/docs/notes.txt','p/plans/Project Budget.csv','p/Budget.csv','p/Café.pdf','p/plans/Project Budget.csv'];
-              const files=paths.map((path,i)=>({file:{name:path.split('/').pop()},pick:i===4?2:1,path,id:i+1,text:i?'':text,inScope:true}));
-              const code=document.querySelector('#discovery-worker').textContent;
-              const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
-              const worker=new Worker(url);
-              try{
-                return await new Promise((resolve,reject)=>{
-                  worker.onerror=e=>reject(Error(e.message));
-                  worker.onmessage=e=>{
-                    if(e.data.type==='progress')return;
-                    resolve(e.data.summary.filter(row=>row.kind==='reference').map(row=>[row.hits[1].id,text.slice(row.hits[0].start,row.hits[0].end)]));
-                  };
-                  worker.postMessage({type:'references',files});
-                });
-              }finally{worker.terminate();URL.revokeObjectURL(url)}
-            });
-            console.log(results);
-            assert.deepEqual(results,[[2,'../plans/Project Budget.csv'],[4,'Cafe\u0301.pdf']]);
+            assert.ok((await p.content()).includes('single-location-ask-1'));
+            const file=(name,text)=>({name,mimeType:'text/csv',buffer:Buffer.from(text)});
+            await p.setInputFiles('#choose',[file('Sales.csv','Region,Status\nEast,Paid\nWest,Open\nEast,Overdue')]);
+            await p.waitForURL('**/#mine-explore');
+            await p.locator('#gnav [data-nav="ask"]').click();
+            await p.fill('#localQuery','Which rows contain “East”?');
+            await p.press('#localQuery','Enter');
+            const box=p.locator('#localAnswer');
+            console.log((await box.innerText()).slice(0,490));
+            await box.getByText(/2 matching rows in 1 file/).first().waitFor();
+            await box.locator('[data-own^="unitAt:"]').first().click();
+            assert.match(await box.innerText(),/Match 2 of 2/);
+            await p.fill('#unitExtra','Overdue');await p.press('#unitExtra','Enter');
+            console.log((await box.innerText()).slice(0,450));
+            assert.match(await box.innerText(),/1 matching row\b/);
+            assert.match(await box.innerText(),/Row 4/);
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
