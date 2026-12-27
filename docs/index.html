@@ -2854,6 +2854,24 @@ body[data-theme=dark] .bs-review .bs-kind-margin,html[data-theme=dark] .bs-revie
 #dxSignals .bs-review .bs-card{align-content:start}
 @container(max-width:480px){#dxSignals .bs-review{gap:10px;padding:10px}#dxSignals .bs-filter{padding:5px 9px;font-size:13px}#dxSignals .bs-review .bs-filters{gap:5px}}
 
+
+.bl-bridge{--bl-fg:#1f2933;--bl-mute:#5b6775;--bl-track:#e6e9ee;--bl-c:#3d5a80;--bl-n:#2a9d8f;margin:0;padding:0;min-width:0;max-width:100%;color:var(--bl-fg);font:13px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html[data-theme=dark] .bl-bridge{--bl-fg:#e4e8ee;--bl-mute:#9aa5b1;--bl-track:#2b323b;--bl-c:#7fa7d9;--bl-n:#5fd0c1}
+.bl-bridge .bl-cap{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--bl-mute)}
+.bl-bridge .bl-row{margin:0 0 8px;min-width:0}
+.bl-bridge .bl-lbl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-bottom:3px;min-width:0}
+.bl-bridge .bl-lbl span{color:var(--bl-mute)}
+.bl-bridge .bl-lbl b{font-weight:600;overflow-wrap:anywhere;text-align:right;margin-left:auto}
+.bl-bridge .bl-svg{display:block;width:100%;height:10px;border-radius:3px;overflow:hidden}
+.bl-bridge .bl-track{fill:var(--bl-track)}
+.bl-bridge .bl-c .bl-fill{fill:var(--bl-c)}
+.bl-bridge .bl-n .bl-fill{fill:var(--bl-n)}
+.bl-bridge .bl-math{margin:6px 0 0;padding-top:6px;border-top:1px solid var(--bl-track);color:var(--bl-mute);font-size:12px;overflow-wrap:anywhere}
+.bl-bridge .bl-math b{color:var(--bl-fg);font-weight:600}
+.bl-bridge .bl-term{white-space:normal}
+.bl-bridge .bl-op{color:var(--bl-fg);font-weight:600}
+@media (forced-colors:active){.bl-bridge .bl-fill{fill:CanvasText}.bl-bridge .bl-track{fill:Canvas;stroke:CanvasText}}
+
 .pilot{color:var(--ink);background:var(--surface);padding:18px;min-width:0;border:1px solid var(--line);border-radius:10px}
 .pilot>details{border:0;border-top:1px solid var(--line);padding:12px 0;background:transparent}
 .pilot summary{cursor:pointer;font-weight:650;color:var(--ink);padding:5px 0}
@@ -31222,6 +31240,127 @@ document.addEventListener('change',event=>{
  }
  if(event.target.id==='waveRootMode'&&event.target===one('waveRootMode'))resetWaveRead('Choose the destination folder again to use this path setting.');
 });
+function reconcileBilling(records) {
+  const MAX = 12, KINDS = new Set(['contract', 'invoice', 'credit']);
+  const fold = s => String(s).normalize('NFKC').toLowerCase().replace(/[\s\u200b-\u200d\u2060\ufeff]+/g, '');
+  const gk = (a, o) => String(a).length + ':' + a + '|' + o;
+  const groups = new Map(), bad = new Map(), accF = new Map(), ordF = new Map(), docF = new Map(), docs = new Map();
+  const flag = (k, r) => (bad.get(k) || bad.set(k, new Set()).get(k)).add(r);
+  const watch = (m, f, raw, k, reason) => {
+    let e = m.get(f);
+    if (!e) m.set(f, e = { raw, keys: new Set(), amb: false, reason });
+    else if (e.raw !== raw) e.amb = true;
+    e.keys.add(k);
+  };
+  for (const r of records) {
+    const { kind, account, order, id } = r, k = gk(account, order);
+    let g = groups.get(k);
+    if (!g) groups.set(k, g = { account, order, contract: [], invoice: [], credit: [], recs: [] });
+    g.recs.push(r);
+    if (!KINDS.has(kind)) { flag(k, `unrecognized record kind "${kind}"`); continue; }
+    g[kind].push(r);
+    if (r.error) flag(k,r.error);
+    else if (typeof r.amount !== 'bigint' || r.amount < 0n) flag(k, `${kind} "${id}" has an invalid amount`);
+    watch(accF, fold(account), account, k, `account "${account}" differs from another account only by case, spacing or Unicode form`);
+    watch(ordF, fold(account) + '\0' + fold(order), order, k, `order "${order}" differs from another order only by case, spacing or Unicode form`);
+    if (kind !== 'contract') {
+      const dk = kind + '\0' + account + '\0' + id;
+      let d = docs.get(dk);
+      if (!d) docs.set(dk, d = { n: 0, keys: new Set(), reason: `${kind} ID "${id}" is used more than once in account "${account}"` });
+      d.n++; d.keys.add(k);
+      watch(docF, kind + '\0' + fold(account) + '\0' + fold(id), id, k, `${kind} ID "${id}" differs from another ${kind} ID only by case, spacing or Unicode form`);
+    }
+  }
+  for (const m of [accF, ordF, docF]) for (const e of m.values()) if (e.amb) for (const k of e.keys) flag(k, e.reason);
+  for (const d of docs.values()) if (d.n > 1) for (const k of d.keys) flag(k, d.reason);
+  const pairs = [], issues = [], sum = a => a.reduce((s, r) => s + r.amount, 0n);
+  for (const [k, g] of groups) {
+    const reasons = [...(bad.get(k) || [])];
+    const postedIds = new Set(g.invoice.map(r=>r.id));
+    if(g.credit.some(r=>r.appliesTo&&!postedIds.has(r.appliesTo)))reasons.push('credit references an invoice outside this order');
+    const ambiguous = !!reasons.length;
+    const nc = g.contract.length;
+    if (nc === 0) reasons.push('no contract in the selected tables');
+    else if (nc > 1) reasons.push(`${nc} contracts found. Exactly one is required`);
+    if (!g.invoice.length) reasons.push('no invoice in the selected tables');
+    const cur = new Set(g.recs.map(r => r.currency));
+    if (cur.size > 1) reasons.push(`currency mismatch (${[...cur].join(', ')})`);
+    if (g.recs.length > MAX) reasons.push(`${g.recs.length} records exceed the limit of ${MAX} per order`);
+    let contract, invoices, credits;
+    if (!reasons.length) {
+      contract = g.contract[0].amount; invoices = sum(g.invoice); credits = sum(g.credit);
+      if (credits > invoices) reasons.push('credits exceed the invoiced total');
+    }
+    const proofs = g.recs.slice(0, MAX).map(r => r.proof);
+    if (reasons.length) { issues.push({ account: g.account, order: g.order, missing:ambiguous?'':nc===1&&!g.invoice.length?'missingInvoices':!nc&&g.invoice.length?'missingContracts':'',reason:reasons.slice(0,4).join(' · '),total:g.recs.length, records: proofs }); continue; }
+    const net = invoices - credits;
+    pairs.push({ account: g.account, order: g.order, currency: g.recs[0].currency, contract, invoices, credits, net, gap: contract - net, records: proofs });
+  }
+  return { pairs, issues };
+}
+
+function billingSchema(keys){
+ const has=(...ns)=>ns.every(n=>keys.includes(n));
+ if(!has('order id','currency')||!has('account id')&&!has('customer id'))return '';
+ const roles=[];
+ if(has('contract amount'))roles.push('contract');
+ if(has('invoice amount')||has('invoice id')&&has('billed amount'))roles.push('invoice');
+ if(has('credit amount'))roles.push('credit');
+ if(!roles.length)return '';
+ if(roles.length!==1||has('account id','customer id')||has('invoice amount','billed amount'))return 'invalid';
+ if(roles[0]==='contract'&&has('billed amount'))return '';
+ if(!has('status')||!has(roles[0]==='contract'?'order id':roles[0]+' id'))return 'invalid';
+ return roles[0];
+}
+
+function billingRecord(kind,keys,r,proof,present){
+ const read=name=>r.cells[keys.indexOf(name)]??'';
+ const order=read('order id'),account=read(keys.includes('account id')?'account id':'customer id');
+ const id=kind==='contract'?order:read(kind+' id');
+ if(![account,id,order].every(s=>present(s)&&s===s.trim()))return null;
+ const status=read('status').trim().toLowerCase();
+ const currency=read('currency').trim().toUpperCase();
+ const valid=kind==='contract'?['completed','complete','closed','fulfilled']:kind==='invoice'?
+   ['issued','posted','paid','final','finalized','unpaid','partially paid','overdue']:['posted','issued','applied','final','finalized'];
+ const value=read(kind==='invoice'&&!keys.includes('invoice amount')?'billed amount':kind+' amount').trim();
+ const m=/^(0|[1-9]\d{0,17})(?:\.(\d{1,6}))?$/.exec(value);
+ const amount=m?BigInt(m[1])*1000000n+BigInt((m[2]||'').padEnd(6,'0')):null;
+ const error=!valid.includes(status)?kind+' status needs review':
+  !/^[A-Z]{3}$/.test(currency)||/^(?:XXX|NAN|UNK|TBD)$/.test(currency)?'unrecognized currency':
+  !m||r.cells.some(c=>/^\s*=/.test(c))?'check the recorded '+kind+' amount or formula':'';
+ const appliesTo=kind==='credit'?read('invoice id'):'';
+ return {kind,account,order,id,currency,amount,error,appliesTo,proof:{...proof,label:kind+' '+id}};
+}
+
+function billingReview(records,block,hasOrders,hasInvoices){
+ const empty={leads:[],balances:[],exceptions:[],blocked:block,unmatched:0,aligned:0};
+ if(block||!hasOrders||!hasInvoices)return empty;
+ const {pairs,issues}=reconcileBilling(records);
+ const differences=[],balances=[],exceptions=[];
+ const money=(code,n)=>{
+  const f=String(n%1000000n).padStart(6,'0').replace(/0+$/,'').padEnd(2,'0');
+  return code+' '+(n/1000000n).toLocaleString('en-US')+'.'+f;
+ };
+ for(const r of pairs){
+  const price=n=>money(r.currency,n),short=r.gap>0n,over=r.gap<0n;
+  const title='Order '+r.order+' · '+r.account;
+  const metric=short?price(r.gap)+' below contract':over?price(-r.gap)+' above contract':'Amounts agree';
+  const bridge={contract:price(r.contract),invoices:price(r.invoices),credits:price(r.credits),net:price(r.net),
+   parts:{contract:String(r.contract),net:String(r.net)}};
+  const lead={kind:'margin',check:short?'billing':over?'overbilled':'balanced',title,metric,records:r.records,bridge,
+    why:bridge.contract+' contracted. '+bridge.invoices+' invoiced less '+bridge.credits+' in selected credits gives '+bridge.net+' net.',
+    next:short||over?'Check amendments, credits, tax and invoice timing before drawing conclusions.':'Confirm the selected records cover the same period.'};
+  if(short||over)differences.push(lead);else balances.push(lead);
+ }
+ for(const r of issues){
+  exceptions.push({kind:'margin',check:r.missing||'ambiguous',metric:'Unreconciled',title:'Order '+r.order+' · '+r.account,
+   why:r.reason+'.'+(r.total>12?' First 12 source rows shown.':''),records:r.records,
+   next:'Check account, order and document IDs against the original records. No difference calculated.'});
+ }
+ return {leads:[...differences.slice(0,20),...exceptions.slice(0,20)],differences,balances,exceptions,blocked:'',aligned:balances.length,unmatched:issues.length};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={reconcileBilling,billingSchema,billingRecord,billingReview};
+
 function workSignals(rows) {
   if (!Array.isArray(rows)) return [];
   const PH = new Set(['', '-', '--', '?', 'n/a', 'na', 'none', 'null', 'nil', 'undefined', 'tbd', 'tba', 'unknown', 'todo', 'placeholder', 'unassigned', 'x', 'xx', 'xxx']);
@@ -31381,6 +31520,9 @@ function financialSignals(rows) {
 
 function businessSignals(files) {
  const parse=typeof module!=='undefined'&&module.exports?require('./table-rows.js').tableRows:tableRows;
+ const billing=typeof module!=='undefined'&&module.exports?require('./billing-reconciliation.js'):{billingSchema,billingRecord,billingReview};
+ const ledger=[],roles=new Set(),identityFields=new Set();
+ let block='',attempted=false;
  const tables=files.filter(f=>/\.(csv|tsv)$/i.test(f.file?.name||''));
  const sets={work:[],process:[],margin:[]};
  const counts={work:new Map(),process:new Map(),margin:new Map()};
@@ -31391,27 +31533,47 @@ function businessSignals(files) {
  for(const file of tables){
   const text=file.text;
   if(file.coverage!=='full'||file.cut||typeof text!=='string'||!text||text.length>remaining||
-     file.spans?.length||(file.searchText!=null&&file.searchText!==text))continue;
+     file.spans?.length||(file.searchText!=null&&file.searchText!==text)){block='Remove partial or unreadable tables to compare invoices.';continue;}
   remaining-=text.length;
   const it=parse(text,/\.tsv$/i.test(file.file.name)?'\t':',',false,true);
   const head=it.next();
-  if(head.done)continue;
+  if(head.done){block='Check the table headers before comparing invoices.';continue;}
   const keys=head.value.cells.map(norm);
-  if(new Set(keys).size!==keys.length||keys.some(k=>!k))continue;
+  if(new Set(keys).size!==keys.length||keys.some(k=>!k)){block='Resolve empty or repeated column names to compare invoices.';continue;}
   const has=(...names)=>names.every(k=>keys.includes(k));
   const types=[];
   if(has('work id','project id','deliverable id','team','start date','end date','status'))types.push('work');
   if(has('event id','process','step','outcome','minutes'))types.push('process');
   if(has('order id','currency','status')&&(has('contract amount','billed amount')||has('revenue','cost')))types.push('margin');
+  const role=billing.billingSchema(keys);
+  if(role){
+   attempted=true;
+   if(role==='invalid'||types.length){block='Separate contract, invoice and credit exports and check their headers.';matched++;continue}
+   types.push('billing');
+   roles.add(role);
+   identityFields.add(keys.includes('account id')?'account id':'customer id');
+  }else if(has('order id')&&keys.some(k=>['invoice id','credit id','invoice amount','credit amount','contract amount'].includes(k))&&!types.length){
+   block='Include a shared account ID and the required billing columns in each export.';
+  }
   if(types.length!==1)continue;
   matched++;
   const kind=types[0], rows=[];
   let step;
   while(!(step=it.next()).done)rows.push(step.value);
-  if(!step.value||!rows.length||rows.some(r=>r.cells.length!==keys.length)||read+rows.length>12000)continue;
+  if(!step.value||!rows.length||rows.some(r=>r.cells.length!==keys.length)||read+rows.length>12000){
+   if(role)block='Check for incomplete, oversized or empty billing tables.';
+   continue;
+  }
   read+=rows.length;checked++;
   for(const r of rows){
    const get=k=>(r.cells[keys.indexOf(k)]??'').trim();
+   if(role){
+    const start=r.starts[0]-(text[r.starts[0]-1]==='"'?1:0),end=r.end;
+    const rec=end-start<=1800&&billing.billingRecord(role,keys,r,{fileName:file.file.name,fileId:file.id,row:r.row,start,end,raw:text.slice(start,end)},present);
+    if(rec)ledger.push(rec);
+    else {block='Resolve missing or ambiguous account and document identifiers.';skipped++}
+    continue;
+   }
    const id=get(({work:'work id',process:'event id',margin:'order id'})[kind]);
    const key=id.normalize('NFC').toLowerCase().replace(/\s+/g,' ');
    const seen=counts[kind];seen.set(key,(seen.get(key)||0)+1);
@@ -31450,9 +31612,47 @@ function businessSignals(files) {
   billing:sets.margin.some(r=>r.checks.some(c=>c.billing)),cost:sets.margin.some(r=>r.checks.some(c=>!c.billing))};
  const items=[...workSignals(sets.work),...processSignals(sets.process),
   ...financialSignals(sets.margin.flatMap(r=>r.checks.map(c=>({...r,...c}))))];
- return {total:tables.length,matched,checked,skipped,support,items};
+ if(identityFields.size>1)block='Use the same account or customer ID column across billing exports.';
+ const hasBoth=roles.has('invoice')&&roles.has('contract');
+ const review=billing.billingReview(ledger,block,roles.has('contract'),roles.has('invoice'));
+ review.ready=hasBoth&&!block;
+ review.started=attempted;
+ if(review.ready){
+  support.billing||=!!(review.differences.length+review.aligned);
+  items.push(...review.leads);
+ }
+ return {total:tables.length,matched,checked,skipped,support,items,review};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={businessSignals};
+
+const BILLING_VERB = /^(?:show|list|find|review|check)\s+(?:me\s+)?/;
+const BILLING_SRC = '(?:invoices|invoice amounts|billed amounts|billing)';
+const BILLING_DOC = '(?:their\\s+)?(?:contracts|orders|contracts and orders|orders and contracts)';
+const BILLING_CRED = '(?:\\s+(?:including|and|with)\\s+credits)?';
+const BILLING_RULES = [
+  ['balance', new RegExp(`^reconcile\\s+${BILLING_SRC}\\s+(?:with|against|to)\\s+${BILLING_DOC}${BILLING_CRED}$`)],
+  ['balance', new RegExp(`^compare\\s+${BILLING_SRC}\\s+(?:to|with|against)\\s+${BILLING_DOC}${BILLING_CRED}$`)],
+  ['balance', new RegExp(`^(?:invoice|billing)\\s+reconciliation${BILLING_CRED}$`)],
+  ['missingInvoices', /^(?:which|what)\s+(?:orders|contracts)\s+(?:are\s+missing|lack|have\s+no|do\s+not\s+have)\s+invoices$/],
+  ['missingInvoices', /^(?:orders|contracts)\s+(?:missing|without)\s+invoices$/],
+  ['missingContracts', /^(?:which|what)\s+invoices\s+(?:are\s+missing|lack|have\s+no|do\s+not\s+have)\s+(?:a\s+)?(?:contracts?|orders?)$/],
+  ['missingContracts', /^invoices\s+(?:missing|without)\s+(?:contracts|orders)$/],
+  ['exceptions', /^(?:for\s+)?billing\s+exceptions$/],
+  ['exceptions', /^(?:which|what)\s+invoices\s+(?:do\s+not|dont|don't)\s+match\s+(?:their\s+)?(?:orders|contracts)$/],
+  ['missingContracts', /^(?:for\s+)?unmatched\s+invoices$/],
+  ['exceptions', /^(?:for\s+)?mismatched\s+invoices$/],
+  ['ambiguous', /^(?:for\s+)?ambiguous\s+invoices$/],
+  ['exceptions', /^(?:for\s+)?(?:unmatched|ambiguous)\s+billing\s+records$/],
+];
+
+function billingIntent(part) {
+  if (typeof part !== 'string') return null;
+  let s = part.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!s || /["'`\u2018-\u201f]/.test(s.replace(/\bdon't\b/, 'dont'))) return null;
+  s = s.replace(BILLING_VERB, '');
+  for (const [intent, re] of BILLING_RULES) if (re.test(s)) return intent;
+  return null;
+}
 
 // Require the entire request to match. Do not drop qualifiers, projects,
 // dates or extra operations. A scoped request without context fails closed.
@@ -31461,9 +31661,13 @@ function businessQuestion(question){
  const scoped=/ (?:in|within|among) (?:these|those|the selected) (?:files|results|tables|records|documents)$/.test(q);
  if(scoped)q=q.replace(/ (?:in|within|among) (?:these|those|the selected) (?:files|results|tables|records|documents)$/,'');
  const kinds=[];
+ const whole=billingIntent(q);
+ if(whole)return {kinds:[whole],scoped};
  for(let part of q.split(/(?:,\s*(?:and )?| and | & )/)){
   part=part.replace(/^(?:please )?(?:(?:show|find|list|review|identify|check|flag)(?: me)?(?: for)?|are there(?: any)?|where (?:is|are) there) (?:the |any )?/,'');
-  if(/^(?:business signals|operational review)$/.test(part))kinds.push('work','process','billing','cost');
+  const billing=billingIntent(part);
+  if(billing)kinds.push(billing);
+  else if(/^(?:business signals|operational review)$/.test(part))kinds.push('work','process','billing','cost');
   else if(/^(?:(?:overlapping|duplicate|duplicated|parallel) (?:work|assignments|effort|deliverables)|which teams (?:are working|work) on the same deliverable|where (?:is work overlapping|are teams duplicating work))$/.test(part))kinds.push('work');
   else if(/^(?:(?:repeated |recorded )?rework(?: events)?|which steps (?:have|show) repeated rework|where (?:are we repeating work|do we see rework))$/.test(part))kinds.push('process');
   else if(/^(?:billing (?:gaps?|differences)|underbilled orders|which orders (?:were|are) (?:underbilled|billed below contract)|where (?:are we|did we) (?:underbill|underbilling))$/.test(part))kinds.push('billing');
@@ -31474,23 +31678,62 @@ function businessQuestion(question){
 }
 
 function businessAnswer(q,files){
- const model=businessSignals(files);
+ const model=businessSignals(files),review=model.review;
  const labels={work:'Overlapping assignments',process:'Repeated rework',billing:'Billing gaps',cost:'Cost above revenue'};
- const rows=[],summary=[];
+ const rows=[],summary=[],shown=new Set();
+ let reviewNote='';
+ const names={ambiguous:'Unresolved records',balance:'Invoice reconciliation',exceptions:'Billing exceptions',missingInvoices:'Orders without invoices',missingContracts:'Invoices without orders'};
  for(const type of q.kinds){
-  const leads=model.items.filter(item=>(item.check||item.kind)===type);
-  summary.push(labels[type]+' · '+(model.support[type]?leads.length:'missing qualifying data'));
-  for(const lead of leads)rows.push({
+  let leads;
+  if(names[type]){
+   if(!review.ready){summary.push(names[type]+' · missing qualifying data');reviewNote=review.blocked||'Select separate completed order and invoice tables with the same account ID column.';continue}
+   const all=[...review.differences,...review.exceptions];
+   leads=type==='balance'?[...all,...review.balances]:type==='exceptions'?all:review.exceptions.filter(r=>r.check===type);
+   summary.push(names[type]+' · '+(type==='balance'?review.aligned+' agree, '+review.differences.length+' differ, '+review.exceptions.length+' unresolved':leads.length));
+   if(leads.length>20)reviewNote='First 20 results per check shown. Narrow the file selection to inspect others.';
+   leads=leads.slice(0,20);
+  }else{
+   leads=model.items.filter(item=>(item.check||item.kind)===type);
+   summary.push(labels[type]+' · '+(model.support[type]?leads.length:'missing qualifying data'));
+   if(type==='billing'&&(review.started||review.blocked)){
+    if(!review.ready)reviewNote=review.blocked||'Select both orders and invoices to check separate exports.';
+    else if(review.unmatched)reviewNote=review.unmatched+' orders could not be compared. Ask for billing exceptions.';
+   }
+  }
+  for(const lead of leads){
+   if(shown.has(lead))continue;
+   shown.add(lead);
+   rows.push({
     kind:'businessSignal',title:lead.title+' · '+lead.metric,reason:lead.why+' '+lead.next,
     hits:lead.records.map(r=>({id:r.fileId,start:r.start,end:r.end,row:r.row,column:r.label,raw:r.raw}))
-  });
+   });
+  }
  }
  return {title:summary.join('  /  '),rows,
-  next:model.checked?model.checked+' of '+model.total+' tables checked. Excluded rows in checked tables · '+model.skipped+'. Up to 20 leads per check. Confirm scope and adjustments before acting.':
-   'Select complete CSV or TSV work assignments, process events or completed orders with matching columns. See the guide for required fields.',
+  next:(reviewNote?reviewNote+' ':'')+(model.checked?model.checked+' of '+model.total+' tables checked. Excluded rows in checked tables · '+model.skipped+'. Up to 20 leads per check. Confirm scope and adjustments before acting.':
+   'Select complete CSV or TSV work assignments, process events or completed orders with matching columns. See the guide for required fields.'),
   businessBinding:workspaceBinding(files)};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={businessQuestion,businessAnswer};
+if(typeof module!=='undefined'&&module.exports)module.exports={businessQuestion,businessAnswer,billingIntent};
+
+function billingBridge(data, h) {
+  const p = (data && data.parts) || {};
+  const pos = v => (/^\d+$/.test(String(v)) ? BigInt(v) : 0n);
+  const c = pos(p.contract), n = pos(p.net), m = c > n ? c : n;
+  const w = v => (m ? Number((v * 1000n) / m) : 0);
+  const t = v => h(String(v == null ? '' : v));
+  const bar = (k, label, val, v) =>
+    `<div class="bl-row bl-${k}"><div class="bl-lbl"><span>${t(label)}</span><b>${t(val)}</b></div>` +
+    `<svg class="bl-svg" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">` +
+    `<rect class="bl-track" x="0" y="0" width="1000" height="10"/>` +
+    `<rect class="bl-fill" x="0" y="0" width="${w(v)}" height="10"/></svg></div>`;
+  return `<figure class="bl-bridge"><figcaption class="bl-cap">${t('Contracted vs net invoiced')}</figcaption>` +
+    bar('c', 'Contracted', data.contract, c) +
+    bar('n', 'Net invoiced', data.net, n) +
+    `<p class="bl-math"><span>${t('Net')} =</span> <span class="bl-term"><b>${t(data.invoices)}</b> ${t('invoices')}</span> ` +
+    `<span class="bl-op">\u2212</span> <span class="bl-term"><b>${t(data.credits)}</b> ${t('credits')}</span></p></figure>`;
+}
+
 
 function businessSignalsView(model, h) {
   const esc = (v) => h(String(v == null ? '' : v));
@@ -31532,7 +31775,11 @@ function businessSignalsView(model, h) {
 
   const header =
     `<details class="bs-coverage"><summary>${fmt(checked)} of ${fmt(total)} ${total===1?"table":"tables"} checked · ${fmt(skipped)} ${skipped===1?"row":"rows"} excluded</summary>` +
-    '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 leads per check. Confirm with the people responsible before acting.</p></details>';
+    '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 differences and 20 exceptions per comparison. Confirm with the people responsible before acting.</p></details>';
+  const review=m.review;
+  const ledger=review?.started?'<p class="bs-coverage">'+esc(review.ready?
+    review.aligned+' orders agree · '+review.differences.length+' differ · '+review.unmatched+' unresolved. Based on selected invoices and credits only.':
+    review.blocked||'Select both completed orders and invoices to compare separate exports.')+'</p>':'';
   const filters =
     `<nav class="bs-filters" aria-label="${esc('Filter signals by category')}">` +
       filterBtn('all', 'All', counts.all) +
@@ -31556,7 +31803,7 @@ function businessSignalsView(model, h) {
       `<div class="bs-card-top"><span class="bs-tag">${esc(kindLabel(item.kind))}</span>` +
         `<span class="bs-metric">${esc(item.metric || '')}</span></div>` +
       `<h3 class="bs-card-title">${esc(item.title || 'Untitled signal')}</h3>` +
-      (item.why ? `<p class="bs-why">${esc(item.why)}</p>` : '') +
+      (item.bridge?billingBridge(item.bridge,h):item.why ? `<p class="bs-why">${esc(item.why)}</p>` : '') +
       (item.next ? `<p class="bs-next"><span class="bs-next-k">${esc('Next step')}</span>${esc(item.next)}</p>` : '') +
       `<details class="bs-evidence"><summary>${esc('Evidence')} <span class="bs-ev-count">${fmt(records.length)} ${esc(records.length === 1 ? 'record' : 'records')}</span></summary>` +
         (records.length ? `<ul class="bs-recs">${recordList}</ul>` : `<p class="bs-empty-ev">${esc('No records attached.')}</p>`) +
@@ -31582,7 +31829,7 @@ function businessSignalsView(model, h) {
       `</nav>`;
   }
 
-  return `<section class="bs-review" aria-label="${esc('Business signals')}">${header}${filters}${list}${pager}</section>`;
+  return `<section class="bs-review" aria-label="${esc('Business signals')}">${header}${ledger}${filters}${list}${pager}</section>`;
 }
 
 
@@ -31601,7 +31848,7 @@ function businessSignalAction(what,key){
  const allowed=['all','work','process','margin'];
  const visible=model.items.map((item,i)=>({item,i})).filter(x=>current.filter==='all'||x.item.kind===current.filter);
  if(what==='dxBsProof'){
-  const m=/^(0|[1-9]\d?)-([0-7])$/.exec(key);
+  const m=/^(0|[1-9]\d{0,2})-([0-9]|1[01])$/.exec(key);
   if(!m)return;
   const row=visible.slice(current.offset,current.offset+6).find(x=>x.i===Number(m[1]))?.item.records[Number(m[2])];
   const file=row&&files.find(f=>f.id===row.fileId);
@@ -31609,7 +31856,7 @@ function businessSignalAction(what,key){
   return openFile(file,{id:file.id,start:row.start,end:row.end,row:row.row,column:'Source record'},null,new Set(studyIds));
  }
  if(what==='dxBsFilter'&&allowed.includes(key))box.signalView={filter:key,offset:0};
- else if(what==='dxBsPage'&&/^\d{1,2}$/.test(key)&&+key%6===0&&+key<visible.length)box.signalView={filter:current.filter,offset:+key};
+ else if(what==='dxBsPage'&&/^\d{1,3}$/.test(key)&&+key%6===0&&+key<visible.length)box.signalView={filter:current.filter,offset:+key};
  else return;
  box.innerHTML=businessSignalsView({...model,...box.signalView},h);
  const focus=box.querySelector('.bs-filter.is-active')||box;
@@ -41925,7 +42172,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-business-evidence-141';
+  const expectedRelease = 'order-reconciliation-142';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

@@ -279,6 +279,20 @@ The panel appears when GENOME recognizes one of these sets of columns. Header ca
 
 Select related records that share an ID system. Within each check, repeated IDs are excluded even across files. GENOME uses complete, visible tables with one header row and up to 500 data rows and 80 columns per file. The review covers up to 12,000 rows and two million text characters across the selection. Unsupported, masked, malformed and incomplete tables can reduce coverage. The excluded row count applies to checked tables. Only the first 20 leads per check are shown. A missing signal does not establish that an issue is absent.
 
+**Compare invoices with contracts.** Select separate order, invoice and optional credit exports. Open **Business signals**, or ask “Reconcile invoices with contracts including credits.” GENOME matches the account and order IDs, compares the contract amount with invoices less credits and opens the source rows. Try “Which orders are missing invoices?” or “Which invoices have no contract?” to review unmatched records. Results describe only the files in scope.
+
+Use one CSV or TSV table per record type with one row per document. All tables need **Account ID** (or **Customer ID** consistently), **Order ID**, **Currency** and **Status**, plus the following columns.
+
+| Export | Additional columns | Included statuses |
+| --- | --- | --- |
+| Orders | Contract Amount | Complete, completed, fulfilled, closed |
+| Invoices | Invoice ID, Invoice Amount (or Billed Amount) | Issued, posted, paid, final, finalized, unpaid, partially paid, overdue |
+| Credits | Credit ID, Credit Amount | Posted, issued, applied, final, finalized |
+
+Use exact IDs, the same accounting period, tax basis and units, and positive or zero amounts without currency symbols or grouping separators. Enter credits as positive reductions. A credit with an Invoice ID must reference an invoice on that order. Invoices and credits are compared by recorded amount, regardless of payment status. Include all relevant credits and amendments. The browser cannot detect an omitted export.
+
+An order needs exactly one contract, at least one invoice, one currency and no more than 12 supporting rows. Reused IDs, ambiguous matches, unsupported statuses or credits above the invoices prevent a total. Remove unreadable or partial tables before comparing. Up to 20 differences and 20 exceptions appear in Business signals. Ask shows up to 20 orders per check, with differences and unresolved orders first. Missing records and differences require review before action.
+
 **Review a live listing.** Choose [Amazon S3](https://este729z.github.io/genome-early-access/#connections-s3) or [Azure Blob](https://este729z.github.io/genome-early-access/#connections-azure) and open its reader. Use only an authorized temporary link in the separate reader tab. Confirm the destination and prefix before reading. Drill into folders, search keys and compare recurring names by size. Choose **Review in GENOME**, return to the original tab and select **Analyze listing**. No file contents are fetched. Matching sizes alone cannot establish duplicate content or savings.
 
 **What the reader accepts**
