@@ -4616,6 +4616,14 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 .ax-work .atlas-n{cursor:pointer}.ax-work .atlas-n:focus-visible .atlas-ring{stroke:var(--ax-blue);stroke-width:3}
 @media(max-width:52rem){.ax-work .atlas-scroll{max-height:45dvh}.ax-canvas{max-height:none}}
 
+.ax-work .ax-inspect{display:block;min-width:0;width:auto;box-sizing:border-box;color:inherit;background:transparent;overflow-wrap:break-word}
+.ax-inspect .ax-stats{margin:.9rem 0}
+.ax-inspect .ax-impact{margin:.35rem 0}
+.ax-inspect h4{margin-top:1rem}
+.ax-work .atlas-t1{font-size:12px}
+.ax-work .atlas-map{min-width:760px}
+@media(max-width:52rem){.ax-work .ax-inspect{padding-top:.6rem;max-height:none;overflow:visible}.ax-work .atlas-scroll{max-height:38dvh}}
+
 .gdelta {
   color:var(--ink);
   background:var(--surface);
@@ -49219,14 +49227,14 @@ function axInspector(i,trace,preview){
    '<details><summary>'+e(fact[1])+'</summary><p>'+e(fact[3])+'</p>'+btn('View record','proof-'+edge.proof,'link')+'</details></li>';
  };
  const risk=down.length?'If the old path stops working, check these readers and outputs before switching.':'No downstream read or write is documented here. Confirm other uses with the owner before moving.';
- return '<aside class="ax-inspect" aria-label="Source inspector"><div class="ax-kicker">'+e(r[2])+' · '+e(r[0])+'</div><h3>'+e(r[1])+'</h3><p class="ax-owner">Owner · '+e(r[3])+'</p>'+
+ return '<div role="region" class="ax-inspect" aria-label="Source inspector"><div class="ax-kicker">'+e(r[2])+' · '+e(r[0])+'</div><h3>'+e(r[1])+'</h3><p class="ax-owner">Owner · '+e(r[3])+'</p>'+
  '<dl class="ax-stats"><dt>Used</dt><dd>'+fmt(r[6])+' / '+fmt(r[7])+' TB</dd><dt>Downstream</dt><dd>'+trace.after.size+'</dd></dl>'+
  '<button type="button" class="ax-preview" aria-pressed="'+preview+'">'+(preview?'End preview':'Preview move')+'</button>'+
  '<div role="status">'+(preview?'<p><strong>Move without a redirect</strong></p><p>'+risk+'</p><small>Scenario only. No files move.</small>':'')+'</div>'+
  (down.length?'<h4>'+(preview?'Check before moving':'Downstream')+'</h4><ul class="ax-impact">'+down.map(x=>line(x,true)).join('')+'</ul>':'')+
  (!preview&&up.length?'<h4>Inputs</h4><ul class="ax-impact">'+up.map(x=>line(x,false)).join('')+'</ul>':'')+
  (!preview&&!up.length&&!down.length?'<p>No recorded data transfers. Check related records below.</p>':'')+
- btn('Source details','source-'+i,'link')+'</aside>';
+ btn('Source details','source-'+i,'link')+'</div>';
 }
 const atlasEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const atlasColor=k=>colors[departments.indexOf(rows[k][2])%colors.length];
@@ -49264,7 +49272,7 @@ function atlasGraph(){
    let lo=0;here.forEach((h,j)=>{const r=Math.min(R[dep]-here.length+j,Math.max(lo,h.want==null?lo:Math.round(h.want)));row[h.k]=r;lo=r+1});
   }
  });
- const P=20,NW=164,NH=46,CW=228,RH=60,HEAD=24,BP=4,GAP=8,M=(RH-NH)/2,C=CW-NW,W=2*P+(cols-1)*CW+NW;
+ const P=20,NW=188,NH=46,CW=246,RH=60,HEAD=24,BP=4,GAP=8,M=(RH-NH)/2,C=CW-NW,W=2*P+(cols-1)*CW+NW;
  let top=P;
  const bands=order.map(dep=>{const h=HEAD+R[dep]*RH+BP,b={dep,top,h};top+=h+GAP;return b}),H=top-GAP+P;
  const pos=ids.map(k=>{const b=bands.find(b=>b.dep===rows[k][2]);return{x:P+d[k]*CW,y:b.top+HEAD+row[k]*RH+M,col:d[k],row:row[k]}});
@@ -49380,7 +49388,7 @@ function atlas(i=3,impact=false,preview=false){
  const lanes=g.bands.map(b=>{const col=colors[departments.indexOf(b.dep)%colors.length],m=byDept(b.dep);return `<rect x="10" y="${b.top}" width="${g.W-20}" height="${b.h}" rx="10" fill="${col}" fill-opacity=".045" stroke="${col}" stroke-opacity=".3"/><text class="atlas-lane-t" x="24" y="${b.top+16}" fill="${col}">${e(b.dep)} · ${atlasPlural(m.length,'source')} · ${fmt(sum(m,6))} TB</text>`}).join('');
  const arrows=g.edges.slice().sort((x,y)=>(flow(x)!=='dim')-(flow(y)!=='dim')||x.k-y.k).map(x=>{const s=flow(x);return `<path class="atlas-hit" data-to="proof-${x.e}" d="${x.path}"><title>${e(x.t)} · Open record</title></path><path class="atlas-e ${preview&&trace.after.has(x.b)&&links[x.k][4]==='process'?'ax-risk ':''}is-${s}${x.a===i||x.b===i?' is-direct':''}" data-edge="${x.k}" d="${x.path}" marker-end="url(#atlas-m-${s})"><title>${e(rows[x.a][1]+' → '+rows[x.b][1]+': '+x.t)}</title></path>`}).join('');
  const node=k=>{
-  const p=g.pos[k],q=rows[k],col=atlasColor(k),fl=atlasFlags(k),alone=!g.ins[k].length&&!g.outs[k].length,me=k===i,name=q[1].length>(fl.length?15:18)?q[1].slice(0,fl.length?14:17)+'…':q[1];
+  const p=g.pos[k],q=rows[k],col=atlasColor(k),fl=atlasFlags(k),alone=!g.ins[k].length&&!g.outs[k].length,me=k===i,name=q[1];
   const label=(me?'Selected: ':'')+q[1]+', '+q[0]+', '+q[2]+', '+used(k)+' used. '+(alone?'No documented relationships':atlasPlural(g.ins[k].length,'relationship')+' in, '+g.outs[k].length+' out')+(fl.length?'. Flagged in Priorities: '+fl.map(([,s,l])=>s+' · '+l).join(', '):'')+'. '+(me?'Selected source':'Inspect on this map');
   return `<g role="button" tabindex="0" class="atlas-n ${preview&&trace.after.has(k)?'ax-risk ':''}is-${state(k)}${alone?' is-alone':''}" data-ax-select="${k}" aria-pressed="${me}" aria-label="${e(label)}"><title>${e(label)}</title><rect class="atlas-ring" x="${p.x-4}" y="${p.y-4}" width="${g.NW+8}" height="${g.NH+8}" rx="11"/><rect class="atlas-card" x="${p.x}" y="${p.y}" width="${g.NW}" height="${g.NH}" rx="8" stroke="${col}"/>${me?`<rect x="${p.x}" y="${p.y}" width="${g.NW}" height="${g.NH}" rx="8" fill="${col}" fill-opacity=".13"/>`:''}<rect x="${p.x+4}" y="${p.y+8}" width="4" height="${g.NH-16}" rx="2" fill="${col}"/><text class="atlas-t1" x="${p.x+16}" y="${p.y+19}">${e(name)}</text><text class="atlas-t2" x="${p.x+16}" y="${p.y+33}">${e(used(k))} · ${pct(q[6],q[7])}</text><rect x="${p.x+16}" y="${p.y+38}" width="${g.NW-32}" height="3" rx="1.5" fill="#e4e9e6"/><rect x="${p.x+16}" y="${p.y+38}" width="${((g.NW-32)*share(k)).toFixed(1)}" height="3" rx="1.5" fill="${col}"/>${fl.length?`<circle cx="${p.x+g.NW-12}" cy="${p.y+13}" r="4" fill="#9a3412"/>`:''}</g>`;
  };

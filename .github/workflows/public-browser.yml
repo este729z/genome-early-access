@@ -55,6 +55,7 @@ jobs:
             assert.match(await p.locator('.ax-inspect').innerText(),/Design archive/);
             await p.locator('.ax-preview').click();
             assert.match(await p.locator('.ax-inspect').innerText(),/Sentinel/);
+            assert.ok(await p.locator('.ax-inspect h3').evaluate(el=>el.clientWidth>200&&el.offsetHeight<64));
             await photo('mobile');
             assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
             assert.deepEqual(errors,[]);
