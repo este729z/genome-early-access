@@ -33,27 +33,24 @@ jobs:
             const loadFiles=async()=>{const choose=p.waitForEvent('filechooser');await p.locator('.gti-primary').click();await (await choose).setFiles(files);await snap();};
             const visit=async route=>{await p.evaluate(r=>location.hash=r,route);await snap()};
             const log=async()=>console.log('stage',await p.evaluate(()=>location.hash),errors.slice(0,2),(await p.locator('main').innerText()).slice(0,175));
-            await p.goto(base+'#solutions');
-            await p.locator('#solutionPage [data-gs-mode="1"]').click();
-            await p.locator('#solutionPage a[href="#mine-ask"]').click();await snap();await log();
-            const intake=p.locator('#cxPage .gti');
-            await intake.waitFor();
-            assert.ok(await intake.getByText('Choose files').isVisible());
-            const shot=async(box,tag)=>{const b=await box.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);console.log('bounds',b);assert.ok(b.every(x=>x<=1));console.log('SHOT'+tag+' '+(await box.screenshot({type:'jpeg',quality:71,animations:'disabled'})).toString('base64'))};
-            await shot(intake,'1380ask');
-            await loadFiles();await log();
-            const query=p.locator('#localQuery');
-            await query.waitFor();assert.equal(await p.evaluate(()=>location.hash),'#mine-ask');
-            await query.fill('How many times does “renewal” appear?');await query.press('Enter');await snap();assert.match(await p.locator('#localAnswer').innerText(),/2 matches in 2 files/);
-            await p.setViewportSize({width:390,height:1060});
+            
+            await p.goto(base+'#mine-atlas');await p.locator('.gti').waitFor();await loadFiles();await log();
+            assert.equal(await p.evaluate(()=>location.hash),'#mine-atlas');await p.locator('#cxHome[data-view="atlas"] #browse').waitFor();
+            await p.waitForFunction(()=>document.querySelector('#browse')?.innerText.includes("Schedule.txt"));
+            await visit('#mine-reports');
+            const all=p.locator('.gst-p');
+            await all.waitFor();
+            await all.evaluate(button=>{button.selection=button.selection.slice(1);button.click()});
+            await snap();assert.equal(await p.locator('#cxPage').evaluate(e=>!!e.reportFiles),false);assert.ok(await all.isVisible());
+            await p.locator('.gst-l').click();await snap();
+            await p.locator('#results [data-own^="dxPick:"]').first().click();
             await visit('#mine-reports');await log();
-            const scope=p.locator('#cxPage .gst');
-            await shot(scope,'390scope');
-            await scope.getByText('Use all 2 files').click();await snap();await log();
-            assert.ok(await p.locator('#cxPage').evaluate(e=>e.reportFiles?.length===2&&!e.hidden));
-            await visit('#mine-investigations');await log();assert.ok(await p.locator('#cxPage').evaluate(e=>e.invScope?.files.length===2&&!e.hidden));
-            await visit('#mine-pilot');await log();await p.locator('#dxAiStudio[open], #dxAiPending').first().waitFor();
-            assert.equal(await scope.count(),0);assert.deepEqual(errors,[]);
-            console.log('Verified direct Ask and selected report, investigation and AI Studio navigation');
+            assert.equal(await p.locator('#cxPage').evaluate(e=>e.reportFiles?.length),1);
+            await p.reload();await p.locator('.gti').waitFor();
+            await visit('#mine-analytics');await loadFiles();
+            await p.locator('#cxHome[data-view="analytics"] #fileAnalytics').waitFor();
+            assert.equal(await p.evaluate(()=>location.hash),'#mine-analytics');
+            await visit('#sentinel');await p.locator('#sentinelWorkspace').waitFor();
+            assert.deepEqual(errors,[]);console.log('Atlas and analytics intake, reject changed scope, selection preserved and Sentinel reachable');
           } finally { await browser.close(); }
           JS
