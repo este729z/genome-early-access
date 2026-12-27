@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Check exact label disagreement and two-source evidence
+      - name: Ask for AI applications and reopen scoped Studio evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -32,34 +32,30 @@ jobs:
              const docs=Array.from({length:n},(_,i)=>['firing-'+i+'.txt','Glaze Lot ID: L-'+(100+i)+'\r\nCone Rating: '+(i===2?'Hot <7>':5+i)+'\r\n']);
              return [...docs,['kiln.csv',['Glaze_Lot_ID,Cone Rating',...docs.map((_,i)=>'L-'+(100+i)+','+(5+i))].join('\n')]];
             }
-            const inputs=sample();
+            const inputs=[...sample(),['unselected.txt','Glaze Lot ID: L-102\nCone Rating: 990']];
             p.on('pageerror',e=>console.log('Discovery error',e.message));
             await p.goto(base+'#mine');
             await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(v)})));
             await p.waitForTimeout(1500);
             await p.evaluate(()=>location.hash='mine-explore');await snap();
-            for(const [name] of inputs){
+            for(const [name] of inputs.slice(0,-1)){
              const row=p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first();if((await row.getAttribute('aria-pressed'))!=='true')await row.click();
             }
-            await p.click('[data-own="dxPilot"]');await snap();
-            console.log('Studio',(await p.locator('#dxAiStudio').innerText()).slice(0,530),errors);
-            const cards=p.locator('#oppStudio');
             
-            
-            await cards.getByRole('button',{name:/Cross-check Cone Rating/}).click();
-            const out=p.locator('#faCompare');console.log('Summary',(await out.innerText()).slice(0,440));
-            const first=out.locator('.fau157-item').first();
-            assert.match(await first.innerText(),/Hot <7>/);
-            for(const [action,re] of [['Key',/Glaze Lot ID: L-102/],['Doc',/Cone Rating: Hot <7>/],['Row',/L-102,7/]]){
-             await p.click('[data-own="fa'+action+':0"]');
-             assert.match(await p.locator('dialog[open] pre mark').first().innerText(),re);
-             await p.keyboard.press('Escape');
-            }
-            await p.click('[data-own="faPage:1"]');assert.match(await out.innerText(),/L-104/);
-            await p.setViewportSize({width:390,height:844});await snap();
-            await p.click('[data-own="faPage:0"]');await snap();
-            const size=await out.evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',size);
-            console.log('SHOT390field '+(await first.screenshot({type:'jpeg',quality:82})).toString('base64'));
-            assert(size[1]<=size[0]+2);assert.deepEqual(errors,[]);
+            await p.click('[data-own="dxPilot"]');await snap();await p.evaluate(()=>location.hash='mine-explore');await snap();
+            const form=p.locator('#dxAskSelected');
+            await p.locator('#dxQuestion').fill('What AI solutions could we build with our data?');
+            await form.locator('button[type="submit"]').click();await snap();
+            const ans=p.locator('#localAnswer');console.log('Summary',(await ans.innerText()).slice(0,440),errors);
+            const card=ans.locator('.da158').filter({hasText:'Cross-check Cone Rating'}).first();
+            await card.locator('[data-own^="answer:"]').first().click();
+            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/Cone Rating: Hot <7>/);await p.keyboard.press('Escape');
+            await p.setViewportSize({width:390,height:840});await snap();
+            const size=await card.evaluate(el=>[el.clientWidth,el.scrollWidth,document.documentElement.scrollWidth]);console.log('bounds',size);
+            console.log('SHOT390ask '+(await card.screenshot({type:'jpeg',quality:75})).toString('base64'));
+            assert(size[1]<=size[0]+2);
+            await card.locator('[data-own^="proposal:"]').click();await snap();
+            await p.locator('#faCompare').waitFor({state:'visible'});assert.match(await p.innerText('#faCompare'),/L-102/);
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
