@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Verify Atlas evidence labels in both appearance modes
+      - name: Check exact status filters and original row citations
         shell: bash
         run: |
           set -euo pipefail
@@ -25,16 +25,29 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('atlas-evidence-labels-2'));
-            await p.evaluate(()=>location.hash='atlas');await p.waitForTimeout(450);
-            for(const mode of ['light','dark']){
-              await p.evaluate(m=>window.genomeAppearance.set(m),mode);
-              await p.waitForTimeout(320);
-              const sizes=await p.locator('#gnav button.gnav-link span,.atlas-me>small,.av-rank dt,.ax-id dt,main .cite').evaluateAll(nodes=>nodes.filter(n=>n.offsetWidth).map(n=>parseFloat(getComputedStyle(n).fontSize)));
-              console.log(mode,sizes.length,Math.min(...sizes));
-              console.log(await p.locator('#gnav button.gnav-link span,.atlas-me>small,.av-rank dt,.ax-id dt,main .cite').evaluateAll(nodes=>nodes.filter(n=>n.offsetWidth&&parseFloat(getComputedStyle(n).fontSize)<13).map(n=>[n.tagName,n.className,n.parentElement.className,getComputedStyle(n).fontSize]).slice(0,6)));
-              assert.ok(sizes.length&&sizes.every(n=>n>=13));
-            }
+            assert.ok((await p.content()).includes('matched-exact-filter-1'));
+            await p.setInputFiles('#choose',[{name:'Invoices.csv',mimeType:'text/csv',buffer:Buffer.from('Status,Note,Amount\nPaid,April,12.30\nUnpaid,April,999\npaid,April,4\nPaid,May,500\nPaid ,April,7\nOpen,Paid April,5')}]);
+            await p.waitForURL('**/#mine-explore');
+            await p.locator('#gnav [data-nav="ask"]').click();
+            const ask=async q=>{await p.fill('#localQuery',q);await p.press('#localQuery','Enter')};
+            await ask('Find "April" and "Paid" in the same row');
+            await p.locator('#matchValue').waitFor();
+            await ask('Total Amount for those rows where Status is Paid?');
+            const out=p.locator('#matchOutput');
+            console.log(await p.locator('#matchNote').innerText(),await out.innerText());
+            assert.match(await p.locator('#matchNote').innerText(),/1 of 5 rows/);
+            assert.match(await out.innerText(),/12\.30/);
+            await out.locator('summary').click();
+            await out.locator('.ask-table-proof').click();
+            assert.equal(await p.locator('dialog[open] pre mark').first().innerText(),'12.30');
+            await p.keyboard.press('Escape');
+            await p.fill('#matchEquals','PAID');
+            assert.equal(await out.innerText(),'');
+            await p.locator('[data-own="matchCalculate"]').click();
+            assert.match(await p.locator('#matchNote').innerText(),/No matching row/);
+            await p.fill('#matchEquals','paid');
+            await p.locator('[data-own="matchCalculate"]').click();
+            assert.match(await out.innerText(),/4 \(1 records?\)/);
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
