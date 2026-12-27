@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Follow a decision through source-bound names and dates
+      - name: Calculate filtered revenue and open the exact original cell
         shell: bash
         run: |
           set -euo pipefail
@@ -25,33 +25,33 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('ask-document-history-1'));
+            assert.ok((await p.content()).includes('ask-table-calculations-1'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            await p.setInputFiles('#choose',[file('Memo.txt','Mira Chen approved the Maple budget.'),file('Review.txt','The Maple budget was approved on 2026-02-02.'),file('Other.txt','Lee submitted the Maple budget on 2026-01-08.')]);
+            const data=['Region,Revenue,Status','East,0.10,Paid','East,0.20,Paid','West,-1.25,Paid','West,999,Open',...Array.from({length:8},()=> 'East,0.00,Paid')].join('\n');
+            await p.setInputFiles('#choose',[file('Sales.csv',data)]);
             await p.locator('#gnav [data-nav="explore"]').click();
             await p.locator('#browse .dx-list').waitFor();
             await p.evaluate(()=>location.hash='#mine-ask');
             const field=p.locator('#localQuery'),box=p.locator('#localAnswer');
             const ask=async q=>{await field.fill(q);await field.press('Enter');await p.waitForTimeout(250);return box.innerText()};
-            assert.match(await ask('Who approved the Maple budget?'),/Mira Chen/);
-            await ask('When?');
-            const entries=box.locator('.ask-history .ah-row');
-            await entries.nth(1).waitFor();
-            assert.equal(await entries.count(),2);
-            assert.match(await entries.first().innerText(),/2026-02-02/);
-            assert.doesNotMatch(await entries.first().innerText(),/Mira/);
-            assert.match(await entries.nth(1).innerText(),/Mira Chen/);
-            assert.doesNotMatch(await entries.nth(1).innerText(),/2026-02-02/);
+            await ask('Sum Revenue by Region where Status is Paid');
+            const a=box.locator('.ask-table');
+            assert.match(await a.innerText(),/-1\.25/);
+            assert.match(await a.innerText(),/0\.30/);
+            assert.doesNotMatch(await a.innerText(),/999/);
+            const east=a.locator('.ask-table-group').first();
+            await east.locator('summary').click();
+            await east.locator('.ask-table-proof').nth(1).click();
+            const proof=p.locator('#detail[open]');
+            assert.match(await proof.innerText(),/Row 3 · Column 2/);
+            assert.equal(await proof.locator('pre mark').first().innerText(),'0.20');
+            await p.keyboard.press('Escape');
             await p.setViewportSize({width:390,height:840});
-            await ask('Show the timeline');
-            assert.equal(await entries.count(),3);
-            assert.match(await entries.first().innerText(),/2026-01-08/);
-            for(const [i,name] of ['Other.txt','Review.txt','Memo.txt'].entries()){
-              await entries.nth(i).locator('button').click();
-              assert.ok((await p.locator('#detail[open] #proof-title').innerText()).includes(name));
-              await p.keyboard.press('Escape');
-            }
+            await east.locator('[aria-label="Next page"]').click();
+            assert.match(await east.innerText(),/Page 2 of 2/);
+            await ask('Average Revenue by Region where Status is Paid');
+            assert.match(await a.innerText(),/0\.03/);
             assert.deepEqual(errors,[]);
-            console.log('Verified followup, chronological history, no cross-document inference, all original files.');
+            console.log('Verified filtered totals, negative value, exact source row and cell, average, mobile paging.');
           } finally { await browser.close(); }
           JS
