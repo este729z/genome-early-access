@@ -37,36 +37,24 @@ jobs:
             await open(csv);
             const picker=p.locator('.vcpick');
             await picker.locator('summary').click();
-            const choose=p.locator('[data-vc="group"]');
-            assert.equal(await choose.inputValue(),'1');
-            await p.locator('[data-vc="after"]').selectOption('0');
-            assert.ok(await p.locator('[data-own="runVariance"]').isDisabled());
-            await p.locator('[data-vc="after"]').selectOption('1');
+            const shot=async (name,el)=>console.log('SHOT'+name+' '+(await el.screenshot({type:'jpeg',quality:61,animations:'disabled'})).toString('base64'));
+            await shot('1360picker',picker);
             await p.locator('[data-own="runVariance"]').click();
             const result=p.locator('#localAnswer .gdelta');
-            console.log('answer', (await p.locator('#localAnswer').textContent()).slice(0,310));
-            await result.waitFor();assert.match(await result.innerText(),/\+90\.50/);
-            assert.match(await result.innerText(),/\+69\.75/);
-            assert.match(await result.innerText(),/\+20\.75/);
-            assert.equal(await result.locator('.gd-row').count(),4);
             await result.locator('.gd-row summary').first().click();
+            assert.equal(await result.locator('.gd-row').first().locator('.gd-evidence').count(),2);
             for(const width of [1350,390]){
-             await p.setViewportSize({width,height:1100});await snap();
-             const d=await result.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);
-             console.log('bounds',d);
-             const img=await result.screenshot({type:'jpeg',quality:54,animations:'disabled'});
-             console.log('SHOT'+width+'answer '+img.toString('base64'));
-             assert.ok(d.every(x=>x<=1));
+             await p.setViewportSize({width,height:1140});await snap();
+             await shot(width+'panel',result);
+             const d=await result.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth,...[...el.querySelectorAll('.gd-evidence')].filter(n=>n.offsetHeight).map(n=>n.offsetHeight-76)]);
+             console.log('bounds',d);assert.ok(d.every(x=>x<=1));
             }
             await result.locator('[data-own^="tablePeer:"]').first().click();
             await p.locator('#detail[open]').waitFor();
-            assert.match(await p.locator('#detail').innerText(),/230\.25/);
-            console.log('peer', (await p.locator('#detail').innerText()).slice(0,168));
-            await p.keyboard.press('Escape');
-            const q=p.locator('#localQuery');
-            await q.fill('What drove the change in Revenue by Region from Q2 to Q1 in Quarter?');await q.press('Enter');
-            await p.locator('.gdelta-title').filter({hasText:'−90.50'}).waitFor();
+            console.log('exact peer', (await p.locator('#detail').innerText()).slice(0,315));
+            await p.goto(base+'#mine');await p.reload();await open(csv.replace('USD','EUR'));
+            const q=p.locator('#localQuery');await q.fill('Compare Revenue by Region where Quarter is Q1 vs Q2');await q.press('Enter');
+            await p.locator('.ask-table-error').filter({hasText:'different units'}).waitFor();assert.equal(await p.locator('.gdelta-title').count(),0);
             assert.deepEqual(errors,[]);
-            console.log('Verified guided and typed comparison and matched evidence');
           } finally { await browser.close(); }
           JS

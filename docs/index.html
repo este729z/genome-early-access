@@ -6705,13 +6705,23 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .gdelta .gd-note,.gdelta .gd-trace{color:var(--muted);font-size:14px;margin:8px 0}
 .gdelta .gd-records{list-style:none;margin:0;padding:0}
 .gdelta .gd-records li{display:flex;flex-wrap:wrap;gap:5px;padding-block:4px}
-.gdelta .gd-records .ask-table-proof{width:auto;min-height:36px;background:#193443;white-space:normal;overflow-wrap:anywhere}
-.gdelta .gd-records .ask-table-proof:hover{background:#244d61}
+.gdelta .gd-records .gd-evidence{width:auto;min-height:36px;background:#193443;white-space:normal;overflow-wrap:anywhere}
+.gdelta .gd-records .gd-evidence:hover{background:#244d61}
 .gdelta .gd-row[open] .gd-sum{background:#123f4a}
 .gdelta .gd-row > summary::before{display:none}
 .gdelta .gd-head,.gdelta .gd-sum{overflow-wrap:anywhere}
 .gdelta .gd-tag{color:#fed09b}
 .gdelta .gdelta-head .gdelta-lead{color:#eaf3ff}
+
+#localAnswer .gdelta .gd-records li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;height:auto;width:100%;margin:0}
+#localAnswer .gdelta .gd-records button.gd-evidence{display:block;max-width:100%;width:fit-content;flex:0 1 auto;height:auto;white-space:normal;overflow-wrap:anywhere;padding:7px 10px;border:1px solid #446579;border-radius:6px;color:#eff9fe;line-height:1.4;text-align:start}
+#localAnswer .gdelta .gd-records .gd-evidence:hover{border-color:#72d5c4}
+#localAnswer .gdelta .gdelta-grid small{font-size:12px;white-space:normal;overflow:visible;text-overflow:clip;color:#bfcfe0}
+#localAnswer .gdelta .gdelta-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr))}
+#localAnswer .gdelta .gd-name{white-space:normal}
+#localAnswer .gdelta .gd-recs{white-space:nowrap}
+#localAnswer .gdelta .gdelta-title{line-height:1.3}
+#localAnswer .gdelta .gd-records li::before{display:none}
 .invDesk{--t:#0b5d5e;--tl:#e8f3f2;--ln:#d6e6e5;--mu:#4a6463;background:#fff;color:#16302f;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:960px;margin:0 auto;padding:24px 20px;box-sizing:border-box}
 .invDesk *{box-sizing:inherit}
 .invDesk h2{margin:0;color:var(--t);font-size:1.6rem}
@@ -16193,7 +16203,7 @@ function calculationSource(result,group,record){
  if(raw.trim()!==r.value)return null;
  return {id:f.id,start:r.start,end:r.end,raw,row:r.row,column:r.address?result.sheet+' · '+r.address:'Column '+result.column};
 }
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{tableQuestion,tableCalculation,calculationSource});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{tableQuestion,tableCalculation,calculationSource,calculationTables,storedTableRows});
 
 function matchedMathQuery(text){
  if(typeof text!=='string'||text.length>380)return null;
@@ -16273,6 +16283,10 @@ function matchedCalculation(scope,op,value,group=null,filter=null,equals=null){
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{matchedTableScope,matchedCalculation,matchedMathQuery});
 
+if(typeof module!=='undefined'&&module.exports){
+ var {calculationTables,storedTableRows}=require('./passages.js');
+ var {tableRows}=require('./table-rows.js');
+}
 function varianceQuestion(text) {
   if (typeof text !== 'string' || text.length > 380) return null;
   var RESERVED = ['compare', 'by', 'where', 'for', 'is', 'vs', 'vs.', 'versus', 'from', 'to', 'in', 'what', 'drove', 'the', 'change', 'how', 'did'];
@@ -16598,6 +16612,8 @@ function variancePrompt(m){
  const q=s=>'"'+s+'"';
  return 'Compare '+q(headers[metric])+(group<0?'':' by '+q(headers[group]))+' where '+q(headers[filter])+' is '+q(values[m.before])+' vs '+q(values[m.after]);
 }
+
+if(typeof module!=='undefined'&&module.exports)module.exports={varianceAnswer,varianceQuestion,varianceChoice,variancePrompt};
 
 function phrasePairsView(pairs, terms, esc, alternatives=false) {
   if (!Array.isArray(pairs) || !Array.isArray(terms)) return '';
@@ -16978,7 +16994,7 @@ function varianceHeadline(m, h) {
     if (oneCount > 0) {
       html += '<div class="gdelta-warn"><dt>Listed on one side</dt><dd>' + e(m.oneSidedDelta) + '</dd>' +
         '<small>' + e(oneCount) + ' of ' + e(m.totalGroups) +
-        ' groups appear on just one side. A missing row cannot establish a gain or loss.</small></div>';
+        ' groups listed on one side only. Check coverage.</small></div>';
     }
     html += '</dl>';
     html += leaders.length
@@ -17151,10 +17167,10 @@ function varianceView(model,h){
 }
 function varianceRecords(group,fi,gi,page,h){
  const esc=v=>h(String(v)),start=page*8,rows=group.records;
- const link=(r,other)=>'<button class="ask-table-proof" type="button" data-own="'+(other?'tablePeer':'tableProof')+':'+fi+':'+gi+':'+r.at+'">'+
-  (other?'Matched · ':'')+esc(r.period)+' · '+esc(r.address||'Row '+r.row)+' · '+esc(r.value)+(other&&r.group!==group.label?' · '+esc(r.group):'')+'</button>';
+ const link=(r,other)=>'<button class="gd-evidence" type="button" data-own="'+(other?'tablePeer':'tableProof')+':'+fi+':'+gi+':'+r.at+'">'+
+  (other?'Match · ':'')+esc(r.period)+' · '+esc(r.address||'Row '+r.row)+' · '+esc(r.value)+(other&&r.group!==group.label?' · '+esc(r.group):'')+'</button>';
  const nav=(n,label)=>'<button type="button" data-own="tablePage:'+fi+':'+gi+':'+n+'">'+label+'</button>';
- return '<ol class="gd-records">'+rows.slice(start,start+8).map((r,i)=>'<li>'+link({...r,at:start+i},false)+
+ return '<ol class="gd-records">'+rows.slice(start,start+8).map((r,i)=>r.peer?.gi===gi&&r.peer.position>=start&&r.peer.position<start+8&&r.side===1?'':'<li>'+link({...r,at:start+i},false)+
    (r.peer?link({...r.peer,at:start+i},true):'')+'</li>').join('')+'</ol>'+
    (rows.length>8?'<nav class="ask-table-pager" aria-label="Record pages">'+(start?nav(page-1,'Previous rows'):'')+
     '<span>Rows '+(start+1)+'–'+Math.min(start+8,rows.length)+' of '+rows.length+'</span>'+(start+8<rows.length?nav(page+1,'Next rows'):'')+'</nav>':'');
