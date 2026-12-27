@@ -176,7 +176,7 @@ Ask **What AI solutions could we build with our data?** to find opportunities wi
 
 **Would earlier context improve handoffs?** Select an event log with `Case ID`, `Stage` and `Timestamp`. Use **Explore AI uses** to find **Predict the next handoff** when the history supports a comparison. Review new mistakes and open each original event.
 
-**Could a trained forecast beat a simple rule?** Select a CSV with 24–500 regular observations such as `Date` and `Units` in Explorer. Choose **Explore AI uses**, then **Units planning** to replay past periods, check the source rows behind errors and compare costs using your own assumptions.
+**Could a trained forecast beat a simple rule?** Monthly and quarterly reports can use a consistent calendar day or the last day of each period, including February in leap years. Keep one observation per period at the same UTC time. Replay checks the previous year as a seasonal benchmark when the training history covers at least two cycles. Add `Forecast Units` and `Forecast Issued At` alongside `Units` to compare with your recorded forecasts. Enter costs to see the highest operating cost per period that still gives a positive net benefit over the test period. When both comparisons are available, the limit must beat both.  Select a CSV with 24–500 regular observations such as `Date` and `Units` in Explorer. Choose **Explore AI uses**, then **Units planning** to replay past periods, check the source rows behind errors and compare costs using your own assumptions.
 
 **Would a keyword rule work just as well?** Ticket Replay compares the classifier with a rule built only from earlier verified decisions. Review disagreements, open the examples behind a rule and enter separate costs to compare first-year value.
 
