@@ -6897,6 +6897,131 @@ html[data-theme=dark] .gbc-root,body[data-theme=dark] .gbc-root{--gbc-bg:#0d1117
 .gbc-pairs .gbc-btn[aria-pressed="true"]{outline:2px solid currentColor;outline-offset:-2px}
 .gbc-pairs .gbc-btn strong{overflow-wrap:anywhere}.gbc-pairs .gbc-btn .gbc-meta{color:inherit;opacity:1}.gbc-pairs .gbc-btn span:first-of-type{text-align:end}
 
+.growth223 {
+  --g-pos: #2f9d6b;
+  --g-neg: #d2543e;
+  --g-line: color-mix(in srgb, currentColor 22%, transparent);
+  --g-soft: color-mix(in srgb, currentColor 7%, transparent);
+  --g-sel: color-mix(in srgb, currentColor 14%, transparent);
+  --g-focus: Highlight;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  container-type: inline-size;
+}
+.growth223 *,
+.growth223 *::before,
+.growth223 *::after { box-sizing: border-box; }
+
+.growth223 .g-head {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 0.5rem; margin-bottom: 0.375rem;
+}
+.growth223 .g-title { margin: 0; font-size: 0.9375rem; font-weight: 600; }
+
+.growth223 button {
+  font: inherit; color: inherit; background: transparent;
+  border: 1px solid transparent; border-radius: 6px;
+  cursor: pointer; text-align: start; margin: 0;
+}
+.growth223 button:hover { background: var(--g-soft); }
+.growth223 button[aria-pressed="true"] { background: var(--g-sel); border-color: var(--g-line); }
+.growth223 button:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
+
+.growth223 .g-all {
+  display: inline-flex; align-items: baseline; gap: 0.5rem;
+  padding: 0.25rem 0.5rem; border-color: var(--g-line); min-height: 2rem;
+}
+.growth223 .g-all-k { font-weight: 600; }
+
+.growth223 .g-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+
+.growth223 .g-row {
+  width: 100%; min-height: 2.25rem; padding: 0.25rem 0.5rem;
+  display: grid; align-items: center; column-gap: 0.625rem;
+  grid-template-columns: minmax(6rem, 1.2fr) minmax(6rem, 2fr) auto 5.5rem;
+  grid-template-areas: "label track value count";
+}
+.growth223 .g-label { grid-area: label; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.growth223 .g-value { grid-area: value; font-variant-numeric: tabular-nums; font-weight: 600; text-align: end; white-space: nowrap; }
+.growth223 .g-count { grid-area: count; font-variant-numeric: tabular-nums; opacity: 0.72; text-align: end; white-space: nowrap; font-size: 0.8125rem; }
+.growth223 .g-neg .g-value { color: var(--g-neg); }
+.growth223 .g-pos .g-value { color: var(--g-pos); }
+
+/* Two-sided track: left half = decreases, right half = increases */
+.growth223 .g-track { grid-area: track; display: flex; height: 0.75rem; position: relative; }
+.growth223 .g-track::after {
+  content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px;
+  width: 1px; background: currentColor; opacity: 0.45;
+}
+.growth223 .g-half { flex: 1 1 50%; display: flex; background: var(--g-soft); }
+.growth223 .g-half-neg { justify-content: flex-end; border-radius: 3px 0 0 3px; }
+.growth223 .g-half-pos { justify-content: flex-start; border-radius: 0 3px 3px 0; }
+.growth223 .g-bar { display: block; height: 100%; width: 0; }
+.growth223 .g-half-neg .g-bar { background: var(--g-neg); border-radius: 3px 0 0 3px; }
+.growth223 .g-half-pos .g-bar { background: var(--g-pos); border-radius: 0 3px 3px 0; }
+
+/* Quantised widths (5% steps of a half-track) – keeps markup free of inline styles */
+.growth223 .g-w0 { width: 0; }
+.growth223 .g-w1 { width: 5%; }   .growth223 .g-w2 { width: 10%; }
+.growth223 .g-w3 { width: 15%; }  .growth223 .g-w4 { width: 20%; }
+.growth223 .g-w5 { width: 25%; }  .growth223 .g-w6 { width: 30%; }
+.growth223 .g-w7 { width: 35%; }  .growth223 .g-w8 { width: 40%; }
+.growth223 .g-w9 { width: 45%; }  .growth223 .g-w10 { width: 50%; }
+.growth223 .g-w11 { width: 55%; } .growth223 .g-w12 { width: 60%; }
+.growth223 .g-w13 { width: 65%; } .growth223 .g-w14 { width: 70%; }
+.growth223 .g-w15 { width: 75%; } .growth223 .g-w16 { width: 80%; }
+.growth223 .g-w17 { width: 85%; } .growth223 .g-w18 { width: 90%; }
+.growth223 .g-w19 { width: 95%; } .growth223 .g-w20 { width: 100%; }
+
+/* Dim non-selected rows when one is selected */
+.growth223 .g-list:has(button[aria-pressed="true"]) button[aria-pressed="false"] .g-bar { opacity: 0.4; }
+
+.growth223 .g-empty { margin: 0.5rem 0; opacity: 0.72; }
+
+.growth223 .g-legend {
+  display: flex; justify-content: center; gap: 1rem;
+  margin: 0.375rem 0 0; font-size: 0.75rem; opacity: 0.8;
+}
+.growth223 .g-key::before {
+  content: ""; display: inline-block; width: 0.625rem; height: 0.625rem;
+  border-radius: 2px; margin-inline-end: 0.3rem; vertical-align: -0.05em;
+}
+.growth223 .g-key-neg::before { background: var(--g-neg); }
+.growth223 .g-key-pos::before { background: var(--g-pos); }
+
+@media (prefers-color-scheme: dark) {
+  .growth223 { --g-pos: #4cc48d; --g-neg: #f07a64; }
+}
+
+/* Narrow / mobile: label + value on top, bar full width, count under */
+@container (max-width: 30rem) {
+  .growth223 .g-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "label value" "track track" "count count";
+    row-gap: 0.25rem; padding-block: 0.375rem;
+  }
+  .growth223 .g-count { text-align: start; }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 36rem) {
+    .growth223 .g-row {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "label value" "track track" "count count";
+      row-gap: 0.25rem; padding-block: 0.375rem;
+    }
+    .growth223 .g-count { text-align: start; }
+  }
+}
+
+@media (forced-colors: active) {
+  .growth223 .g-half-neg .g-bar,
+  .growth223 .g-half-pos .g-bar { background: CanvasText; }
+  .growth223 button[aria-pressed="true"] { outline: 2px solid Highlight; }
+}
+
 .ldx{--bg:#fff;--fg:#1b1d22;--mu:#5d6370;--ln:#e2e5ea;--ch:#f4f6f8;--p:#1a7f4b;--n:#b4322f;--ac:#00786f;
 font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:16px;display:grid;gap:12px}
 @media(prefers-color-scheme:dark){.ldx{--bg:#15171b;--fg:#e8eaee;--mu:#9aa1ad;--ln:#2b2f36;--ch:#1e2127;--p:#4fc987;--n:#f07a74;--ac:#8aa2ff}}
@@ -42240,6 +42365,69 @@ function growthTransitions(histories){
  return {groups,count,paths,unusable,exceptions:{}};
 }
 
+// Explanations are confined to the already filtered histories. Never infer
+// a copy direction or discount logical usage because two checksums agree.
+function explainReportedGrowth(report,tables){
+ const end=tables.length-1,unique=new Map(),byDigest=new Map();
+ const column=(head,bits)=>{
+  const found=head.flatMap((x,i)=>new RegExp('^(?:file)?sha'+bits+'$').test(String(x).toLowerCase().replace(/[-_ ]/g,''))?[i]:[]);
+  return found.length===1?found[0]:-1;
+ };
+ const cols=[0,end].map(i=>[column(tables[i][0],256),column(tables[i][0],512)]);
+ for(const g of report.groups)for(const row of g.rows)unique.set(row.readings,row);
+ for(const row of unique.values()){
+  for(const [side,i] of [0,end].entries()){
+   const r=row.readings[i];if(!r)continue;
+   const hashes=cols[side].map((c,j)=>{
+    const v=String(tables[i][r.index]?.[c]??'').trim();
+    return v.length===(j?128:64)&&/^[a-f0-9]+$/i.test(v)?v.toLowerCase():'';
+   });
+   for(const hash of hashes)if(hash){
+    const key=r.bytes+':'+hash;
+    if(!byDigest.has(key))byDigest.set(key,[[],[]]);
+    byDigest.get(key)[side].push({row,hashes});
+   }
+  }
+ }
+ const matches=new Map(),ambiguous=new Set();
+ for(const [before,after] of byDigest.values()){
+  if(!before.length||!after.length)continue;
+  if(before.length!==1||after.length!==1){
+   for(const x of before.concat(after))ambiguous.add(x.row.readings);
+   continue;
+  }
+  const [a,b]=[before[0],after[0]];
+  if(a.row.readings===b.row.readings||a.hashes.some((x,i)=>x&&b.hashes[i]&&x!==b.hashes[i]))continue;
+  for(const [src,dst] of [[a,b],[b,a]])matches.set(src.row.readings,dst.row);
+ }
+ for(const g of report.groups){
+  const drivers=new Map();
+  for(const row of g.rows){
+   const a=row.readings[0],b=row.readings[end],other=matches.get(row.readings);
+   let label;
+   if(!a||!b){
+    label=b?'First seen':'No longer listed';
+    if(ambiguous.has(row.readings)){
+     label=b?'Appeared · shared checksum':'Disappeared · shared checksum';
+     row.basis+=' · Multiple records share a reported checksum and size. No pairing inferred.';
+    }else if(other&&!ambiguous.has(other.readings)){
+     const side=b?0:end,entry=other.readings[side];
+     const stays=other.readings[side?0:end];
+     label=stays?(b?'Appeared · existing content':'Disappeared · content elsewhere'):(b?'Possible move in':'Possible move out');
+     row.related={path:other.path,container:other.container,side,index:entry.index,label:entry.label};
+     row.basis+=' · Same reported checksum and size at a different path. A copy or move is not proven.';
+    }
+   }else if(a.label!==b.label){
+    label=(g.unlabelled?a.label===null:g.label===a.label)?'Label changed away':'Label changed here';
+   }else label=row.delta>0n?'Larger at same path':row.delta<0n?'Smaller at same path':'Same size';
+   if(!drivers.has(label))drivers.set(label,{label,count:0,net:0n});
+   const d=drivers.get(label);d.net+=row.delta;d.count++;row.driver=label;
+  }
+  g.drivers=[...drivers.values()].sort((a,b)=>a.net===b.net?b.count-a.count:a.net>b.net?-1:1);
+ }
+ return report;
+}
+
 function labelledGrowth(inputs,tables,request){
  const {bucket,folder,field}=request;
  if(inputs.length<2||inputs.length>12||inputs.length!==tables.length||
@@ -42268,7 +42456,7 @@ function labelledGrowth(inputs,tables,request){
    history.readings[i]={bytes,index,label:usable?label:null};
   }
  }
- return {...growthByLabel(byPath.values()),reported:reportedGrowth(byPath.values()),get transitions(){return transitions??=growthTransitions(byPath.values())},matched:byPath.size,fields:dimensions.map(d=>d.field)};
+ return {...growthByLabel(byPath.values()),reported:explainReportedGrowth(reportedGrowth(byPath.values()),tables),get transitions(){return transitions??=growthTransitions(byPath.values())},matched:byPath.size,fields:dimensions.map(d=>d.field)};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={growthTransitions,reportedGrowth,growthByLabel,businessGrowthQuestion,sharedGrowthFields,labelledGrowth};
 
@@ -44338,6 +44526,99 @@ function inventoryReconcileView(r,h){
 
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{inventoryReconcileView});
 
+/**
+ * growthBreakdown(group, selected, h, signed) -> HTML string
+ *
+ * group.drivers: Array<{ label: string, net: bigint, count: number }>
+ * selected:      integer driver index, or null for "all"
+ * h:             (string) => HTML-escaped string
+ * signed:        (bigint) => exact signed display string, e.g. "+1.2 GB" / "−340 MB"
+ *
+ * Bars are two-sided around zero and scaled with bigint math (no Number
+ * precision loss). Widths are quantised to CSS classes so the markup needs
+ * no inline style or script and works under a strict CSP.
+ */
+function growthBreakdown(group, selected, h, signed) {
+  const STEPS = 20; // 5% buckets per half-track
+  const drivers = Array.isArray(group && group.drivers) ? group.drivers : [];
+  const sel = Number.isInteger(selected) && selected >= 0 && selected < drivers.length ? selected : null;
+  const fmtCount = new Intl.NumberFormat();
+
+  const toBig = (v) => (typeof v === "bigint" ? v : 0n);
+  const abs = (n) => (n < 0n ? -n : n);
+  const countOf = (v) => (Number.isFinite(v) && v > 0 ? Math.trunc(v) : 0);
+  const paths = (n) => `${fmtCount.format(n)} ${n === 1 ? "path" : "paths"}`;
+  const dir = (n) => (n > 0n ? "pos" : n < 0n ? "neg" : "zero");
+  const dirWord = (n) => (n > 0n ? "increase" : n < 0n ? "decrease" : "no change");
+
+  let max = 0n;
+  let total = 0n;
+  let totalCount = 0;
+  for (const d of drivers) {
+    const n = toBig(d && d.net);
+    total += n;
+    totalCount += countOf(d && d.count);
+    const a = abs(n);
+    if (a > max) max = a;
+  }
+
+  // Ceil so any non-zero value gets at least one visible step.
+  const bucket = (n) => {
+    if (max === 0n || n === 0n) return 0;
+    const b = Number((abs(n) * BigInt(STEPS) + max - 1n) / max);
+    return Math.min(STEPS, Math.max(1, b));
+  };
+
+  const title = h(String((group && group.label) || "Net change by reason"));
+
+  const row = (d, i) => {
+    const n = toBig(d && d.net);
+    const c = countOf(d && d.count);
+    const label = h(String((d && d.label) ?? ""));
+    const value = h(signed(n));
+    const w = bucket(n);
+    const pressed = sel === i;
+    const aria = h(`${String((d && d.label) ?? "")}: ${signed(n)}, ${dirWord(n)}, ${paths(c)}`);
+    return `
+      <li class="g-item">
+        <button type="button" class="g-row g-${dir(n)}" data-own="listedBusinessDriver:${i}"
+          aria-pressed="${pressed}" aria-label="${aria}">
+          <span class="g-label">${label}</span>
+          <span class="g-track" aria-hidden="true">
+            <span class="g-half g-half-neg"><span class="g-bar g-w${n < 0n ? w : 0}"></span></span>
+            <span class="g-half g-half-pos"><span class="g-bar g-w${n > 0n ? w : 0}"></span></span>
+          </span>
+          <span class="g-value" aria-hidden="true">${value}</span>
+          <span class="g-count" aria-hidden="true">${h(paths(c))}</span>
+        </button>
+      </li>`;
+  };
+
+  const allAria = h(`All reasons: ${signed(total)} net, ${paths(totalCount)}`);
+
+  return `
+<section class="growth223" role="group" aria-label="${title}">
+  <div class="g-head">
+    <h3 class="g-title">${title}</h3>
+    <button type="button" class="g-all" data-own="listedBusinessDriver:all"
+      aria-pressed="${sel === null}" aria-label="${allAria}">
+      <span class="g-all-k">All</span>
+      <span class="g-value">${h(signed(total))}</span>
+      <span class="g-count">${h(paths(totalCount))}</span>
+    </button>
+  </div>
+  ${
+    drivers.length
+      ? `<ul class="g-list">${drivers.map(row).join("")}</ul>`
+      : `<p class="g-empty">No reported changes.</p>`
+  }
+  <p class="g-legend" aria-hidden="true">
+    <span class="g-key g-key-neg">Decrease</span>
+    <span class="g-key g-key-pos">Increase</span>
+  </p>
+</section>`;
+}
+
 function growthGroupChart(groups,selected,page,esc,bytes){
 const G=Array.isArray(groups)?groups:[],P=6,N=G.length,pages=Math.max(1,Math.ceil(N/P)),pg=Math.min(Math.max(0,Math.floor(+page)||0),pages-1),B=v=>typeof v==='bigint'?v:0n,s=+selected;
 let m=0n;for(const g of G){const a=B(g.gain)>B(g.loss)?B(g.gain):B(g.loss);if(a>m)m=a}
@@ -44362,6 +44643,11 @@ function growthSelection(state){
  if(!state.decline)return base;
  return {...base,groups:[...base.groups].sort((a,b)=>a.net===b.net?0:a.net<b.net?-1:1)};
 }
+function growthEvidenceRows(state,data){
+ const group=data.groups[state.choice],rows=group?.rows||data.exceptions[state.choice]||[];
+ const filter=state.mode==='reported'&&group?.drivers?.[state.driver];
+ return filter?rows.filter(row=>row.driver===filter.label):rows;
+}
 function businessGrowthView(state,h){
  const {request,ordered,choice,page,chartPage}=state;
  const source=state.data,all=state.mode==='reported',changes=state.mode==='changes',data=growthSelection(state);
@@ -44384,13 +44670,13 @@ function businessGrowthView(state,h){
  const issues=changes?{}:all?{between:'Only in intermediate exports'}:{coverage:'Incomplete history',changed:'Changed label',missing:'Missing or unusable label'};
  const exceptions=Object.keys(issues).filter(k=>data.exceptions[k].length).map(k=>btn('Issue:'+k,issues[k]+' · '+data.exceptions[k].length,choice===k)).join('');
  const group=data.groups[choice];
- const records=group?.rows||data.exceptions[choice]||[];
+ const records=growthEvidenceRows(state,data);
  const evidence=records.slice(page*4,page*4+4).map((row,j)=>{
    const points=row.readings.map((r,i)=>changes&&i!==row.step&&i!==row.step-1?'':r?btn('Record:'+(page*4+j)+':'+i,
     '<strong>#'+(i+1)+' · '+fmt(BigInt(r.bytes))+'</strong><span>'+h(r.label||'No usable label')+' · Row '+(r.index+1)+'</span>'):
      '<span>#'+(i+1)+' · Not listed</span>').join('');
    return '<div class="gbc-proof"><bdi>'+h((row.container?row.container+' / ':'')+row.path)+'</bdi>'+
-    (row.delta!=null?' · <strong>'+signed(row.delta)+'</strong>':'')+(row.basis?'<div>'+h(row.basis)+'</div>':'')+'<div class="gbc-actions">'+points+'</div></div>';
+    (row.delta!=null?' · <strong>'+signed(row.delta)+'</strong>':'')+(row.basis?'<div>'+h(row.basis)+'</div>':'')+'<div class="gbc-actions">'+points+(all&&row.related?btn('Related:'+(page*4+j),'Compare #'+(row.related.side+1)+' · '+h((row.related.container?row.related.container+' / ':'')+row.related.path)+' · '+h(row.related.label||'No usable label')):'')+'</div></div>';
  }).join('');
  const pager=records.length>4?'<div class="gbc-actions">'+(page?btn('Page:'+(page-1),'Previous paths'):'')+
    (page*4+1)+'–'+Math.min(records.length,page*4+4)+' of '+records.length+
@@ -44419,7 +44705,7 @@ function businessGrowthView(state,h){
   (changes?pairs():data.groups.length?growthGroupChart(data.groups,Number.isInteger(choice)?choice:-1,chartPage,h,fmt):'')+
   (exceptions?'<div class="gbc-actions">Outside this comparison '+exceptions+'</div>':'')+
   (records.length?'<div class="gbc-detail" tabindex="-1"><h3>'+(changes?pairName(group):h(group?.label||issues[choice]))+' · '+records.length+' '+(changes?(records.length===1?'change':'changes'):(records.length===1?'path':'paths'))+'</h3>'+
-   (all&&group?'<p>Reported for this group: '+fmt(group.before)+' → '+fmt(group.after)+'</p>':'')+'<p>Choose a reading to open its source row.</p>'+evidence+pager+'</div>':'')+'</section>';
+   (all&&group?'<p>Reported for this group: '+fmt(group.before)+' → '+fmt(group.after)+'</p>':'')+(all&&group?growthBreakdown(group,state.driver,h,signed):'')+'<p>Choose a reading to open its source row.</p>'+evidence+pager+'</div>':'')+'</section>';
 }
 
 function businessGrowthAction(action,files,panel,query){
@@ -44448,8 +44734,9 @@ function businessGrowthAction(action,files,panel,query){
     !panel.querySelector('.gbc-scope'))return stop('The selection changed. Compare the reports again.');
  const at=(v,len)=>/^(0|[1-9]\d{0,4})$/.test(v)&&Number(v)<len;
  const current=()=>growthSelection(state);
- const rows=()=>current().groups[state.choice]?.rows||current().exceptions[state.choice]||[];
+ const rows=()=>growthEvidenceRows(state,current());
  const firstPage=()=>{
+  state.driver=null;
   const d=current();
   state.chartPage=0;state.page=0;
   state.choice=d.groups.length?0:Object.keys(d.exceptions).find(k=>d.exceptions[k].length);
@@ -44468,11 +44755,20 @@ function businessGrowthAction(action,files,panel,query){
    }else if(op==='listedBusinessSort'&&state.mode!=='changes'&&['up','down'].includes(key)){
      state.decline=key==='down';firstPage();
    }else if(op==='listedBusinessChart'&&at(key,Math.ceil(d.groups.length/6))){
-     state.chartPage=Number(key);state.choice=6*state.chartPage;state.page=0;
+     state.driver=null;state.chartPage=Number(key);state.choice=6*state.chartPage;state.page=0;
    }else if(op==='listedBusinessGroup'&&at(key,d.groups.length)&&Math.floor(Number(key)/6)===state.chartPage){
-     state.choice=Number(key);state.page=0;
+     state.driver=null;state.choice=Number(key);state.page=0;
    }else if(op==='listedBusinessIssue'&&Object.hasOwn(d.exceptions,key)&&d.exceptions[key].length){
-     state.choice=key;state.page=0;
+     state.driver=null;state.choice=key;state.page=0;
+   }else if(op==='listedBusinessDriver'&&state.mode==='reported'&&d.groups[state.choice]?.drivers){
+     if(key!=='all'&&!at(key,d.groups[state.choice].drivers.length))return;
+     state.driver=key==='all'?null:Number(key);state.page=0;
+   }else if(op==='listedBusinessRelated'&&state.mode==='reported'&&at(key,rows().length)&&Math.floor(Number(key)/4)===state.page){
+     const hit=rows()[Number(key)].related;if(!hit)return;
+     const {file}=state.ordered[hit.side];
+     openFile(file,undefined,undefined,new Set(studyIds));
+     if(inventoryOpen?.file===file)inventoryRecord(hit.index);
+     return;
    }else if(op==='listedBusinessPage'&&at(key,Math.ceil(rows().length/4))){
      state.page=Number(key);
    }else if(op==='listedBusinessRecord'&&at(key,rows().length)&&at(arg,files.length)&&Math.floor(Number(key)/4)===state.page){
@@ -44493,7 +44789,7 @@ function businessGrowthAction(action,files,panel,query){
  }
  panel.innerHTML=listingCoverageNote(files)+directoryEvidenceNote(state.ordered.map(o=>o.file),state.ordered.map(o=>o.input))+businessGrowthView(state,h);
  const focus=op==='listedBusinessSort'?panel.querySelector('.gbc-sort [aria-pressed=true]'):op==='listedBusinessMode'?panel.querySelector('.gbc-switch [aria-pressed=true]'):op==='listedBusinessMove'?panel.querySelector('.gbc-scope summary'):
-   ['listedBusinessGroup','listedBusinessIssue','listedBusinessPage'].includes(op)?panel.querySelector('.gbc-detail'):
+   ['listedBusinessGroup','listedBusinessIssue','listedBusinessPage','listedBusinessDriver'].includes(op)?panel.querySelector('.gbc-detail'):
     op==='listedBusinessChart'?panel.querySelector('.gbc-sel,.gbc-pairs button[aria-pressed=true]'):null;
  (focus||panel).focus();
 }
@@ -48016,6 +48312,7 @@ function txt(e){return String(e&&e.textContent||'').replace(/\s+/g,' ').trim()}
 function add(k,l,d,e){if(seen.has(e))return;seen.add(e);out.push({key:k,label:l,detail:d,element:e})}
 function panel(k,sel,l,d){var e=root.querySelector(sel);if(!off(e)&&txt(e))add(k,l,d,e)}
 var f=root.querySelector('#dxAskSelected'),q=root.querySelector('#dxAskSelected #dxQuestion');if(f&&q&&!off(f)&&!off(q))add('ask','Ask your own question','Type a question in plain English. It is answered only from your selected files.',f);
+panel('growth','[data-own="listedBusinessStart"]','Explain storage growth','Compare logical bytes by project, owner or team and trace the reasons for change.');
 panel('arrival','[data-own="listedArrival:0"]','Check a destination report','Find missing files, possible renames and conflicting checksums in two inventories.');
 panel('runway','[data-own="listedSeriesStart:runway"]','Plan storage capacity','Set a logical limit and compare growth estimates with later exports when you have four or more snapshots.');
 panel('signals','#dxSignals','Business signals','Check overlapping assignments, repeated rework and billing or cost gaps.');
@@ -48028,9 +48325,9 @@ panel('routes','#dxStudyRoutes','Trace references','Check which selected files r
 panel('cross','[data-own="dxCross"]','Check outside the selection','Open the option to check links to other loaded files.');
 return out}
 
-function investigationHome(choices,stats,h){var esc=typeof h==='function'?h:s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');var ok=/^(ask|arrival|runway|signals|preflight|decision|brief|projects|routes|cross|q[1-9][0-9]*)$/;var list=(Array.isArray(choices)?choices:[]).filter(c=>c&&c.element&&ok.test(String(c.key)));
+function investigationHome(choices,stats,h){var esc=typeof h==='function'?h:s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');var ok=/^(ask|growth|arrival|runway|signals|preflight|decision|brief|projects|routes|cross|q[1-9][0-9]*)$/;var list=(Array.isArray(choices)?choices:[]).filter(c=>c&&c.element&&ok.test(String(c.key)));
 var num=v=>{v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0};var s=stats||{},files=num(s.files),full=Math.min(num(s.full),files),bytes=num(s.bytes);var size=bytes<1024?bytes+' B':bytes<1048576?(bytes/1024).toFixed(1)+' KiB':(bytes/1048576).toFixed(1)+' MiB';
-var G=[['Run a check',/^(signals|q[0-9]+)$/],['Understand the project',/^(brief|projects|routes|cross)$/],['Decide and plan',/^(decision|arrival|runway|preflight)$/]];
+var G=[['Run a check',/^(signals|q[0-9]+)$/],['Understand the project',/^(brief|projects|routes|cross)$/],['Decide and plan',/^(decision|growth|arrival|runway|preflight)$/]];
 var card=c=>'<button type=button class=invCard data-own=invGo:'+esc(c.key)+'><strong>'+esc(c.label)+'</strong>'+(c.detail?'<span>'+esc(c.detail)+'</span>':'')+'</button>';
 var ask=list.filter(c=>c.key==='ask')[0];
 var groups=G.map(g=>{var it=list.filter(c=>g[1].test(c.key));return it.length?'<section class=invGroup><h3>'+g[0]+'</h3><div class=invGrid>'+it.map(card).join('')+'</div></section>':''}).join('');
@@ -48061,7 +48358,7 @@ function openInvestigationTool(key){
  history.pushState(null,'','#mine-explore');
  connectionPage(false);personalSection('explore');
  for(let parent=node;parent&&parent!==saved.panel;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
- if(key==='runway'||key==='arrival'){node.click();return revealPlace(one('listedResult'))}
+ if(key==='runway'||key==='arrival'||key==='growth'){node.click();return revealPlace(one('listedResult'))}
  if(node.matches('[data-own^="dxQuery:"]')){node.click();return}
  if(node.matches('[data-own="dxCross"]'))return revealPlace(node);
  return revealPlace(node.id==='dxAskSelected'?one('dxQuestion'):node);
@@ -52443,7 +52740,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-review-222';
+  const expectedRelease = 'growth-bridge-223';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
