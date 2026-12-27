@@ -7643,6 +7643,39 @@ html[data-theme=dark] .gs{--gs-accent:#77e2cb;--gs-soft:#183d3e;--gs-bg:#161c22;
  .workspace>header .switcher a::after{font-size:11px}
  .workspace>header .switcher a{min-width:0}
 }
+.av-outcome.oa{grid-template-columns:minmax(0,2fr) minmax(230px,1fr);gap:16px 28px;align-items:start;--oa-accent:#08786d}
+html[data-theme=dark] .oa{--oa-accent:#62dbca}
+.oa-intro{display:grid;gap:9px}
+.oa .oa-tag{font-weight:600;font-size:14px;line-height:1.45;color:var(--muted)}
+.oa h1{margin:0;text-wrap:balance;max-width:34ch}
+.oa p{font:400 16px/1.5 var(--sans);margin:0;max-width:66ch;color:var(--muted)}
+.oa .oa-next{grid-area:1/2/3/3;align-self:center;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:12px;display:grid;gap:7px}
+.oa-next strong{font-size:17px}
+.oa-next p{font-size:15px;color:var(--ink)}
+.oa-controls{display:flex;gap:10px;flex-wrap:wrap}
+.oa .oa-controls button.primary{background:#08786d;color:#fff;border-color:#08786d}
+.oa .oa-controls button.primary:hover{background:#075c55}
+.oa .av-steps{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:14px;margin:4px 0 0}
+.oa .av-steps .av-action{border-left:1px solid var(--line);grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;line-height:1.4}
+.oa .av-steps .av-action:hover{border-color:var(--oa-accent)}
+.oa .av-steps .oa-time{color:var(--oa-accent);font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.oa-arrow{font-size:24px;line-height:1;place-self:center;color:var(--oa-accent)}
+.oa .oa-mobile{display:none}
+main:has(.oa) .atlas-e.is-up,main:has(.oa) .atlas-e.is-down{stroke:var(--oa-accent,#08786d)}
+main:has(.oa) .atlas-legend i.up{border-color:#08786d}
+@media(max-width:1023px){
+ .av-outcome.oa{grid-template-columns:minmax(0,1fr);gap:13px}
+ .oa .oa-next{grid-area:auto;padding:14px 16px;gap:4px}
+ .oa .oa-desktop{display:none}
+ .oa .oa-mobile{display:inline-flex;justify-self:start;font-size:15px}
+ .oa .av-steps{grid-template-columns:minmax(0,1fr);gap:3px;margin:0}
+ .oa .oa-arrow{transform:rotate(90deg);font-size:19px}
+ .oa .av-steps .av-action{padding:10px 12px}
+ .oa .oa-controls button.primary{width:100%}
+ .oa .oa-tag{font-size:13px}
+ .oa p{font-size:15px}
+}
+
 .av-outcome{display:grid;gap:10px;min-width:0}
 .av-outcome h1{font:700 clamp(24px,2.6vw,34px)/1.17 var(--sans);letter-spacing:-.035em;max-width:38ch}
 .av-outcome>p,.av-next p{font-size:15px;line-height:1.5;max-width:84ch;color:var(--muted)}
@@ -37851,7 +37884,7 @@ const cases=[
 ['Engineering','Why is the controller release on hold?','Controller release paused: the pressure valve closed 11 ms too slowly','In trial 3 the valve took 211 ms to close against a 200 ms limit, 5.5% too slow. The safety approval also expired on 12 September. The release stays on hold until a retest passes and the approval is renewed.',[2,6,4],[4,16,5,6],'Reconstruct Sentinel',3],
 ['Sensitive data','Who can see the benefits reports?','36 benefits reports are open to every employee','One link shared with all employees reaches 36 benefits reports that policy limits to People Operations. Ask Dina Ali to narrow the link. The records do not show who opened the reports.',[7,11],[7,8],'See affected systems',5],
 ['Dependencies','What depends on the orders database?','Warehouse pick lists depend on one nightly export','Billing reads the Orders database directly. Dispatch relies on the 02:00 snapshot copied to S3-compatible storage. If that export is missed, pick lists can be delayed even when Billing succeeds.',[10,3,11],[9,10],'Assess a migration',6],
-['Migration','What breaks if we move order snapshots?','Moving order snapshots could delay warehouse dispatch','The proposed bucket move changes where the 03:00 Dispatch job finds snapshots. Verify a complete snapshot, test the new reader and keep the original until validation passes. No move has been approved.',[1,10,3,11],[11,9,10],'Find recovery instructions',8],
+['Migration','What depends on the order file?','Moving order snapshots could delay warehouse dispatch','Dispatch reads the order file at 03:00 UTC to prepare warehouse pick lists. Ask Evan Fox to test a complete file at the proposed location. Keep the original available until the test passes. The move still needs approval.',[1,10,3,11],[11,9,10],'Find recovery instructions',8],
 ['Finance','Why did net orders fall as sales grew?','Returns outpaced sales growth, cutting net orders by $15,000','Gross orders rose $60,000, but returns increased $75,000. Net orders fell from $1,110,000 to $1,095,000. The sales update reports gross orders and the ledger reports net, so they measure different things.',[1,10],[12,13],'Trace order data',5],
 ['Knowledge','How do we recover missing pick lists?','Check the 02:00 snapshot before retrying Dispatch','Luis Vega’s field note explains the failure. The newer guide also requires a validated snapshot and warehouse approval before any retry, and no re-sending of old data while the exporter runs.',[9,8,11],[14,15,10],'Trace dependencies',5],
 ['History','Where did storage grow fastest?','The design archive added the most data: 10 TB since July','The design archive grew from 38 to 48 TB. People exports had the fastest growth rate, from 2 to 3 TB (+50%). Review both before planning capacity.',[0,7],ids.map(i=>'s'+i),'Review capacity',1]
@@ -39278,7 +39311,7 @@ function evidence(ref,proofMonth){
 function investigation(i){
  const [k,q,t,p,a,refs,action,next]=cases[i];
  const [vt,vb,ve]=gnVisual(i),r=priorities.findIndex(x=>x[0]===i);
- return hero(k+' · '+q,t,p,(i===3?btn('Reconstruct Sentinel →','sentinel','primary'):btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+demoSaveButton(i)+(r>=0?btn('View in Priorities','radar-'+r):''))+(i===2?btn('Explore AI pilots','ai','primary'):'')+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
+ return hero(i===6?k+' · Fictional example':k+' · '+q,i===6?q:t,i===6?t+'. '+p:p,(i===3?btn('Reconstruct Sentinel →','sentinel','primary'):btn(action,'case-'+next,'primary'))+btn('Ask about this','ask-'+i,'secondary')+demoSaveButton(i)+(r>=0?btn('View in Priorities','radar-'+r):''))+(i===2?btn('Explore AI pilots','ai','primary'):'')+gnSample(i===3?'Engineering example':'Guided example')+gnBrief(i)+'<div class="split">'+panel(vt,vb,ve)+panel('Supporting evidence',gnEvidence(refs),btn('View in Atlas','atlas-'+a[0]))+'</div>'+(i===3?'<p class="muted">Sentinel is a fictional pressure-control project at Northstar Systems.</p>':'')+panel('Related sources',citations(sourceRefs(a)))+btn('All investigations','cases')
 }
 
 
@@ -39399,13 +39432,38 @@ function atlasTracePanel(i,trace){
 }
 // The demo describes a fixed sample. Keep business decisions and file permissions
 // separate from the jobs whose actual input and output records we can open.
+function orderFileOverview(trace,title,why,next,which){
+ const e=atlasEsc;
+ const labels={9:'Orders database exports file',10:'Dispatch reads file for pick lists'};
+ const steps=trace.trace.filter(edge=>labels[edge.proof]).map(edge=>
+  btn('<span class="oa-time">'+e(edge.time)+'</span><span>'+e(labels[edge.proof])+'</span>','proof-'+edge.proof,'av-action')
+ ).join('<span class="oa-arrow" aria-hidden="true">→</span>');
+ return '<section class="av-outcome oa" aria-labelledby="oa-heading">'+
+  '<div class="oa-intro"><div class="oa-tag">Fictional example · Move proposed, not approved</div>'+
+  '<h1 id="oa-heading">'+e(title)+'</h1><p>'+e(why)+'</p></div>'+
+  '<div class="oa-next"><strong>Next step</strong><p>'+e(next)+'</p></div>'+
+  '<div class="oa-controls">'+btn('See the investigation','case-'+which,'primary')+btn('View source records','order-records','secondary oa-desktop')+'</div>'+
+  '<div class="av-steps" role="group" aria-label="Order file timeline">'+steps+'</div>'+
+  btn('View source records','order-records','link oa-mobile')+'</section>';
+}
+function orderFileRecords(){
+ const items=[9,10,11].map(ref=>{
+  const file=facts[ref];
+  return '<section><h3>'+atlasEsc(file[1])+'</h3><blockquote>'+atlasEsc(file[3])+'</blockquote>'+
+    btn('Open '+atlasEsc(file[1]),'proof-'+ref,'link')+'</section>';
+ }).join('');
+ dialog.innerHTML='<div class="heading"><span class="eyebrow">Fictional example</span><button class="close" aria-label="Close evidence" autofocus>×</button></div>'+
+  '<h2 id="proof-title">Order file sources</h2>'+items;
+ dialog.showModal();
+}
+
 function atlasDecision(i,trace){
  const e=atlasEsc,source=rows[i],owner=source[3];
  const stories=[
   ['Which files does the test runner need?','The Sentinel test runner reads camera recordings from the design archive. Moving them could interrupt the next test run.','Check the input folder with Maya Patel before moving any recordings.',archiveStudy.job,3],
   ['Is the proposed move ready?','The move is still a proposal. Dispatch needs the nightly order file to prepare warehouse pick lists.','Test the new location with the warehouse team before switching.',11,6],
   ['Which decision depends on the test results?','A valve took 211 milliseconds to close. The limit is 200 milliseconds. The release is on hold.','Keep the failed test and compare it with the retest before reopening the release.',4,3],
-  ['What could break if we move order history?','Warehouse staff could get their pick lists late. Dispatch needs the latest order file at 03:00 UTC, one hour after the export.','Ask Evan Fox to test Dispatch at the new location before retiring the old one.',10,6],
+  ['Moving the order file could delay warehouse pick lists','Data Atlas shows that Dispatch depends on this file, so you know what to test and who to involve before the move.','Ask Evan Fox, Dispatch owner, to test the new location before the old one is retired.',10,6],
   ['Can the team reuse the old approval?','The safety approval expired on 12 September. An archived approval cannot clear the release.','Check for renewed approval before reopening the decision.',6,3],
   ['Which support cases can the AI team test?','The review cleared 8,400 cases for an internal search test. Another 1,600 are still awaiting review.','Keep pending cases out of the test. The review does not allow model training.',2,2],
   ['What is keeping the release on hold?','The team needs both a passing retest and renewed safety approval. Updating the test results alone cannot clear the hold.','Check both records before changing the release decision.',5,3],
@@ -39416,6 +39474,7 @@ function atlasDecision(i,trace){
   ['What does Dispatch need each morning?','Dispatch reads the latest order file at 03:00 UTC. Without that file, the warehouse may receive pick lists late.','Check the latest export with Evan Fox before retrying Dispatch.',10,8]
  ];
  const [title,why,next,fact,which]=stories[i]||['What uses this data?','Review the available records before making a change.','Check with '+owner+' for uses outside this example.',null,null];
+ if(Number(i)===3)return orderFileOverview(trace,title,why,next,which);
  const steps=trace.trace.map(edge=>btn('<span>'+e(rows[edge.from][1])+' → '+e(edge.reader||rows[edge.to][1])+'</span><small>'+e((edge.time?edge.time+' · ':'')+edge.label)+'</small>','proof-'+edge.proof,'av-action')).join('');
  return '<section class="av-outcome" aria-label="What a change could affect"><div class="eyebrow">Data Atlas · '+e(source[1])+' · Fictional example</div>'+
   '<h1>'+e(title)+'</h1><p>'+e(why)+'</p>'+
@@ -39443,7 +39502,7 @@ function atlas(i=3,impact=false){
   '<button data-to="atlas-'+i+'-impact" aria-pressed="'+impact+'">Trace data flow</button></div></div>';
  if(impact)return atlasDecision(i,trace)+modes+'<p class="av-meaning">Each step below shows where a job reads or writes data. Open the record in the middle to check it.</p>'+atlasTracePanel(i,trace);
  const g=atlasGraph(),U=atlasReach(i,'up'),D=atlasReach(i,'down'),inc=g.ins[i],out=g.outs[i],linked=inc.length+out.length>0;
- const tone={dim:'#b9c2be',up:'#b86e00',down:'#0b5f58'},state=k=>k===i?'focus':U.has(k)?'up':D.has(k)?'down':'dim',flow=x=>x.a===i||D.has(x.a)?'down':x.b===i||U.has(x.b)?'up':'dim';
+ const tone={dim:'#b9c2be',up:i===3?'#08786d':'#b86e00',down:i===3?'#08786d':'#0b5f58'},state=k=>k===i?'focus':U.has(k)?'up':D.has(k)?'down':'dim',flow=x=>x.a===i||D.has(x.a)?'down':x.b===i||U.has(x.b)?'up':'dim';
  const used=k=>fmt(rows[k][6])+' of '+fmt(rows[k][7])+' TB',share=k=>rows[k][7]?Math.min(1,rows[k][6]/rows[k][7]):0,band=k=>g.bands.findIndex(b=>b.dep===rows[k][2]);
  const dot=k=>`<span class="atlas-dot" style="background:${atlasColor(k)}" aria-hidden="true"></span>`;
  const lanes=g.bands.map(b=>{const col=colors[departments.indexOf(b.dep)%colors.length],m=byDept(b.dep);return `<rect x="10" y="${b.top}" width="${g.W-20}" height="${b.h}" rx="10" fill="${col}" fill-opacity=".045" stroke="${col}" stroke-opacity=".3"/><text class="atlas-lane-t" x="24" y="${b.top+16}" fill="${col}">${e(b.dep)} · ${atlasPlural(m.length,'source')} · ${fmt(sum(m,6))} TB</text>`}).join('');
@@ -41940,7 +41999,7 @@ const solutionMenu=(()=>{
   ]],
   ['Operational risk','M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5L12 2ZM8.5 12l2.5 2.5 5-5',[
    ['case-4','Who has access to sensitive reports?','See how a shared link exposed 36 benefits reports and who can restrict it.'],
-   ['case-6','What could break if we move data?','Follow a nightly export to the warehouse job that needs it before dispatch.']
+   ['case-6','What depends on the order file?','See why moving the file could delay warehouse pick lists.']
   ],[
    ['mine-compare','Check for missing files after a move','Compare two folders and investigate missing or changed files.'],
    ['mine-atlas','Trace dependencies before a move','Follow references in your documents to see which files may need to stay together.']
@@ -42079,6 +42138,7 @@ function show(){
  }
 }
 function go(to,nth=0,proofMonth){
+ if(to==='order-records')return orderFileRecords();
  if(to.startsWith('proof-'))return evidence(to.slice(6),proofMonth);
  gnReturn.set(location.hash,{to,nth});
  if(to==='clear'){conversations.length=0;to='ask'}

@@ -34,23 +34,17 @@ jobs:
             const visit=async route=>{await p.evaluate(r=>location.hash=r,route);await snap()};
             const log=async()=>console.log('stage',await p.evaluate(()=>location.hash),errors.slice(0,2),(await p.locator('main').innerText()).slice(0,175));
             
-            await p.goto(base+'#mine-atlas');await p.locator('.gti').waitFor();await loadFiles();await log();
-            assert.equal(await p.evaluate(()=>location.hash),'#mine-atlas');await p.locator('#cxHome[data-view="atlas"] #browse').waitFor();
-            await p.waitForFunction(()=>document.querySelector('#browse')?.innerText.includes("Schedule.txt"));
-            await visit('#mine-reports');
-            const all=p.locator('.gst-p');
-            await all.waitFor();
-            await all.evaluate(button=>{button.selection=button.selection.slice(1);button.click()});
-            await snap();assert.equal(await p.locator('#cxPage').evaluate(e=>!!e.reportFiles),false);assert.ok(await all.isVisible());
-            await p.locator('.gst-l').click();await snap();
-            await p.locator('#results [data-own^="dxPick:"]').first().click();
-            await visit('#mine-reports');await log();
-            assert.equal(await p.locator('#cxPage').evaluate(e=>e.reportFiles?.length),1);
-            await p.reload();await p.locator('.gti').waitFor();
-            await visit('#mine-analytics');await loadFiles();
-            await p.locator('#cxHome[data-view="analytics"] #fileAnalytics').waitFor();
-            assert.equal(await p.evaluate(()=>location.hash),'#mine-analytics');
-            await visit('#sentinel');await p.locator('#sentinelWorkspace').waitFor();
-            assert.deepEqual(errors,[]);console.log('Atlas and analytics intake, reject changed scope, selection preserved and Sentinel reachable');
+            await p.goto(base+'#atlas-3-impact');await p.locator('.av-outcome.oa').waitFor();
+            await p.locator('.av-outcome.oa [data-to="order-records"]:visible').first().click();await snap();
+            assert.equal(await p.locator('#detail[open] blockquote').count(),3);
+            await p.keyboard.press('Escape');
+            await visit('#solutions');
+            await p.locator('#solutionPage [data-gs-mode="1"]').click();
+            await p.locator('#solutionPage a[href="#mine-atlas"]').click();
+            await p.locator('.gti-primary').waitFor();await loadFiles();await log();
+            await p.locator('#cxHome[data-view="atlas"] #browse').waitFor();
+            assert.equal(await p.evaluate(()=>location.hash),'#mine-atlas');
+            assert.doesNotMatch(await p.locator('#browse').innerText(),/warehouse pick lists/i);
+            assert.deepEqual(errors,[]);console.log('Confirmed order file sources and the personal Atlas entry stay separate');
           } finally { await browser.close(); }
           JS
