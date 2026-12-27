@@ -324,6 +324,8 @@ GENOME groups consecutive events from the same team. For each route it counts ea
 
 ### GENOME AI Replay for workflow handoffs
 
+In a later case, expand **Why this prediction or deferral?** to compare earlier cases with the same opening against all earlier cases at the same second step. Expand an outcome and select a step to reopen its original row. The first group is part of the second, so do not add their counts. Check unusual paths before using a suggestion in practice.
+
 Open **Which handoffs went wrong?** to see up to six pairs of suggested and observed steps. Choose a pair to review original cases where either method made that mistake. The comparison uses only scored cases.
 
 **Scored** shows the share of all later cases with both a prediction and a clear outcome. Accuracy uses only those cases. Select **Needs review** or **Unknown outcome** to inspect gaps. **Check first** appears when the two methods disagree on cases with missing or ambiguous outcomes. Replay shows how much these cases could change the difference in correct predictions. Open **Excluded** to check the records left out before scoring. 
