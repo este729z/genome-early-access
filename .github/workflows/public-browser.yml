@@ -8,13 +8,27 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Calculate filtered revenue and open the exact original cell
+      - name: Read workbook cells and reject formula sheets
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
           export CHROME="$(command -v google-chrome)"
+          python3 - <<'PY'
+          from zipfile import ZipFile,ZIP_DEFLATED
+          s='http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+          r='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+          p='http://schemas.openxmlformats.org/package/2006/relationships'
+          with ZipFile('Orders.xlsx','w',ZIP_DEFLATED) as z:
+              z.writestr('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+''.join(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' for i in [1,2])+'</Types>')
+              z.writestr('_rels/.rels',f'<Relationships xmlns="{p}"><Relationship Id="rId1" Type="{r}/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+              z.writestr('xl/workbook.xml',f'<workbook xmlns="{s}" xmlns:r="{r}"><sheets><sheet name="Sales" sheetId="1" r:id="rId1"/><sheet name="Forecast" sheetId="2" r:id="rId2"/></sheets></workbook>')
+              z.writestr('xl/_rels/workbook.xml.rels',f'<Relationships xmlns="{p}">'+''.join(f'<Relationship Id="rId{i}" Type="{r}/worksheet" Target="worksheets/sheet{i}.xml"/>' for i in [1,2])+'</Relationships>')
+              for i in [1,2]:
+                  formula='<f>1+2</f>' if i==2 else ''
+                  z.writestr(f'xl/worksheets/sheet{i}.xml',f'<worksheet xmlns="{s}"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Region</t></is></c><c r="B1" t="inlineStr"><is><t>Revenue</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>East</t></is></c><c r="B2">{formula}<v>3</v></c></row><row r="3"><c r="A3" t="inlineStr"><is><t>East</t></is></c><c r="B3"><v>2.45</v></c></row></sheetData></worksheet>')
+          PY
           node --input-type=module <<'JS'
           import { chromium } from 'playwright-core';
           import assert from 'node:assert/strict';
@@ -25,33 +39,26 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('ask-table-calculations-1'));
+            assert.ok((await p.content()).includes('ask-workbook-cells-1'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
-            const data=['Region,Revenue,Status','East,0.10,Paid','East,0.20,Paid','West,-1.25,Paid','West,999,Open',...Array.from({length:8},()=> 'East,0.00,Paid')].join('\n');
-            await p.setInputFiles('#choose',[file('Sales.csv',data)]);
+            await p.setInputFiles('#choose','Orders.xlsx');
             await p.locator('#gnav [data-nav="explore"]').click();
             await p.locator('#browse .dx-list').waitFor();
             await p.evaluate(()=>location.hash='#mine-ask');
-            const field=p.locator('#localQuery'),box=p.locator('#localAnswer');
-            const ask=async q=>{await field.fill(q);await field.press('Enter');await p.waitForTimeout(250);return box.innerText()};
-            await ask('Sum Revenue by Region where Status is Paid');
-            const a=box.locator('.ask-table');
-            assert.match(await a.innerText(),/-1\.25/);
-            assert.match(await a.innerText(),/0\.30/);
-            assert.doesNotMatch(await a.innerText(),/999/);
-            const east=a.locator('.ask-table-group').first();
-            await east.locator('summary').click();
-            await east.locator('.ask-table-proof').nth(1).click();
-            const proof=p.locator('#detail[open]');
-            assert.match(await proof.innerText(),/Row 3 · Column 2/);
-            assert.equal(await proof.locator('pre mark').first().innerText(),'0.20');
-            await p.keyboard.press('Escape');
+            await p.fill('#localQuery','Sum Revenue by Region');
+            await p.press('#localQuery','Enter');
+            const a=p.locator('#localAnswer .ask-table');
+            const result=await a.innerText();
+            console.log(result);
+            assert.ok(result.includes('5.45')&&result.includes('Sales')&&result.includes('Forecast'));
+            assert.match(result,/without formulas/);
             await p.setViewportSize({width:390,height:840});
-            await east.locator('[aria-label="Next page"]').click();
-            assert.match(await east.innerText(),/Page 2 of 2/);
-            await ask('Average Revenue by Region where Status is Paid');
-            assert.match(await a.innerText(),/0\.03/);
+            await a.locator('.ask-table-group summary').first().click();
+            await a.locator('.ask-table-proof').filter({hasText:'B3'}).click();
+            const dialog=p.locator('#detail[open]');
+            assert.match(await dialog.innerText(),/Sales · B3/);
+            assert.equal(await dialog.locator('pre mark').first().innerText(),'2.45');
             assert.deepEqual(errors,[]);
-            console.log('Verified filtered totals, negative value, exact source row and cell, average, mobile paging.');
+            console.log('Verified workbook grouping, sheet isolation, formula refusal and mobile cell evidence.');
           } finally { await browser.close(); }
           JS
