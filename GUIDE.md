@@ -249,6 +249,12 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 
 ### Estimate future capacity
 
+**Which projects grew most?** Select 2–12 complete CSV or TSV storage reports in Explorer. Choose **Investigate selection → Growth by business area** and check the export order. Select a project, department or other reported group to open the files and original byte counts behind its net change.
+
+Use the same location, filters, full paths and logical byte counts in every report. Include a common column such as Project, Project ID, Team, Department, Application, Business Unit, Workload, Cost Center or Owner. In **Ask selection**, try `Which projects grew most in folder "Engineering" in bucket "NAS"?` or `Show storage growth by department`. The folder and bucket match exactly, including case.
+
+GENOME compares the first and last readings on paths present in every export with a consistent label. The largest net increase ranks first. Gains and losses show how much individual paths grew or shrank. Open **Incomplete history**, **Changed label** or **Missing or unusable label** to inspect exclusions. Business labels identify where the change occurred. Check the underlying records before attributing it to a particular decision or estimating physical storage costs.
+
 **Explain a storage change.** In a fresh workspace, load 3–12 complete CSV or TSV inventories and choose **Compare storage over time**. With one export, choose **Explore largest folders**. With two, choose **Compare both inventories**. If other files are loaded, select only the exports in Explorer and open the selection to investigate. Put them in observation order. Each export needs a path and bytes column, with the same bucket or container convention throughout. Under **What drove the change?**, choose a value to see exactly which records grew, shrank or appeared on just one side of that interval. Select a size to open its source record. A path missing from one export could reflect different coverage.
 
 For three or more ordered inventories, the comparison highlights where shrinking and growing files offset one another. Open either direction to inspect the paths. Files listed only on one side are counted separately.

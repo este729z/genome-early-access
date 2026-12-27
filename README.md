@@ -134,6 +134,8 @@ These evaluation packages have no verified publisher signature. If a security wa
 
 **Are two teams doing the same work?** Ask that question about assignment exports, or open **Business signals**. Select either team in a timeline to inspect its source row. The highlighted dates show when schedules overlap. Matching tasks need review because independent checks may be intentional.
 
+**Which projects grew most?** Select 2–12 complete CSV or TSV storage reports in Explorer. Choose **Investigate selection → Growth by business area** and check the export order. Select a project, department or other reported group to open the files and original byte counts behind its net change.
+
 **Where does rework take the most time?** Select process exports and ask “What drives rework?” GENOME ranks steps by minutes across all qualifying rework events. Select a recorded reason to review the original rows.
 
 **Check billing in both directions.** Ask “Show billing differences” or “Which orders were overbilled?” Open **Business signals → Billing & cost** to filter by direction when there are multiple categories. A bill above contract may reflect approved changes, fees or taxes. Verify the original order before taking action.

@@ -5395,6 +5395,45 @@ button.gtc-item:focus-visible{outline:2px solid var(--tqd,#2a8a7a);outline-offse
 #cxPage #cxReport{position:static;display:block;opacity:1;max-width:100%;width:100%;height:auto;padding:.6rem 0}#cxPage .cxMap :is(label,p,h3){color:#123c42}#cxPage .cxMap select{min-width:0;max-width:100%;background:white;color:#153942}#cxPage .cxMap-g>div{min-width:0}
 .invSuffix{--a:#0d9488;--g:#34d399;--k:#e0f4ef;--c:#0f2e2a;--m:#46655f;--e:#c9e9e2;color:var(--c);background:#fbfffe;border:1px solid var(--e);border-radius:14px;padding:14px;font:14px/1.4 system-ui,sans-serif}@media(prefers-color-scheme:dark){.invSuffix{--a:#2dd4bf;--g:#6ee7b7;--k:#143c37;--c:#e2fbf6;--m:#9cc9c1;--e:#1f4d47;background:#0b1f1d}}.invSuffix h3{margin:0 0 4px;font-size:15px}.invSuffix .is-d{margin:0 0 10px;font-weight:600}.invSuffix ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}.invSuffix .is-r{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;text-align:start}.invSuffix button.is-r{cursor:pointer}.invSuffix button.is-r:hover{border-color:var(--e)}.invSuffix button.is-r:focus-visible{outline:2px solid var(--a);outline-offset:2px}.invSuffix .is-l{font-weight:600;overflow-wrap:anywhere;min-width:0}.invSuffix .v,.invSuffix .n,.invSuffix .is-x{color:var(--m)}.invSuffix .is-v{font-variant-numeric:tabular-nums}.invSuffix .is-t{flex:1 0 100%;height:8px;border-radius:9px;background:var(--k);overflow:hidden}.invSuffix .is-f{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--g),var(--a))}.invSuffix .is-x .is-f{background:var(--m)}.invSuffix .is-n{margin:10px 0 0;font-size:12px}.invSuffix .is-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}@media(forced-colors:active){.invSuffix .is-f{background:CanvasText}}
 .invSuffix .is-v{overflow-wrap:anywhere;min-width:0}.invSuffix h3,.invSuffix .is-d{color:var(--c)}
+
+.gbc-root{--gbc-bg:#fff;--gbc-fg:#1b1f24;--gbc-mu:#57606a;--gbc-bd:#d0d7de;--gbc-tr:#f0f2f4;--gbc-g:#336ac4;--gbc-l:#c86832;--gbc-n:#1b1f24;--gbc-sel:#ddf4ff;--gbc-fo:#0969da;color:var(--gbc-fg);font:14px/1.4 system-ui,sans-serif;min-width:0;max-width:1200px;box-sizing:border-box}
+html[data-theme=dark] .gbc-root,body[data-theme=dark] .gbc-root{--gbc-bg:#0d1117;--gbc-fg:#e6edf3;--gbc-mu:#9198a1;--gbc-bd:#3d444d;--gbc-tr:#161b22;--gbc-g:#81b3ff;--gbc-l:#ffa16f;--gbc-n:#e6edf3;--gbc-sel:#12263f;--gbc-fo:#58a6ff}
+.gbc-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gbc-row{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:2em minmax(0,1.2fr) minmax(80px,2fr) minmax(0,1.3fr);gap:8px 12px;align-items:center;padding:8px 10px;border:1px solid var(--gbc-bd);border-radius:6px;background:var(--gbc-bg);cursor:pointer}
+.gbc-row:hover{border-color:var(--gbc-fo)}
+.gbc-row:focus-visible{outline:2px solid var(--gbc-fo);outline-offset:2px}
+.gbc-sel{background:var(--gbc-sel);border-color:var(--gbc-fo);box-shadow:inset 4px 0 0 var(--gbc-fo)}
+.gbc-rank{color:var(--gbc-mu);font-variant-numeric:tabular-nums;text-align:right}
+.gbc-name,.gbc-vals{display:flex;flex-direction:column;min-width:0}
+.gbc-label{font-weight:600;overflow-wrap:anywhere}
+.gbc-meta,.gbc-v{color:var(--gbc-mu);font-size:13px}
+.gbc-v{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gbc-vn{color:var(--gbc-fg);font-weight:600}
+.gbc-svg{width:100%;height:18px;display:block}
+.gbc-track{fill:var(--gbc-tr)}.gbc-gain{fill:var(--gbc-g)}.gbc-loss{fill:var(--gbc-l)}.gbc-net{fill:var(--gbc-n)}.gbc-zero{stroke:var(--gbc-mu);stroke-width:1}
+.gbc-empty{color:var(--gbc-mu);padding:12px}
+.gbc-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.gbc-pos{color:var(--gbc-mu);font-size:13px}
+.gbc-btn{font:inherit;color:var(--gbc-fg);background:var(--gbc-bg);border:1px solid var(--gbc-bd);border-radius:6px;padding:6px 12px;cursor:pointer}
+.gbc-btn:focus-visible{outline:2px solid var(--gbc-fo);outline-offset:2px}
+.gbc-btn:disabled{opacity:.5;cursor:default}
+@container (max-width:640px){.gbc-row{grid-template-columns:2em minmax(0,1fr)}.gbc-svg,.gbc-vals{grid-column:2}.gbc-vals{flex-flow:row wrap;gap:2px 12px}}
+@media (forced-colors:active){.gbc-gain,.gbc-loss,.gbc-net{fill:CanvasText}.gbc-sel{outline:2px solid Highlight}}
+.gbc-scope{container-type:inline-size;min-width:0;overflow-wrap:anywhere}
+.gbc-scope h3{font-size:1.1rem;margin:.75rem 0}
+.gbc-scope .gbc-list>li{list-style:none;padding:0;margin:0;min-width:0;border:none;background:transparent}
+.gbc-scope .gbc-row{text-align:left;font:inherit;min-width:0}
+.gbc-scope .gbc-btn{font-size:14px;color:inherit;background:transparent;border:1px solid currentColor;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.gbc-scope button[aria-pressed=true].gbc-btn{background:#284e91;color:white}
+.gbc-scope .gbc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.gbc-scope .gbc-actions>*{max-width:100%}
+.gbc-scope .gbc-order{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:6px 0}
+.gbc-scope .gbc-proof{border-top:1px solid #8694a460;padding:10px 0}
+.gbc-scope .gbc-proof button{display:grid;justify-items:start;text-align:left;gap:3px;max-width:100%}
+.gbc-scope .gbc-proof button span{font-size:13px}
+.gbc-scope .gbc-proof .gbc-actions{align-items:stretch}
+.gbc-scope :is(summary,button){cursor:pointer}
+
 .ldx{--bg:#fff;--fg:#1b1d22;--mu:#5d6370;--ln:#e2e5ea;--ch:#f4f6f8;--p:#1a7f4b;--n:#b4322f;--ac:#00786f;
 font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:16px;display:grid;gap:12px}
 @media(prefers-color-scheme:dark){.ldx{--bg:#15171b;--fg:#e8eaee;--mu:#9aa1ad;--ln:#2b2f36;--ch:#1e2127;--p:#4fc987;--n:#f07a74;--ac:#8aa2ff}}
@@ -33521,6 +33560,110 @@ function inventoryActivity(rows,entries,query,today=new Date().toISOString().sli
 }
 if(typeof module!=='undefined')module.exports={listingActivityFields,listingAccessDay,inventoryActivity};
 
+'use strict';
+
+const businessGrowthQuestion = (text) => {
+  if (typeof text !== 'string'||text.length>600||/[\r\n\0]/.test(text)) return null;
+  const t = text.trim().replace(/"[^"]*"|\s+/g,part=>part.startsWith('"')?part:' ');
+  const FLD = '(project ids?|projects?|departments?|teams?|applications?|workloads?|business units?|cost centers?|owners?)';
+  const ST = '(?:net )?(?:logical )?storage';
+  const SC = '(?: in (folder|bucket) "([^"]+)")?';
+  const heads = [
+    `which ${FLD} (?:grew|added|gained) (?:the )?most(?: ${ST})?`,
+    `which ${FLD} saw (?:the )?most ${ST} growth`,
+    `(?:show )?${ST} growth by ${FLD}`,
+    `what drove ${ST} growth by ${FLD}`
+  ];
+  for (const h of heads) {
+    const m = new RegExp(`^${h}${SC}${SC} ?[?.]?$`, 'i').exec(t);
+    if (!m) continue;
+    const out = { field: m[1].toLowerCase().replace(/s$/, ''), folder: null, bucket: null };
+    for (const [k, v] of [[m[2], m[3]], [m[4], m[5]]]) {
+      if (!k) continue;
+      const key = k.toLowerCase();
+      if (out[key] !== null||!v.trim()) return null;
+      out[key] = v;
+    }
+    return out;
+  }
+  return null;
+};
+
+function growthByLabel(histories) {
+  const cmpBig = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  const exceptions = { coverage: [], missing: [], changed: [] };
+  const byLabel = new Map();
+
+  for (const h of histories) {
+    const r = h.readings;
+    if (r.some(x => x === null)) { exceptions.coverage.push({ ...h }); continue; }
+    if (r.some(x => typeof x.label !== 'string' || x.label === '')) { exceptions.missing.push({ ...h }); continue; }
+    const label = r[0].label;
+    if (r.some(x => x.label !== label)) { exceptions.changed.push({ ...h }); continue; }
+    const delta = BigInt(r[r.length - 1].bytes) - BigInt(r[0].bytes);
+    if (!byLabel.has(label)) byLabel.set(label, []);
+    byLabel.get(label).push({ ...h, delta });
+  }
+
+  const totals = rows => {
+    let gain = 0n, loss = 0n;
+    for (const { delta } of rows) {
+      if (delta > 0n) gain += delta;
+      else loss -= delta;
+    }
+    return { gain, loss, net: gain - loss };
+  };
+
+  // Rows: descending delta, then path ascending.
+  const groups = [...byLabel].map(([label, rows]) => {
+    const sorted = [...rows].sort((a, b) => cmpBig(b.delta, a.delta) || (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+    return { label, rows: sorted, ...totals(sorted) };
+  }).sort((a, b) => cmpBig(b.net, a.net) || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+
+  const all = groups.flatMap(g => g.rows);
+  return { groups, exceptions, ...totals(all), count: all.length };
+}
+
+
+const growthDimensions=['project','project id','department','team','application','workload','business unit','cost center','owner'];
+function sharedGrowthFields(headers){
+ if(!headers.length||headers.some(head=>!Array.isArray(head)))return [];
+ const columns=headers.map(head=>head.map(s=>String(s).trim().toLowerCase().replace(/[ _-]+/g,' ')));
+ return growthDimensions.filter(field=>columns.every(keys=>keys.indexOf(field)>=0&&keys.indexOf(field)===keys.lastIndexOf(field)))
+   .map(field=>({field,indexes:columns.map(keys=>keys.indexOf(field))}));
+}
+
+function labelledGrowth(inputs,tables,request){
+ const {bucket,folder,field}=request;
+ if(inputs.length<2||inputs.length>12||inputs.length!==tables.length||
+    inputs.some(input=>!input||input.excluded!==0||!input.entries.length||input.bucketed!==inputs[0].bucketed))
+    return {error:'Use complete storage exports with unique paths, whole byte counts and consistent location columns.'};
+ if(bucket!==null&&!inputs[0].bucketed)return {error:'This comparison needs a bucket or container column in every export.'};
+ const dimensions=sharedGrowthFields(tables.map(t=>t?.[0]));
+ const dimension=dimensions.find(d=>d.field===field);
+ if(!dimension)return {error:'Include one '+field+' column in every export to compare this field.'};
+ const byPath=new Map();
+ for(const [i,input] of inputs.entries()){
+  for(const entry of input.entries){
+   const {path,container,index,bytes}=entry;
+   if(bucket!==null&&container!==bucket)continue;
+   if(folder!==null&&(!path.startsWith(folder)||path===folder||
+      !/[\\/]$/.test(folder)&&!/[\\/]/.test(path[folder.length])))continue;
+   const key=JSON.stringify([container,path]);
+   if(!byPath.has(key))byPath.set(key,{path,container,readings:Array(inputs.length).fill(null)});
+   const history=byPath.get(key);
+   if(history.readings[i]||!tables[i][index])return {error:'Check for duplicate or incomplete paths.'};
+   const label=tables[i][index][dimension.indexes[i]];
+   const usable=typeof label==='string'&&label.trim()===label&&label.length>0&&label.length<=160&&
+     !/^(?:unknown|unassigned|n\/?a|none|null|not set|unspecified|[-?.]+)$/i.test(label)&&
+     !/^[=+@]|[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(label);
+   history.readings[i]={bytes,index,label:usable?label:null};
+  }
+ }
+ return {...growthByLabel(byPath.values()),matched:byPath.size,fields:dimensions.map(d=>d.field)};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={growthByLabel,businessGrowthQuestion,sharedGrowthFields,labelledGrowth};
+
 function compareListings(a, b) {
   if (a.excluded > 0 || b.excluded > 0) return { error: 'excluded' };
   if (a.bucketed !== b.bucketed) return { error: 'scope' };
@@ -35298,6 +35441,130 @@ function inventoryTimingAction(state,kind,n,inputs){
 
 function inventoryTimingView(m,h){if(!m)return'';var E=function(v){return h(v==null?'':String(v))},I=function(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0},B=function(v){try{v=typeof v==='bigint'?v:BigInt(v||0)}catch(e){v=0n}return v<0n?0n:v},N=function(v){return E((typeof v==='bigint'?v:I(v)).toLocaleString())},S=function(n){return n===1?'':'s'},Z=function(v){v=B(v);var u=['B','KiB','MiB','GiB','TiB','PiB','EiB'],i=0,p=1n;while(i<6&&v>=p*1024n){p*=1024n;i++}return E(i?String(v/p)+'.'+String(v*10n/p%10n)+' '+u[i]:v+' B')},T=function(s){s=s==null?'':String(s);if(!/^\d+$/.test(s))return E(s);var x=BigInt(s),d=x/86400n,a=x%86400n/3600n,b=x%3600n/60n,c=x%60n,p=[];if(d)p.push(N(d)+' d');if(a)p.push(a+' h');if(b)p.push(b+' min');if(c||!p.length)p.push(c+' s');return'<span title="'+E(x.toLocaleString()+' s')+'">'+p.join(' ')+'</span>'},q=m.inputs||{},F=function(n,l,t){return'<label class="itp-f"><span class="itp-l">'+l+' <span class="itp-h">'+t+'</span></span><input class="itp-i" type="text" inputmode="decimal" maxlength="16" name="'+n+'" value="'+E(q[n])+'" autocomplete="off" spellcheck="false"></label>'},o='<details class="itp"'+(m.open?' open':'')+'><summary class="itp-s">Estimate transfer time</summary><div class="itp-b"><div class="itp-g" role="group" aria-label="Transfer assumptions">'+F('rate','Sustained rate','Mbps, up to 6 decimals')+F('minutes','Window','1–1440 min')+F('overhead','Per-record overhead','0–60000 ms')+'<button class="itp-btn itp-go" type="button" data-own="invStudyTime:0">Estimate</button></div>',r=m.result;if(m.error)o+='<p class="itp-err itp-output" role="alert">'+E(m.error)+'</p>';if(r){var c=I(r.count),hd=Math.min(I(r.held),c),bk=I(r.blocked),w=I(r.windows),u=Math.max(0,c-hd),pl=Math.max(0,u-bk),hb=B(r.heldBytes),bb=B(r.blockedBytes),tb=B(r.bytes)-hb-bb,off=I(r.offset),rs=Array.isArray(r.rows)?r.rows:[],tg=r.targets?E(r.targets):'the selected platform',cl,f='';if(tb<0n)tb=0n;o+='<div class="itp-out itp-output" role="status"><p class="itp-a">Assumes '+E(q.rate)+' Mbps sustained, '+E(q.minutes)+'-minute windows, '+E(q.overhead)+' ms per record. Largest first, no splitting. This estimate does not check permissions, space or dependencies.</p>';if(!c)cl='No records to estimate.';else if(!u)cl='No timing: all '+N(c)+' record'+S(c)+' are held for path issues on '+tg+'. Resolve them or plan separate destinations first.';else{cl=pl?'<b>'+N(w)+' window'+S(w)+'</b> for '+N(pl)+' record'+S(pl)+' ('+Z(tb)+').':'No record fits in a single window.';if(r.totalSeconds!=null)cl+=' All '+N(u)+' unflagged record'+S(u)+' in one continuous run: <b>'+T(r.totalSeconds)+'</b>.';cl+=r.minMbps!=null?' Fitting them in one window needs at least <b>'+E(r.minMbps)+' Mbps</b>.':' Setup time leaves insufficient time to finish in one window, regardless of speed.'}o+='<p class="itp-c">'+cl+'</p>';if(hd)f+='<li><span>'+N(hd)+' held ('+Z(hb)+'): path issues on '+tg+'. Review these before planning their move.</span><button class="itp-btn" type="button" data-own="invStudyHold:0">Show held</button></li>';if(bk&&u)f+='<li><span>'+N(bk)+' blocked ('+Z(bb)+'): each too long for one window.</span><button class="itp-btn" type="button" data-own="invStudyOversize:0">Show oversized</button></li>';if(f)o+='<ul class="itp-fl">'+f+'</ul>';if(u&&w&&rs.length){var e=Math.min(w,off+rs.length);o+='<div class="itp-tw"><table class="itp-t"><caption>Scheduled windows '+N(off+1)+'–'+N(e)+' of '+N(w)+'</caption><thead><tr><th scope="col">Window</th><th scope="col">Records</th><th scope="col">Size</th><th scope="col">Time</th></tr></thead><tbody>'+rs.map(function(x){x=x||{};var i=I(x.id);return'<tr><th scope="row"><button class="itp-btn" type="button" data-own="invStudyWindow:'+i+'" aria-label="Show records in window '+N(i+1)+'">'+N(i+1)+'</button></th><td>'+N(x.count)+'</td><td>'+Z(x.bytes)+'</td><td>'+T(x.seconds)+'</td></tr>'}).join('')+'</tbody></table></div>';if(w>5)o+='<nav class="itp-pg" aria-label="Window pages">'+(off>0?'<button class="itp-btn" type="button" data-own="invStudyTimePage:'+Math.max(0,off-5)+'">Previous</button>':'<span></span>')+(e<w?'<button class="itp-btn" type="button" data-own="invStudyTimePage:'+(off+5)+'">Next</button>':'<span></span>')+'</nav>'}o+='</div>'}return o+'</div></details>'}
 
+function growthGroupChart(groups,selected,page,esc,bytes){
+const G=Array.isArray(groups)?groups:[],P=6,N=G.length,pages=Math.max(1,Math.ceil(N/P)),pg=Math.min(Math.max(0,Math.floor(+page)||0),pages-1),B=v=>typeof v==='bigint'?v:0n,s=+selected;
+let m=0n;for(const g of G){const a=B(g.gain)>B(g.loss)?B(g.gain):B(g.loss);if(a>m)m=a}
+const pct=v=>m>0n?Number((v<0n?-v:v)*10000n/m)/100:0,sg=v=>v<0n?'−'+bytes(-v):(v>0n?'+':'')+bytes(v);
+let h='';
+for(let i=pg*P;i<Math.min(N,pg*P+P);i++){const g=G[i]||{},L=String(g.label??''),n=Array.isArray(g.rows)?g.rows.length:0,ga=B(g.gain),lo=B(g.loss),ne=B(g.net),wl=pct(lo),wg=pct(ga),wn=pct(ne),pa=`${n} path${n===1?'':'s'}`,gs='+'+bytes(ga),ls='−'+bytes(lo),ns=sg(ne);
+h+=`<li class="gbc-item"><button type="button" class="gbc-row${i===s?' gbc-sel':''}" data-own="listedBusinessGroup:${i}" aria-pressed="${i===s}" aria-label="${esc(`Rank ${i+1}: ${L}, ${pa}, gain ${gs}, loss ${ls}, net ${ns}. Show evidence`)}"><span class="gbc-rank">${i+1}</span><span class="gbc-name"><span class="gbc-label">${esc(L)}</span><span class="gbc-meta">${esc(pa)}</span></span><svg class="gbc-svg" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="gbc-track" x="0" y="2" width="200" height="12"/><rect class="gbc-loss" x="${100-wl}" y="2" width="${wl}" height="12"/><rect class="gbc-gain" x="100" y="2" width="${wg}" height="12"/><rect class="gbc-net" x="${ne<0n?100-wn:100}" y="6.5" width="${wn}" height="3"/><line class="gbc-zero" x1="100" x2="100" y1="0" y2="16" vector-effect="non-scaling-stroke"/></svg><span class="gbc-vals"><span class="gbc-v">Gain ${esc(gs)}</span><span class="gbc-v">Loss ${esc(ls)}</span><span class="gbc-v gbc-vn">Net ${esc(ns)}</span></span></button></li>`}
+if(pages===1)return '<div class="gbc-root"><ol class="gbc-list">'+h+'</ol></div>';
+const a=N?pg*P+1:0,b=Math.min(N,pg*P+P);
+return `<div class="gbc-root"><ol class="gbc-list" start="${a||1}">${h||`<li class="gbc-empty">${esc('No groups to display')}</li>`}</ol><nav class="gbc-nav" aria-label="${esc('Chart pages')}"><button type="button" class="gbc-btn" data-own="listedBusinessChart:${pg-1}"${pg>0?'':' disabled'}>${esc('Previous')}</button><span class="gbc-pos" aria-live="polite">${esc(`Page ${pg+1} of ${pages} · ${a}–${b} of ${N}`)}</span><button type="button" class="gbc-btn" data-own="listedBusinessChart:${pg+1}"${pg<pages-1?'':' disabled'}>${esc('Next')}</button></nav></div>`}
+
+function growthCompareEntry(files){
+ const headers=files.map(f=>f.rows?.[0]);
+ if(!sharedGrowthFields(headers).length)return '';
+ return button('listedBusinessStart','Growth by business area','secondary');
+}
+
+function businessGrowthView(state,h){
+ const {data,request,ordered,choice,page,chartPage}=state;
+ const fmt=n=>n.toLocaleString('en-US')+' B';
+ const signed=n=>n<0n?'−'+fmt(-n):(n>0n?'+':'')+fmt(n);
+ const btn=(suffix,text,pressed)=>'<button type="button" class="gbc-btn" data-own="listedBusiness'+suffix+'"'+
+  (pressed==null?'':' aria-pressed="'+pressed+'"')+'>'+text+'</button>';
+ const label=s=>h(s[0].toUpperCase()+s.slice(1));
+ const field=request.field;
+ const scope=(request.folder!==null?' · Folder “'+h(request.folder)+'”':'')+(request.bucket!==null?' · Bucket “'+h(request.bucket)+'”':'');
+ const order=ordered.map(({file},i)=>'<div class="gbc-order"><span>'+(i+1)+'. '+h(file.path)+'</span>'+
+    (i?btn('Move:'+i+':-1','Earlier'):'<span></span>')+
+    (i<ordered.length-1?btn('Move:'+i+':1','Later'):'')+'</div>').join('');
+ const first=data.groups[0],largest=first&&first.net>0n,leaders=largest?data.groups.filter(g=>g.net===first.net):[];
+ const headline=!data.count?'No paths have a consistent label across every export.':
+  !largest?'No group shows net growth among comparable paths.':
+  (leaders.length===1?h(first.label)+' leads with ':leaders.length+' groups tie at ')+signed(first.net)+(leaders.length>1?' each':'')+' in net logical growth.';
+ const options=data.fields.map((name,i)=>btn('Field:'+i,label(name),name===field)).join('');
+ const issues={coverage:'Incomplete history',changed:'Changed label',missing:'Missing or unusable label'};
+ const exceptions=Object.keys(issues).filter(k=>data.exceptions[k].length).map(k=>btn('Issue:'+k,issues[k]+' · '+data.exceptions[k].length,choice===k)).join('');
+ const group=data.groups[choice];
+ const records=group?.rows||data.exceptions[choice]||[];
+ const evidence=records.slice(page*4,page*4+4).map((row,j)=>{
+   const points=row.readings.map((r,i)=>r?btn('Record:'+(page*4+j)+':'+i,
+    '<strong>#'+(i+1)+' · '+fmt(BigInt(r.bytes))+'</strong><span>'+h(r.label||'No usable label')+' · Row '+(r.index+1)+'</span>'):
+     '<span>#'+(i+1)+' · Not listed</span>').join('');
+   return '<div class="gbc-proof"><bdi>'+h((row.container?row.container+' / ':'')+row.path)+'</bdi>'+
+    (row.delta!=null?' · <strong>'+signed(row.delta)+'</strong>':'')+'<div class="gbc-actions">'+points+'</div></div>';
+ }).join('');
+ const pager=records.length>4?'<div class="gbc-actions">'+(page?btn('Page:'+(page-1),'Previous paths'):'')+
+   (page*4+1)+'–'+Math.min(records.length,page*4+4)+' of '+records.length+
+   ((page+1)*4<records.length?btn('Page:'+(page+1),'Next paths'):'')+'</div>':'';
+ return '<section class="gbc-scope" aria-label="Growth by business area"><h3>Storage growth by '+h(field)+scope+'</h3>'+
+  '<div class="gbc-actions">'+(data.fields.length>1?options:'')+'</div>'+
+  '<details'+(state.orderOpen?' open':'')+'><summary>Export order · '+h(ordered[0].file.file.name)+' → '+h(ordered.at(-1).file.file.name)+'</summary>'+
+  '<p>Use the same source and filters. Arrange the exports from earliest to latest.</p>'+order+'</details>'+
+  '<p><strong>'+headline+'</strong></p><p>'+data.count+' of '+data.matched+' paths compared · '+signed(data.net)+' net. Only paths with a stable '+h(field)+' in every export count. Check the underlying work before inferring a cause.</p>'+
+  (data.groups.length?growthGroupChart(data.groups,Number.isInteger(choice)?choice:-1,chartPage,h,fmt):'')+
+  (exceptions?'<div class="gbc-actions">Excluded paths '+exceptions+'</div>':'')+
+  (records.length?'<div class="gbc-detail" tabindex="-1"><h3>'+h(group?.label||issues[choice])+' · '+records.length+' '+(records.length===1?'path':'paths')+'</h3>'+
+   '<p>Choose a reading to open its source row.</p>'+evidence+pager+'</div>':'')+'</section>';
+}
+
+function businessGrowthAction(action,files,panel,query){
+ const [op,key,arg]=action.split(':');
+ const reset=op==='listedBusinessStart';
+ const stop=message=>{panel.growth=null;panel.textContent=message;panel.focus()};
+ if(!sameListingScope(files)||files.some(f=>f.cut||f.coverage!=='full'||f.searchText!=null&&f.searchText!==f.text))
+   return stop('Compare complete exports from the same source and scope.');
+ let state=panel.growth;
+ const signature=f=>JSON.stringify(exportMap(f));
+ if(reset){
+   const previous=state&&listingSeriesCurrent(state,files)?state.ordered.map(o=>o.file):null;
+   const order=previous||(listingSeriesCurrent(panel.series,files)?panel.series.files:files);
+   panel.comparison=null;panel.series=null;panel.arrival=null;
+   const ordered=order.map(file=>{
+     const table=listingRows(file);
+     return {file,table,input:table&&inventorySummary(table,true,false,exportMap(file)),mapping:signature(file)};
+   });
+   if(ordered.some(o=>!o.table||!o.input))return stop('Select complete reports with paths and sizes in logical bytes.');
+   const dimensions=sharedGrowthFields(ordered.map(o=>o.table[0]));
+   const request=query||{field:dimensions[0]?.field,folder:null,bucket:null};
+   if(!request.field)return stop('Include the same project, team, department or other business column in each report.');
+   const snapshot=files.map(f=>({item:f,id:f.id,file:f.file,type:f.type,text:f.text,searchText:f.searchText,path:f.path,coverage:f.coverage}));
+   state=panel.growth={ordered,snapshot,request};
+ }else if(!state||!listingSeriesCurrent(state,files)||state.ordered.some(o=>o.mapping!==signature(o.file))||
+    !panel.querySelector('.gbc-scope'))return stop('The selection changed. Compare the reports again.');
+ const at=(v,len)=>/^(0|[1-9]\d{0,4})$/.test(v)&&Number(v)<len;
+ const rows=()=>state.data.groups[state.choice]?.rows||state.data.exceptions[state.choice]||[];
+ if(!reset){
+   state.orderOpen=!!panel.querySelector('.gbc-scope details')?.open;
+   const d=state.data;
+   if(op==='listedBusinessMove'){
+     const i=Number(key),n=i+Number(arg);
+     if(!at(key,files.length)||!['-1','1'].includes(arg)||!state.ordered[n])return;
+     [state.ordered[i],state.ordered[n]]=[state.ordered[n],state.ordered[i]];
+   }else if(op==='listedBusinessField'&&at(key,d.fields.length)){
+     state.request={...state.request,field:d.fields[Number(key)]};
+   }else if(op==='listedBusinessChart'&&at(key,Math.ceil(d.groups.length/6))){
+     state.chartPage=Number(key);state.choice=6*state.chartPage;state.page=0;
+   }else if(op==='listedBusinessGroup'&&at(key,d.groups.length)&&Math.floor(Number(key)/6)===state.chartPage){
+     state.choice=Number(key);state.page=0;
+   }else if(op==='listedBusinessIssue'&&Object.hasOwn(d.exceptions,key)&&d.exceptions[key].length){
+     state.choice=key;state.page=0;
+   }else if(op==='listedBusinessPage'&&at(key,Math.ceil(rows().length/4))){
+     state.page=Number(key);
+   }else if(op==='listedBusinessRecord'&&at(key,rows().length)&&at(arg,files.length)&&Math.floor(Number(key)/4)===state.page){
+     const entry=rows()[Number(key)].readings[Number(arg)];
+     if(!entry)return;
+     const {file}=state.ordered[Number(arg)];
+     openFile(file,undefined,undefined,new Set(studyIds));
+     if(inventoryOpen?.file===file)inventoryRecord(entry.index);
+     return;
+   }else return;
+ }
+ if(reset||op==='listedBusinessMove'||op==='listedBusinessField'){
+   const data=labelledGrowth(state.ordered.map(o=>o.input),state.ordered.map(o=>o.table),state.request);
+   if(data.error)return stop(data.error);
+   state.data=data;state.chartPage=0;state.page=0;
+   state.choice=data.groups.length?0:Object.keys(data.exceptions).find(k=>data.exceptions[k].length);
+ }
+ panel.innerHTML=listingCoverageNote(files)+businessGrowthView(state,h);
+ const focus=op==='listedBusinessMove'?panel.querySelector('.gbc-scope summary'):
+   ['listedBusinessGroup','listedBusinessIssue','listedBusinessPage'].includes(op)?panel.querySelector('.gbc-detail'):
+    op==='listedBusinessChart'?panel.querySelector('.gbc-sel'):null;
+ (focus||panel).focus();
+}
+
 function tierCoverageView(category, rows, page, h) {
   const info = {
     moved: ["Different tier labels", "These objects are listed in both reports with different storage tier names. This compares the two reports only. It does not show how, when or why the tier changed."],
@@ -35529,12 +35796,12 @@ function inventoryShortcut(files,selected,recognize=hasInventoryHeader){
 function listingComparisonEntry(files){
  if(files.length===1&&hasInventoryHeader(files[0]))return inventoryStudyEntry(files[0]);
  if(files.length>2&&files.length<=12&&files.every(hasInventoryHeader))return '<section aria-label="Storage history">'+
-  button('listedSeriesStart:all','Compare storage over time','secondary')+
+  button('listedSeriesStart:all','Compare storage over time','secondary')+growthCompareEntry(files)+
   button('listedSeriesStart:runway','When could we hit a storage limit?','link')+
   button('listedSeriesStart:increasing','Which paths grew every time?','link')+
   '<div tabindex="-1" id="listedResult"></div></section>';
  if(files.length!==2||!files.every(hasInventoryHeader))return '';
- return '<section aria-label="Storage listing comparison">'+button('listedCompare:0','Compare storage listings','secondary')+
+ return '<section aria-label="Storage listing comparison">'+button('listedCompare:0','Compare storage listings','secondary')+growthCompareEntry(files)+
   button('listedArrival:0','Check a destination report','secondary')+
   button('listedMoves:0','Which files might have moved?','link')+
   (files.every(hasOwnerField)?button('listedOwners:0','Compare owners','secondary'):'')+
@@ -35548,6 +35815,8 @@ function listingAction(action,query=null,initialFilter=null){
  const selected=studyFiles();
  if(selected.length<2||selected.length>12||selected.length!==studyIds.size||
    !selected.every(f=>studyIds.has(f.id)&&hasInventoryHeader(f)))return;
+ if(action.startsWith('listedBusiness'))return businessGrowthAction(action,selected,panel,query);
+ panel.growth=null;
  const series=selected.length>2?panel.series:null;
  if(selected.length>2&&action.startsWith('listedSeries'))return listingSeriesAction(action,selected,panel);
  if(selected.length>2&&(!series?.pair||!listingSeriesCurrent(series,selected)))return;
@@ -36960,6 +37229,10 @@ function directoryAction(what,key,x,action=''){
     if(follow)return inventoryStudy('invStudyRefine:ask',follow.q||{});
     const query=listingQuestion(q,true);
     if(query)return inventoryStudy('invStudyAsk',query);
+   }
+   if(key==='ask'&&q&&studyOpen&&files.length>=2&&files.length<=12&&studyIds.size===files.length&&files.every(hasInventoryHeader)){
+    const growth=businessGrowthQuestion(q);
+    if(growth)return listingAction('listedBusinessStart',growth);
    }
    if(key==='ask'&&q&&q.length<=600&&studyOpen&&files.length>=3&&files.length<=12&&studyIds.size===files.length&&files.every(hasInventoryHeader)){
     const trend=listingSeriesQuestion(q);
@@ -42587,7 +42860,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'assignment-review-146';
+  const expectedRelease = 'storage-context-147';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
