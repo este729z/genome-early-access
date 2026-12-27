@@ -7871,6 +7871,35 @@ html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m
 }
 
 </style><style>
+.fau157{color:inherit;font:inherit;display:grid;gap:12px;max-width:760px;min-width:0;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+.fau157 *{box-sizing:border-box}
+.fau157-title{margin:0;font-size:1.05em;font-weight:600}
+.fau157-sub,.fau157-note{margin:4px 0 0;opacity:.8;font-size:.9em;line-height:1.45}
+.fau157-totals{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.fau157-totals div{border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;padding:6px 12px;min-width:76px}
+.fau157-totals dt{font-size:.75em;opacity:.92;text-transform:uppercase;letter-spacing:.04em}
+.fau157-totals dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.fau157-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fau157-item{border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:10px;padding:10px 12px;display:grid;gap:6px}
+.fau157-item.is-diff{border-left:4px solid currentColor}
+.fau157-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fau157-key{font-weight:600;overflow-wrap:anywhere}
+.fau157-tag{font-size:.75em;border:1px solid currentColor;border-radius:999px;padding:1px 8px;white-space:nowrap;opacity:.75}
+.fau157-item.is-diff .fau157-tag{opacity:1;font-weight:600}
+.fau157-file{margin:0;font-size:.85em;opacity:.85;overflow-wrap:anywhere}
+.fau157-lbl{display:block;font-size:.82rem;opacity:.92;text-transform:uppercase;letter-spacing:.04em}
+.fau157-file .fau157-lbl{display:inline;margin-right:6px}
+.fau157-vals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fau157-cell{background:color-mix(in srgb,currentColor 5%,transparent);border-radius:6px;padding:6px 8px;min-width:0}
+.fau157-v{display:block;overflow-wrap:anywhere;white-space:pre-wrap}
+.fau157-empty{font-style:italic;opacity:.65}
+.fau157-acts,.fau157-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fau157-btn{font:inherit;font-size:.85em;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:6px;padding:5px 10px;min-height:40px;cursor:pointer}
+.fau157-btn:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
+.fau157-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.fau157-pg{font-size:.85em;opacity:.8}
+@media (max-width:520px){.fau157-vals{grid-template-columns:1fr}.fau157-btn{flex:1 1 auto}}
+
 .wr156{color:inherit;font:inherit;line-height:1.45;max-width:46rem;padding:1rem;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:.6rem}
 .wr156 h2{font-size:1.2rem;margin:0 0 .6rem}
 .wr156 h3{font-size:1rem;margin:1rem 0 .4rem}
@@ -32578,6 +32607,93 @@ if(typeof module!=='undefined'&&module.exports)module.exports={topicTerms,...req
 
 return topicTerms;
 })();
+// Compare explicit form fields with tabular rows without guessing names or joining on filenames.
+function fieldApplications(documents,tables,add){
+ if(documents.length<3||!tables.length)return;
+ const label=v=>v.normalize('NFC').trim().replace(/[\t _-]+/gu,' ').toLowerCase();
+ const id=k=>/^[\p{L}][\p{L}\p{M}\p{N} ]{1,65} (?:id|number|no|reference|code)$/u.test(k);
+ const bad=v=>/[\p{Cc}\p{Cf}]/u.test(v)||v.length>160||/^(?:unknown|null|n\/a|none|-+)$/iu.test(v)||!v;
+ const validKey=v=>!bad(v)&&/^[\p{L}\p{N}][\p{L}\p{M}\p{N}_.\/-]{1,79}$/u.test(v)&&/\p{N}/u.test(v);
+ const forms=[],counts=new Map();
+ const registerCounts=new Map(),exports=[];
+ function track(map,k){map.set(k,1+(map.get(k)||0))}
+ const code=(key,v)=>key+'\0'+v;
+ for(const doc of documents){
+  const fields=new Map();
+  let skip=false;
+  for(const m of doc.text.matchAll(/[^\r\n]+/g)){
+   const line=m[0],at=line.indexOf(':');
+   if(at<=0||at>90)continue;
+   const k=label(line.slice(0,at));
+   if(!/^[\p{L}][\p{L}\p{N}\p{M} ()./%]{1,79}$/u.test(k))continue;
+   const v=line.slice(at+1).trim();
+   if(id(k)&&validKey(v))track(counts,code(k,v));
+   if(fields.has(k)||fields.size>=80)skip=true;
+   if(!skip)fields.set(k,{v,ref:{id:doc.id,name:doc.file.name,label:line.slice(0,at).trim(),
+    start:m.index,end:m.index+line.length}});
+  }
+  if(!skip&&fields.size>=2)forms.push(fields);
+ }
+ for(const table of tables){
+  const keys=table.header.map(label);
+  const identifiers=keys.map((k,j)=>id(k)?j:-1).filter(j=>j>=0);
+  for(const j of identifiers)for(const row of table.rows){
+   const key=row.cells[j];
+   if(validKey(key))track(registerCounts,code(keys[j],key));
+  }
+  if(!identifiers.length||new Set(keys).size!==keys.length||table.rows.length<3)continue;
+  exports.push({table,keys,identifiers});
+ }
+ for(const {table,keys,identifiers} of exports){
+  const indexes=identifiers.map(j=>new Map(table.rows.map(row=>[row.cells[j],row])));
+  const hits=new Map();
+  for(const form of forms){
+   let matched=null,conflict=false;
+   for(const [index,j] of identifiers.entries()){
+    const k=keys[j],entry=form.get(k);
+    if(!entry)continue;
+    const token=code(k,entry.v),row=indexes[index].get(entry.v);
+    if(!validKey(entry.v)||!row||counts.get(token)!==1||registerCounts.get(token)!==1||
+      matched&&matched.row!==row){conflict=true;break}
+    matched={row,key:entry.v,identity:entry.ref};
+   }
+   if(!matched||conflict)continue;
+   const list=hits.get(matched.row)||[];
+   list.push({...matched,form});hits.set(matched.row,list);
+  }
+  const aligned=[...hits.values()].filter(a=>a.length===1).map(a=>a[0]);
+  if(aligned.length<3)continue;
+  for(const [j,k] of keys.entries()){
+   if(id(k)||/^(?:id|number|no|reference|code)$/.test(k))continue;
+   const pairs=[];
+   for(const {row,key,identity,form} of aligned){
+    const field=form.get(k),record=row.cells[j];
+    if(!field||bad(field.v)||bad(record))continue;
+    pairs.push({key,document:field.ref.name,value:field.v,record,same:record===field.v,
+     identity,doc:field.ref,row:row.ref});
+   }
+   if(pairs.length<3||new Set(pairs.map(p=>p.value)).size<2)continue;
+   pairs.sort((a,b)=>Number(a.same)-Number(b.same));
+   const different=pairs.filter(p=>!p.same).length;
+   const field=table.header[j].trim(),register=table.file.file.name;
+   add({name:'Cross-check '+field+' · '+register,tech:'Document field reconciliation',traditional:true,
+    metric:different+' of '+pairs.length+' values differ',effort:'Low',readiness:'Check definitions',
+    problem:'The same field appears on individual documents and in '+register+'. Review differences before relying on either copy.',
+    mechanism:'Match explicit identifiers across selected files, then compare the labeled text with the corresponding row. Ignore surrounding spaces only in the values.',
+    why:'The documents already expose stable labels. Start with a read-only check instead of training an extraction model.',
+    value:different?'Review '+different+' possible exceptions first. Versions, units or formatting can explain differences.':'The compared values agree. There is no evidence here that a trained extractor would improve them.',
+    example:'Does '+field+' for '+pairs[0].key+' match the register?',
+    output:'Paired source passages and rows. Neither record is assumed authoritative.',
+    gaps:'Compared '+pairs.length+' of '+table.rows.length+' register rows. Only unique matches with available values are compared. Check the versions, units and meaning of the identifier.',
+    resources:'A record owner and an analyst to review exceptions. No model required.',
+    steps:['Check identifier scope and align dates.','Confirm differences with the record owner.','Measure review time and exceptions on new documents before expanding.'],
+    fieldAudit:{field,register,pairs},reach:pairs.length,impact:different?4:1,
+    proofs:pairs.flatMap(p=>[p.identity,p.doc,p.row])});
+  }
+ }
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={fieldApplications};
+
 // One decision per case. Later events, event times, IDs and optional columns are never features.
 function handoffTrial(events){
  const groups=new Map(),keys=new Map();
@@ -33393,6 +33509,10 @@ function opportunityDiscovery(audit,refs){
     steps:['Verify source history and permissions.',single?'Review unusual cases before defining the default.':'Replay later cases and review new errors.','Compare real handling time on the next intake batch.'],proofs});
   }
  }
+ if(prose.length>=3&&tables.length){
+  const align=node?require('./field-audit.js').fieldApplications:fieldApplications;
+  align(prose,tables,add);
+ }
  if(prose.length>=2){
   const refsFor=node?require('../models/migration-references.js').migrationReferences:migrationReferences;
   const terms=node?require('./topics.js').topicTerms:opportunityTerms;
@@ -34117,6 +34237,85 @@ ${task ? `<span class="wo-task">${t(task)}</span>` : ''}
   return html;
 }
 
+function fieldAuditView(item, page, esc) {
+  var t = function (v) {
+    return esc(String(v == null ? '' : v));
+  };
+  var val = function (v) {
+    var s = String(v == null ? '' : v);
+    return s === '' ? '<span class="fau157-empty">(empty)</span>' : t(s);
+  };
+  var data = item || {};
+  var pairs = Array.isArray(data.pairs) ? data.pairs : [];
+  var size = 4;
+  var total = pairs.length;
+  var same = pairs.filter(function (x) {
+    return x && x.same === true;
+  }).length;
+  var differ = total - same;
+  var pages = Math.max(1, Math.ceil(total / size));
+  var p = Math.min(Math.max(Math.floor(Number(page) || 0), 0), pages - 1);
+  var start = p * size;
+  var rows = pairs.slice(start, start + size);
+
+  var h = '<section class="fau157" aria-label="Check source against register">';
+  h += '<div>';
+  h += '<h2 class="fau157-title">Check source against register</h2>';
+  h += '<p class="fau157-sub">Field <strong>' + t(data.field) + '</strong> in the original files compared with register <strong>' + t(data.register) + '</strong>. Review differences with the record owner.</p>';
+  h += '</div>';
+
+  h += '<dl class="fau157-totals">';
+  h += '<div><dt>Compared</dt><dd>' + total + '</dd></div>';
+  h += '<div><dt>Match</dt><dd>' + same + '</dd></div>';
+  h += '<div><dt>Differ</dt><dd>' + differ + '</dd></div>';
+  h += '</dl>';
+
+  if (!total) {
+    h += '<p class="fau157-note">No value pairs were found for this field.</p>';
+    return h + '</section>';
+  }
+
+  h += '<p class="fau157-note">Showing ' + (start + 1) + '–' + (start + rows.length) + ' of ' + total + ', differences first.</p>';
+  h += '<ul class="fau157-list">';
+
+  rows.forEach(function (raw, i) {
+    var x = raw || {};
+    var n = start + i;
+    var ok = x.same === true;
+    var key = t(x.key);
+    h += '<li class="fau157-item' + (ok ? '' : ' is-diff') + '">';
+    h += '<div class="fau157-row"><span class="fau157-key">' + key + '</span>';
+    h += '<span class="fau157-tag">' + (ok ? 'Match' : 'Differs') + '</span></div>';
+    h += '<p class="fau157-file"><span class="fau157-lbl">File</span>' + t(x.document) + '</p>';
+    h += '<div class="fau157-vals">';
+    h += '<div class="fau157-cell"><span class="fau157-lbl">Observed in file</span><span class="fau157-v">' + val(x.value) + '</span></div>';
+    h += '<div class="fau157-cell"><span class="fau157-lbl">Register value</span><span class="fau157-v">' + val(x.record) + '</span></div>';
+    h += '</div>';
+    h += '<div class="fau157-acts">';
+    h += '<button type="button" class="fau157-btn" data-own="faKey:' + n + '" aria-label="Check identifier for ' + key + '">Check ID</button>';
+    h += '<button type="button" class="fau157-btn" data-own="faDoc:' + n + '" aria-label="Inspect source file for ' + key + '">Inspect file</button>';
+    h += '<button type="button" class="fau157-btn" data-own="faRow:' + n + '" aria-label="Inspect register row for ' + key + '">Inspect row</button>';
+    h += '</div>';
+    h += '</li>';
+  });
+
+  h += '</ul>';
+
+  if (pages > 1) {
+    h += '<div role="navigation" class="fau157-nav" aria-label="Review pages">';
+    if (p > 0) {
+      h += '<button type="button" class="fau157-btn" data-own="faPage:' + (p - 1) + '">Previous</button>';
+    }
+    h += '<span class="fau157-pg">Page ' + (p + 1) + ' of ' + pages + '</span>';
+    if (p < pages - 1) {
+      h += '<button type="button" class="fau157-btn" data-own="faPage:' + (p + 1) + '">Next</button>';
+    }
+    h += '</div>';
+  }
+
+  return h + '</section>';
+}
+
 function workflowReport(r,esc){r=r||{};
  var n=function(v){v=Number(v);
  return isFinite(v)?Math.max(0,Math.round(v)):0},p=function(a,b){return b>0?Math.round(a/b*100):null},f=function(x){return x===null?'n/a':x+'%'};
@@ -34446,7 +34645,7 @@ ${has(x.example) ? `<div class="ob150-ask"><span class="ob150-k">What you could 
 <dl class="ob150-dl">${field('problem', 'Problem')}${field('output', 'You receive')}${field('why', 'Why it matters')}</dl>
 </section>` : '';
 
-  const evidence = `<section class="ob150-sec" aria-label="Evidence">
+  const evidence = x.fieldAudit ? '<div id="faCompare" tabindex="-1">'+fieldAuditView(x.fieldAudit,x.fieldPage||0,esc)+'</div>' : `<section class="ob150-sec" aria-label="Evidence">
 <h3>Evidence</h3>
 ${proofs.length ? `<ul class="ob150-proofs">${proofs.map((p, i) => {
     p = p || {};
@@ -34483,7 +34682,7 @@ function opportunityBody(s){
  return opportunityList(rows,s.selectedOpportunity,h)+
  '<p class="opp-foot">Screened '+checked+' of '+total+' files · Showing '+rows.length+' of '+found+' candidates. Complete, unrestricted sources only. Confirm permission before any pilot.</p>'+
  '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,proofs:x.proofs.slice(start,start+6)},h)+
- proofPager(page,count,h)+'</div>';
+ (x.fieldAudit?'':proofPager(page,count,h))+'</div>';
 }
 function opportunityView(s){
  s.opportunities??=opportunityDiscovery(s.audit,s.refs);
@@ -34494,11 +34693,29 @@ function opportunityClick(action){
  const s=aiReview,box=one('oppStudio'),root=one('dxAiStudio');
  if(!active()||!studyOpen||session||inspector||!box||!root?.open||!root.contains(box)||!s?.opportunities||
     s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen)||
-    !/^opp(?:Page|Pick|Proof|Replay):(?:run|\d+)$/.test(action)||!box.querySelector('[data-own="'+action+'"]'))return;
+    !/^(?:opp(?:Page|Pick|Proof|Replay):(?:run|\d+)|fa(?:Doc|Row|Key|Page):\d+)$/.test(action)||!box.querySelector('[data-own="'+action+'"]'))return;
  const [op,arg]=action.split(':'),idx=Number(arg),selected=s.opportunities.rows[s.selectedOpportunity];
  if(!selected)return;
  const restricted=aiRestrictedIds(s.files);
  if(s.files.some(f=>restricted.has(f.id)!==s.audit.restricted.has(f.id)))return;
+ if(op.startsWith('fa')){
+  const audit=selected.fieldAudit,host=one('faCompare');
+  if(!audit||!host||!host.contains(box.querySelector('[data-own="'+action+'"]')))return;
+  if(op==='faPage'){
+   if(!Number.isSafeInteger(idx)||idx*4>=audit.pairs.length)return;
+   selected.fieldPage=idx;
+   host.innerHTML=fieldAuditView(audit,idx,h);host.focus({preventScroll:true});
+   host.scrollIntoView({block:'center'});return;
+  }
+  const pair=audit.pairs[idx];
+  if(!pair||[pair.doc,pair.row,pair.identity].some(p=>restricted.has(p.id)))return;
+  const ref=op==='faDoc'?pair.doc:op==='faKey'?pair.identity:pair.row;
+  const f=s.files.find(a=>a.id===ref.id);
+  if(f&&f.coverage==='full'&&!f.cut&&ref.start>=0&&ref.start<ref.end&&ref.end<=f.text.length&&
+    f.text.slice(ref.start,ref.end)===(f.searchText??f.text).slice(ref.start,ref.end))
+    openFile(f,ref,undefined,new Set([pair.doc.id,pair.row.id]));
+  return;
+ }
  if(op==='oppReplay'){
   if(!selected.replay||!replayOffer(s.files))return;
   const target=one('rpStart');if(!target)return;
@@ -40597,7 +40814,7 @@ function click(action){
  if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close|Linked)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse|waveCut(?:Window|Evidence|Links|Page)):/.test(action))return preflightClick(action);
  if(typeof action==='string'&&/^wr(?:Run|Proof|Filter|Page):/.test(action))return workflowAction(action);
  if(typeof action==='string'&&action.startsWith('fr'))return forecastReplayAction(action);
- if(typeof action==='string'&&action.startsWith('opp'))return opportunityClick(action);
+ if(typeof action==='string'&&(action.startsWith('opp')||/^fa(?:Doc|Key|Row|Page):/.test(action)))return opportunityClick(action);
  if(typeof action==='string'&&action.startsWith('rp'))return replayClick(action);
  if(typeof action==='string'&&action.startsWith('aiStudio:'))return aiStudioClick(action);
  if(typeof action==='string'&&action.startsWith('bizImpact:'))return bizImpactClick(action);
@@ -45615,7 +45832,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workflow-replay-156';
+  const expectedRelease = 'field-evidence-157';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

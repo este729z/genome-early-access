@@ -264,6 +264,12 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 
 The shortlist shows up to eight suggestions. It screens up to 100 qualifying files and 1.2 million text characters in the selection, using the first 16,000 characters per document for shared vocabulary. It skips restricted sources, incomplete text and unresolved duplicates. Its ordering favors observed work or exceptions, distinct source support and lower estimated effort, with a penalty for outstanding source checks. Compare the business relevance of each proposal before choosing one. Ticket routing, workflow handoffs and forecasting support local tests. Other suggestions remain proposals.
 
+### Cross-check documents against a register
+
+Select a CSV or TSV register and at least three complete text documents. In Explorer choose **Explore AI uses** and open a **Cross-check** opportunity. For example, a document with `Glaze Lot ID: L-102` and `Cone Rating: 7` on separate lines can match a register with the headers `Glaze Lot ID,Cone Rating`. Other labels work too. Use a named ID, number, code or reference containing a digit. Identifiers must match exactly, including case.
+
+The comparison requires at least three one-to-one matches with varying document values. It excludes conflicting identifiers, repeated labels and ambiguous matches in the screened records. Values are compared as text after trimming outer spaces. **Check ID**, **Inspect file** and **Inspect row** open the original passages. Check dates, units, permissions and source authority before acting. This read-only check does not train a model or change records.
+
 ### GENOME AI Replay for workflow handoffs
 
 Select an event CSV or TSV in Explorer and choose **Explore AI uses**. Try columns `Case ID`, `Stage` and `Timestamp`, with one row per event and UTC times like `2025-06-03T09:15:00Z`. Use independent cases starting at intake. When several paths converge at the second stage and then split, open **Predict the next handoff**. Confirm the history and choose **Test against my historical data**.

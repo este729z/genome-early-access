@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'workflow-replay-156';
+const RELEASE = 'field-evidence-157';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
