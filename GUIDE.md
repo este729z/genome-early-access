@@ -386,3 +386,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **File references.** Atlas checks visible preview text locally in a background worker. Opening a reference returns to its original wording, including Unicode names and relative paths. Large selections still have preview and link limits.
 
 **Find a phrase in context.** In My workspace, ask “Which rows contain ‘East’?” or “Which pages mention ‘Maple’?” Move between matching rows, PDF pages or PowerPoint slides and open the original passage. Only indexed text with a recorded location is searched.
+
+**Navigate longer results.** For more than five matches in one file, enter a match number and press Enter or Go. This selects a result in order. Its citation shows the actual row, page or slide.
