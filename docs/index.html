@@ -15389,10 +15389,10 @@ function statedAnswer(query,files){
    const segment=text.slice(span.start,Math.min(span.end,n));
    for(const m of segment.matchAll(/[^\r\n]+/g)){
     if(m[0].length>4096){limited=true;continue}
-    if(/[!?]/.test(m[0]))continue;
     const line=m[0],offset=span.start+m.index;
-    for(const sentence of line.matchAll(/(?:^|(?<=\.)\s+)(.*?)(?:\.(?=\s|$)|$)/g)){
+    for(const sentence of line.matchAll(/(?:^|(?<=[.!?])\s+)(.*?)(?:[.!?](?=\s|$)|$)/g)){
      const raw=sentence[0].trim();
+     if(/[!?]/.test(raw))continue;
      if(!raw||raw.length>300){if(raw.length>300)limited=true;continue;}
      const start=offset+sentence.index+sentence[0].indexOf(raw),end=start+raw.length;
      if(end===n&&n<text.length&&n<span.end||search.slice(start,end)!==raw)continue;
@@ -37823,7 +37823,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'graphite-workspace-1';
+  const expectedRelease = 'decision-sentences-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
