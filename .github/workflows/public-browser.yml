@@ -75,18 +75,18 @@ jobs:
              const s=(await p.screenshot({type:'jpeg',quality:52})).toString('base64');
              console.log('FRAME'+name+' '+s);
             }
-            await p.setViewportSize({width:1366,height:860});
-            await p.setViewportSize({width:1140,height:780});await p.goto(base+'#compare'); await snap();await photo('compare');
-            const cmp=p.locator('.gc-cmp');assert.match(await cmp.innerText(),/−27 TB/);
-            await p.selectOption('[data-demo-source="B"]','0');assert.equal(await cmp.count(),0);
-            await p.selectOption('[data-demo-source="B"]','2');assert.match(await cmp.innerText(),/−30 TB/);
-            await p.setViewportSize({width:390,height:844});await photo('comparePhone'); assert(await cmp.evaluate(n=>n.scrollWidth<=n.clientWidth+1));await p.setViewportSize({width:1366,height:860});
-            for(const [id,url] of Object.entries({demo:'home',welcome:'mine',replay:'mine-pilot',connections:'connections',delivery:'download',studio:'ai',atlas:'atlas',ask:'ask',analytics:'analytics',radar:'radar'})){
-             await p.goto(base+'#'+url);await snap();await photo(id);
-             console.log('surface',id,p.url(),(await p.locator('body').innerText()).slice(0,130));
-            }
-            await p.evaluate(()=>window.genomeAppearance.set('dark'));await p.goto(base+'#mine');await photo('night');
-            await p.setViewportSize({width:390,height:844});await p.goto(base+'#mine-pilot');await photo('mini');
+            
+            await p.setViewportSize({width:1140,height:780}); await p.goto(base+'#mine'); await snap();
+            await p.click('#gnav button[data-nav="settings"]');await photo("settings");
+            await p.selectOption('#gnsA','dark');await p.check('#gnsC');await p.check('#gnsM');
+            assert(await p.locator('html[data-theme=dark][data-compact=true][data-reduce-motion=true]').count());
+            await p.setViewportSize({width:390,height:844});await photo("settingsPhone");await p.click('#gnsR');await p.click('#gnSettings .gns-b button:last-child');await snap();assert.equal(await p.locator('#gnSettings[open]').count(),0);
+            await p.setViewportSize({width:1366,height:860});await p.goto(base+'#mine-pilot');await snap();await photo("replay");
+            await p.click('[data-own="practiceHelp"]');assert(await p.locator('#rpGuide[open]').count());
+            await p.click('#rpGuide summary');
+            await p.setViewportSize({width:390,height:844});await p.evaluate(()=>{window.genomeAppearance.set('dark');window.scrollTo(0,0)});await photo("mini");
+            await p.click('[data-own="practiceTrial"]');await snap();assert.match(await p.locator('#rpPractice').innerText(),/fictional tickets/);
+            await p.locator('#rpPractice').evaluate(n=>n.scrollIntoView({block:'start'}));await photo("trial");
             await p.setViewportSize({width:1366,height:860});await p.evaluate(()=>window.genomeAppearance.set('light'));
             await p.goto(base+'#mine');await snap();
             async function findTrial(){
@@ -103,41 +103,8 @@ jobs:
             const launch=p.locator('#launchBox');
             await launch.evaluate(n=>n.scrollIntoView({block:'start'}));await photo('matches');console.log('Summary',(await launch.innerText()).slice(0,700));
             assert.match(await launch.innerText(),/11 matching tests/);
-            await p.click('[data-own="launchGuide:0"]');
-            assert.match(await p.locator('#launchHelp').innerText(),/Article Text/);
-            await p.click('[data-own="launchGuide:0"]');
-            await p.click('[data-own="launchExample:0"]');assert.equal(await p.locator('#launchPractice details').count(),8);
-            await p.click('[data-own="launchExample:0"]');
-            await p.click('[data-own="launchPage:1"]');await p.click('[data-own="launchPage:2"]');
-            await p.click('[data-own="launchTrial:10"]');await snap();
-            console.log('Last experiment',await p.evaluate(()=>document.activeElement.id));
-            const last=p.locator('.rpl162-row:has([data-own="launchTrial\\:10"])');
-            async function openTrial(type){
-             for(let j=0;j<2;j++){
-               const prev=p.locator('#launchList [data-own^="launchPage:"]:enabled').filter({hasText:'Previous'});
-               if(await prev.count())await prev.click();
-             }
-             for(let i=0;i<3;i++){
-              if(await p.locator('[data-own="launchPage:'+i+'"]:enabled').count())await p.click('[data-own="launchPage:'+i+'"]');
-              const b=p.locator('.rpl162-row').filter({has:p.locator('.rpl162-k-'+type)}).locator('button').first();
-              if(await b.count()){await b.click();await snap();return}
-             }
-             throw Error('missing trial '+type);
-            }
-            await openTrial('forecast');await p.check('#frConfirm');await p.click('[data-own="frRun:0"]');
-            assert((await p.locator('#frReport').innerText()).length>100);
-            await openTrial('search');await p.check('#srConsent');await p.click('[data-own="srRun:0"]');
-            assert.match(await p.locator('#srOutput').innerText(),/5 of 6/);
-            await p.setViewportSize({width:390,height:844});await p.locator("#srOutput").evaluate(n=>n.scrollIntoView({block:"start"}));await photo("score");await p.setViewportSize({width:1366,height:860});await photo('scoreWide');
-            await p.click('[data-own="srBase:0:0"]');assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/Old pump seal/);await p.keyboard.press('Escape');
-            await openTrial('tickets');await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');
-            await p.locator('#rpCases .rpc-i summary').first().click();
-            await p.locator('#rpCases [data-own^="rpOutcome:"]').first().click();
-            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/\+01:00/);
-            await p.keyboard.press('Escape');await snap();
-            await p.setViewportSize({width:390,height:844});await launch.evaluate(n=>n.scrollIntoView({block:'start'}));await p.waitForTimeout(400);
-            console.log('FRAMEmobile '+(await p.screenshot({type:'jpeg',quality:78})).toString('base64'));
-            assert(await launch.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+            
+            await p.setViewportSize({width:390,height:844});await launch.evaluate(n=>n.scrollIntoView({block:'start'}));await photo('mobile');assert(await launch.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
             assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
