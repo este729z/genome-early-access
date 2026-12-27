@@ -3039,6 +3039,8 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
   .ga[data-ga-scope] .ga-widget .ga-bars button[data-linked]{outline:2px solid CanvasText;outline-offset:-2px}
 }
 
+@media(max-width:550px){.ga-area .ga-tick,.ga-area .ga-date,.ga-area .ga-val,.ga-area .ga-end{font-size:13px}}
+
 .wo{--wo-fg:#1c2430;--wo-mu:#5b6676;--wo-bd:#d7dde5;--wo-bg:#fff;--wo-hv:#f3f6fa;--wo-trk:#e4e8ee;--wo-bar:#7d93b2;--wo-ov:#c2410c;--wo-fc:#2563eb;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--wo-fg);min-width:0;max-width:620px}
 html[data-theme=dark] .wo,body[data-theme=dark] .wo{--wo-fg:#e6ebf2;--wo-mu:#9aa6b6;--wo-bd:#2e3846;--wo-bg:#161c25;--wo-hv:#1e2632;--wo-trk:#2a3340;--wo-bar:#6f87a8;--wo-ov:#fb923c;--wo-fc:#60a5fa}
 .wo-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -5238,6 +5240,222 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 @media (max-width:480px){.fq-row{grid-template-columns:minmax(0,1fr) auto auto}.fq-bar{grid-column:1/-1;grid-row:2}}
 @media (prefers-reduced-motion:reduce){.fq-fill{transition:none}}
 @media (forced-colors:active){.fq-fill{background:CanvasText}}
+
+/* GENOME · Missing phrase review: scoped summary module */
+.gap-sum {
+  --gap-gap: 0.5rem;
+  --gap-row: 2.25rem;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0.75rem 0 1rem;
+  color: var(--ink);
+  font-size: var(--type-ui);
+  line-height: 1.45;
+}
+
+/* Title: shorter, quieter than a page heading */
+.gap-sum :is(h2, h3, h4) {
+  margin: 0;
+  color: var(--ink);
+  font-size: calc(var(--type-ui) * 1.15);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+/* Compact coverage notes */
+.gap-sum .gap-note {
+  margin: 0;
+  max-width: 72ch;
+  color: var(--muted);
+  font-size: var(--type-caption);
+  line-height: 1.45;
+}
+.gap-sum .gap-note + .gap-note { margin-top: -0.5rem; }
+
+/* Status filters: one segmented control, not three filled tiles */
+.gap-sum .gap-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--well);
+}
+
+.gap-sum .gap-btn {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--gap-row);
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--r) - 2px);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--type-ui);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.gap-sum .gap-btn:hover { color: var(--ink); background: var(--surface); }
+.gap-sum .gap-btn[aria-pressed="true"] {
+  border-color: var(--strongLine);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.gap-sum .gap-n {
+  min-width: 1.5rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.gap-sum .gap-btn[aria-pressed="true"] .gap-n {
+  background: var(--active);
+  color: var(--activeInk);
+}
+
+/* Per-term frequency bars */
+.gap-sum .gap-summary-bars {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  max-width: 44rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.gap-sum .gap-label {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+  font-size: var(--type-caption);
+  font-weight: 600;
+}
+
+.gap-sum .gap-filter {
+  display: grid;
+  grid-template-columns: minmax(6rem, 12rem) minmax(4rem, 1fr) minmax(4.5rem, auto);
+  grid-template-areas: "term track freq";
+  align-items: center;
+  column-gap: 0.75rem;
+  width: 100%;
+  min-height: var(--gap-row);
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--type-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.gap-sum .gap-filter:hover { background: var(--well); }
+.gap-sum .gap-filter[aria-pressed="true"] {
+  border-color: var(--strongLine);
+  background: var(--active);
+  color: var(--activeInk);
+}
+
+.gap-sum .gap-term {
+  grid-area: term;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gap-sum .gap-track {
+  grid-area: track;
+  position: relative;
+  display: block;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.gap-sum .gap-track > i {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--action);
+  font-style: normal;
+}
+.gap-sum .gap-filter[aria-pressed="true"] .gap-track { background: var(--surface); }
+
+.gap-sum .gap-frequency {
+  grid-area: freq;
+  color: var(--muted);
+  font-size: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.gap-sum .gap-filter[aria-pressed="true"] .gap-frequency { color: var(--activeInk); }
+
+/* Focus: visible, consistent, keyboard only */
+.gap-sum :is(.gap-btn, .gap-filter):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+.gap-sum a { color: var(--link); }
+
+/* Narrow: 320px. Term + count on one line, full-width bar beneath */
+@media (max-width: 40rem) {
+  .gap-sum .gap-btns { display: grid; grid-template-columns: 1fr; width: 100%; }
+  .gap-sum .gap-btn { justify-content: space-between; white-space: normal; }
+  .gap-sum .gap-filter {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "term freq" "track track";
+    row-gap: 0.375rem;
+    padding: 0.5rem;
+  }
+  .gap-sum .gap-term { white-space: normal; overflow-wrap: anywhere; }
+}
+
+@media (pointer: coarse) {
+  .gap-sum { --gap-row: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gap-sum :is(.gap-btn, .gap-filter) { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .gap-sum :is(.gap-btn, .gap-filter) { border-color: ButtonText; }
+  .gap-sum :is(.gap-btn, .gap-filter)[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .gap-sum .gap-track { border: 1px solid CanvasText; }
+  .gap-sum .gap-track > i { background: CanvasText; forced-color-adjust: none; }
+}
 .phraseGroups{--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569;background:white;color:var(--tx);padding:12px;font:14px/1.45 system-ui,sans-serif}@media(prefers-color-scheme:dark){.phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}}[data-theme=dark] .phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}[data-theme=light] .phraseGroups{background:white;--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569}.phraseGroups ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phraseGroups li,.phraseGroups .pgAll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}.phraseGroups .pgT{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}.phraseGroups .pgK{color:var(--mu);font-size:.85em}.phraseGroups .pgBar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--tr);overflow:hidden}.phraseGroups .pgBar i{display:block;height:100%;background:var(--a);border-radius:inherit}.phraseGroups .pgN{color:var(--mu);font-variant-numeric:tabular-nums}.phraseGroups .pgLow .pgN{color:var(--a);font-weight:600}.phraseGroups .pgAll{margin-top:10px;padding-top:8px;border-top:1px solid var(--tr)}@media(max-width:480px){.phraseGroups .pgBar{flex-basis:100%}}
 .pg-review{--b:#d6d9de;--m:#5f6670;--hl:#fff1a8;--bg:#f6f7f9;--a:#2563eb;border:1px solid var(--b);border-radius:8px;margin:8px 0;font-size:13px}@media(prefers-color-scheme:dark){.pg-review{--b:#3a3f47;--m:#9aa3ad;--hl:#6b5a12;--bg:#1d2127;--a:#7aa7ff}}.pg-review>summary{cursor:pointer;padding:8px 10px}.pg-review>summary span,.pg-review small,.pg-cav{color:var(--m)}.pg-review .pg-in{padding:0 10px 10px}.pg-review .pg-cav{margin:0 0 8px;font-size:12px}.pg-review .pg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pg-review button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--b);border-radius:6px;padding:3px 8px;cursor:pointer}.pg-review button[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}.pg-review button:disabled{opacity:.4;cursor:default}.pg-review button:focus-visible{outline:2px solid var(--a);outline-offset:1px}.pg-review .pg-files{list-style:none;margin:0;padding:0}.pg-review .pg-files li{padding:6px 0;border-top:1px solid var(--b);display:flex;flex-direction:column;gap:4px;min-width:0}.pg-review .pg-loc summary{cursor:pointer;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-review .pg-loc code{display:block;font-size:11px;color:var(--m);word-break:break-all;margin-top:2px}.pg-review .pg-hit{text-align:left;line-height:1.4;max-width:100%;overflow-wrap:anywhere}.pg-review mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}.pg-review .pg-pg{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:6px;color:var(--m)}
 .ev-tray {
@@ -17160,6 +17378,8 @@ function gapAnswer(query, files, phraseAnswer) {
     !masks.some(m => !(isInt(m.start) && isInt(m.end)) || (h.start < m.end && m.start < h.end));
 
   const out = { rows: [], review: [], both: [], noAnchor: 0, unknown: 0 };
+  const summary=multi?checks.map((term,i)=>({term,key:'missing-'+(i+1),rows:[]})):[];
+  let checked=0;
 
   files.forEach(f => {
     const ok = f && typeof f.text === 'string' && f.file && typeof f.file.name === 'string';
@@ -17176,9 +17396,14 @@ function gapAnswer(query, files, phraseAnswer) {
 
     if (!hasA) { complete ? out.noAnchor++ : out.unknown++; return; }
     if(multi){
+      if(complete)checked++;
       const list=missing.map(term=>'“'+term+'”').join(', ');
       if(!missing.length)out.both.push({title:name,reason:'All '+t.length+' phrases found in extracted text',hits});
-      else if(complete)out.rows.push({title:name,reason:'Not found in extracted text · '+list,hits});
+      else if(complete){
+        const item={title:name,reason:'Not found in extracted text · '+list,hits};
+        out.rows.push(item);
+        for(const metric of summary)if(missing.includes(metric.term))metric.rows.push(item);
+      }
       else out.review.push({title:name,reason:'Check the remaining text for '+list,hits});
     }else if (!missing.length) {
       out.both.push({ title: name, reason: `Mentions "${A}" and "${B}" in extracted text`, hits });
@@ -17192,11 +17417,11 @@ function gapAnswer(query, files, phraseAnswer) {
   });
 
   return {
-    title: (multi?'Missing at least one requested phrase in ':'Second phrase not found in ')+out.rows.length+' fully searched '+(out.rows.length===1?'file':'files'),
-    next:'Only searchable text counts. Check the original before relying on a missing phrase.',
+    title: multi?gapTitle(out.rows.length):'Second phrase not found in '+out.rows.length+' fully searched '+(out.rows.length===1?'file':'files'),
+    next:multi?'Review the original before relying on a missing term.':'Only searchable text counts. Check the original before relying on a missing phrase.',
     rows: out.rows,
     gaps: {
-      sources:new Set(files), terms: t.slice(), gaps:out.rows, active:"gaps",
+      sources:new Set(files), terms: t.slice(), gaps:out.rows, active:"gaps", checked,summary,
       review: out.review,
       both: out.both,
       noAnchor: out.noAnchor,
@@ -17206,12 +17431,22 @@ function gapAnswer(query, files, phraseAnswer) {
   };
 }
 
+function gapTitle(count){
+ return count===1?'1 file is missing a requested term':count+' files are missing requested terms';
+}
 function selectGapView(answer,active){
  const groups=answer?.gaps;
- if(!groups||!['gaps','review','both'].includes(active))return;
+ if(!groups)return;
+ const metric=groups.summary.find(item=>item.key===active);
+ if(metric){
+  groups.active=active;answer.rows=metric.rows;
+  answer.title='“'+metric.term+'” not found in '+metric.rows.length+(metric.rows.length===1?' file':' files');
+  return;
+ }
+ if(!['gaps','review','both'].includes(active))return;
  answer.rows=groups[active];groups.active=active;
  const multi=groups.terms.length>2;
- answer.title=active==='both'?(multi?'All phrases found':'Both phrases found'):active==='review'?'Incomplete text to review':(multi?'Missing at least one requested phrase in ':'Second phrase not found in ')+answer.rows.length+' fully searched '+(answer.rows.length===1?'file':'files');
+ answer.title=active==='both'?(multi?'All phrases found':'Both phrases found'):active==='review'?'Incomplete text to review':multi?gapTitle(answer.rows.length):'Second phrase not found in '+answer.rows.length+' fully searched '+(answer.rows.length===1?'file':'files');
 }
 function scanLiterals(text) {
   const PAIRS = {'『':'』','„':'”',
@@ -19406,16 +19641,25 @@ function gapSummary(gaps, active, esc) {
   ];
   const btns = views.map(([key, count, label]) =>
     `<button type="button" class="gap-btn" data-own="gapView:${esc(key)}"` +
-    ` aria-pressed="${active === key}">${esc(label)}` +
+    ` aria-pressed="${active === key || (key==='gaps' && active?.startsWith('missing-'))}">${esc(label)}` +
     `<span class="gap-n">${esc(String(count))}</span></button>`
   ).join('');
+  const breakdown=multi&&g.checked?'<div class="gap-summary-bars"><p class="gap-label">'+
+    esc('Missing terms across '+files(g.checked)+' with “'+a+'” in fully searched text')+'</p>'+
+    g.summary.slice().sort((a,b)=>b.rows.length-a.rows.length).map(({key,term,rows})=>{
+      const count=rows.length;
+      return '<button type="button" class="gap-filter" data-own="gapView:'+key+'" aria-pressed="'+(active===key)+'"'+(count?'':' disabled')+'>'+
+        '<span class="gap-term">'+esc(term)+'</span><span aria-hidden="true" class="gap-track"><i style="width:'+(100*count/g.checked).toFixed(3)+'%"></i></span>'+
+        '<span class="gap-frequency">'+count+' of '+g.checked+'</span></button>';
+    }).join('')+'</div>':'';
   const notes = [];
   if (noAnchor) notes.push(`“${a}” not found in ${files(noAnchor)}.`);
   if (unknown) notes.push(`Could not fully check ${files(unknown)} for “${a}”.`);
   return `<div class="gap-sum">` +
     `<div role="group" aria-label="${esc(`Filter ${files(total)} checked`)}" class="gap-btns">${btns}</div>` +
+    breakdown +
     (notes.length ? `<p class="gap-note">${esc(notes.join(' '))}</p>` : '') +
-    `<p class="gap-note">${esc(multi?`In files mentioning “${a}” · Check for ${g.terms.slice(1).map(t=>`“${t}”`).join(", ")}`:`Text only · First phrase “${a}” · Second phrase “${b}”`)}</p>` +
+    (breakdown?'':`<p class="gap-note">${esc(multi?`In files mentioning “${a}” · Check for ${g.terms.slice(1).map(t=>`“${t}”`).join(", ")}`:`Text only · First phrase “${a}” · Second phrase “${b}”`)}</p>`) +
     `</div>`;
 }
 
@@ -22407,13 +22651,13 @@ function pinSpec(){
  const gap=answered.gaps?.active;
  const focused=!!answered.focusedLinks;
  if(prior&&answered.linkAnswer)prior.linkMode=focused?'focused':'workspace';
- const nearby=answered.passages?.filter==='nearby',proof=['text','mixed','path'].includes(answered.passages?.filter)?answered.passages.filter:null;return {focused,gap,proof,key:focused?key+'#focused':gap?key+'#'+gap:nearby?key+'#nearby':proof?key+'#'+proof:key,question:personalQuestion,focus,ids,prior,nearby,routeIds};
+ const nearby=answered.passages?.filter==='nearby',proof=['text','mixed','path'].includes(answered.passages?.filter)?answered.passages.filter:null;return {focused,gap,gapTerm:answered.gaps?.summary?.find(m=>m.key===gap)?.term,proof,key:focused?key+'#focused':gap?key+'#'+gap:nearby?key+'#nearby':proof?key+'#'+proof:key,question:personalQuestion,focus,ids,prior,nearby,routeIds};
 }
 function pinList(){
  const activeIds=new Set(items.map(f=>f.id));
  return [...pinnedQuestions.values()].map(entry=>({...entry,
   missing:[...new Set(entry.ids.concat(entry.routeIds||[]))].filter(id=>!activeIds.has(id)).length,
-  scopeLabel:(entry.routeIds?'Selections '+entry.routeIds.join(' ↔ ')+' · ':'')+(entry.focused?'Focused link check · ':'')+(entry.gap?({gaps:'Missing text',both:'All phrases found',review:'Incomplete text'})[entry.gap]+' · ':'')+(entry.nearby?'Together in one passage · ':entry.proof?({text:'Text matches',mixed:'Text and path',path:'Path only'})[entry.proof]+' · ':'')+(entry.focus!=null?'Original file · '+(items.find(f=>f.id===entry.focus)?.path||'removed'):
+  scopeLabel:(entry.routeIds?'Selections '+entry.routeIds.join(' ↔ ')+' · ':'')+(entry.focused?'Focused link check · ':'')+(entry.gap?(entry.gapTerm?'Missing “'+entry.gapTerm+'”':({gaps:'Missing text',both:'All phrases found',review:'Incomplete text'})[entry.gap])+' · ':'')+(entry.nearby?'Together in one passage · ':entry.proof?({text:'Text matches',mixed:'Text and path',path:'Path only'})[entry.proof]+' · ':'')+(entry.focus!=null?'Original file · '+(items.find(f=>f.id===entry.focus)?.path||'removed'):
    entry.prior?entry.ids.length+' original locations'+(entry.prior.question?' · '+entry.prior.question:''):'All files in this workspace, including later additions')
  }));
 }
@@ -23048,7 +23292,7 @@ function showPersonalAsk(chosenEndpoints=null){
  const routeSelection=answered.routeLocations?
   '<div class="actions"><details><summary>Selected locations</summary>'+answered.routeLocations.map(loc=>'<p><bdi>'+h(loc)+'</bdi></p>').join('')+'</details>'+(answered.canReselect===false?'':button('resetRouteChoice','Choose different files'))+'</div>':
   answered.chooseSide===1&&answered.routeIds?.[0]!=null?'<div class="actions">'+button('resetRouteChoice','Start with the first file again')+'</div>':'';
- one('localAnswer').innerHTML='<small>'+h(personalQuestion)+'</small>'+routeSelection
+ one('localAnswer').innerHTML=(answered.gaps?.terms.length>2?'':'<small>'+h(personalQuestion)+'</small>')+routeSelection
   +(currentPairOrigin()?'<button type="button" class="secondary" data-own="phraseReturn">← Back to original search</button>':'')
   +(previousScope?.selected?'<div id="dxReturn">'+returnPanel()+'</div>':scopeLabel)+compareBack()+(answered.parts?metricSummary(answered.parts,answered.activeMetric,h):'')+'<h3>'+h(title)+'</h3>'+(typeof answered!=='undefined'&&answered&&answered.kind==='recordReview'&&typeof answered.coverageHtml==='string'?answered.coverageHtml:'')+pinnedChanges()+'<p>'+h(next)+'</p>'
   +(answered.tableResult?tableCalculationView(answered.tableResult,h):'')
@@ -42485,10 +42729,10 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
    if(!gapQuery(q))return;
    personalQuestion=q;one('localQuery').value=q;answered=null;
   }else{
-   if(!answered.gaps||!['review','both','gaps'].includes(n))return;
-   selectGapView(answered,n);
+   if(!answered.gaps)return;
+   selectGapView(answered,n?.startsWith('missing-')&&n===answered.gaps.active?'gaps':n);
   }
-  answerPage=0;showPersonalAsk();one('localAnswer').querySelector('.gap-btn[aria-pressed=true]')?.focus({preventScroll:true});return;
+  answerPage=0;showPersonalAsk();(one('localAnswer').querySelector('.gap-filter[aria-pressed=true]')||one('localAnswer').querySelector('.gap-btn[aria-pressed=true]'))?.focus({preventScroll:true});return;
  }
  if(['groupProof','groupMissing','groupPage'].includes(what)){
   const data=answered?.grouped;
@@ -42767,7 +43011,8 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
   if(answered.gaps){
    const g=answered.gaps;
    if(session||answered.events!==events||answered.question!==personalQuestion||!g.sources.has(f)||previousScope&&!previousScope.ids.has(f.id))return;
-   const fresh=gapAnswer({gap:true,terms:g.terms},[f],phraseAnswer)?.gaps[g.active]?.[0];
+   const checked=gapAnswer({gap:true,terms:g.terms},[f],phraseAnswer)?.gaps;
+   const fresh=(checked?.summary.find(metric=>metric.key===g.active)?.rows||checked?.[g.active])?.[0];
    if(!fresh||fresh.hits.length!==row.hits.length||!row.hits.every((old,i)=>{const now=fresh.hits[i];return now&&old.phrase===now.phrase&&old.raw===now.raw&&old.start===now.start&&old.end===now.end}))return;
    return openFile(f,hit,undefined,previousScope?.ids??new Set([...g.sources].map(file=>file.id)));
   }
@@ -44741,7 +44986,7 @@ function storagePlots(series,dates,totals,colors,esc){
  };
  const dateSet=pick(dates.map(String));
  const axis=s=>s.ticks.map(t=>'<path class="ga-gridline'+(t?'':' ga-base')+'" d="M'+L+' '+s.y(t)+'H'+R+'" pointer-events="none"/><text class="ga-tick ga-e" x="'+(L-8)+'" y="'+(s.y(t)+4)+'">'+fmt(t)+'</text>').join('')+
-  '<text class="ga-tick ga-unit ga-e" x="'+(L-8)+'" y="16">TB</text>'+
+  '<text class="ga-tick ga-unit ga-s" x="5" y="16">TB</text>'+
   dates.map((d,i)=>dateSet.has(i)?'<text class="ga-date'+anchor(i)+'" x="'+x(i)+'" y="184">'+esc(d)+'</text>':'').join('');
  const guides=dates.map((_,i)=>'<path class="ga-guide" d="M'+x(i)+' '+T+'V'+B+'" pointer-events="none"/>').join('');
 
@@ -44761,7 +45006,7 @@ function storagePlots(series,dates,totals,colors,esc){
  const ls=scale(peak);
  const ends={};
  if(n){
-  const gap=13,items=series.map((p,j)=>({j,v:p.values[n-1],y:ls.y(p.values[n-1])})).sort((a,b)=>a.y-b.y);
+  const gap=15,items=series.map((p,j)=>({j,v:p.values[n-1],y:ls.y(p.values[n-1])})).sort((a,b)=>a.y-b.y);
   if(items.length*gap<=H+gap){
    items.forEach((it,i)=>{it.ly=Math.max(it.y,i?items[i-1].ly+gap:T)});
    for(let i=items.length-1;i>=0;i--)items[i].ly=Math.max(T,Math.min(items[i].ly,i===items.length-1?B:items[i+1].ly-gap));
