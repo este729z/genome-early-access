@@ -176,6 +176,8 @@ Ask **What AI solutions could we build with our data?** to find opportunities wi
 
 **Find the requirement behind an index entry.** Ask `What does “Supplier license termination” require?` with a phrase from your files. Ask can highlight a later passage with relevant wording and keep earlier matches available for review.
 
+**Where does a proposed automation fail?** In AI Replay, investigate repeated search misses, incorrect handoffs, low and high forecasts, and tickets where a simpler rule did better. Open the underlying records before choosing a pilot.
+
 **Where does work come back to the same team?** In Explorer, select a team event log and open AI Studio. **Review handoffs** surfaces recurring returns, shows how long they took and links each step to the original row. A return can be a required review.
 
 **Would earlier context improve handoffs?** **Scored** shows the share of all later cases with both a prediction and a clear outcome. Accuracy uses only those cases. Select **Needs review** or **Unknown outcome** to inspect gaps. **Check first** appears when the two methods disagree on cases with missing or ambiguous outcomes. Replay shows how much these cases could change the difference in correct predictions. Open **Excluded** to check the records left out before scoring. Select an event log with `Case ID`, `Stage` and `Timestamp`. Use **Explore AI uses** to find **Predict the next handoff** when the history supports a comparison. Review new mistakes and open each original event.

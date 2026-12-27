@@ -35223,6 +35223,29 @@ function billingReview(records,block,hasOrders,hasInvoices){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={reconcileBilling,billingSchema,billingRecord,billingReview};
 
+function assignmentCalendar(group){
+ // Inclusive dates. Sweep team counts so overlapping pairs never double count a day.
+ const events=[];
+ for(const x of group){
+  const start=Date.parse(x.start)/864e5,end=Date.parse(x.end)/864e5;
+  if(!Number.isInteger(start)||!Number.isInteger(end)||end<start)return null;
+  events.push([start,x.tk,1],[end+1,x.tk,-1]);
+ }
+ events.sort((a,b)=>a[0]-b[0]);
+ const teams=new Map();
+ let previous=events[0]?.[0],shared=0,single=0,peak=0;
+ for(const [date,team,delta] of events){
+  if(date>previous){
+   peak=Math.max(peak,teams.size);
+   if(teams.size>1)shared+=date-previous;
+   if(teams.size===1)single+=date-previous;
+  }
+  const count=(teams.get(team)||0)+delta;
+  if(count)teams.set(team,count);else teams.delete(team);
+  previous=date;
+ }
+ return {shared,single,peak,assignments:group.length};
+}
 function longestSharedWindow(rows) {
   const n = rows.length;
   if (n < 2) return null;
@@ -35298,6 +35321,7 @@ function compareAssignmentWindows(rows) {
     group.sort((x,y)=>cmp(x.id,y.id));
     const longest = longestSharedWindow(group);
     if (!longest) continue;
+    const calendar=assignmentCalendar(group);
     const tasks = new Map();
     for (const row of group) {
       if (!row.identity) continue;
@@ -35306,11 +35330,11 @@ function compareAssignmentWindows(rows) {
     }
     for (const assignments of tasks.values()) {
       const pair=longestSharedWindow(assignments);
-      if (pair) windows.push({...pair,similar:true});
+      if (pair) windows.push({...pair,calendar,similar:true});
     }
     // An exact-task match already represents this pair if both keys agree.
     if (!longest.a.identity || longest.a.identity!==longest.b.identity) {
-      windows.push({...longest,similar:false});
+      windows.push({...longest,calendar,similar:false});
     }
   }
   windows.sort((x,y)=>Number(y.similar)-Number(x.similar)||y.days-x.days||cmp(x.os,y.os)||cmp(x.a.id,y.a.id));
@@ -35445,9 +35469,10 @@ function fieldApplications(documents,tables,add){
   for(const [j,k] of keys.entries()){
    if(id(k)||/^(?:id|number|no|reference|code)$/.test(k))continue;
    const pairs=[];
+   let missing=0;
    for(const {row,key,identity,form} of aligned){
     const field=form.get(k),record=row.cells[j];
-    if(!field||bad(field.v)||bad(record))continue;
+    if(!field||bad(field.v)||bad(record)){missing++;continue;}
     pairs.push({key,document:field.ref.name,value:field.v,record,same:record===field.v,
      identity,doc:field.ref,row:row.ref});
    }
@@ -35466,7 +35491,7 @@ function fieldApplications(documents,tables,add){
     gaps:'Compared '+pairs.length+' of '+table.rows.length+' register rows. Only unique matches with available values are compared. Check the versions, units and meaning of the identifier.',
     resources:'A record owner and an analyst to review exceptions. No model required.',
     steps:['Check identifier scope and align dates.','Confirm differences with the record owner.','Measure review time and exceptions on new documents before expanding.'],
-    fieldAudit:{field,register,pairs},reach:pairs.length,impact:different?4:1,
+    fieldAudit:{field,register,pairs,missing,different,total:table.rows.length,unlinked:table.rows.length-aligned.length},reach:pairs.length,impact:different?4:1,
     proofs:pairs.flatMap(p=>[p.identity,p.doc,p.row])});
   }
  }
@@ -36564,7 +36589,7 @@ function opportunityDiscovery(audit,refs){
   linkedApplications(prose,refsFor(prose,refs).edges,terms,add);
  }
  const ranked=candidates.sort((a,b)=>b.priority-a.priority||b.reach-a.reach||a.name.localeCompare(b.name));
- const extraTrials=ranked.slice(8).filter(x=>x.replay||x.workflowTrial||x.forecastTrial||x.searchTrial);
+ const extraTrials=ranked.slice(8).filter(x=>x.fieldAudit||x.replay||x.workflowTrial||x.forecastTrial||x.searchTrial);
  return {...(searchIssue?{searchIssue}:{}),...(extraTrials.length?{extraTrials}:{}),rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess,derivePairs,seriesExceptions,textPairProfile};
@@ -37630,9 +37655,11 @@ function workTimeline(pair, action, esc) {
 ${task ? `<span class="wo-task">${t(task)}</span>` : ''}
 <span class="wo-dt">${dates(o)}</span><span class="wo-src">${t(o.proof.fileName)} · Row ${t(o.proof.row)} ↗</span>${bar(r)}</button></li>`;
   };
+  const g=p.calendar;
+  const overview=g&&g.assignments>2?`<p><strong>Across ${g.assignments} active assignments for this deliverable</strong><br>${g.shared} days with multiple teams · ${g.single} days with one team · up to ${g.peak} teams at once. Each calendar day counts once. The two records below show one overlap.</p>`:'';
   const html = `<div class="wo" role="group" aria-label="Assignment overlap timeline">
-<ol class="wo-list">${row(A, ra, 0)}${row(B, rb, 1)}</ol>
-<p class="wo-sum"><span class="wo-key" aria-hidden="true"></span> Shared dates · <span>${dates({ start:p.os,end:p.oe })}</span></p></div>`;
+${overview}<ol class="wo-list">${row(A, ra, 0)}${row(B, rb, 1)}</ol>
+<p class="wo-sum"><span class="wo-key" aria-hidden="true"></span> Shared dates · <span>${dates({ start:p.os,end:p.oe })}</span></p><p>Shared dates cover ${p.days} of ${ra[1]-ra[0]+1} scheduled days for ${t(A.team)} and ${p.days} of ${rb[1]-rb[0]+1} for ${t(B.team)}. These are schedules, not hours worked.</p></div>`;
   return html;
 }
 
@@ -37715,6 +37742,71 @@ function fieldAuditView(item, page, esc) {
   return h + '</section>';
 }
 
+"use strict";
+
+function handoffConfusions(rows) {
+  if (!Array.isArray(rows)) throw new TypeError("rows must be an array");
+  const isPred = (v) => v !== null && v !== undefined && v !== "";
+  const pairs = new Map();
+  const stats = {
+    total: 0, skipped: 0,
+    model: { correct: 0, errors: 0, missing: 0 },
+    baseline: { correct: 0, errors: 0, missing: 0 }
+  };
+
+  const tally = (side, row, pred) => {
+    const s = stats[side];
+    if (!isPred(pred)) { s.missing++; return; }
+    if (String(pred) === String(row.actual)) { s.correct++; return; }
+    s.errors++;
+    const actual = String(row.actual), predicted = String(pred);
+    const key = JSON.stringify([actual, predicted]);
+    let p = pairs.get(key);
+    if (!p) {
+      p = { actual, predicted, modelCount: 0, baselineCount: 0, modelCaseIds: [], baselineCaseIds: [] };
+      pairs.set(key, p);
+    }
+    p[side + "Count"]++;
+    p[side + "CaseIds"].push(String(row.id));
+  };
+
+  for (const row of rows) {
+    if (!row || row.id === null || row.id === undefined || !isPred(row.actual)) {
+      stats.skipped++;
+      continue;
+    }
+    stats.total++;
+    tally("model", row, row.predicted);
+    tally("baseline", row, row.baseline);
+  }
+
+  const rate = (n) => (stats.total ? n / stats.total : 0);
+  const confusions = [...pairs.values()]
+    .map((p) => Object.assign(p, { delta: p.modelCount - p.baselineCount }))
+    .sort((a, b) =>
+      b.modelCount - a.modelCount ||
+      b.delta - a.delta ||
+      a.actual.localeCompare(b.actual) ||
+      a.predicted.localeCompare(b.predicted));
+
+  return {
+    total: stats.total,
+    skipped: stats.skipped,
+    model: Object.assign({}, stats.model, { errorRate: rate(stats.model.errors) }),
+    baseline: Object.assign({}, stats.baseline, { errorRate: rate(stats.baseline.errors) }),
+    confusions
+  };
+}
+
+function workflowMistakes(rows){
+ const cases=(rows||[]).filter(r=>r.scored).map(r=>({id:r.index,actual:r.actual,predicted:r.model,baseline:r.baseline}));
+ return handoffConfusions(cases).confusions.slice(0,6).map(pair=>({...pair,indices:new Set([...pair.modelCaseIds,...pair.baselineCaseIds])}));
+}
+function workflowMistakeView(rows,esc){
+ const patterns=workflowMistakes(rows);
+ if(!patterns.length)return '';
+ return '<details class="wr156-coverage"><summary>Which handoffs went wrong?</summary><p>Up to six prediction errors on the same scored cases, most frequent model mistakes first. Open a pair to see cases where either method made that mistake.</p><div class="wr156-btns">'+patterns.map((x,i)=>`<button type="button" class="wr156-btn" data-own="wrFilter:pair${i}" aria-controls="wrCases">Suggested ${esc(x.predicted)} · observed ${esc(x.actual)}<br>Model ${x.modelCount} · simple rule ${x.baselineCount}</button>`).join('')+'</div></details>';
+}
 function workflowReport(r,esc){r=r||{};
  var n=function(v){v=Number(v);
  return isFinite(v)?Math.max(0,Math.round(v)):0},p=function(a,b){return b>0?Math.round(a/b*1000)/10:null},f=function(x){return x===null?'n/a':x+'%'};
@@ -37742,7 +37834,7 @@ function workflowReport(r,esc){r=r||{};
  function btn(k,l,cnt){return '<button type="button" class="wr156-btn" data-own="wrFilter:'+k+'" aria-controls="wrCases">'+esc(l)+' <span class="wr156-badge">'+cnt+'</span></button>'}
  return '<section class="wr156" aria-labelledby="wr156-h"><h2 id="wr156-h">Could looking one step further back improve handoff suggestions?</h2><div class="wr156-dec" role="status"><strong>'+esc(String(r.decision==null?'Not decided':r.decision))+'</strong>'+(r.reason?'<p>'+esc(String(r.reason))+'</p>':'')+'</div><p class="wr156-msg">'+esc(msg)+'</p>'+bounds+'<p class="wr156-unc">'+esc(unc)+'</p><h3>Accuracy on the same '+cov+' scored cases</h3>'+bar('First two stages',ma,'wr156-m',c)+bar('Simple stage rule',ba,'wr156-b',b)+'<div class="wr156-breakdown"><strong>'+esc(f(cp))+' scored · '+cov+' of '+total+' later cases</strong>'+
   '<div class="wr156-split" aria-hidden="true">'+[cov,ab,unk].map(cnt=>'<span style="flex:'+cnt+' 0 0"></span>').join('')+'</div>'+
-  '<div class="wr156-legend">'+btn('scored','Scored',cov)+btn('review','Needs review',ab)+btn('unknown','Unknown outcome',unk)+'</div></div>'+coverage+'<div class="wr156-btns" role="group" aria-label="Filter review cases">'+btn('all','Later cases',total)+(pending?btn('unresolved','Check first',pending):'')+btn('fixed','Fixed',fx)+btn('harmed','New errors',h)+(ex?btn('excluded','Excluded',ex):'')+'</div><div id="wrCases" aria-live="polite"></div></section>'}
+  '<div class="wr156-legend">'+btn('scored','Scored',cov)+btn('review','Needs review',ab)+btn('unknown','Unknown outcome',unk)+'</div></div>'+coverage+workflowMistakeView(r.rows,esc)+'<div class="wr156-btns" role="group" aria-label="Filter review cases">'+btn('all','Later cases',total)+(pending?btn('unresolved','Check first',pending):'')+btn('fixed','Fixed',fx)+btn('harmed','New errors',h)+(ex?btn('excluded','Excluded',ex):'')+'</div><div id="wrCases" aria-live="polite"></div></section>'}
 
 function workflowCases(rows,page,esc){var L=Array.isArray(rows)?rows:[],n=Math.max(1,Math.ceil(L.length/5)),p=Math.min(Math.max(0,Math.floor(Number(page))||0),n-1),e=function(v){return esc(String(v))},has=function(v){return v!=null&&v!==''},val=function(v){return has(v)?e(v):'<span class="wrc156-na">None</span>'};
  var h='<section class="wrc156" aria-label="Replay evidence review">';
@@ -37775,7 +37867,7 @@ function workflowOffer(trial){
 }
 function workflowAction(action){
  const s=aiReview,root=one('dxAiStudio'),area=one('wrTrial'),out=one('wrOutput');
- if(!/^wr(?:Run:0|Proof:\d+:[0123]|Filter:(?:all|harmed|fixed|review|unknown|excluded|scored|unresolved)|Page:\d+)$/.test(action)||
+ if(!/^wr(?:Run:0|Proof:\d+:[0123]|Filter:(?:all|harmed|fixed|review|unknown|excluded|scored|unresolved|pair[0-5])|Page:\d+)$/.test(action)||
    !active()||!studyOpen||session||inspector||!root?.open||!area||!out||!root.contains(area)||!s?.opportunities||
    s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen)||
    !area.querySelector('[data-own="'+action+'"]:not(:disabled)'))return;
@@ -37809,12 +37901,13 @@ function workflowAction(action){
  }
  if(op==='wrFilter')ctx.filter=arg;
  for(const b of out.querySelectorAll('[data-own^="wrFilter:"]'))b.setAttribute('aria-pressed',String(b.dataset.own==='wrFilter:'+ctx.filter));
- const subset=ctx.filter==='excluded'?ctx.report.exclusions.map((x,index)=>({...x,index})):rows.filter(x=>ctx.filter==='all'||(ctx.filter==='unknown'&&x.actual===null)||(ctx.filter==='review'?x.actual!==null&&x.model===null:x[ctx.filter]));
+ const pair=ctx.filter.startsWith('pair')?workflowMistakes(rows)[Number(ctx.filter.slice(4))]:null;
+ const subset=pair?rows.filter(x=>pair.indices.has(String(x.index))):ctx.filter==='excluded'?ctx.report.exclusions.map((x,index)=>({...x,index})):rows.filter(x=>ctx.filter==='all'||(ctx.filter==='unknown'&&x.actual===null)||(ctx.filter==='review'?x.actual!==null&&x.model===null:x[ctx.filter]));
  const panel=one('wrCases');
  panel.innerHTML=workflowCases(subset,op==='wrPage'?Number(arg):0,h);
  panel.tabIndex=-1;
  if(op==='wrRun')out.focus();
- else if(op==='wrPage'){panel.focus();panel.scrollIntoView({block:'center'})}
+ else if(op==='wrPage'||pair){panel.focus();panel.scrollIntoView({block:'center'})}
 }
 document.addEventListener('change',event=>{
  if(event.target.id==='wrConsent'){
@@ -37823,6 +37916,18 @@ document.addEventListener('change',event=>{
  }
 });
 
+function searchBlindSpots(rows){
+ const groups=new Map();
+ for(const r of rows){
+  if(!r.expected||!r.expectedRef)continue;
+  const id=r.expected;
+  if(!groups.has(id))groups.set(id,{id,count:0,miss:0,noWords:0,baseMiss:0});
+  const group=groups.get(id);group.count++;
+  if(!r.baseRank)group.baseMiss++;
+  if(!r.rank){group.miss++;if(r.gap==='words')group.noWords++}
+ }
+ return [...groups.values()].filter(g=>g.miss>=2).sort((a,b)=>b.miss-a.miss||a.id.localeCompare(b.id)).slice(0,6);
+}
 function searchFindings(rows){
  const buckets=[
   ['words','No words in common','Check terminology and abbreviations. Compare synonyms with semantic search on new questions.'],
@@ -37835,7 +37940,7 @@ function searchFindings(rows){
   buckets.sort((a,b)=>b.count-a.count).map(b=>'<p><strong>'+b.title+' · '+b.count+'</strong><br>'+b.next+'</p>').join('')+
   '<p>Look under Misses for the individual questions and matched words.</p></details>';
 }
-function searchScore(report,filter,page,esc){const r=report||{},rows=Array.isArray(r.rows)?r.rows:[],t=Number(r.total)||0,n=k=>Number(r[k])||0,p=k=>t?Math.round(n(k)/t*1000)/10+"%":"—",e=v=>esc(String(v==null?"—":v)),L={all:"All",miss:"Misses",fixed:"Gained",harmed:"Lost"},f=L[filter]?filter:"all",list=rows.map((row,i)=>({row:row||{},i})).filter(x=>f==="all"||(f==="miss"?!x.row.correct:!!x.row[f])),pages=Math.max(1,Math.ceil(list.length/4)),pg=Math.min(Math.max(0,Math.floor(Number(page))||0),pages-1),
+function searchScore(report,filter,page,esc){const r=report||{},rows=Array.isArray(r.rows)?r.rows:[],t=Number(r.total)||0,n=k=>Number(r[k])||0,p=k=>t?Math.round(n(k)/t*1000)/10+"%":"—",e=v=>esc(String(v==null?"—":v)),groups=searchBlindSpots(rows),L={all:"All",miss:"Misses",fixed:"Gained",harmed:"Lost",...Object.fromEntries(groups.map((g,i)=>['blind'+i,'Missed '+e(g.id)+' · '+g.miss+'/'+g.count]))},f=L[filter]?filter:"all",list=rows.map((row,i)=>({row:row||{},i})).filter(x=>f==="all"||(f.startsWith("blind")?x.row.expected===groups[Number(f.slice(5))].id&&!x.row.rank:f==="miss"?!x.row.correct:!!x.row[f])),pages=Math.max(1,Math.ceil(list.length/4)),pg=Math.min(Math.max(0,Math.floor(Number(page))||0),pages-1),
  keep=n("correct")<=n("baseCorrect")||n("harmed")>=n("fixed"),b=(a,l,c,d)=>`<button type="button" class="sr161-btn ${c||""}" data-own="${a}"${d?" disabled":""}>${l}</button>`,
  kind=x=>x.correct?["ok","Correct top hit"]:x.expected==null?["muted","No reference label"]:x.pick==null?["muted","No clear hit"]:x.rank!=null?["near","Reference ranked "+e(x.rank)]:["err","Reference outside returned results"];
  const cell=k=>`<td><strong>${p(k)}</strong><small>${n(k)} of ${t}</small></td>`;
@@ -37854,6 +37959,8 @@ function searchScore(report,filter,page,esc){const r=report||{},rows=Array.isArr
 <p>Verified article · ${e(x.shared.join(", ")||"No words in common")}</p>
 <p>First weighted result · ${e(x.topWords.join(", ")||"No clear hit")}</p></details></li>`}).join("");
  return `<section class="sr161-wrap" aria-label="Search replay comparison"><div><h2 class="sr161-h">Which search found the verified article?</h2><p class="sr161-decision sr161-${keep?"keep":"switch"}"><strong>Decision:</strong> ${n("correct")===0&&n("baseCorrect")===0?"Neither search found a verified article first. Check the archive and wording with a subject expert.":keep?"Weighted search did not improve first matches. Keep the simpler approach as your benchmark.":"Weighted search found more verified articles first in this sample. Check lost matches and test fresh questions before changing search."}</p></div>${comparison}${searchFindings(rows)}
+${groups.length?'<p>Repeated misses in the top three · choose a verified article below to review its missed questions. All were available at the time.</p>':''}
+${f.startsWith("blind")?groups.slice(Number(f.slice(5)),Number(f.slice(5))+1).map(g=>'<p>Of '+g.count+' questions for this article, weighted search missed '+g.miss+' and word overlap missed '+g.baseMiss+'. '+g.noWords+' weighted misses shared no search terms with the article.</p>').join(''):''}
 <div role="group" class="sr161-bar" aria-label="Filter">${Object.keys(L).map(x=>`<button type="button" class="sr161-btn${x===f?" sr161-on":""}" aria-pressed="${x===f}" data-own="srFilter:${x}">${L[x]}</button>`).join("")}</div>${items?`<ol class="sr161-rows">${items}</ol>`:`<p class="sr161-note">No questions match this filter.</p>`}
 <div role="group" class="sr161-bar sr161-pager" aria-label="Pages">${b("srPage:"+(pg-1),"Previous","",pg<1)}<span>Page ${pg+1} of ${pages} · ${list.length} questions</span>${b("srPage:"+(pg+1),"Next","",pg>=pages-1)}</div></section>`}
 function searchOffer(trial){
@@ -37866,7 +37973,7 @@ function searchOffer(trial){
 
 function searchAction(action){
  const s=aiReview,root=one('dxAiStudio'),area=one('srTrial'),out=one('srOutput');
- if(!/^sr(?:Run:0|(?:Question|Expected|Page):\d+|(?:Article|Base):\d+:[012]|Filter:(?:all|miss|fixed|harmed))$/.test(action)||
+ if(!/^sr(?:Run:0|(?:Question|Expected|Page):\d+|(?:Article|Base):\d+:[012]|Filter:(?:all|miss|fixed|harmed|blind[0-5]))$/.test(action)||
   !active()||!studyOpen||session||inspector||!root?.open||!area||!out||!root.contains(area)||!s?.opportunities||
   s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen)||
   !area.querySelector('[data-own="'+action+'"]:not(:disabled)'))return;
@@ -37905,6 +38012,29 @@ document.addEventListener('change',event=>{
  }
 });
 
+function forecastDirections(rows,esc){
+ if(!rows?.length)return '';
+ const signed=(n)=>n.toLocaleString(undefined,{maximumFractionDigits:5,signDisplay:'exceptZero'});
+ const stats=key=>{
+  let under=0,over=0,total=0n,low=null,high=null;
+  rows.forEach((r,i)=>{
+   const diff=BigInt(Math.round(r[key]*100000))-BigInt(Math.round(r.actual*100000));
+   total+=diff;
+   if(diff<0n){under++;if(!low||diff<low.diff)low={i,diff}}
+   if(diff>0n){over++;if(!high||diff>high.diff)high={i,diff}}
+  });
+  return {under,over,low,high,mean:Number(total)/(100000*rows.length)};
+ };
+ if(rows.some(r=>![r.model,r.baseline,r.actual].every(Number.isFinite)))return '';
+ const m=stats('model'),b=stats('baseline');
+ const label=(name,x)=>`<tr><th scope="row">${name}</th><td>${x.under}</td><td>${x.over}</td><td>${rows.length-x.under-x.over}</td><td>${signed(x.mean)}</td></tr>`;
+ const link=(p,name)=>p?`<button type="button" data-own="frBias:${p.i}">${name} · ${signed(Number(p.diff)/100000)}</button>`:'';
+ return `<details><summary>Model below actual in ${m.under} periods · above in ${m.over}</summary>
+ <table><caption>Forecast minus actual, in original units</caption><thead><tr><th>Method</th><th>Low</th><th>High</th><th>Exact</th><th>Mean gap</th></tr></thead>
+ <tbody>${label('Model',m)}${label('Baseline',b)}</tbody></table>
+ <p>High and low forecasts can cancel out in the mean. Counts use the same five decimal places as Replay.</p>
+ <div class="fs154-a">${link(m.low,'Largest underestimate')}${link(m.high,'Largest overestimate')}</div></details>`;
+}
 function forecastReplayChart(report, selected, esc) {
   const r = report || {}, rows = Array.isArray(r.rows) ? r.rows : [], n = rows.length;
   const metric = esc(String(r.metric || 'Value')), base = esc(String(r.baselineName || 'Baseline'));
@@ -38042,7 +38172,7 @@ ${row('Model',m,'fs154-m')}${row(`Baseline: ${e(r.baselineName)}`,b)}${hasO?row(
 </tbody></table>
 <dl><div><dt>Test periods</dt><dd>${e(r.testCount)}</dd></div><div><dt>Earlier periods</dt><dd>${e(r.trainingCount)}</dd></div><div><dt>Model better</dt><dd>${e(r.better)}</dd></div><div><dt>Model worse</dt><dd>${e(worse)}</dd></div></dl>
 <div class="fs154-a"><button type="button" data-own="frWorst:0">Largest model miss</button>${worse>0?'<button type="button" data-own="frLoss:0">Largest setback vs baseline</button>':''}</div>
-<p class="fs154-f">Replay of ${e(r.n)} points. Results describe this test period only.</p>
+${forecastDirections(r.rows,esc)}<p class="fs154-f">Replay of ${e(r.n)} points. Results describe this test period only.</p>
 </section>`;
 }
 
@@ -38078,7 +38208,7 @@ function forecastPeriod(result,index){
   '<div class="actions">'+point.inputs.map((p,i)=>source(i+1,p.name+' · '+p.label)).join('')+'</div></details>';
 }
 function forecastReplayAction(action){
- if(!/^fr(?:Pick|Loss|Worst|Run|Source):\d+$/.test(action))return;
+ if(!/^fr(?:Pick|Bias|Loss|Worst|Run|Source):\d+$/.test(action))return;
  const ctx=forecastTrialScope();if(!ctx)return;
  const {s,source,trial,result,out}=ctx;
  if(!one('frTrial').querySelector('[data-own="'+action+'"]'))return;
@@ -38105,12 +38235,12 @@ function forecastReplayAction(action){
   return;
  }
  const score=x=>op==='frWorst'?x.miss:x.miss-x.baseMiss;
- const pick=op==='frPick'?index:rows.reduce((best,x,i)=>score(x)>score(rows[best])?i:best,0);
+ const pick=op==='frPick'||op==='frBias'?index:rows.reduce((best,x,i)=>score(x)>score(rows[best])?i:best,0);
  if(!rows[pick])return;
  const focus=document.activeElement?.getAttribute('aria-label');
  forecastPeriod(result,pick);
  const target=one('frPlot');
- if(op!=='frPick'){target.focus();return}
+ if(op!=='frPick'){target.focus();target.scrollIntoView({block:'center'});return}
  const control=[...target.querySelectorAll('button')].find(b=>!b.disabled&&b.getAttribute('aria-label')===focus);
  (control||target).focus({preventScroll:true});
 }
@@ -38128,6 +38258,15 @@ document.addEventListener('submit',event=>{
  one('frEstimate').innerHTML=x?forecastCostView(x,h):'Enter all four costs in USD. Use zero or a positive amount with up to two decimal places.';
 });
 
+function fieldPriorities(rows,esc){
+ const fields=rows.map((x,i)=>({i,...x.fieldAudit})).filter(x=>x.total>0);
+ if(!fields.length)return '';
+ fields.sort((a,b)=>b.different+b.missing-a.different-a.missing||b.different-a.different||a.i-b.i);
+ return `<details class="opp-foot"><summary>Which fields need attention before automation? · ${fields.length} checked</summary>
+ <p>Ranked by differences and unusable values in uniquely linked records. Unlinked rows are excluded. A difference can reflect formatting or a later version.</p>
+ <ol>${fields.map(x=>`<li><button type="button" class="ob150-btn ob150-ghost" data-own="oppPick:${x.i}">${esc(x.field)} · ${esc(x.register)}</button>
+ ${x.different} of ${x.pairs.length} compared differ · ${x.missing} linked but missing or unusable · ${x.unlinked} of ${x.total} rows unlinked</li>`).join('')}</ol></details>`;
+}
 function teamReturnView(trips,proofs,esc){
  const phases=['Sent by','Received by','Returned to'];
  return `<section class="ob150-sec"><h3>Follow the handoffs</h3>
@@ -38314,7 +38453,7 @@ function opportunityBody(s){
  const x=rows[s.selectedOpportunity];
  if(!x)return '';
  const page=s.opportunityPage,start=page*6,count=x.proofs.length;
- return opportunityList(rows.slice(0,8),s.selectedOpportunity,h)+
+ return opportunityList(rows.slice(0,8),s.selectedOpportunity,h)+fieldPriorities(rows,h)+
  '<p class="opp-foot">Screened '+checked+' of '+total+' files · Showing '+Math.min(rows.length,8)+' of '+found+' candidates. Complete, unrestricted sources only. Confirm permission before any pilot.</p>'+
  '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,trips:x.trips?.slice(start/3,start/3+2),proofs:x.proofs.slice(start,start+6)},h)+opportunityPlan(x,h)+
  (x.fieldAudit?'':proofPager(page,count,h))+'</div>';
@@ -38481,6 +38620,12 @@ function replayTimeCheck(r){
  flagged.map(c=>'<button type="button" data-own="rpOutcome:'+c.key+'">'+h(c.id)+' · '+(c.minutes/100)+' min</button>').join(' ')+'</details></div>';
 }
 
+function queueTradeoffs(rows){
+ if(!rows?.length||rows.some(c=>!Object.hasOwn(c,'winner')))return '';
+ const count=k=>rows.filter(c=>c.winner===k).length;
+ const rule=count('rule'),model=count('model');
+ return `With staff handling deferrals · rule alone correct ${rule} · classifier alone correct ${model} · same correctness ${rows.length-rule-model}`;
+}
 // groups: [{name,n,correct,wrong,review,introduced,prevented}], esc: HTML escaper
 // review rate denominator = n (queue tickets); new-error denominator = AI-routed (correct+wrong).
 // Ranked by count, not rate, so 1-of-1 queues can't outrank larger evidence.
@@ -38570,13 +38715,14 @@ function replayQueues(groups, selected, esc, page) {
     const i = p * P + k, c = n(q.correct), w = n(q.wrong), r = n(q.review), t = c + w + r;
     const d=net(q),direction=!c&&!w?'All deferred':!d?'Same error count':Math.abs(d)+(d>0?' fewer':' more')+(Math.abs(d)===1?' error':' errors');
     const bar='<span class="rq153-effect" aria-hidden="true"><i style="width:'+Math.abs(d)/max*50+'%;'+(d<0?'right:50%;background:var(--w)':'left:50%;background:var(--c)')+'"></i></span>';
+    const trade=queueTradeoffs(q.rows);
     const range=q.newErrorInterval;
     const risk=range?'New errors '+n(q.introduced)+' of '+(c+w)+' routed · 95% interval '+Math.floor(range[0]*100)+'–'+Math.ceil(range[1]*100)+'%':'No predictions to assess';
     const nm = esc(String(q.name ?? 'Queue ' + (i + 1))), flag = w > 0 && w >= c;
     const seg = (cls, v, l) => v ? `<span class="rq153-s rq153-${cls}" style="width:${pct(v, t)}%" title="${l}: ${v}"></span>` : '';
-    return `<li><button type="button" class="rq153-row${flag ? ' rq153-flag' : ''}" data-own="rpQueue:${i}" aria-pressed="${i === s}" aria-label="${nm}: ${direction}, ${n(q.n)} cases, ${risk}, ${c} correct, ${w} wrong, ${r} deferred, ${n(q.introduced)} introduced, ${n(q.prevented)} potential corrections${flag ? ', wrong at or above correct' : ''}">`
+    return `<li><button type="button" class="rq153-row${flag ? ' rq153-flag' : ''}" data-own="rpQueue:${i}" aria-pressed="${i === s}" aria-label="${nm}: ${trade} ${direction}, ${n(q.n)} cases, ${risk}, ${c} correct, ${w} wrong, ${r} deferred, ${n(q.introduced)} introduced, ${n(q.prevented)} potential corrections${flag ? ', wrong at or above correct' : ''}">`
       + `<span class="rq153-h"><b>${nm}</b><span>${direction} · ${n(q.n)} tickets${flag ? ' · <em>At least as many errors as correct routes</em>' : ''}</span></span>`
-      + bar + `<span class="rq153-bar" aria-hidden="true">${seg('c', c, 'Correct')}${seg('w', w, 'Wrong')}${seg('r', r, 'Deferred')}</span>`
+      + (trade?`<span class="rq153-impact">${trade}</span>`:"") + bar + `<span class="rq153-bar" aria-hidden="true">${seg('c', c, 'Correct')}${seg('w', w, 'Wrong')}${seg('r', r, 'Deferred')}</span>`
       + `<span class="rq153-m" aria-hidden="true"><span class="rq153-tc">✓ ${c}</span><span class="rq153-tw">✗ ${w} (${pct(w, t)}%)</span><span class="rq153-tr">? ${r}</span><span>${risk} · Potential corrections ${n(q.prevented)}</span></span></button></li>`;
   }).join('');
   const nav = (to, l, d) => `<button type="button" data-own="rpGroupPage:${to}"${d ? ' disabled' : ''}>${l}</button>`;
@@ -50647,7 +50793,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workflow-returns-200';
+  const expectedRelease = 'replay-diagnostics-201';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

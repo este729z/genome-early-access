@@ -294,11 +294,15 @@ Ask **Which workflows can I test with AI Replay?** to focus on candidates with a
 
 ### Cross-check documents against a register
 
+Open **Which fields need attention before automation?** to compare fields across the selected registers. The list ranks differences and unusable values on uniquely linked rows. It shows unlinked rows separately. Choose a field to review the original pairs.
+
 Select a CSV or TSV register and at least three complete text documents. In Explorer choose **Explore AI uses** and open a **Cross-check** opportunity. For example, a document with `Glaze Lot ID: L-102` and `Cone Rating: 7` on separate lines can match a register with the headers `Glaze Lot ID,Cone Rating`. Other labels work too. Use a named ID, number, code or reference containing a digit. Identifiers must match exactly, including case.
 
 The comparison requires at least three one-to-one matches with varying document values. It excludes conflicting identifiers, repeated labels and ambiguous matches in the screened records. Values are compared as text after trimming outer spaces. **Check ID**, **Inspect file** and **Inspect row** open the original passages. Check dates, units, permissions and source authority before acting. This read-only check does not train a model or change records.
 
 ### GENOME AI Replay for knowledge search
+
+When weighted search misses the same verified article in the top three at least twice, select its **Missed** filter. Compare the questions, missing shared terms and word-overlap results. Replay requires a version of every verified article available at question time.
 
 In [AI Replay](https://este729z.github.io/genome-early-access/#mine-pilot), open **Prepare my own data**. Select one complete, authorized question log and its article archive in Explorer and choose **Explore AI uses**. Choose **Review test** for **find the right article** and verify the history before running the test. If multiple archives or logs match, select only the intended pair. Other files stay outside this test.
 
@@ -320,6 +324,8 @@ GENOME groups consecutive events from the same team. For each route it counts ea
 
 ### GENOME AI Replay for workflow handoffs
 
+Open **Which handoffs went wrong?** to see up to six pairs of suggested and observed steps. Choose a pair to review original cases where either method made that mistake. The comparison uses only scored cases.
+
 **Scored** shows the share of all later cases with both a prediction and a clear outcome. Accuracy uses only those cases. Select **Needs review** or **Unknown outcome** to inspect gaps. **Check first** appears when the two methods disagree on cases with missing or ambiguous outcomes. Replay shows how much these cases could change the difference in correct predictions. Open **Excluded** to check the records left out before scoring. 
 
 Select an event CSV or TSV in Explorer and choose **Explore AI uses**. Try columns `Case ID`, `Stage` and `Timestamp`, with one row per event and UTC times like `2025-06-03T09:15:00Z`. Use independent cases starting at intake. When several paths converge at the second stage and then split, open **Predict the next handoff**. Confirm the history and choose **Test against my historical data**.
@@ -330,6 +336,8 @@ Compare accuracy on the same scored cases. Check coverage, missing outcomes and 
 
 ### GENOME AI Replay for forecasts
 
+Expand the count of low and high forecasts. Compare model and baseline direction, then open the biggest underestimate or overestimate to inspect the actual value and earlier inputs.
+
 Monthly and quarterly reports can use a consistent calendar day or the last day of each period, including February in leap years. Keep one observation per period at the same UTC time. Replay checks the previous year as a seasonal benchmark when the training history covers at least two cycles. Add `Forecast Units` and `Forecast Issued At` alongside `Units` to compare with your recorded forecasts. Enter costs to see the highest operating cost per period that still gives a positive net benefit over the test period. When both comparisons are available, the limit must beat both.
 
 Select a CSV in Explorer and choose **Explore AI uses**. Try columns named `Date` and `Units`, with one row per period and 24–500 regular observations. Select **Units planning** in the opportunity shortlist. Confirm the units are consistent and earlier values were available at the time, then choose **Test against my historical data**.
@@ -339,6 +347,8 @@ GENOME picks a simple benchmark using the earlier part of the series. For each p
 Enter the cost of overestimating and underestimating each unit, setup and per-period costs to compare scenarios against the simple benchmark. Results cover the test periods only. Confirm findings on fresh data before committing resources.
 
 ### GENOME AI Replay for ticket routing
+
+Under **Results by verified queue**, compare tickets where only the rule or only the classifier was correct. Both methods fall back to the original staff route for deferred tickets. Select a queue to inspect its cases.
 
 [Open AI Replay](https://este729z.github.io/genome-early-access/#mine-pilot) and choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets. Of eight later tickets it routes six correctly and leaves two for review. This sample is too small to justify a pilot.
 
@@ -400,6 +410,8 @@ Enter observation dates in **When could we reach a storage limit?** Set the capa
 **Are two teams doing the same work?** Ask that question about assignment exports, or open **Business signals**. Select either team in a timeline to inspect its source row. The highlighted dates show when schedules overlap. Matching tasks need review because independent checks may be intentional.
 
 Add **Task ID** or a specific task description under **Task**, **Task Name**, **Activity** or **Work Description**. Without an ID, a description needs at least eight letters or digits and must differ from the project and deliverable IDs. GENOME compares exact task IDs and descriptions, with the same role or responsibility when supplied. Use consistent columns across exports. Different roles, conflicting labels or missing fields on one side can leave a schedule overlap without a task match.
+
+For deliverables with more than two active assignments, the timeline counts days with one or multiple teams and shows peak team count. Overlapping pairs never count the same day twice. Gaps are excluded.
 
 Try “Show overlapping assignments” to see the longest overlap per deliverable alongside the longest for each matching task. Shared days can appear in more than one comparison. They do not measure labor hours or establish savings.
 
