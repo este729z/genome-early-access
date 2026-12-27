@@ -274,3 +274,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Navigate longer results.** For more than five matches in one file, enter a match number and press Enter or Go. This selects a result in order. Its citation shows the actual row, page or slide.
 
 **Appearance.** Use the theme button to switch between light and dark. To follow the device theme, choose Settings → Appearance → System. The preference applies to both workspaces.
+
+**Calculate matching rows.** Ask “Which rows contain ‘Overdue’?” then “Total Amount by Owner for those rows”. Or select a column and operation below the answer. Each complete CSV, TSV or eligible Excel sheet is calculated separately, using only matching data rows. Open a group to inspect its original values. Phrase matches can occur in any visible cell.
