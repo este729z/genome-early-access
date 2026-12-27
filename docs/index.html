@@ -9581,8 +9581,21 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rp-split .rp-defer{background:repeating-linear-gradient(125deg,var(--mu) 0 2px,transparent 2px 4px);outline:1px solid var(--mu);outline-offset:-1px}
 .rp-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(5.5ch,auto);gap:4px 10px;align-items:baseline}
 .rp-score>:nth-child(3){text-align:end}
-.rp-score .rp-track,.rp-score small{grid-column:1/-1}
-.rp-score .rp-bar{background:var(--te)}
+.rp-score .rp-scale-line,.rp-score small{grid-column:1/-1}
+.rp-score>:nth-child(3){color:var(--mu)}
+.rp-score .rp-scale-line{height:3px;background:var(--ln);position:relative;margin:6px 5px}
+.rp-scale-line i,.rp-scale-line b{position:absolute;top:50%;transform:translateY(-50%);color:var(--te)}
+.rp-scale-line i{height:11px;border-inline:2px solid currentColor}
+.rp-scale-line i::after{content:"";display:block;margin-top:4px;border-top:3px solid currentColor}
+.rp-scale-line b{width:12px;height:12px;border-radius:50%;background:var(--te);border:2px solid var(--bg);outline:1px solid var(--te);transform:translate(-50%,-50%)}
+.rp-practice-cases{margin-top:26px}
+.rp-practice-cases button[data-practice=all]{font-weight:600;min-height:44px;color:var(--link)}
+@container (min-width:670px){
+ .rp-verdict .rp-chart{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+ .rp-verdict .rp-chart>:not(.rp-score){grid-column:1/-1}
+ .rp-verdict .rp-outcomes{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+ .rp-outcomes>strong{grid-column:1/-1}
+}
 .rp-score small,.rp-verdict .rp-context{font-size:13px;color:var(--mu);line-height:1.5}
 .rp-verdict .rp-chart details{background:transparent;padding:0;border:0;color:var(--mu)}
 .rp-verdict .rp-chart summary{display:list-item;cursor:pointer;color:var(--te);padding-block:9px}
@@ -36927,7 +36940,7 @@ const row=(label,correct,rate,interval)=>{
  const valid=c>0&&Array.isArray(interval)&&interval.length===2&&interval.every(Number.isFinite)&&interval[0]>=0&&interval[0]<=interval[1]&&interval[1]<=1;
  const range=valid?`95% range ${pct(interval[0])} to ${pct(interval[1])}`:'Range unavailable';
  return `<div class="rp-score"><span>${label}</span><strong>${f(correct)} of ${f(c)}</strong><span>${pct(rate)}</span>
- <span class="rp-track" aria-hidden="true"><span class="rp-bar" style="width:${w(rate)}%"></span></span><small>${range}</small></div>`;
+ <span class="rp-scale-line" aria-hidden="true">${valid?`<i style="left:${w(interval[0])}%;width:${w(interval[1])-w(interval[0])}%"></i>`:''}<b style="left:${w(rate)}%"></b></span><small>${range}</small></div>`;
 };
 const delta=k-h;
 const cmp=delta===0?'Both matched the verified route equally often.':
@@ -36937,11 +36950,11 @@ const segments=n>0&&n<=24?Array.from({length:n},(_,idx)=>'<i'+(idx<c?'':' class=
 return `<section class="rp rp-verdict" aria-label="AI replay summary">
 <div class="rp-rec"><span class="rp-k">Recommendation</span><p class="rp-dec">${e(r.decision)||'—'}</p>${r.reason?`<p class="rp-why">${e(r.reason)}</p>`:''}</div>
 <div class="rp-flow"><strong>Coverage · ${pct(cov)}</strong>
-<p>AI suggested a route for ${f(c)} of ${f(n)} test tickets. ${f(v)} left for human review.</p>
+<p>AI suggested a route for ${f(c)} of ${f(n)} test tickets. ${f(v)} ${v===1?'was':'were'} left for human review.</p>
 ${n?'<div class="rp-split" aria-hidden="true">'+segments+'</div>':''}</div>
 ${c?`<figure class="rp-chart"><figcaption>Correct routes on the same ${f(c)} ${c===1?'ticket':'tickets'}</figcaption>
 ${row('AI',k,ai,r.interval)}${row('Original',h,hu,r.humanInterval)}
-<p class="rp-cmp">${cmp}</p><details><summary>What do the ranges mean?</summary><p>Each 95% Wilson interval estimates accuracy on tickets the AI answered. A wider range means more uncertainty. These ranges do not establish whether either approach is better.</p></details></figure>`:n?'<p>AI deferred every test ticket. There is no accuracy comparison.</p>':'<p>No test tickets were available for comparison.</p>'}
+<p class="rp-cmp">${cmp} This comparison describes the test tickets only.</p><details><summary>What do the ranges mean?</summary><p>The dot marks observed accuracy. Each 95% Wilson interval estimates accuracy on tickets the AI answered. A wider range means more uncertainty. These ranges do not establish whether either approach is better.</p></details></figure>`:n?'<p>AI deferred every test ticket. There is no accuracy comparison.</p>':'<p>No test tickets were available for comparison.</p>'}
 <div class="rp-outcomes"><strong>Inspect test tickets</strong>
 ${outcome('prevented','AI corrected the original route',p)}
 ${outcome('introduced','AI introduced an error',i)}
