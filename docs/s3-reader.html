@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://*.amazonaws.com; img-src 'self'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GENOME · Amazon S3 reader</title>
+<link rel="icon" href="./genome.svg">
+<style>.az{background:#0b1a33;color:#e6f2ef;padding:1rem;border-radius:8px;font:14px/1.4 system-ui,sans-serif;max-width:48rem}.az-h{margin:0 0 .5rem;font-size:1.1rem;color:#5ef2c2}.az-m{margin:.25rem 0;color:#b8c7d9}.az-c{list-style:none;padding:0;margin:.75rem 0}.az-r{display:grid;grid-template-columns:minmax(6rem,12rem) 1fr auto;gap:.5rem;align-items:center;margin:.3rem 0}.az-l{overflow-wrap:anywhere;font-family:ui-monospace,monospace}.az-root .az-l{font-style:italic;color:#9fb3c8}.az-b{height:.7rem;background:#16294a;border-radius:4px;overflow:hidden}.az-f{display:block;height:100%;background:#3ddc97}.az-o .az-f{background:#6b7f99}.az-v{font-variant-numeric:tabular-nums;white-space:nowrap}.az-k{border-left:3px solid #3ddc97;padding-left:.5rem}.az summary{cursor:pointer;color:#5ef2c2}.az summary:focus-visible{outline:2px solid #5ef2c2;outline-offset:2px}.az-d li{overflow-wrap:anywhere;margin:.2rem 0}@media(max-width:32rem){.az-r{grid-template-columns:1fr auto}.az-b{grid-column:1/-1;order:3}} .az-v{white-space:normal;overflow-wrap:anywhere}.az-r{grid-template-columns:minmax(0,1fr) 20% minmax(0,1.2fr)}@media(max-width:32rem){.az-r{grid-template-columns:1fr}.az-b{grid-column:1}}
+:root{color-scheme:light dark;--bg:#f4f6f9;--sf:#fff;--sf2:#eef2f6;--tx:#0f1b2d;--mu:#475569;--bd:#cbd5e1;--nv:#0b2545;--tq:#0e7c7b;--bl:#1d4ed8;--fc:#0b63ce;--er:#b42318;--r:10px;--sh:0 1px 2px rgba(15,27,45,.06),0 4px 16px rgba(15,27,45,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--sf:#111a2b;--sf2:#18233a;--tx:#e6edf5;--mu:#a3b1c6;--bd:#2c3a52;--nv:#9ec5ff;--tq:#3fd0c9;--bl:#7aa7ff;--fc:#8ab4ff;--er:#ff8a80;--sh:0 1px 2px rgba(0,0,0,.4)}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"tnum"}
+main{max-width:1080px;margin:0 auto;padding:clamp(16px,4vw,40px)}
+header{display:flex;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:20px;border-bottom:3px solid var(--nv)}
+header img{width:40px;height:40px;flex:none}
+h1{margin:0;font-size:clamp(1.35rem,3vw,1.8rem);font-weight:650;letter-spacing:-.01em;color:var(--nv)}
+h2{margin:0 0 10px;font-size:1.05rem;font-weight:620;color:var(--nv)}
+p{margin:0 0 14px;max-width:72ch;overflow-wrap:anywhere}
+main>p:first-of-type{color:var(--mu)}
+.c,section{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;margin:0 0 16px}
+.c{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:10px 14px;align-items:center}
+.c label{font-weight:600}
+input{width:100%;min-height:42px;padding:9px 12px;font:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;color:var(--tx);background:var(--sf2);border:1px solid var(--bd);border-radius:8px}
+input:hover{border-color:var(--tq)}
+#req,#privacy{display:inline-block;vertical-align:top;width:calc(50% - 12px)}
+#req{margin-right:12px}
+#privacy{border-left:4px solid var(--tq)}
+ul{margin:0;padding-left:1.2em}
+li{margin:4px 0;overflow-wrap:anywhere}
+main>ul li::marker{color:var(--tq)}
+.b{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 16px}
+button{min-height:42px;padding:9px 18px;font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--nv);background:var(--nv);color:var(--sf);cursor:pointer}
+button:hover{background:var(--bl);border-color:var(--bl)}
+button:disabled{opacity:.5;cursor:not-allowed}
+#save,#cancel,.g,section button{background:transparent;color:var(--nv);border-color:var(--bd)}
+#save:hover,#cancel:hover,.g:hover,section button:hover{background:var(--sf2);border-color:var(--tq)}
+#cancel{margin-left:auto}
+#destination,#status{font-size:.9rem;color:var(--mu);overflow-wrap:anywhere}
+#status{border-left:3px solid var(--bl);padding-left:10px}
+#status:empty{display:none}
+:focus-visible{outline:3px solid var(--fc);outline-offset:2px}
+input:focus-visible{outline-offset:0;border-color:var(--fc)}
+#results{border-top:4px solid var(--nv)}
+.az{margin:0 0 16px;padding:12px;background:var(--sf2);border-radius:8px;color:var(--tx)}
+nav,[aria-label*=readcrumb]{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 10px;font-size:.9rem;overflow-wrap:anywhere}
+nav a,nav button{color:var(--bl);min-height:32px;padding:4px 8px}
+input[type=search]{margin:0 0 12px;max-width:420px}
+.tw,section>div:has(>table){overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed}
+caption{text-align:left;font-weight:600;padding:0 0 8px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:break-word}
+th{background:var(--sf2);color:var(--mu);font-weight:620;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;position:sticky;top:0}
+td:not(:first-child),th:not(:first-child){text-align:right;width:8.5em;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--sf2)}
+td code,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em;overflow-wrap:anywhere}
+details{margin:2px 0 2px .6em;padding-left:.8em;border-left:1px solid var(--bd)}
+details[open]{border-left-color:var(--tq)}
+summary{cursor:pointer;padding:5px 6px;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88rem;overflow-wrap:anywhere}
+summary:hover{background:var(--sf2)}
+summary::marker{color:var(--tq)}
+details li{list-style:none;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;color:var(--mu)}
+@media (max-width:720px){.c{grid-template-columns:1fr}#req,#privacy{display:block;width:auto;margin-right:0}.b button{flex:1 1 140px}#cancel{margin-left:0}td:not(:first-child),th:not(:first-child){width:6.5em}}
+@media (prefers-contrast:more){:root{--bd:#64748b;--mu:var(--tx)}button,input{border-width:2px}}
+@media (forced-colors:active){button,input,.c,section{border:1px solid CanvasText}:focus-visible{outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{body{background:#fff;color:#000}.b,.c{display:none}section{box-shadow:none}}
+
+a{color:var(--bl)}.c>.h{grid-column:2;margin:0 0 .5rem;color:var(--mu)}.s{display:flex;gap:2rem;flex-wrap:wrap}
+#results{padding:0;border:0;box-shadow:none;background:transparent}
+.lx-toolbar{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}
+.lx-search-label{display:flex;gap:.5rem;align-items:center;flex:1 1 20rem;min-width:0}
+.lx-search-label input{margin:0;flex:1;min-width:0}
+.lx-crumb[aria-current]{background:var(--sf2);color:var(--tx);font-weight:700}
+.lx-crumb,.lx-open,.lx-key,.lo-path,.lo-sum,.az-l,.az-d li,.lx-summary,.lx-caption{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:isolate;max-width:100%}
+.lx-open{text-align:left;padding:.25rem .5rem;color:var(--bl)}
+.lx-table :is(th,td):nth-child(2){width:15%}.lx-table :is(th,td):nth-child(3){width:15%}
+.lx-table :is(th,td):nth-child(4){width:22%}
+.lx-more,.lo-more,.lo-status{margin-top:.75rem}
+.lo-list{list-style:none;padding:0}.lo-keys{padding:0}.lo-list details{padding-left:.25rem;margin:0}
+.az{max-width:none;background:var(--sf2);color:var(--tx)}
+.az-h{color:var(--nv)}.az-m,.az-root .az-l{color:var(--mu)}.az-b{background:var(--bd)}.az-f{background:var(--tq)}.az-k{color:var(--tx)}.az-d summary{color:var(--bl)}
+@media(max-width:720px){.c>.h{grid-column:auto}.s{display:block}.c,section{padding:12px}.lx-crumbs button{padding:4px}.lx-search-label{order:-1}}
+@media(max-width:550px){.lx-table,.lx-table tbody,.lx-table caption{display:block;width:100%}.lx-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.lx-table tr{display:flex;gap:.5rem;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding:.5rem 0}.lx-table tr td:nth-child(n){width:auto;padding:0;border:0}.lx-table tr td:first-child{width:100%}.lx-type,.lx-count{color:var(--mu)}.lx-count:before{content:'Count '}.lx-bytes{margin-left:auto}}
+</style>
+<script defer src="./s3-reader.js"></script>
+<script defer src="./listing-review.js"></script>
+</head><body hidden data-reader="s3">
+
+<main class="w" id="main" aria-labelledby="title">
+  <header><img src="./genome.svg" width="40" height="40" alt=""><h1 id="title">GENOME S3 listing reader</h1></header>
+  <p>Read one page of an AWS S3 bucket listing with a temporary presigned URL. Never paste a secret key. Decline browser offers to save this URL.</p>
+
+  <div class="c">
+    <label for="sas">Presigned ListObjectsV2 URL</label>
+    <input id="sas" type="password" autocomplete="off" spellcheck="false" maxlength="8192" required aria-required="true" aria-describedby="req">
+  </div>
+
+  <section id="req" aria-labelledby="req-h">
+    <h2 id="req-h">Requirements</h2>
+    <ul>
+      <li>A presigned ListObjectsV2 GET using the regional format bucket.s3.region.amazonaws.com. Only standard bucket names without dots are supported.</li>
+      <li>Signed for 60 minutes or less, and expiring within the next 60 minutes.</li>
+      <li>An optional prefix may be included in the signed URL. It cannot be changed here.</li>
+      <li>The bucket must allow CORS GET requests from <code id="site"></code>.</li>
+      <li>The listing must be complete on one page, with no grouping by delimiter: at most 1,000 objects and at most 128 KiB after normalization.</li>
+    </ul>
+  </section>
+
+  <section id="privacy" aria-labelledby="privacy-h">
+    <h2 id="privacy-h">Privacy</h2>
+    <ul>
+      <li>Your browser sends the signed URL and this page’s origin directly to AWS. Use only a trusted URL and a bucket you may inspect.</li>
+      <li>Network diagnostics, such as browser developer tools, proxies, or logs, may record the signed URL.</li>
+      <li>Review the listing here before sharing it with the original GENOME tab.</li>
+      <li>Sending shares only the bucket name, prefix, object names, and sizes. No object content is read or sent.</li>
+      <li>Saving creates a JSON file on your device. Protect the listing as sensitive information.</li>
+    </ul>
+  </section>
+
+  <div class="b">
+    <button type="button" id="review">Review destination</button>
+    <button type="button" id="read" hidden>Read listing</button>
+    <button type="button" id="send" hidden>Review in GENOME</button>
+    <button type="button" id="save" hidden>Save JSON</button>
+    <button type="button" id="cancel" class="g">Clear</button>
+  </div>
+
+  <p class="d" id="destination" aria-live="polite"></p>
+  <p id="status" role="status"></p>
+
+  <section id="results" aria-label="Listing" hidden>
+    <h2 id="results-h">Listing</h2>
+  </section>
+</main>
+
+</body></html>

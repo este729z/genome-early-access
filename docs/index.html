@@ -11315,7 +11315,7 @@ function azureSnapshot(packet,parse=objectInventory){
     typeof packet.account!=='string'||!/^[a-z0-9]{3,24}$/.test(packet.account)||
     typeof packet.container!=='string'||!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(packet.container)||
     packet.container.includes('--')||typeof packet.prefix!=='string'||packet.prefix.length>256||
-    /[\x00-\x1f\x7f\ud800-\udfff]/u.test(packet.prefix))throw Error('scope');
+    /[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(packet.prefix))throw Error('scope');
  const parsed=parse(packet.json,'azure');
  const clean=JSON.stringify(parsed.rows.slice(1).map(([name,bytes])=>{
   if(!name.startsWith(packet.prefix))throw Error('prefix');
@@ -11323,6 +11323,20 @@ function azureSnapshot(packet,parse=objectInventory){
  }));
  if(clean!==packet.json||encodeURIComponent(clean).replace(/%../g,'x').length>131072)throw Error('record');
  return {label:packet.account+'/'+packet.container,filter:packet.prefix,text:clean};
+}
+function s3Snapshot(packet,parse=objectInventory){
+ if(!packet||typeof packet.bucket!=='string'||!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(packet.bucket)||
+    typeof packet.prefix!=='string'||packet.prefix.length>1024||/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(packet.prefix)||
+    typeof packet.json!=='string'||packet.json.length>131072)throw Error('scope');
+ const parsed=parse(packet.json,'s3');
+ if(parsed.count>1000)throw Error('limit');
+ const Contents=parsed.rows.slice(1).map(([bucket,Key,Size])=>{
+  if(bucket!==packet.bucket||!Key.startsWith(packet.prefix))throw Error('scope');
+  return {Key,Size};
+ });
+ const text=JSON.stringify({Name:packet.bucket,Prefix:packet.prefix,IsTruncated:false,KeyCount:Contents.length,Contents});
+ if(text!==packet.json||encodeURIComponent(text).replace(/%../g,'x').length>131072)throw Error('record');
+ return {label:packet.bucket,filter:packet.prefix,text};
 }
 // Saved exports carry user-supplied metadata, never proof of authentication.
 function savedListing(text,format,parse=objectInventory){
@@ -11376,7 +11390,7 @@ function objectBatchModel(exports){
  return {provider:first.result.provider,location:s?.label??null,prefix:s?.filter??null,
   entries:exports.map(({file,result})=>({name:file.name,count:result.count,bytes:result.bytes}))};
 }
-if(typeof module!=='undefined')module.exports={objectBatchModel,azureSnapshot,savedListing,sameListingScope,unknownListingScope,listingOrigin};
+if(typeof module!=='undefined')module.exports={objectBatchModel,s3Snapshot,azureSnapshot,savedListing,sameListingScope,unknownListingScope,listingOrigin};
 
 
 // Keep a report-only path separate from a measured change on a shared path.
@@ -11520,19 +11534,78 @@ async function loadObjectBatch(box,pending){
  render();studyControls(true);showRecordRoute();
  listingAction(entries.length===2?'listedCompare:0':'listedSeriesStart:all');
 }
+// Direct handoff is a one-use MessagePort. Do not persist data or accept
+// unsolicited postMessage payloads in the personal workspace.
+let stopListingReader=()=>{};
+function openListingReader(format){
+ if(!['azure','s3'].includes(format)||location.hash!=='#connections-'+format)return;
+ const s3=format==='s3',title=s3?'Amazon S3':'Azure';
+ stopListingReader();
+ const box=one('cxObjectReview');
+ if(session||!box||one('cxObjectFile')?.dataset.format!==format||location.protocol!=='https:')return;
+ const url=new URL('./'+format+'-reader.html',location.href);
+ const tab=window.open('about:blank','_blank');
+ if(!tab){box.pending=null;box.textContent='Allow a new tab for the '+title+' reader or choose an existing JSON file.';return}
+ tab.opener=null;
+ const pipe=new MessageChannel(),port=pipe.port1;
+ const token=box.pending={};
+ const current=()=>box.isConnected&&box.pending===token&&active()&&!session&&!one('cxPage')?.hidden;
+ let tries=0,linked=false;
+ const stop=()=>{
+  clearInterval(poll);clearTimeout(limit);port.close();
+  if(!linked)pipe.port2.close();
+  if(stopListingReader===stop)stopListingReader=()=>{};
+ };
+ const expire=()=>{
+  stop();if(current())box.textContent='Reader disconnected. Reopen it or choose a saved JSON listing.';
+ };
+ const limit=setTimeout(expire,600000);
+ const poll=setInterval(()=>{
+  if(!current())return stop();
+  if(tab.closed||(!linked&&++tries>150))return expire();
+  if(linked)return;
+  try{
+   if(tab.location.href!==url.href||tab.document.readyState!=='complete'||!tab.document.querySelector('[data-'+format+'-reader-ready]'))return;
+   tab.postMessage('genome-'+format+'-review-v1',url.origin,[pipe.port2]);linked=true;
+  }catch{expire()}
+ },200);
+ stopListingReader=stop;
+ box.textContent='Use the '+title+' tab to review access, then send the listing here. Keep this page open.';
+ port.onmessage=e=>{
+  if(!current())return stop();
+  try{
+   if(tab.closed||tab.location.href!==url.href||location.hash!=='#connections-'+format)throw Error('reader');
+   const {label,filter,text}=s3?s3Snapshot(e.data):azureSnapshot(e.data);
+   const file=new File([text],format+'-'+Date.now()+'.json',{type:'application/json'});
+   const scope={label,filter,format};
+   const result=objectInventory(text,format);
+   box.pending={file,result,text,scope};
+   box.innerHTML=objectReview({...result,name:file.name,provider:s3?'Amazon S3 listing':'Azure Blob listing'},h);
+   const notice=document.createElement('p');
+   notice.textContent='From '+title+' · '+label+' · '+(filter?'Prefix '+JSON.stringify(filter):'All current names returned');
+   box.prepend(notice);
+   port.postMessage('reviewed');
+  }catch{box.textContent='The reader returned an unsupported listing. Nothing was added.'}
+  stop();
+ };
+ tab.location.replace(url.href);
+}
+window.addEventListener('pagehide',()=>stopListingReader());
+
 function objectReview(state,h){const s=state||{},e=v=>h(String(v??'')),g=v=>String(v).replace(/\B(?=(\d{3})+(?!\d))/g,','),P={s3:'Amazon S3 ListObjectsV2 (or compatible)',gcs:'Google Cloud Storage objects.list',azure:'Azure CLI blob list'};const fb=b=>{b=typeof b==='bigint'&&b>0n?b:0n;const u=['bytes','KiB','MiB','GiB','TiB','PiB'];let i=0,d=1n;while(i<5&&b>=d*1024n){d*=1024n;i++}if(!i)return g(b)+' bytes';const v=b*10n/d;return (v/10n)+'.'+(v%10n)+' '+u[i]+' ('+g(b)+' bytes)'};const c=`<button type='button' class='cxSecondary' data-own='cxCancelObjectList'>Dismiss</button>`;const hd=`<div><h3>Object listing review</h3><p class='cxFile'>Source file: <code>${e(s.name)}</code></p></div>`;if(s.error)return `<section class='cxObjectReview cxErr' role='alert'>${hd}<p>Could not read this listing: ${e(s.error)}</p><div class='cxActs'>${c}</div></section>`;const dis=s.busy?' disabled':'';const ex=(Array.isArray(s.examples)?s.examples:[]).slice(0,5).map(x=>`<li><code>${e(x&&x.path)}</code><span>${e(x&&x.bytes)} B</span></li>`).join('');return `<section class='cxObjectReview' aria-busy='${s.busy?'true':'false'}'>${hd}<dl><dt>Format</dt><dd>${e(P[s.provider]||s.provider||'Unknown')}</dd><dt>Contents</dt><dd>The JSON stays in this tab. No object contents are retrieved.</dd><dt>Paths</dt><dd>${e(g(Math.max(0,Math.floor(Number(s.count)||0))))}</dd><dt>Logical bytes</dt><dd>${e(fb(s.bytes))}</dd></dl>${ex?`<p class='cxSub'>Examples</p><ul class='cxEx'>${ex}</ul>`:''}<p class='cxNote'><strong>Scope may differ from the whole bucket.</strong> This export reflects only the prefix, filters and pages captured when it was downloaded. Objects not listed here may still exist; absence never means deletion.</p>${s.busy?`<p class='cxBusy' role='status'>Working locally…</p>`:''}<div class='cxActs'><button type='button' data-own='cxLoadObjectList'${dis}>Analyze listing</button><button type='button' class='cxSecondary' data-own='cxInspectObjectList'${dis}>Inspect original JSON</button>${c}</div></section>`}
 const objectReadings=new WeakMap();
-function objectImport(format){
+function objectImport(format,provider){
  const name=({s3:'S3 ListObjectsV2',azure:'Azure CLI blob list',gcs:'Google Cloud Storage objects.list'})[format];
  if(!name)return '';
- return '<section class="cx-path"><h2>Analyze a saved object listing</h2><label for="cxObjectFile">Choose '+name+' JSON</label><p>Choose one export to explore, two to compare, or up to 12 for trends. Each needs a complete listing up to 128 KiB and 1,500 objects. Choose only metadata you may inspect. Never select credentials.</p><input type="file" id="cxObjectFile" multiple accept=".json,application/json" data-format="'+format+'"><div tabindex="-1" aria-live="polite" id="cxObjectReview"></div></section>';
+ const direct=provider==='s3'&&location.protocol==='https:'?'<section class="cx-path"><h2>List objects directly</h2><p>Use a temporary presigned Amazon S3 listing URL in a separate tab. Review a single complete prefix of up to 1,000 objects. Only names, sizes and scope return here.</p><button type="button" data-own="cxS3">Open S3 reader ↗</button></section>':format==='azure'&&location.protocol==='https:'?'<section class="cx-path"><h2>List blobs directly</h2><p>Use a short-lived list-only container SAS in a separate tab. Only names, sizes and scope return for your review. No account sign-in or file contents.</p><button type="button" data-own="cxAzure">Open Azure reader ↗</button></section>':'';
+ return direct+'<section class="cx-path"><h2>Analyze a saved object listing</h2><label for="cxObjectFile">Choose '+name+' JSON</label><p>Choose one export to explore, two to compare, or up to 12 for trends. Each needs a complete listing up to 128 KiB and 1,500 objects. Choose only metadata you may inspect. Never select credentials.</p><input type="file" id="cxObjectFile" multiple accept=".json,application/json" data-format="'+format+'"><div tabindex="-1" aria-live="polite" id="cxObjectReview"></div></section>';
 }
 document.addEventListener('change',async event=>{
  const input=event.target;
  if(input.id!=='cxObjectFile'||!active()||one('cxPage')?.hidden)return;
  const box=one('cxObjectReview'),files=Array.from(input.files),file=files[0],format=input.dataset.format;
  if(!box||!file)return;
- input.value='';
+ stopListingReader();input.value='';
  const ticket=box.pending={};
  box.textContent='Checking the listing…';
  try{
@@ -11636,7 +11709,7 @@ function inspectObjectChange(box,pending,what,key){
  proof.focus();proof.scrollIntoView({block:'nearest'});
 }
 
-function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. <a href="#connections-inventory">Match other column names</a>. For JSON object listings choose your storage provider below. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Remote sign-in, live discovery and server scans are not available in the browser. <a href="#download">Get the desktop app</a></p></div>'}
+function cxStartPanel(button,controls){return '<div class="cxStart"><section class="cxRow cxPrimary" aria-labelledby="cxOpenT" aria-describedby="cxOpenD"><div><p class="cxTitle" id="cxOpenT">Open on this device</p><p class="cxDesc" id="cxOpenD">Files on this computer, mounted shares and synced drives.</p></div><div class="cxActions">'+controls()+'</div></section><section class="cxRow cxAlt" aria-labelledby="cxInvT" aria-describedby="cxInvD"><div><p class="cxTitle" id="cxInvT">Analyze an inventory</p><p class="cxDesc" id="cxInvD">CSV or TSV with Path and Bytes columns. <a href="#connections-inventory">Match other column names</a>. For JSON object listings choose your storage provider below. GENOME reads the listing, not the files it describes.</p></div><div class="cxActions">'+button('files','Choose CSV or TSV','secondary')+'</div></section><p class="cxHandoff">Amazon S3 and Azure Blob support temporary signed listing links. Other remote sources need mounted files, synced folders or exports. <a href="#download">Get the desktop app</a></p></div>'}
 let cxTip=null,cxFilter='',cxGroup='',cxMode='';
 function cxIcon(kind){
  const paths={
@@ -11674,11 +11747,12 @@ function cxCurrent(){
 }
 function cxModes(){
  return '<div class="cxModes" role="group" aria-label="How do you want to access data?">'+
- [['','All guides','Browse sources'],['mount','Mounted folder','Already connected'],['sync','Synced files','On this device'],['json','Object listing','Saved JSON'],['desktop','Live setup','Desktop required']].map(([id,label,hint])=>'<button type="button" data-own="cxMode:'+id+'" aria-pressed="'+(cxMode===id)+'"><strong>'+label+'</strong><small>'+hint+'</small></button>').join('')+'</div>';
+ [['','All guides','Browse sources'],['mount','Mounted folder','Already connected'],['sync','Synced files','On this device'],['json','Object listing','Signed link or JSON'],['desktop','Live setup','Desktop required']].map(([id,label,hint])=>'<button type="button" data-own="cxMode:'+id+'" aria-pressed="'+(cxMode===id)+'"><strong>'+label+'</strong><small>'+hint+'</small></button>').join('')+'</div>';
 }
 function cxCardCopy(p){
  if(cxMode==='desktop')return ['Desktop setup guide','Open the installed app to configure access and choose a scope.'];
  if(cxMode==='mount'&&p.id==='sftp')return ['Existing SSHFS mount','Choose a folder already mounted on this device.'];
+ if(location.protocol==='https:'&&['s3','azure'].includes(p.id))return ['Direct listing or JSON','Use a temporary signed link to read names and sizes only.'];
  if(cxListing(p))return ['Import saved JSON',({s3:'S3 ListObjectsV2',azure:'Azure CLI blob list',gcs:'Google Cloud Storage objects.list'})[cxListing(p)]+' · Metadata only. No bucket connection.'];
  return cxAccess(p.id);
 }
@@ -11704,11 +11778,11 @@ function cxSteps(p){
  const note=access[0],live=cxMode==='desktop'&&cxMethod(p,'desktop');
  const setup='<section class="cx-path"><h2>'+(p.kind?'Set up in GENOME Desktop':'Choose the share protocol')+'</h2><p>'+h(p.summary)+'</p><p>'+h(p.setup)+'</p>'+
  (path?'<div class="cx-actions"><a href="#download-'+p.id+'">Get desktop</a>'+desktopShortcuts(path,'Open setup')+'</div><small>Start your installed app and sign in first. Use only the port shown in your running GENOME app. The link opens the setup form without sending your address or credentials.</small><details><summary>Manual setup path</summary>'+button('cxCopy:'+p.id,'Copy setup path','secondary')+'<small>Open this path in GENOME Desktop. The link identifies the type of storage.</small><code class="cx-route">'+h(path)+'</code><span id="cxCopyStatus" role="status"></span></details>':'')+'</section>';
- return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>Browser · '+h(note)+' · No remote sign-in</p></div></div>'+
+ return button('cxBack','← All connections','cx-back')+'<div class="cx-head"><div>'+cxIcon(p.icon)+'<h1>'+h(p.name)+'</h1><p>Browser · '+h(['s3','azure'].includes(p.id)&&location.protocol==='https:'?'Signed listing or saved JSON':note)+' · No account sign-in</p></div></div>'+
  (live?setup+'<h2>Browser alternatives</h2>':'')+
  (power?'<p class="cx-status"><a href="#folders-top-0-2">Explore a simulated PowerScale investigation →</a> · Follow a design archive from storage growth to the files used by a test runner.</p>':'')+
  ((inventory||power||['nas','smb','nfs','sftp','mount','postgres','https'].includes(p.id)||s3||p.id==='azure'||p.id==='gcs')?exportPicker():'')+
- objectImport(cxListing(p))+
+ objectImport(cxListing(p),p.id)+
  '<div class="cx-paths"><section class="cx-path"><h2>'+note+'</h2><p>'+local+'</p><div class="cx-actions">'+controls()+'</div></section>'+
  (live?'':setup)+
  '<section class="cx-path"><h2>Import an inventory</h2><p>Use CSV or TSV with Path and Bytes. Include Bucket for multiple buckets. Compare up to 12 complete exports. Listings describe metadata, not file contents.</p><div class="cx-actions">'+button('files','Choose inventory files','secondary')+(!inventory?button('cxPick:inventory','Collector options','link'):'')+'</div></section>'+
@@ -11719,6 +11793,7 @@ function cxSteps(p){
 }
 
 function connectionPage(show,id,downloads=false){
+ stopListingReader();
  const home=one('cxHome'),page=one('cxPage');
  if(!home||!page)return;
  delete page.assessment;delete page.reportFiles;delete page.invScope;
@@ -11745,7 +11820,7 @@ function connectionPage(show,id,downloads=false){
 function cxBusy(){
  const page=one('cxPage');
  if(!page||page.hidden)return;
- for(const el of page.querySelectorAll('[data-own="files"],[data-own="folder"]'))el.disabled=!!session;
+ for(const el of page.querySelectorAll('[data-own="cxAzure"],[data-own="cxS3"],[data-own="files"],[data-own="folder"]'))el.disabled=!!session;
 }
 function cxLeave(){
  if(!location.hash.startsWith('#connections'))return;
@@ -11753,6 +11828,8 @@ function cxLeave(){
 }
 async function cxAction(what,key){
  if(!active()||one('cxPage')?.hidden)return;
+ if(what==='cxAzure')return openListingReader('azure');
+ if(what==='cxS3')return openListingReader('s3');
  if(what==='cxMapApply')return applyColumns();
  if(what.endsWith('ObjectList')||what==='cxObjectPaths'||what==='cxObjectRow')return objectAction(what,key);
  if(['cxLink','cxStopScan','cxDisconnect','cxRefresh','cxOpenSnapshot'].includes(what))return linkedAction(what);
@@ -33798,7 +33875,7 @@ function inventoryRecord(index){
   const record=(key?source[key]:source)[index-1];
   panel.innerHTML='<h3>'+h(current.file.path)+' · '+h(key)+'['+(index-1)+']</h3>'+
    (key==='Contents'&&source.Name?'<p>Bucket (Name) · <code>'+h(source.Name)+'</code></p>':'')+
-   (reading.scope?'<p>'+h(reading.provider)+'</p><p>'+'Source details supplied by the export'+'</p>':'<p>Original listing record, formatted for reading</p>')+'<pre>'+h(JSON.stringify(record,null,2))+'</pre>';
+   (reading.scope?'<p>'+h(reading.provider)+'</p><p>'+(reading.scope.saved?'Source details supplied by the export':'Names and sizes returned by the listing reader')+'</p>':'<p>Original listing record, formatted for reading</p>')+'<pre>'+h(JSON.stringify(record,null,2))+'</pre>';
  }else panel.innerHTML='<h3>Record '+(index+1)+' · '+h(current.file.path)+'</h3><p>Header is record 1. Values are shown as listed.</p><dl>'+
   Array.from({length:Math.max(head.length,row.length)},(_,i)=>'<dt>'+h(head[i]||'Column '+(i+1))+'</dt><dd>'+(i<row.length?'<code>'+h(row[i])+'</code>':'<em>Missing field</em>')+'</dd>').join('')+'</dl>';
  panel.focus();panel.scrollIntoView({block:'nearest'});
@@ -38072,7 +38149,7 @@ function productHelp(q){
  [/\b(google drive|gdrive|one\s*drive|share\s*point|microsoft 365|office 365|m365|o365|google workspace)\b/,'Cloud drives','Choose the drive provider. Sign in on its official consent page and check the account, site and folder. You may need administrator setup or consent.'],
  [/\b(azure blob|blob|azure storage container)\b/,'Azure Blob','Choose Azure Blob. Confirm the account, container and optional prefix.'],
  [/\b(gcs|gcp|google cloud)\b/,'Google Cloud Storage','Choose Google Cloud Storage bucket. Use a read-only HMAC key and the permitted bucket or prefix.'],
- [/\b(database|sql)\b/,'Database export','For PostgreSQL, choose a read-only PostgreSQL view in desktop Connections. For other engines, choose an authorized CSV export here or ask your service owner for a compatible HTTPS records endpoint. Never enter credentials on this website.'],
+ [/\b(database|sql)\b/,'Database export','For PostgreSQL, choose a read-only PostgreSQL view in desktop Connections. For other engines, choose an authorized CSV export here or ask your service owner for a compatible HTTPS records endpoint. Keep credentials out of Ask.'],
  [/\bazure\b/,'Azure storage','For a Blob container, select Azure Blob. For a file share, confirm SMB or NFS access with the owner. For database records, use an authorized export.'],
  [/\b(s3|amazon s3|aws|amazon|bucket|object storage|minio|objectscale|object scale|ecs|elastic cloud storage|ceph|ceph rgw|ceph object gateway|wasabi|cloudflare r2|scality|hitachi content platform)\b/,'S3-compatible storage','If your service exposes an S3-compatible API, choose S3-compatible storage. Confirm the endpoint and region, then select a bucket and an optional prefix. Use read-only access.'],
  [/\b(api|apis|https|endpoint|structured records?)\b/,'HTTPS records','Choose the HTTPS records connection. Confirm the endpoint, authorization and record selection.'],
@@ -38103,7 +38180,7 @@ function productHelp(q){
     cert:{'Dell PowerScale / OneFS':'Do not disable certificate checks. Check this device’s date and time, then ask the cluster administrator to renew the certificate and confirm its fingerprint or issuing authority.','':'Do not bypass certificate warnings. Check this device’s date and time, then ask the service owner to renew the certificate or provide the trusted issuing authority through your organisation’s approved process.'},
     general:{'':'Run Test access and note the exact error: a timeout points to the network, AccessDenied or 401/403 to permissions, and a certificate or host key warning to identity checks.'}
    },p=live?m[1]:'',tip=issue==='general'?F.general['']+(p&&F.network[p]?' '+F.network[p]:''):F[issue][p]||F[issue][''];
-   return {title:'Troubleshoot '+(p||'a connection'),text:'In the desktop app, open Connections and select the failing source. '+tip+' Then test access again. Never enter passwords, keys or tokens on this website.',refs:[],scope:[],help:'source',connector:cx?.id}
+   return {title:'Troubleshoot '+(p||'a connection'),text:'In the desktop app, open Connections and select the failing source. '+tip+' Then test access again. Keep passwords, keys and tokens out of Ask.',refs:[],scope:[],help:'source',connector:cx?.id}
   }
  }
  const install=/\b(install(?:ing|ation)?|download(?:ing)?|system requirements?|get genome|uninstall|update genome)\b/.test(s)&&(!m||/\bgenome\b/.test(s));
@@ -38114,7 +38191,8 @@ function productHelp(q){
  if(!install&&!(m&&/^(?:why|which|what|can|is|does) .*(?:connect|credential|permission|sign in|set up|access denied)/.test(s))&&!(m&&/^(?:what is|what’s|what's|do you support|does genome support|can genome access)\b/.test(s))&&!(setup&&(how||explicit||/^(which|what) (permissions?|credentials?|authentication)/.test(s)||s.split(' ').length<=4))&&!(how&&m&&/\b(use|start|access my|bring|choose|open my|search my|browse my)\b/.test(s))&&!/^(?:help(?: me)?|how (?:do i use|does) genome(?: work)?|what can genome do|how do i get started)[?.!]*$/.test(s))return null;
  const local=m&&m[1]==='Files and folders';
  const title=install?'Install GENOME':m?'Set up '+m[1]:'Get started with GENOME';
- const text=install?'Choose your platform on the download page. Desktop evaluation downloads are available for Apple Silicon, Windows x64 and ARM64, and Ubuntu 24.04 Desktop x64 and ARM64. Other systems can use the browser edition.':local||m?.[1]==='Database export'?m[2]:m&&m[1]==='Collector metadata ZIP'?'In the desktop app, open Connections. '+m[2]:m?'In the desktop app, open Connections. '+m[2]+' Test access before starting an assessment. Never enter credentials on this website.':'Open My workspace for local files. For connected sources, open Connections in the desktop app, choose a source and test access. This tour uses simulated records.';
+ const direct=cx?.id==='s3'?'To review names and sizes, open Connections → Amazon S3 → Open S3 reader. Use a temporary regional Amazon S3 ListObjectsV2 link for one complete page. For other S3-compatible stores, import a saved listing or use Desktop.':cx?.id==='azure'&&/\b(blobs?|container)\b/i.test(s)?'To review names and sizes, open Connections → Azure Blob Storage → Open Azure reader. Use a temporary list-only container SAS link.':'';
+ const text=install?'Choose your platform on the download page. Desktop evaluation downloads are available for Apple Silicon, Windows x64 and ARM64, and Ubuntu 24.04 Desktop x64 and ARM64. Other systems can use the browser edition.':direct?direct+' Keep access links out of Ask.':local||m?.[1]==='Database export'?m[2]:m&&m[1]==='Collector metadata ZIP'?'In the desktop app, open Connections. '+m[2]:m?'In the desktop app, open Connections. '+m[2]+' Test access before starting an assessment. Keep credentials out of Ask.':'Open My workspace for local files. For connected sources, open Connections in the desktop app, choose a source and test access. This tour uses simulated records.';
  return {title,text,refs:[],scope:[],connector:cx?.id,help:install?'install':local?'local':'source'}
 }
 function helpLinks(a){
@@ -41339,7 +41417,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'solutions-entry-138';
+  const expectedRelease = 'cloud-listing-review-139';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -42210,5 +42288,4 @@ if(offline){
  .then(()=>offline.check())
  .catch(()=>{ /* Online use remains available without persistent browser storage. */ });
 }
-
 </script></body></html>
