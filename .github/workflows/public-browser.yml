@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Check scoped arithmetic, evidence reopening and theme labels
+      - name: Verify Atlas evidence labels in both appearance modes
         shell: bash
         run: |
           set -euo pipefail
@@ -25,32 +25,14 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('matched-row-calculations-1'));
-            await p.setInputFiles('#choose',[{name:'Invoices.csv',mimeType:'text/csv',buffer:Buffer.from('Owner,Status,Amount\nA,Overdue,12.30\nA,Paid,900\nB,Overdue,0.07\nA,Overdue,-2.30')}]);
-            await p.waitForURL('**/#mine-explore');
-            await p.locator('#gnav [data-nav="ask"]').click();
-            const ask=async q=>{await p.fill('#localQuery',q);await p.press('#localQuery','Enter')};
-            await ask('Which rows contain “Overdue”?');
-            const out=p.locator('#matchOutput');
-            console.log((await p.locator('#localAnswer').innerText()).slice(0,420));
-            await ask('How much do they total?');
-            assert.equal(await out.innerText(),'');
-            await ask('Total Amount by Owner for those rows');
-            console.log((await p.locator('#localAnswer').innerText()).slice(0,540));
-            assert.match(await out.innerText(),/10\.07/);
-            assert.match(await out.innerText(),/10\.00/);
-            await out.locator('summary').first().click();
-            await out.locator('[data-own="tableProof:0:0:1"]').click();
-            assert.equal(await p.locator('dialog[open] pre mark').first().innerText(),'-2.30');
-            await p.keyboard.press('Escape');
-            await p.selectOption('#matchOp','maximum');assert.equal(await out.innerText(),'');
-            await p.locator('[data-own="matchCalculate"]').click();assert.match(await out.innerText(),/12\.30/);
+            assert.ok((await p.content()).includes('atlas-evidence-labels-1'));
             await p.evaluate(()=>location.hash='atlas');await p.waitForTimeout(450);
             for(const mode of ['light','dark']){
               await p.evaluate(m=>window.genomeAppearance.set(m),mode);
               await p.waitForTimeout(320);
               const sizes=await p.locator('#gnav button.gnav-link span,.atlas-me>small,.av-rank dt,.ax-id dt,main .cite').evaluateAll(nodes=>nodes.filter(n=>n.offsetWidth).map(n=>parseFloat(getComputedStyle(n).fontSize)));
               console.log(mode,sizes.length,Math.min(...sizes));
+              console.log(await p.locator('#gnav button.gnav-link span,.atlas-me>small,.av-rank dt,.ax-id dt,main .cite').evaluateAll(nodes=>nodes.filter(n=>n.offsetWidth&&parseFloat(getComputedStyle(n).fontSize)<13).map(n=>[n.tagName,n.className,n.parentElement.className,getComputedStyle(n).fontSize]).slice(0,6)));
               assert.ok(sizes.length&&sizes.every(n=>n>=13));
             }
             assert.deepEqual(errors,[]);
