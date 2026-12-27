@@ -37,27 +37,13 @@ jobs:
             
             
             
-            async function selectFiles(files,chosen){
-             await p.goto(base+'#mine');await snap();await p.setInputFiles('#choose',Object.entries(files).map(([name,v])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(v)})));await p.waitForTimeout(1050);await p.goto(base+'#mine-explore');await snap();
-             for(const name of chosen)await p.locator('[data-own^="dxPick:"]:visible').filter({hasText:name}).first().click();
-             if(!await p.locator('#dxSelection .dx-study:visible').count())await p.click('[data-own=dxStudy]');await snap();
-            }
-            
-            const files={'Baseline.txt':'Approved revision for the annual energy budget.'.padEnd(55,' '),'Checklist.txt':'Read Baseline.txt for the energy totals.'.padEnd(50,' '),'BudgetNotes.txt':'Use Baseline.txt before signing the energy report.'.padEnd(62,' ')};
-            await selectFiles(files,Object.keys(files));await p.click('#preflight > summary');await p.click('[data-own="destTarget:linux"]');await p.fill('#waveForm input','0.000000070');await p.click('#waveForm button');
-            
-            const form=p.locator('#forecastForm'),result=p.locator('#forecastResult');
-            const fill=(name,value)=>form.locator('[name="'+name+'"]').fill(value);
-            await fill('rate','50');await fill('minutes','5');await form.locator('summary').click();
-            await fill('firstDay','2024-02-28');await fill('finishDay','2024-03-04');
-            await form.locator('select').selectOption('weekday');await fill('blockedDates','2024-02-29');await fill('reserveDays','1');
-            await form.locator('[type=submit]').click();await snap();
-            assert.match(await result.innerText(),/1 day short/);assert.match(await result.innerText(),/1 file · (50|62) logical bytes/);
-            await result.locator('.wt-dates').scrollIntoViewIfNeeded();await photo('deadline');
-            await result.locator('.wt-dates .wt-bad button').first().click();
-            assert.match(await p.locator('#forecastFiles').innerText(),/Window 3 · 2024-03-04/);
-            await fill('finishDay','2024-03-06');assert.equal(await result.innerText(),'');
-            await form.locator('[type=submit]').click();assert.match(await result.innerText(),/Latest start · 2024-03-01/);
-            assert.match(await result.innerText(),/1 day to spare/);assert.deepEqual(errors,[]);
+            await p.goto(base+'#mine');await snap();
+            const topic='Supplier license termination';
+            await p.setInputFiles('#choose',[{name:'Agreement.txt',mimeType:'text/plain',buffer:Buffer.from(topic+' requires approval.\n'+(topic+' index.\n').repeat(17)+topic+' is waived for renewals.')}]);
+            await p.waitForTimeout(1100);await p.goto(base+'#mine-ask');await snap();
+            await p.fill('#localQuery','What does “Supplier license termination” require?');await p.click('[data-own="askLocal:manual"]');await snap();
+            const active=p.locator('.pn-item[aria-current="true"]').first();
+            await p.click('[data-own="occurrencePage:0:exception"]');assert.match(await active.innerText(),/19\//);await photo('answer');
+            await p.click('[data-own="occurrencePage:0:rule"]');assert.match(await active.innerText(),/1\//);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
