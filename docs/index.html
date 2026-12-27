@@ -35722,6 +35722,24 @@ function rankHistoricalSearch(question,available){
  return {hits:uniquePrefix('weighted',3),simpleHits:uniquePrefix('overlap',3)};
 }
 
+function repeatedArticleMisses(rows){
+ const groups=new Map();
+ for(const [index,row] of rows.entries()){
+  if(!row.expectedRef||!row.expected)continue;
+  const {id,start,end}=row.expectedRef;
+  const key=JSON.stringify([row.expected,id,start,end]);
+  if(!groups.has(key))groups.set(key,{article:row.expected,version:row.version,total:0,indices:[],noWords:0,baselineMisses:0});
+  const g=groups.get(key);
+  g.total++;
+  if(row.baseRank==null)g.baselineMisses++;
+  if(row.rank==null){
+   g.indices.push(index);
+   if(row.gap==='words')g.noWords++;
+  }
+ }
+ return [...groups.values()].filter(g=>g.indices.length>=2)
+  .sort((a,b)=>b.indices.length-a.indices.length||b.noWords-a.noWords||a.article.localeCompare(b.article)||a.version-b.version);
+}
 function replaySearch(trial){
  const rows=trial.cases.map(({question,at,expected,ref})=>{
   const available=trial.docs.filter(d=>d.start<at&&at<d.end);
@@ -35733,7 +35751,7 @@ function replaySearch(trial){
   const matches=d=>terms.filter(w=>d.freq.has(w));
   const shared=matches(reference);
   const gap=correct?null:!shared.length?'words':!pick?'tie':options.includes(expected)?'order':'outside';
-  return {question,expected,pick,base,correct,options,
+  return {question,expected,pick,base,correct,options,version:reference.start,
    baseRank:simpleHits.findIndex(d=>d.id===expected)+1||null,
    baseOptions:simpleHits.map(d=>d.id),baseRefs:simpleHits.map(d=>d.ref),rank:options.indexOf(expected)+1||null,
    available:available.length,at,shared,gap,topWords:pick?matches(hits[0]):[],
@@ -35742,7 +35760,7 @@ function replaySearch(trial){
    baseRef:simple?.ref,refs:hits.map(d=>d.ref)};
  });
  const count=fn=>rows.filter(fn).length;
- return {rows,total:rows.length,correct:count(r=>r.correct),baseCorrect:count(r=>r.base===r.expected),
+ return {rows,repeated:repeatedArticleMisses(rows),total:rows.length,correct:count(r=>r.correct),baseCorrect:count(r=>r.base===r.expected),
   top3:count(r=>r.rank),baseTop3:count(r=>r.baseRank),abstained:count(r=>!r.pick),baseAbstained:count(r=>!r.base),
   fixed:count(r=>r.fixed),harmed:count(r=>r.harmed)};
 }
@@ -37924,18 +37942,6 @@ document.addEventListener('change',event=>{
  }
 });
 
-function searchBlindSpots(rows){
- const groups=new Map();
- for(const r of rows){
-  if(!r.expected||!r.expectedRef)continue;
-  const id=r.expected;
-  if(!groups.has(id))groups.set(id,{id,count:0,miss:0,noWords:0,baseMiss:0});
-  const group=groups.get(id);group.count++;
-  if(!r.baseRank)group.baseMiss++;
-  if(!r.rank){group.miss++;if(r.gap==='words')group.noWords++}
- }
- return [...groups.values()].filter(g=>g.miss>=2).sort((a,b)=>b.miss-a.miss||a.id.localeCompare(b.id)).slice(0,6);
-}
 function searchFindings(rows){
  const buckets=[
   ['words','No words in common','Check terminology and abbreviations. Compare synonyms with semantic search on new questions.'],
@@ -37948,7 +37954,7 @@ function searchFindings(rows){
   buckets.sort((a,b)=>b.count-a.count).map(b=>'<p><strong>'+b.title+' · '+b.count+'</strong><br>'+b.next+'</p>').join('')+
   '<p>Look under Misses for the individual questions and matched words.</p></details>';
 }
-function searchScore(report,filter,page,esc){const r=report||{},rows=Array.isArray(r.rows)?r.rows:[],t=Number(r.total)||0,n=k=>Number(r[k])||0,p=k=>t?Math.round(n(k)/t*1000)/10+"%":"—",e=v=>esc(String(v==null?"—":v)),groups=searchBlindSpots(rows),L={all:"All",miss:"Misses",fixed:"Gained",harmed:"Lost",...Object.fromEntries(groups.map((g,i)=>['blind'+i,'Missed '+e(g.id)+' · '+g.miss+'/'+g.count]))},f=L[filter]?filter:"all",list=rows.map((row,i)=>({row:row||{},i})).filter(x=>f==="all"||(f.startsWith("blind")?x.row.expected===groups[Number(f.slice(5))].id&&!x.row.rank:f==="miss"?!x.row.correct:!!x.row[f])),pages=Math.max(1,Math.ceil(list.length/4)),pg=Math.min(Math.max(0,Math.floor(Number(page))||0),pages-1),
+function searchScore(report,filter,page,esc){const r=report||{},rows=Array.isArray(r.rows)?r.rows:[],t=Number(r.total)||0,n=k=>Number(r[k])||0,p=k=>t?Math.round(n(k)/t*1000)/10+"%":"—",e=v=>esc(String(v==null?"—":v)),groups=(r.repeated||[]).slice(0,6),L={all:"All",miss:"Misses",fixed:"Gained",harmed:"Lost",...Object.fromEntries(groups.map((g,i)=>['blind'+i,e(g.article)+' · '+new Date(g.version).toISOString().replace('T',' ').replace('.000Z',' UTC')+' · '+g.indices.length+'/'+g.total+' missed']))},f=L[filter]?filter:"all",list=rows.map((row,i)=>({row:row||{},i})).filter(x=>f==="all"||(f.startsWith("blind")?groups[Number(f.slice(5))].indices.includes(x.i):f==="miss"?!x.row.correct:!!x.row[f])),pages=Math.max(1,Math.ceil(list.length/4)),pg=Math.min(Math.max(0,Math.floor(Number(page))||0),pages-1),
  keep=n("correct")<=n("baseCorrect")||n("harmed")>=n("fixed"),b=(a,l,c,d)=>`<button type="button" class="sr161-btn ${c||""}" data-own="${a}"${d?" disabled":""}>${l}</button>`,
  kind=x=>x.correct?["ok","Correct top hit"]:x.expected==null?["muted","No reference label"]:x.pick==null?["muted","No clear hit"]:x.rank!=null?["near","Reference ranked "+e(x.rank)]:["err","Reference outside returned results"];
  const cell=k=>`<td><strong>${p(k)}</strong><small>${n(k)} of ${t}</small></td>`;
@@ -37959,7 +37965,7 @@ function searchScore(report,filter,page,esc){const r=report||{},rows=Array.isArr
  const comparison=`<table class="sr161-compare" aria-label="Verified article retrieval across ${t} questions"><thead><tr><th scope="col">Result</th><th scope="col">Weighted</th><th scope="col">Word overlap</th><th scope="col" aria-label="Weighted minus overlap, percentage points">Δ pp</th></tr></thead>
  <tbody>${compare("First hit","correct","baseCorrect")}${compare("Top 3","top3","baseTop3")}${compare("No clear hit","abstained","baseAbstained")}</tbody></table>
  <p class="sr161-note">First matches · <strong>${n("fixed")} gained</strong> · <strong>${n("harmed")} lost</strong></p>`;
- const items=list.slice(pg*4,pg*4+4).map(({row:x,i})=>{const k=kind(x),o=(Array.isArray(x.options)?x.options:[]).slice(0,3);return `<li class="sr161-row sr161-${k[0]}"><div class="sr161-head">${b("srQuestion:"+i,e(x.question),"sr161-q")}<span class="sr161-tag">${k[1]}${x.fixed?" · Gained":""}${x.harmed?" · Lost":""}</span></div><dl><div><dt>Verified article</dt><dd>${x.expected==null?"—":b("srExpected:"+i,e(x.expected))}</dd></div>
+ const items=list.slice(pg*4,pg*4+4).map(({row:x,i})=>{const k=kind(x),o=(Array.isArray(x.options)?x.options:[]).slice(0,3);return `<li class="sr161-row sr161-${k[0]}"><div class="sr161-head">${b("srQuestion:"+i,e(x.question),"sr161-q")}<span class="sr161-tag">${k[1]}${x.fixed?" · Gained":""}${x.harmed?" · Lost":""}</span></div><dl><div><dt>Verified article</dt><dd>${x.expected==null?"—":b("srExpected:"+i,e(x.expected))+" · available "+new Date(x.version).toISOString().replace("T"," ").replace(".000Z"," UTC")}</dd></div>
 <div><dt>Weighted top 3</dt><dd>${o.length?o.map((a,j)=>b("srArticle:"+i+":"+j,(j+1)+". "+e(a),x.rank===j+1?"sr161-hit":"")).join(""):"None"}</dd></div>
 <div><dt>Word overlap</dt><dd>${x.baseOptions.length?x.baseOptions.map((a,j)=>b("srBase:"+i+":"+j,(j+1)+". "+e(a),x.baseRank===j+1?"sr161-hit":"")).join(""):"None"}</dd></div></dl>
 <details><summary>Compare the words matched</summary>
@@ -37967,8 +37973,8 @@ function searchScore(report,filter,page,esc){const r=report||{},rows=Array.isArr
 <p>Verified article · ${e(x.shared.join(", ")||"No words in common")}</p>
 <p>First weighted result · ${e(x.topWords.join(", ")||"No clear hit")}</p></details></li>`}).join("");
  return `<section class="sr161-wrap" aria-label="Search replay comparison"><div><h2 class="sr161-h">Which search found the verified article?</h2><p class="sr161-decision sr161-${keep?"keep":"switch"}"><strong>Decision:</strong> ${n("correct")===0&&n("baseCorrect")===0?"Neither search found a verified article first. Check the archive and wording with a subject expert.":keep?"Weighted search did not improve first matches. Keep the simpler approach as your benchmark.":"Weighted search found more verified articles first in this sample. Check lost matches and test fresh questions before changing search."}</p></div>${comparison}${searchFindings(rows)}
-${groups.length?'<p>Repeated misses in the top three · choose a verified article below to review its missed questions. All were available at the time.</p>':''}
-${f.startsWith("blind")?groups.slice(Number(f.slice(5)),Number(f.slice(5))+1).map(g=>'<p>Of '+g.count+' questions for this article, weighted search missed '+g.miss+' and word overlap missed '+g.baseMiss+'. '+g.noWords+' weighted misses shared no search terms with the article.</p>').join(''):''}
+${groups.length?'<p>Repeated misses in the top three · choose an article version to review missed questions. Dates show when each version became available.</p>':''}
+${f.startsWith("blind")?groups.slice(Number(f.slice(5)),Number(f.slice(5))+1).map(g=>'<p>Of '+g.total+' questions for this version, weighted search missed '+g.indices.length+' and word overlap missed '+g.baselineMisses+'. '+g.noWords+' weighted misses shared no search terms with the article.</p>').join(''):''}
 <div role="group" class="sr161-bar" aria-label="Filter">${Object.keys(L).map(x=>`<button type="button" class="sr161-btn${x===f?" sr161-on":""}" aria-pressed="${x===f}" data-own="srFilter:${x}">${L[x]}</button>`).join("")}</div>${items?`<ol class="sr161-rows">${items}</ol>`:`<p class="sr161-note">No questions match this filter.</p>`}
 <div role="group" class="sr161-bar sr161-pager" aria-label="Pages">${b("srPage:"+(pg-1),"Previous","",pg<1)}<span>Page ${pg+1} of ${pages} · ${list.length} questions</span>${b("srPage:"+(pg+1),"Next","",pg>=pages-1)}</div></section>`}
 function searchOffer(trial){
@@ -50819,7 +50825,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'queue-scope-202';
+  const expectedRelease = 'article-versions-203';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

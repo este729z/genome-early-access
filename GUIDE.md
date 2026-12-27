@@ -302,7 +302,7 @@ The comparison requires at least three one-to-one matches with varying document 
 
 ### GENOME AI Replay for knowledge search
 
-When weighted search misses the same verified article in the top three at least twice, select its **Missed** filter. Compare the questions, missing shared terms and word-overlap results. Replay requires a version of every verified article available at question time.
+When weighted search misses the same verified article version in the top three at least twice, select its dated filter. GENOME counts each version separately and shows up to six recurring misses. Open the verified article to check the original record available at question time. Compare the questions, missing shared terms and word-overlap results. Replay requires a version of every verified article available at question time.
 
 In [AI Replay](https://este729z.github.io/genome-early-access/#mine-pilot), open **Prepare my own data**. Select one complete, authorized question log and its article archive in Explorer and choose **Explore AI uses**. Choose **Review test** for **find the right article** and verify the history before running the test. If multiple archives or logs match, select only the intended pair. Other files stay outside this test.
 

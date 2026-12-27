@@ -176,7 +176,7 @@ Ask **What AI solutions could we build with our data?** to find opportunities wi
 
 **Find the requirement behind an index entry.** Ask `What does “Supplier license termination” require?` with a phrase from your files. Ask can highlight a later passage with relevant wording and keep earlier matches available for review.
 
-**Where does a proposed automation fail?** In AI Replay, investigate repeated search misses, incorrect handoffs, low and high forecasts, and tickets where a simpler rule did better. Select a verified queue to compare the rule and classifier on its tickets. Open the underlying records before choosing a pilot.
+**Where does a proposed automation fail?** In AI Replay, investigate repeated search misses by article version, incorrect handoffs, low and high forecasts, and tickets where a simpler rule did better. Select a verified queue to compare the rule and classifier on its tickets. Open the underlying records before choosing a pilot.
 
 **Where does work come back to the same team?** In Explorer, select a team event log and open AI Studio. **Review handoffs** surfaces recurring returns, shows how long they took and links each step to the original row. A return can be a required review.
 
