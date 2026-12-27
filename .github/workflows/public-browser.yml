@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Review limited coverage beyond row 500 on desktop and mobile
+      - name: Recover a filtered preview without reading other files or expanding Ask
         shell: bash
         run: |
           set -euo pipefail
@@ -25,38 +25,40 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('function mountLimitedCoverage('));
-            const files=Array.from({length:506},(_,i)=>({name:'file-'+String(i).padStart(4,'0')+'.bin',mimeType:'application/octet-stream',buffer:Buffer.from([i>>8,i%256,0,9,1])}));
-            files.push({name:'full.txt',mimeType:'text/plain',buffer:Buffer.from('renewal reminder')});
-            await p.setInputFiles('#choose',files);
+            assert.ok((await p.content()).includes('function visibleRetryFiles('));
+            await p.evaluate(()=>{
+              const read=File.prototype.arrayBuffer;
+              window.attempts=[];window.onlineAgain=false;
+              File.prototype.arrayBuffer=function(){
+                window.attempts.push(this.name);
+                if(!window.onlineAgain&&this.name.startsWith('Team'))return Promise.reject(new DOMException('Unavailable','NotReadableError'));
+                return read.call(this);
+              };
+            });
+            const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
+            await p.setInputFiles('#choose',[file('Team-A.txt','renewal check'),file('Team-B.txt','another renewal here'),file('Outside.txt','unrelated renewal')]);
             await p.locator('#gnav [data-nav="explore"]').click();
-            const box=p.locator('#dxCoverage details.cv-files');
-            await box.locator('summary').waitFor({timeout:55000});
-            await box.locator('summary').click();
-            await box.locator('.cv-open').first().waitFor();
-            assert.equal(await box.locator('.cv-open').count(),20);
-            assert.match(await box.innerText(),/506/);
-            await box.locator('[data-cv-step="1"]').click();
-            assert.match(await box.locator('.cv-count').innerText(),/21–40/);
-            await box.locator('select').selectOption('name');
-            await box.locator('input').fill('FILE-0505');
-            assert.equal(await box.locator('.cv-open').count(),1);
-            await box.locator('.cv-open').click();
-            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/file-0505.bin/);
-            await p.keyboard.press('Escape');
-            await p.evaluate(()=>location.hash='#mine-ask');
-            await p.setViewportSize({width:390,height:840});
+            await p.locator('#browse .dx-list').waitFor();
+            await p.locator('#find').fill('Team');
+            await p.locator('#dxAsk[data-own="investigateList:ask"]').click();
             const field=p.locator('#localQuery');
-            await field.fill('Which files mention “renewal”?');
+            const question='Which files mention “renewal”?';
+            await field.fill(question);await field.press('Enter');
+            const box=p.locator('#localAnswer details.cv-files');
+            await box.locator('summary').click();
+            await box.locator('input').fill('Team-A');
+            assert.equal(await box.locator('.cv-open').count(),1);
+            await p.evaluate(()=>{window.attempts=[];window.onlineAgain=true});
+            await box.locator('[data-cv-retry]').click();
+            await p.waitForFunction(()=>document.querySelector('#work').textContent.includes('Text preview ready'));
+            assert.deepEqual(await p.evaluate(()=>window.attempts),['Team-A.txt']);
+            assert.equal(await field.inputValue(),question);
+            assert.match(await p.locator('#dxAskLabel').innerText(),/2 chosen files/);
             await field.press('Enter');
-            const ask=p.locator('#localAnswer details.cv-files');
-            await ask.locator('summary').click();
-            await ask.locator('input').fill('full.txt');
-            assert.equal(await ask.locator('.cv-open').count(),0);
-            await ask.locator('input').fill('0504');
-            await ask.locator('.cv-open').click();
-            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/file-0504.bin/);
+            await p.locator('#localAnswer [data-own="answer:0:0"]').click();
+            assert.match(await p.locator('#detail[open] #proof-title').innerText(),/Team-A.txt/);
+            assert.equal(await p.locator('#localAnswer [data-own="answer:1:0"]').count(),0);
             assert.deepEqual(errors,[]);
-            console.log('Verified bounded lists, filtering and exact file reopening beyond the former limit.');
+            console.log('Verified interrupted read, one-file retry and retained two-file Ask scope.');
           } finally { await browser.close(); }
           JS
