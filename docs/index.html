@@ -2674,6 +2674,75 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
 .gn-tri{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}.gn-tri-item{--gn-tri-c:var(--muted);background:var(--surface);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-left:4px solid var(--gn-tri-c);border-radius:8px}.gn-tri-high{--gn-tri-c:color-mix(in srgb,#d4351c 78%,var(--ink))}.gn-tri-medium{--gn-tri-c:color-mix(in srgb,#b86b00 78%,var(--ink))}.gn-tri-low{--gn-tri-c:var(--muted)}.gn-tri-good{--gn-tri-c:color-mix(in srgb,#17804a 78%,var(--ink))}.gn-tri-row{display:grid;grid-template-columns:10rem 1fr auto;gap:.5rem 1rem;align-items:center;padding:.875rem 1rem}.gn-tri-metric{margin:0;display:grid;gap:.125rem}.gn-tri-metric strong{font-size:1.375rem;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.gn-tri-metric span,.gn-tri-urg span{color:var(--muted);font-size:.8125rem;font-weight:400;line-height:1.35}.gn-tri-main{min-width:0}.gn-tri-main h3{margin:0;font-size:1rem;line-height:1.35;font-weight:600}.gn-tri-urg{margin:.25rem 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;font-size:.8125rem;font-weight:600;color:var(--ink)}.gn-tri-dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--gn-tri-c);flex:none}.gn-tri-cta{justify-self:end}.gn-tri details.gn-tri-more{background:transparent;color:inherit;border:0;border-radius:0;margin:0;padding:0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}.gn-tri-more summary{cursor:pointer;padding:.625rem 1rem .625rem 10rem;min-height:2.75rem;box-sizing:border-box;font-size:.8125rem;color:var(--muted)}.gn-tri-more summary:hover{color:var(--ink)}.gn-tri-more summary:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:4px}.gn-tri-more dl{display:grid;grid-template-columns:6rem 1fr;gap:.375rem 1rem;margin:0;padding:0 1rem .5rem 12rem}.gn-tri-more dt{color:var(--muted);font-size:.8125rem;padding-top:.125rem}.gn-tri-more dd{margin:0;max-width:65ch;line-height:1.5}.gn-tri-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.25rem 1rem .875rem 12rem}@media (max-width:640px){.gn-tri-row{grid-template-columns:1fr;gap:.5rem}.gn-tri-cta{justify-self:stretch}.gn-tri-cta>*{width:100%}.gn-tri-more summary,.gn-tri-more dl,.gn-tri-foot{padding-left:1rem}.gn-tri-more dl{grid-template-columns:1fr;gap:.125rem}.gn-tri-more dd{margin-bottom:.5rem}}@media (forced-colors:active){.gn-tri-item{border-left-color:CanvasText}.gn-tri-dot{background:CanvasText}}
 .ga .ga-gap{margin-top:8px;padding:8px 10px;border:1px solid rgba(143,179,255,.25);border-left:3px solid var(--a);border-radius:6px;background:rgba(10,20,45,.6);color:var(--fg);font-size:12px}.ga .ga-gap-q{color:var(--m);font-size:12px;margin-bottom:4px}.ga .ga-gap-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.ga .ga-gap-top{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 100%;flex-wrap:wrap}.ga .ga-gap-top b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(100%,240px)}.ga .ga-gap-k,.ga .ga-gap-sum{color:var(--m)}.ga .ga-gap-sz{font-variant-numeric:tabular-nums;font-weight:600}.ga .ga-gap-tag{padding:1px 6px;border-radius:9px;font-size:12px;border:1px solid var(--m);color:var(--m)}.ga .ga-gap-partial{border-style:dashed}.ga .ga-gap-name{border-style:dotted}.ga .ga-gap-btn{margin-left:auto;padding:4px 10px;border:1px solid var(--a);border-radius:5px;background:transparent;color:var(--a);font:inherit;cursor:pointer}.ga .ga-gap-btn:hover{background:var(--a);color:#0a142d}.ga .ga-gap-btn:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 
+.ga-rank{container-type:inline-size;padding:16px;color:#e6edf7;font-variant-numeric:tabular-nums}
+.ga-rank .ga-rk-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:.75rem;margin-bottom:.75rem}
+.ga-rank h3{margin:0;font-size:1.05rem;font-weight:650;letter-spacing:-.01em}
+.ga-rank .ga-rk-top p,.ga-rank .ga-rk-empty{margin:.2rem 0 0;font-size:.8rem;color:#9fb0cc}
+.ga-rank .ga-rank-tabs button[aria-pressed=true]{background:#6ce7ce;color:#071426}
+.ga-rank .ga-list{display:block}
+.ga-rank .ga-rk-h,.ga .ga-rank .ga-source{display:grid;grid-template-columns:2rem minmax(9rem,2fr) 82px repeat(4,minmax(5rem,1fr));gap:.75rem;align-items:center;padding:.6rem .75rem}
+.ga-rank .ga-rk-h{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#9fb0cc;border-bottom:1px solid rgba(159,176,204,.25)}
+.ga-rank .ga-rk-h span:nth-child(n+4),.ga-rank .ga-rk-c{text-align:right}
+.ga .ga-rank .ga-source{width:100%;margin:0;background:none;border:0;border-bottom:1px solid rgba(159,176,204,.14);border-radius:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ga .ga-rank .ga-source>*{display:block;min-width:0}
+.ga .ga-rank .ga-source:hover{background:rgba(108,231,206,.06)}
+.ga .ga-rank .ga-source:focus-visible{outline:2px solid #6ce7ce;outline-offset:-2px}
+.ga-rank .ga-rk-n{color:#9fb0cc;font-size:.85rem}
+.ga-rank .ga-rk-s{font-weight:600;overflow-wrap:anywhere;white-space:normal}
+.ga-rank .ga-rk-s small{display:block;font-weight:400;font-size:.78rem;color:#9fb0cc}
+.ga .ga-rank .ga-source svg{width:82px;height:30px}
+.ga-rank b.ga-rk-c{font-weight:600}
+.ga-rank .ga-util em{display:block;height:4px;margin-top:.3rem;background:rgba(159,176,204,.2);border-radius:2px;overflow:hidden}
+.ga-rank .ga-util i{display:block;height:100%}
+.ga-rank .ga-rk-warn{color:#ffbd71}
+.ga-rank .ga-rk-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@container (max-width:765px){.ga-rank .ga-rk-h{display:none}
+.ga .ga-rank .ga-source{grid-template-columns:1.75rem 1fr 1fr;gap:.5rem .75rem;padding:.85rem .5rem}
+.ga-rank .ga-rk-n{grid-row:1/span 4;align-self:start}
+.ga-rank .ga-rk-s,.ga .ga-rank .ga-source svg{grid-column:2/-1}
+.ga .ga-rank .ga-source svg{width:100%;max-width:160px}
+.ga-rank .ga-rk-c{text-align:left}
+.ga-rank .ga-rk-c .ga-rk-l{position:static;width:auto;height:auto;clip:auto;display:block;font-size:.7rem;font-weight:400;color:#9fb0cc;text-transform:uppercase;letter-spacing:.05em}
+}
+.ga .ga-scenario [data-reserve]{color:#e8eef9;font-size:13px;border:1px solid #2c3d5e;border-radius:8px;background:#0f1a2e}
+.ga .ga-scenario [data-reserve] .gcapreserve-s{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 12px;cursor:pointer;list-style-position:inside}
+.ga .ga-scenario [data-reserve] .gcapreserve-s:focus-visible{outline:2px solid #6cc4ff;outline-offset:-2px}
+.ga .ga-scenario [data-reserve] .gcapreserve-st{font-weight:600}
+.ga .ga-scenario [data-reserve] .gcapreserve-s b{color:#f7c15c;font-variant-numeric:tabular-nums}
+.ga .ga-scenario [data-reserve] .gcapreserve-s small{color:#b4c2da}
+.ga .ga-scenario [data-reserve] .gcapreserve{padding:0 12px 12px;display:grid;gap:10px}
+.ga .ga-scenario [data-reserve] .gcapreserve-b{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-size:14px;line-height:1;padding:6px 10px;min-height:34px;display:inline-flex;align-items:center;border:1px solid #4a6190;border-radius:6px;color:#e8eef9;background:#16233d}
+.ga .ga-scenario [data-reserve] .gcapreserve-b:hover{border-color:#6cc4ff}
+.ga .ga-scenario [data-reserve] .gcapreserve-b:focus-visible{outline:2px solid #6cc4ff;outline-offset:2px}
+.ga .ga-scenario [data-reserve] .gcapreserve-b[aria-pressed=true]{background:#6cc4ff;border-color:#6cc4ff;color:#081222;font-weight:700}
+.ga .ga-scenario [data-reserve] .gcapreserve-t{display:flex;gap:6px;flex-wrap:wrap}
+.ga .ga-scenario [data-reserve] .gcapreserve-bar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#0a1322}
+.ga .ga-scenario [data-reserve] .gcapreserve-bar span{min-width:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#081222}
+.ga .ga-scenario [data-reserve] .gcapreserve-ok{margin:0;padding:8px 10px;border-radius:6px;background:#10301f;border:1px solid #3e9a6a;color:#c9f5dc}
+.ga .ga-scenario [data-reserve] .gcapreserve-l{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ga .ga-scenario [data-reserve] .gcapreserve-l li{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:5px 0;border-top:1px solid #1f2d48}
+.ga .ga-scenario [data-reserve] .gcapreserve-l i{width:10px;height:10px;border-radius:2px;border:1px solid #4a6190}
+.ga .ga-scenario [data-reserve] .gcapreserve-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ga .ga-scenario [data-reserve] .gcapreserve-c{color:#b4c2da;font-variant-numeric:tabular-nums}
+.ga .ga-scenario [data-reserve] .gcapreserve-x{font-variant-numeric:tabular-nums;text-align:right;min-width:64px}
+.ga .ga-scenario [data-reserve] .gcapreserve-z .gcapreserve-x,.ga .ga-scenario [data-reserve] .gcapreserve-z .gcapreserve-n{color:#b4c2da;font-weight:400}
+@container (max-width:625px){.ga .ga-scenario [data-reserve] .gcapreserve-l li{grid-template-columns:10px minmax(0,1fr) auto;row-gap:2px}
+.ga .ga-scenario [data-reserve] .gcapreserve-c{grid-column:2}
+.ga .ga-scenario [data-reserve] .gcapreserve-x{grid-column:3;grid-row:1}
+.ga .ga-scenario [data-reserve] .gcapreserve-g{grid-column:3;grid-row:2}
+}
+.ga .ga-scenario details[data-reserve]{container-type:inline-size;margin-block:10px}
+.ga [data-reserve] .gcapreserve-s::before{content:'+';color:#6cc4ff}
+.ga [data-reserve][open] .gcapreserve-s::before{content:'−'}
+.ga .ga-rank .ga-rk-h{position:sticky;top:0;background:#102735;z-index:1}
+.ga .ga-rank .ga-rk-top{padding:0;background:transparent;position:static;height:auto}
+.ga .ga-rank .ga-rk-top h3{color:inherit}
+.ga .ga-scenario [data-reserve] .gcapreserve-n{white-space:normal;overflow-wrap:anywhere}
+.ga .ga-rank .ga-list{max-height:385px}
+.ga .ga-scenario [data-reserve] .gcapreserve{background:#0f1a2e;color:#eef6ff;border-radius:8px;padding:8px 14px 14px}
+.ga .ga-scenario [data-reserve] .gcapreserve-caption,.ga .ga-scenario [data-reserve] .gcapreserve small{color:#c1cee4;font-size:13px}
+.ga .ga-scenario [data-reserve] .gcapreserve-x{color:#fff}
+
 .pilot{color:var(--ink);background:var(--surface);padding:18px;min-width:0;border:1px solid var(--line);border-radius:10px}
 .pilot>details{border:0;border-top:1px solid var(--line);padding:12px 0;background:transparent}
 .pilot summary{cursor:pointer;font-weight:650;color:var(--ink);padding:5px 0}
@@ -35898,9 +35967,46 @@ function contrastView(result,dates){
  '<div class="ga-testrow"><span>Source</span><span>Since '+esc(dates[0])+'</span><span>Since '+esc(dates[1])+'</span><span>Reaches limit</span></div>'+
  result.rows.map(line).join('')+'<div class="ga-testrow"><strong>Above limits</strong><span>'+result.gaps[0]+' TB</span><span>'+result.gaps[1]+' TB</span><span>At horizon</span></div></div>';
 }
-function capacityChart(result,period,months,dates,department='',contrast=null){
+// Capacity is provisioned separately. Round each allocation up to the next tenth of a TB.
+function reservePlan(scenario,months,target){
+ if(!scenario||![100,90,80,70].includes(target)||![1,3,6,12].includes(months))return null;
+ let tenths=0;
+ const rows=[];
+ for(const {id,name,cap,predicted} of scenario.rows){
+  const demand=predicted*1000,existing=cap*10*target;
+  if(!Number.isSafeInteger(demand)||!Number.isSafeInteger(existing)||demand<0||existing<=0)return null;
+  const need=Math.max(0,Math.ceil((demand-existing)/target));
+  tenths+=need;
+  if(!Number.isSafeInteger(tenths))return null;
+  rows.push({id,name,cap,predicted,extra:need/10});
+ }
+ rows.sort((x,y)=>y.extra-x.extra||x.id-y.id);
+ return {rows,months,target,total:tenths/10};
+}
+
+function reserveView(plan,esc){var f=function(n){return n.toFixed(1)},g=function(n){return(Math.round(n*10)/10).toString()},r=plan.rows||[],t=plan.total,T=+plan.target,c=['#6cc4ff','#f7c15c','#7fe3b8','#ee9df7','#ff9a85','#b9a6ff'],k=0,col=r.map(function(x){return x.extra>0?c[k++%c.length]:''}),h='<summary class="gcapreserve-s"><span class="gcapreserve-st">Plan extra capacity</span><b>'+(t>0?'+'+f(t)+' TB':'No extra projected')+'</b><small>&le;'+esc(String(T))+'% used at '+esc(String(plan.months))+' mo</small></summary><div class="gcapreserve"><div class="gcapreserve-caption">Maximum usage after expansion</div><div class="gcapreserve-t" role="group" aria-label="Maximum % used at horizon">';[100,90,80,70].forEach(function(v){h+='<button type="button" class="gcapreserve-b" data-reserve-target="'+v+'" aria-pressed="'+(v===T)+'">'+v+'%</button>'});
+ h+='</div>';if(t>0){h+='<div class="gcapreserve-bar" role="img" aria-label="Share of '+f(t)+' TB extra by source">';
+ r.forEach(function(x,i){if(x.extra>0){var p=x.extra/t*100;
+ h+='<span style="flex:'+x.extra+' 1 0;background:'+col[i]+'" title="'+esc(x.name)+': '+f(x.extra)+' TB">'+(p>=14?Math.round(p)+'%':'')+'</span>'}});
+ h+='</div>'}else{h+='<p class="gcapreserve-ok" role="status">Projected usage is within '+esc(String(T))+'% on every source at the selected month.</p>'}h+='<ol class="gcapreserve-l">';
+ r.forEach(function(x,i){var z=!(x.extra>0);
+ h+='<li class="'+(z?'gcapreserve-z':'')+'"><i style="background:'+(z?'transparent':col[i])+'" aria-hidden="true"></i><span class="gcapreserve-n">'+esc(x.name)+'</span><span class="gcapreserve-c">'+g(x.predicted)+' TB projected · '+g(x.cap)+' TB limit</span><b class="gcapreserve-x">'+(z?'0.0':'+'+f(x.extra))+' TB</b><button type="button" class="gcapreserve-b gcapreserve-g" data-to="source-'+esc(String(x.id))+'" aria-label="Open source '+esc(x.name)+'">View</button></li>'});
+ return h+'</ol><small>Extra space is rounded up to 0.1 TB per source. This estimate applies at the selected month only.</small></div>'}
+function sourceRankView(data,ids,period,sort,esc,scenario,months){const P=period===1?1:0,K=['fill','growth','free','due'],S=K.indexOf(sort)>=0?sort:'fill',L={fill:'Utilization',growth:'Growth',free:'Free space',due:'Time to limit'},e=v=>esc(String(v)),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+ const deadlines=new Map(scenario.rows.map(row=>[row.id,row.first]));
+ const r=(ids||[]).map(i=>{const d=data[i],c=d[6],cap=d[7],ch=c-d[4+P],free=cap-c;return{i,d,c,cap,ch,free,pct:cap>0?100*c/cap:0,due:deadlines.get(i)}});
+ const f={fill:(x,y)=>y.pct-x.pct,growth:(x,y)=>y.ch-x.ch,free:(x,y)=>x.free-y.free,due:(x,y)=>(x.due===null)-(y.due===null)||(x.due||0)-(y.due||0)};r.sort((x,y)=>f[S](x,y)||String(x.d[1]).localeCompare(String(y.d[1]))||x.i-y.i);
+ const t=x=>x.due===0?'At limit now':x.due===null?'No increase':'~'+x.due+' mo';
+ const cell=(tag,lab,val,cls)=>'<'+tag+' class="ga-rk-c'+(cls?' '+cls:'')+'"><small class="ga-rk-l">'+e(lab)+'</small>'+val+'</'+tag+'>';
+ const tabs='<div class="ga-tabs ga-rank-tabs" role="group" aria-label="Rank sources by">'+K.map(k=>'<button type="button" data-rank-order="'+e(k)+'" aria-pressed="'+(k===S)+'">'+e(L[k])+'</button>').join('')+'</div>';
+ const hdr='<div class="ga-rk-h" aria-hidden="true"><span>#</span><span>Source</span><span>Jul–Sep</span><span>Change</span><span>Utilization</span><span>Free</span><span>Time to limit</span></div>';
+ const rows=r.map((x,k)=>{const pts=[x.d[4],x.d[5],x.c].map((v,j)=>j*39+','+(28-26*v/x.cap)).join(' '),w=Math.min(100,Math.max(0,x.pct));
+ return '<button type="button" class="ga-source" data-to="source-'+e(x.i)+'"><span class="ga-rk-n"><small class="ga-rk-l">Rank </small>'+e(k+1)+'</span><span class="ga-rk-s">'+e(x.d[1])+'<small>'+e(x.d[0])+'</small></span><svg viewBox="-2 0 82 30" aria-hidden="true"><polyline points="'+e(pts)+'" fill="none" stroke="#6ce7ce" stroke-width="2"/><circle cx="78" cy="'+e(28-26*x.c/x.cap)+'" r="2" fill="#6ce7ce"/></svg>'+cell('b','Change',e(sg(x.ch))+' TB')+cell('span','Utilization',e(Math.round(x.pct)+'%')+'<em><i style="width:'+e(w)+'%;background:'+(x.pct>=80?'#ffbd71':'#46e1bf')+'"></i></em>','ga-util')+cell('b','Free',e(x.free)+' TB')+cell('b','Time to limit',e(t(x)),x.due!==null&&x.due<=months?'ga-rk-warn':'')+'</button>'}).join('');
+ return '<section class="ga-rank" aria-label="Ranked sources"><header class="ga-rk-top"><div><h3>Rank sources by '+e(L[S].toLowerCase())+'</h3><p>Change since '+e(P?'August':'July')+' through September · TB · time to limit assumes the same pace</p></div>'+tabs+'</header>'+(r.length?'<div class="ga-list">'+hdr+rows+'</div>':'<p class="ga-rk-empty">No sources in this selection.</p>')+'</section>'}
+function capacityChart(result,period,months,dates,department='',contrast=null,target=80){
  if(!result)return '';
  const {esc}=demoCharts;
+ const plan=reservePlan(result,months,target);
  const ticks=[1,3,6,12].map(m=>'<button data-ga-horizon="'+m+'" aria-pressed="'+(months===m)+'">'+m+' mo</button>').join('');
  const count=result.due.length;
  const ask='Which '+(department?department+' ':'')+'sources could fill up in '+months+' '+(months===1?'month':'months')+' using growth since '+(period?'August':'July')+'?';
@@ -35919,6 +36025,7 @@ function capacityChart(result,period,months,dates,department='',contrast=null){
   '<p>What if the monthly change from '+esc(dates[period])+' to '+esc(dates[2])+' continued? Each bar uses its own scale. Spare space on other systems is excluded.</p>'+
   '<div class="ga-key"><span>● Current</span><span>▏Limit</span><span>■ Above limit</span><span>Projected / limit</span></div>'+
   result.rows.slice(0,3).map(line).join('')+(result.rows.length>3?'<details data-other-sources><summary>All other sources ('+(result.rows.length-3)+')</summary>'+result.rows.slice(3).map(line).join('')+'</details>':'')+
+  (plan?'<details data-reserve>'+reserveView(plan,esc)+'</details>':'')+
   (contrast?'<details data-compare-periods><summary>Compare growth periods · At limit under both ('+contrast.both+') · Warnings that change ('+contrast.changed+')</summary>'+contrastView(contrast,dates)+'</details>':'')+
   '<button type="button" data-question="'+esc(ask)+'" class="ga-investigate">Investigate this estimate in Ask →</button></section>';
 }
@@ -36018,7 +36125,7 @@ function inspectTrend(event,data,dates){
  if(!open)(previous?.closest('[hidden]')?panel.querySelector('[data-chart][aria-pressed="true"]'):previous)?.focus();
  return true;
 }
-function demoAnalytics(data,dates,department=-1,period=0,months=3){
+function demoAnalytics(data,dates,department=-1,period=0,months=3,order='fill',target=80){
  const {colors,esc,ring,bars}=demoCharts;
  const names=[...new Set(data.map(r=>r[2]))],all=data.map((r,i)=>i);
  const ids=all.filter(i=>department<0||data[i][2]===names[department]);
@@ -36049,11 +36156,7 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3){
   series.map((p,i)=>'<strong>'+esc(p.name)+'</strong>'+p.values.map((v,k)=>'<button type="button" data-mark="'+i+'" data-snapshot="'+k+'" aria-pressed="false" aria-label="'+esc(p.name+' · '+dates[k]+' · '+v+' TB')+'" style="--intensity:'+(0.08+.76*Math.sqrt(v/peak)).toFixed(3)+'">'+v+'</button>').join('')).join('')+'</div>';
  const timeline=demoCharts.panel('demo-trend',[['area','Area',trend],['line','Lines',lines],['matrix','Heatmap',heat]],'<div class="ga-snapshot" aria-live="polite" hidden></div>'+bars(series,p=>p+' TB',select,p=>sign(p.value-p.values[period])+' TB'));
  const scenario=capacityScenario(data,ids,period,months);
- const table=sorted.map(i=>{
-  const [provider,name,dept,owner,a,b,c,cap]=data[i],change=c-data[i][4+period],pct=100*c/cap;
-  const points=[a,b,c].map((v,j)=>j*39+','+(28-26*v/cap)).join(' ');
-  return '<button class="ga-source" data-to="source-'+i+'"><span>'+esc(name)+'<small>'+esc(provider)+'</small></span><svg viewBox="-2 0 82 30" aria-hidden="true"><polyline points="'+points+'" fill="none" stroke="#6ce7ce" stroke-width="2"/><circle cx="78" cy="'+(28-26*c/cap)+'" r="2" fill="#6ce7ce"/></svg><b>'+sign(change)+' TB</b><span class="ga-util">'+pc(c,cap)+'<em><i style="width:'+Math.min(100,pct)+'%;background:'+(pct>=80?'#ffbd71':'#46e1bf')+'"></i></em></span><b>'+(cap-c)+' TB</b></button>';
- }).join('');
+ const table=scenario?sourceRankView(data,ids,period,order,esc,scenario,months):'';
  const toggles=(key,labels,selected,first=0)=>'<div class="ga-tabs">'+labels.map((n,i)=>'<button data-ga-'+key+'="'+(i+first)+'" aria-pressed="'+(i+first===selected)+'">'+esc(n)+'</button>').join('')+'</div>';
  return '<section class="ga" data-ga-scope="'+department+'" data-ga-period="'+period+'" data-ga-months="'+months+'" aria-label="Demo storage analytics"><div class="ga-head">'+toggles('dept',['All departments',...names],department,-1)+toggles('range',['Since July','Since August'],period)+'</div>'+
  (()=>{const p=limit?100*used/limit:0,base=totals[period],tp=100*top[6]/top[7],hr=(limit*8-used*10)/10,m=Math.max(1,base,used),meter=v=>'<svg class="gk-m" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect y="3" width="100" height="4" class="gk-t"/><rect y="3" height="4" width="'+Math.min(100,v).toFixed(1)+'" fill="'+(v>=80?'#ffbd71':'#46e1bf')+'"/>'+[25,50,75].map(t=>'<path d="M'+t+' 2v6" class="gk-k"/>').join('')+'<path d="M80 0v10" class="gk-w"/></svg>',bar=(l,v,c)=>'<span class="gk-row"><span>'+l+'</span><i><i style="width:'+(100*v/m).toFixed(1)+'%;background:'+c+'"></i></i><span>'+v+'</span></span>';return '<div class="ga-kpis"><div><span class="gk-l">Used</span><strong>'+used+' TB</strong>'+meter(p)+'<span class="gk-s">'+pc(used,limit)+' of '+limit+' TB used</span></div><div><span class="gk-l">Net growth</span><strong>'+sign(delta)+' TB</strong><span class="gk-cmp" aria-hidden="true">'+bar(esc(dates[period]),base,'#7d98a3')+bar(esc(dates[2]),used,'#5bf1d0')+'</span><span class="gk-s">'+pc(delta,base)+' since '+esc(dates[period])+' ('+base+' TB)</span></div><div><span class="gk-l">Free capacity</span><strong>'+(limit-used)+' TB</strong><span class="gk-seg" aria-hidden="true"><i style="flex:'+used+';background:#46e1bf"></i><i style="flex:'+Math.max(0,hr)+';background:#7aa7ff"></i><i style="flex:'+Math.max(0,limit-used-Math.max(0,hr))+'"></i></span><span class="gk-s">'+(hr>=0?hr+' TB to 80% used':(-hr)+' TB past 80%')+' · '+ids.length+(ids.length===1?' source':' sources')+'</span></div><button data-to="source-'+sorted[0]+'" aria-label="Fullest source '+esc(top[1])+', '+pc(top[6],top[7])+' used. Open source"><span class="gk-l">Fullest source</span><strong>'+pc(top[6],top[7])+'</strong>'+meter(tp)+'<span class="gk-s">'+esc(top[1])+' · '+(top[7]-top[6])+' TB free ↗</span></button></div>'})() +
@@ -36061,9 +36164,9 @@ function demoAnalytics(data,dates,department=-1,period=0,months=3){
  '<div class="ga-grid"><div><h2>Storage over time <small>Change since '+esc(dates[period])+' · 2026</small></h2>'+timeline+'</div><div><h2>Storage by '+(department<0?'department':'source')+' <small>15 Sep</small></h2>'+demoCharts.composition('demo-mix',series,n=>n+' TB',select,used,'TB')+'</div></div>'+
  (typeof demoGrowthFinding==='function'?demoGrowthFinding(data,ids,period):'')+
  pressureView(scenario,months,dates,period)+
- '<div class="ga-list"><div class="ga-source ga-label"><span>Source · fullest first</span><span>Jul–Sep</span><span>Change</span><span>Used</span><span>Free</span></div>'+table+'</div>'+capacityChart(scenario,period,months,dates,names[department],capacityContrast(data,ids,months))+'</section>';
+ table+capacityChart(scenario,period,months,dates,names[department],capacityContrast(data,ids,months),target)+'</section>';
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={inspectTrend,trendBreakdown,pressurePlot,pressureView,selectPressure,demoAnalytics,capacityScenario,capacityChart,capacityContrast,contrastView};
+if(typeof module!=='undefined'&&module.exports)module.exports={reservePlan,sourceRankView,inspectTrend,trendBreakdown,pressurePlot,pressureView,selectPressure,demoAnalytics,capacityScenario,capacityChart,capacityContrast,contrastView};
 
 // Attribute change only inside the measured source and comparison window.
 function growthDriver(data,scope,first,last){
@@ -38176,7 +38279,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-change-evidence-1';
+  const expectedRelease = 'capacity-planning-130';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
@@ -38432,8 +38535,8 @@ document.addEventListener('change',changeNeighborhood);
 document.addEventListener('keydown',navigateNeighborhood);
 const demoDashboardFilters=new Map();
 function currentDemoDashboard(){
- const [department,period,months]=demoDashboardFilters.get(location.hash)||[-1,0,3];
- return demoAnalytics(rows,dates,department,period,months);
+ const [department,period,months,order,target]=demoDashboardFilters.get(location.hash)||[-1,0,3];
+ return demoAnalytics(rows,dates,department,period,months,order,target);
 }
 const Sentinel=(()=>{
 'use strict';
@@ -38910,15 +39013,18 @@ document.addEventListener('click',event=>{
   host.querySelector('.ga-reading')?.scrollIntoView({block:'nearest'});
   return;
  }
- const target=event.target.closest('[data-ga-dept],[data-ga-range],[data-ga-horizon]'),box=target?.closest('[data-ga-scope]');
+ const target=event.target.closest('[data-ga-dept],[data-ga-range],[data-ga-horizon],[data-rank-order],[data-reserve-target]'),box=target?.closest('[data-ga-scope]');
  if(!box)return;
  const department=Number(target.dataset.gaDept??box.dataset.gaScope),period=Number(target.dataset.gaRange??box.dataset.gaPeriod);
+ const rank=target.dataset.rankOrder??box.querySelector('[data-rank-order][aria-pressed="true"]')?.dataset.rankOrder??'fill';
+ const reserve=Number(target.dataset.reserveTarget??box.querySelector('[data-reserve-target][aria-pressed="true"]')?.dataset.reserveTarget??80);
+ if(!['fill','growth','free','due'].includes(rank)||![100,90,80,70].includes(reserve))return;
  const months=Number(target.dataset.gaHorizon??box.dataset.gaMonths);
  if(![1,3,6,12].includes(months))return;
  if(!Number.isInteger(department)||department< -1||department>=departments.length||![0,1].includes(period))return;
  const template=document.createElement('template');
- template.innerHTML=demoAnalytics(rows,dates,department,period,months);
- if(location.hash==='#analytics'||location.hash==='#demo'||location.hash==='#home')demoDashboardFilters.set(location.hash,[department,period,months]);
+ template.innerHTML=demoAnalytics(rows,dates,department,period,months,rank,reserve);
+ if(location.hash==='#analytics'||location.hash==='#demo'||location.hash==='#home')demoDashboardFilters.set(location.hash,[department,period,months,rank,reserve]);
  const next=template.content.firstElementChild;
  const pressure=box.querySelector('.ga-pressure[open]'),fresh=next.querySelector('.ga-pressure');
  if(pressure&&fresh){
@@ -38926,12 +39032,12 @@ document.addEventListener('click',event=>{
   const selected=pressure.querySelector('button[data-pressure][aria-pressed="true"]');
   if(selected)selectPressure(fresh,selected.dataset.pressure);
  }
- for(const selector of ['[data-other-sources]','[data-compare-periods]']){
+ for(const selector of ['[data-other-sources]','[data-compare-periods]','[data-reserve]']){
   const panel=next.querySelector(selector);
   if(panel&&box.querySelector(selector)?.open)panel.open=true;
  }
  box.replaceWith(next);
- next.querySelector((target.dataset.gaHorizon!=null?'[data-ga-horizon]':target.dataset.gaDept!=null?'[data-ga-dept]':'[data-ga-range]')+'[aria-pressed="true"]').focus({preventScroll:true});
+ next.querySelector((target.dataset.rankOrder?'[data-rank-order]':target.dataset.reserveTarget?'[data-reserve-target]':target.dataset.gaHorizon!=null?'[data-ga-horizon]':target.dataset.gaDept!=null?'[data-ga-dept]':'[data-ga-range]')+'[aria-pressed="true"]').focus({preventScroll:true});
 });
 window.addEventListener('hashchange',show);
 gnavInit();
