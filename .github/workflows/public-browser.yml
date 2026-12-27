@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Trace late and returning inventory paths to exact rows
+      - name: Ask about scoped changes and follow evidence across exports
         shell: bash
         run: |
           set -euo pipefail
@@ -25,27 +25,29 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('inventory-history-gaps-1'));
+            assert.ok((await p.content()).includes('inventory-ask-net-1'));
             const csv=(name,rows)=>({name,mimeType:'text/csv',buffer:Buffer.from(['Path,Bytes','Reports/base,1',...rows].join('\n'))});
-            await p.setInputFiles('#choose',[csv('A.csv',['Logs/back,4']),csv('B.csv',['Exports/late,5']),csv('C.csv',['Logs/back,0','Exports/late,25'])]);
+            await p.setInputFiles('#choose',[csv('A.csv',['Logs/back,4','Logs/x,1','Logs/y,30','LogsOld/out,1']),csv('B.csv',['Exports/late,5','Logs/x,0','Logs/y,35','LogsOld/out,50']),csv('C.csv',['Logs/back,0','Exports/late,25','Logs/x,10','Logs/y,5','LogsOld/out,100'])]);
             const picks=p.locator('[data-own^="dxPick:"]');
             await picks.nth(2).waitFor();
             for(let i=0;i<3;i++)await picks.nth(i).click();
             await p.locator('[data-own="dxStudy"]').click();
             const press=k=>p.locator('[data-own="listedSeries'+k+'"]').first().click();
-            await press('Start:all');
-            const proof=async (i,pattern)=>{
-              await press('GapRecord:0:'+i);
-              assert.match(await p.locator('#detail[open] #listingSource').innerText(),pattern);
-              await p.keyboard.press('Escape');
-            };
-            await proof(2,/Exports\/late/);
+            const ask=async text=>{await p.fill('#dxQuestion',text);await p.press('#dxQuestion','Enter')};
+            await ask('Which files grew most in folder "Logs"?');
+            const a=p.locator('#listedResult .ls-answer').first();
+            assert.match(await a.innerText(),/Logs\/x/);
+            assert.doesNotMatch(await a.innerText(),/LogsOld/);
+            await press('AnswerRecord:0:2');
+            assert.match(await p.locator('#detail[open] #listingSource').innerText(),/Logs\/x/);
+            await p.keyboard.press('Escape');
             await p.setViewportSize({width:390,height:840});
-            await press('GapKind:returned');
-            assert.equal(await p.locator('[data-own="listedSeriesGapRecord:0:1"]').count(),0);
-            await proof(0,/Logs\/back/);
-            await proof(2,/Logs\/back/);
+            await ask('Which ones shrank most?');
+            assert.match(await a.innerText(),/Logs\/y/);
+            await press('AnswerKind:returned');
+            assert.match(await a.innerText(),/Logs\/back/);
+            assert.equal(await a.locator('[data-own="listedSeriesAnswerRecord:0:1"]').count(),0);
             assert.deepEqual(errors,[]);
-            console.log('Verified current and missing readings, late listings, reappearance, exact records and mobile.');
+            console.log('Verified folder boundary, net changes, evidence reopening and scoped mobile followups.');
           } finally { await browser.close(); }
           JS
