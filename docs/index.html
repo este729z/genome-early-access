@@ -9916,6 +9916,192 @@ html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4
 .route-trip-list li button.ob150-btn{display:grid;align-content:start;gap:.25rem;text-align:left;white-space:normal;min-width:0;overflow-wrap:anywhere;height:auto}
 .route-trip-list small{font-size:.875rem}
 
+.route-trip-list.gap218 {
+  --g218-line: color-mix(in srgb, currentColor 18%, transparent);
+  --g218-soft: color-mix(in srgb, currentColor 62%, transparent);
+  --g218-hover: color-mix(in srgb, currentColor 6%, transparent);
+  --g218-focus: Highlight;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  counter-reset: g218;
+}
+
+.route-trip-list.gap218 *,
+.route-trip-list.gap218 *::before,
+.route-trip-list.gap218 *::after {
+  box-sizing: border-box;
+}
+
+.route-trip-list.gap218 > .g218-gap,
+.route-trip-list.gap218 > .g218-empty {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--g218-line);
+  border-radius: 0.75rem;
+  color: inherit;
+  background: transparent;
+  min-width: 0;
+}
+
+.route-trip-list.gap218 .g218-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.route-trip-list.gap218 .g218-id {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+
+.route-trip-list.gap218 .g218-elapsed {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--g218-line);
+  border-radius: 999px;
+  white-space: nowrap;
+  color: inherit;
+  background: transparent;
+}
+
+.route-trip-list.gap218 .g218-evs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.route-trip-list.gap218 .g218-ev-item {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.route-trip-list.gap218 .ob150-btn.g218-ev {
+  appearance: none;
+  display: grid;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  text-align: start;
+  font: inherit;
+  line-height: 1.35;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--g218-line);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.route-trip-list.gap218 .ob150-btn.g218-ev:hover {
+  background: var(--g218-hover);
+  border-color: var(--g218-soft);
+}
+
+.route-trip-list.gap218 .ob150-btn.g218-ev:focus {
+  outline: none;
+}
+
+.route-trip-list.gap218 .ob150-btn.g218-ev:focus-visible {
+  outline: 3px solid var(--g218-focus);
+  outline-offset: 2px;
+}
+
+.route-trip-list.gap218 .g218-kind {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--g218-soft);
+}
+
+.route-trip-list.gap218 .g218-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.route-trip-list.gap218 .g218-ts {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--g218-soft);
+  overflow-wrap: anywhere;
+}
+
+.route-trip-list.gap218 .g218-proof {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.route-trip-list.gap218 .g218-proof-k {
+  font-weight: 600;
+  color: var(--g218-soft);
+}
+
+.route-trip-list.gap218 .g218-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 560px) {
+  .route-trip-list.gap218 > .g218-gap {
+    padding: 0.75rem;
+  }
+  .route-trip-list.gap218 .g218-evs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .route-trip-list.gap218 .g218-elapsed {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-trip-list.gap218 .ob150-btn.g218-ev {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .route-trip-list.gap218 > .g218-gap,
+  .route-trip-list.gap218 .g218-elapsed,
+  .route-trip-list.gap218 .ob150-btn.g218-ev {
+    border-color: CanvasText;
+  }
+  .route-trip-list.gap218 .ob150-btn.g218-ev {
+    border-color: ButtonText;
+  }
+  .route-trip-list.gap218 .ob150-btn.g218-ev:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
 .da158{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--bd:#d6dbe1;--ac:#0b5cad;--acf:#fff;--soft:#f3f6f9;list-style:none;margin:0 0 .75rem;padding:1rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font:inherit;line-height:1.5;display:grid;gap:.6rem;min-width:0}
 html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--ac:#4c9be8;--acf:#0d1117;--soft:#1f262e}
 .da158 *{box-sizing:border-box}
@@ -36213,6 +36399,49 @@ function forecastScenario(report,inputs){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={replayRidge,replayForecast,forecastScenario};
 
+// Compare elapsed intervals on independently ordered case histories.
+function handoffGaps(histories,total,name,add){
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length ? (s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2) : null; };
+const bucket = (m, k, init) => { if (!m.has(k)) m.set(k, init()); return m.get(k); };
+ if(new Set(histories.flatMap(seq=>seq.map(e=>e.stamp.length))).size!==1)return;
+ const routes=new Map(),waits=[];
+ for(const seq of histories){
+  const seen=new Set();
+  for(let i=1;i<seq.length;i++){
+   const p=seq[i-1],e=seq[i],ms=e.at-p.at;
+   waits.push(ms);
+   if(p.team===e.team)continue;
+   const route=JSON.stringify([p.team,e.team]);
+   if(seen.has(route))continue;
+   seen.add(route);
+   bucket(routes,route,()=>[]).push({p,e,ms});
+  }
+ }
+ const overall=median(waits);
+ if(!overall)return;
+ const duration=ms=>ms>=86400000?+(ms/86400000).toFixed(2)+' d':ms>=3600000?+(ms/3600000).toFixed(2)+' h':ms>=60000?+(ms/60000).toFixed(2)+' min':ms/1000+' s';
+ const flagged=[...routes.values()].filter(items=>items.length>=3).map(items=>({items,typical:median(items.map(x=>x.ms))}))
+  .filter(x=>x.typical>=2*overall).sort((a,b)=>b.typical-a.typical||b.items.length-a.items.length);
+ for(const {items,typical} of flagged.slice(0,3)){
+  items.sort((a,b)=>b.ms-a.ms||a.p.id-b.p.id);
+  const {p,e}=items[0],route=p.team+' → '+e.team;
+  add({name:'Check delays · '+route,metric:duration(typical)+' median gap',traditional:true,tech:'Elapsed time comparison',
+   readiness:'Check timing',impact:3,reach:items.length,effort:'Low',
+   value:items.length+' cases · '+duration(typical)+' between records on this route, versus '+duration(overall)+' across all steps (medians).',
+   problem:name+' · Find out whether this gap reflects a queue, scheduled work or missing updates.',
+   mechanism:'Compare the first transfer on this route per case with all consecutive events in the same file. Flag routes with at least three cases and a median at least twice the overall median.',
+   why:'Elapsed time includes nights and weekends. It cannot establish labor, cause or potential savings.',
+   example:'What happened between '+p.team+' and '+e.team+' on the longest transfers?',
+   output:'Open both original records for each case, longest gap first.',
+   gaps:histories.length+' of '+total+' cases checked. Excluded short histories, missing teams, tied timestamps and identical histories. Verify recording frequency before drawing conclusions.',
+   resources:'Team leads and the recorded transfer criteria.',
+   steps:['Review the longest gaps with both teams.','Check scheduled holds and missing events.','Compare a revised intake checklist against unchanged routing.'],
+   intervals:items.map(({p,e,ms})=>({id:p.caseId,elapsed:duration(ms),from:p.step,to:e.step,start:p.stamp,end:e.stamp})),
+   proofs:items.flatMap(({p,e})=>[p.ref,e.ref])});
+ }
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={handoffGaps};
+
 function seriesExceptions(points) {
   const K = 12, C = 1.4826, Z = 3.5;
   if (!Array.isArray(points)) return [];
@@ -36645,6 +36874,8 @@ function teamReturnApplications(table,events,name,add){
   signatures.set(signature,(signatures.get(signature)||0)+1);
   eligible.push({seq,signature});
  }
+ const compare=typeof module!=='undefined'&&module.exports?require('./process-discovery.js').handoffGaps:handoffGaps;
+ compare(eligible.filter(x=>signatures.get(x.signature)===1).map(x=>x.seq),cases.size,name,add);
  let checked=0;
  const routes=new Map();
  for(const {seq,signature} of eligible){
@@ -36699,7 +36930,7 @@ function tableApplications(t,add){
  if(ti<0||rows.some(r=>!Number.isFinite(opportunityTime(r.cells[ti]))))return;
  if(ci>=0&&si>=0){
   if(rows.some(r=>!r.cells[ci]||!r.cells[si]||r.cells[si].length>90))return;
-  const events=rows.map((r,id)=>({id,caseId:r.cells[ci],step:r.cells[si],at:opportunityTime(r.cells[ti]),ref:r.ref}));
+  const events=rows.map((r,id)=>({id,caseId:r.cells[ci],step:r.cells[si],stamp:r.cells[ti],at:opportunityTime(r.cells[ti]),ref:r.ref}));
   const flow=deriveProcess(events);
   const unique=re=>keys.filter(k=>re.test(k)).length===1;
   if(unique(/^(case|process instance|workflow|request) id$/)&&unique(/^(step|activity|event|stage)$/)&&
@@ -38939,6 +39170,68 @@ document.addEventListener('submit',event=>{
  one('frEstimate').innerHTML=x?forecastCostView(x,h):'Enter all four costs in USD. Use zero or a positive amount with up to two decimal places.';
 });
 
+function gapView(gaps, proofs, esc) {
+  var list = Array.isArray(gaps) ? gaps.slice(0, 3) : [];
+  var pr = Array.isArray(proofs) ? proofs : [];
+
+  function s(v) {
+    return esc(v == null ? "" : String(v));
+  }
+
+  function fmt(iso) {
+    var raw = iso == null ? "" : String(iso);
+    return raw.replace('T',' ').replace(/Z$/, ' UTC');
+  }
+
+  if (!list.length) {
+    return '<ol class="route-trip-list gap218" aria-label="' + s("Handoff times") + '">' +
+      '<li class="g218-empty">' + s("No gaps to review.") + "</li></ol>";
+  }
+
+  var items = list.map(function (g, i) {
+    g = g || {};
+    var headId = "g218-h-" + i;
+    var events = [
+      { kind: "From", name: g.from, ts: g.start },
+      { kind: "To", name: g.to, ts: g.end }
+    ];
+
+    var buttons = events.map(function (ev, j) {
+      var n = 2 * i + j;
+      var p = pr[n] || {};
+      var label = p.label == null ? "" : p.label;
+      var aria = ev.kind + " event " + (ev.name == null ? "" : ev.name) +
+        " at " + fmt(ev.ts) + ", proof: " + label;
+
+      return '<li class="g218-ev-item">' +
+        '<button type="button" class="ob150-btn ob150-ghost g218-ev"' +
+        ' data-own="' + s("oppProof:" + n) + '"' +
+        ' aria-label="' + s(aria) + '">' +
+          '<span class="g218-kind" aria-hidden="true">' + s(ev.kind) + "</span>" +
+          '<span class="g218-name">' + s(ev.name) + "</span>" +
+          '<time class="g218-ts" datetime="' + s(ev.ts) + '">' + s(fmt(ev.ts)) + "</time>" +
+          '<span class="g218-proof"><span class="g218-proof-k" aria-hidden="true">' +
+            s("Open") + "</span> " + s(label) + "</span>" +
+        "</button></li>";
+    }).join("");
+
+    return '<li class="g218-gap" aria-labelledby="' + headId + '">' +
+      '<div class="g218-head">' +
+        '<h3 class="g218-id" id="' + headId + '">' +
+          '<span class="g218-vh">' + s("Gap ") + "</span>" + s(g.id) +
+        "</h3>" +
+        '<p class="g218-elapsed"><span class="g218-vh">' + s("Elapsed: ") + "</span>" +
+          s(g.elapsed) + "</p>" +
+      "</div>" +
+      '<ul class="g218-evs" role="list" aria-label="' + s("Events for gap " + (g.id == null ? "" : g.id)) + '">' +
+        buttons +
+      "</ul>" +
+    "</li>";
+  }).join("");
+
+  return '<ol class="route-trip-list gap218" aria-label="' + s("Handoff times") + '">' + items + "</ol>";
+}
+
 function fieldPriorities(rows,esc){
  const fields=rows.map((x,i)=>({i,...x.fieldAudit})).filter(x=>x.total>0);
  if(!fields.length)return '';
@@ -39100,7 +39393,7 @@ ${has(x.example) ? `<div class="ob150-ask"><span class="ob150-k">What you could 
 <dl class="ob150-dl">${field('problem', 'Problem')}${field('output', 'You receive')}${field('why', 'Why it matters')}</dl>
 </section>` : '';
 
-  const evidence = x.trips ? teamReturnView(x.trips,proofs,esc) : x.fieldAudit ? '<div id="faCompare" tabindex="-1">'+fieldAuditView(x.fieldAudit,x.fieldPage||0,esc)+'</div>' : `<section class="ob150-sec" aria-label="Evidence">
+  const evidence = x.intervals ? gapView(x.intervals,proofs,esc) : x.trips ? teamReturnView(x.trips,proofs,esc) : x.fieldAudit ? '<div id="faCompare" tabindex="-1">'+fieldAuditView(x.fieldAudit,x.fieldPage||0,esc)+'</div>' : `<section class="ob150-sec" aria-label="Evidence">
 <h3>Evidence</h3>
 ${proofs.length ? `<ul class="ob150-proofs">${proofs.map((p, i) => {
     p = p || {};
@@ -39136,7 +39429,7 @@ function opportunityBody(s){
  const page=s.opportunityPage,start=page*6,count=x.proofs.length;
  return opportunityList(rows.slice(0,8),s.selectedOpportunity,h)+fieldPriorities(rows,h)+
  '<p class="opp-foot">Screened '+checked+' of '+total+' files · Showing '+Math.min(rows.length,8)+' of '+found+' candidates. Complete, unrestricted sources only. Confirm permission before any pilot.</p>'+
- '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,trips:x.trips?.slice(start/3,start/3+2),proofs:x.proofs.slice(start,start+6)},h)+opportunityPlan(x,h)+
+ '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,intervals:x.intervals?.slice(start/2,start/2+3),trips:x.trips?.slice(start/3,start/3+2),proofs:x.proofs.slice(start,start+6)},h)+opportunityPlan(x,h)+
  (x.fieldAudit?'':proofPager(page,count,h))+'</div>';
 }
 function opportunityView(s){
@@ -51613,7 +51906,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'replay-adoption-217';
+  const expectedRelease = 'workflow-gaps-218';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
