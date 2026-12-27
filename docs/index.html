@@ -34604,7 +34604,7 @@ return '<details class="agg-panel"><summary>Explore '+e(groups.length)+' separat
 // GENOME Atlas: compact plain-text file labels (render via textContent) + native identity disclosure.
 // Labels are cached per nodes array (WeakMap); treat arrays passed to atlasLabel as immutable.
 const AX_LABEL_MAX = 18;
-const AX_LABEL_SLACK = 2;
+
 const AX_PARENT_MAX = 10;
 const AX_ELLIPSIS = '\u2026';
 const AX_INNER_EXT = new Set(['tar', 'd', 'min', 'test', 'spec']);
@@ -34735,19 +34735,81 @@ function axShortName(text, max, slack, splitExt) {
   return base.slice(0, h).join('') + AX_ELLIPSIS + base.slice(e).join('') + ext.join('');
 }
 
-function axBaseLabel(name, tag) {
-  return name ? axShortName(name, AX_LABEL_MAX, AX_LABEL_SLACK, true) : tag || 'untitled';
+const AX_NAME_MAX = 14;
+const AX_COPY_MAX = AX_LABEL_MAX;
+const AX_COPY_PARENT_MIN = 7;
+const AX_OPEN_RE = /^[(\[{]$/u;
+
+function axLastWordStart(g) {
+  if (!g.length) return 0;
+  let j = g.length;
+  while (j > 1 && AX_SEP_RE.test(g[j - 1])) j--;
+  let s = j - 1;
+  while (s > 0 && !AX_SEP_RE.test(g[s - 1]) && !axIsCamel(g, s)) s--;
+  if (s > 0 && AX_OPEN_RE.test(g[s - 1])) s--;
+  return s;
 }
 
-function axParent(detail) {
+function axFitName(text, max) {
+  const g = axGraphemes(text);
+  if (g.length <= max) return text;
+  let { base, ext } = axSplitExt(g);
+  if (ext.length > Math.min(8, max - 5)) {
+    base = g;
+    ext = [];
+  }
+  const budget = max - ext.length - 1;
+  if (budget < 3) return axShortName(text, max, 0, true);
+  const len = base.length;
+  const tail = axTail(base.join(''));
+  let s = -1;
+  if (tail) {
+    const coreG = axSuffixCount(base, tail.replace(/^[\s._-]+/u, '').length);
+    if (coreG <= budget - 2) s = len - coreG;
+  }
+  if (s < 0) s = axLastWordStart(base);
+  const keep = len - s;
+  if (s <= 0 || keep > budget) return axShortName(text, max, 0, true);
+  const room = budget - keep;
+  let h = room >= 2 ? axSnapHead(base, room, room) : 0;
+  while (h > 0 && AX_HEAD_TRIM_RE.test(base[h - 1])) h--;
+  if (h < 2) h = 0;
+  return base.slice(0, h).join('') + AX_ELLIPSIS + base.slice(s).join('') + ext.join('');
+}
+
+function axBaseLabel(name, tag) {
+  const text = axClean(name);
+  return text ? axFitName(text, AX_NAME_MAX) : tag || 'untitled';
+}
+
+function axParentSeg(detail) {
   if (detail == null) return '';
   const parts = String(detail).split(/[\\/]+/);
   for (let i = parts.length - 1; i >= 0; i--) {
     const seg = axClean(parts[i]);
-    if (seg) return axShortName(seg, AX_PARENT_MAX, 0, false);
+    if (seg) return seg;
   }
   return '';
 }
+
+function axCopyLabel(rec, parent) {
+  const node = rec && typeof rec === 'object' ? rec : null;
+  const name = axClean(node ? node.name : rec);
+  const tag = (node && node.tag) || axIdTag(node);
+  const src = parent != null && parent !== '' ? parent : node ? node.detail : null;
+  const seg = axParentSeg(src);
+  if (!seg) return axBaseLabel(name, tag);
+  const label = name || tag || 'untitled';
+  const n = axGraphemes(label).length;
+  const f = axGraphemes(seg).length;
+  if (n + 1 + f <= AX_COPY_MAX) return seg + '/' + label;
+  const fb = Math.min(f, AX_PARENT_MAX, Math.max(AX_COPY_PARENT_MIN, AX_COPY_MAX - 1 - n));
+  const folder = f > fb ? axShortName(seg, fb, 0, false) : seg;
+  const room = AX_COPY_MAX - 1 - axGraphemes(folder).length;
+  return folder + '/' + (name ? axFitName(name, room) : label);
+}
+
+function axParent(detail){return axShortName(axParentSeg(detail), AX_PARENT_MAX, 0, false)}
 
 function axCount(map, key) {
   map.set(key, (map.get(key) || 0) + 1);
@@ -34843,9 +34905,8 @@ function axBuild(nodes) {
     }
     const cands = new Map();
     for (const rec of group) {
-      const parent = axParent(rec.node.detail);
-      const room = Math.max(16, AX_LABEL_MAX - axGraphemes(parent).length - 3);
-      rec.cand = parent ? axShortName(rec.name || rec.label, room, 0, true) + ' · ' + parent : '';
+      const parent = axParentSeg(rec.node.detail);
+      rec.cand = parent ? axCopyLabel(rec, parent) : '';
       if (rec.cand) axCount(cands, rec.cand);
     }
     for (const rec of group) {
@@ -35789,7 +35850,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'coverage-recovery-1';
+  const expectedRelease = 'atlas-short-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

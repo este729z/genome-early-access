@@ -224,3 +224,5 @@ In an investigation of one inventory, ask `Storage by file type owned by "Financ
 **Find gaps in search coverage.** In Explorer or under an Ask answer, expand the limited coverage list. Search by filename or folder, filter by reading status, and page through all affected files in scope. Open a result to inspect it. A missing match in a preview does not rule out a match elsewhere in the file.
 
 **Retry unreadable files.** Reconnect the drive or make files available offline. In Explorer or Ask, filter the limited coverage list and retry unreadable previews on the visible page. GENOME reads only those previews, then updates discoveries from the available text. Review and resubmit your question after recovery. If a file changed, select it again. This does not repeat duplicate checks.
+
+**Shorter Atlas labels.** The map keeps short filenames intact and uses … for omitted text in longer names. A folder hint or file number can distinguish copies. Open **File details** for the exact name and location.
