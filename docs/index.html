@@ -12810,8 +12810,8 @@ function renderReviewRows(){
   }):null;
   save.innerHTML=n?(boundary?'<p><strong>Linked files outside this view</strong> · '+boundary.incoming+' incoming mentions · '+boundary.outgoing+' outgoing. '+boundary.note+'</p><details><summary>Inspect mentions without changing the export</summary><ul>'+outside.join('')+'</ul></details>':'')+'<details><summary>Save this comparison · '+n+' of '+rows.length+' groups</summary>'+
    '<p>Includes every page of this view.'+(partial?' Some files were omitted from this selection.':'')+'</p>'+
-   '<p id="export-warning">This unencrypted JSON has no file contents but includes folder names, paths, sizes and results; linked groups add reference locations. Known plan details: a selected window adds speed, free space, time, shortfall; a held plan adds speed, duration, thresholds, staged total and byte shortfall, which can reveal free space; a blocked plan adds blocked group sizes and reason.</p>'+
-   '<button type="button" class="secondary" data-own="saveComparison" aria-describedby="export-warning">Save JSON file</button><p role="status"></p></details>':'';
+   '<p id="export-warning">Both files are unencrypted and include names, paths, sizes and results. Check names before sharing. Neither includes file contents. JSON can also include reference locations and plan details. a selected window adds speed, free space, time, shortfall; a held plan adds speed, duration, thresholds, staged total and byte shortfall, which can reveal free space; a blocked plan adds blocked group sizes and reason.</p>'+
+   '<button type="button" class="primary" data-own="saveBrief" aria-describedby="export-warning">Save printable report</button> <button type="button" class="secondary" data-own="saveComparison" aria-describedby="export-warning">Save JSON file</button><p role="status"></p></details>':'';
  }
  const out=one('folderRows');if(!out||!folderReview)return;
  folderReview.dateSource=dateIndex;
@@ -12842,15 +12842,17 @@ function renderReviewRows(){
 function reviewAction(action){
  if(!folderReview||session)return;
  const [what,arg,fileId]=action.split(':');
- if(what==='saveComparison'){
+ if(what==='saveComparison'||what==='saveBrief'){
+  const brief=what==='saveBrief';
   const report=comparisonReport(folderReview,new Date().toISOString());
   const status=one('saveComparison')?.querySelector('[role="status"]');
   if(!report||!status)return;
   let url;
   try{
-   const json=JSON.stringify(report,null,2).replace(/[\u202a-\u202e\u2066-\u2069\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16));
-   url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
-   const a=document.createElement('a');a.href=url;a.download='GENOME-folder-comparison.json';a.click();
+   const json=brief?comparisonDocument(report):JSON.stringify(report,null,2).replace(/[\u202a-\u202e\u2066-\u2069\u2028\u2029]/g,c=>'\\u'+c.charCodeAt(0).toString(16));
+   if(!json)throw Error('Empty report');
+   url=URL.createObjectURL(new Blob([json],{type:brief?'text/html;charset=utf-8':'application/json'}));
+   const a=document.createElement('a');a.href=url;a.download=brief?'GENOME-comparison.html':'GENOME-folder-comparison.json';a.click();
    status.textContent='Download requested. Check your browser downloads.';
   }catch{status.textContent='The report could not be prepared. Your comparison is still open. Try a smaller group.'}
   finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),30000)}
@@ -32853,7 +32855,7 @@ if(typeof action==='string'&&/^dxProject(?:Hit|Link):/.test(action))return proje
   target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});return;
  }
  if(what.startsWith('dx'))return directoryAction(what,n,x,action);
- if(['olderEvidence','olderGroup','reviewLengths','reviewLead','saveComparison','changeStatus','recordLocation','fitWindow','impactTrace','impactMention','windowView','batchView','batchMention','compareFolders','reverseFolders','reviewMore','reviewPaths','reviewFilter','reviewFile','changeValue','changeDate','checkLink','reviewQuestion'].includes(what))return reviewAction(action);
+ if(['olderEvidence','olderGroup','reviewLengths','reviewLead','saveComparison','saveBrief','changeStatus','recordLocation','fitWindow','impactTrace','impactMention','windowView','batchView','batchMention','compareFolders','reverseFolders','reviewMore','reviewPaths','reviewFilter','reviewFile','changeValue','changeDate','checkLink','reviewQuestion'].includes(what))return reviewAction(action);
  if(what==='returnView'){
   const origin=previousScope?.originView;
   if(session||!origin||!sameWorkspaceFiles(origin.files,items)||!directoryData().nodes.has(origin.state.id))return;
@@ -33710,6 +33712,44 @@ function reportAction(action){
  revealPlace(one(wave?'waveCheckResults':'dxDecision'));
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={reportsHome};
+
+const comparisonBriefCss=".cb-report{--n:#0b1f3a;--t:#0f766e;--m:#d8f5ea;--g:#dfe5ee;max-width:72rem;margin:auto;padding:clamp(1rem,3vw,2.5rem);color:var(--n);background:#fff;font:15px/1.5 system-ui,sans-serif}.cb-report header{border-bottom:3px solid var(--t);padding-bottom:1rem}.cb-report .cb-k,.cb-report dt{margin:0;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--t);font-weight:700}.cb-report h1{margin:.3rem 0;font-size:clamp(1.4rem,3vw,2rem);line-height:1.2;overflow-wrap:anywhere}.cb-report h2{font-size:1.05rem;margin:2rem 0 .7rem}.cb-report .cb-st,.cb-report .cb-tag{display:inline-block;margin:0;padding:.15rem .6rem;border-radius:99px;font-weight:700;font-size:.8rem;background:var(--m);color:#065f46}.cb-report .cb-part,.cb-report .cb-risk .cb-tag{background:#fff1cc;color:#6b4100;outline:1px solid #d99a00}.cb-report .cb-meta,.cb-report .cb-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.7rem 1.5rem;margin:1.2rem 0 0;padding:0;list-style:none}.cb-report dd{margin:0;font-weight:600;overflow-wrap:anywhere}.cb-report .cb-metrics li{border:1px solid var(--g);border-top:4px solid var(--t);border-radius:8px;padding:.8rem}.cb-report .cb-metrics span{display:block;font-size:.8rem}.cb-report .cb-metrics strong{font-size:1.5rem;overflow-wrap:anywhere}.cb-report table{width:100%;border-collapse:collapse;table-layout:fixed}.cb-report th,.cb-report td{padding:.5rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--g);overflow-wrap:anywhere}.cb-report thead th{background:var(--n);color:#fff;font-size:.8rem}.cb-report tr.cb-risk{background:#fffaf0}.cb-report .cb-checks thead th:is(:nth-child(1),:nth-child(3)){width:6.5rem}.cb-report .cb-files thead th:first-child{width:8rem}.cb-report .cb-files td+td{font:.82rem/1.45 ui-monospace,Menlo,monospace;word-break:break-all}@media print{.cb-report{max-width:none;padding:0;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}.cb-report thead{display:table-header-group}.cb-report tr,.cb-report li{break-inside:avoid}.cb-report h2{break-after:avoid}}.cb-report bdi{white-space:pre-wrap;overflow-wrap:anywhere}.cb-report .cb-files td div+div{margin-top:.6rem}.cb-report .cb-files th:first-child{width:22%}@media(max-width:540px){.cb-report table{font-size:.8rem}.cb-report th,.cb-report td{padding:.3rem}}";
+function comparisonBrief(model,h){const m=model||{},e=x=>h(String(x??'')),a=x=>Array.isArray(x)?x:[],k=x=>{const v=+x;return x==null||String(x).trim()===''||isNaN(v)?'Check':v>0?'Review':'Clear'},s=(t,b)=>b?`<section><h2>${t}</h2>${b}</section>`:'';const d=[['Source',m.source],['Destination',m.destination],['Created',m.created],['Scope',m.scope],['Groups included',m.groups],['Groups compared',m.total]].map(([l,v])=>`<div><dt>${l}</dt><dd>${e(v)}</dd></div>`).join('');const t=a(m.metrics).map(x=>`<li><span>${e(x?.label)}</span><strong>${e(x?.value)}</strong></li>`).join('');const c=a(m.checks).map(x=>x||{}).sort((p,q)=>(k(q.count)!=='Clear')-(k(p.count)!=='Clear')).map(x=>{const r=x.label==="Identical content"?"Matched":k(x.count);return`<tr${r==='Review'?' class=cb-risk':''}><td><span class=cb-tag>${r}</span></td><th scope=row>${e(x.label)}</th><td>${e(x.count)}</td><td>${e(x.next)}</td></tr>`}).join('');return`<article class=cb-report><header><p class=cb-k>GENOME comparison report</p><h1>${e(m.headline)}</h1><p class="cb-st${m.partial===true?' cb-part">Partial selection · some files may be missing':'">Selected files only'}</p><dl class=cb-meta>${d}</dl></header>${s('Key metrics',t&&`<ul class=cb-metrics>${t}</ul>`)}${s('Risks and next decisions',c&&`<table class=cb-checks><thead><tr><th scope=col>Status</th><th scope=col>Check</th><th scope=col>Count</th><th scope=col>Next step</th></tr></thead><tbody>${c}</tbody></table>`)}${s('File details',m.detailsHtml==null?'':String(m.detailsHtml))}</article>`}
+function comparisonDocument(report){
+ const roots=frozenRootNames([report.source,report.destination]);
+ if(!roots||!report.entries.length)return null;
+ const escape=x=>h(String(x).replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\u2028\u2029\ud800-\udfff]/gu,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0')));
+ const bytes=n=>Number.isSafeInteger(n)&&n>=0?n.toLocaleString('en-US')+' B':'Unknown';
+ const locations=new Map(report.locations.map(f=>[f.selectionId,f]));
+ const checks=[],labels={
+   conflict:['Path conflicts','Resolve overlapping names or incompatible paths before copying.'],
+   unknown:['Unchecked','Reopen both files and compare their contents before relying on a match.'],
+   changed:['Different content','Review both versions before replacing either one.'],
+   sourceOnly:['Source only','Check destination coverage and alternate locations before planning a copy.'],
+   destinationOnly:['Destination only','Confirm ownership and retention before deciding what to keep.'],
+   match:['Identical content','Confirm permissions and metadata separately.']
+ };
+ for(const [key,[label,next]] of Object.entries(labels))if(report.counts[key])checks.push({label,count:report.counts[key],next});
+ const warnings=report.locations.filter(f=>f.pathWarnings?.length).length;
+ if(warnings)checks.unshift({label:'Paths over limits or unmeasurable',count:warnings,next:'Review the flagged names before migration. These paths also appear in the results below.'});
+ if(report.crossingMentions)checks.push({label:'Mentions across the selection boundary',count:report.crossingMentions.incoming+report.crossingMentions.outgoing,next:'Inspect these links in Compare before moving files. Mentions alone do not prove dependency.'});
+ const pathList=ids=>ids.length?ids.map(id=>{
+  const f=locations.get(id);
+  return '<div><bdi dir="ltr">'+escape(f.relativePath)+'</bdi><small> · '+bytes(f.logicalBytes)+' · ID '+escape(id)+'</small>'+
+   (f.pathWarnings?.length?'<br>'+escape(f.pathWarnings.join(' · ')):'')+'</div>';
+ }).join(''):'—';
+ const detailsHtml='<p>'+escape(report.coverage)+' '+escape(report.units)+'</p>'+
+  (report.pathLimits?'<p>Destination limits in '+escape(report.pathLimits.units)+': path '+escape(report.pathLimits.maximumPath)+', name '+escape(report.pathLimits.maximumName)+', prefix length '+escape(report.pathLimits.prefixLength)+'.</p>':'')+
+  '<table class="cb-files"><thead><tr><th scope="col">Result</th><th scope="col">Source</th><th scope="col">Destination</th></tr></thead><tbody>'+
+  report.entries.map(e=>'<tr><th scope="row">'+escape(labels[e.result][0])+(e.folderSpellingConflict?'<br>Folder spelling conflict':'')+(e.pathReasons?.length?'<br>'+escape(e.pathReasons.join(' · ')):'')+'</th><td>'+pathList(e.source)+'</td><td>'+pathList(e.destination)+(e.sameContentElsewhere?'<br>Same bytes elsewhere · group '+escape(e.sameContentElsewhere):'')+'</td></tr>').join('')+'</tbody></table>'+
+  report.matchingLocations.map(x=>'<p>Other destinations · group '+escape(x.group)+'</p>'+pathList(x.destination)).join('')+
+  '<p>IDs identify files in this comparison only. Control characters are shown as Unicode escapes. For transfer estimates and reference offsets, use the JSON export.</p>';
+ const allMatched=report.counts.match===report.includedGroups;
+ const model={source:roots[0],destination:roots[1],created:report.savedAtUTC,scope:report.scope,groups:report.includedGroups,total:report.comparedGroups,partial:report.knownOmissions,
+  headline:warnings?'Destination paths need review':allMatched?'Selected file contents match':'Review differences before copying',
+  metrics:[['Source size',report.sourceLogicalBytes],['Matched',report.identicalSourceBytes],['New or changed',report.newOrChangedSourceBytes],['Unresolved',report.unresolvedSourceBytes]].map(([label,n])=>({label,value:bytes(n)})),checks,detailsHtml};
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GENOME · Comparison report</title><style>'+comparisonBriefCss+'</style></head><body>'+comparisonBrief(model,escape)+'</body></html>';
+}
 
 function historyViewPersonal(rows,h,sel,pageIndex=0){sel=sel==null?'all':String(sel);if(!/^(\d{6}|unknown|all)$/.test(sel))sel='all';
  const E=s=>String(s==null?'':s).replace(/[&<>"'`]/g,c=>'&#'+c.charCodeAt(0)+';'),T=(s,n)=>{s=String(s==null?'':s);return s.length>n?s.slice(0,n-1)+'…':s},V=r=>{const m=r.modified;if(typeof m!=='number'||!Number.isInteger(m))return null;
@@ -37338,7 +37378,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-comparison-sides-1';
+  const expectedRelease = 'comparison-brief-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
