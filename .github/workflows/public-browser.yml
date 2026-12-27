@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Inspect public demo and personal workspace at laptop width
+      - name: Review public light and dark themes and evidence interactions
         shell: bash
         run: |
           set -euo pipefail
@@ -28,19 +28,7 @@ jobs:
             const response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html');
             assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function grab(id){
-             await p.waitForTimeout(320);
-             console.log('VIEW '+id+' '+p.url()+' '+(await p.locator('body').innerText()).split('\n').slice(23,29).join('|').slice(0,148));
-             console.log('FRAME'+id+' '+(await p.screenshot({type:'jpeg',quality:45})).toString('base64'));
-            }
-            await p.setViewportSize({width:1140,height:780});
-            for(const [id,hash] of Object.entries({explore:'sources',cases:'cases',compare:'compare',records:'assessments',reports:'reports',history:'history-2',notebook:'saved',projects:'sentinel',help:'how',sources:'connect'})){
-             await p.goto(base+'#'+hash);await grab(id);
-            }
-            await p.goto(base+'#home');await snap();await p.click('#solutionsToggle');await grab('solutions');await p.keyboard.press('Escape');
-            await p.goto(base+'#mine');await snap();await p.locator('#gnav [data-nav="settings"]').click({timeout:2500}).then(()=>grab('settings')).catch(e=>console.log('settings check',e.message.slice(0,60)));
-            await p.keyboard.press('Escape');
-            const data=(function make(){function archive(){
+            function archive(){
              const questions=['When should a pump seal be replaced?','Find kiln temperature ranges','How to replace a conveyor belt?','What to do about a compressor leak?','Where are the upholstery samples?','What washers fit the new pump?'];
              const labels=['KB11','KB12','KB13','KB14','KB11','KB15'];
              const history=['Case ID,Question,Asked At,Verified At,Relevant Article ID',...questions.map((q,i)=>['REQ'+(i+1),q,'2024-05-12T10:00:00Z','2024-05-13T17:15:00Z',labels[i]].join(','))];
@@ -80,19 +68,76 @@ jobs:
              const measures=Array.from({length:9},(_,i)=>'Product '+(i+1)+' units');
              const monthly=['Date,'+measures.join(','),...Array.from({length:30},(_,i)=>[new Date(Date.UTC(2024,1,i+1)).toISOString().slice(0,10),...measures.map((_,j)=>10+i*(j+1)+i%5)].join(','))];
              return [...archive(),...tables,['production.csv',monthly.join('\n')]];
-            } return mixed()})();
-            await p.setInputFiles('#choose',data.map(([name,v])=>({name,mimeType:'text/csv',buffer:Buffer.from(v)})));
-            await p.waitForTimeout(1450);await grab('loaded');
-            for(const [id,hash] of Object.entries({files:'mine-explore',map:'mine-atlas',query:'mine-ask',dashboard:'mine-analytics',check:'mine-assessments',investigate:'mine-investigations',report:'mine-reports'})){
-             await p.goto(base+'#'+hash);await grab(id);
             }
-            for (const [id,file] of Object.entries({deskHome:'sample-home',deskAtlas:'sample-atlas',deskFinding:'sample-cited-finding'})){
-             const url='https://raw.githubusercontent.com/este729z/genome-early-access/06c107898759044988d1e115343d51dc1e4c2c00/images/'+file+'.jpg';
-             const res=await fetch(url);if(!res.ok)continue;
-             const b=Buffer.from(await res.arrayBuffer());if(b.length<166000){console.log('FRAME'+id+' '+b.toString('base64'));continue}
-             await p.setContent('<style>body{margin:0}img{width:100vw;height:100vh;object-fit:contain}</style><img src="data:image/jpeg;base64,'+b.toString('base64')+'">');
-             await grab(id);
+            p.on('pageerror',e=>console.log('Page error',e.message));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:52})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            console.log('Errors',errors.slice(0,3));
+            await p.setViewportSize({width:1366,height:860});
+            await p.setViewportSize({width:1140,height:780});await p.goto(base+'#compare'); await snap();await photo('compare');
+            const cmp=p.locator('.gc-cmp');assert.match(await cmp.innerText(),/−27 TB/);
+            await p.selectOption('[data-demo-source="B"]','0');assert.equal(await cmp.count(),0);
+            await p.selectOption('[data-demo-source="B"]','2');assert.match(await cmp.innerText(),/−30 TB/);
+            await p.setViewportSize({width:390,height:844});await photo('comparePhone'); assert(await cmp.evaluate(n=>n.scrollWidth<=n.clientWidth+1));await p.setViewportSize({width:1366,height:860});
+            for(const [id,url] of Object.entries({demo:'home',welcome:'mine',replay:'mine-pilot',connections:'connections',delivery:'download',studio:'ai',atlas:'atlas',ask:'ask',analytics:'analytics',radar:'radar'})){
+             await p.goto(base+'#'+url);await snap();await photo(id);
+             console.log('surface',id,p.url(),(await p.locator('body').innerText()).slice(0,130));
+            }
+            await p.evaluate(()=>window.genomeAppearance.set('dark'));await p.goto(base+'#mine');await photo('night');
+            await p.setViewportSize({width:390,height:844});await p.goto(base+'#mine-pilot');await photo('mini');
+            await p.setViewportSize({width:1366,height:860});await p.evaluate(()=>window.genomeAppearance.set('light'));
+            await p.goto(base+'#mine');await snap();
+            async function findTrial(){
+             await p.click('#spaceFind');await p.fill('#spaceTerm','AI Replay');
+             await p.locator('#spaceMatches [data-place]').filter({hasText:'AI Replay'}).first().click();await snap();
+             assert.match(p.url(),/#mine-pilot$/);
+            }
+            await findTrial();await p.locator('#replayWelcome').waitFor({state:'visible'});
+            const inputs=mixed();
+            await p.setInputFiles('#choose',inputs.map(([name,v])=>({name,mimeType:'text/csv',buffer:Buffer.from(v)})));
+            await p.waitForTimeout(1500);
+            if(await p.locator('[data-own="useWorkspace:pilot"]').isVisible())await p.click('[data-own="useWorkspace:pilot"]');
+            await snap();
+            const launch=p.locator('#launchBox');
+            await launch.evaluate(n=>n.scrollIntoView({block:'start'}));await photo('matches');console.log('Summary',(await launch.innerText()).slice(0,700));
+            assert.match(await launch.innerText(),/11 matching tests/);
+            await p.click('[data-own="launchGuide:0"]');
+            assert.match(await p.locator('#launchHelp').innerText(),/Article Text/);
+            await p.click('[data-own="launchGuide:0"]');
+            await p.click('[data-own="launchExample:0"]');assert.equal(await p.locator('#launchPractice details').count(),8);
+            await p.click('[data-own="launchExample:0"]');
+            await p.click('[data-own="launchPage:1"]');await p.click('[data-own="launchPage:2"]');
+            await p.click('[data-own="launchTrial:10"]');await snap();
+            console.log('Last experiment',await p.evaluate(()=>document.activeElement.id));
+            const last=p.locator('.rpl162-row:has([data-own="launchTrial\\:10"])');
+            async function openTrial(type){
+             for(let j=0;j<2;j++){
+               const prev=p.locator('#launchList [data-own^="launchPage:"]:enabled').filter({hasText:'Previous'});
+               if(await prev.count())await prev.click();
+             }
+             for(let i=0;i<3;i++){
+              if(await p.locator('[data-own="launchPage:'+i+'"]:enabled').count())await p.click('[data-own="launchPage:'+i+'"]');
+              const b=p.locator('.rpl162-row').filter({has:p.locator('.rpl162-k-'+type)}).locator('button').first();
+              if(await b.count()){await b.click();await snap();return}
+             }
+             throw Error('missing trial '+type);
+            }
+            await openTrial('forecast');await p.check('#frConfirm');await p.click('[data-own="frRun:0"]');
+            assert((await p.locator('#frReport').innerText()).length>100);
+            await openTrial('search');await p.check('#srConsent');await p.click('[data-own="srRun:0"]');
+            assert.match(await p.locator('#srOutput').innerText(),/5 of 6/);
+            await p.setViewportSize({width:390,height:844});await p.locator("#srOutput").evaluate(n=>n.scrollIntoView({block:"start"}));await photo("score");await p.setViewportSize({width:1366,height:860});await photo('scoreWide');
+            await p.click('[data-own="srBase:0:0"]');assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/Old pump seal/);await p.keyboard.press('Escape');
+            await openTrial('tickets');await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');
+            await p.locator('#rpCases .rpc-i summary').first().click();
+            await p.locator('#rpCases [data-own^="rpOutcome:"]').first().click();
+            assert.match(await p.locator('dialog[open] pre mark').first().innerText(),/\+01:00/);
+            await p.keyboard.press('Escape');await snap();
+            await p.setViewportSize({width:390,height:844});await launch.evaluate(n=>n.scrollIntoView({block:'start'}));await p.waitForTimeout(400);
+            console.log('FRAMEmobile '+(await p.screenshot({type:'jpeg',quality:78})).toString('base64'));
+            assert(await launch.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+            assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS
