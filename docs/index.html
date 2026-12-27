@@ -8357,6 +8357,48 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rp-pair dd{margin:.2rem 0;font-weight:600;overflow-wrap:anywhere}
 .rp-pair details{font-size:.88rem;font-weight:400}
 
+.rpl162-panel{--rpl162-bg:#fff;--rpl162-fg:#16181d;--rpl162-mute:#4b5160;--rpl162-line:#e3e5ea;--rpl162-acc:#1d4ed8;--rpl162-on:#fff;color:var(--rpl162-fg);background:var(--rpl162-bg);border:1px solid var(--rpl162-line);border-radius:12px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif;max-width:100%;overflow-wrap:anywhere}
+@media (prefers-color-scheme:dark){.rpl162-panel{--rpl162-bg:#15171c;--rpl162-fg:#eceef2;--rpl162-mute:#a9afbc;--rpl162-line:#2c3039;--rpl162-acc:#93c5fd;--rpl162-on:#0b1220}
+}
+.rpl162-title{margin:0;font-size:15px;font-weight:650}
+.rpl162-sum{margin:4px 0 0}
+.rpl162-note{margin:2px 0 0;color:var(--rpl162-mute);font-size:.88rem}
+.rpl162-list{list-style:none;margin:12px 0 0;padding:0}
+.rpl162-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--rpl162-line)}
+.rpl162-main{flex:1;min-width:0}
+.rpl162-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rpl162-name{margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.rpl162-kind{font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--rpl162-acc);border:1px solid currentColor;border-radius:999px;padding:0 7px}
+.rpl162-metric{margin:2px 0 0;font-variant-numeric:tabular-nums;font-weight:500}
+.rpl162-srcs{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 10px;color:var(--rpl162-mute);font-size:.88rem}
+.rpl162-src{overflow-wrap:anywhere}
+.rpl162-src::before{content:"▸ ";opacity:.6}
+.rpl162-more{margin-top:4px;font-size:.88rem;color:var(--rpl162-mute)}
+.rpl162-more summary{cursor:pointer;color:var(--rpl162-acc)}
+.rpl162-btn{font:inherit;font-size:.92rem;font-weight:600;border-radius:8px;padding:6px 12px;cursor:pointer;white-space:nowrap;border:1px solid var(--rpl162-acc)}
+.rpl162-primary{background:var(--rpl162-acc);color:var(--rpl162-on)}
+.rpl162-ghost{background:transparent;color:var(--rpl162-acc)}
+.rpl162-btn:hover{filter:brightness(1.08)}
+.rpl162-btn:focus-visible,.rpl162-more summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.rpl162-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--rpl162-line)}
+@media (max-width:480px){.rpl162-panel{padding:12px}
+.rpl162-row{flex-direction:column;align-items:stretch}
+.rpl162-btn{width:100%}
+.rpl162-foot{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){.rpl162-btn{transition:none}
+}
+
+#launchBox{margin-block:1rem}
+#launchBox :is(h3,h4,p) {color:inherit}
+#launchBox .rpl162-btn{white-space:normal;line-height:1.35;background:transparent;color:var(--rpl162-acc)}
+#launchBox .rpl162-primary{background:var(--rpl162-acc);color:var(--rpl162-on)}
+#launchBox .rpl162-btn:disabled{cursor:default;opacity:.55}
+#launchBox .rpl162-foot{align-items:center}
+#launchHelp code{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+#launchPractice:not(:empty){margin:1rem 0}
+#launchBox,#launchList,#launchPractice,#launchHelp,#rpStart,#srTrial,#frTrial,#wrTrial{scroll-margin-top:6rem}
+
 .rc159{--rc-line:color-mix(in srgb,currentColor 18%,transparent);--rc-soft:color-mix(in srgb,currentColor 6%,transparent);--rc-acc:var(--accent,#3b6fd8);color:inherit;font:inherit;display:grid;gap:.9rem;padding:1rem;border:1px solid var(--rc-line);border-radius:12px;background:var(--surface,transparent);min-width:0}
 .rc159 *{box-sizing:border-box}
 .rc159 h3,.rc159 h4,.rc159 p,.rc159 dl,.rc159 ul{margin:0}
@@ -10018,7 +10060,8 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{pil
 
 function discoveryAnswers(shortlist,limitToReplay){
  const rows=[];
- for(const item of shortlist.rows){
+ const candidates=limitToReplay?shortlist.rows.concat(shortlist.extraTrials||[]):shortlist.rows;
+ for(const item of candidates){
   if(limitToReplay&&!item.searchTrial&&!item.workflowTrial&&!item.forecastTrial&&!item.replay)continue;
   const records=item.fieldAudit?.pairs?.[0];
   const first=records?.doc||item.proofs[0];
@@ -33780,10 +33823,28 @@ function opportunityDiscovery(audit,refs){
  }
  for(const table of tables){tableApplications(table,add);pairApplication(table,add);mediaAndAnswers(table,add)}
  let searchIssue;
- if(audit.rows.length===2&&tables.length===2){
+ if(tables.length>=2){
   const offer=node?require('./search-replay.js').searchApplication:searchApplication;
   const blocked=node?require('./ticket-sources.js').ticketSourceCheck:ticketSourceCheck;
-  searchIssue=offer(tables,opportunityTime,blocked,add);
+  // Consider the entire selection before pairing. A second matching export
+  // cannot disappear simply because it fell outside the screening budget.
+  const sources=[[],[]];
+  for(const {file:f} of audit.rows){
+   if(!/[.][ct]sv$/i.test(f.file?.name)||!f.text||audit.restricted.has(f.id))continue;
+   const sample=f.text.slice(0,4096);
+   const cells=parse(sample,/\.tsv$/i.test(f.file.name)?'\t':',',sample.length!==f.text.length).next().value?.cells;
+   if(!cells)continue;
+   const keys=new Set(cells.map(x=>x.trim().toLowerCase().replace(/[_-]+/g,' ')));
+   if(keys.has('article text')&&keys.has('article id'))sources[0].push(f);
+   if(keys.has('relevant article id')&&keys.has('question'))sources[1].push(f);
+  }
+  if(sources.every(a=>a.length)){
+   const pair=sources.map(a=>tables.find(t=>t.file===a[0]));
+   if(sources.some(a=>a.length!==1)||pair[0]===pair[1]&&pair[0])
+    searchIssue='Several knowledge exports match. Select one question log and its article archive in Explorer.';
+   else if(pair.every(Boolean))searchIssue=offer(pair,opportunityTime,blocked,add);
+   else searchIssue='Select the complete question log and article archive together and check both files.';
+  }
  }
  const identify=node?require('./ticket-sources.js').ticketSourcePair:ticketSourcePair;
  const ticketFiles=tables.length>=2?identify(audit.rows.map(r=>r.file),audit.restricted).files:null;
@@ -33817,7 +33878,8 @@ function opportunityDiscovery(audit,refs){
   linkedApplications(prose,refsFor(prose,refs).edges,terms,add);
  }
  const ranked=candidates.sort((a,b)=>b.priority-a.priority||b.reach-a.reach||a.name.localeCompare(b.name));
- return {...(searchIssue?{searchIssue}:{}),rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
+ const extraTrials=ranked.slice(8).filter(x=>x.replay||x.workflowTrial||x.forecastTrial||x.searchTrial);
+ return {...(searchIssue?{searchIssue}:{}),...(extraTrials.length?{extraTrials}:{}),rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess,derivePairs,seriesExceptions,textPairProfile};
 
@@ -33881,6 +33943,10 @@ function blockedReason(name, text) {
  };
 })();
 
+function replayHeader(value){
+ return value.normalize('NFKC').replace(/([a-z0-9])([A-Z])/g,'$1 $2').trim().toLowerCase().replace(/[\s_-]+/g,' ');
+}
+
 function ticketSourcePair(files,restricted){
  const parse=typeof module!=='undefined'&&module.exports?require('./table-rows.js').tableRows:tableRows;
  const roles=[[],[]];
@@ -33891,7 +33957,7 @@ function ticketSourcePair(files,restricted){
   const text=f.text.slice(0,4096);
   const head=parse(text,/\.tsv$/i.test(name)?'\t':',',text.length!==f.text.length).next().value?.cells;
   if(!Array.isArray(head))continue;
-  const keys=new Set(head.map(x=>x.normalize('NFKC').toLowerCase().trim().replace(/\s+/g,' ')));
+  const keys=new Set(head.map(replayHeader));
   if(!keys.has('ticket id'))continue;
   if(keys.has('initial subject')&&keys.has('incident id'))roles[0].push(f);
   if(keys.has('verified route')&&keys.has('human route'))roles[1].push(f);
@@ -33901,7 +33967,7 @@ function ticketSourcePair(files,restricted){
  if(!a||!b||a.id===b.id)return {error:'Choose one intake file and one reviewed outcomes file.'};
  return {files:[a,b]};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={ticketSourceCheck,ticketSourcePair};
+if(typeof module!=='undefined'&&module.exports)module.exports={ticketSourceCheck,ticketSourcePair,replayHeader};
 
 // Learn one conservative routing rule per word from earlier, verified cases only.
 // Keep provenance by index, never pass the outcomes table to the prediction step.
@@ -33979,10 +34045,17 @@ function replayTickets(files,restricted){
  const norm=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
  const valid=s=>s.length>0&&s.length<=120&&
   !/^(?:[-–—?.]+|n\s*\/\s*a|#n\/a|null|none|undefined|unknown|not (?:available|provided|applicable)|unassigned|pending verification)$/u.test(norm(s))&&!/[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u.test(s);
+ // Check the local calendar before applying the offset. Never infer a host timezone or truncate sub-millisecond ties.
  const stamp=s=>{
-  if(!/^(?:19|20)\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(s))return NaN;
-  const t=Date.parse(s);
-  return Number.isFinite(t)&&new Date(t).toISOString().replace('.000Z','Z')===s?t:NaN;
+  const m=/^((?:19|20)\d\d-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,3}))?(Z|([+-])(\d\d):(\d\d))$/.exec(s);
+  if(!m||m[3]==='-00:00')return NaN;
+  const wall=m[1]+'.'+(m[2]||'').padEnd(3,'0')+'Z';
+  const t=Date.parse(wall);
+  if(!Number.isFinite(t)||new Date(t).toISOString()!==wall)return NaN;
+  if(m[3]==='Z')return t;
+  const minutes=Number(m[5])*60+Number(m[6]);
+  if(Number(m[6])>=60||minutes>14*60)return NaN;
+  return t-(m[4]==='+'?1:-1)*minutes*60000;
  };
  const intake=new Map(),outcomes=new Map(),kinds=new Set();
  if(files.length!==2)return fail('Select one intake CSV or TSV and one independent outcomes table.');
@@ -33992,7 +34065,8 @@ function replayTickets(files,restricted){
     f.spans?.length||(f.searchText!=null&&f.searchText!==text)||restricted.has(f.id)||denied(f))
    return fail('Use complete, unrestricted CSV or TSV exports. Remove sensitive data at the source before replaying.');
   const it=parse(text,/\.tsv$/i.test(name)?'\t':',',false,true);
-  const head=it.next(),keys=head.value?.cells?.map(norm);
+  const header=typeof module!=='undefined'&&module.exports?require('./ticket-sources.js').replayHeader:replayHeader;
+  const head=it.next(),keys=head.value?.cells?.map(header);
   if(!keys||new Set(keys).size!==keys.length)return fail('Check both header rows for missing or repeated fields.');
   const match=names=>keys.length===names.length&&names.every(n=>keys.includes(n));
   const type=match(input)?'input':match(truth)?'outcome':null;
@@ -34017,7 +34091,7 @@ function replayTickets(files,restricted){
      /\b(?:routed to|assigned to|resolved by|resolution|closed by|final queue|verified route|human route|queue\s*[:=])/i.test(norm(subject))||
      /\b(?:auto[\s_-]*)?(?:assign(?:ed)?|rout(?:ed|ing)|resolv(?:ed|er)|assigned[\s_-]*queue|assigned[\s_-]*group)\s*[:=→]/iu.test(norm(subject))||
      /\b(?:(?:assigned|routed|verified|final|resolved|human|actual)[\s_-]*(?:team|group|queue|route|by|to)|assignment[\s_-]*group|route|queue|resolution|outcome)\s*[:=]/iu.test(norm(subject)))
-      return bad('Provide an incident ID, UTC capture time and original subject only (up to 500 characters).');
+      return bad('Provide an incident ID, capture time with a UTC offset and original subject only (up to 500 characters).');
     intake.set(key,{id,incident,subject,captured,input:proof});
    }else{
     const at=get('routed at'),verifiedAt=get('verified at'),when=stamp(at),verified=stamp(verifiedAt);
@@ -34025,7 +34099,7 @@ function replayTickets(files,restricted){
     if(![agent,reviewer,actual,human].every(valid)||norm(agent)===norm(reviewer)||(!(verified>when)||verified>Date.now())||
        !/^\d{1,5}(?:\.\d{1,2})?$/.test(time)||Number(time)>1440)
      return bad('Use a separate reviewer, a later verification timestamp, both routes and 0–1440 routing minutes. Replace missing-value markers.');
-    outcomes.set(key,{id,human,actual,at,verifiedAt,when,verified,minutes:Math.round(Number(time)*100),outcome:proof});
+    outcomes.set(key,{id,human,actual,at:new Date(when).toISOString().replace('.000Z','Z'),verifiedAt:new Date(verified).toISOString().replace('.000Z','Z'),when,verified,minutes:Math.round(Number(time)*100),outcome:proof});
    }
   }
  }
@@ -35235,16 +35309,20 @@ function opportunityBody(s){
  const x=rows[s.selectedOpportunity];
  if(!x)return '';
  const page=s.opportunityPage,start=page*6,count=x.proofs.length;
- return opportunityList(rows,s.selectedOpportunity,h)+
- '<p class="opp-foot">Screened '+checked+' of '+total+' files · Showing '+rows.length+' of '+found+' candidates. Complete, unrestricted sources only. Confirm permission before any pilot.</p>'+
+ return opportunityList(rows.slice(0,8),s.selectedOpportunity,h)+
+ '<p class="opp-foot">Screened '+checked+' of '+total+' files · Showing '+Math.min(rows.length,8)+' of '+found+' candidates. Complete, unrestricted sources only. Confirm permission before any pilot.</p>'+
  '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,proofs:x.proofs.slice(start,start+6)},h)+
  (x.fieldAudit?'':proofPager(page,count,h))+'</div>';
 }
 function opportunityView(s){
  s.opportunities??=opportunityDiscovery(s.audit,s.refs);
+ if(s.opportunities.extraTrials){
+  s.opportunities.rows=s.opportunities.rows.concat(s.opportunities.extraTrials);
+  delete s.opportunities.extraTrials;
+ }
  s.selectedOpportunity??=0;s.opportunityPage??=0;
  const issue=s.opportunities.searchIssue;
- return (issue?'<p class="opp-foot" role="status"><strong>Search Replay</strong> · '+h(issue)+'</p>':'')+
+ return replayMatches(s)+(issue?'<p class="opp-foot" role="status"><strong>Search Replay</strong> · '+h(issue)+'</p>':'')+
    (s.opportunities.rows.length?'<div id="oppStudio">'+opportunityBody(s)+'</div>':'');
 }
 function opportunityClick(action){
@@ -35547,7 +35625,7 @@ function replayIntro(s){
   '<p>In Explorer, select only these two complete CSV or TSV files. Use the same ticket IDs. Provide one row per ticket, up to 500. Use pseudonyms for staff and one incident ID for all related copies.</p>'+
   '<strong>Original intake</strong><code>Ticket ID,Incident ID,Captured At,Initial Subject</code>'+
   '<strong>Independent outcomes</strong><code>Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes</code>'+
-  '<p>Use UTC times like 2025-06-14T16:04:00Z. Capture before routing, verify later with a different reviewer. Record routing time only. Leave out personal data and later edits.</p></details>'+
+  '<p>Use ISO times with Z or a UTC offset, such as 2025-06-14T16:04:00.500+02:00. Headers can use spaces, underscores, hyphens or camel case. Capture before routing, verify later with a different reviewer. Record routing time only. Leave out personal data and later edits.</p></details>'+
   '<p>A local text classifier learns from earlier verified decisions and sees only the original subject for each test. Nothing is routed or uploaded.</p>'+
   (files?'<label class="rp-attest"><input id="rpConfirm" type="checkbox"> I checked that these files describe the same tickets, subjects are original, related tickets share an incident ID and outcomes were independently reviewed.</label>'+
   '<button type="button" class="primary" data-own="rpRun:local">Test against my historical data</button>'+
@@ -35662,8 +35740,11 @@ function replayWelcome(){
   '<p>Try ticket routing, knowledge search, workflow handoffs or forecasting. Compare past results with a simpler approach and inspect the original evidence.</p>'+
   '<div class="actions"><button class="primary" type="button" data-own="practiceTrial">Try AI Replay with sample tickets</button>'+
   '<button class="secondary" type="button" data-own="practiceHelp">Prepare my own data</button></div>'+
-  '<details id="rpGuide"><summary>What files do I need?</summary>'+
-  '<h3>Knowledge search</h3><p>Select exactly two complete CSV or TSV exports in Explorer and choose <strong>Explore AI uses</strong>. Compare weighted search with simple word matching before investing in a knowledge assistant.</p>'+
+  replayGuide('rpGuide')+'<div id="rpPractice" tabindex="-1"></div></section>';
+}
+function replayGuide(id){
+ return '<details id="'+id+'"><summary>What files do I need?</summary>'+
+  '<h3>Knowledge search</h3><p>Select a question log and its article archive together in Explorer and choose <strong>Explore AI uses</strong>. Compare weighted search with simple word matching before investing in a knowledge assistant.</p>'+
   '<code>Case ID,Question,Asked At,Verified At,Relevant Article ID</code>'+
   '<code>Article ID,Available At,Article Text,Retired At</code>'+
   '<p>Include 4–300 independent questions and up to 300 article versions. Use UTC timestamps such as 2025-06-03T12:30:00Z. Leave retirement blank for active versions. At least four articles must be available before each question.</p>'+
@@ -35672,11 +35753,10 @@ function replayWelcome(){
   '<h3>Forecasts</h3><p>One series with 24–500 evenly spaced observations. Use one row per date and consistent units.</p>'+
   '<code>Date,Units</code>'+
   '<p>For either comparison, choose your CSV or TSV in <a href="#mine">My workspace</a>, select it in Explorer and choose <strong>Explore AI uses</strong>. Open a matching opportunity to start Replay.</p>'+
-  '<h3>Ticket routing</h3><p>Choose two complete CSV or TSV exports with matching ticket IDs. Use UTC timestamps and pseudonyms. Keep original subjects separate from later decisions.</p>'+
+  '<h3>Ticket routing</h3><p>Choose two complete CSV or TSV exports with matching ticket IDs. Use pseudonyms and ISO timestamps ending in Z or an explicit UTC offset, such as 2025-06-03T09:30:00.500-04:00. Headers can use spaces, underscores, hyphens or camel case. Keep original subjects separate from later decisions.</p>'+
   '<strong>Intake</strong><code>Ticket ID,Incident ID,Captured At,Initial Subject</code>'+
   '<strong>Outcomes</strong><code>Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes</code>'+
-  '<p>Use the same incident ID for related tickets. Confirm that the intake comes before routing and a different reviewer verified each outcome later. Include at least six cases and two earlier routes.</p></details>'+
-  '<div id="rpPractice" tabindex="-1"></div></section>';
+  '<p>Use the same incident ID for related tickets. Confirm that the intake comes before routing and a different reviewer verified each outcome later. Include at least six cases and two earlier routes.</p></details>';
 }
 // Fictional practice records stay outside the personal file selection.
 function replayPractice(){
@@ -35719,6 +35799,9 @@ function showReplayWelcome(action){
  if(action==='practiceHelp'){
   const guide=one('rpGuide');guide.open=true;guide.querySelector('summary').focus();return;
  }
+ displayPractice(host);
+}
+function displayPractice(host){
  const r=replayPractice();
  if(r.error){host.textContent=r.error;return}
  host.innerHTML='<h2>Practice run · fictional tickets</h2><p>A real local model tested on invented examples. Your files are separate. These results do not estimate your business performance.</p>'+
@@ -35727,6 +35810,101 @@ function showReplayWelcome(action){
    '<p>Agent chose <strong>'+h(x.human)+'</strong> · Model suggested <strong>'+h(x.ai??'Human review')+'</strong> · Keyword rule <strong>'+h(x.rule??'Human review')+'</strong> · Verified route <strong>'+h(x.actual)+'</strong></p><p>'+h(x.reason)+'</p></details>').join('');
  host.focus({preventScroll:true});host.scrollIntoView({block:'start'});
 }
+
+function replayLauncher(rows, totalFiles, esc, page=0) {
+  const list = Array.isArray(rows) ? rows : [];
+  const labels = { search: "Search", workflow: "Workflow", forecast: "Forecast", tickets: "Tickets" };
+  const total = Math.max(0, Number(totalFiles) || 0);
+  const src = (s) => `<li class="rpl162-src">${esc(String(s))}</li>`;
+  const items = list.slice(page*4,page*4+4).map((r) => {
+    const kind = labels[r && r.kind] ? r.kind : "search";
+    const sources = Array.isArray(r.sources) ? r.sources : [];
+    const idx = Number.isInteger(r.index) ? r.index : 0;
+    const title = esc(String(r.title ?? "Untitled experiment"));
+    const more = sources.length > 3
+      ? `<details class="rpl162-more"><summary>+${sources.length - 3} more sources</summary><ul class="rpl162-srcs">${sources.slice(3).map(src).join("")}</ul></details>`
+      : "";
+    return `<li class="rpl162-row"><div class="rpl162-main"><div class="rpl162-head"><span class="rpl162-kind rpl162-k-${kind}">${labels[kind]}</span><h4 class="rpl162-name">${title}</h4></div><p class="rpl162-metric">${esc(String(r.metric ?? ""))}</p>${sources.length ? `<ul class="rpl162-srcs" aria-label="Matched files">${sources.slice(0, 3).map(src).join("")}</ul>` : ""}${more}</div><button type="button" class="rpl162-btn rpl162-primary" data-own="launchTrial:${idx}" aria-label="Review test for ${title}">Review test</button></li>`;
+  }).join("");
+  const summary = list.length
+    ? `${list.length} matching test${list.length===1?"":"s"} across ${total} selected file${total===1?"":"s"}. Review the inputs before running a test.`
+    : "No matching test in the files screened. Check which historical records to include.";
+  const nav=list.length<=4?"":`<div class="rpl162-foot">
+    <button class="rpl162-btn" type="button" data-own="launchPage:${page-1}" ${page?"":"disabled"}>Previous</button>
+    <span>${page*4+1}–${Math.min(page*4+4,list.length)} of ${list.length}</span>
+    <button class="rpl162-btn" type="button" data-own="launchPage:${page+1}" ${(page+1)*4<list.length?"":"disabled"}>Next</button></div>`;
+  return `<section class="rpl162-panel" aria-labelledby="rpl162-title"><div class="rpl162-top"><h3 id="rpl162-title" class="rpl162-title">AI Replay</h3><p class="rpl162-sum" role="status">${summary}</p></div>${list.length ? `<ul class="rpl162-list">${items}</ul>` : ""}${nav}<div class="rpl162-foot"><button type="button" class="rpl162-btn rpl162-ghost" data-own="launchGuide:0">File requirements</button><button type="button" class="rpl162-btn rpl162-ghost" data-own="launchExample:0">Try sample tickets</button></div></section>`;
+}
+function replayChoices(rows){
+ const matches=[];
+ rows.forEach((x,index)=>{
+  const kind=x.searchTrial?'search':x.workflowTrial?'workflow':x.forecastTrial?'forecast':x.replay?'tickets':'';
+  if(!kind)return;
+  const names=new Map();
+  for(const p of x.proofs)names.set(p.id,p.name);
+  matches.push({kind,index,title:x.name,metric:x.metric,sources:[...names.values()]});
+ });
+ return matches;
+}
+
+function replayMatches(s){
+ const matches=s.replayChoices=replayChoices(s.opportunities.rows);
+ return '<div id="launchBox" tabindex="-1"><div id="launchList" tabindex="-1">'+
+  replayLauncher(matches,s.files.length,h)+'</div><div id="launchHelp" hidden>'+replayGuide('launchRequirements')+'</div>'+
+  '<div id="launchPractice" tabindex="-1"></div></div>';
+}
+
+function liveLaunch(s){
+ const root=one('dxAiStudio'),box=one('launchBox');
+ if(!s||s!==aiReview||!active()||!studyOpen||session||inspector||!root?.open||!box||!root.contains(box)||
+   root.dataset.ai!==String(s.gen)||!s.opportunities||s.ids.size||s.pilot||!aiSame(s,studyFiles())||
+   s.files.length!==studyIds.size||!one('dxSelection')?.contains(root)||one('dxSelection').hidden)return false;
+ const blocked=aiRestrictedIds(s.files);
+ return s.files.every(f=>blocked.has(f.id)===s.audit.restricted.has(f.id));
+}
+
+function showMatchedReplay(s,index){
+ if(!liveLaunch(s))return;
+ const option=s.replayChoices.find(r=>r.index===index),item=s.opportunities.rows[index];
+ const box=one('oppStudio');
+ if(!option||!item||!box||!one('dxAiStudio').contains(box))return;
+ if(option.kind!=='tickets'&&s.selectedOpportunity!==index){
+  s.selectedOpportunity=index;s.opportunityPage=0;
+  box.innerHTML=opportunityBody(s);
+ }
+ const panel=one(({tickets:'rpStart',search:'srTrial',workflow:'wrTrial',forecast:'frTrial'})[option.kind]);
+ if(!panel||!one('dxAiStudio').contains(panel))return;
+ if(option.kind==='tickets')panel.open=true;
+ panel.tabIndex=-1;panel.focus({preventScroll:true});panel.scrollIntoView({block:'start'});
+}
+
+function launchReplayAction(action){
+ const s=aiReview;
+ if(!/^launch(?:Trial|Guide|Example|Page):\d+$/.test(action)||!liveLaunch(s)||
+  !one('launchList').querySelector('[data-own="'+action+'"]:not(:disabled)'))return;
+ const [command,key]=action.split(':'),index=Number(key);
+ if(command==='launchTrial')return showMatchedReplay(s,index);
+ if(command==='launchPage'){
+  if(index*4>=s.replayChoices.length)return;
+  const list=one('launchList');
+  list.innerHTML=replayLauncher(s.replayChoices,s.files.length,h,index);
+  list.focus({preventScroll:true});list.scrollIntoView({block:'start'});return;
+ }
+ const guide=one('launchHelp'),practice=one('launchPractice');
+ if(command==='launchGuide'){
+  guide.hidden=!guide.hidden;
+  if(!guide.hidden){
+   one('launchRequirements').open=true;
+   guide.querySelector('summary').focus();guide.scrollIntoView({block:'start'});
+  }
+  return;
+ }
+ if(command==='launchExample'){
+  if(practice.hasChildNodes()){practice.replaceChildren();return}
+  displayPractice(practice);
+ }
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={replayChoices,replayLauncher};
 
 function billingBucket(item){
  return ['billing','overbilled','cost'].includes(item.check)?item.check:'unresolved';
@@ -41481,6 +41659,7 @@ function liveDiscovery(row){
  });
 }
 function click(action){
+ if(typeof action==='string'&&action.startsWith('launch'))return launchReplayAction(action);
  if(action==='practiceTrial'||action==='practiceHelp')return showReplayWelcome(action);
  if(action.startsWith("varianceId:")||action.startsWith("varianceSet:")||action.startsWith("varianceCell:"))return selectVariance(action);
  if(action==="matchCalculate")return runMatchCalculation(null);
@@ -42017,6 +42196,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
    item.proofs.length===row.item.proofs.length&&item.proofs.every((p,i)=>{
     const r=row.item.proofs[i];return r.id===p.id&&p.start===r.start&&p.end===r.end;
    }));
+  if(target>=8)return showMatchedReplay(view,target);
   if(target>=0)opportunityClick('oppPick:'+target);
   return;
  }
@@ -42793,6 +42973,7 @@ function workspaceState(){
 }
 function* personalPlaces(){
  if(!active()||session)return;
+ yield {kind:'Tool',label:'AI Replay',context:'Test historical data in AI Studio',aliases:'historical tickets workflow forecast knowledge search',tool:'replay'};
  if(items.length){
   const model=directoryData(),repeated=new Map();
   for(const file of items)repeated.set(file.path,(repeated.get(file.path)||0)+1);
@@ -43798,6 +43979,7 @@ function visitPersonal(target,place={}){
  }
 }
 function* demoPlaces(){
+ yield {kind:'Tool',label:'AI Replay',context:'Open AI Studio in My workspace',aliases:'historical tickets workflow forecast knowledge search',to:'mine-pilot'};
  yield* Sentinel.places();
  for(const [i,r] of rows.entries())yield {kind:'Source',label:r[1],context:r[0]+' · '+r[2]+' · '+r[3],aliases:r[9],to:'source-'+i};
  for(const [i,r] of cases.entries())yield {kind:'Investigation',label:r[2],context:r[1],aliases:r[0],to:'case-'+i};
@@ -43821,7 +44003,7 @@ function openPalette(){
  if(spaceEl('spaceFind').hidden||dialog.open||palette.open||document.body.classList.contains('simple'))return;
  searchSpace=inPersonal();
  spaceEl('spaceTitle').textContent=searchSpace?'Search my workspace':'Search the demo';
- spaceTerm.placeholder=searchSpace?'File, folder, path or connection':'Source, owner, question or evidence';
+ spaceTerm.placeholder=searchSpace?'File, folder, connection or AI Replay':'Source, owner, question or evidence';
  showPlaces();palette.showModal();spaceTerm.focus();
 }
 function selectPlace(i){
@@ -43830,7 +44012,7 @@ function selectPlace(i){
  if(!p||mine!==inPersonal())return;
  if(!mine&&p.sentinel)return Sentinel.openRecord(p.sentinel);
  if(!mine)return go(p.to);
- visitPersonal(p.file||p.node?'explore':'connect',p);
+ visitPersonal(p.tool==='replay'?'pilot':p.file||p.node?'explore':'connect',p);
 }
 function initWorkspaceTools(){
  document.addEventListener('click',e=>{
@@ -46558,7 +46740,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'knowledge-replay-161';
+  const expectedRelease = 'replay-discovery-162';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
