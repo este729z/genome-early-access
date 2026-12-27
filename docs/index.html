@@ -16458,6 +16458,25 @@ function resultFilterQuestion({from='',through='',minimum='',maximum='',unit='MB
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={measuredQuery,parseSizeQuery,modifiedStamp,modificationQuery,resultFilterQuestion};
 
+function naturalMetricQuery(text){
+ // Normalize only unambiguous size requests. Folder and prior-result
+ // boundaries have already been captured by fileMetricRequest.
+ if(!/^[a-z0-9 ]+$/.test(text))return null;
+ let q=text.replace(/^please /,'').replace(/^(?:(?:can|could|would) you )?(?:show|tell|give|find|list|get)(?: me)? /,'')
+   .replace(/^(?:what|which) (?:is|are) /,'').replace(/^(?:how (?:small|big|large) (?:is|are) )/,'')
+   .replace(/^(?:what|which) (?:one )?of (?:my |the |our )?/,'')
+   .replace(/^(?:what|which) /,'').replace(/^(?:the|my|our) /,'');
+ const m=/^(?:(?:(pdf|csv|xlsx|xls|pptx|docx|txt|png|jpg|jpeg|json|tsv|zip|md|mp4|mp3)s? )?(?:(?:files?|documents?|one) )?)?(?:(?:uses?|takes?|occupies|occupy|consumes?|needs?) (?:up )?(?:the )?(least|most) (?:disk )?(?:space|storage|room)|weighs? (?:the )?(least|most)|(?:is |are )?(?:the )?(tiniest|littlest|smallest|biggest|largest|lightest|heaviest)(?: files?| documents?)?)$/.exec(q);
+ if(!m)return null;
+ const words=q.split(' ');
+ const sg=words.some(w=>/^(is|was|uses|takes|weighs|has|does|occupies|consumes|needs)$/.test(w));
+ const sn=words.some(w=>/^(file|document|one)$/.test(w));
+ const pv=words.some(w=>/^(are|were|use|take|weigh|have|do|occupy|consume|need)$/.test(w));
+ const pn=words.some(w=>/^(files|documents|ones)$/.test(w)||m[1]&&w===m[1]+'s');
+ const pl=!sg&&!sn&&!!(pv||pn);
+ const dir=m[2]||m[3]||m[4];
+ return (/^(least|tiniest|littlest|smallest|lightest)$/.test(dir)?'smallest ':'largest ')+(m[1]?m[1]+' ':'')+'file'+(pl?'s':'');
+}
 function fileMetricRequest(text){
  if(typeof text!=='string'||text.length>320)return null;
  let q=text.trim().replace(/[?!.]+$/,'').trim();
@@ -16470,7 +16489,7 @@ function fileMetricRequest(text){
  const scoped=/^which ones (?:are|were) /.test(q)||/ (?:of|in|among|from) (?:these|those)(?: files| results)?$/.test(q)||/^which of (?:these|those)(?: files)? /.test(q);
  q=q.replace(/ (?:of|in|among|from) (?:these|those)(?: files| results)?$/,'').replace(/^which of (?:these|those)(?: files)? /,'which file ').replace(/ (?:in|of|across|from) (?:all )?(?:(?:the|my|this) )?(?:workspace|selection|collection|files|dataset|data set)$/,'');
  q=q.replace(/\bavg\b/g,'average').replace(/\b(?:fle|fil|fie|flie)\b/g,'file').replace(/\b(?:whats|wats|whatss)\b/g,'what is').replace(/\b(?:files|documents) (?:sorted )?by size(?: (ascending|descending))?$/,(_,dir)=>(dir==='ascending'?'smallest':'largest')+' files');
- const vocab='what which show find give tell smallest largest biggest heaviest lightest newest oldest latest earliest recent empty average median total count size files file documents document modified many'.split(' ');
+ const vocab='what which show find give tell smallest largest biggest heaviest lightest newest oldest latest earliest recent storage space tiniest weighs occupies consumes empty average median total count size files file documents document modified many'.split(' ');
  const nearby=(a,b)=>{
   if(Math.abs(a.length-b.length)>1)return false;
   let i=0;while(i<a.length&&a[i]===b[i])i++;
@@ -16485,6 +16504,7 @@ function fileMetricRequest(text){
   corrections.push(possible[0]);return possible[0];
  }).join(' ');
  if(corrections.length>3)return null;
+ q=naturalMetricQuery(q)||q;
  q=q.replace(/^which ones (are|were) /,'which files $1 ').replace(/^please /,'').replace(/^(?:(?:can|could|would) you )?(?:show|tell|give|find|list|get)(?: me)? /,'').replace(/^how many files (?:do i have|are there)$/,'file count').replace(/^how (?:big|large) (?:is|are) (?:all )?(?:my |the )?files(?: combined)?$/,'total size').replace(/^(?:what|which) (?:is|are) /,'').replace(/^(?:what|which) (?:one|files?|documents?) (?:is|are|has|have|was|were) /,'').replace(/^(?:the |my |our )/,'').replace(/^(?:name|size|name and size) of (?:the |my )?/,'').replace(/^(?:what|which) /,'').replace(/^(?:the |my )/,'').replace(/ by size$/,'');
  q=q.replace(/^(?:files? )?(?:takes?|uses?) (?:up )?(?:the )?(most|least) (?:space|storage)$/,'$1 space').replace(/^least space$/,'smallest').replace(/^most space$/,'largest');
  const type=/\b(pdf|csv|xlsx|xls|pptx|docx|txt|png|jpg|jpeg|json|tsv|zip|md|mp4|mp3)s?\b/.exec(q);
@@ -36995,7 +37015,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-workbook-cells-1';
+  const expectedRelease = 'ask-natural-metrics-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
