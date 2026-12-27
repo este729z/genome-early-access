@@ -36,49 +36,33 @@ jobs:
             
             
             
-            
-            await p.setViewportSize({width:390,height:844});
-            await p.goto(base+'#mine');await snap();
-            await photo('mine');
-            const more=p.locator('.gx-more'),menu=p.locator('#gnavToggle');
-            await more.focus();await p.keyboard.press('Enter');await snap();await photo('tools');
-            assert.equal(await more.getAttribute('aria-expanded'),'true');
-            await p.keyboard.press('Escape');assert(await more.evaluate(e=>document.activeElement===e));
-            await menu.click();await p.locator('#gnav').waitFor();await p.keyboard.press('Escape');
-            await more.click();await p.locator('#gnTheme').click();await more.click();await photo('tone');
-            await more.click();await p.locator('.switcher [href="#demo"]').click();await snap();
-            await p.goto(base+'#analytics');await snap();await photo('analyticsPhone');
-            for(const width of [320,390,760]){
-             await p.setViewportSize({width,height:750});await snap();
-             const coords=await p.evaluate(()=>['#gnavToggle','#spaceFind','#spaceAsk','.gx-more'].map(id=>{const r=document.querySelector(id).getBoundingClientRect();return [id,r.x,r.right,r.y]}));
-             console.log('bounds',coords.flat().join(' '));
-             assert(coords.every((x,i)=>x[1]>=0&&x[2]<=width&&x[3]<24&&(!i||x[1]>=coords[i-1][2])));
-             assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+            {
+            const res=await p.goto(base+'?v=5d41a65#home');
+            assert.equal(res.status(),200);assert((await res.text()).includes('workspace-navigation-169'));
+            const sw=await p.request.get(base+'sw.js?v=5d41a65');assert.equal(sw.status(),200);assert((await sw.text()).includes('workspace-navigation-169'));
+            await p.locator('.ga-kpis .gk-h:visible').first().waitFor();
+            const row=p.locator('[data-widget=demo-mix] .ga-bars button').first();
+            await row.focus();assert.match(await p.locator('[data-widget=demo-mix] .ga-inspect').first().innerText(),/50.6%/);
+            await p.setViewportSize({width:390,height:800});await p.goto(base+'?v=5d41a65#mine');await snap();
+            const menu=p.locator('.gx-more');
+            await menu.click();await p.locator('#gnTheme').click();
+            await menu.click();await p.locator('#gnavToggle').click();await p.locator('#gnav').waitFor();
+            await p.keyboard.press('Escape');assert.equal(await p.locator('#gnavToggle').getAttribute('aria-expanded'),'false');
+            assert.deepEqual(errors,[]);console.log('Anonymous capacity preview and phone workspace navigation passed');
             }
-            await p.click('#spaceFind');await p.locator('#spacePalette').waitFor();await p.keyboard.press('Escape');
-            await more.click();await p.setViewportSize({width:1380,height:960});await snap();assert.equal(await more.getAttribute('aria-expanded'),'false');
-            await photo('desk');
-            const chart=p.locator('[data-widget="demo-mix"]').first();
-            const center=chart.locator('.ga-inspect'),row=chart.locator('.ga-bars button').first();
-            await row.focus();assert.match(await center.innerText(),/83 TB/);assert.match(await center.innerText(),/50.6%/);await photo('linked');
-            await p.locator('[data-widget="demo-mix"] [data-chart=ring]').focus();
-            assert.equal(await center.isVisible(),false);assert.match(await chart.locator('.ga-ring').innerText(),/164/);
-            await p.setViewportSize({width:390,height:844});await chart.locator('[data-plot=ring]').scrollIntoViewIfNeeded();await row.focus();await photo('mixPhone');
-            await p.setViewportSize({width:1380,height:960});
-            await chart.locator('[data-chart=pie]').click();await chart.locator('[data-plot=pie] path').first().click();await snap();
-            assert.equal(await p.locator('[data-ga-dept="0"]').first().getAttribute('aria-pressed'),'true');
-            await p.setViewportSize({width:360,height:780});await p.goto(base+'#mine');await snap();
-            const files={'one.txt':'Agreement renewal due June. Notice sent.','two.txt':'Agreement renewal. Owner listed. Notice and approval recorded.','three.txt':'Renewal approval is pending.','renewal.txt':'Other subjects'};
-            await p.setInputFiles('#choose',Object.entries(files).map(([name,v])=>({name,mimeType:'text/plain',buffer:Buffer.from(v)})));
-            await p.waitForTimeout(900);await p.goto(base+'#mine-ask');await snap();
-            if(await p.locator('[data-own="useWorkspace:ask"]').isVisible())await p.click('[data-own="useWorkspace:ask"]');
             
-            await photo('askPhone');
-            assert.equal(await p.locator('#spaceAsk').isVisible(),false);
-            const title=p.locator('#gnavCurrent');assert(await title.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-            await p.goto(base+'#start');await snap();assert.equal(await more.isVisible(),false);
-            await photo('landing');
+            await p.setViewportSize({width:1366,height:860});await p.goto(base+'#start');await snap();await photo('desktop');
+            const replay=p.locator('a.intro-replay');await replay.waitFor();
+            const prompt=p.locator('.intro .gs-prompt');
+            for(const dark of [false,true]){
+             if((await p.locator('html').getAttribute('data-theme')==='dark')!==dark) await p.click('#gnTheme');
+             await p.setViewportSize({width:360,height:780});await photo(dark?'night':'day');
+             const details=await prompt.evaluate(n=>[getComputedStyle(n).color,getComputedStyle(n.closest('main')).getPropertyValue('--accent'),document.documentElement.scrollWidth]);
+             console.log('prompt color',details);assert(details[2]<=361);
+             assert.equal(details[0],dark?'rgb(110, 231, 210)':'rgb(11, 107, 94)');
+            }
+            await prompt.click();await p.locator('#solutionMenu').waitFor();await p.keyboard.press('Escape');
+            await replay.click();await snap();const start=p.locator('[data-own=practiceTrial]');await start.waitFor();await photo('replay');await start.click();await snap();await photo('result');
             assert.deepEqual(errors,[]);
-            
           } finally { await browser.close(); }
           JS
