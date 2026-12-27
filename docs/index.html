@@ -8044,6 +8044,37 @@ html[data-theme=dark] .rpb-btn:hover{background:#4a7de0}
 #rpResult .rp,.rpb,.rpc{min-width:0;max-width:100%;box-sizing:border-box}
 @media(max-width:600px){#rpStart{padding:.6rem}#rpResult .rp-stats,#rpResult .rpb-set{grid-template-columns:1fr}#rpResult .rpc summary{display:grid;grid-template-columns:1fr}}
 
+
+.rq153{--bg:#fff;--fg:#111;--mu:#444;--bd:#767676;--c:#0a6b2e;--w:#b00020;--r:#8a5a00;--f:#0047ab;background:var(--bg);color:var(--fg);font:14px/1.35 system-ui,sans-serif;padding:.75rem;border:1px solid var(--bd);border-radius:8px;max-width:100%}
+html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#4ade80;--w:#ff6b7a;--r:#fbbf24;--f:#7cb7ff}
+.rq153-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.rq153 h3{margin:0;font-size:1rem}
+.rq153-leg{display:flex;flex-wrap:wrap;gap:.35rem .75rem;margin:.5rem 0;color:var(--mu);font-size:.8rem}
+.rq153-leg i{display:inline-block;width:.8em;height:.8em;margin-right:.25em;vertical-align:-.1em}
+.rq153-list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.rq153 button{font:inherit;color:inherit;background:transparent;border:1px solid var(--bd);border-radius:6px;cursor:pointer}
+.rq153 button:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+.rq153 button:disabled{opacity:.45;cursor:default}
+.rq153-row{display:grid;gap:.3rem;width:100%;text-align:left;padding:.45rem .55rem}
+.rq153-row[aria-pressed=true]{border-color:var(--f);box-shadow:inset 4px 0 0 var(--f)}
+.rq153-flag{border-left:4px solid var(--w)}
+.rq153-h{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.rq153-h em{color:var(--w);font-style:normal;font-weight:600}
+.rq153-bar{display:flex;height:12px;border:1px solid var(--bd);border-radius:3px;overflow:hidden}
+.rq153-s{display:block;min-width:2px}
+.rq153-c{background:var(--c)}.rq153-w{background:var(--w)}.rq153-r{background:var(--r)}
+.rq153-m{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.8rem;color:var(--mu)}
+.rq153-tc{color:var(--c)}.rq153-tw{color:var(--w)}.rq153-tr{color:var(--r)}
+.rq153-clear,.rq153-pg button{padding:.25rem .6rem}
+.rq153-pg{display:flex;justify-content:center;align-items:center;gap:.6rem;margin-top:.5rem}
+.rq153-empty{color:var(--mu)}
+@media (max-width:420px){.rq153{padding:.5rem}.rq153-m{font-size:.75rem}}
+@media (prefers-reduced-motion:no-preference){.rq153 button{transition:border-color .15s}}
+
+#rpByQueue{margin-block:1rem}
+#rpByQueue .rq153-row{white-space:normal;overflow-wrap:anywhere}
+#rpCases,#rpByQueue{scroll-margin-block:90px}
+
 /* Solutions is available before users pick a workspace. */
 #solutionsToggle{display:inline-flex;align-items:center;gap:7px;min-height:38px;font:650 14px/1.3 var(--sans);border-radius:7px;white-space:nowrap;padding:7px 10px;color:var(--ink)}
 #solutionsToggle svg,.gs svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8;flex:none}
@@ -33122,6 +33153,47 @@ function replayDecision(r,estimate){
  return result('Proceed to pilot','The first-year estimate is positive, all tickets were covered and no new errors appeared. Validate on a new period with human review.');
 }
 
+
+function replayQueueBreakdown(rows){
+ const groups=new Map();
+ for(const c of rows){
+  const key=c.actual.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+  if(!groups.has(key))groups.set(key,{name:c.actual,n:0,correct:0,wrong:0,review:0,introduced:0,prevented:0,rows:[]});
+  const g=groups.get(key);
+  g.n++;g.rows.push(c);
+  if(c.kind==='review')g.review++;
+  else if(c.kind==='bothCorrect'||c.kind==='prevented')g.correct++;
+  else g.wrong++;
+  if(c.kind==='introduced')g.introduced++;
+  if(c.kind==='prevented')g.prevented++;
+ }
+ return [...groups.values()].sort((a,b)=>b.introduced-a.introduced||b.wrong-a.wrong||b.review-a.review||b.n-a.n||a.name.localeCompare(b.name));
+}
+function replayBudgetValues({minutes,covered,n,volume,hourly,setup,monthly}){
+  const pi=x=>Number.isSafeInteger(x)&&x>0;
+  if(!Number.isSafeInteger(minutes)||minutes<0||![covered,n,volume].every(pi))throw new RangeError('Invalid replay workload');
+  if(covered>n)throw new RangeError('covered>n');
+  for(const b of [hourly,setup,monthly])if(typeof b!=='bigint'||b<0n)throw new TypeError('hourly,setup,monthly: non-negative BigInt');
+  return{m:BigInt(minutes),c:BigInt(covered),N:BigInt(n),v:BigInt(volume),h:hourly,cost:(setup+12n*monthly)*BigInt(n)*6000n};
+}
+// Net(r)=12*v*h*(m-r*c)/(N*6000)-setup-12*monthly >0, r in hundredths of minutes per predicted case
+function reviewLimit(p){
+  const{m,c,v,h,cost}=replayBudgetValues(p);
+  const K=12n*v*h;
+  if(K===0n)return null;
+  const D=m*K-cost;
+  if(D<=0n)return null;
+  return{maxHundredths:(D-1n)/(c*K)};
+}
+function reviewVolume(p){
+  const{m,c,h,cost}=replayBudgetValues(p);
+  const r=p.reviewHundredths;
+  if(!Number.isSafeInteger(r)||r<0)throw new RangeError('reviewHundredths: non-negative integer');
+  const S=12n*h*(m-BigInt(r)*c);
+  if(S<=0n)return null;
+  return cost/S+1n;
+}
+
 function replayValue(r,inputs){
  const economics=typeof module!=='undefined'&&module.exports?require('../models/pilot-economics.js').pilotEconomics:pilotEconomics;
  const {volume,hourly,monthly,setup,review}=inputs;
@@ -33135,12 +33207,16 @@ function replayValue(r,inputs){
  const den=BigInt(r.n)*6000n,annual=BigInt(time)*BigInt(volume)*12n;
  const cost=cents(monthly)*12n,initial=cents(setup),net=annual*cents(hourly)-cost*den;
  const first=net-initial*den;
- return {evaluated:r.n,hours:(Number(round(annual*10n,den))/10).toLocaleString('en-US',{maximumFractionDigits:1}),
+ const args={minutes:r.cases.reduce((n,c)=>n+(c.ai==null?0:c.minutes),0),reviewHundredths:Math.round(Number(review)*100),covered:r.covered,n:r.n,volume:Number(volume),hourly:cents(hourly),monthly:cents(monthly),setup:initial};
+ const limit=reviewLimit(args),minimum=reviewVolume(args);
+ return {reviewCeiling:limit?(Number(limit.maxHundredths)/100).toFixed(2)+' min':'No viable review time',
+  volumeFloor:minimum==null?'No viable volume':minimum.toLocaleString('en-US')+' tickets',
+  evaluated:r.n,hours:(Number(round(annual*10n,den))/10).toLocaleString('en-US',{maximumFractionDigits:1}),
   checked:Number(volume)*r.covered/r.n,first:usd(round(first,den)),recurring:usd(round(net,den)),totalCost:usd(cost+initial),
   payback:p.qualityWorse?'Withheld · more errors':p.payback==null?'No positive monthly return':p.payback+(p.payback===1n?' month':' months'),
   positive:first>0n,loss:p.direction<=0,qualityWorse:p.qualityWorse};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={replayTickets,replayExperiment,replayFit,replayDecision,replayValue};
+if(typeof module!=='undefined'&&module.exports)module.exports={replayTickets,replayExperiment,replayFit,replayDecision,replayValue,replayQueueBreakdown};
 
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
@@ -33770,6 +33846,32 @@ function opportunityClick(action){
  if(dest){dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'center'})}
 }
 
+function replayQueues(groups, selected, esc, page) {
+  const g = Array.isArray(groups) ? groups : [], P = 5;
+  const pages = Math.max(1, Math.ceil(g.length / P));
+  const p = Math.min(Math.max(0, page | 0), pages - 1);
+  const s = Number.isInteger(selected) ? selected : -1;
+  const n = v => (v = +v) > 0 && isFinite(v) ? v : 0;
+  const pct = (a, t) => t ? Math.round(a / t * 1000) / 10 : 0;
+  const head = '<section class="rq153" aria-label="Queue risk scorecard"><div class="rq153-top"><h3>Results by verified queue</h3>';
+  if (!g.length) return head + '</div><p class="rq153-empty">No verified queues.</p></section>';
+  const rows = g.slice(p * P, p * P + P).map((q, k) => {
+    const i = p * P + k, c = n(q.correct), w = n(q.wrong), r = n(q.review), t = c + w + r;
+    const nm = esc(String(q.name ?? 'Queue ' + (i + 1))), flag = w > 0 && w >= c;
+    const seg = (cls, v, l) => v ? `<span class="rq153-s rq153-${cls}" style="width:${pct(v, t)}%" title="${l}: ${v}"></span>` : '';
+    return `<li><button type="button" class="rq153-row${flag ? ' rq153-flag' : ''}" data-own="rpQueue:${i}" aria-pressed="${i === s}" aria-label="${nm}: ${n(q.n)} cases, ${c} correct, ${w} wrong, ${r} deferred, ${n(q.introduced)} introduced, ${n(q.prevented)} potential corrections${flag ? ', wrong at or above correct' : ''}">`
+      + `<span class="rq153-h"><b>${nm}</b><span>${n(q.n)} tickets${flag ? ' · <em>At least as many errors as correct routes</em>' : ''}</span></span>`
+      + `<span class="rq153-bar" aria-hidden="true">${seg('c', c, 'Correct')}${seg('w', w, 'Wrong')}${seg('r', r, 'Deferred')}</span>`
+      + `<span class="rq153-m" aria-hidden="true"><span class="rq153-tc">✓ ${c}</span><span class="rq153-tw">✗ ${w} (${pct(w, t)}%)</span><span class="rq153-tr">? ${r}</span><span>New errors ${n(q.introduced)} · Potential corrections ${n(q.prevented)}</span></span></button></li>`;
+  }).join('');
+  const nav = (to, l, d) => `<button type="button" data-own="rpGroupPage:${to}"${d ? ' disabled' : ''}>${l}</button>`;
+  return head + (s >= 0 ? '<button type="button" class="rq153-clear" data-own="rpQueue:all">Show all</button>' : '') + '</div>'
+    + '<p class="rq153-leg" aria-hidden="true"><i class="rq153-c"></i>Correct <i class="rq153-w"></i>Wrong <i class="rq153-r"></i>Deferred</p>'
+    + `<ol class="rq153-list" start="${p * P + 1}">${rows}</ol>`
+    + (pages > 1 ? `<nav class="rq153-pg" aria-label="Queue pages">${nav(p - 1, '‹ Prev', p === 0)}<span aria-live="polite">${p + 1}/${pages}</span>${nav(p + 1, 'Next ›', p >= pages - 1)}</nav>` : '')
+    + '</section>';
+}
+
 function replaySummary(r,esc){
 const N=x=>Number.isFinite(+x)?+x:0,e=x=>esc(String(x??'')),f=x=>N(x).toLocaleString();
 const n=N(r.n),c=N(r.covered),k=N(r.correct),h=N(r.human),p=N(r.prevented),i=N(r.introduced),b=N(r.bothWrong),v=N(r.review);
@@ -33856,9 +33958,12 @@ ${row("Subsequent annual net", x.recurring)}
 ${row("Payback", x.payback)}
 ${row("Setup and first-year operations", x.totalCost)}
 ${row("Human checks per month (est.)", n(x.checked))}
+${row("Maximum review time for a positive first year", x.reviewCeiling)}
+${row("Minimum monthly volume for a positive first year", x.volumeFloor)}
 </dl>
 <h5 class="rpb-sub2">How to read this</h5>
 <ul class="rpb-list">
+<li>Each threshold changes one assumption at a time. Review time is per prediction in hundredths of a minute. Volume includes deferred cases.</li>
 <li>Every predicted route still requires a human check, and that review time is subtracted.</li>
 <li>Uncertain tickets stay manual. Assume the original handling time.</li>
 <li>No credit is given for errors prevented or for quality gains.</li>
@@ -33907,12 +34012,13 @@ function replayEvaluation(run,estimate){
 function replayRows(run,filter,page){
  run.filter=filter;
  const box=one('rpCases');
- box.innerHTML=replayCases(run.result.cases,filter,page,h);
+ const group=run.groups[run.queue];
+ box.innerHTML=(group?'<p>Showing tickets verified for <strong>'+h(group.name)+'</strong> · '+button('rpQueue:all','Show all queues','link')+'</p>':'')+replayCases(group?.rows??run.result.cases,filter,page,h);
  box.focus({preventScroll:true});
 }
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Run|Filter|Page|Input|Outcome|Skip):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Run|Filter|Page|Input|Outcome|Skip|Queue|GroupPage):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -33924,17 +34030,28 @@ function replayClick(action){
   if(parsed.error)return stop(parsed.error);
   const r=replayExperiment(parsed.rows);
   if(r.error)return stop(r.error);
-  const run=out.run={owner:s,result:r,filter:'all'};
+  const run=out.run={owner:s,result:r,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
   out.innerHTML='<div id="rpMetrics"></div>'+
     '<details class="rp-method"><summary>How we tested · '+r.omitted.length+' excluded of '+parsed.rows.length+'</summary>'+
     '<p>Split by routing time at '+h(new Date(r.cutoff).toISOString())+' (about 60% earlier). Only labels verified before the split train the local Naive Bayes classifier. It uses subject words, with a minimum of two known matches, two earlier examples in the winning queue and a 3:1 score ratio over the next queue.</p>'+
     '<p>We exclude repeated incidents and subjects with at least 80% word-set overlap after removing numbers. Different wording can hide related cases. We rely on the supplied timestamps, reviewer identities and verified routes. The interval assumes independent cases and does not predict future performance.</p>'+
     '<p>These are historical comparisons. They cannot prove what an agent would have done with assistance. The pilot screen requires 30 test cases, 20 predictions, half the cases covered and a 60% lower accuracy bound. Any new errors, abstentions or lower bound under 85% require supervision.</p>'+
     (r.omitted.length?'<ul>'+r.omitted.map((x,i)=>'<li>'+button('rpSkip:'+i,h(x.id),'link')+' · '+h(x.reason)+'</li>').join('')+'</ul>':'')+'</details>'+
-    (r.covered?replayBudget(h):'')+'<h3>Review individual decisions</h3><div id="rpCases" tabindex="-1"></div>';
+    '<div id="rpByQueue" tabindex="-1">'+replayQueues(run.groups,-1,h,0)+'</div>'+(r.covered?replayBudget(h):'')+'<h3>Review individual decisions</h3><div id="rpCases" tabindex="-1"></div>';
   replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
  }
  const run=replayCurrent();if(!run)return;
+ if(op==='rpQueue'||op==='rpGroupPage'){
+  if(op==='rpQueue')run.queue=value==='all'?-1:Number(value);
+  else run.groupPage=Number(value);
+  const box=one('rpByQueue');
+  box.innerHTML=replayQueues(run.groups,run.queue,h,run.groupPage);
+  if(op==='rpQueue'){
+   replayRows(run,'all',0);
+   one('rpCases').scrollIntoView({block:'start'});
+  }else box.focus({preventScroll:true});
+  return;
+ }
  if(op==='rpFilter'||op==='rpPage'){
   replayRows(run,op==='rpFilter'?value:run.filter,op==='rpPage'?Number(value):0);
   one('rpCases').scrollIntoView({block:'nearest'});return;
@@ -44750,7 +44867,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'adoption-methods-152';
+  const expectedRelease = 'replay-investment-153';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
