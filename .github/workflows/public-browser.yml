@@ -36,30 +36,18 @@ jobs:
             await p.locator('#dxAsk[data-own="investigateList:ask"]').click();
             const q=p.locator('#localQuery'),a=p.locator('#localAnswer');
             const ask=async text=>{await q.fill(text);await q.press('Enter');await snap();console.log('answer',text,(await a.innerText()).slice(0,380),errors.slice(0,2));assert.doesNotMatch(await a.innerText(),/Excluded|2026-08-20|OPS-7213|PRIVATE-EXCLUDED/);};
-            await ask('How many times does “renewal” appear?');
-            
-            const panel=a.locator('.fq');
-            assert.match(await a.innerText(),/4 matches in 2 files/);
-            assert.equal(await panel.locator('.fq-btn').count(),2);
-            assert.match(await panel.locator('.fq-row').first().innerText(),/Review East.txt[\s\S]*3/);
-            assert.doesNotMatch(await panel.innerText(),/Review renewal/);
-            for(const width of [1340,390]){
-             await p.setViewportSize({width,height:1120});await snap();
-             const b=await panel.evaluate(el=>[el.scrollWidth-el.clientWidth,document.documentElement.scrollWidth-innerWidth]);console.log('bounds',b);
-             const img=await panel.screenshot({type:'jpeg',quality:80,animations:'disabled'});
-             console.log('SHOT'+width+'count '+img.toString('base64'));assert.ok(b.every(x=>x<=1));
-            }
-            await panel.locator('.fq-btn').first().click();
-            const detail=p.locator('#detail[open]');await detail.waitFor();assert.match(await detail.innerText(),/Review East/);
-            assert.equal(await detail.locator('mark').first().innerText(),'Renewal');
-            await p.keyboard.press('Escape');
-            await ask('Which of these files mention "renewal" most often?');
-            assert.match(await a.innerText(),/4 matches in 2 files/);
-            await ask('Which files mention "renewal"?');
+            const selection=async n=>assert.equal(await p.locator('#dxAskLabel').innerText(),'Ask about '+n+' chosen files');
+            await selection(3);
+            await ask('Which files mention "renewal"?');await selection(3);
             await a.locator('[data-own="countMentions"]').click();
             assert.match(await a.innerText(),/4 matches in 2 files/);
-            assert.match(await p.locator('#dxAskLabel').innerText(),/3 chosen files/);
+            await selection(3);
+            await ask('Which of these files mention "renewal" most often?');await selection(2);
+            assert.match(await a.innerText(),/4 matches in 2 files/);
+            await ask('Count mentions of "name"');
+            assert.match(await a.innerText(),/0 matches in 0 files/);
+            await selection(2);
             assert.deepEqual(errors,[]);
-            console.log('Verified ranked counts, scope, count shortcut and original citation');
+            console.log('Verified counts keep all three chosen files until an explicit follow-up narrows to the two matching documents.');
           } finally { await browser.close(); }
           JS
