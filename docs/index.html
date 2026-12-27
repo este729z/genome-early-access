@@ -7969,6 +7969,46 @@ html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m
 .wr156 .wrc156-btns{flex-wrap:wrap}
 .wr156 .wrc156-sr{padding:0}
 
+.sr161-wrap{font:inherit;color:inherit;overflow-wrap:anywhere;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;background:var(--genome-surface,transparent);border:1px solid var(--genome-border,rgba(127,127,127,.3));border-radius:12px}
+.sr161-h{margin:0;font-size:1.15rem}
+.sr161-decision{margin:6px 0 0;padding:10px 12px;border-radius:8px;border-left:4px solid var(--genome-accent,#185cc2);background:var(--genome-muted-bg,rgba(127,127,127,.08))}
+.sr161-keep{border-left-color:var(--genome-warn,#c98a00)}
+.sr161-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.sr161-card{display:grid;gap:2px;padding:10px;border:1px solid var(--genome-border,rgba(127,127,127,.3));border-radius:8px}
+.sr161-card span,.sr161-card small,.sr161-note,.sr161-tag,.sr161-row dt{font-size:.9rem}
+.sr161-card strong{font-size:1.3rem}
+.sr161-note{margin:0}
+.sr161-bar,.sr161-row dd{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sr161-btn{font:inherit;font-size:.92rem;color:inherit;background:transparent;border:1px solid var(--genome-border,rgba(127,127,127,.4));border-radius:6px;padding:4px 10px;cursor:pointer}
+.sr161-btn:hover:not(:disabled),.sr161-btn:focus-visible{border-color:var(--genome-accent,#185cc2);outline:2px solid currentColor;outline-offset:2px}
+.sr161-btn:disabled{opacity:.4;cursor:default}
+.sr161-on,.sr161-hit{background:var(--genome-accent,#185cc2);color:var(--genome-on-accent,#fff);border-color:transparent}
+.sr161-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sr161-row{padding:10px;border:1px solid var(--genome-border,rgba(127,127,127,.3));border-left-width:4px;border-radius:8px}
+.sr161-ok{border-left-color:var(--genome-success,#2e9d5b)}
+.sr161-near{border-left-color:var(--genome-warn,#c98a00)}
+.sr161-err{border-left-color:var(--genome-danger,#d64545)}
+.sr161-muted{border-left-color:var(--genome-border,#999)}
+.sr161-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.sr161-q{text-align:left;font-weight:600;border:0;padding:0}
+.sr161-row dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin:8px 0 0}
+.sr161-row dd{margin:2px 0 0}
+.sr161-pager span{flex:1;text-align:center;font-size:.85rem}
+@media(max-width:480px){.sr161-wrap{padding:10px}
+.sr161-card strong{font-size:1.1rem}
+}
+
+#srTrial {max-width:100%;min-width:0;overflow-wrap:anywhere}
+#srTrial label {display:block;margin:.7rem 0}
+#srOutput:not(:empty){margin-top:.8rem}
+#srTrial .sr161-btn {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#srTrial .sr161-on,#srTrial .sr161-hit{color:white;background:#185cc2}
+#srTrial .sr161-q{text-decoration:underline;text-underline-offset:3px}
+#srTrial .sr161-bar,#srOutput {scroll-margin-top:6rem}
+#srTrial .sr161-row details {margin-top:.5rem}
+#srTrial .sr161-wrap details {background:transparent;color:inherit}
+#srTrial .sr161-wrap summary {cursor:pointer;font-size:.92rem;color:inherit}
+
 
 .fr154{--fr-bg:#fff;--fr-fg:#111;--fr-mut:#4a4f57;--fr-grid:#d5d8dd;--fr-a:#111;--fr-m:#0050c8;--fr-b:#b33a00;--fr-sel:#7a00b8;background:var(--fr-bg);color:var(--fr-fg);font:14px/1.4 system-ui,sans-serif;border:1px solid var(--fr-grid);border-radius:12px;padding:16px;max-width:760px;min-width:0;box-sizing:border-box}
 html[data-theme=dark] .fr154{--fr-bg:#0f1115;--fr-fg:#f3f4f6;--fr-mut:#b8bec8;--fr-grid:#353a43;--fr-a:#fff;--fr-m:#6fb0ff;--fr-b:#ff9a5c;--fr-sel:#e0a6ff}
@@ -9979,7 +10019,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{pil
 function discoveryAnswers(shortlist,limitToReplay){
  const rows=[];
  for(const item of shortlist.rows){
-  if(limitToReplay&&!item.workflowTrial&&!item.forecastTrial&&!item.replay)continue;
+  if(limitToReplay&&!item.searchTrial&&!item.workflowTrial&&!item.forecastTrial&&!item.replay)continue;
   const records=item.fieldAudit?.pairs?.[0];
   const first=records?.doc||item.proofs[0];
   if(!first)continue;
@@ -32916,6 +32956,139 @@ function handoffApplication(events,name,add){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={handoffTrial,replayHandoffs,handoffApplication};
 
+// Search is fitted separately at each question time. No labels, filenames or future statistics enter ranking.
+function searchTokens(text){
+ return text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[];
+}
+function searchHistory(tables,clock,blocked){
+ if(tables.length!==2||tables.some(t=>blocked(t.file)))return;
+ const articles=tables.find(t=>t.keys.includes('article text'));
+ const questions=tables.find(t=>t.keys.includes('relevant article id'));
+ if(!articles||!questions||articles===questions)return;
+ function matches(t,keys){
+  return t.keys.length===keys.length&&keys.every(k=>t.keys.includes(k));
+ }
+ const fields=['article id','available at','article text'];
+ if(!matches(articles,fields)&&!matches(articles,[...fields,'retired at'])||
+    !matches(questions,['case id','question','asked at','verified at','relevant article id']))return;
+ const fail=reason=>({reason});
+ if(questions.rows.length>300||articles.rows.length>300)return fail('Select at most 300 rows per export. Keep the full set of articles available for those questions.');
+ const time=v=>v&&v.length===20?clock(v):NaN;
+ const key=v=>v.normalize('NFKC').toLowerCase();
+ const validId=v=>/^[\p{L}\p{N}][\p{L}\p{M}\p{N}_.:-]{0,79}$/u.test(v);
+ const versions=new Map(),docs=[],cases=[],ids=new Set(),seen=new Set();
+ for(const r of articles.rows){
+  const get=k=>r.cells[articles.keys.indexOf(k)];
+  const id=get('article id'),start=time(get('available at')),end=get('retired at')?time(get('retired at')):Infinity;
+  const words=searchTokens(get('article text'));
+  if(!validId(id)||!Number.isFinite(start)||!(end>start)||words.length<3)
+    return fail('Check the article IDs, text and version dates. Use complete UTC timestamps.');
+  const signature=' '+words.join(' ')+' ';
+  const freq=new Map();
+  for(const w of words)freq.set(w,(freq.get(w)||0)+1);
+  const previous=versions.get(key(id))||[];
+  if(previous.some(d=>d.id!==id||d.end>start&&end>d.start))
+   return fail('An article has overlapping versions or inconsistent IDs. Check when each version was replaced.');
+  const d={id,start,end,signature,freq,length:words.length,ref:r.ref};
+  previous.push(d);versions.set(key(id),previous);docs.push(d);
+ }
+ for(const r of questions.rows){
+  const get=k=>r.cells[questions.keys.indexOf(k)];
+  const id=get('case id'),question=get('question'),expected=get('relevant article id');
+  const at=time(get('asked at')),verified=time(get('verified at'));
+  const terms=searchTokens(question),sig=terms.join(' ');
+  if(!validId(id)||!validId(expected)||!Number.isFinite(at)||!(verified>at)||terms.length<2||terms.length>80)
+   return fail('Check case IDs and questions. Each review must follow its question. Use complete UTC timestamps.');
+  if(ids.has(key(id))||seen.has(sig))return fail('Repeated case or question. Group related copies before testing.');
+  ids.add(key(id));seen.add(sig);
+  const eligible=docs.filter(d=>d.start<at&&at<d.end);
+  if(!eligible.some(d=>d.id===expected))return fail('A verified article is missing or was unavailable when the question was asked. Check exact IDs and version dates.');
+  if(eligible.length<4)return fail('Include at least four available articles for every question so a top-three result is meaningful.');
+  if(new Set(eligible.map(d=>d.signature)).size!==eligible.length)return fail('Identical articles were in use at the same time. Reconcile duplicate copies before comparing ranks.');
+  const padded=' '+sig+' ';
+  if(eligible.some(d=>padded.includes(' '+searchTokens(d.id).join(' ')+' ')||
+   d.signature.includes(padded)))return fail('A question names an available article ID or repeats article text verbatim. Check for answer clues and copied cases.');
+  cases.push({question,at,expected,ref:r.ref});
+ }
+ if(cases.length<4)return fail('Include at least four independent reviewed questions.');
+ return {docs,cases,files:[questions.file,articles.file]};
+}
+
+function rankHistoricalSearch(question,available){
+ const words=[...new Set(searchTokens(question))];
+ const n=available.length,avg=available.reduce((s,d)=>s+d.length,0)/n;
+ const weights=words.map(w=>{
+  const count=available.filter(d=>d.freq.has(w)).length;
+  return [w,Math.log(1+(n-count+.5)/(count+.5))];
+ });
+ const scores=available.map(d=>{
+  let weighted=0,overlap=0;
+  for(const [w,idf] of weights){
+   const tf=d.freq.get(w);
+   if(!tf)continue;
+   overlap++;
+   weighted+=idf*tf*2.2/(tf+1.2*(.25+.75*d.length/avg));
+  }
+  return {d,weighted,overlap};
+ });
+ function uniquePrefix(field,limit){
+  const sorted=scores.slice().sort((a,b)=>b[field]-a[field]),out=[];
+  for(let i=0;i<limit;i++){
+   const hit=sorted[i];
+   if(!hit||hit[field]===0||sorted[i+1]&&Math.abs(hit[field]-sorted[i+1][field])<1e-10)break;
+   out.push(hit.d);
+  }
+  return out;
+ }
+ return {hits:uniquePrefix('weighted',3),simple:uniquePrefix('overlap',1)[0]};
+}
+
+function replaySearch(trial){
+ const rows=trial.cases.map(({question,at,expected,ref})=>{
+  const available=trial.docs.filter(d=>d.start<at&&at<d.end);
+  const {hits,simple}=rankHistoricalSearch(question,available);
+  const options=hits.map(d=>d.id),pick=options[0]??null,base=simple?.id??null;
+  const correct=pick===expected,baseOK=base===expected;
+  const reference=available.find(d=>d.id===expected);
+  const terms=[...new Set(searchTokens(question))];
+  const matches=d=>terms.filter(w=>d.freq.has(w));
+  const shared=matches(reference);
+  const gap=correct?null:!shared.length?'words':!pick?'tie':options.includes(expected)?'order':'outside';
+  return {question,expected,pick,base,correct,options,rank:options.indexOf(expected)+1||null,
+   available:available.length,at,shared,gap,topWords:pick?matches(hits[0]):[],
+   fixed:correct&&!baseOK,harmed:!correct&&baseOK,
+   questionRef:ref,expectedRef:reference.ref,
+   baseRef:simple?.ref,refs:hits.map(d=>d.ref)};
+ });
+ const count=fn=>rows.filter(fn).length;
+ return {rows,total:rows.length,correct:count(r=>r.correct),baseCorrect:count(r=>r.base===r.expected),
+  top3:count(r=>r.rank),abstained:count(r=>!r.pick),baseAbstained:count(r=>!r.base),
+  fixed:count(r=>r.fixed),harmed:count(r=>r.harmed)};
+}
+
+function searchApplication(tables,clock,blocked,add){
+ const trial=searchHistory(tables,clock,blocked);
+ if(!trial)return;
+ if(trial.reason)return trial.reason;
+ const {files,cases,docs}=trial;
+ const distinct=new Set(cases.map(c=>c.expected)).size;
+ const simple=distinct===1;
+ add({name:files[1].file.name.replace(/\.[ct]sv$/i,'').replace(/[_-]+/g,' ')+' · find the right article',
+  metric:cases.length+' questions · '+docs.length+' article versions',searchTrial:trial,
+  tech:'Search ranking',traditional:true,effort:'Low',readiness:'Verify history',
+  reach:cases.length,impact:3,problem:'People need to find the right guidance before they act.',
+  why:simple?'All reviews point to one article. Test a direct link first.':'Reviewed questions point to '+distinct+' different articles. Check whether search can reliably find them before adding an AI assistant.',
+  example:cases[0].question,output:'A ranked shortlist with the original source for each result.',
+  value:'Check how often the verified article comes first. Measure time to a confirmed answer before estimating savings.',
+  mechanism:'Search the article versions available at the time. Compare shared words with a ranking that gives more weight to distinctive terms.',
+  gaps:'Verify permissions, original questions, independent labels and complete article history. These results cannot establish generated answer quality.',
+  resources:'A knowledge owner, an independent reviewer and this browser. No hosted model required.',
+  steps:['Check the article versions and verified references.','Replay the questions. Review every lost match.',
+   simple?'Compare with a pinned link on new questions.':'Keep simple search if sufficient. Test semantic retrieval on vocabulary gaps before considering a cited assistant.'],
+  proofs:[...cases.map(c=>c.ref),...docs.map(d=>d.ref)]});
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={searchHistory,replaySearch,searchApplication};
+
 // One-step forecasts. Each fit sees only values observed before the target period.
 function replayRidge(history){
  const n=history.length,m=n-3;
@@ -33606,6 +33779,12 @@ function opportunityDiscovery(audit,refs){
   candidates.push(item);
  }
  for(const table of tables){tableApplications(table,add);pairApplication(table,add);mediaAndAnswers(table,add)}
+ let searchIssue;
+ if(audit.rows.length===2&&tables.length===2){
+  const offer=node?require('./search-replay.js').searchApplication:searchApplication;
+  const blocked=node?require('./ticket-sources.js').ticketSourceCheck:ticketSourceCheck;
+  searchIssue=offer(tables,opportunityTime,blocked,add);
+ }
  const identify=node?require('./ticket-sources.js').ticketSourcePair:ticketSourcePair;
  const ticketFiles=tables.length>=2?identify(audit.rows.map(r=>r.file),audit.restricted).files:null;
  if(ticketFiles&&ticketFiles.every(f=>tables.some(t=>t.file===f))){
@@ -33638,7 +33817,7 @@ function opportunityDiscovery(audit,refs){
   linkedApplications(prose,refsFor(prose,refs).edges,terms,add);
  }
  const ranked=candidates.sort((a,b)=>b.priority-a.priority||b.reach-a.reach||a.name.localeCompare(b.name));
- return {rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
+ return {...(searchIssue?{searchIssue}:{}),rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess,derivePairs,seriesExceptions,textPairProfile};
 
@@ -34706,6 +34885,81 @@ document.addEventListener('change',event=>{
  }
 });
 
+function searchFindings(rows){
+ const buckets=[
+  ['words','No words in common','Check terminology and abbreviations. Compare synonyms with semantic search on new questions.'],
+  ['tie','Tied at the top','Check overlapping guidance and add distinguishing terms where they help readers.'],
+  ['order','Verified article lower in the list','Test whether a short list is sufficient before building an assistant.'],
+  ['outside','Other ranking misses','Inspect competing articles and verify the review labels before tuning search.']
+ ].map(([key,title,next])=>({title,next,count:rows.filter(r=>r.gap===key).length})).filter(b=>b.count);
+ if(!buckets.length)return '';
+ return '<details class="sr161-reasons"><summary>Why were verified articles missed?</summary>'+
+  buckets.sort((a,b)=>b.count-a.count).map(b=>'<p><strong>'+b.title+' · '+b.count+'</strong><br>'+b.next+'</p>').join('')+
+  '<p>Look under Misses for the individual questions and matched words.</p></details>';
+}
+function searchScore(report,filter,page,esc){const r=report||{},rows=Array.isArray(r.rows)?r.rows:[],t=Number(r.total)||0,n=k=>Number(r[k])||0,p=k=>t?Math.round(n(k)/t*1000)/10+"%":"—",e=v=>esc(String(v==null?"—":v)),L={all:"All",miss:"Misses",fixed:"Gained",harmed:"Lost"},f=L[filter]?filter:"all",list=rows.map((row,i)=>({row:row||{},i})).filter(x=>f==="all"||(f==="miss"?!x.row.correct:!!x.row[f])),pages=Math.max(1,Math.ceil(list.length/4)),pg=Math.min(Math.max(0,Math.floor(Number(page))||0),pages-1),
+ keep=n("correct")<=n("baseCorrect")||n("harmed")>=n("fixed"),b=(a,l,c,d)=>`<button type="button" class="sr161-btn ${c||""}" data-own="${a}"${d?" disabled":""}>${l}</button>`,
+ kind=x=>x.correct?["ok","Correct top hit"]:x.expected==null?["muted","No reference label"]:x.pick==null?["muted","No clear hit"]:x.rank!=null?["near","Reference ranked "+e(x.rank)]:["err","Reference outside returned results"];
+ const cards=[["Weighted top hit",p("correct"),n("correct")+" of "+t],["Word overlap top hit",p("baseCorrect"),n("baseCorrect")+" of "+t],["Weighted top 3",p("top3"),n("top3")+" of "+t],["Gained / lost",n("fixed")+" / "+n("harmed"),p("fixed")+" / "+p("harmed")],["Weighted · no clear hit",p("abstained"),n("abstained")+" of "+t]].map(c=>`<div class="sr161-card"><span>${c[0]}</span><strong>${c[1]}</strong><small>${c[2]}</small></div>`).join("");
+ const items=list.slice(pg*4,pg*4+4).map(({row:x,i})=>{const k=kind(x),o=(Array.isArray(x.options)?x.options:[]).slice(0,3);return `<li class="sr161-row sr161-${k[0]}"><div class="sr161-head">${b("srQuestion:"+i,e(x.question),"sr161-q")}<span class="sr161-tag">${k[1]}${x.fixed?" · Gained":""}${x.harmed?" · Lost":""}</span></div><dl><div><dt>Verified article</dt><dd>${x.expected==null?"—":b("srExpected:"+i,e(x.expected))}</dd></div>
+<div><dt>Weighted top 3</dt><dd>${o.length?o.map((a,j)=>b("srArticle:"+i+":"+j,(j+1)+". "+e(a),x.rank===j+1?"sr161-hit":"")).join(""):"None"}</dd></div>
+<div><dt>Word overlap</dt><dd>${x.base==null?"—":b("srBase:"+i,e(x.base))}</dd></div></dl>
+<details><summary>Compare the words matched</summary>
+<p>${e(new Date(x.at).toISOString().slice(0,19).replace("T"," "))} UTC · ${x.available} articles in scope</p>
+<p>Verified article · ${e(x.shared.join(", ")||"No words in common")}</p>
+<p>First weighted result · ${e(x.topWords.join(", ")||"No clear hit")}</p></details></li>`}).join("");
+ return `<section class="sr161-wrap" aria-label="Search replay comparison"><div><h2 class="sr161-h">Which search found the verified article?</h2><p class="sr161-decision sr161-${keep?"keep":"switch"}"><strong>Decision:</strong> ${n("correct")===0&&n("baseCorrect")===0?"Neither search found a verified article first. Check the archive and wording with a subject expert.":keep?"Weighted search did not improve first matches. Keep the simpler approach as your benchmark.":"Weighted search found more verified articles first in this sample. Check lost matches and test fresh questions before changing search."}</p></div><div class="sr161-cards">${cards}</div><p class="sr161-note">Rates use all ${t} questions. Gained and lost count first matches compared with word overlap. A different article may also be useful. Word overlap had no clear hit for ${n("baseAbstained")} ${n("baseAbstained")===1?"question":"questions"}.</p>${searchFindings(rows)}
+<div role="group" class="sr161-bar" aria-label="Filter">${Object.keys(L).map(x=>`<button type="button" class="sr161-btn${x===f?" sr161-on":""}" aria-pressed="${x===f}" data-own="srFilter:${x}">${L[x]}</button>`).join("")}</div>${items?`<ol class="sr161-rows">${items}</ol>`:`<p class="sr161-note">No questions match this filter.</p>`}
+<div role="group" class="sr161-bar sr161-pager" aria-label="Pages">${b("srPage:"+(pg-1),"Previous","",pg<1)}<span>Page ${pg+1} of ${pages} · ${list.length} questions</span>${b("srPage:"+(pg+1),"Next","",pg>=pages-1)}</div></section>`}
+function searchOffer(trial){
+ return '<section id="srTrial"><h3>Replay historical search</h3>'+
+  '<p>Compare shared words with weighted search across '+trial.cases.length+' reviewed questions. Each test uses only articles available at that time.</p>'+
+  '<label><input type="checkbox" id="srConsent"> I verified these original questions, independent reviews and complete article versions. The same access rules apply to all cases.</label>'+
+  '<button class="primary" type="button" data-own="srRun:0">Test against my historical data</button>'+
+  '<div id="srOutput" tabindex="-1"></div></section>';
+}
+
+function searchAction(action){
+ const s=aiReview,root=one('dxAiStudio'),area=one('srTrial'),out=one('srOutput');
+ if(!/^sr(?:Run:0|(?:Question|Expected|Base|Page):\d+|Article:\d+:[012]|Filter:(?:all|miss|fixed|harmed))$/.test(action)||
+  !active()||!studyOpen||session||inspector||!root?.open||!area||!out||!root.contains(area)||!s?.opportunities||
+  s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen)||
+  !area.querySelector('[data-own="'+action+'"]:not(:disabled)'))return;
+ const trial=s.opportunities.rows[s.selectedOpportunity]?.searchTrial;
+ if(!trial)return;
+ const restricted=aiRestrictedIds(s.files);
+ if(trial.files.some(f=>!s.files.includes(f)||restricted.has(f.id)||ticketSourceCheck(f)||f.cut||f.coverage!=='full'||
+   f.searchText!=null&&f.searchText!==f.text))return;
+ if(!one('srConsent').checked){
+  out.textContent='Check and confirm the question and article history before running Replay.';out.focus();return;
+ }
+ const [op,arg,pos]=action.split(':');
+ if(op==='srRun')out.context={trial,report:replaySearch(trial),filter:'all'};
+ const ctx=out.context;
+ if(!ctx||ctx.trial!==trial)return;
+ if(['srQuestion','srExpected','srArticle','srBase'].includes(op)){
+  const row=ctx.report.rows[Number(arg)];
+  if(!row)return;
+  const ref=op==='srQuestion'?row.questionRef:op==='srExpected'?row.expectedRef:op==='srBase'?row.baseRef:row.refs[Number(pos)];
+  const source=trial.files.find(f=>f.id===ref?.id);
+  if(source&&ref.start>=0&&ref.start<ref.end&&ref.end<=source.text.length)
+   openFile(source,ref,undefined,new Set(trial.files.map(f=>f.id)));
+  return;
+ }
+ if(op==='srFilter')ctx.filter=arg;
+ out.innerHTML=searchScore(ctx.report,ctx.filter,op==='srPage'?Number(arg):0,h)+
+  '<details><summary>How to read these results</summary><p>Weighted search (BM25) favors distinctive terms and adjusts for article length. Word overlap counts distinct shared terms. Both use the question alone, without the reviewed answer. Ranking stops at a tie or zero score.</p>'+
+  '<p>Open a question or article ID to inspect its original row. Each case has one verified reference. This tests search, not AI-generated answers, reviewer accuracy or financial return.</p></details>';
+ const target=op==='srRun'?out:out.querySelector('.sr161-bar');
+ target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
+}
+document.addEventListener('change',event=>{
+ if(event.target.id==='srConsent'){
+  const panel=one('srOutput');
+  if(panel){panel.context=null;panel.replaceChildren()}
+ }
+});
+
 function forecastReplayChart(report, selected, esc) {
   const r = report || {}, rows = Array.isArray(r.rows) ? r.rows : [], n = rows.length;
   const metric = esc(String(r.metric || 'Value')), base = esc(String(r.baselineName || 'Baseline'));
@@ -34955,7 +35209,7 @@ ${proofs.length ? `<ul class="ob150-proofs">${proofs.map((p, i) => {
     const l = has(p.label) ? t(p.label) : 'View';
     return `<li><span class="ob150-pn">${n}</span><button type="button" class="ob150-btn ob150-ghost" data-own="oppProof:${i}" aria-label="${n ? n + ' – ' : ''}${l}">${l}</button></li>`;
   }).join('')}</ul>` : `<p class="ob150-muted">No evidence items have been attached yet.</p>`}
-${x.workflowTrial ? workflowOffer(x.workflowTrial) : x.forecastTrial ? forecastOffer(x.forecastTrial) : x.replay === true
+${x.searchTrial ? searchOffer(x.searchTrial) : x.workflowTrial ? workflowOffer(x.workflowTrial) : x.forecastTrial ? forecastOffer(x.forecastTrial) : x.replay === true
     ? `<div class="ob150-test"><button type="button" class="ob150-btn ob150-primary" data-own="oppReplay:run">Test against my historical data</button></div>`
     : `<p class="ob150-note" role="note">This opportunity has no automated routing trial. Use the validation steps below.</p>`}
 </section>`;
@@ -34989,7 +35243,9 @@ function opportunityBody(s){
 function opportunityView(s){
  s.opportunities??=opportunityDiscovery(s.audit,s.refs);
  s.selectedOpportunity??=0;s.opportunityPage??=0;
- return s.opportunities.rows.length?'<div id="oppStudio">'+opportunityBody(s)+'</div>':'';
+ const issue=s.opportunities.searchIssue;
+ return (issue?'<p class="opp-foot" role="status"><strong>Search Replay</strong> · '+h(issue)+'</p>':'')+
+   (s.opportunities.rows.length?'<div id="oppStudio">'+opportunityBody(s)+'</div>':'');
 }
 function opportunityClick(action){
  const s=aiReview,box=one('oppStudio'),root=one('dxAiStudio');
@@ -35403,10 +35659,14 @@ document.addEventListener('input',event=>{
 function replayWelcome(){
  return '<section id="replayWelcome" aria-labelledby="replayHeading">'+
   '<p class="rp-tag">AI Studio</p><h1 id="replayHeading">GENOME AI Replay</h1>'+
-  '<p>Try ticket routing, workflow handoffs or forecasting. Compare past results with a simpler approach and inspect the original evidence.</p>'+
+  '<p>Try ticket routing, knowledge search, workflow handoffs or forecasting. Compare past results with a simpler approach and inspect the original evidence.</p>'+
   '<div class="actions"><button class="primary" type="button" data-own="practiceTrial">Try AI Replay with sample tickets</button>'+
   '<button class="secondary" type="button" data-own="practiceHelp">Prepare my own data</button></div>'+
   '<details id="rpGuide"><summary>What files do I need?</summary>'+
+  '<h3>Knowledge search</h3><p>Select exactly two complete CSV or TSV exports in Explorer and choose <strong>Explore AI uses</strong>. Compare weighted search with simple word matching before investing in a knowledge assistant.</p>'+
+  '<code>Case ID,Question,Asked At,Verified At,Relevant Article ID</code>'+
+  '<code>Article ID,Available At,Article Text,Retired At</code>'+
+  '<p>Include 4–300 independent questions and up to 300 article versions. Use UTC timestamps such as 2025-06-03T12:30:00Z. Leave retirement blank for active versions. At least four articles must be available before each question.</p>'+
   '<h3>Workflow handoffs</h3><p>One event log with at least 18 independent cases. Start each case at intake and use ordered UTC timestamps.</p>'+
   '<code>Case ID,Stage,Timestamp</code>'+
   '<h3>Forecasts</h3><p>One series with 24–500 evenly spaced observations. Use one row per date and consistent units.</p>'+
@@ -41251,6 +41511,7 @@ function click(action){
  if(action==='retryPreviews')return retrySelectedPreviews();
  if(action==='retryDiscovery'||action==='stopDiscovery')return discoveryCommand(action);
  if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close|Linked)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse|waveCut(?:Window|Evidence|Links|Page)):/.test(action))return preflightClick(action);
+ if(typeof action==='string'&&/^sr(?:Run|Question|Article|Expected|Base|Filter|Page):/.test(action))return searchAction(action);
  if(typeof action==='string'&&/^wr(?:Run|Proof|Filter|Page):/.test(action))return workflowAction(action);
  if(typeof action==='string'&&action.startsWith('fr'))return forecastReplayAction(action);
  if(typeof action==='string'&&(action.startsWith('opp')||/^fa(?:Doc|Key|Row|Page):/.test(action)))return opportunityClick(action);
@@ -46297,7 +46558,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ticket-sources-160';
+  const expectedRelease = 'knowledge-replay-161';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

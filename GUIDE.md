@@ -276,6 +276,16 @@ Select a CSV or TSV register and at least three complete text documents. In Expl
 
 The comparison requires at least three one-to-one matches with varying document values. It excludes conflicting identifiers, repeated labels and ambiguous matches in the screened records. Values are compared as text after trimming outer spaces. **Check ID**, **Inspect file** and **Inspect row** open the original passages. Check dates, units, permissions and source authority before acting. This read-only check does not train a model or change records.
 
+### GENOME AI Replay for knowledge search
+
+In [AI Replay](https://este729z.github.io/genome-early-access/#mine-pilot), open **Prepare my own data**. Select exactly two complete, authorized CSV or TSV exports in Explorer and choose **Explore AI uses**. Open **find the right article** and verify the history before running the test.
+
+- Use 4–300 independent questions with columns `Case ID,Question,Asked At,Verified At,Relevant Article ID`. Include one independently verified article ID per question. The review must follow the question. Remove duplicates, copied answers and identifying details.
+- Include up to 300 historical article versions with columns `Article ID,Available At,Article Text,Retired At`. Leave retirement blank for current articles. Match IDs exactly. Use UTC timestamps like `2025-06-03T12:30:00Z`. Each question needs at least four articles available strictly before it and still in use. Use a complete archive with the same access rights for every case.
+- Use short IDs containing letters, numbers, periods, hyphens, colons or underscores. Include 2–80 words per question and at least three per article. Each file must fit the full text preview and privacy screen, with a maximum of 600,000 characters per file.
+
+Weighted search (BM25) emphasizes distinctive terms and accounts for article length. The comparison counts distinct words in common. Both rank the historical text from the question alone. A tie or zero score ends the returned list. The rates include every accepted question, even when there is no clear hit. **Gained** and **Lost** compare first matches. Open **Why were verified articles missed?** to see vocabulary gaps, ties and lower rankings. Use **Compare the words matched** to inspect individual cases. Choose a question or article ID to inspect its row. A missed reference can have other useful alternatives. Review the sample and repeat on fresh questions before investing. This measures retrieval, without generating answers or estimating financial returns.
+
 ### GENOME AI Replay for workflow handoffs
 
 Select an event CSV or TSV in Explorer and choose **Explore AI uses**. Try columns `Case ID`, `Stage` and `Timestamp`, with one row per event and UTC times like `2025-06-03T09:15:00Z`. Use independent cases starting at intake. When several paths converge at the second stage and then split, open **Predict the next handoff**. Confirm the history and choose **Test against my historical data**.

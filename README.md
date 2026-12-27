@@ -146,6 +146,8 @@ Ask **What AI solutions could we build with our data?** to find opportunities wi
 
 **Do individual forms agree with your register?** Select labeled documents and a CSV or TSV with matching IDs. In **Explore AI uses**, open a **Cross-check** suggestion to compare field values and inspect both sources. GENOME suggests a direct check when a trained model would add little.
 
+**Could better search answer the need?** [Replay historical questions](https://este729z.github.io/genome-early-access/#mine-pilot) against the articles staff could access at the time. Compare weighted search with simple word matching and inspect the exact versions behind gains and losses.
+
 **Would earlier context improve handoffs?** Select an event log with `Case ID`, `Stage` and `Timestamp`. Use **Explore AI uses** to find **Predict the next handoff** when the history supports a comparison. Review new mistakes and open each original event.
 
 **Could a trained forecast beat a simple rule?** Select a CSV with 24–500 regular observations such as `Date` and `Units` in Explorer. Choose **Explore AI uses**, then **Units planning** to replay past periods, check the source rows behind errors and compare costs using your own assumptions.
