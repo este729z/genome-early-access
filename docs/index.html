@@ -5403,6 +5403,8 @@ html[data-theme=dark] #gnTheme{color:#8af2da}
 
 #gnSettings{border:1px solid var(--line);border-radius:12px;padding:0;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--surface);color:var(--ink)}#gnSettings[open]{animation:gns-in .18s ease-out}@keyframes gns-in{from{opacity:0;transform:translateY(8px)}}#gnSettings::backdrop{background:rgb(0 0 0/.45)}#gnSettings .gns-f{display:grid;gap:10px;padding:16px 18px}#gnSettings .gns-h{display:flex;align-items:center;justify-content:space-between}#gnSettings h2{margin:0;font-size:1.1rem}#gnSettings label{font-weight:600}#gnSettings .gns-c{display:flex;gap:8px;align-items:center;font-weight:400}#gnSettings .gns-n{margin:0;color:var(--muted);font-size:.85rem}#gnSettings select,#gnSettings button{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:40px}#gnSettings .gns-x{min-width:40px;padding:0;font-size:1.4rem;line-height:1}#gnSettings input{width:18px;height:18px;accent-color:var(--ink)}#gnSettings :focus-visible{outline:2px solid var(--ink);outline-offset:2px}#gnSettings .gns-b{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:6px}@media(max-width:480px){#gnSettings{width:100vw;max-width:100vw;margin:auto auto 0;border-radius:12px 12px 0 0}#gnSettings .gns-b button{flex:1}}html[data-compact=true] .panel,html[data-compact=true] .card{padding:10px;gap:8px}html[data-compact=true] .stat{padding:6px 8px;gap:4px}html[data-compact=true] #gnav .gnav-link{padding:4px 8px;min-height:32px}html[data-reduce-motion=true] *,html[data-reduce-motion=true] ::before,html[data-reduce-motion=true] ::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 #gnav button.gnav-link{width:100%;text-align:left;background:transparent;border:0;color:inherit}#gnav button.gnav-link:hover{background:#224753;color:white}@media(min-width:861px){body:not(.simple) .app>aside{overflow-y:auto}body:not(.simple) #gnav .gnav-link{padding-block:.36rem}}
+
+.asmt{color:var(--ink);background:var(--paper);padding:clamp(12px,3vw,24px);display:grid;gap:14px}.asmt *{box-sizing:border-box}.asmt h1{margin:0;font-size:1.5rem;letter-spacing:-.02em}.asmt header p{margin:2px 0 0;color:var(--muted);font-size:.85rem}.asmt-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0}.asmt-sum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.asmt-sum dt{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}.asmt-sum dd{margin:2px 0 0;font-size:1.25rem;font-weight:650;font-variant-numeric:tabular-nums}.asmt-list{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}.asmt-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);border-left:3px solid transparent;cursor:pointer;color:var(--ink)}.asmt-row:first-child{border-top:0}.asmt-row:hover,.asmt-row[aria-pressed=true]{background:var(--paper)}.asmt-row[aria-pressed=true]{border-left-color:var(--teal)}.asmt-row:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}.asmt-n{display:flex;flex-direction:column;min-width:0}.asmt-n b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.asmt-n small,.asmt-c{color:var(--muted);font-size:.8rem}.asmt-c{font-variant-numeric:tabular-nums;text-align:right}.asmt-w{grid-column:1/-1;justify-self:start;font-size:.78rem;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:2px 8px}.asmt-empty{color:var(--muted);margin:0;font-size:.85rem}@media(max-width:520px){.asmt-row{grid-template-columns:minmax(0,1fr)}.asmt-c{text-align:left}}.asmt .asmt-list{max-height:22rem;overflow:auto}.asmt h2,.asmt-n small{overflow-wrap:anywhere}.asmt-row[aria-pressed=true] .asmt-n b{color:var(--teal)}
 .mine #cxHome[hidden],.mine #cxPage[hidden]{display:none!important}
 .mine #cxHome{display:contents}
 /* The shell owns navigation. A document can grow inside the selected view. */
@@ -10334,7 +10336,7 @@ function cxSteps(p){
 function connectionPage(show,id,downloads=false){
  const home=one('cxHome'),page=one('cxPage');
  if(!home||!page)return;
- delete page.reportFiles;delete page.invScope;
+ delete page.assessment;delete page.reportFiles;delete page.invScope;
  home.hidden=show||downloads;page.hidden=!home.hidden;
  main.scrollTop=0;
  if(downloads){
@@ -32684,6 +32686,7 @@ function refineMatchedLocation(extra,field){
  investigateSelection({ids:next.ids,selected:true,question:personalQuestion,dashboard:previousScope?.dashboard,originView:previousScope?.originView},next.query);
 }
 function click(action){
+ if(/^(?:batchSelect:(?:all|[0-9]+)|batchPage:[0-9]+|batchFile:[0-9]+|batchAsk|batchSize)$/.test(action))return assessmentAction(action);
  if(action==='unitRefine'){
   const field=one('unitExtra');
   return refineMatchedLocation({term:field?.value},field);
@@ -33733,6 +33736,74 @@ function* personalPlaces(){
  }
  for(const [index,p] of cxCatalog.entries())yield {label:p.name,context:p.group+' · Connection',kind:'Source',aliases:p.aliases,index};
 }
+function assessmentView(m,h){const e=x=>h(String(x)),b=Array.isArray(m.batches)?m.batches:[],a=m.active,r=(k,on,t,s,c,z,w)=>`<button type='button' class='asmt-row' data-own='batchSelect:${k}' aria-pressed='${on}'><span class='asmt-n'><b>${e(t)}</b><small>${e(s)}</small></span><span class='asmt-c'>${e(c)} ${c===1?"file":"files"} · ${e(z)}</span>${w?`<span class='asmt-w'>⚠ ${e(w)}</span>`:''}</button>`;return `<section class='asmt'><header><h1>Assessments</h1><p>File selections in this tab · processed locally</p></header><dl class='asmt-sum'><div><dt>Files available</dt><dd>${e(m.total)}</dd></div><div><dt>Logical size</dt><dd>${e(m.size)}</dd></div><div><dt>Selections</dt><dd>${b.length}</dd></div></dl><div class='asmt-list' role='group' aria-label='Selections'>${r('all',a===-1,'All selections',b.length+(b.length===1?' selection':' selections'),m.total,m.size,'')}${b.map((x,i)=>r(i,a===i,x.label,x.time,x.count,x.size,x.issues)).join('')}</div>${b.length?'':`<p class='asmt-empty'>No files selected yet.</p>`}${m.coverageHtml||''}${m.trayHtml||''}</section>`}
+function assessmentBatches(files,format){
+ const buckets=new Map();
+ for(const f of files){
+  const key=f.selection||f;
+  if(!buckets.has(key))buckets.set(key,[]);
+  buckets.get(key).push(f);
+ }
+ function size(group){
+  let sum=0;
+  for(const f of group){
+   if(!Number.isSafeInteger(f.size)||f.size<0||!Number.isSafeInteger(sum+=f.size))return 'Unknown';
+  }
+  return format(sum);
+ }
+ const batches=Array.from(buckets,([selection,entries],i)=>{
+  const issues=[];
+  if(selection.limited)issues.push('File limit reached');
+  if(selection.skipped)issues.push(selection.skipped+' skipped');
+  if(selection.missing)issues.push(selection.missing+' could not be opened');
+  if(selection.removed)issues.push('Some files were removed');
+  const first=entries[0],date=new Date(selection.finished);
+  const time=Number.isFinite(+date)?date.toLocaleString():'Finish time unavailable';
+  const root=first.path.includes('/')?first.path.split('/')[0]:'';
+  const name=root&&entries.every(f=>f.path.startsWith(root+'/'))?root:first.file.name+(entries.length>1?' + '+(entries.length-1):'');
+  return {label:'Selection '+(i+1)+' · '+name,count:entries.length,size:size(entries),time,issues:issues.join(' · '),entries};
+ });
+ return {total:files.length,size:size(files),batches};
+}
+function showAssessment(index=-1,offset=0){
+ const page=one('cxPage');
+ if(!page||session||!items.length||!active()||location.hash!=='#mine-assessments')return false;
+ const model=assessmentBatches(items,fmt);
+ const selected=model.batches[index];
+ if(index!==-1&&!selected)return false;
+ const files=selected?selected.entries:items;
+ const sorted=files.slice().sort((a,b)=>b.size-a.size||a.id-b.id);
+ const visible=sorted.slice(offset,offset+12);
+ if(!visible.length)return false;
+ const headline=selected?selected.label:'All selections';
+ const cards=visible.map(f=>'<button type="button" class="asmt-row" data-own="batchFile:'+f.id+'"><span class="asmt-n"><b>'+h(f.file.name)+'</b><small>'+h(f.path===f.file.name?f.type:f.path)+'</small></span><span class="asmt-c">'+h(fmt(f.size))+'</span></button>').join('');
+ const trayHtml='<div class="actions">'+button('batchAsk','Ask about '+files.length+(files.length===1?' file':' files'),'primary')+
+ button('batchSize','Largest files','secondary')+'<a href="#connections">Add a source</a></div><h2>'+h(headline)+'</h2><div class="asmt-list">'+cards+'</div><div class="actions">'+
+ (offset?button('batchPage:'+(offset-12),'Previous','secondary'):'')+'<span>'+(offset+1)+'–'+(offset+visible.length)+' of '+files.length+'</span>'+
+ (offset+12<files.length?button('batchPage:'+(offset+12),'Next','secondary'):'')+'</div>';
+ page.innerHTML=assessmentView({...model,active:index,coverageHtml:coverage(files,'Search coverage · outside the selection counts as excluded'),trayHtml},h);
+ page.assessment={index,binding:workspaceBinding(items),ids:new Set(files.map(f=>f.id)),visible,headline};
+ one('cxHome').hidden=true;page.hidden=false;
+ mountLimitedCoverage(page,files);
+ return revealPlace(page);
+}
+function assessmentAction(action){
+ const page=one('cxPage'),state=page?.assessment;
+ if(!active()||session||!state||page.hidden||location.hash!=='#mine-assessments')return;
+ if(!sameWorkspaceFiles(state.binding,items))return showAssessment();
+ const [kind,key]=action.split(':');
+ if(kind==='batchSelect')return showAssessment(key==='all'?-1:Number(key));
+ if(kind==='batchPage')return showAssessment(state.index,Number(key));
+ if(kind==='batchFile'){
+  const f=state.visible.find(f=>f.id===Number(key));
+  if(f)return openFile(f,{pathOnly:true,start:-1,end:-1},undefined,state.ids);
+  return;
+ }
+ if(!state.ids.size)return;
+ connectionPage(false);
+ investigateSelection({ids:new Set(state.ids),question:state.headline,route:true},kind==='batchSize'?'Largest files':'');
+}
+
 function journeyHint(target){
  const guides={
   explore:['Explorer','Browse folders, inspect files and compare what takes up space.'],
@@ -33775,7 +33846,8 @@ function personalDestination(place){
  }
  if(target==='home')return revealPlace(items.length?one('myHeading'):one('drop'));
  if(session)return revealPlace(one('work'));
- if(!items.length||target==='assessments')return journeyHint(target);
+ if(!items.length)return journeyHint(target);
+ if(target==='assessments')return showAssessment();
  if(target==='saved')return showNotebook();
  if(target==='analytics'){
   const box=one('fileAnalytics');return box&&!box.hidden&&box.textContent.trim()?revealPlace(box):revealPlace(one('totals'));
@@ -37183,7 +37255,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'shared-workspace-settings-1';
+  const expectedRelease = 'personal-assessment-batches-1';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

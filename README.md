@@ -258,3 +258,5 @@ For example, try “Who approved the Maple budget?” with your own project name
 **Light and dark mode.** Use the sun or moon in the GENOME header to change appearance. The browser starts with your device setting and remembers your choice on this device when browser storage is available.
 
 **Workspace navigation.** Both workspaces use the same menu. In the demo, save a guided investigation to Notebook, compare sample sources, inspect dated assessments or print a report. Demo bookmarks last for the current tab session and stay separate from personal files. In My workspace, Compare works with folders. Open Settings for appearance, compact layout, reduced motion and help.
+
+**Personal assessments.** After adding files, open Assessments to compare selections, review logical bytes and search coverage, reopen a file, or ask about one selection. Counts reflect the files still in this tab. Browser selections are temporary and do not create saved desktop assessments.
