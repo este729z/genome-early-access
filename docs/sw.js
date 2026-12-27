@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'location-jump-1';
+const RELEASE = 'workspace-theme-scale-1';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
