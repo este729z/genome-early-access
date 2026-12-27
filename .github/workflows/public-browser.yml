@@ -46,7 +46,7 @@ jobs:
             await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();
             
             const early=p.locator('[data-own="rpPeriod:early"]'),late=p.locator('[data-own="rpPeriod:late"]');
-            await early.click();await snap();const box=p.locator('#rpCases');
+            assert.match(await early.innerText(),/deferred/);await early.click();await snap();const box=p.locator('#rpCases');
             assert.match(await box.innerText(),/T12/);assert.doesNotMatch(await box.innerText(),/T19/);
             await late.click();await snap();assert.match(await box.innerText(),/T19/);assert.doesNotMatch(await box.innerText(),/T12/);
             await box.locator('[data-own="rpPeriod:all"]').click();
@@ -55,7 +55,7 @@ jobs:
             if(await p.locator('#rpBudget input[name=timing]').count())await p.check('#rpBudget input[name=timing]');
             await p.click('#rpBudget button[type=submit]');await snap();
             const t=p.locator('#rpEstimate .rp217-table');await t.scrollIntoViewIfNeeded();
-            assert.equal(await t.locator('tbody tr').count(),4);assert.match(await t.innerText(),/13,750/);await photo('adoption');
+            assert.equal(await t.locator('tbody tr').count(),4);assert.match(await t.innerText(),/13,750/);await photo('adoption');await p.setViewportSize({width:390,height:844});await snap();assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await photo('mobile');
             await p.fill('#rp-review','3');assert.equal(await t.count(),0);assert.deepEqual(errors,[]);
           } finally { await browser.close(); }
           JS

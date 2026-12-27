@@ -10235,6 +10235,9 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rp217 .rp217-row small{font-size:.8rem}
 .rp217 .rp217-note{font-size:.875rem}
 
+.rp217 .rp217-row{grid-template-columns:12rem 1fr 12rem}
+@container(max-width:34rem){.rp217 .rp217-row{grid-template-columns:minmax(0,1fr) auto}.rp217-row .rp217-track{grid-column:1/-1;order:3}}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -39300,27 +39303,27 @@ function replayTimeCheck(r){
 
 const replayAnalysisViews=(()=>{
 const pct = x => x == null || !isFinite(x) ? '—' : (x * 100).toFixed(1) + '%';
-const day = t => Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : '?';
+const day = t => Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : '?';
 const clamp = v => Math.max(0, Math.min(1, v));
 const money = c => (c<0?'−':'')+'$'+(BigInt(Math.abs(c))/100n).toLocaleString('en-US')+'.'+String(Math.abs(c)%100).padStart(2,'0');
 const rate = p => p && p.answered > 0 ? p.correct / p.answered : null;
 
 function stabilityView(r, esc) {
-  if (!r || r.status === 'insufficient') return `<section class="rp217 rp217-empty" role="status">Not enough answered items to compare periods.</section>`;
+  if (!r || r.status === 'insufficient') return `<section class="rp217 rp217-empty" role="status">Two distinct routing times are needed to compare periods.</section>`;
   const std = r.status === 'ok' && r.standardized ? r.standardized : null;
   const val = k => std && std[k] != null ? std[k] : rate(r[k]);
   const row = k => { const p = r[k] || {}, v = val(k), raw = rate(p);
     return `<button type="button" class="rp217-row" data-own="rpPeriod:${k}">
       <span class="rp217-lbl">${k === 'early' ? 'Early' : 'Late'}<small>${esc(day(p.from))} – ${esc(day(p.to))}</small></span>
       <span class="rp217-track">${v == null ? '' : `<i class="rp217-fill" style="--v:${clamp(v)}"></i>`}${std && raw != null ? `<b class="rp217-tick" style="--v:${clamp(raw)}" title="Raw ${esc(pct(raw))}"></b>` : ''}</span>
-      <span class="rp217-num">${esc(pct(v))}<small>${esc(String(p.correct ?? 0))}/${esc(String(p.answered ?? 0))} of ${esc(String(p.n ?? 0))}</small></span></button>`; };
+      <span class="rp217-num">${esc(pct(v))}<small>${p.correct}/${p.answered} correct · ${p.n-p.answered} deferred</small></span></button>`; };
   const e = val('early'), l = val('late'), d = std && e != null && l != null ? l - e : null;
   const tone = d == null ? 'rp217-muted' : d > 0.005 ? 'rp217-good' : d < -0.005 ? 'rp217-bad' : 'rp217-muted';
-  const note = std ? `Standardized across ${esc(String((r.commonWeights || []).length))} common queues; tick = raw`
-    : 'No common queues — raw accuracy only, periods not directly comparable';
-  return `<section class="rp217"><header><h3>Accuracy stability</h3>
-    <span class="rp217-delta ${tone}">${d == null ? 'Δ n/a' : (d > 0 ? '▲ +' : d < 0 ? '▼ ' : '● ') + esc((d * 100).toFixed(1)) + ' pts'}</span></header>
-    ${row('early')}${row('late')}<p class="rp217-note">${note}</p></section>`;
+  const note = std ? `Bars compare accuracy for the same mix of queues answered in both periods (${r.commonWeights.length} shared). The marker shows observed accuracy.`
+    : 'No queues answered in both periods. Only observed accuracy is shown.';
+  return `<section class="rp217"><header><h3>Did accuracy hold up?</h3>
+    <span class="rp217-delta ${tone}">${d == null ? 'No comparison' : (d > 0 ? '+' : '') + esc((d * 100).toFixed(1)) + ' pts'}</span></header>
+    ${row('early')}${row('late')}<p class="rp217-note">${note} Select a period to inspect its tickets. Small samples can swing sharply.</p></section>`;
 }
 
 function sensitivityView(t, esc) {
@@ -39330,10 +39333,10 @@ function sensitivityView(t, esc) {
     return `<tr><th scope="row">${esc((x.adoptionBps / 100).toFixed(1))}%</th>
       <td><span class="rp217-track"><i class="rp217-fill ${neg ? 'rp217-bad' : 'rp217-good'}" style="--v:${Math.abs(c) / max}"></i></span></td>
       <td class="rp217-num ${neg ? 'rp217-bad' : ''}">${esc(money(c))}</td>
-      <td class="rp217-num">${x.paybackMonths == null ? '<span class="rp217-muted">None in horizon</span>' : esc(x.paybackMonths.toFixed(1)) + ' mo'}</td></tr>`; }).join('');
-  return `<section class="rp217"><header><h3>Adoption sensitivity</h3></header><table class="rp217-table">
-    <thead><tr><th scope="col">Adoption</th><th scope="col"><span class="rp217-sr">Return bar</span></th><th scope="col">Year-1 return</th><th scope="col">Payback</th></tr></thead>
-    <tbody>${rows}</tbody></table></section>`;
+      <td class="rp217-num">${x.paybackMonths == null ? '<span class="rp217-muted">No payback</span>' : esc(String(x.paybackMonths)) + ' mo'}</td></tr>`; }).join('');
+  return `<section class="rp217"><header><h3>What if fewer teams adopt it?</h3></header><p class="rp217-note">Illustrative shares of eligible tickets using the model. Setup and running costs stay fixed. Unanswered tickets stay manual.</p><div style="overflow:auto"><table class="rp217-table">
+    <thead><tr><th scope="col">Adoption</th><th scope="col"><span class="rp217-sr">Return bar</span></th><th scope="col">Year 1 net</th><th scope="col">Payback</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></section>`;
 }
 
 return {stabilityView,sensitivityView};
