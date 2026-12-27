@@ -64,6 +64,8 @@ In the demo, choose **Drivers** under **Storage over time** to see which groups 
 
 In AI Replay, after testing imported tickets, expand **Compare new errors and review workload** to open the tickets behind each leading queue.
 
+In AI Studio, compare each opportunity’s suggested next step. After testing tickets, open **What if a person reviewed one destination?** to compare original human routes with the AI predictions for that queue. Inspect the input and outcome for each case. These retrospective comparisons need fresh validation. Queue results show 95% Wilson intervals for new errors among routed tickets.
+
 The [interactive tour](https://este729z.github.io/genome-early-access/#demo) uses 12 simulated sources. [Open the dashboard](https://este729z.github.io/genome-early-access/#home), select **Engineering** and switch **Storage over time** to **Heatmap**. Choose a month in the Design archive row to see what changed. [Check the folder measurements](https://este729z.github.io/genome-early-access/#folders-top-0-2), then [follow the PowerScale archive into the test runner](https://este729z.github.io/genome-early-access/#atlas-0) to review the internal cost estimate.
 
 To plan for growth, compare July and August as starting points. Under **Which sources could fill up?**, change the forecast period. Choose **Investigate this estimate in Ask** to see who owns the affected systems. [Trace the order export](https://este729z.github.io/genome-early-access/#atlas-3-impact) to see why a missed transfer can delay warehouse dispatch.
