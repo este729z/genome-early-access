@@ -5724,7 +5724,7 @@ body.mine #localAsk #localSuggestions:has(~ #localAnswer .gap-sum){display:none}
 #detail .proof-body{padding:14px 20px 20px;display:grid;gap:12px}
 #detail .proof-body>*{margin:0}
 #detail .proof-k{
- font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+ font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:none;
  color:var(--proof-muted);
 }
 #detail .proof-path{
@@ -5841,7 +5841,7 @@ body.mine #localAsk #localSuggestions:has(~ #localAnswer .gap-sum){display:none}
 #detail .proof-chip .proof-k{font-size:11px;white-space:normal;overflow-wrap:anywhere}
 #detail .proof-caption{padding:7px 16px;line-height:1.4;letter-spacing:.01em}
 @media (max-width:640px){
- #detail .proof-head{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id id" "actions close";align-items:start;row-gap:10px}
+ #detail .proof-head{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"id close" "actions actions";align-items:start;row-gap:10px}
  #detail .proof-meta{font-size:12.5px;row-gap:0}
  #detail .proof-actions{justify-content:flex-start}
  #detail .proof-chip{padding:4px 8px}
@@ -5854,11 +5854,32 @@ body.mine #localAsk #localSuggestions:has(~ #localAnswer .gap-sum){display:none}
 #detail .proof-doc mark{color:#231800;background:#ffe176}
 @media (max-width:640px){
  #detail .proof-when>summary{padding:0;font-size:12px}
- #detail .proof-actions{gap:6px}
- #detail .proof-actions button{min-height:36px}
- #detail .proof-head .close{min-height:36px}
+ #detail:has(.proof-head){inset:auto 0 0;margin:0;width:100%;max-width:100%;max-height:88dvh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ #detail .proof-head{padding:17px 16px 12px;column-gap:8px}
+ #detail .proof-head h2{font-size:17px}
+ #detail .proof-when>summary time{white-space:nowrap}
+ #detail .proof-actions{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px}
+ #detail .proof-actions button{min-height:44px;width:100%;white-space:normal;padding-inline:5px}
+ #detail .proof-actions button:only-child{grid-column:1/-1}
+ #detail .proof-actions:empty{display:none}
+ #detail .proof-head .close{min-height:44px;width:44px;display:grid;place-items:center;padding:0}
+ #detail .proof-head .close span{display:none}
+ #detail .proof-head .close::after{content:"×";font-size:24px;line-height:1}
+ #detail .proof-body{gap:14px;padding:16px 16px 24px}
+ #detail .proof-chip{padding:6px 10px}
+ #detail .proof-doc pre{font-size:15px}
+ #detail .proof-meta{gap:4px}
+ #detail .proof-when>summary{color:var(--muted);font-weight:400}
+
 }
 @media (max-height:530px){#detail .proof-head{position:static}}
+
+#detail:has(.proof-head)::backdrop{background:rgb(6 10 18 / .63)}
+#detail .proof-chip .proof-k{font-size:12px;letter-spacing:0;text-transform:none}
+#detail .proof-chip bdi{font-size:13px;font-weight:600}
+#detail .proof-body{grid-template-columns:minmax(0,1fr);justify-items:stretch}
+#detail .proof-head .proof-when{background:transparent;color:var(--muted);border:0}
+#detail .proof-head .proof-when summary{color:var(--muted)}
 .phraseGroups{--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569;background:white;color:var(--tx);padding:12px;font:14px/1.45 system-ui,sans-serif}@media(prefers-color-scheme:dark){.phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}}[data-theme=dark] .phraseGroups{--a:#2dd4bf;--tr:#1e293b;background:#10272d;--tx:#e2e8f0;--mu:#94a3b8}[data-theme=light] .phraseGroups{background:white;--a:#0f766e;--tr:#e2e8f0;--tx:#0f172a;--mu:#475569}.phraseGroups ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.phraseGroups li,.phraseGroups .pgAll{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0}.phraseGroups .pgT{flex:1 1 16em;min-width:0;overflow-wrap:anywhere}.phraseGroups .pgK{color:var(--mu);font-size:.85em}.phraseGroups .pgBar{flex:0 0 120px;height:6px;border-radius:3px;background:var(--tr);overflow:hidden}.phraseGroups .pgBar i{display:block;height:100%;background:var(--a);border-radius:inherit}.phraseGroups .pgN{color:var(--mu);font-variant-numeric:tabular-nums}.phraseGroups .pgLow .pgN{color:var(--a);font-weight:600}.phraseGroups .pgAll{margin-top:10px;padding-top:8px;border-top:1px solid var(--tr)}@media(max-width:480px){.phraseGroups .pgBar{flex-basis:100%}}
 .pg-review{--b:#d6d9de;--m:#5f6670;--hl:#fff1a8;--bg:#f6f7f9;--a:#2563eb;border:1px solid var(--b);border-radius:8px;margin:8px 0;font-size:13px}@media(prefers-color-scheme:dark){.pg-review{--b:#3a3f47;--m:#9aa3ad;--hl:#6b5a12;--bg:#1d2127;--a:#7aa7ff}}.pg-review>summary{cursor:pointer;padding:8px 10px}.pg-review>summary span,.pg-review small,.pg-cav{color:var(--m)}.pg-review .pg-in{padding:0 10px 10px}.pg-review .pg-cav{margin:0 0 8px;font-size:12px}.pg-review .pg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pg-review button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--b);border-radius:6px;padding:3px 8px;cursor:pointer}.pg-review button[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}.pg-review button:disabled{opacity:.4;cursor:default}.pg-review button:focus-visible{outline:2px solid var(--a);outline-offset:1px}.pg-review .pg-files{list-style:none;margin:0;padding:0}.pg-review .pg-files li{padding:6px 0;border-top:1px solid var(--b);display:flex;flex-direction:column;gap:4px;min-width:0}.pg-review .pg-loc summary{cursor:pointer;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-review .pg-loc code{display:block;font-size:11px;color:var(--m);word-break:break-all;margin-top:2px}.pg-review .pg-hit{text-align:left;line-height:1.4;max-width:100%;overflow-wrap:anywhere}.pg-review mark{background:var(--hl);color:inherit;border-radius:2px;padding:0 1px}.pg-review .pg-pg{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:6px;color:var(--m)}
 .ev-tray {
@@ -42496,7 +42517,7 @@ function openFile(x,hit,comparison,scope,dashboard){
   (stamp?'<span class="proof-sep" aria-hidden="true">·</span><details class="proof-when"><summary>Modified <time datetime="'+h(stamp)+'">'+h(rel||full)+'</time></summary><span class="proof-full">'+h(full)+'</span></details>':'')+
   '</div></div>'+
   '<div class="proof-actions">'+actions+'</div>'+
-  '<button class="close secondary">Close</button></div>'+
+  '<button type="button" aria-label="Close" class="close secondary"><span>Close</span></button></div>'+
   '<div class="proof-body">'+
   (showPath?'<p class="proof-path"><span class="proof-k">Path</span><bdi>'+(hit?.pathOnly&&hit.phrase?mark(x.path,locate(x.path,hit.phrase),hit.phrase.length):h(x.path))+'</bdi></p>':'')+
   (comparison?'<div class="actions proof-compare"><strong>'+h(comparison.side==='peer'?comparison.record:(comparison.side==='source'?'Source':'Destination')+' · '+comparison.record)+'</strong>'+button(comparison.action,'View '+h(comparison.opposite)+' · '+h(comparison.value),'secondary')+'</div>':'')+
