@@ -41403,8 +41403,8 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='proposal'){
   const row=answered?.rows[Number(n)];
   if(row?.kind!=='discovery'||!liveDiscovery(row)||!one('localAnswer')?.querySelector('[data-own="proposal:'+Number(n)+'"]'))return;
-  const files=answered.sourceSet.map(s=>s.item);
-  if(!files.length||files.some(f=>!model.parentByFile.has(f.id))||
+  const files=answered.sourceSet.map(s=>s.item),directory=directoryData();
+  if(!files.length||files.some(f=>!directory.parentByFile.has(f.id))||
     studyIds.size&&(studyIds.size!==files.length||files.some(f=>!studyIds.has(f.id))))return;
   if(!studyIds.size){
    for(const f of files)studyIds.add(f.id);
