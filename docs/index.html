@@ -33471,7 +33471,7 @@ function referenceComponents(n,pairs){
 
   return {comp,nc};
 }
-function planDependencies(files, edges, capacity, heldPaths=new Set(),unresolved=new Map()) {
+function planDependencies(files, edges, capacity, heldPaths=new Set(),unresolved=new Map(), earliest=new Map()) {
   if (!Array.isArray(files) || !Array.isArray(edges)) throw new TypeError('files and edges must be arrays');
   if (!Number.isSafeInteger(capacity) || capacity <= 0) throw new RangeError('capacity must be a positive safe integer');
   for (const f of files) {
@@ -33509,7 +33509,14 @@ function planDependencies(files, edges, capacity, heldPaths=new Set(),unresolved
   const fill = rs.slice(0, nc), rev = new Int32Array(cross.length);
   for (const [cv, cu] of cross) rev[fill[cv]++] = cu;
 
-  const heap = [], less = (a, b) => first[a] < first[b];
+  // A cycle must wait for the last member to become available. Prefer groups
+  // that can run now, then preserve the normal stable ordering.
+  const floors=new Uint32Array(nc).fill(1);
+  for(const [id,wave] of earliest){
+    if(!idx.has(id)||!Number.isSafeInteger(wave)||wave<1||wave>9999)throw new RangeError('Invalid availability window');
+    const c=comp[idx.get(id)];floors[c]=Math.max(floors[c],wave);
+  }
+  const heap = [], less = (a, b) => floors[a]!==floors[b]?floors[a]<floors[b]:first[a] < first[b];
   const push = (x) => { heap.push(x); let i = heap.length - 1;
     while (i > 0) { const p = (i - 1) >> 1; if (!less(heap[i], heap[p])) break; [heap[i], heap[p]] = [heap[p], heap[i]]; i = p; } };
   const pop = () => { const top = heap[0], last = heap.pop();
@@ -33542,12 +33549,13 @@ function planDependencies(files, edges, capacity, heldPaths=new Set(),unresolved
       if (blockedBy[c] !== null) ent.blockedByUpstream = blockedBy[c];
       excluded.push(ent);
     } else {
-      if (!cur || cur.total + bytes[c] > cap) { cur = { wave: waves.length + 1, ids: [], groups: [], total: 0n }; waves.push(cur); }
+      if (!cur || cur.wave < floors[c] || cur.total + bytes[c] > cap) { cur = { wave: Math.max((cur?.wave??0)+1,floors[c]), ids: [], groups: [], total: 0n }; waves.push(cur); }
       cur.ids.push(...members[c]); cur.groups.push(members[c]); cur.total += bytes[c]; scheduled += bytes[c];
     }
     for (let k = rs[c]; k < rs[c + 1]; k++) {
       const d = rev[k];
       if (bad[c] && blockedBy[d] === null) blockedBy[d] = members[c][0]; // selected id only
+      floors[d]=Math.max(floors[d],floors[c]);
       if (--indeg[d] === 0) push(d);
     }
   }
@@ -34521,6 +34529,38 @@ function waveView(plan, files, esc, page = 0) {
       : `<p class="${P}-empty">Nothing to schedule.</p>`) + nav + `</section>`;
 }
 
+// Availability simulation never replaces the plan bound to destination evidence.
+function bindAvailabilityPreview(panel,snap,box){
+ const base=snap.plan,host=box.querySelector('#availabilityPreview');
+ if(!host||snap.timing||!base?.waves.length)return;
+ const files=new Map(snap.files.map(f=>[f.id,f]));
+ const windows=plan=>new Map(plan.waves.flatMap(w=>w.ids.map(id=>[id,w.wave])));
+ const previous=windows(base),rules=new Map();
+ host.innerHTML='<details><summary>What if a file is not ready in time?</summary>'+
+ '<p>Try a later copy window. Linked groups stay together. This preview leaves the copy plan and verification results unchanged.</p>'+
+ '<form><label>File <select name="item">'+[...previous].map(([id,w])=>'<option value="'+id+'">'+h(files.get(id).path)+' · window '+w+'</option>').join('')+
+ '</select></label> <label>Available from window <input name="earliest" required type="number" min="1" max="9999" value="2"></label> '+
+ '<button type="submit">Test delay</button> <button type="reset">Clear delays</button></form><div role="status"></div></details>';
+ const form=host.querySelector('form'),out=host.querySelector('[role=status]');
+ const clear=()=>{rules.clear();out.replaceChildren()};
+ form.onreset=clear;
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(!waveCheckCurrent(panel,snap,base)||snap.timing){clear();out.textContent='Plan the copy order again before testing delays.';return}
+  const id=Number(form.elements.namedItem('item').value),wave=Number(form.elements.earliest.value);
+  if(!previous.has(id)||!Number.isInteger(wave)||wave<1||wave>9999)return;
+  if(wave<=previous.get(id))rules.delete(id);else rules.set(id,wave);
+  if(!rules.size){out.textContent='Choose a window later than the original schedule.';return}
+  const plan=planDependencies(snap.files,snap.inputs.edges,snap.windowBytes,snap.held,snap.inputs.unresolved,rules);
+  const next=windows(plan);
+  if(next.size!==previous.size||[...previous.keys()].some(k=>!next.has(k))){clear();out.textContent='Scheduled files changed. Create a new plan.';return}
+  const changed=[...next].filter(([k,w])=>w!==previous.get(k)),later=changed.filter(([k,w])=>w>previous.get(k));
+  const fileButton=k=>button('waveFile:'+k,h(files.get(k).path),'link');
+  out.innerHTML='<h4>Last window '+base.waves.at(-1).wave+' → '+plan.waves.at(-1).wave+'</h4><p>'+later.length+' later · '+(changed.length-later.length)+' earlier · '+plan.totals.excludedBytes+' logical bytes still on hold</p>'+
+   '<details><summary>Availability limits ('+rules.size+')</summary><ul>'+[...rules].map(([k,w])=>'<li>'+fileButton(k)+' · window '+w+' or later</li>').join('')+'</ul></details>'+
+   '<ol>'+changed.map(([k,w])=>'<li>'+fileButton(k)+' · '+previous.get(k)+' → '+w+(rules.has(k)?' · availability limit':' · revised order')+'</li>').join('')+'</ol>';
+ };
+}
 function migrationStudy(){
  return '<details id="preflight"><summary>Check a destination and plan copy order</summary><p>Choose a destination to check the names of selected files and folders. Nothing is uploaded or changed.</p><div class="actions">'+
  button('destCompare:all','Compare all destinations','secondary')+['windows','mac','linux'].map((t,i)=>button('destTarget:'+t,['Windows','macOS','Linux'][i],'secondary')).join('')+'</div><div id="preflightResult" tabindex="-1"></div></details>';
@@ -34664,7 +34704,8 @@ function preflightClick(action){
   list.focus();return;
  }
  if(kind.startsWith('hold'))return inspectHold(snap,files,kind,Number(arg),Number(action.split(':')[2]));
- box.innerHTML='<div id="holdDetail" tabindex="-1"></div>'+(referenceScanLimited?'<p>Reference scanning was limited. Other files may also be affected.</p>':'')+(snap.timing?'<p>Timed schedule · '+snap.plan.waves.length+' windows at '+h(snap.timing.rate)+' Mbps · '+snap.timing.minutes+' min limit · '+snap.timing.delay+' ms per file. '+button('forecastRestore:base','Restore capacity-only order and clear checks','link')+'</p>':'')+capacityView(snap.windowBytes,snap.alternatives,h)+cutoverPanel(snap,files)+waveView(snap.plan,files,h,kind==='wavePage'?Number(arg):0);
+ box.innerHTML='<div id="holdDetail" tabindex="-1"></div><div id="availabilityPreview"></div>'+(referenceScanLimited?'<p>Reference scanning was limited. Other files may also be affected.</p>':'')+(snap.timing?'<p>Timed schedule · '+snap.plan.waves.length+' windows at '+h(snap.timing.rate)+' Mbps · '+snap.timing.minutes+' min limit · '+snap.timing.delay+' ms per file. '+button('forecastRestore:base','Restore capacity-only order and clear checks','link')+'</p>':'')+capacityView(snap.windowBytes,snap.alternatives,h)+cutoverPanel(snap,files)+waveView(snap.plan,files,h,kind==='wavePage'?Number(arg):0);
+ bindAvailabilityPreview(panel,snap,box);
  box.focus();
 }
 document.addEventListener('submit',event=>{
@@ -52740,7 +52781,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'growth-bridge-223';
+  const expectedRelease = 'delay-preview-224';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
