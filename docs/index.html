@@ -2785,6 +2785,36 @@ html[data-theme] body.mine #drop .gn-welcome.gn-intake .gn-note .gn-link{padding
 @media(max-width:520px){.qc-sum{flex-direction:column}.qc-btn{flex-direction:column;align-items:flex-start}.qc-seq{flex-direction:column}}
 .ga .qc-sum::before{content:"▸"}.ga .qc[open] .qc-sum::before{content:"▾"}.ga .qc-counts{margin-left:auto}.ga .qc-sum{justify-content:flex-start}.ga .rt-row{color:var(--fg);text-align:left;line-height:1.35}.ga .rt-row[aria-pressed=true]{background:#1b4256}.ga .rt-row:hover{background:#163445}.ga .rt-sub{color:var(--m)}.ga .rt-list{margin:0;padding:0}.ga .rt-list li{margin:0}.ga [data-plot=relative]:not([hidden])~.ga-bars{display:none}
 
+.wo{--wo-fg:#1c2430;--wo-mu:#5b6676;--wo-bd:#d7dde5;--wo-bg:#fff;--wo-hv:#f3f6fa;--wo-trk:#e4e8ee;--wo-bar:#7d93b2;--wo-ov:#c2410c;--wo-fc:#2563eb;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--wo-fg);min-width:0;max-width:620px}
+html[data-theme=dark] .wo,body[data-theme=dark] .wo{--wo-fg:#e6ebf2;--wo-mu:#9aa6b6;--wo-bd:#2e3846;--wo-bg:#161c25;--wo-hv:#1e2632;--wo-trk:#2a3340;--wo-bar:#6f87a8;--wo-ov:#fb923c;--wo-fc:#60a5fa}
+.wo-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wo-row{all:unset;box-sizing:border-box;display:grid;gap:2px;width:100%;padding:7px 9px;border:1px solid var(--wo-bd);border-radius:6px;background:var(--wo-bg);color:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.wo-row:hover{background:var(--wo-hv)}.wo-row:focus-visible{outline:2px solid var(--wo-fc);outline-offset:2px}
+.wo-hd{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.wo-tag{font:600 12px/1.3 ui-monospace,monospace;border:1px solid currentColor;border-radius:3px;padding:2px 4px;color:var(--wo-mu)}
+.wo-team{font-weight:600;overflow-wrap:anywhere}
+.wo-role{font-size:12px;color:var(--wo-mu);border:1px solid var(--wo-bd);border-radius:9px;padding:0 6px}
+.wo-task{color:var(--wo-mu);overflow-wrap:anywhere}
+.wo-dt{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.wo-svg{display:block;width:100%;height:14px;margin-top:3px;overflow:visible}
+.wo-trk{fill:var(--wo-trk)}.wo-bar{fill:var(--wo-bar)}
+.wo-ov{fill:var(--wo-ov);fill-opacity:.35;stroke:var(--wo-ov);stroke-width:1.5;stroke-dasharray:3 2}
+.wo-br{stroke:var(--wo-ov);stroke-width:2}
+.wo-sum{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 0;font-size:12px}
+.wo-sum strong{font-weight:600}
+.wo-key{width:16px;height:8px;border:1.5px dashed var(--wo-ov);border-top-style:solid;background:color-mix(in srgb,var(--wo-ov) 35%,transparent)}
+.wo-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.wo-row{transition:none}}
+@media (forced-colors:active){.wo-ov,.wo-br{stroke:Highlight}.wo-bar{fill:CanvasText}.wo-key{border-color:Highlight}}
+:is(#dxSignals,#localAnswer) .wo-list>li{list-style:none;padding:0;margin:0;border:0;background:transparent;min-width:0}
+:is(#dxSignals,#localAnswer) .wo-list{list-style:none;max-width:100%;margin:0;padding:0}
+.wo .wo-row{min-width:0;grid-template-columns:minmax(0,1fr);text-align:left;font:inherit}
+.wo :is(.wo-tag,.wo-role,.wo-src,.wo-dt){max-width:100%;overflow-wrap:anywhere}
+.wo .wo-src{font-size:12px;color:var(--wo-fc)}
+.wo .wo-team{font-size:14px}
+.wo .wo-sum{color:var(--wo-mu);font-size:13px}
+.wo .wo-task{color:var(--wo-fg);margin-block:3px}
+
 
 .bs-review{color:#1c2433;background:#f7f8fa;border:1px solid #dde2ea;border-radius:14px;padding:20px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;gap:16px}
 .bs-review *{box-sizing:border-box}
@@ -21717,6 +21747,10 @@ function showPersonalAsk(chosenEndpoints=null){
    const panel=topicPanel(row,byFileId,'answer:'+(first+i));
    return answered.file?panel:'<li><strong>'+h(row.title)+'</strong><p>'+h(row.reason)+'</p>'+panel+'</li>';
   }
+  if(row.kind==='businessSignal'&&row.pair){
+   return '<li><strong>'+h(row.title)+'</strong><p>'+h(row.reason)+'</p>'+
+    workTimeline(row.pair,j=>'answer:'+(first+i)+':'+j,h)+'</li>';
+  }
   if(row.kind==='businessSignal'&&row.rework){
    return '<li><strong>'+h(row.title)+'</strong><p>'+h(row.reason)+'</p>'+reworkChart(row.rework,first+i,'ask',h)+'</li>';
   }
@@ -31415,77 +31449,119 @@ function billingReview(records,block,hasOrders,hasInvoices){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={reconcileBilling,billingSchema,billingRecord,billingReview};
 
-function workSignals(rows) {
-  if (!Array.isArray(rows)) return [];
+function longestSharedWindow(rows) {
+  const n = rows.length;
+  if (n < 2) return null;
+  const MS = 864e5;
+  const day = s => Date.parse(s) / MS;
+  const iso = d => new Date(d * MS).toISOString().slice(0, 10);
+  const S = new Array(n), E = new Array(n), ord = new Array(n);
+  for (let i = 0; i < n; i++) { S[i] = day(rows[i].start); E[i] = day(rows[i].end); ord[i] = i; }
+  ord.sort((x, y) => S[x] - S[y] || x - y);
+  // b1: max end seen; b2: max end among teams != team(b1)
+  let b1 = -1, b2 = -1, best = 0, bs = 0;
+  for (const j of ord) {
+    const t = rows[j].tk;
+    const p = b1 >= 0 && rows[b1].tk !== t ? b1 : b2;
+    if (p >= 0) {
+      const d = Math.min(E[p], E[j]) - S[j] + 1;
+      if (d > best) { best = d; bs = S[j]; } // sorted by start => first hit has earliest os
+    }
+    if (b1 < 0 || E[j] > E[b1]) { if (b1 >= 0 && rows[b1].tk !== t) b2 = b1; b1 = j; }
+    else if (rows[b1].tk !== t && (b2 < 0 || E[j] > E[b2])) b2 = j;
+  }
+  if (!best) return null;
+  // Every distinct-team pair covering [bs,be] is optimal; pick lexicographically smallest index pair.
+  const be = bs + best - 1;
+  let i0 = -1, k = -1;
+  for (let i = 0; i < n; i++) {
+    if (S[i] <= bs && E[i] >= be) {
+      if (i0 < 0) i0 = i;
+      else if (rows[i].tk !== rows[i0].tk) { k = i; break; }
+    }
+  }
+  return { a: rows[i0], b: rows[k], os: iso(bs), oe: iso(be), days: best };
+}
+
+function compareAssignmentWindows(rows) {
+
   const PH = new Set(['', '-', '--', '?', 'n/a', 'na', 'none', 'null', 'nil', 'undefined', 'tbd', 'tba', 'unknown', 'todo', 'placeholder', 'unassigned', 'x', 'xx', 'xxx']);
   const T = s => (typeof s === 'string' ? s.trim().replace(/\s+/g, ' ') : '');
   const K = s => T(s).toLowerCase();
   const E = s => (typeof s === 'string' ? s.trim() : '');
   const bad = s => { const k = K(s); return PH.has(k) || /^[\s\-_.?*#/]+$/.test(k); };
   const DT = /^\d{4}-\d{2}-\d{2}$/;
-  const day = s => Date.parse(s) / 864e5;
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const ACTIVE = new Set(['active', 'in progress']);
 
-  const byId = new Map();
+  const active = [];
+  // IDs, dates, row boundaries and source visibility were checked across the selection.
   for (const r of rows) {
     if (!r || typeof r !== 'object') continue;
-    const id = T(r.id), team = T(r.team), project = E(r.project), deliverable = E(r.deliverable);
+    const id = E(r.id), team = T(r.team), project = E(r.project), deliverable = E(r.deliverable);
     const start = E(r.start), end = E(r.end);
     if (bad(id) || bad(team) || bad(project) || bad(deliverable)) continue;
     if (!DT.test(start) || !DT.test(end) || start > end) continue;
     const st = K(r.status).replace(/[_-]+/g, ' ');
-    const rec = { id, team, tk: K(team), project, deliverable, start, end, st, proof: r.proof };
-    const sig = [rec.tk, project, deliverable, start, end, st].join('\u0000');
-    const k = K(id), prev = byId.get(k);
-    if (!prev) byId.set(k, { rec, sig, ok: true });
-    else if (prev.sig !== sig) prev.ok = false;
+    if (!ACTIVE.has(st)) continue;
+    const taskId = r.taskId || '', task = r.task || '', role = r.role || '';
+    const usable = !r.uncertain && (!role||!bad(role)) && (!task||!bad(task)) && ((!bad(taskId) && !/^0+$/.test(taskId)) ||
+      (!taskId && !bad(task) && (task.match(/[\p{L}\p{N}]/gu)||[]).length>=8 && task!==deliverable && task!==project));
+    // Never let a shared title override different task IDs, role labels or names.
+    const identity = usable ? JSON.stringify([taskId, task.normalize('NFC'), K(role)]) : null;
+    active.push({id,team,tk:K(team.normalize('NFC')),project,deliverable,start,end,taskId,task,role,identity,proof:r.proof});
   }
 
   const groups = new Map();
-  for (const { rec, ok } of byId.values()) {
-    if (!ok || !ACTIVE.has(rec.st)) continue;
-    const gk = rec.project + '\u0000' + rec.deliverable;
-    const g = groups.get(gk);
-    if (g) g.push(rec); else groups.set(gk, [rec]);
+  for (const row of active) {
+    const key = JSON.stringify([row.project,row.deliverable]);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
   }
-
-  const better = (x, y) => x.end > y.end || (x.end === y.end && x.id < y.id);
-  const leads = [];
-  for (const arr of groups.values()) {
-    if (arr.length < 2) continue;
-    arr.sort((a, b) => cmp(a.start, b.start) || cmp(a.id, b.id));
-    let top1 = null, top2 = null, best = null;
-    for (const c of arr) {
-      const cand = top1 && top1.tk !== c.tk ? top1 : top2;
-      if (cand && cand.tk !== c.tk && cand.end >= c.start) {
-        const os = c.start, oe = cand.end < c.end ? cand.end : c.end;
-        const days = day(oe) - day(os) + 1;
-        if (!best || days > best.days || (days === best.days && os < best.os)) best = { a: cand, b: c, os, oe, days };
-      }
-      if (!top1 || better(c, top1)) {
-        if (top1 && top1.tk !== c.tk) top2 = top1;
-        top1 = c;
-      } else if (c.tk !== top1.tk && (!top2 || better(c, top2))) top2 = c;
+  const windows = [];
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    group.sort((x,y)=>cmp(x.id,y.id));
+    const longest = longestSharedWindow(group);
+    if (!longest) continue;
+    const tasks = new Map();
+    for (const row of group) {
+      if (!row.identity) continue;
+      if (!tasks.has(row.identity)) tasks.set(row.identity, []);
+      tasks.get(row.identity).push(row);
     }
-    if (best) leads.push(best);
+    for (const assignments of tasks.values()) {
+      const pair=longestSharedWindow(assignments);
+      if (pair) windows.push({...pair,similar:true});
+    }
+    // An exact-task match already represents this pair if both keys agree.
+    if (!longest.a.identity || longest.a.identity!==longest.b.identity) {
+      windows.push({...longest,similar:false});
+    }
   }
-
-  leads.sort((x, y) => y.days - x.days || cmp(x.os, y.os) || cmp(x.a.project, y.a.project) || cmp(x.a.deliverable, y.a.deliverable));
-
-  return leads.slice(0, 20).map(({ a, b, os, oe, days }) => {
-    if (b.id < a.id) [a, b] = [b, a];
-    const d = days === 1 ? 'day' : 'days';
+  windows.sort((x,y)=>Number(y.similar)-Number(x.similar)||y.days-x.days||cmp(x.os,y.os)||cmp(x.a.id,y.a.id));
+  const items=windows.map(pair=>{
+    const {a,b,days,similar,os,oe}=pair;
+    const differentRoles=a.role && b.role && K(a.role)!==K(b.role);
+    const detail=similar ? (a.taskId?'The task IDs match.':'The task descriptions match.')+
+      (a.role?' Both assignments list the same role.':' No role was supplied.') :
+      differentRoles?'The teams have different listed roles.':
+      a.taskId&&b.taskId&&a.taskId!==b.taskId?'The task IDs differ.':
+      a.task&&b.task&&a.task!==b.task?'The task descriptions differ.':'These records only establish a shared schedule.';
+    const next=similar?'Compare the planned outputs with both teams. Independent reviews may be intentional.':
+      differentRoles?'Check the handoff between these roles before changing either assignment.':
+        'Confirm the responsibilities before treating this as duplicate work.';
     return {
-      kind: 'work',
-      title: `${a.team} and ${b.team} share deliverable ${a.deliverable}`,
-      metric: `${days} overlapping ${d}`,
-      why: `Project ${a.project} lists ${a.id} and ${b.id} as active. Their schedules overlap from ${os} through ${oe}, counting both dates.`,
-      next: 'Compare ownership and scope with both teams. The work may be complementary.',
-      records: [a.proof, b.proof]
+      kind:'work',pair,
+      title:similar?`${a.team} and ${b.team} have matching task records`:`${a.team} and ${b.team} share deliverable ${a.deliverable}`,
+      metric:days+' overlapping '+(days===1?'day':'days'),
+      why:`Project ${a.project} · ${a.deliverable}. ${detail} ${a.id} and ${b.id} overlap from ${os} through ${oe}.`,
+      next, records:[a.proof,b.proof]
     };
   });
+  return {items, active:active.length, identified:active.filter(r=>r.identity).length};
 }
+if(typeof module!=='undefined'&&module.exports)module.exports={compareAssignmentWindows,longestSharedWindow};
 
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
@@ -31697,7 +31773,16 @@ function businessSignals(files) {
    if(kind==='work'){
     const project=get('project id'),deliverable=get('deliverable id'),team=get('team'),begin=get('start date'),finish=get('end date');
     if(![project,deliverable,team].every(present)||!date(begin)||!date(finish)||finish<begin||!status){skipped++;continue}
-    sets.work.push({...base,team,project,deliverable,start:begin,end:finish,status});
+    let uncertain=false;
+    const field=(...columns)=>{
+      const values=[...new Set(columns.map(get).filter(Boolean))];
+      if(!values.length)return '';
+      if(values.length!==1||!present(values[0])){uncertain=true;return ''}
+      return values[0];
+    };
+    const taskId=field('task id'), task=field('task','task name','activity','work description');
+    const role=field('role','responsibility');
+    sets.work.push({...base,team,project,deliverable,start:begin,end:finish,status,taskId,task,role,uncertain});
    }else if(kind==='process'){
     const process=get('process'),name=get('step'),minutes=get('minutes'),outcome=get('outcome');
     if(![process,name,outcome].every(present)||!/^\d{1,9}$/.test(minutes)){skipped++;continue}
@@ -31726,7 +31811,10 @@ function businessSignals(files) {
  }
  const support={work:sets.work.length>0,process:sets.process.length>0,
   billing:sets.margin.some(r=>r.checks.some(c=>c.billing)),cost:sets.margin.some(r=>r.checks.some(c=>!c.billing))};
- const items=[...workSignals(sets.work),...processSignals(sets.process),
+ const compareWork=typeof module!=='undefined'&&module.exports?require('./work-overlap.js').compareAssignmentWindows:compareAssignmentWindows;
+ const work=compareWork(sets.work);
+ support.similarWork=work.identified>=2;
+ const items=[...work.items,...processSignals(sets.process),
   ...financialSignals(sets.margin.flatMap(r=>r.checks.map(c=>({...r,...c}))))];
  if(identityFields.size>1)block='Use the same account or customer ID column across billing exports.';
  const hasBoth=roles.has('invoice')&&roles.has('contract');
@@ -31738,7 +31826,7 @@ function businessSignals(files) {
   items.push(...review.leads);
  }
  support.overbilled=support.billing;
- return {total:tables.length,matched,checked,skipped,support,items,review};
+ return {total:tables.length,matched,checked,skipped,support,items,review,work};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={businessSignals};
 
@@ -31805,6 +31893,34 @@ function directionalBilling(part) {
   return null;
 }
 
+function workIntent(part) {
+  if (typeof part !== 'string') return null;
+  const s = part.trim().replace(/\s+/g, ' ');
+  if (!s) return null;
+  const dup = '(?:duplicate|duplicte|duplicated|duplicating|duplicative)';
+  const ovl = '(?:overlapping|overlaping)';
+  const similar = [
+    new RegExp(`^(?:any |all )?${dup} (?:work|effort|efforts|tasks|assignments|deliverables)(?: across teams)?$`),
+    /^(?:duplication|duplicaton) of (?:work|effort)(?: across teams)?$/,
+    /^(?:are |is )?(?:any )?teams duplicating (?:work|effort|efforts)$/,
+    /^(?:are |do )?(?:any )?(?:two|multiple|different) teams (?:doing|working on) the same (?:work|task|tasks)$/,
+    /^(?:where|which teams) (?:are teams|are|do teams) (?:duplicating|duplicate) (?:work|effort)$/,
+    /^(?:which |are )?(?:any )?teams (?:are )?(?:doing|working on) the same (?:task|work|tasks)$/,
+    /^who is (?:working on|doing) the same (?:task|tasks|work)$/,
+    /^where are we duplicating (?:work|effort|efforts)$/
+  ];
+  const work = [
+    new RegExp(`^(?:any )?${ovl} (?:assignments|work assignments|team assignments)$`),
+    /^(?:do |are )?(?:any )?team (?:schedules|assignments) overlap(?:ping)?$/,
+    /^(?:are |do )?(?:any )?(?:two |multiple )?teams (?:working on|assigned to) the same (?:deliverable|deliverables)$/,
+    /^who is (?:working on|assigned to) the same deliverable$/
+  ];
+  if (/^(?:(?:overlapping|parallel) (?:work|assignments|effort|deliverables)|which teams (?:are working|work) on the same deliverable|where is work overlapping)$/.test(s)) return 'work';
+  if (similar.some(r => r.test(s))) return 'similarWork';
+  if (work.some(r => r.test(s))) return 'work';
+  return null;
+}
+
 // Require the entire request to match. Do not drop qualifiers, projects,
 // dates or extra operations. A scoped request without context fails closed.
 function businessQuestion(question){
@@ -31817,12 +31933,12 @@ function businessQuestion(question){
  for(let part of q.split(/(?:,\s*(?:and )?| and | & )/)){
   part=part.replace(/^(?:please )?(?:(?:show|find|list|review|identify|check|flag)(?: me)?(?: for)?|are there(?: any)?|where (?:is|are) there) (?:the |any )?/,'');
   const billing=billingIntent(part);
-  const direction=directionalBilling(part);
+  const direction=directionalBilling(part),work=workIntent(part);
   if(billing)kinds.push(billing);
   else if(direction==='both')kinds.push('billing','overbilled');
   else if(direction)kinds.push(direction);
   else if(/^(?:business signals|operational review)$/.test(part))kinds.push('work','process','billing','overbilled','cost');
-  else if(/^(?:(?:overlapping|duplicate|duplicated|parallel) (?:work|assignments|effort|deliverables)|which teams (?:are working|work) on the same deliverable|where (?:is work overlapping|are teams duplicating work))$/.test(part))kinds.push('work');
+  else if(work)kinds.push(work);
   else if(reworkIntent(part)||/^(?:(?:repeated |recorded )?rework(?: events)?|which steps (?:have|show) repeated rework|where (?:are we repeating work|do we see rework))$/.test(part))kinds.push('process');
   else if(/^where (?:are we|did we) (?:underbill|underbilling)$/.test(part))kinds.push('billing');
   else if(/^(?:negative margins?|orders (?:sold )?below cost|which orders (?:are |were )?(?:sold below cost|have negative margins?)|where (?:do|did) costs exceed revenue)$/.test(part))kinds.push('cost');
@@ -31833,7 +31949,7 @@ function businessQuestion(question){
 
 function businessAnswer(q,files){
  const model=businessSignals(files),review=model.review;
- const labels={work:'Overlapping assignments',process:'Repeated rework',billing:'Billing gaps',overbilled:'Above contract',cost:'Cost above revenue'};
+ const labels={work:'Overlapping assignments',similarWork:'Potential duplicates',process:'Repeated rework',billing:'Billing gaps',overbilled:'Above contract',cost:'Cost above revenue'};
  const rows=[],summary=[],shown=new Set();
  let reviewNote='';
  const names={ambiguous:'Unresolved records',balance:'Invoice reconciliation',exceptions:'Billing exceptions',missingInvoices:'Orders without invoices',missingContracts:'Invoices without orders'};
@@ -31846,7 +31962,8 @@ function businessAnswer(q,files){
    summary.push(names[type]+' · '+(type==='balance'?review.aligned+' agree, '+review.differences.length+' differ, '+review.exceptions.length+' unresolved':leads.length));
 
   }else{
-   leads=model.items.filter(item=>(item.check||item.kind)===type);
+   leads=type==='similarWork'?model.work.items.filter(item=>item.pair.similar):
+    model.items.filter(item=>(item.check||item.kind)===type);
    summary.push(labels[type]+' · '+(model.support[type]?leads.length:'missing qualifying data'));
    if((type==='billing'||type==='overbilled')&&(review.started||review.blocked)){
     if(!review.ready)reviewNote=review.blocked||'Select both orders and invoices to check separate exports.';
@@ -31857,13 +31974,19 @@ function businessAnswer(q,files){
    if(shown.has(lead))continue;
    shown.add(lead);
    rows.push({
-    kind:'businessSignal',rework:lead.rework,title:lead.title+' · '+lead.metric,reason:lead.why+' '+lead.next,
+    kind:'businessSignal',rework:lead.rework,pair:lead.pair,title:lead.title+' · '+lead.metric,reason:lead.why+' '+lead.next,
     hits:lead.records.map(r=>({id:r.fileId,start:r.start,end:r.end,row:r.row,column:r.label,raw:r.raw}))
    });
   }
  }
+ if(q.kinds.includes('similarWork')){
+  const w=model.work;
+  const detail=w.identified<2?'Include Task ID or a specific Task description on both assignments. Ask for overlapping work to compare schedules.':
+    'Matches use the same project, deliverable and task across different teams. Check whether separate reviews were intended.';
+  reviewNote=[w.identified+' of '+w.active+' active assignments have usable task details.',detail,reviewNote].filter(Boolean).join(' ');
+ }
  return {title:summary.join('  /  '),rows,
-  next:(reviewNote?reviewNote+' ':'')+(model.checked?model.checked+' of '+model.total+' tables checked. Excluded rows in checked tables · '+model.skipped+'. Work overlaps and rework show up to 20 leads each. Confirm scope and adjustments before acting.':
+  next:(reviewNote?reviewNote+' ':'')+(model.checked?model.checked+' of '+model.total+' tables checked. Excluded rows in checked tables · '+model.skipped+'. Rework shows up to 20 steps. Confirm scope and adjustments before acting.':
    'Select complete CSV or TSV work assignments, process events or completed orders with matching columns. See the guide for required fields.'),
   businessBinding:workspaceBinding(files)};
 }
@@ -31888,10 +32011,45 @@ function billingBridge(data, h) {
 }
 
 
+function workTimeline(pair, action, esc) {
+  const p = pair || {}, A = p.a || {}, B = p.b || {};
+  const day = s=>Date.parse(s)/864e5;
+  const ra=[day(A.start),day(A.end)],rb=[day(B.start),day(B.end)];
+  const lo=Math.min(ra[0],rb[0]), span=Math.max(ra[1],rb[1])-lo+1;
+  const os=day(p.os),oe=day(p.oe);
+  const t = v => esc(String(v == null ? '' : v));
+  const dates = o => `${t(o.start)}<span aria-hidden="true"> – </span><span class="wo-vh"> to </span>${t(o.end)}`;
+  const bar = r => {
+    const x = r[0] - lo, w = r[1] - r[0] + 1;
+    let ov = '';
+    {
+      const s = Math.max(os, r[0]), e = Math.min(oe, r[1]);
+      if (e >= s) {
+        const ox = s - lo, ow = e - s + 1;
+        ov = `<rect class="wo-ov" x="${ox}" y="3" width="${ow}" height="8" vector-effect="non-scaling-stroke"/><line class="wo-br" x1="${ox}" x2="${ox + ow}" y1="1" y2="1" vector-effect="non-scaling-stroke"/>`;
+      }
+    }
+    return `<svg class="wo-svg" viewBox="0 0 ${span} 12" preserveAspectRatio="none" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><rect class="wo-trk" x="0" y="6" width="${span}" height="2"/><rect class="wo-bar" x="${x}" y="4" width="${w}" height="6"/>${ov}</svg>`;
+  };
+  const row = (o, r, i) => {
+    const task = [o.task, o.taskId ? `#${o.taskId}` : ''].filter(Boolean).join(' ');
+    const desc = [o.team,o.id,task, o.role ? `role ${o.role}` : '', `${o.start || ''} to ${o.end || ''}`].filter(Boolean).join(', ');
+    return `<li><button type="button" class="wo-row" data-own="${esc(String(action(i)))}" aria-label="${t('Open ' + desc)}">
+<span class="wo-hd"><span class="wo-tag" aria-hidden="true">${t(o.id)}</span><span class="wo-team">${t(o.team || '—')}</span>${o.role ? `<span class="wo-role">${t(o.role)}</span>` : ''}</span>
+${task ? `<span class="wo-task">${t(task)}</span>` : ''}
+<span class="wo-dt">${dates(o)}</span><span class="wo-src">${t(o.proof.fileName)} · Row ${t(o.proof.row)} ↗</span>${bar(r)}</button></li>`;
+  };
+  const html = `<div class="wo" role="group" aria-label="Assignment overlap timeline">
+<ol class="wo-list">${row(A, ra, 0)}${row(B, rb, 1)}</ol>
+<p class="wo-sum"><span class="wo-key" aria-hidden="true"></span> Shared dates · <span>${dates({ start:p.os,end:p.oe })}</span></p></div>`;
+  return html;
+}
+
 function billingBucket(item){
  return ['billing','overbilled','cost'].includes(item.check)?item.check:'unresolved';
 }
 function visibleSignal(item,filter,money){
+ if(filter==='similarWork')return !!item.pair?.similar;
  return filter==='all'||(item.kind===filter&&(filter!=='margin'||!money||money==='all'||billingBucket(item)===money));
 }
 function billingFilterBar(items, selected, esc) {
@@ -31995,7 +32153,8 @@ function businessSignalsView(model, h) {
     { key: 'process', label: 'Rework' },
     { key: 'margin', label: 'Billing & cost' }
   ];
-  const validKeys = ['all', 'work', 'process', 'margin'];
+  const similarCount=items.filter(item=>item.pair?.similar).length;
+  const validKeys = ['all', 'work', 'similarWork', 'process', 'margin'];
   const filter = validKeys.includes(m.filter) ? m.filter : 'all';
   const num = (v) => {
     const n = Number(v);
@@ -32027,7 +32186,7 @@ function businessSignalsView(model, h) {
 
   const header =
     `<details class="bs-coverage"><summary>${fmt(checked)} of ${fmt(total)} ${total===1?"table":"tables"} checked · ${fmt(skipped)} ${skipped===1?"row":"rows"} excluded</summary>` +
-    '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Up to 20 work overlaps and 20 rework steps are shown. Financial results include every eligible difference and unresolved order from the checked tables. Confirm with the people responsible before acting.</p></details>';
+    '<p>Only complete CSV or TSV tables with matching columns qualify. Excluded rows include ambiguous IDs and unsupported values in checked tables. Review the longest overlap for each deliverable and each matching task. These can represent the same days. Up to 20 rework steps are shown. Financial results include every eligible difference and unresolved order from the checked tables. Confirm with the people responsible before acting.</p></details>';
   const review=m.review;
   const ledger=review?.started?'<p class="bs-coverage">'+esc(review.ready?
     review.aligned+' orders agree · '+review.differences.length+' differ · '+review.unmatched+' unresolved. Based on selected invoices and credits only.':
@@ -32036,12 +32195,13 @@ function businessSignalsView(model, h) {
     `<nav class="bs-filters" aria-label="${esc('Filter signals by category')}">` +
       filterBtn('all', 'All', counts.all) +
       kinds.map((k) => filterBtn(k.key, k.label, counts[k.key])).join('') +
+      (similarCount && similarCount<counts.work ? filterBtn('similarWork','Matching tasks',similarCount):'') +
     `</nav>`;
 
   const card = ({ item, index }) => {
     const records = Array.isArray(item.records) ? item.records : [];
     const kind = counts[item.kind] !== undefined ? item.kind : 'other';
-    const recordList = item.rework?'':records.map((r, ri) => {
+    const recordList = item.rework||item.pair?'':records.map((r, ri) => {
       const rec = r || {};
       const rowText = rec.row != null && rec.row !== '' ? `Row ${rec.row}` : 'Row n/a';
       return `<li class="bs-rec">` +
@@ -32052,12 +32212,12 @@ function businessSignalsView(model, h) {
         `</button></li>`;
     }).join('');
     return `<article class="bs-card bs-kind-${esc(kind)}">` +
-      `<div class="bs-card-top"><span class="bs-tag">${esc(kindLabel(item.kind))}</span>` +
+      `<div class="bs-card-top"><span class="bs-tag">${esc(item.pair?.similar?'Matching tasks':kindLabel(item.kind))}</span>` +
         `<span class="bs-metric">${esc(item.metric || '')}</span></div>` +
       `<h3 class="bs-card-title">${esc(item.title || 'Untitled signal')}</h3>` +
       (item.bridge?billingBridge(item.bridge,h):item.why ? `<p class="bs-why">${esc(item.why)}</p>` : '') +
       (item.next ? `<p class="bs-next"><span class="bs-next-k">${esc('Next step')}</span>${esc(item.next)}</p>` : '') +
-      (item.rework?reworkChart(item.rework,index,'dx',h):`<details class="bs-evidence"><summary>${esc('Evidence')} <span class="bs-ev-count">${fmt(records.length)} ${esc(records.length === 1 ? 'record' : 'records')}</span></summary>` +
+      (item.pair?workTimeline(item.pair,j=>'dxBsProof:'+index+'-'+j,esc):item.rework?reworkChart(item.rework,index,'dx',h):`<details class="bs-evidence"><summary>${esc('Evidence')} <span class="bs-ev-count">${fmt(records.length)} ${esc(records.length === 1 ? 'record' : 'records')}</span></summary>` +
         (records.length ? `<ul class="bs-recs">${recordList}</ul>` : `<p class="bs-empty-ev">${esc('No records attached.')}</p>`) +
       `</details>`) +
     `</article>`;
@@ -32097,7 +32257,7 @@ function businessSignalAction(what,key){
  const model=businessSignals(files);
  if(!model.matched)return;
  const current=box.signalView||{filter:'all',offset:0};
- const allowed=['all','work','process','margin'];
+ const allowed=['all','work','similarWork','process','margin'];
  const visible=model.items.map((item,i)=>({item,i})).filter(x=>visibleSignal(x.item,current.filter,current.money));
  if(what==='dxBsProof'){
   const m=/^(0|[1-9]\d{0,4})-(0|[1-9]\d{0,4})$/.exec(key);
@@ -42427,7 +42587,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'billing-direction-145';
+  const expectedRelease = 'assignment-review-146';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
