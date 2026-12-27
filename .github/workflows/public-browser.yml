@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Ask separately about each side of changed files
+      - name: Download a private printable comparison and inspect it offline
         shell: bash
         run: |
           set -euo pipefail
@@ -25,7 +25,7 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             await p.goto(base+'#mine');
-            assert.ok((await p.content()).includes('ask-comparison-sides-1'));
+            assert.ok((await p.content()).includes('comparison-brief-1'));
             const file=(name,text)=>({name,mimeType:'text/plain',buffer:Buffer.from(text)});
             const nav=k=>p.locator('#gnav [data-nav="'+k+'"]').click();
             await p.setInputFiles('#choose',[file('SampleA.txt','A short sentence.'),file('SampleB.txt','Two.')]);
@@ -44,21 +44,24 @@ jobs:
             await p.waitForURL('**/#mine-compare');
             const result=p.locator('#compareOutput');
             await result.locator('[data-own="reviewFilter:changed"]').click();
-            for(const [side,bytes] of [['source',17],['destination',38],['both',55]]){
-              await result.locator('[data-own="reviewQuestion:'+side+'"]').click();
-              await p.waitForURL('**/#mine-ask');
-              const field=p.locator('#localQuery');
-              await field.fill('Total size of these files');
-              await field.press('Enter');
-              const answer=p.locator('#localAnswer');
-              await answer.getByText(new RegExp(bytes+' bytes')).first().waitFor();
-              const text=await answer.innerText();
-              console.log(side,text.slice(0,300));
-              assert.ok(!/OnlyHere.txt|SampleB.txt/.test(text));
-              await answer.locator('#compareBack').click();
-              await p.waitForURL('**/#mine-compare');
-            }
+            await p.locator('#saveComparison summary').filter({hasText:'Save this comparison'}).click();
+            const [download]=await Promise.all([p.waitForEvent('download'),p.locator('[data-own="saveBrief"]').click()]);
+            assert.equal(download.suggestedFilename(),'GENOME-comparison.html');
+            const path=process.cwd()+'/brief.html';
+            await download.saveAs(path);
+            const report=await browser.newPage({viewport:{width:390,height:844}});
+            await report.context().setOffline(true);
+            await report.goto('file://'+path);
+            const output=await report.locator('.cb-report').innerText();
+            assert.match(output,/SampleA.txt/);
+            assert.match(output,/17 B/);
+            assert.match(output,/38 B/);
+            assert.doesNotMatch(output,/OnlyHere.txt|SampleB.txt|Completely different|A short sentence/);
+            assert.equal(await report.locator('script,img,iframe,link,form').count(),0);
+            assert.equal(await report.locator('.cb-files tbody tr').count(),1);
+            const pdf=await report.pdf({format:'A4'});
+            assert.equal(pdf.subarray(0,4).toString(),'%PDF');
             assert.deepEqual(errors,[]);
-            console.log('Verified separate source and destination totals, both sides, filter retention and return.');
+            console.log('Verified filtered HTML, no file contents, offline reading and PDF print.');
           } finally { await browser.close(); }
           JS
