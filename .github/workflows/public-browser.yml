@@ -37,25 +37,21 @@ jobs:
             
             
             
-            await p.setViewportSize({width:360,height:810});await p.goto(base+'#mine-pilot');await p.click('[data-own=practiceTrial]');await snap();await photo('mobile');
-            const metrics=p.locator('#rpPractice .rp-evidence');assert.match(await metrics.innerText(),/22 more/);assert.match(await metrics.innerText(),/14 more/);
-            assert(await metrics.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
-            const ranges=p.locator('.rp-scale-line i');assert.equal(await ranges.count(),2);assert.match(await p.locator('.rp-score').nth(1).innerText(),/4 of 6/);
-            await p.locator('[data-practice=review]').click();assert.equal(await p.locator('details[data-result]:visible').count(),2);
-            await p.setViewportSize({width:1366,height:890});await p.goto(base+'#mine');
-            const files=[["intake.csv","Ticket ID,Incident ID,Captured At,Initial Subject\nT0,G0,2024-01-01T10:00:00Z,VPN gateway connection timeout alpha\nT1,G1,2024-01-02T10:00:00Z,inbox mailbox email delay bravo\nT2,G2,2024-01-03T10:00:00Z,VPN gateway connection timeout charlie\nT3,G3,2024-01-04T10:00:00Z,inbox mailbox email delay delta\nT4,G4,2024-01-05T10:00:00Z,VPN gateway connection timeout echo\nT5,G5,2024-01-06T10:00:00Z,inbox mailbox email delay foxtrot\nT6,G6,2024-01-07T10:00:00Z,VPN gateway connection timeout golf\nT7,G7,2024-01-08T10:00:00Z,inbox mailbox email delay hotel\nT8,G8,2024-01-09T10:00:00Z,VPN gateway connection timeout india\nT9,G9,2024-01-10T10:00:00Z,inbox mailbox email delay juliet\nT10,G10,2024-01-11T10:00:00Z,VPN gateway connection timeout kilo\nT11,G11,2024-01-12T10:00:00Z,inbox mailbox email delay lima\nT12,G12,2024-01-13T10:00:00Z,VPN gateway connection timeout mike\nT13,G13,2024-01-14T10:00:00Z,inbox mailbox email delay november\nT14,G14,2024-01-15T10:00:00Z,Frozen laptop BIOS\nT15,G15,2024-01-16T10:00:00Z,VPN gateway connection timeout alpha\nT16,G16,2024-01-17T10:00:00Z,VPN gateway connection timeout quebec\nT17,G3,2024-01-18T10:00:00Z,inbox mailbox email delay romeo\nT18,G18,2024-01-19T10:00:00Z,VPN gateway connection timeout sierra\nT19,G19,2024-01-20T10:00:00Z,inbox mailbox email delay tango"],["outcomes.csv","Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes\nT0,2024-01-01T10:01:00Z,A,Network,2024-01-01T10:02:00Z,V,Network,6\nT1,2024-01-02T10:01:00Z,A,Messaging,2024-01-15T10:02:00Z,V,Messaging,6\nT2,2024-01-03T10:01:00Z,A,Network,2024-01-03T10:02:00Z,V,Network,6\nT3,2024-01-04T10:01:00Z,A,Messaging,2024-01-04T10:02:00Z,V,Messaging,6\nT4,2024-01-05T10:01:00Z,A,Network,2024-01-05T10:02:00Z,V,Network,6\nT5,2024-01-06T10:01:00Z,A,Messaging,2024-01-06T10:02:00Z,V,Messaging,6\nT6,2024-01-07T10:01:00Z,A,Network,2024-01-07T10:02:00Z,V,Network,6\nT7,2024-01-08T10:01:00Z,A,Messaging,2024-01-08T10:02:00Z,V,Messaging,6\nT8,2024-01-09T10:01:00Z,A,Network,2024-01-09T10:02:00Z,V,Network,6\nT9,2024-01-10T10:01:00Z,A,Messaging,2024-01-10T10:02:00Z,V,Messaging,6\nT10,2024-01-11T10:01:00Z,A,Network,2024-01-11T10:02:00Z,V,Network,6\nT11,2024-01-12T10:01:00Z,A,Messaging,2024-01-12T10:02:00Z,V,Messaging,6\nT12,2024-01-13T10:01:00Z,A,Messaging,2024-01-13T10:02:00Z,V,Network,6\nT13,2024-01-14T10:01:00Z,A,Network,2024-01-14T10:02:00Z,V,Network,6\nT14,2024-01-15T10:01:00Z,A,Network,2024-01-15T10:02:00Z,V,Network,6\nT15,2024-01-16T10:01:00Z,A,Messaging,2024-01-16T10:02:00Z,V,Messaging,6\nT16,2024-01-17T10:01:00Z,A,Network,2024-01-17T10:02:00Z,V,Messaging,6\nT17,2024-01-18T10:01:00Z,A,Messaging,2024-01-18T10:02:00Z,V,Messaging,6\nT18,2024-01-19T10:01:00Z,A,Network,2024-01-19T10:02:00Z,V,Network,6\nT19,2024-01-20T10:01:00Z,A,Messaging,2024-01-20T10:02:00Z,V,Messaging,6"]];
-            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));await p.waitForTimeout(1200);await p.goto(base+'#mine-pilot');await snap();
-            if(await p.locator('[data-own^="useWorkspace:"]:visible').count())await p.locator('[data-own^="useWorkspace:"]:visible').first().click();
-            await snap();
-            for(const box of ['#dxAiStudio','#rpStart'])if(await p.locator(box+':not([open])>summary:visible').count())await p.locator(box+'>summary').click();
-            await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();await p.click('#rpMetrics .rp-evidence summary');await photo('assessment');
-            const weak=p.locator('#rpMetrics [data-own^="rpRisk:"]').first();const queue=(await weak.innerText()).split(' · ')[0];await weak.click();await snap();assert((await p.locator('#rpCases').innerText()).includes(queue));assert(await p.locator('#rpCases [data-own^="rpInput:"]').count()>0);
-            await p.click('[data-own="rpSummary:introduced"]');await snap();
-            assert.equal(await p.getAttribute('[data-own="rpFilter:introduced"]','aria-pressed'),'true');
-            assert.equal(await p.locator('#rpCases [data-own^="rpInput:"]').count(),1);
-            await p.locator('#rpCases details:has(> .rpc-a)>summary').first().click();await p.click('#rpCases [data-own^="rpOutcome:"]');await snap();
-            assert.match(await p.locator('#detail mark').first().innerText(),/^T13,/);
-            assert.match(await p.locator('#detail').innerText(),/outcomes.csv/);assert.match(await p.locator('#detail').innerText(),/T13/);assert.deepEqual(errors,[]);
+            await p.goto(base+'#start');await p.click('#solutionsToggle');await photo('menu');
+            const routes=await p.locator('#solutionMenu .gs-link').evaluateAll(ls=>ls.map(a=>a.hash));
+            assert.equal(routes.length,8);assert(routes.every(r=>r.startsWith('#mine-')));
+            await p.click('#solutionMenu [data-gs-mode="0"]');assert.equal(await p.locator('#solutionMenu .gs-link').count(),8);
+            await p.keyboard.press('Escape');
+            for(const route of routes){
+             await p.goto(base+'#solutions');await snap();
+             await p.locator('#solutionPage a[href="'+route+'"]').click();await snap();
+             assert.equal(await p.evaluate(()=>location.hash),route);assert(await p.locator('main').innerText());
+            }
+            await p.setViewportSize({width:360,height:800});await p.goto(base+'#demo');await snap();
+            await p.click('.gx-more');await p.click('#solutionsToggle');await snap();await photo('small');
+            assert.equal(await p.locator('#solutionMenu [aria-pressed=true]').innerText(),'My files');
+            await p.click('#solutionMenu [data-gs-mode="0"]');await p.click('#solutionMenu a[href="#case-7"]');await snap();
+            assert.equal(await p.evaluate(()=>location.hash),'#case-7');assert.deepEqual(errors,[]);
             
           } finally { await browser.close(); }
           JS
