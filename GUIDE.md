@@ -249,6 +249,17 @@ Choose any nonzero category in **Compare storage tiers** to inspect the paths be
 
 ### Estimate future capacity
 
+### AI Adoption from your own records
+
+**What should we build with these files?** Select a group in **Explorer**, choose **Explore AI uses**, and open the **Opportunity shortlist** in AI Studio. Select a proposal to see the evidence, a sample task, staffing needs and how to test it. GENOME distinguishes potential model applications from simpler options like a routing rule or a historical forecast comparison.
+
+- **Ticket history** — Paired intake and independently reviewed outcomes show actual routing effort and disagreements. Move from the suggestion to **GENOME AI Replay** to confirm the historical inputs and run a local test. One verified queue calls for a rule review first.
+- **Workflow logs** — Provide one process per CSV or TSV with `Case ID`, `Step` and `Event Time`. Use UTC timestamps such as `2025-06-14T16:04:00Z`. A consistent next step in at least three distinct cases suggests a rule to investigate. Repeated visits in multiple cases suggest a review of the workflow. Tied events exclude that case. Waiting time is not labor.
+- **Historical metrics** — Use one consistently defined series per measure with a Date column in YYYY-MM-DD format and at least 12 regular observations. For measures such as shipments or demand, GENOME compares the last value, three-period mean and three-point linear trend. Each forecast in the final third uses earlier observations only. Lower mean absolute error is better. Validate on a fresh period before investing.
+- **Related texts** — Repeated shared terms suggest topics for cited search. A directed path through three documents on the same topic can suggest retrieval along a reference graph (GraphRAG). Check the cited mentions and confirm their meaning. These proposals do not prove dependency or authorize training.
+
+The shortlist shows up to eight suggestions. It screens up to 100 qualifying files and 1.2 million text characters in the selection, using the first 16,000 characters per document for shared vocabulary. It skips restricted sources, incomplete text and unresolved duplicates. Its ordering favors observed work or exceptions, distinct source support and lower estimated effort, with a penalty for outstanding source checks. Compare the business relevance of each proposal before choosing one. Only the routing test runs a trained classifier here. Suggested applications remain proposals.
+
 ### GENOME AI Replay for ticket routing
 
 **Could AI help route IT tickets?** Open two historical exports in **My workspace**. Select **Test ticket routing in AI Studio**, check the source confirmation and choose **Test against my historical data**. GENOME trains a local classifier on earlier verified examples. Compare its decisions with actual human routes, inspect original rows and enter your own costs. This is a retrospective test, with no live routing or external inference.

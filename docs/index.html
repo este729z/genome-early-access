@@ -7768,6 +7768,80 @@ html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m
 
 </style><style>
 
+.oa150{--fg:#1e293b;--mut:#64748b;--bd:#e2e8f0;--bg:#fff;--hl:#eff6ff;--ac:#2563eb;--am:#b45309;--amb:#fffbeb;color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+html[data-theme=dark] .oa150{--fg:#e2e8f0;--mut:#94a3b8;--bd:#334155;--bg:#0f172a;--hl:#172554;--ac:#60a5fa;--am:#fbbf24;--amb:#422006}
+.oa150-h{font-size:1rem;margin:0 0 .25rem;font-weight:600}
+.oa150-note,.oa150-empty{margin:0 0 .75rem;color:var(--mut);font-size:.8125rem}
+.oa150-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.oa150-t{width:100%;border-collapse:collapse;background:var(--bg)}
+.oa150-t th,.oa150-t td{padding:.5rem .625rem;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+.oa150-t thead th{font-size:.6875rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600}
+.oa150-rank{color:var(--mut);font-variant-numeric:tabular-nums;width:2rem}
+.oa150-r{border-left:3px solid transparent}
+.oa150-r.is-model td:first-child{box-shadow:inset 3px 0 var(--ac)}
+.oa150-r.is-conv td:first-child{box-shadow:inset 3px 0 var(--mut)}
+.oa150-r.is-sel{background:var(--hl)}
+.oa150-btn{all:unset;cursor:pointer;font-weight:600;display:block;border-radius:3px}
+.oa150-btn:hover{color:var(--ac)}
+.oa150-btn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.oa150-btn[aria-pressed=true]{color:var(--ac)}
+.oa150-kind{display:block;font-size:.6875rem;font-weight:500;color:var(--mut);letter-spacing:.03em;text-transform:uppercase}
+.is-conv .oa150-kind{font-style:italic;text-transform:none}
+.oa150-impact{font-weight:600;font-size:.9375rem}
+.oa150-miss{color:var(--am);background:var(--amb);padding:0 .3rem;border-radius:3px;font-size:.75rem;font-weight:500}
+@media (max-width:640px){
+.oa150-t thead{display:none}
+.oa150-t,.oa150-t tbody,.oa150-t tr,.oa150-t td,.oa150-t th{display:block;width:auto}
+.oa150-t tr{border:1px solid var(--bd);border-radius:6px;margin-bottom:.5rem;padding:.25rem 0}
+.oa150-t td,.oa150-t th{border:0;padding:.25rem .75rem}
+.oa150-r td:first-child{box-shadow:none}
+.oa150-r.is-model{border-left:3px solid var(--ac)}
+.oa150-r.is-conv{border-left:3px dashed var(--mut)}
+.oa150-t td[data-l]::before{content:attr(data-l);display:block;font-size:.6875rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.oa150-impact{order:-1;font-size:1rem}
+}
+
+.ob150{--ob-fg:#1b1f24;--ob-mu:#5b6470;--ob-ac:#2457d6;--ob-bg2:#f4f6f9;--ob-ln:#e3e7ec;color:var(--ob-fg);font:14px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;gap:20px;max-width:860px;min-width:0}
+html[data-theme=dark] .ob150{--ob-fg:#e7eaee;--ob-mu:#9aa4b0;--ob-ac:#7ea2ff;--ob-bg2:#1c2129;--ob-ln:#2c333d}
+.ob150 *{box-sizing:border-box}
+.ob150 h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ob-mu);margin:0 0 8px;font-weight:600}
+.ob150-eyebrow{margin:0 0 4px;color:var(--ob-mu);font-size:13px;font-weight:500}
+.ob150-value{margin:0;font-size:19px;line-height:1.4;font-weight:600}
+.ob150-ask{margin-top:12px;padding:12px 14px;background:var(--ob-bg2);border-left:3px solid var(--ob-ac);border-radius:6px}
+.ob150-k{display:block;font-size:12px;color:var(--ob-mu);margin-bottom:2px}
+.ob150-ask q{font-style:italic}
+.ob150-dl{margin:0;display:grid;gap:8px}
+.ob150-f{display:grid;grid-template-columns:140px 1fr;gap:12px}
+.ob150-f dt{color:var(--ob-mu)}.ob150-f dd{margin:0;overflow-wrap:anywhere}
+.ob150-proofs{list-style:none;margin:0;padding:0}
+.ob150-proofs li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--ob-ln)}
+.ob150-proofs li:last-child{border-bottom:0}
+.ob150-pn{min-width:0;overflow-wrap:anywhere}
+.ob150-btn{font:inherit;cursor:pointer;border-radius:6px;padding:6px 12px;border:1px solid transparent;white-space:nowrap}
+.ob150-ghost{background:none;color:var(--ob-ac);border-color:var(--ob-ln)}
+.ob150-primary{background:var(--ob-ac);color:#fff}
+html[data-theme=dark] .ob150-primary{color:#0d1117}
+.ob150-btn:hover{filter:brightness(1.08)}
+.ob150-btn:focus-visible,.ob150-d summary:focus-visible{outline:2px solid var(--ob-ac);outline-offset:2px}
+.ob150-test{margin-top:12px}
+.ob150-note,.ob150-muted{margin:12px 0 0;color:var(--ob-mu)}
+.ob150-note{padding:10px 12px;background:var(--ob-bg2);border-radius:6px}
+.ob150-d{border-top:1px solid var(--ob-ln);padding-top:10px}
+.ob150-d summary{cursor:pointer;font-weight:600;padding:4px 0}
+.ob150-d[open] summary{margin-bottom:10px}
+.ob150-steps{margin:12px 0 0;padding-left:20px}.ob150-steps li{margin:4px 0}
+@media (max-width:520px){.ob150-f{grid-template-columns:1fr;gap:0}.ob150-proofs li{flex-wrap:wrap}.ob150-value{font-size:17px}.ob150-test .ob150-btn{width:100%;white-space:normal}}
+#oppStudio{max-width:100%;min-width:0;overflow-wrap:anywhere;margin-block:1rem}
+#oppStudio .opp-foot{font-size:.9rem}
+#oppStudio .oa150{overflow-x:auto}
+#oppStudio .oa150-btn{min-height:2.5rem;font-size:1rem;white-space:normal}
+#oppStudio .ob150-proofs button{white-space:normal;overflow-wrap:anywhere}
+#oppStudio .ob150-d{background:transparent;color:inherit}
+#oppStudio .ob150-d summary{color:inherit}
+#oppDetail,#rpResult{scroll-margin-block:90px}
+#oppStudio .ob150{margin-top:1rem}
+
+
 .rp{--bg:#fff;--fg:#1e293b;--mu:#64748b;--ln:#e2e8f0;--tr:#f1f5f9;--ai:#2563eb;--hu:#94a3b8;--am:#d97706;--te:#0d9488;font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:16px;display:grid;gap:14px}
 html[data-theme=dark] .rp{--bg:#0f172a;--fg:#e2e8f0;--mu:#94a3b8;--ln:#1e293b;--tr:#1e293b;--ai:#60a5fa;--hu:#64748b;--am:#fbbf24;--te:#2dd4bf}
 .rp p{margin:4px 0 0}.rp-k{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);font-weight:600}
@@ -9682,7 +9756,7 @@ function demoPilotView(catalog,facts,esc){
   ['procedure','Owner approval needed',[14,15,10],'Test whether a proposed response checks the snapshot and requests warehouse approval before retrying Dispatch.',8],
   ['quality','Owner approval needed',[4,16,5,6],'Test whether the reviewer notices both the failed trial and the expired approval. Release decisions stay with the reviewer.',3]
  ];
- return '<section class="pilot"><h2>Choose an AI pilot</h2><p>Suggested uses for this fictional company. Only the support example documents permission for a limited evaluation.</p>'+
+ return '<section class="pilot"><h2>Choose an AI pilot</h2><p>Suggested uses for this fictional company. Only the support example documents permission for a limited evaluation.</p><p>For evidence from your own files, choose a selection in Explorer and open AI Studio. The browser can test historical ticket routing and compare simple forecasts.</p><a href="#mine">Try with my files</a>'+
  plans.map(([id,status,refs,why,caseId],i)=>{
   const use=catalog.find(u=>u.id===id);
   return '<details'+(i?'':' open')+'><summary>'+esc(use.title)+' · '+status+'</summary><p>'+esc(use.benefit)+'</p><p>'+esc(why)+'</p>'+pilotTemplate(use,esc)+
@@ -27229,7 +27303,7 @@ function aiView(s){
  const proofs=new Map(ideas.flatMap(idea=>idea.support).map((p,i)=>[p,i]));
  const pilotAction=(key,label,proof)=>b(proof?'evidence:'+proofs.get(proof):key,label);
  return '<summary>AI use cases &amp; readiness · '+good.length+' of '+rows.length+' candidates · '+h(use[0])+'</summary>'+
- (idea||s.ids.size?'':replayIntro(s))+
+ (idea||s.ids.size?'':opportunityView(s)+replayIntro(s))+
  pilotIdeasView(idea?[idea]:ideas,s.audit,h,pilotAction,idea,s.ids.size>0)+
  (idea?'<p>'+rows.length+' matching files from '+s.files.length+' screened. Duplicate and conflict checks cover the original selection.</p>':'<div class="actions" role="group" aria-label="Intended use">'+Object.entries(aiUses).map(([key,[name]])=>b('use:'+key,h(name),s.mode===key?'primary':'secondary')).join('')+'</div>')+
  '<p>'+h(use[2])+' <strong>'+pct+'% pass the screening checks</strong> <meter min="0" max="'+rows.length+'" value="'+good.length+'">'+pct+'%</meter></p>'+
@@ -31694,6 +31768,393 @@ function compareAssignmentWindows(rows) {
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={compareAssignmentWindows,longestSharedWindow};
 
+const opportunityTerms=(()=>{
+let seg;
+const CJK = /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u;
+const BAD = /[\p{N}_]|^\p{M}/u;
+const LET = /\p{L}/gu;
+
+function getSeg() {
+  if (seg === undefined) {
+    try { seg = new Intl.Segmenter(undefined, { granularity: 'word' }); }
+    catch { seg = null; }
+  }
+  return seg;
+}
+
+function topicTerms(text, stop = new Set(), onLimit) {
+  const m = new Map(), RUN = /[\p{L}\p{M}\p{N}_]+/gu;
+  let c = 0, r;
+  const add = (w, i, min) => {
+    if (w.length < min || w.length > 100 || BAD.test(w)) return true;
+    const n = (w.match(LET) || []).length;
+    if (n < min || n > 20) return true;
+    if (++c > 20000) { onLimit?.('topicWords'); return false; }
+    const k = w.normalize('NFC').toLowerCase();
+    if (stop.has(k)) return true;
+    const e = m.get(k);
+    e ? e.n++ : m.set(k, { i, len: w.length, n: 1 });
+    return true;
+  };
+  outer: while ((r = RUN.exec(text))) {
+    const w = r[0];
+    if (CJK.test(w)) {
+      if (BAD.test(w)) continue;
+      const s = getSeg();
+      if (!s) { onLimit?.('topicSegmentation'); continue; } // no guessed splitting
+      for (const g of s.segment(w))
+        if (g.isWordLike &&
+            !add(g.segment, r.index + g.index, CJK.test(g.segment) ? 2 : 5))
+          break outer;
+    } else if (!add(w, r.index, 5)) break;
+  }
+  return new Map([...m].filter(([, v]) => v.n >= 2)
+    .sort((a, b) => b[1].n - a[1].n || a[1].i - b[1].i)
+    .slice(0, 20));
+}
+
+if(typeof module!=='undefined'&&module.exports)module.exports={topicTerms,...require('./topic-ranking.js')};
+
+return topicTerms;
+})();
+function deriveSeries(points) {
+  if (!Array.isArray(points) || points.length < 12) return null;
+
+  const clean = [];
+  for (const p of points) {
+    if (p === null || typeof p !== 'object') return null;
+    const at = p.at, value = p.value, id = p.id;
+    if (typeof at !== 'number' || !Number.isSafeInteger(at) || Math.abs(at) > 8.64e15) return null;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null;
+    if (typeof id !== 'number' || !Number.isSafeInteger(id)) return null;
+    clean.push({ at, value, id });
+  }
+
+  clean.sort((a, b) => a.at - b.at);
+  const n = clean.length;
+
+  for (let i = 1; i < n; i++) {
+    if (clean[i].at === clean[i - 1].at) return null;
+  }
+
+  let fixed = true;
+  const step = clean[1].at - clean[0].at;
+  if (!(step > 0)) return null;
+  for (let i = 2; i < n; i++) {
+    if (clean[i].at - clean[i - 1].at !== step) { fixed = false; break; }
+  }
+
+  if (!fixed) {
+    const parts = (t) => {
+      const d = new Date(t);
+      return {
+        mi: d.getUTCFullYear() * 12 + d.getUTCMonth(),
+        day: d.getUTCDate(),
+        tod: t - Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
+      };
+    };
+    let prev = parts(clean[0].at);
+    for (let i = 1; i < n; i++) {
+      const cur = parts(clean[i].at);
+      if (cur.mi !== prev.mi + 1 || cur.day !== prev.day || cur.tod !== prev.tod) return null;
+      prev = cur;
+    }
+  }
+
+  const v = clean.map((p) => p.value);
+  const tests = Math.floor(n / 3);
+  const start = n - tests;
+  if (start < 3 || tests < 1) return null;
+
+  let sumB = 0, sumM = 0, sumT = 0;
+  let worstIdx = -1, worstErr = -1;
+
+  for (let i = start; i < n; i++) {
+    // Only v[i-3], v[i-2], v[i-1] are used to forecast v[i]: no future information.
+    const a = v[i - 3], b = v[i - 2], c = v[i - 1];
+    const fBase = c;
+    const fMean = (a + b + c) / 3;
+    // Least-squares line through the 3 prior points (x = -1, 0, 1), extrapolated to x = 2.
+    const slope = (c - a) / 2;
+    const fTrend = fMean + 2 * slope;
+
+    const eB = Math.abs(v[i] - fBase);
+    const eM = Math.abs(v[i] - fMean);
+    const eT = Math.abs(v[i] - fTrend);
+    if (!Number.isFinite(eB) || !Number.isFinite(eM) || !Number.isFinite(eT)) return null;
+
+    sumB += eB; sumM += eM; sumT += eT;
+    if (eB > worstErr) { worstErr = eB; worstIdx = i; }
+  }
+
+  const baseline = sumB / tests;
+  const mean = sumM / tests;
+  const trend = sumT / tests;
+  if (!Number.isFinite(baseline) || !Number.isFinite(mean) || !Number.isFinite(trend)) return null;
+
+  let best = 'baseline', bestVal = baseline;
+  if (mean < bestVal) { best = 'mean'; bestVal = mean; }
+  if (trend < bestVal) { best = 'trend'; bestVal = trend; }
+
+  const copy = (p) => ({ at: p.at, value: p.value, id: p.id });
+  return {
+    n,
+    tests,
+    baseline,
+    mean,
+    trend,
+    best,
+    latest: copy(clean[n - 1]),
+    first: copy(clean[0]),
+    worst: copy(clean[worstIdx])
+  };
+}
+
+
+function deriveProcess(rows) {
+ const cases=new Map(),steps=new Map(),ties=[];
+ const get=(m,k,init)=>{if(!m.has(k))m.set(k,init());return m.get(k)};
+ for(const r of rows)get(cases,r.caseId,()=>[]).push(r);
+ for(const a of cases.values()){
+  a.sort((x,y)=>x.at-y.at);
+  if(a.some((r,i)=>i&&a[i-1].at===r.at)){ties.push(a.map(r=>r.id));continue}
+  const prev=new Map();
+  a.forEach((r,i)=>{
+   const s=get(steps,r.step,()=>({step:r.step,cases:0,last:[],returns:[],next:new Map()}));
+   if(prev.has(r.step)){
+    const j=prev.get(r.step);
+    s.returns.push({ids:[a[j].id,r.id],between:i-j-1,ms:r.at-a[j].at,caseId:r.caseId});
+   }else s.cases++;
+   prev.set(r.step,i);
+   const t=a[i+1];
+   if(!t){s.last.push(r.id);return}
+   get(s.next,t.step,()=>[]).push({ids:[r.id,t.id],ms:t.at-r.at,caseId:r.caseId});
+  });
+ }
+ const distinct=a=>new Set(a.map(e=>e.caseId)).size;
+ const result=Array.from(steps.values(),s=>{
+  const next=Array.from(s.next,([step,examples])=>{
+   const d=examples.map(e=>e.ms).sort((a,b)=>a-b),n=d.length;
+   return {step,n,cases:distinct(examples),medianMs:(d[(n-1)>>1]+d[n>>1])/2,examples};
+  }).sort((a,b)=>b.n-a.n);
+  const total=next.reduce((v,t)=>v+t.n,0),leader=next[0];
+  const dominant=leader&&leader.n!==next[1]?.n?leader:null;
+  const ruleCandidate=!!dominant&&dominant.cases>=3&&dominant.step!==s.step&&dominant.n===total&&!s.last.length&&!s.returns.length;
+  return {...s,next,total,dominant,ruleCandidate,repeatCases:distinct(s.returns)};
+ });
+ return {cases:cases.size,ties,steps:result};
+}
+
+function opportunityTable(file,parse){
+ const it=parse(file.text,/\.tsv$/i.test(file.file.name)?'\t':',',false,true);
+ const header=it.next().value?.cells;
+ if(!header?.length)return null;
+ const keys=header.map(k=>k.trim().toLowerCase().replace(/[_-]+/g,' '));
+ if(new Set(keys).size!==keys.length||keys.some(k=>!k||k.length>90))return null;
+ const rows=[];
+ for(;;){
+  const x=it.next();
+  if(x.done)return x.value===true&&rows.length?{file,header,keys,rows}:null;
+  const r=x.value;
+  if(r.cells.length!==keys.length)return null;
+  rows.push({cells:r.cells.map(c=>c.trim()),ref:{id:file.id,start:r.starts[0]-(file.text[r.starts[0]-1]==='"'?1:0),end:r.end,name:file.file.name,label:'Row '+r.row}});
+ }
+}
+
+function opportunityTime(v){
+ if(!/^(?:19|20)\d\d-\d\d-\d\d(?:T\d\d:\d\d:\d\dZ)?$/.test(v))return NaN;
+ const t=Date.parse(v);
+ return Number.isFinite(t)&&t<=Date.now()&&new Date(t).toISOString().replace('.000Z','Z').startsWith(v)?t:NaN;
+}
+function tableApplications(t,add){
+ const {file,header,keys,rows}=t;
+ const col=re=>keys.findIndex(k=>re.test(k));
+ const ci=col(/^(case|process instance|workflow|request) id$/),si=col(/^(step|activity|event|stage)$/);
+ const ti=col(/^(date|timestamp|observed at|event time|occurred at|event at|period|recorded at)$/);
+ const name=file.file.name.replace(/\.[ct]sv$/i,'').replace(/[_-]+/g,' ');
+ if(ti<0||rows.some(r=>!Number.isFinite(opportunityTime(r.cells[ti]))))return;
+ if(ci>=0&&si>=0){
+  if(rows.some(r=>!r.cells[ci]||!r.cells[si]||r.cells[si].length>90))return;
+  const flow=deriveProcess(rows.map((r,id)=>({id,caseId:r.cells[ci],step:r.cells[si],at:opportunityTime(r.cells[ti])})));
+  const ties=flow.ties.length?' Skipped '+flow.ties.length+' cases with tied timestamps.':'';
+  for(const s of flow.steps){
+   if(s.repeatCases<2&&!s.ruleCandidate)continue;
+   const repeat=s.repeatCases>=2,d=s.dominant;
+   const evidence=repeat?s.returns:d.examples;
+   const metric=repeat?s.repeatCases+' of '+s.cases+' cases returned':d.n+' of '+s.total+' transitions';
+   add({name:repeat?'Check returns to '+s.step:'Route '+s.step+' → '+d.step,metric,traditional:true,
+    tech:repeat?'Event sequence analysis':'Routing rule',effort:'Low',readiness:'Check exceptions',
+    problem:name+' · '+(repeat?'Cases revisit the same step. Some may be required checks.':'Every observed next step after '+s.step+' was '+d.step+'.')+ties,
+    mechanism:repeat?'Group events by case and flag a return to this step for owner review.':'Apply the observed transition as a proposed rule. Keep exceptions in the manual queue.',
+    why:repeat?'A repeat is directly observable. No prediction is required.':'A learned model would add complexity to a pattern that a rule can express.',
+    example:repeat?'Which cases came back to '+s.step+'?':'When should '+s.step+' skip '+d.step+'?',
+    output:repeat?'Case history showing the two visits and intervening steps.':'A suggested next queue with a separate exception log.',
+    gaps:'Confirm the log covers complete cases and the same process. Check required approvals with the process owner.',
+    resources:'One process owner and an analyst with a read-only event export. No model server.',
+    value:repeat?'Review '+s.returns.length+' returns for avoidable work. Repeated steps alone do not prove waste.':'Test a simpler handoff on '+d.cases+' observed cases. The median interval was '+Number((d.medianMs/60000).toPrecision(4))+' min. Elapsed time includes waiting and is not labor saved.',
+    steps:['Verify timestamps and workflow boundaries.','Check exceptions on a later period.','Measure avoidable touches and false alerts before automating.'],
+    proofs:evidence.flatMap(e=>e.ids.map(i=>rows[i].ref)),reach:repeat?s.repeatCases:d.cases,impact:repeat?3:2});
+  }
+  return;
+ }
+ if(rows.length<12||keys.some(k=>/\b(id|identifier|currency|unit|sku|region|category|account)\b/.test(k)&&new Set(rows.map(r=>r.cells[keys.indexOf(k)])).size>1))return;
+ for(let j=0;j<keys.length;j++){
+  if(j===ti||/\b(id|code|year|zip|number|index|key|rank|status|phone|account)\b/.test(keys[j])||
+      !/\b(usage|demand|used|size|bytes|capacity|units|orders|volume|requests|sales|revenue|spend|cost|hours|minutes|tickets|output|kwh|load|backlog|quantity|count|throughput|consumption|defects|shipments|returns|production|latency|temperature|downtime|utilization)\b/.test(keys[j])||
+      !rows.every(r=>/^\d{1,10}(?:\.\d{1,5})?$/.test(r.cells[j])))continue;
+  const a=deriveSeries(rows.map((r,id)=>({id,at:opportunityTime(r.cells[ti]),value:Number(r.cells[j])})));
+  if(!a)continue;
+  const fmt=x=>Number(x.toPrecision(4)).toString(),metric=header[j].trim();
+  const methods={baseline:'last value',mean:'three-period mean',trend:'three-period trend'};
+  const output='Average absolute error in '+metric+' units across '+a.tests+' historical forecasts. Last value '+fmt(a.baseline)+', mean '+fmt(a.mean)+', trend '+fmt(a.trend)+'.';
+  add({name:metric+' planning · '+name,tech:'Forecast comparison',traditional:true,effort:'Low',readiness:'Check units',
+   problem:'How much forecasting complexity does '+name+' justify for '+metric+'?',
+   example:'What would we have missed by using the previous '+metric+' value?',
+   mechanism:'Order the observations by date. Predict each point in the final third using only earlier observations.',
+   why:'These simple estimates set a benchmark before paying for predictive machine learning.',
+   output,value:'Use '+methods[a.best]+' as the benchmark before investing in a more complex model.',
+   metric:a.n+' observations',gaps:'Confirm a consistent unit, population and cadence. The comparison selects a method on this period. Validate again on a later period.',
+   resources:'An analyst and the owner of the metric. Spreadsheet or small CPU batch.',
+   steps:['Confirm the planning horizon.','Compare errors with your current process on fresh records.','Price overestimates and underestimates separately.'],
+   proofs:[...new Set([a.first.id,a.worst.id,a.latest.id,...rows.map((r,i)=>i)])].map(i=>rows[i].ref),reach:a.tests,impact:a.baseline>0&&a[a.best]<.8*a.baseline?2:1});
+ }
+}
+
+
+function linkedApplications(documents,edges,termsFor,add){
+ const stop=new Set('after before their these those which because during under where every should would there above below about other within using please required must process document information first request requests completed through without system including following records include review approval before changes update'.split(' '));
+ const byId=new Map(documents.map(f=>[f.id,f]));
+ const topics=new Map(),links=new Map();
+ for(const f of documents){
+  for(const [word,hit] of termsFor(f.text.slice(0,16000),stop)){
+   if(!topics.has(word))topics.set(word,new Map());
+   topics.get(word).set(f.id,hit);
+  }
+ }
+ for(const e of edges){
+  if(e.from===e.to||!byId.has(e.from)||!byId.has(e.to))continue;
+  if(!links.has(e.from))links.set(e.from,new Map());
+  links.get(e.from).set(e.to,e);
+ }
+ const pairs=new Map(),wordsByDoc=new Map();
+ for(const [word,docs] of topics){
+  if(docs.size<2)continue;
+  for(const id of docs.keys()){
+   const list=wordsByDoc.get(id)||[];
+   for(const earlier of list){
+    const key=earlier+' '+word;
+    if(!pairs.has(key))pairs.set(key,{word:earlier,second:word,ids:[]});
+    pairs.get(key).ids.push(id);
+   }
+   list.push(word);wordsByDoc.set(id,list);
+  }
+ }
+ const seen=new Set();
+ for(const {word,second,ids} of [...pairs.values()].filter(x=>x.ids.length>1).sort((a,b)=>b.ids.length-a.ids.length)){
+  const hits=topics.get(word);
+  const key=ids.slice().sort((a,b)=>a-b).join(',');
+  if(seen.has(key))continue;
+  seen.add(key);
+  const allowed=new Set(ids),proofs=[];
+  const subject=word+' / '+second;
+  let chain=null;
+  for(const id of ids){
+   const f=byId.get(id);
+   for(const [term,hit] of [[word,hits.get(id)],[second,topics.get(second).get(id)]]){
+    proofs.push({id,name:f.file.name,label:'See “'+term+'”',start:hit.i,end:hit.i+hit.len});
+   }
+   if(chain)continue;
+   for(const [target,e] of links.get(id)||[]){
+    if(!allowed.has(target))continue;
+    const next=[...(links.get(target)?.values()||[])].find(t=>allowed.has(t.to)&&t.to!==id);
+    if(next){chain=[e,next];break}
+   }
+  }
+  if(chain)for(const e of chain)proofs.unshift({id:e.from,name:byId.get(e.from).file.name,label:'Mentions '+byId.get(e.to).file.name,start:e.start,end:e.end});
+  const first=byId.get(chain?chain[0].from:ids[0]).file.name;
+  add({name:subject+(chain?' change review':' evidence search'),metric:ids.length+' related texts',
+   tech:chain?'GraphRAG':'Cited retrieval (RAG)',effort:chain?'Higher':'Medium',traditional:false,readiness:'Owner review',
+   problem:'The same two topics recur across '+ids.length+' files. A reviewer may need to join information across them.',
+   mechanism:chain?'Index passages and confirmed file references. Start from the named file, follow the cited path and return the exact text at each step.':'Retrieve authorized passages using text and semantic search. Generate a short answer only when the passages support it.',
+   why:chain?'Two consecutive file mentions connect three of these documents. Check their direction before treating them as dependencies.':'Repeated terms suggest a shared subject. Test plain search first and keep it if it answers just as well.',
+   example:chain?'Starting from '+first+', which linked documents should I check before changing '+word+'?':'What does '+first+' say about '+word+' and how does it compare with other files about '+second+'?',
+   output:chain?'A citation trail with the affected passages and links requiring confirmation.':'A side-by-side answer with source excerpts and unresolved questions.',
+   value:'Measure minutes to a verified answer versus ordinary search. Shared vocabulary suggests a candidate topic, not a confirmed business relationship.',
+   gaps:'Verify the common meaning, access rules and latest approved versions. No model training rights are assumed.',
+   resources:'A subject expert, a search engineer, a permission-aware passage index and a local model.'+(chain?' Add a reviewed reference graph.':''),
+   steps:['Review the cited examples with their owners.','Collect real questions with independently verified answers.','Compare against keyword search on new questions and count unsupported claims.'],
+   proofs,reach:ids.length,impact:chain?2:1});
+  if(seen.size>=5)break;
+ }
+}
+
+function opportunityDiscovery(audit,refs){
+ const node=typeof module!=='undefined'&&module.exports;
+ const parse=node?require('./table-rows.js').tableRows:tableRows;
+ const tickets=node?require('./replay.js').replayTickets:replayTickets;
+ const candidates=[],files=[],prose=[],tables=[],byId=audit.by;
+ let bytes=0;
+ for(const r of audit.rows){
+  const f=r.file;
+  if(audit.restricted.has(r.id)||f.coverage!=='full'||f.cut||!f.text||f.spans?.length||
+     f.searchText!=null&&f.searchText!==f.text||f.group==null||
+     r.issues.some(issue=>/identical|duplicate|access|sensitivity|source path|conflicting|Reconcile|encoding/i.test(issue)))continue;
+  if(files.length>=100||bytes+f.text.length>1200000)continue;
+  files.push(f);bytes+=f.text.length;
+  if(/\.[ct]sv$/i.test(f.file.name)){
+   const t=opportunityTable(f,parse);if(t)tables.push(t);
+  }else prose.push(f);
+ }
+ function add(item){
+  const used=new Set(),issues=new Set();
+  for(const hit of item.proofs){
+   const r=byId.get(hit.id);
+   if(!r||audit.restricted.has(hit.id)||!Number.isInteger(hit.start)||hit.start<0||!Number.isInteger(hit.end)||hit.end<=hit.start||hit.end>r.file.text.length)return;
+   used.add(hit.id);for(const issue of r.issues)issues.add(issue);
+  }
+  if(!used.size)return;
+  if(issues.size){item.readiness='Check sources';item.gaps+=' '+[...issues].join('. ')+'.'}
+  item.priority=(issues.size?-4:0)+item.impact+Math.min(3,Math.floor(Math.log2(item.reach+1)))+
+    Math.min(2,used.size-1)+(item.effort==='Low'?2:item.effort==='Medium'?1:0);
+  const marked=new Set();
+  item.proofs=item.proofs.filter(p=>{
+   const k=[p.id,p.start,p.end].join(':');
+   if(marked.has(k))return false;
+   marked.add(k);return true;
+  });
+  candidates.push(item);
+ }
+ for(const table of tables)tableApplications(table,add);
+ if(files.length===2&&files.length===audit.rows.length&&tables.length===2){
+  const intake=tickets(files,audit.restricted);
+  if(intake.rows?.length){
+   const rows=intake.rows,routes=new Set(rows.map(r=>r.actual.toLowerCase())),changed=rows.filter(r=>r.human.toLowerCase()!==r.actual.toLowerCase());
+   const hours=rows.reduce((n,r)=>n+r.minutes,0)/6000;
+   const proofs=[...(changed.length?changed:rows),...rows].flatMap(r=>['input','outcome'].map(k=>({...r[k],name:byId.get(r[k].id).name,label:r.id+' · '+(k==='input'?'original':'review')})));
+   const single=routes.size===1;
+   add({name:single?'Check the single-queue rule':'Route tickets across '+routes.size+' queues',tech:single?'Assignment rule':'Supervised text classification',
+    traditional:single,effort:single?'Low':'Medium',metric:changed.length+' of '+rows.length+' routes differed',reach:rows.length,impact:changed.length?4:2,
+    readiness:single?'Check scope':'Check history',replay:!single&&rows.length>=6,
+    value:Number(hours.toFixed(2))+' hours recorded for routing. '+changed.length+' decisions differed from the reviewed route. Test how many could be improved without new mistakes.',
+    problem:'Agents repeatedly select the destination for incoming tickets.',
+    mechanism:single?'Check whether one default destination covers the workflow with an exception queue.':'Learn associations between original subjects and previously verified routes. Send uncertain cases to an agent.',
+    why:single?'Every supplied verified route is the same. These records do not justify training a classifier.':'The outcome supplies a route label and the original subject supplies the text available at decision time. No generative model is needed.',
+    example:'Which queue should receive a new ticket and when should an agent decide?',
+    output:'A suggested destination or a manual review request.',gaps:'Confirm that the review is independent, subjects are original and incident groups cover related copies. A held-out test needs at least two earlier classes.',
+    resources:'Service desk owner, independent reviewer and browser CPU. No hosted model required.',
+    steps:['Verify source history and permissions.',single?'Review unusual cases before defining the default.':'Replay later cases and review new errors.','Compare real handling time on the next intake batch.'],proofs});
+  }
+ }
+ if(prose.length>=2){
+  const refsFor=node?require('../models/migration-references.js').migrationReferences:migrationReferences;
+  const terms=node?require('./topics.js').topicTerms:opportunityTerms;
+  linkedApplications(prose,refsFor(prose,refs).edges,terms,add);
+ }
+ const ranked=candidates.sort((a,b)=>b.priority-a.priority||b.reach-a.reach||a.name.localeCompare(b.name));
+ return {rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess};
+
 // Only frozen intake subjects cross the inference boundary. Outcome records stay with the evaluator.
 function replayTickets(files,restricted){
  const parse=typeof module!=='undefined'&&module.exports?require('./table-rows.js').tableRows:tableRows;
@@ -32347,6 +32808,131 @@ ${task ? `<span class="wo-task">${t(task)}</span>` : ''}
 <ol class="wo-list">${row(A, ra, 0)}${row(B, rb, 1)}</ol>
 <p class="wo-sum"><span class="wo-key" aria-hidden="true"></span> Shared dates · <span>${dates({ start:p.os,end:p.oe })}</span></p></div>`;
   return html;
+}
+
+function opportunityList(rows, selected, esc) {
+  const list = Array.isArray(rows) ? rows : [];
+  const val = v => {
+    const s = v == null ? "" : String(v).trim();
+    return s ? esc(s) : '<span class="oa150-miss">Not provided</span>';
+  };
+  if (!list.length) {
+    return '<section class="oa150" aria-labelledby="oa150-h"><h2 id="oa150-h" class="oa150-h">Opportunity shortlist</h2><p class="oa150-empty">No opportunities to rank yet.</p></section>';
+  }
+  const body = list.map((r, i) => {
+    const on = i === selected;
+    const conv = r && r.traditional === true;
+    const kind = conv ? "Conventional automation" : "Model candidate";
+    return '<tr class="oa150-r' + (on ? " is-sel" : "") + (conv ? " is-conv" : " is-model") + '">' +
+      '<td class="oa150-rank" data-l="Rank">' + (i + 1) + '</td>' +
+      '<th scope="row" class="oa150-name" data-l="Opportunity"><button type="button" class="oa150-btn" data-own="oppPick:' + i + '" aria-pressed="' + on + '">' + val(r && r.name) + '</button><span class="oa150-kind">' + kind + '</span></th>' +
+      '<td class="oa150-impact" data-l="Evidence">' + val(r && r.metric) + '</td>' +
+      '<td data-l="Approach">' + val(r && r.tech) + '</td>' +
+      '<td data-l="Readiness">' + val(r && r.readiness) + '</td>' +
+      '<td data-l="Effort">' + val(r && r.effort) + '</td></tr>';
+  }).join("");
+  return '<section class="oa150" aria-labelledby="oa150-h"><h2 id="oa150-h" class="oa150-h">Opportunity shortlist</h2>' +
+    '<p class="oa150-note">Prioritized by observed workload, strength of evidence, source checks and estimated effort. Results are suggestions, not forecasts of profit.</p>' +
+    '<table class="oa150-t"><caption class="oa150-sr">Ranked AI adoption opportunities; select a row to view details</caption>' +
+    '<thead><tr><th scope="col">#</th><th scope="col">Opportunity</th><th scope="col">Evidence</th><th scope="col">Approach</th><th scope="col">Readiness</th><th scope="col">Effort</th></tr></thead>' +
+    '<tbody>' + body + '</tbody></table></section>';
+}
+function opportunityBrief(x, esc) {
+  x = x || {};
+  const t = v => esc(String(v == null ? '' : v));
+  const has = v => v != null && String(v).trim() !== '';
+  const field = (k, l) => has(x[k]) ? `<div class="ob150-f"><dt>${t(l)}</dt><dd>${t(x[k])}</dd></div>` : '';
+  const steps = Array.isArray(x.steps) ? x.steps.filter(has) : [];
+  const proofs = Array.isArray(x.proofs) ? x.proofs : [];
+
+  const lead = `<div class="ob150-lead">
+${has(x.name) ? `<p class="ob150-eyebrow">${t(x.name)}</p>` : ''}
+${has(x.value) ? `<p class="ob150-value">${t(x.value)}</p>` : ''}
+${has(x.example) ? `<div class="ob150-ask"><span class="ob150-k">What you could ask</span><q>${t(x.example)}</q></div>` : ''}
+</div>`;
+
+  const task = (has(x.problem) || has(x.output)) ? `<section class="ob150-sec" aria-label="Concrete task">
+<h3>One concrete task</h3>
+<dl class="ob150-dl">${field('problem', 'Problem')}${field('output', 'You receive')}${field('why', 'Why it matters')}</dl>
+</section>` : '';
+
+  const evidence = `<section class="ob150-sec" aria-label="Evidence">
+<h3>Evidence</h3>
+${proofs.length ? `<ul class="ob150-proofs">${proofs.map((p, i) => {
+    p = p || {};
+    const n = has(p.name) ? t(p.name) : '';
+    const l = has(p.label) ? t(p.label) : 'View';
+    return `<li><span class="ob150-pn">${n}</span><button type="button" class="ob150-btn ob150-ghost" data-own="oppProof:${i}" aria-label="${n ? n + ' – ' : ''}${l}">${l}</button></li>`;
+  }).join('')}</ul>` : `<p class="ob150-muted">No evidence items have been attached yet.</p>`}
+${x.replay === true
+    ? `<div class="ob150-test"><button type="button" class="ob150-btn ob150-primary" data-own="oppReplay:run">Test against my historical data</button></div>`
+    : `<p class="ob150-note" role="note">This opportunity has no automated routing trial. Use the validation steps below.</p>`}
+</section>`;
+
+  const implRows = field('mechanism', 'How it works') + field('tech', 'Technology') + field('effort', 'Effort') + field('resources', 'Resources');
+  const impl = (implRows || steps.length) ? `<details class="ob150-d"><summary>Implementation details</summary>
+<dl class="ob150-dl">${implRows}</dl>
+${steps.length ? `<ol class="ob150-steps">${steps.map(s => `<li>${t(s)}</li>`).join('')}</ol>` : ''}
+</details>` : '';
+
+  const archRows = field('readiness', 'Readiness') + field('gaps', 'Gaps');
+  const arch = (archRows || typeof x.traditional === 'boolean') ? `<details class="ob150-d"><summary>Architecture and readiness</summary>
+<dl class="ob150-dl">${archRows}${typeof x.traditional === 'boolean' ? `<div class="ob150-f"><dt>Approach</dt><dd>${x.traditional ? 'Can be delivered with traditional, non-AI methods' : 'Compare this model with a simpler baseline'}</dd></div>` : ''}</dl>
+</details>` : '';
+
+  const html = `<article class="ob150">${lead}${task}${evidence}${impl}${arch}</article>`;
+
+  return html;
+}
+
+function opportunityBody(s){
+ const {rows,found,checked,total}=s.opportunities;
+ const x=rows[s.selectedOpportunity];
+ if(!x)return '';
+ const page=s.opportunityPage,start=page*6,count=x.proofs.length;
+ return opportunityList(rows,s.selectedOpportunity,h)+
+ '<p class="opp-foot">Screened '+checked+' of '+total+' files · Showing '+rows.length+' of '+found+' candidates. Complete, unrestricted sources only. Confirm permission before any pilot.</p>'+
+ '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,proofs:x.proofs.slice(start,start+6)},h)+
+ (count>6?'<div class="actions">'+(start?button('oppPage:'+(page-1),'Previous evidence','secondary'):'')+
+ '<span>Evidence '+(start+1)+'–'+Math.min(start+6,count)+' of '+count+'</span>'+
+ (start+6<count?button('oppPage:'+(page+1),'More evidence','secondary'):'')+'</div>':'')+'</div>';
+}
+function opportunityView(s){
+ s.opportunities??=opportunityDiscovery(s.audit,s.refs);
+ s.selectedOpportunity??=0;s.opportunityPage??=0;
+ return s.opportunities.rows.length?'<div id="oppStudio">'+opportunityBody(s)+'</div>':'';
+}
+function opportunityClick(action){
+ const s=aiReview,box=one('oppStudio'),root=one('dxAiStudio');
+ if(!active()||!studyOpen||session||inspector||!box||!root?.open||!root.contains(box)||!s?.opportunities||
+    s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen)||
+    !/^opp(?:Page|Pick|Proof|Replay):(?:run|\d+)$/.test(action)||!box.querySelector('[data-own="'+action+'"]'))return;
+ const [op,arg]=action.split(':'),idx=Number(arg),selected=s.opportunities.rows[s.selectedOpportunity];
+ if(!selected)return;
+ const restricted=aiRestrictedIds(s.files);
+ if(s.files.some(f=>restricted.has(f.id)!==s.audit.restricted.has(f.id)))return;
+ if(op==='oppReplay'){
+  if(!selected.replay||!replayOffer(s.files))return;
+  const target=one('rpStart');if(!target)return;
+  target.open=true;
+  one('rpConfirm')?.focus({preventScroll:true});
+  target.scrollIntoView({block:'center'});return;
+ }
+ if(op==='oppProof'){
+  if(!Number.isInteger(idx)||idx<0||idx>=6)return;
+  const hit=selected.proofs[s.opportunityPage*6+idx];
+  if(!hit||restricted.has(hit.id))return;
+  const f=s.files.find(f=>f.id===hit.id);
+  if(f&&f.text.slice(hit.start,hit.end)===(f.searchText??f.text).slice(hit.start,hit.end))
+   openFile(f,hit,undefined,new Set(s.files.map(f=>f.id)));
+  return;
+ }
+ if(op==='oppPick'&&s.opportunities.rows[idx]){s.selectedOpportunity=idx;s.opportunityPage=0}
+ else if(op==='oppPage'&&idx>=0&&idx*6<selected.proofs.length)s.opportunityPage=idx;
+ else return;
+ box.innerHTML=opportunityBody(s);
+ const dest=op==='oppPage'?box.querySelector('.ob150-proofs'):one('oppDetail');
+ if(dest){dest.tabIndex=-1;dest.focus({preventScroll:true});dest.scrollIntoView({block:'center'})}
 }
 
 function replaySummary(r,esc){
@@ -38311,6 +38897,7 @@ function click(action){
  if(action==='retryPreviews')return retrySelectedPreviews();
  if(action==='retryDiscovery'||action==='stopDiscovery')return discoveryCommand(action);
  if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close|Linked)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse):/.test(action))return preflightClick(action);
+ if(typeof action==='string'&&action.startsWith('opp'))return opportunityClick(action);
  if(typeof action==='string'&&action.startsWith('rp'))return replayClick(action);
  if(typeof action==='string'&&action.startsWith('aiStudio:'))return aiStudioClick(action);
  if(typeof action==='string'&&action.startsWith('bizImpact:'))return bizImpactClick(action);
@@ -43328,7 +43915,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ai-replay-149';
+  const expectedRelease = 'adoption-discovery-150';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
