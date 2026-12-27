@@ -348,7 +348,7 @@ Enter the cost of overestimating and underestimating each unit, setup and per-pe
 
 ### GENOME AI Replay for ticket routing
 
-Under **Results by verified queue**, compare tickets where only the rule or only the classifier was correct. Both methods fall back to the original staff route for deferred tickets. Select a queue to inspect its cases.
+Under **Results by verified queue**, compare tickets where only the rule or only the classifier was correct. Both methods fall back to the original staff route for deferred tickets. Select a queue, then choose **Only rule correct**, **Only classifier approach correct** or **Different final routes**. Use the case filters underneath to narrow those tickets without changing queues. A deferred method can win because the original staff route was correct. Open a case to see which method deferred.
 
 [Open AI Replay](https://este729z.github.io/genome-early-access/#mine-pilot) and choose **Try AI Replay with sample tickets**. A local classifier learns from 12 fictional tickets. Of eight later tickets it routes six correctly and leaves two for review. This sample is too small to justify a pilot.
 
@@ -411,7 +411,7 @@ Enter observation dates in **When could we reach a storage limit?** Set the capa
 
 Add **Task ID** or a specific task description under **Task**, **Task Name**, **Activity** or **Work Description**. Without an ID, a description needs at least eight letters or digits and must differ from the project and deliverable IDs. GENOME compares exact task IDs and descriptions, with the same role or responsibility when supplied. Use consistent columns across exports. Different roles, conflicting labels or missing fields on one side can leave a schedule overlap without a task match.
 
-For deliverables with more than two active assignments, the timeline counts days with one or multiple teams and shows peak team count. Overlapping pairs never count the same day twice. Gaps are excluded.
+For deliverables with more than two active assignments, the timeline counts days with one or multiple teams and shows peak team count. Overlapping pairs never count the same day twice. Gaps are excluded. Expand **Other assignments counted** on the first comparison for that deliverable to inspect every contributing record.
 
 Try “Show overlapping assignments” to see the longest overlap per deliverable alongside the longest for each matching task. Shared days can appear in more than one comparison. They do not measure labor hours or establish savings.
 

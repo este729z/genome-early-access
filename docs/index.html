@@ -35315,6 +35315,7 @@ function compareAssignmentWindows(rows) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   }
+  const groupsForEvidence=new Map();
   const windows = [];
   for (const group of groups.values()) {
     if (group.length < 2) continue;
@@ -35322,6 +35323,7 @@ function compareAssignmentWindows(rows) {
     const longest = longestSharedWindow(group);
     if (!longest) continue;
     const calendar=assignmentCalendar(group);
+    if(calendar&&group.length>2)groupsForEvidence.set(calendar,group);
     const tasks = new Map();
     for (const row of group) {
       if (!row.identity) continue;
@@ -35340,6 +35342,11 @@ function compareAssignmentWindows(rows) {
   windows.sort((x,y)=>Number(y.similar)-Number(x.similar)||y.days-x.days||cmp(x.os,y.os)||cmp(x.a.id,y.a.id));
   const items=windows.map(pair=>{
     const {a,b,days,similar,os,oe}=pair;
+    const all=groupsForEvidence.get(pair.calendar);
+    if(all){
+      groupsForEvidence.delete(pair.calendar);
+      pair.otherAssignments=all.filter(x=>x!==a&&x!==b).sort((x,y)=>cmp(x.start,y.start)||cmp(x.id,y.id));
+    }else if(pair.calendar?.assignments>2)delete pair.calendar;
     const differentRoles=a.role && b.role && K(a.role)!==K(b.role);
     const detail=similar ? (a.taskId?'The task IDs match.':'The task descriptions match.')+
       (a.role?' Both assignments list the same role.':' No role was supplied.') :
@@ -35354,7 +35361,7 @@ function compareAssignmentWindows(rows) {
       title:similar?`${a.team} and ${b.team} have matching task records`:`${a.team} and ${b.team} share deliverable ${a.deliverable}`,
       metric:days+' overlapping '+(days===1?'day':'days'),
       why:`Project ${a.project} · ${a.deliverable}. ${detail} ${a.id} and ${b.id} overlap from ${os} through ${oe}.`,
-      next, records:[a.proof,b.proof]
+      next, records:[a.proof,b.proof,...(pair.otherAssignments||[]).map(x=>x.proof)]
     };
   });
   return {items, active:active.length, identified:active.filter(r=>r.identity).length};
@@ -37657,9 +37664,10 @@ ${task ? `<span class="wo-task">${t(task)}</span>` : ''}
   };
   const g=p.calendar;
   const overview=g&&g.assignments>2?`<p><strong>Across ${g.assignments} active assignments for this deliverable</strong><br>${g.shared} days with multiple teams · ${g.single} days with one team · up to ${g.peak} teams at once. Each calendar day counts once. The two records below show one overlap.</p>`:'';
+  const extra=p.otherAssignments?.length?`<details class="bs-evidence"><summary>Other assignments counted · ${p.otherAssignments.length}</summary><ol>${p.otherAssignments.map((x,j)=>`<li><button type="button" class="bs-proof" data-own="${t(action(j+2))}"><strong>${t(x.team)} · ${t(x.id)}</strong> ${dates(x)} · ${t(x.proof.fileName)} · Row ${t(x.proof.row)} ↗</button></li>`).join('')}</ol></details>`:'';
   const html = `<div class="wo" role="group" aria-label="Assignment overlap timeline">
 ${overview}<ol class="wo-list">${row(A, ra, 0)}${row(B, rb, 1)}</ol>
-<p class="wo-sum"><span class="wo-key" aria-hidden="true"></span> Shared dates · <span>${dates({ start:p.os,end:p.oe })}</span></p><p>Shared dates cover ${p.days} of ${ra[1]-ra[0]+1} scheduled days for ${t(A.team)} and ${p.days} of ${rb[1]-rb[0]+1} for ${t(B.team)}. These are schedules, not hours worked.</p></div>`;
+<p class="wo-sum"><span class="wo-key" aria-hidden="true"></span> Shared dates · <span>${dates({ start:p.os,end:p.oe })}</span></p><p>Shared dates cover ${p.days} of ${ra[1]-ra[0]+1} scheduled days for ${t(A.team)} and ${p.days} of ${rb[1]-rb[0]+1} for ${t(B.team)}. These are schedules, not hours worked.</p>${extra}</div>`;
   return html;
 }
 
@@ -38620,6 +38628,15 @@ function replayTimeCheck(r){
  flagged.map(c=>'<button type="button" data-own="rpOutcome:'+c.key+'">'+h(c.id)+' · '+(c.minutes/100)+' min</button>').join(' ')+'</details></div>';
 }
 
+function localQueueFilters(group,lens){
+ const counts={all:group.rows.length,rule:0,model:0,different:0};
+ for(const row of group.rows){
+  if(row.differs)counts.different++;
+  if(row.winner==='rule'||row.winner==='model')counts[row.winner]++;
+ }
+ const labels={all:'All in queue',rule:'Only rule correct',model:'Only classifier approach correct',different:'Different final routes'};
+ return `<div class="rpc"><div class="rpc-fs" role="group" aria-label="Compare within this queue">${Object.keys(labels).map(k=>`<button type="button" class="rpc-f" data-own="rpLocal:${k}" aria-pressed="${lens===k}"${counts[k]?'':' disabled'}>${labels[k]} · ${counts[k]}</button>`).join('')}</div><p>Each method uses the original staff route when it defers. Case filters below describe the classifier compared with staff.</p></div>`;
+}
 function queueTradeoffs(rows){
  if(!rows?.length||rows.some(c=>!Object.hasOwn(c,'winner')))return '';
  const count=k=>rows.filter(c=>c.winner===k).length;
@@ -38804,14 +38821,14 @@ const cnt=k=>k==='all'?list.length:list.filter(r=>r&&r.kind===k).length;
 const tabs=Object.keys(K).map(k=>`<button type="button" class="rpc-f" data-own="rpFilter:${k}" aria-pressed="${k===f}">${K[k]} <span class="rpc-n">${cnt(k)}</span></button>`).join('');
 const items=view.map(r=>{
 const key=Number.isInteger(r.key)?r.key:0;
-const ai=r.ai==null?'<em>Abstained</em>':e(r.ai);
+const ai=r.ai==null?'<em>Deferred to staff</em> · '+e(r.human):e(r.ai);
 const kd=K[r.kind]||'Unknown';
 return `<li class="rpc-i"><details><summary><span class="rpc-k rpc-${Object.prototype.hasOwnProperty.call(K,r.kind)?r.kind:'x'}">${e(kd)}</span><span class="rpc-t">${e(r.id)}</span><span class="rpc-r">${e(r.reason)}</span></summary>
-<dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Keyword rule</dt><dd>${e(r.rule??'Deferred')}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
+<dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified route</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Keyword rule</dt><dd>${e(r.rule??('Deferred to staff · '+r.human))}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified at</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
 ${report?replayRuleEvidence(r,report,esc):''}<div class="rpc-a"><button type="button" data-own="rpInput:${key}">View input evidence</button><button type="button" data-own="rpOutcome:${key}">View outcome evidence</button></div></details></li>`}).join('');
 const html=`<section class="rpc" aria-label="Replay cases"><div class="rpc-fs" role="group" aria-label="Filter cases">${tabs}</div>
 ${view.length?`<ul class="rpc-l">${items}</ul>`:'<p class="rpc-e">No cases match this filter.</p>'}
-<nav class="rpc-p" aria-label="Case pages"><button type="button" data-own="rpPage:${p-1}"${p<=0?' disabled':''}>Previous</button><span aria-live="polite">Page ${p+1} of ${pages} · ${sel.length} cases</span><button type="button" data-own="rpPage:${p+1}"${p>=pages-1?' disabled':''}>Next</button></nav></section>`;
+<nav class="rpc-p" aria-label="Case pages"><button type="button" data-own="rpPage:${p-1}"${p<=0?' disabled':''}>Previous</button><span aria-live="polite">Page ${p+1} of ${pages} · ${sel.length} ${sel.length===1?'case':'cases'}</span><button type="button" data-own="rpPage:${p+1}"${p>=pages-1?' disabled':''}>Next</button></nav></section>`;
 return html;
 }
 function replayBudget(esc,report) {
@@ -38968,15 +38985,15 @@ function replayRows(run,filter,page){
  const box=one('rpCases');
  const group=run.groups[run.queue],lens=run.lens||'all';
  const rows=(group?.rows??run.result.cases).filter(c=>lens==='all'||(lens==='different'?c.differs:c.winner===lens));
- const labels={different:'Different final routes',model:'Only the AI approach matched',rule:'Only the rule approach matched'};
- const banner=labels[lens]?'<p>'+labels[lens]+' · '+button('rpLens:all','Show all tests','link')+'</p>':'';
- for(const b of one('rpResult').querySelectorAll('.rc159-btn'))b.setAttribute('aria-pressed',String(b.dataset.own==='rpLens:'+lens));
+ const labels={different:'Different final routes',model:'Only the classifier approach matched',rule:'Only the rule approach matched'};
+ const banner=group?localQueueFilters(group,lens):labels[lens]?'<p>'+labels[lens]+' · '+button('rpLens:all','Show all tests','link')+'</p>':'';
+ for(const b of one('rpResult').querySelectorAll('.rc159-btn'))b.setAttribute('aria-pressed',String(!group&&b.dataset.own==='rpLens:'+lens));
  box.innerHTML=(group?'<p>Showing tickets verified for <strong>'+h(group.name)+'</strong> · '+button('rpQueue:all','Show all queues','link')+'</p>':'')+banner+replayCases(rows,filter,page,h,run.result);
  box.focus({preventScroll:true});
 }
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Local|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -39026,6 +39043,15 @@ function replayClick(action){
   run.queue=-1;run.lens='all';
   one('rpByQueue').innerHTML=replayQueues(run.groups,-1,h,run.groupPage);
   replayRows(run,value,0);one('rpCases').scrollIntoView({block:'start'});return;
+ }
+ if(op==='rpLocal'){
+  const host=one('rpCases');
+  if(!run.groups[run.queue]||!host.contains(control)||!['rule','model','different','all'].includes(value))return;
+  run.lens=value;
+  replayRows(run,'all',0);
+  const tab=host.querySelector('[data-own="'+action+'"]');
+  if(tab)tab.focus({preventScroll:true});
+  return;
  }
  if(op==='rpLens'){
   if(!['rule','model','different','all'].includes(value))return;
@@ -50793,7 +50819,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'replay-diagnostics-201';
+  const expectedRelease = 'queue-scope-202';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
