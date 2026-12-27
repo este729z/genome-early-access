@@ -35448,20 +35448,32 @@ function handoffTrial(events){
   if(!groups.has(k))groups.set(k,[]);
   groups.get(k).push(e);
  }
- const cases=[],signatures=new Map();
+ const cases=[],signatures=new Map(),exclusions=[];
+ const omit=(caseId,reason,refs)=>exclusions.push({caseId,reason,refs});
  for(const seq of groups.values()){
   seq.sort((a,b)=>a.at-b.at);
   const [a,b,c,d]=seq;
-  if(!b||a.at===b.at||b.at===c?.at)continue;
+  if(!b){omit(a.caseId,'Only one event',[a.ref]);continue}
+  if(a.at===b.at||b.at===c?.at){
+   omit(a.caseId,'Opening order unclear',seq.slice(0,3).map(e=>e.ref));continue
+  }
   const sig=JSON.stringify([a.at,a.step,b.at,b.step]);
   signatures.set(sig,(signatures.get(sig)||0)+1);
   cases.push({sig,caseId:a.caseId,first:a.step,stage:b.step,at:b.at,
-   inputs:[a.ref,b.ref],outcome:c&&c.at!==d?.at?{at:c.at,step:c.step,ref:c.ref}:null});
+   inputs:[a.ref,b.ref],ties:c&&c.at===d?.at?[c.ref,d.ref]:null,outcome:c&&c.at!==d?.at?{at:c.at,step:c.step,ref:c.ref}:null});
  }
  // Ambiguous duplicates in the same timestamp batch cannot straddle the split.
  const distinct=cases.filter(c=>signatures.get(c.sig)===1).sort((a,b)=>a.at-b.at);
  if(distinct.length<18)return null;
  const cut=distinct[distinct.length-Math.floor(distinct.length/3)].at;
+ for(const c of cases){
+  if(signatures.get(c.sig)>1)omit(c.caseId,'Same opening steps and times',c.inputs);
+  else if(c.at<cut){
+   if(c.ties)omit(c.caseId,'Tied next steps',[...c.inputs,...c.ties]);
+   else if(!c.outcome)omit(c.caseId,'No next step recorded',c.inputs);
+   else if(c.outcome.at>=cut)omit(c.caseId,'Next step at or after cutoff',[...c.inputs,c.outcome.ref]);
+  }
+ }
  const training=distinct.filter(c=>c.at<cut&&c.outcome&&c.outcome.at<cut);
  const later=distinct.filter(c=>c.at>=cut);
  if(training.length<12||later.length<6)return null;
@@ -35472,7 +35484,8 @@ function handoffTrial(events){
  }
  const signal=[...transitions].filter(([,s])=>s.from.size>1&&s.to.size>1);
  if(!signal.length)return null;
- return {training,later,cut,excluded:groups.size-training.length-later.length,
+ if(training.length+later.length+exclusions.length!==groups.size)return null;
+ return {training,later,cut,exclusions,excluded:exclusions.length,
   example:signal.sort((a,b)=>b[1].to.size-a[1].to.size)[0][0]};
 }
 function replayHandoffs(trial){
@@ -35507,7 +35520,7 @@ function replayHandoffs(trial){
   const scored=actual!==null&&guess.model!==null;
   const right=scored&&guess.model===actual,base=scored&&guess.baseline===actual;
   rows.push({index:rows.length,caseId:c.caseId,first:c.first,stage:c.stage,...guess,actual,
-   scored,right,base,fixed:right&&!base,harmed:base&&!right,refs:[...c.inputs,c.outcome?.ref]});
+   scored,right,base,fixed:right&&!base,harmed:base&&!right,refs:[...c.inputs,...(c.ties||[c.outcome?.ref])],tied:!!c.ties});
  }
  const count=k=>rows.filter(x=>x[k]).length;
  const total=rows.length,known=count('actual'),covered=count('scored'),fixed=count('fixed'),harmed=count('harmed');
@@ -35518,7 +35531,7 @@ function replayHandoffs(trial){
   decision='Test under supervision';
   reason='Try recommendations alongside the existing workflow. Check independently whether the observed handoffs were appropriate.';
  }
- return {rows,train:training.length,excluded,total,known,covered,unknown:total-known,correct:count('right'),
+ return {rows,train:training.length,excluded,exclusions:trial.exclusions,total,known,covered,unknown:total-known,correct:count('right'),
   baseCorrect:count('base'),fixed,harmed,decision,reason};
 }
 function handoffApplication(events,name,add){
@@ -35582,16 +35595,19 @@ function searchHistory(tables,clock,blocked){
   const get=k=>r.cells[questions.keys.indexOf(k)];
   const id=get('case id'),question=get('question'),expected=get('relevant article id');
   const at=time(get('asked at')),verified=time(get('verified at'));
-  const terms=searchTokens(question),sig=terms.join(' ');
-  if(!validId(id)||!validId(expected)||!Number.isFinite(at)||!(verified>at)||terms.length<2||terms.length>80)
+  const terms=searchTokens(question),unique=[...new Set(terms)];
+  // Both rankers ignore term order and repetition. Preserve word order for the separate verbatim check.
+  const sig=unique.sort().join(' ');
+  if(!validId(id)||!validId(expected)||!Number.isFinite(at)||!(verified>at)||terms.length>80)
    return fail('Check case IDs and questions. Each review must follow its question. Use complete UTC timestamps.');
-  if(ids.has(key(id))||seen.has(sig))return fail('Repeated case or question. Group related copies before testing.');
+  if(unique.length<2)return fail('Use at least two distinct search terms in each question.');
+  if(ids.has(key(id))||seen.has(sig))return fail('Repeated case or equivalent search terms. Group copies and rewordings with the same terms before testing.');
   ids.add(key(id));seen.add(sig);
   const eligible=docs.filter(d=>d.start<at&&at<d.end);
   if(!eligible.some(d=>d.id===expected))return fail('A verified article is missing or was unavailable when the question was asked. Check exact IDs and version dates.');
   if(eligible.length<4)return fail('Include at least four available articles for every question so a top-three result is meaningful.');
   if(new Set(eligible.map(d=>d.signature)).size!==eligible.length)return fail('Identical articles were in use at the same time. Reconcile duplicate copies before comparing ranks.');
-  const padded=' '+sig+' ';
+  const padded=' '+terms.join(' ')+' ';
   if(eligible.some(d=>padded.includes(' '+searchTokens(d.id).join(' ')+' ')||
    d.signature.includes(padded)))return fail('A question names an available article ID or repeats article text verbatim. Check for answer clues and copied cases.');
   cases.push({question,at,expected,ref:r.ref});
@@ -37588,6 +37604,13 @@ function workflowReport(r,esc){r=r||{};
  return isFinite(v)?Math.max(0,Math.round(v)):0},p=function(a,b){return b>0?Math.round(a/b*100):null},f=function(x){return x===null?'n/a':x+'%'};
  var tr=n(r.train),ex=n(r.excluded),total=n(r.total),known=n(r.known),unk=n(r.unknown),cov=n(r.covered),c=n(r.correct),b=n(r.baseCorrect),fx=n(r.fixed),h=n(r.harmed),ab=Math.max(0,known-cov),ma=p(c,cov),ba=p(b,cov),cp=p(cov,known),net=fx-h;
  function bar(l,v,k,cnt){return '<div class="wr156-row"><span class="wr156-lab">'+esc(l)+'</span><div class="wr156-track" role="img" aria-label="'+esc(l+': '+f(v)+', '+cnt+' of '+cov+' cases')+'"><span class="wr156-fill '+k+'" style="width:'+(v||0)+'%"></span></div><span class="wr156-val">'+esc(f(v))+' <small>('+cnt+'/'+cov+')</small></span></div>'}
+ var coverage='<details class="wr156-coverage"><summary>How '+(tr+total+ex)+' cases were used</summary>'+
+   '<p>Training '+tr+' · Later cases '+total+' · Excluded '+ex+'</p>'+
+   '<p>Of '+total+' later cases, '+cov+' were scored, '+ab+' needed review and '+unk+' had no clear outcome.</p>';
+ const reasons=new Map();
+ for(const entry of r.exclusions||[])reasons.set(entry.reason,(reasons.get(entry.reason)||0)+1);
+ if(reasons.size)coverage+='<ul>'+[...reasons].map(([label,count])=>'<li>'+esc(label)+' · '+count+'</li>').join('')+'</ul>';
+ coverage+='</details>';
  var msg;
  if(cov===0)msg='The model made no suggestions on cases with a known outcome, so there is nothing to compare yet.';
  else if(net>0)msg='Looking one step further back fixed '+fx+' case'+(fx===1?'':'s')+' the simple stage rule got wrong, while introducing '+h+' new error'+(h===1?'':'s')+'.';
@@ -37595,14 +37618,18 @@ function workflowReport(r,esc){r=r||{};
  else msg='Fixes ('+fx+') and new errors ('+h+') balance out. No clear gain over the simple stage rule.';
  var unc=cov<30?'Only '+cov+' compared cases. A few cases could change the picture.':'Based on '+cov+' compared cases. A difference of only a few cases could still be chance.';
  function btn(k,l,cnt){return '<button type="button" class="wr156-btn" data-own="wrFilter:'+k+'" aria-controls="wrCases">'+esc(l)+' <span class="wr156-badge">'+cnt+'</span></button>'}
- return '<section class="wr156" aria-labelledby="wr156-h"><h2 id="wr156-h">Could looking one step further back improve handoff suggestions?</h2><div class="wr156-dec" role="status"><strong>'+esc(String(r.decision==null?'Not decided':r.decision))+'</strong>'+(r.reason?'<p>'+esc(String(r.reason))+'</p>':'')+'</div><p class="wr156-msg">'+esc(msg)+'</p><p class="wr156-unc">'+esc(unc)+'</p><h3>Accuracy on the same '+cov+' scored cases</h3>'+bar('First two stages',ma,'wr156-m',c)+bar('Simple stage rule',ba,'wr156-b',b)+'<dl class="wr156-stats"><div><dt>Coverage</dt><dd>'+esc(f(cp))+' <small>('+cov+' of '+known+' known)</small></dd></div><div><dt>Fixed</dt><dd>'+fx+'</dd></div><div><dt>New errors</dt><dd class="wr156-bad">'+h+'</dd></div><div><dt>Needs review</dt><dd>'+ab+'</dd></div><div><dt>Outcome unknown</dt><dd>'+unk+' <small>of '+total+'</small></dd></div></dl><p class="wr156-note">'+esc('Trained on '+tr+' cases. '+ex+' excluded. Later cases with at least two events: '+total+', third stage observed in '+known+'.')+'</p><div class="wr156-btns" role="group" aria-label="Filter review cases">'+btn('all','All cases',total)+btn('fixed','Fixed',fx)+btn('harmed','New errors',h)+btn('review','Needs review',ab)+'</div><div id="wrCases" aria-live="polite"></div></section>'}
+ return '<section class="wr156" aria-labelledby="wr156-h"><h2 id="wr156-h">Could looking one step further back improve handoff suggestions?</h2><div class="wr156-dec" role="status"><strong>'+esc(String(r.decision==null?'Not decided':r.decision))+'</strong>'+(r.reason?'<p>'+esc(String(r.reason))+'</p>':'')+'</div><p class="wr156-msg">'+esc(msg)+'</p><p class="wr156-unc">'+esc(unc)+'</p><h3>Accuracy on the same '+cov+' scored cases</h3>'+bar('First two stages',ma,'wr156-m',c)+bar('Simple stage rule',ba,'wr156-b',b)+'<dl class="wr156-stats"><div><dt>Coverage</dt><dd>'+esc(f(cp))+' <small>('+cov+' of '+known+' known)</small></dd></div><div><dt>Fixed</dt><dd>'+fx+'</dd></div><div><dt>New errors</dt><dd class="wr156-bad">'+h+'</dd></div><div><dt>Needs review</dt><dd>'+ab+'</dd></div><div><dt>Outcome unknown</dt><dd>'+unk+' <small>of '+total+'</small></dd></div></dl>'+coverage+'<div class="wr156-btns" role="group" aria-label="Filter review cases">'+btn('all','Later cases',total)+btn('fixed','Fixed',fx)+btn('harmed','New errors',h)+btn('review','Needs review',ab)+(unk?btn('unknown','Unknown outcome',unk):'')+(ex?btn('excluded','Excluded',ex):'')+'</div><div id="wrCases" aria-live="polite"></div></section>'}
 
 function workflowCases(rows,page,esc){var L=Array.isArray(rows)?rows:[],n=Math.max(1,Math.ceil(L.length/5)),p=Math.min(Math.max(0,Math.floor(Number(page))||0),n-1),e=function(v){return esc(String(v))},has=function(v){return v!=null&&v!==''},val=function(v){return has(v)?e(v):'<span class="wrc156-na">None</span>'};
  var h='<section class="wrc156" aria-label="Replay evidence review">';
  if(!L.length)return h+'<p class="wrc156-empty" role="status">No cases match the current filters.</p></section>';
  h+='<ol class="wrc156-list" start="'+e(p*5+1)+'">';
  L.slice(p*5,p*5+5).forEach(function(r){var a=has(r.actual),m=has(r.model),b=has(r.baseline),mo=a&&m&&r.model===r.actual,bo=a&&b&&r.baseline===r.actual,s,k;
- if(!a){s='Next step missing or ambiguous';
+ if(r.reason){
+  const links=r.refs.map((ref,i)=>'<button type="button" class="wrc156-btn" data-own="wrProof:'+r.index+':'+i+'">'+e(ref.label||('Event '+(i+1)))+'</button>').join('');
+  h+='<li class="wrc156-case"><div class="wrc156-head"><strong>'+e(r.caseId)+'</strong><span>'+e(r.reason)+'</span></div><div class="wrc156-btns">'+links+'</div></li>';return;
+ }
+ if(!a){s=r.tied?'Two next events share a timestamp':'No next event recorded';
  k='wait'}else if(r.fixed){s='Model corrected the rule';
  k='fix'}else if(r.harmed){s='New error';
  k='harm'}else if(mo){s=bo?'Both correct':'Model correct';
@@ -37611,7 +37638,7 @@ function workflowCases(rows,page,esc){var L=Array.isArray(rows)?rows:[],n=Math.m
  k='miss'}
  var btn=function(i,lab,v){return has(v)?'<button type="button" class="wrc156-btn" data-own="wrProof:'+e(r.index)+':'+i+'" aria-label="Open '+lab+' event for case '+e(r.caseId)+'">'+lab+'</button>':''};
  var cell=function(lab,v,ok,cmp){return '<div class="wrc156-cell'+(cmp&&a&&has(v)?(ok?' wrc156-hit':' wrc156-off'):'')+'"><dt>'+lab+'</dt><dd>'+val(v)+(cmp&&a&&has(v)?' <span class="wrc156-tag">'+(ok?'matches':'differs')+'</span>':'')+'</dd></div>'};
- h+='<li class="wrc156-case wrc156-'+k+'"><div class="wrc156-head"><span class="wrc156-id">'+e(r.caseId)+'</span><span class="wrc156-status" role="note">'+e(s)+'</span></div><p class="wrc156-path" aria-label="Path"><span>'+val(r.first)+'</span><span aria-hidden="true">\u2192</span><span class="wrc156-sr">then</span><span>'+val(r.stage)+'</span><span aria-hidden="true">\u2192</span><span class="wrc156-sr">next</span><span>'+val(r.actual)+'</span></p><dl class="wrc156-cmp">'+cell('Observed next',r.actual,true,false)+cell('Model predicted',r.model,mo,true)+cell('Baseline',r.baseline,bo,true)+'</dl><div class="wrc156-foot"><span class="wrc156-sup">'+(m?e(r.hits)+' of '+e(r.support)+' earlier cases followed this path':e(r.support)+' training cases for this pair')+'</span><span class="wrc156-btns">'+btn(0,'First',r.first)+btn(1,'Second',r.stage)+btn(2,'Outcome',r.actual)+'</span></div></li>'});
+ h+='<li class="wrc156-case wrc156-'+k+'"><div class="wrc156-head"><span class="wrc156-id">'+e(r.caseId)+'</span><span class="wrc156-status" role="note">'+e(s)+'</span></div><p class="wrc156-path" aria-label="Path"><span>'+val(r.first)+'</span><span aria-hidden="true">\u2192</span><span class="wrc156-sr">then</span><span>'+val(r.stage)+'</span><span aria-hidden="true">\u2192</span><span class="wrc156-sr">next</span><span>'+val(r.actual)+'</span></p><dl class="wrc156-cmp">'+cell('Observed next',r.actual,true,false)+cell('Model predicted',r.model,mo,true)+cell('Baseline',r.baseline,bo,true)+'</dl><div class="wrc156-foot"><span class="wrc156-sup">'+(m?e(r.hits)+' of '+e(r.support)+' earlier cases followed this path':e(r.support)+' training cases for this pair')+'</span><span class="wrc156-btns">'+btn(0,'First',r.first)+btn(1,'Second',r.stage)+(r.tied?btn(2,'Tied event A',true)+btn(3,'Tied event B',true):btn(2,'Outcome',r.actual))+'</span></div></li>'});
  h+='</ol><nav class="wrc156-nav" aria-label="Case pages"><button type="button" class="wrc156-btn" data-own="wrPage:'+e(Math.max(0,p-1))+'"'+(p<1?' disabled':'')+'>Previous</button><span aria-live="polite">Page '+e(p+1)+' of '+e(n)+'</span><button type="button" class="wrc156-btn" data-own="wrPage:'+e(Math.min(n-1,p+1))+'"'+(p>=n-1?' disabled':'')+'>Next</button></nav></section>';
  return h}
 
@@ -37624,7 +37651,7 @@ function workflowOffer(trial){
 }
 function workflowAction(action){
  const s=aiReview,root=one('dxAiStudio'),area=one('wrTrial'),out=one('wrOutput');
- if(!/^wr(?:Run:0|Proof:\d+:[012]|Filter:(?:all|harmed|fixed|review)|Page:\d+)$/.test(action)||
+ if(!/^wr(?:Run:0|Proof:\d+:[0123]|Filter:(?:all|harmed|fixed|review|unknown|excluded)|Page:\d+)$/.test(action)||
    !active()||!studyOpen||session||inspector||!root?.open||!area||!out||!root.contains(area)||!s?.opportunities||
    s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen)||
    !area.querySelector('[data-own="'+action+'"]:not(:disabled)'))return;
@@ -37650,14 +37677,15 @@ function workflowAction(action){
  if(!ctx||ctx.trial!==trial)return;
  const {rows}=ctx.report;
  if(op==='wrProof'){
-  const hit=rows[Number(arg)]?.refs[Number(pos)];
+  const sourceRows=ctx.filter==='excluded'?ctx.report.exclusions:rows;
+  const hit=sourceRows[Number(arg)]?.refs[Number(pos)];
   if(hit&&hit.id===source.id&&hit.start>=0&&hit.end<=source.text.length&&hit.start<hit.end)
    openFile(source,hit,undefined,new Set([source.id]));
   return;
  }
  if(op==='wrFilter')ctx.filter=arg;
  for(const b of out.querySelectorAll('[data-own^="wrFilter:"]'))b.setAttribute('aria-pressed',String(b.dataset.own==='wrFilter:'+ctx.filter));
- const subset=rows.filter(x=>ctx.filter==='all'||(ctx.filter==='review'?x.actual!==null&&x.model===null:x[ctx.filter]));
+ const subset=ctx.filter==='excluded'?ctx.report.exclusions.map((x,index)=>({...x,index})):rows.filter(x=>ctx.filter==='all'||(ctx.filter==='unknown'&&x.actual===null)||(ctx.filter==='review'?x.actual!==null&&x.model===null:x[ctx.filter]));
  const panel=one('wrCases');
  panel.innerHTML=workflowCases(subset,op==='wrPage'?Number(arg):0,h);
  panel.tabIndex=-1;
@@ -50482,7 +50510,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'forecast-comparison-194';
+  const expectedRelease = 'replay-coverage-195';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
