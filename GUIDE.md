@@ -219,7 +219,13 @@ When comparing two object listings, open a change with more than six paths and f
 
 In the demo, choose **Drivers** under **Storage over time** to see which groups grew or shrank. Select a row to inspect the change. Percentages use total increases before decreases are deducted.
 
-After testing imported tickets, **Results by verified queue** compares Replay and staff on the same routed tickets. Select a queue to see its cases. Deferred tickets stay separate. Replay checks for repeated subjects even when replies and forwards add common mail prefixes. Review the original cases before drawing conclusions about future performance. Open the queue coverage details to see training, test and scored counts along with reasons for exclusions. **What do the ranges mean?** compares tickets where just one route was correct. This paired test assumes independent tickets and does not predict savings. Replay withholds a pilot recommendation when a queue lacks training examples, independent tests or model answers, or when its new errors outnumber corrections. Select the test count for its cases or a training-only count for an original verification record.
+After testing imported tickets, **Results by verified queue** compares Replay and staff on the same routed tickets. Select a queue to see its cases. Deferred tickets stay separate. Replay checks for repeated subjects even when replies and forwards add common mail prefixes. Review the original cases before drawing conclusions about future performance. Open the queue coverage details to see training, test and scored counts along with reasons for exclusions. **What do the ranges mean?** compares tickets where just one route was correct. This paired test assumes independent tickets and does not predict savings.
+
+**Check whether results hold up.** Under **Did accuracy hold up?**, select either period to inspect the original test tickets. Equal routing timestamps stay together. When both periods have answers in the same queues, the bars use the same mix of those queues. Markers show actual accuracy among answered tickets. Check deferrals and sample sizes before drawing conclusions.
+
+**Test adoption levels.** Enter your costs and review time, then choose **Calculate**. Compare first-year net value and payback if 25%, 50%, 75% or 100% of eligible tickets use the model. These scenarios keep costs fixed and assume the same case mix. Unanswered tickets stay manual. Payback is withheld if new errors exceed corrections.
+
+Replay withholds a pilot recommendation when a queue lacks training examples, independent tests or model answers, or when its new errors outnumber corrections. Select the test count for its cases or a training-only count for an original verification record.
 
 In AI Replay, expand **Compare new errors and review workload** to open the tickets behind each leading queue.
 

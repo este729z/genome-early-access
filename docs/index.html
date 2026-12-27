@@ -10206,6 +10206,38 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
   .rp-ev-table th[scope="row"]::before, .rp-ev-table td::before { content: attr(data-label); font-weight: 600; }
 }
 
+.rp217{--g:var(--rp217-good,#1a7f37);--b:var(--rp217-bad,#cf222e);--m:color-mix(in srgb,currentColor 78%,transparent);--line:color-mix(in srgb,currentColor 15%,transparent);
+  color:inherit;font:inherit;display:grid;gap:.5rem;padding:.75rem;border:1px solid var(--line);border-radius:.5rem;container-type:inline-size}
+.rp217 header{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.rp217 h3{margin:0;font-size:1rem}
+.rp217 small{display:block;font-size:.75em;color:var(--m)}
+.rp217-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:9rem 1fr 7rem;align-items:center;gap:.75rem;padding:.4rem;border-radius:.375rem;cursor:pointer}
+.rp217-row:hover,.rp217-row[aria-pressed=true]{background:var(--line)}
+.rp217-row:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.rp217-track{position:relative;display:block;height:.6rem;border-radius:99px;background:var(--line);overflow:hidden}
+.rp217-fill{position:absolute;inset:0 auto 0 0;width:calc(var(--v)*100%);background:var(--rp217-accent,currentColor);opacity:.8;border-radius:inherit}
+.rp217-fill.rp217-good{background:var(--g)}.rp217-fill.rp217-bad{background:var(--b)}
+.rp217-tick{position:absolute;top:0;bottom:0;left:min(calc(100% - 2px),calc(var(--v)*100%));width:2px;background:currentColor;box-shadow:0 0 0 1px Canvas}
+.rp217-num{text-align:right;font-variant-numeric:tabular-nums}
+.rp217-delta{font-weight:600;font-variant-numeric:tabular-nums}
+.rp217-good{color:var(--g)}.rp217-bad{color:var(--b)}.rp217-muted{color:var(--m)}
+.rp217-note{margin:0;font-size:.8rem;color:var(--m)}
+.rp217-empty{color:var(--m);font-style:italic}
+.rp217-table{width:100%;border-collapse:collapse}
+.rp217-table th,.rp217-table td{padding:.35rem .5rem;border-bottom:1px solid var(--line);text-align:left}
+.rp217-table td:nth-child(2){width:40%}
+.rp217-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@container (max-width:28rem){.rp217-row{grid-template-columns:1fr auto}.rp217-row .rp217-track{grid-column:1/-1;order:3}.rp217-table :is(td,th):nth-child(2){display:none}}
+
+.rp217{margin-block:1rem;min-width:0;--rp217-accent:#438bc8}
+:root[data-theme=dark] .rp217{--g:#71daab;--b:#ffac93}
+.rp217 .rp217-row{width:100%;padding:.65rem 0}
+.rp217 .rp217-row small{font-size:.8rem}
+.rp217 .rp217-note{font-size:.875rem}
+
+.rp217 .rp217-row{grid-template-columns:12rem 1fr 12rem}
+@container(max-width:34rem){.rp217 .rp217-row{grid-template-columns:minmax(0,1fr) auto}.rp217-row .rp217-track{grid-column:1/-1;order:3}}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -37048,6 +37080,258 @@ function routingComparisonData(cases,patterns){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={fitRoutingRules,routingComparisonData};
 
+const replaySensitivityKit=(()=>{
+'use strict';
+const B = BigInt;
+const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+const q = (n, d = 1n) => {
+  if (d === 0n) throw new RangeError('division by zero');
+  if (d < 0n) { n = -n; d = -d; }
+  const g = gcd(n, d);
+  return { n: n / g, d: d / g };
+};
+const sub = (a, b) => q(a.n * b.d - b.n * a.d, a.d * b.d);
+const mul = (a, b) => q(a.n * b.n, a.d * b.d);
+const div = (a, b) => q(a.n * b.d, a.d * b.n);
+const sgn = a => (a.n > 0n ? 1 : a.n < 0n ? -1 : 0);
+const roundHalf = a => { const m = a.n < 0n ? -a.n : a.n, r = (2n * m + a.d) / (2n * a.d); return a.n < 0n ? -r : r; };
+const ceil = a => (a.n >= 0n ? (a.n + a.d - 1n) / a.d : a.n / a.d);
+const toNum = b => {
+  if (b > B(Number.MAX_SAFE_INTEGER) || b < -B(Number.MAX_SAFE_INTEGER)) throw new RangeError('result exceeds safe integer range');
+  return Number(b);
+};
+const cents = a => toNum(roundHalf(a));
+const str = a => (a.d === 1n ? String(a.n) : `${a.n}/${a.d}`);
+const int = (v, k) => {
+  if (!Number.isSafeInteger(v) || v < 0) throw new TypeError(`${k} must be a non-negative safe integer`);
+  return B(v);
+};
+
+function replaySensitivity(input, ticksPerSecond=1) {
+  if(ticksPerSecond!==1&&ticksPerSecond!==5)throw new RangeError("time precision");
+  if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
+  const T = int(input.monthlyTickets, 'monthlyTickets'), H = int(input.hourlyCents, 'hourlyCents');
+  const S = int(input.setupCents, 'setupCents'), M = int(input.monthlyCents, 'monthlyCents');
+  const R = int(input.reviewSeconds, 'reviewSeconds');
+  const { adoptionBps, rows } = input;
+  if (!Array.isArray(adoptionBps) || !adoptionBps.length) throw new RangeError('adoptionBps must be a non-empty array');
+  if (!Array.isArray(rows) || !rows.length) throw new RangeError('rows must be a non-empty array');
+  const seen = new Set();
+  let total = 0n, answered = 0, negative = 0;
+  const evidence = rows.map((r, i) => {
+    if (!r || typeof r !== 'object') throw new TypeError(`rows[${i}] must be an object`);
+    if (typeof r.id !== 'string' || !r.id) throw new TypeError(`rows[${i}].id must be a non-empty string`);
+    if (seen.has(r.id)) throw new RangeError(`rows[${i}].id is duplicated`);
+    seen.add(r.id);
+    const m = int(r.manualSeconds, `rows[${i}].manualSeconds`);
+    if (typeof r.answered !== 'boolean') throw new TypeError(`rows[${i}].answered must be boolean`);
+    const saved = r.answered ? m - R : 0n;
+    total += saved;
+    if (r.answered) answered++;
+    if (saved < 0n) negative++;
+    return { id: r.id, answered: r.answered, manualSeconds: Number(m), savedSeconds: toNum(saved),
+      outcome: !r.answered ? 'abstained' : saved < 0n ? 'negative' : 'saved' };
+  });
+  const n = B(rows.length);
+  const fullPerTicket = q(total * H, n * 3600n * BigInt(ticksPerSecond));
+  const table = adoptionBps.map((v, i) => {
+    const bps = int(v, `adoptionBps[${i}]`);
+    if (bps > 10000n) throw new RangeError(`adoptionBps[${i}] must be <= 10000`);
+    const perTicket = mul(fullPerTicket, q(bps, 10000n));
+    const gross = mul(perTicket, q(T)), net = sub(gross, q(M));
+    const year = sub(mul(net, q(12n)), q(S));
+    return {
+      adoptionBps: Number(bps),
+      grossMonthlyCents: cents(gross),
+      netMonthlyCents: cents(net),
+      breakEvenMonthlyTickets: M === 0n && sgn(perTicket)>=0 ? 0 : sgn(perTicket) > 0 ? toNum(ceil(div(q(M), perTicket))) : null,
+      paybackMonths: sgn(net) > 0 ? (S === 0n ? 0 : toNum(ceil(div(q(S), net)))) : null,
+      firstYearReturnCents: cents(year),
+      firstYearReturnBps: S === 0n ? null : toNum(roundHalf(mul(div(year, q(S)), q(10000n)))),
+      exact: { grossMonthlyCents: str(gross), netMonthlyCents: str(net), firstYearReturnCents: str(year) },
+    };
+  });
+  return {
+    summary: { rows: rows.length, answered, abstained: rows.length - answered, negativeRows: negative,
+      totalSavedSeconds: toNum(total), savedCentsPerTicketAtFullAdoption: str(fullPerTicket) },
+    table, evidence,
+  };
+}
+
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = v => String(v).replace(/[&<>"']/g, c => ESC[c]);
+const money = c => { const b = B(c), a = b < 0n ? -b : b; return `${b < 0n ? '-' : ''}$${a / 100n}.${String(a % 100n).padStart(2, '0')}`; };
+const opt = (v, f = x => x) => (v === null ? 'Not reached' : f(v));
+const pct = b => `${(b / 100).toFixed(2)}%`;
+
+function renderReport(input) {
+  const r = replaySensitivity(input), s = r.summary;
+  const tr = cells => `<tr><th scope="row">${esc(cells[0])}</th>${cells.slice(1).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`;
+  const thead = h => `<thead><tr>${h.map(x => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead>`;
+  const sens = r.table.map(t => tr([pct(t.adoptionBps), money(t.grossMonthlyCents), money(t.netMonthlyCents),
+    opt(t.breakEvenMonthlyTickets), opt(t.paybackMonths), money(t.firstYearReturnCents), opt(t.firstYearReturnBps, pct)])).join('');
+  const ev = r.evidence.map(e => tr([e.id, e.answered ? 'Yes' : 'No', e.manualSeconds, e.savedSeconds, e.outcome])).join('');
+  const exact = r.table.map(t => tr([pct(t.adoptionBps), t.exact.grossMonthlyCents, t.exact.netMonthlyCents, t.exact.firstYearReturnCents])).join('');
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Replay sensitivity report</title></head><body><main>
+<h1>Replay sensitivity report</h1>
+<p>${esc(s.rows)} replayed tickets: ${esc(s.answered)} answered, ${esc(s.abstained)} abstained, ${esc(s.negativeRows)} with negative savings. Net saved seconds: ${esc(s.totalSavedSeconds)}.</p>
+<table><caption>Adoption sensitivity (amounts rounded half away from zero to whole cents)</caption>
+${thead(['Adoption', 'Gross monthly', 'Net monthly', 'Break-even monthly tickets', 'Payback months', 'First-year return', 'First-year return %'])}<tbody>${sens}</tbody></table>
+<details><summary>Exact rational amounts (cents)</summary><table><caption>Unrounded values</caption>
+${thead(['Adoption', 'Gross monthly', 'Net monthly', 'First-year return'])}<tbody>${exact}</tbody></table></details>
+<details><summary>Per-ticket replay evidence (${esc(s.rows)} rows)</summary><table><caption>Historical routing rows</caption>
+${thead(['Ticket ID', 'Answered', 'Manual seconds', 'Saved seconds', 'Outcome'])}<tbody>${ev}</tbody></table></details>
+</main></body></html>`;
+}
+
+return { replaySensitivity, renderReport, escapeHtml: esc };
+
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=replaySensitivityKit;
+
+const replayStabilityKit=(()=>{
+'use strict';
+const Z = 1.96;
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
+const rnd = (x) => (x == null || !Number.isFinite(x) ? null : Math.round(x * 1e6) / 1e6);
+const pct = (x) => (x == null ? 'n/a' : (x * 100).toFixed(1) + '%');
+const pp = (x) => (x == null ? 'n/a' : (x >= 0 ? '+' : '') + (x * 100).toFixed(1) + ' pp');
+const ci = (c) => (c ? `95% CI ${pct(c[0])} to ${pct(c[1])}` : 'no interval');
+const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const ts = (x) => (x == null ? 'n/a' : Math.abs(x) <= 8.64e15 ? new Date(x).toISOString() : String(x));
+const ids = (a) => (a.length ? a.map(esc).join(', ') : 'none');
+
+function wilson(k, n) {
+  if (!n) return null;
+  const p = k / n, z2 = Z * Z, d = 1 + z2 / n;
+  const c = (p + z2 / (2 * n)) / d, h = (Z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / d;
+  return [rnd(Math.max(0, c - h)), rnd(Math.min(1, c + h))];
+}
+
+function reason(x, seen) {
+  if (!x || typeof x !== 'object') return 'not an object';
+  if (typeof x.id !== 'string' && !(typeof x.id === 'number' && Number.isFinite(x.id))) return 'bad id';
+  if (seen.has(typeof x.id + ':' + x.id)) return 'duplicate id';
+  if (typeof x.when !== 'number' || !Number.isFinite(x.when)) return 'bad when';
+  if (typeof x.actual !== 'string' || !x.actual) return 'bad actual';
+  if (x.ai !== null && typeof x.ai !== 'string') return 'bad ai';
+  if (x.human != null && typeof x.human !== 'string') return 'bad human';
+  return null;
+}
+
+function summarize(rows) {
+  const map = new Map();
+  let hk = 0, hn = 0, n = 0, answered = 0, correct = 0;
+  for (const x of rows) {
+    if (!map.has(x.actual)) map.set(x.actual, { queue: x.actual, n: 0, answered: 0, correct: 0, ids: [], deferredIds: [], errorIds: [] });
+    const q = map.get(x.actual);
+    q.n++; q.ids.push(x.id);
+    if (x.ai === null) q.deferredIds.push(x.id);
+    else if ((q.answered++, x.ai === x.actual)) q.correct++;
+    else q.errorIds.push(x.id);
+    if (typeof x.human === 'string') { hn++; if (x.human === x.actual) hk++; }
+  }
+  for (const q of map.values()) {
+    q.accuracy = q.answered ? rnd(q.correct / q.answered) : null;
+    q.ci = wilson(q.correct, q.answered);
+    q.deferralRate = rnd(q.deferredIds.length / q.n);
+    n += q.n; answered += q.answered; correct += q.correct;
+  }
+  return {
+    map, n, answered, correct, deferred: n - answered,
+    from: rows.length ? rows[0].when : null, to: rows.length ? rows[rows.length - 1].when : null,
+    accuracy: answered ? rnd(correct / answered) : null, ci: wilson(correct, answered),
+    deferralRate: n ? rnd((n - answered) / n) : null,
+    humanAccuracy: hn ? rnd(hk / hn) : null, humanCi: wilson(hk, hn),
+  };
+}
+
+const pub = ({ map, ...w }) => ({ ...w, queues: [...map.values()].sort((a, b) => cmp(a.queue, b.queue)) });
+
+function replayStability(rows, includeReport=true) {
+  if (!Array.isArray(rows)) throw new TypeError('rows must be an array');
+  const seen = new Set(), ok = [], rejected = [];
+  rows.forEach((x, index) => {
+    const why = reason(x, seen);
+    if (why) rejected.push({ index, id: x && x.id != null ? String(x.id) : null, reason: why });
+    else { seen.add(typeof x.id + ':' + x.id); ok.push(x); }
+  });
+  const s = ok.slice().sort((a, b) => a.when - b.when || cmp(String(a.id), String(b.id)));
+  let cut = -1, gap = Infinity;
+  for (let i = 1; i < s.length; i++) {
+    const g = Math.abs(i - s.length / 2);
+    if (s[i].when !== s[i - 1].when && g < gap) { gap = g; cut = i; }
+  }
+  const E = summarize(cut < 0 ? s : s.slice(0, cut)), L = summarize(cut < 0 ? [] : s.slice(cut));
+  const names = [...new Set([...E.map.keys(), ...L.map.keys()])].sort(cmp);
+  const common = names.filter((k) => E.map.get(k)?.answered && L.map.get(k)?.answered);
+  const commonSet = new Set(common);
+  const tot = common.reduce((t, k) => t + E.map.get(k).answered + L.map.get(k).answered, 0);
+  let sE = 0, sL = 0, v = 0;
+  const weights = common.map((k) => {
+    const e = E.map.get(k), l = L.map.get(k), w = (e.answered + l.answered) / tot;
+    const ae = (e.correct + 1) / (e.answered + 2), al = (l.correct + 1) / (l.answered + 2);
+    sE += (w * e.correct) / e.answered; sL += (w * l.correct) / l.answered;
+    v += w * w * ((ae * (1 - ae)) / e.answered + (al * (1 - al)) / l.answered);
+    return { queue: k, weight: rnd(w) };
+  });
+  const within = common.length ? sL - sE : null, se = Math.sqrt(v);
+  const total = E.answered && L.answered ? L.correct / L.answered - E.correct / E.answered : null;
+  const res = {
+    status: cut < 0 ? 'insufficient' : common.length ? 'ok' : 'no-common-queues',
+    counts: { input: rows.length, used: ok.length, rejected: rejected.length }, rejected,
+    early: pub(E), late: pub(L), queues: names, commonWeights: weights,
+    standardized: { early: common.length ? rnd(sE) : null, late: common.length ? rnd(sL) : null },
+    decomposition: {
+      total: rnd(total), withinQueue: rnd(within),
+      withinQueueCi: within == null ? null : [rnd(within - Z * se), rnd(within + Z * se)],
+      mix: total == null || within == null ? null : rnd(total - within),
+    },
+    deferralChange: E.n && L.n ? rnd((L.n - L.answered) / L.n - (E.n - E.answered) / E.n) : null,
+    absent: {
+      early: names.filter((k) => !E.map.has(k)), late: names.filter((k) => !L.map.has(k)),
+      unscored: names.filter((k) => E.map.has(k) && L.map.has(k) && !commonSet.has(k)),
+    },
+    notes: ['Mix effect = total change minus standardized within-queue drift; it absorbs absent and unscored queues.',
+      'Accuracy excludes deferrals; within-queue interval uses Agresti-adjusted variance and is approximate for small queues.'],
+  };
+  if(includeReport)res.html = renderReport(res);
+  return res;
+}
+
+function renderReport(r) {
+  const row = (label, w) => `<tr><th scope="row">${label}</th><td>${w.n}</td><td>${w.deferred} (${pct(w.deferralRate)})</td>` +
+    `<td>${pct(w.accuracy)}<br><small>${ci(w.ci)}</small></td><td>${pct(w.humanAccuracy)}</td><td>${esc(ts(w.from))} – ${esc(ts(w.to))}</td></tr>`;
+  const cell = (q) => (q ? `${q.n} cases; ${q.deferredIds.length} deferred; accuracy ${pct(q.accuracy)} (${ci(q.ci)}).` +
+    `<br>Error IDs: ${ids(q.errorIds)}<br>Deferral IDs: ${ids(q.deferredIds)}<br>All IDs: ${ids(q.ids)}` : '<strong>Absent</strong>');
+  const find = (w, k) => w.queues.find((q) => q.queue === k);
+  const d = r.decomposition, list = (a) => (a.length ? a.map(esc).join(', ') : 'none');
+  const queues = r.queues.map((k) => {
+    const w = r.commonWeights.find((c) => c.queue === k);
+    return `<details><summary>Queue ${esc(k)}</summary><dl><dt>Early</dt><dd>${cell(find(r.early, k))}</dd>` +
+      `<dt>Late</dt><dd>${cell(find(r.late, k))}</dd><dt>Common weight</dt><dd>${w ? pct(w.weight) : 'excluded'}</dd></dl></details>`;
+  }).join('');
+  const rej = r.rejected.map((x) => `<li>Row ${x.index}${x.id == null ? '' : ' (' + esc(x.id) + ')'}: ${esc(x.reason)}</li>`).join('');
+  return `<section aria-labelledby="rs-title"><h2 id="rs-title">Replay stability evidence</h2>` +
+    `<p role="status">Status: ${esc(r.status)}. ${r.counts.used} of ${r.counts.input} rows used.</p>` +
+    `<table><caption>Chronological windows (timestamp ties kept together)</caption><thead><tr><th scope="col">Window</th>` +
+    `<th scope="col">Cases</th><th scope="col">Deferred</th><th scope="col">AI accuracy</th><th scope="col">Human accuracy</th>` +
+    `<th scope="col">Span</th></tr></thead><tbody>${row('Early', r.early)}${row('Late', r.late)}</tbody></table>` +
+    `<ul><li>Total change: ${pp(d.total)}</li><li>Within-queue drift (common weights): ${pp(d.withinQueue)}` +
+    `${d.withinQueueCi ? `, 95% CI ${pp(d.withinQueueCi[0])} to ${pp(d.withinQueueCi[1])}` : ''}</li>` +
+    `<li>Mix effect: ${pp(d.mix)}</li><li>Deferral rate change: ${pp(r.deferralChange)}</li>` +
+    `<li>Absent early: ${list(r.absent.early)}</li><li>Absent late: ${list(r.absent.late)}</li>` +
+    `<li>Present but unscored: ${list(r.absent.unscored)}</li></ul>${queues}` +
+    `<details><summary>Rejected rows (${r.rejected.length})</summary><ul>${rej || '<li>none</li>'}</ul></details>` +
+    `<details><summary>Method notes</summary><ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details></section>`;
+}
+
+return { replayStability, renderReport, escapeHtml: esc };
+
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=replayStabilityKit;
+
 // Only frozen intake subjects cross the inference boundary. Outcome records stay with the evaluator.
 function replayTickets(files,restricted){
  const parse=typeof module!=='undefined'&&module.exports?require('./table-rows.js').tableRows:tableRows;
@@ -37487,6 +37771,23 @@ function routingValue(r,inputs){
   positive:first>0n,loss:p.direction<=0,qualityWorse:p.qualityWorse};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={replayPairedEvidence,replayCoverage,replayInterval,destinationReview,replayBreakpoints,replayTickets,replayExperiment,replayFit,replayDecision,replayValue,replayQueueBreakdown};
+
+function replayPeriods(cases){
+ const kit=typeof module!=='undefined'&&module.exports?require('./replay-stability.js'):replayStabilityKit;
+ const norm=s=>s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+ return kit.replayStability(cases.map(c=>({id:c.key,when:c.when,actual:norm(c.actual),human:norm(c.human),ai:c.ai==null?null:norm(c.ai)})),false);
+}
+function routingScenarios(r,inputs){
+ const kit=typeof module!=='undefined'&&module.exports?require('./replay-sensitivity.js'):replaySensitivityKit;
+ // One hundredth of a minute equals three 200 ms ticks. Do not round to seconds.
+ const cents=v=>Math.round(Number(v)*100);
+ const common={monthlyTickets:Number(inputs.volume),hourlyCents:cents(inputs.hourly),setupCents:cents(inputs.setup),
+ monthlyCents:cents(inputs.monthly),reviewSeconds:3*cents(inputs.review),adoptionBps:[2500,5000,7500,10000]};
+ try{
+  return kit.replaySensitivity({...common,rows:r.cases.map(c=>({id:String(c.key),manualSeconds:c.minutes*3,answered:c.ai!=null}))},5).table;
+ }catch(error){if(error instanceof RangeError||error instanceof TypeError)return null;throw error}
+}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{replayPeriods,routingScenarios});
 
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
@@ -39000,6 +39301,46 @@ function replayTimeCheck(r){
  flagged.map(c=>'<button type="button" data-own="rpOutcome:'+c.key+'">'+h(c.id)+' · '+(c.minutes/100)+' min</button>').join(' ')+'</details></div>';
 }
 
+const replayAnalysisViews=(()=>{
+const pct = x => x == null || !isFinite(x) ? '—' : (x * 100).toFixed(1) + '%';
+const day = t => Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : '?';
+const clamp = v => Math.max(0, Math.min(1, v));
+const money = c => (c<0?'−':'')+'$'+(BigInt(Math.abs(c))/100n).toLocaleString('en-US')+'.'+String(Math.abs(c)%100).padStart(2,'0');
+const rate = p => p && p.answered > 0 ? p.correct / p.answered : null;
+
+function stabilityView(r, esc) {
+  if (!r || r.status === 'insufficient') return `<section class="rp217 rp217-empty" role="status">Two distinct routing times are needed to compare periods.</section>`;
+  const std = r.status === 'ok' && r.standardized ? r.standardized : null;
+  const val = k => std && std[k] != null ? std[k] : rate(r[k]);
+  const row = k => { const p = r[k] || {}, v = val(k), raw = rate(p);
+    return `<button type="button" class="rp217-row" data-own="rpPeriod:${k}">
+      <span class="rp217-lbl">${k === 'early' ? 'Early' : 'Late'}<small>${esc(day(p.from))} – ${esc(day(p.to))}</small></span>
+      <span class="rp217-track">${v == null ? '' : `<i class="rp217-fill" style="--v:${clamp(v)}"></i>`}${std && raw != null ? `<b class="rp217-tick" style="--v:${clamp(raw)}" title="Raw ${esc(pct(raw))}"></b>` : ''}</span>
+      <span class="rp217-num">${esc(pct(v))}<small>${p.correct}/${p.answered} correct · ${p.n-p.answered} deferred</small></span></button>`; };
+  const e = val('early'), l = val('late'), d = std && e != null && l != null ? l - e : null;
+  const tone = d == null ? 'rp217-muted' : d > 0.005 ? 'rp217-good' : d < -0.005 ? 'rp217-bad' : 'rp217-muted';
+  const note = std ? `Bars compare accuracy for the same mix of queues answered in both periods (${r.commonWeights.length} shared). The marker shows observed accuracy.`
+    : 'No queues answered in both periods. Only observed accuracy is shown.';
+  return `<section class="rp217"><header><h3>Did accuracy hold up?</h3>
+    <span class="rp217-delta ${tone}">${d == null ? 'No comparison' : (d > 0 ? '+' : '') + esc((d * 100).toFixed(1)) + ' pts'}</span></header>
+    ${row('early')}${row('late')}<p class="rp217-note">${note} Select a period to inspect its tickets. Small samples can swing sharply.</p></section>`;
+}
+
+function sensitivityView(t, esc) {
+  if (!Array.isArray(t) || !t.length) return `<section class="rp217 rp217-empty" role="status">No sensitivity scenarios.</section>`;
+  const max = Math.max(1, ...t.map(x => Math.abs(x.firstYearReturnCents)));
+  const rows = t.map(x => { const c = x.firstYearReturnCents, neg = c < 0;
+    return `<tr><th scope="row">${esc((x.adoptionBps / 100).toFixed(1))}%</th>
+      <td><span class="rp217-track"><i class="rp217-fill ${neg ? 'rp217-bad' : 'rp217-good'}" style="--v:${Math.abs(c) / max}"></i></span></td>
+      <td class="rp217-num ${neg ? 'rp217-bad' : ''}">${esc(money(c))}</td>
+      <td class="rp217-num">${x.paybackMonths == null ? '<span class="rp217-muted">No payback</span>' : esc(String(x.paybackMonths)) + ' mo'}</td></tr>`; }).join('');
+  return `<section class="rp217"><header><h3>What if fewer teams adopt it?</h3></header><p class="rp217-note">Illustrative shares of eligible tickets using the model. Setup and running costs stay fixed. Unanswered tickets stay manual.</p><div style="overflow:auto"><table class="rp217-table">
+    <thead><tr><th scope="col">Adoption</th><th scope="col"><span class="rp217-sr">Return bar</span></th><th scope="col">Year 1 net</th><th scope="col">Payback</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></section>`;
+}
+
+return {stabilityView,sensitivityView};
+})();
 function localQueueFilters(group,lens){
  const counts={all:group.rows.length,rule:0,model:0,different:0};
  for(const row of group.rows){
@@ -39406,16 +39747,17 @@ function replayRows(run,filter,page){
  run.filter=filter;
  const box=one('rpCases');
  const group=run.groups[run.queue],lens=run.lens||'all';
- const rows=(group?.rows??run.result.cases).filter(c=>lens==='all'||(lens==='different'?c.differs:c.winner===lens));
+ const windowData=run.period?run.stability[run.period]:null;
+ const rows=(group?.rows??run.result.cases).filter(c=>!windowData||(c.when>=windowData.from&&c.when<=windowData.to)).filter(c=>lens==='all'||(lens==='different'?c.differs:c.winner===lens));
  const labels={different:'Different final routes',model:'Only the classifier approach matched',rule:'Only the rule approach matched'};
- const banner=group?localQueueFilters(group,lens):labels[lens]?'<p>'+labels[lens]+' · '+button('rpLens:all','Show all tests','link')+'</p>':'';
- for(const b of one('rpResult').querySelectorAll('.rc159-btn'))b.setAttribute('aria-pressed',String(!group&&b.dataset.own==='rpLens:'+lens));
+ const banner=windowData?'<p>Showing '+(run.period==='early'?'earlier':'later')+' test tickets · '+button('rpPeriod:all','Show all periods','link')+'</p>':group?localQueueFilters(group,lens):labels[lens]?'<p>'+labels[lens]+' · '+button('rpLens:all','Show all tests','link')+'</p>':'';
+ for(const b of one('rpResult').querySelectorAll('.rc159-btn'))b.setAttribute('aria-pressed',String(!group&&!windowData&&b.dataset.own==='rpLens:'+lens));
  box.innerHTML=(group?'<p>Showing tickets verified for <strong>'+h(group.name)+'</strong> · '+button('rpQueue:all','Show all queues','link')+'</p>':'')+banner+replayCases(rows,filter,page,h,run.result);
  box.focus({preventScroll:true});
 }
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Local|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Period|Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|Queue|GroupPage|Local|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -39429,8 +39771,8 @@ function replayClick(action){
   if(parsed.error)return stop(parsed.error);
   const r=replayExperiment(parsed.rows);
   if(r.error)return stop(r.error);
-  const run=out.run={owner:s,pair,result:r,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
-  out.innerHTML='<div id="rpMetrics"></div>'+routingComparison(r.comparison,h)+destinationReviewView(r,h)+
+  const run=out.run={owner:s,pair,result:r,stability:replayPeriods(r.cases),period:null,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
+  out.innerHTML='<div id="rpMetrics"></div>'+replayAnalysisViews.stabilityView(run.stability,h)+routingComparison(r.comparison,h)+destinationReviewView(r,h)+
     '<details class="rp-method"><summary>How we tested · '+r.omitted.length+' excluded of '+parsed.rows.length+'</summary>'+
     '<p>Split by routing time at '+h(new Date(r.cutoff).toISOString())+' (about 60% earlier). Only labels verified before the split train the local Naive Bayes classifier. It uses subject words, with a minimum of two known matches, two earlier examples in the winning queue and a 3:1 score ratio over the next queue.</p>'+
     '<p>The rule uses words of three or more characters seen in at least three training cases, always with the same verified route. No matches or conflicting routes mean manual review. Both approaches are frozen before checking the later outcomes.</p>'+
@@ -39441,6 +39783,13 @@ function replayClick(action){
   replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
  }
  const run=replayCurrent();if(!run)return;
+ if(op==='rpPeriod'){
+  if(!['early','late','all'].includes(value)||run.stability.status==='insufficient')return;
+  run.period=value==='all'?null:value;run.queue=-1;run.lens='all';
+  one('rpByQueue').innerHTML=replayQueues(run.groups,-1,h,run.groupPage);
+  replayRows(run,'all',0);one('rpCases').scrollIntoView({block:'start'});return;
+ }
+ if(['rpRisk','rpErrors','rpReviews','rpSummary','rpLens','rpQueue'].includes(op))run.period=null;
  if(op==='rpDestination'){
   const box=one('rpReviewChoices'),index=Number(value);
   if(!box||!Number.isSafeInteger(index))return;
@@ -39511,9 +39860,10 @@ if(typeof document!=='undefined')document.addEventListener('submit',event=>{
  if(event.target.id!=='rpBudget')return;
  event.preventDefault();
  const run=replayCurrent();if(!run||event.target!==one('rpBudget')||!event.target.reportValidity())return;
- const x=replayValue(run.result,Object.fromEntries(new FormData(event.target)));
+ const inputs=Object.fromEntries(new FormData(event.target));
+ const x=replayValue(run.result,inputs);
  const out=one('rpEstimate');
- out.innerHTML=x?routingDecisionMatrix(x,h)+replayEstimate(x,h)+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
+ out.innerHTML=x?routingDecisionMatrix(x,h)+replayEstimate(x,h)+(x.qualityWorse?'':replayAnalysisViews.sensitivityView(routingScenarios(run.result,inputs),h))+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
  replayEvaluation(run,x);
 });
 if(typeof document!=='undefined')document.addEventListener('input',event=>{
@@ -51263,7 +51613,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workspace-growth-216';
+  const expectedRelease = 'replay-adoption-217';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
