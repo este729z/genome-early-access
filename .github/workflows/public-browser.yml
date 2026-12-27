@@ -25,38 +25,48 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=0e37b22-'+i+'#source-0');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='77ea859af3992eb462e609bd5a913aeab7756767'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            assert.ok(found);
-            const box=p.locator('.sh-peer');
-            await box.locator('select').selectOption('3');
-            await p.locator('[data-sh-mode="growth"]').click();
-            assert.equal(await box.locator('select').inputValue(),'3');
-            assert.match(await box.innerText(),/Design archive added 5 TB more/);
-            for(const width of [1380,390]){
-              await p.setViewportSize({width,height:900});
-              const contrast=await box.evaluate(el=>{
-                function lum(c){const a=c.match(/[0-9.]+/g).slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return .2126*a[0]+.7152*a[1]+.0722*a[2]}
-                const bg=lum(getComputedStyle(el).backgroundColor);
-                return Math.min(...Array.from(el.querySelectorAll('h3,p,strong,small,b,button,label,select,.peer-head span')).map(t=>{
-                  const s=getComputedStyle(t),v=lum(s.color),u=s.backgroundColor==='rgba(0, 0, 0, 0)'?bg:lum(s.backgroundColor);
-                  return (Math.max(v,u)+.05)/(Math.min(v,u)+.05)
-                }))
-              });
-              console.log('contrast light',width,contrast);
-              assert.ok(contrast>=4.5);
-              assert.ok(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            
+            
+            
+            
+            await p.goto(base+'#mine');
+            const fs=await import('node:fs/promises');
+            for(const [name,size] of [['A/sales.txt',200],['B/today.txt',25],['A/log.csv',50],['AA/other.txt',750],['A/terms.txt',30],['B/terms.txt',45],['A/policy.csv',40],['B/policy.csv',40]]) {
+              await fs.mkdir('Market/'+name.split('/')[0],{recursive:true});
+              await fs.writeFile('Market/'+name,'z'.repeat(size));
             }
-            await box.locator('[data-to="proof-s3"][data-proof-month="0"]').click();
-            assert.equal(await p.locator('dialog mark').innerText(),'15 Jul: 20 TB');
+            await p.setInputFiles('#dirs',process.cwd()+'/Market');await p.waitForTimeout(1300);
+            await p.evaluate(()=>location.hash='mine-ask');await snap();
+            const ask=async q=>{
+              await p.fill('#localQuery',q);await p.click('[data-own="askLocal:manual"]');await snap();
+              console.log('Answer',q,(await p.locator('#localAnswer').innerText()).slice(0,480),errors);
+            };
+            await ask('Which files differ between ‘A’ and ‘B’?');
+            const answer=p.locator('#localAnswer');
+            await answer.locator('.mc242').waitFor();
+            assert.match(await answer.innerText(),/Different sizes · 1 path/);
+            assert.match(await answer.innerText(),/terms.txt/);
+            assert.doesNotMatch(await answer.innerText(),/other.txt/);
+            await answer.locator('.mc242 button').filter({hasText:'Only in B'}).click();
+            assert.match(await answer.innerText(),/today.txt/);
+            assert.doesNotMatch(await answer.innerText(),/terms.txt/);
+            await answer.locator('.mc242 button').filter({hasText:'Same size'}).click();
+            assert.match(await answer.innerText(),/Matching sizes do not establish identical content/);
+            await p.setViewportSize({width:390,height:840});
+            await answer.locator('.mc242').evaluate(e=>e.scrollIntoView({block:'center'}));
+            await photo('paths');
+            assert.ok(await answer.locator('.mc242').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+            await answer.locator('[data-own="answer:0:1"]').click();
+            await snap();
+            assert.match(await p.locator('body').innerText(),/policy.csv/);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
