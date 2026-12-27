@@ -4,6 +4,8 @@
 
 [Explore solutions](https://este729z.github.io/genome-early-access/#solutions) · [Open my workspace](https://este729z.github.io/genome-early-access/#mine) · [Get the desktop app](#desktop-preview-guide)
 
+**On a phone** use the menu beside the DNA mark to change sections. Tap **…** to switch workspaces, connect data, open Solutions or change the theme. Search stays in the top bar when available.
+
 **First visit?** Open **Solutions** and choose **Examples**. Pick a business question, read the answer and open a supporting record to check it. The examples use fictional data from Northstar Systems. You can try them without an account or any files.
 
 **Ready to try your data?** In **Solutions**, switch to **My files** and choose a task. Start Ask, Atlas or Analytics with **Choose files** or **Choose folder** where supported. When the files load, that task opens. For AI Studio, Investigations and Reports, use all loaded files or **Select in Explorer** to choose a smaller set. An existing selection stays in place. Reloading the tab clears your files.
@@ -567,6 +569,8 @@ Never enter infrastructure credentials on the public demo page. Provider configu
 Northstar Systems is a fictional company. Sentinel is a fictional engineering project in the demo workspace. All sources and figures are simulated. Browser answers use prepared records and local calculations. No account, model download or connection to your files is needed.
 
 In the [sample dashboard](https://este729z.github.io/genome-early-access/#home), select a department and growth period. Rank sources by utilization, growth, least free space or shortest estimated time to limit. Change the target in **Plan extra capacity** to update the dashboard meters. When a source crosses that percentage of its current quota, expand the summary below the totals to inspect the readings and open the source. These comparisons use current quotas. They do not establish past policy violations. Select a row to inspect the source.
+
+**Read the donut chart.** Hover over a segment or use Tab to focus its legend entry. **Preview** shows that group’s amount and share of the total. Move away or tab out to see the total again. In the sample, select a department to filter both charts.
 
 **Change the dashboard.** In the sample, compare storage over time as stacked areas, individual lines, a snapshot heatmap or **Growth %**. Growth compares each department or source with its own July or August reading. Select a row to open the contributing records for that period. A zero starting value has no percentage. Select a heatmap cell or a point on a line to see usage on that date, the monthly change and the source records behind it. The first snapshot compares forward to the next month. Select a legend label to filter by department or open a source. Hover over a series or focus its label to highlight the matching group in both sample charts. In either workspace, switch composition between donut, pie, bars and heatmap. Use **Expand** for a wider panel and **Restore** to return. The buttons below a chart select the same groups as its segments. Search coverage and largest files have independent view controls. Largest-file shares use only the displayed leaders. Personal charts use the current selection and do not invent historical data.
 

@@ -23,7 +23,7 @@ Start with a question your team needs to answer. [Solutions](https://este729z.gi
 
 [Compare two demo sources](https://este729z.github.io/genome-early-access/#compare) to see which has less space left, how much faster it grew and who owns it.
 
-[Open the interactive dashboard](https://este729z.github.io/genome-early-access/#home) to compare departments, change the chart type or rank sources by growth, free space and time to limit. Choose **Growth %** to compare changes across large and small departments. Expand **Plan extra capacity** to change the usage target. The dashboard shows which sources crossed it between snapshots. The figures come from a fictional company.
+[Open the interactive dashboard](https://este729z.github.io/genome-early-access/#home) to compare departments, change the chart type or rank sources by growth, free space and time to limit. Hover over a donut segment or focus its legend entry to preview that group’s share. Choose **Growth %** to compare changes across large and small departments. Expand **Plan extra capacity** to change the usage target. The dashboard shows which sources crossed it between snapshots. The figures come from a fictional company.
 
 | [What depends on the order file?](https://este729z.github.io/genome-early-access/#atlas-3-impact) | [Check the evidence for duplicate files](https://este729z.github.io/genome-early-access/#case-1) |
 | --- | --- |
@@ -31,6 +31,8 @@ Start with a question your team needs to answer. [Solutions](https://este729z.gi
 | Dispatch needs the 02:00 order export at 03:00 UTC. Check the two records in Data Atlas to see why a missed export could delay warehouse pick lists. | Open the audit and retention policy to see why only some copies qualify for review. |
 
 ## Try your own files in a minute
+
+On phones, open **…** to switch workspaces, change the theme or connect data.
 
 1. [Open your workspace](https://este729z.github.io/genome-early-access/#mine). Choose a folder or a few related files you have permission to read. Use **Menu** on a phone.
 2. In **Ask GENOME**, try `Which documents mention both “budget” and “approval”?` with two terms from your documents. Follow up with `Which of those also mention “renewal”?`
