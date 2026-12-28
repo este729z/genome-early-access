@@ -38,7 +38,7 @@ jobs:
               Blob.prototype.arrayBuffer=async function(){begin();try{await new Promise(r=>timer(r,55));return await original.call(this)}finally{st.active--}};
               FileReader.prototype.readAsArrayBuffer=function(blob){
                 begin();active.add(this);
-                this.addEventListener('loadend',()=>{if(active.delete(this))st.active--},{once:true});
+                for(const kind of ['load','error'])this.addEventListener(kind,()=>{if(active.delete(this))st.active--},{once:true});
                 if(window.stall&&blob.name==='remote.txt')return;
                 timer(()=>{if(active.has(this))native.call(this,blob)},55);
               };

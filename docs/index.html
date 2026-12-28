@@ -49975,7 +49975,21 @@ function selectionReads(job,check){
  const abort=()=>controller.abort();
  job.abortBytes=abort;
  const timedOut=file=>timed.has(file);
+ // Share four read slots across previews, signature sampling and byte comparisons.
+ let running=0;
+ const waiting=[];
  async function bytesOf(blob,file=blob){
+  if(running>=4)await new Promise(resolve=>waiting.push(resolve));
+  else running++;
+  try{
+   if(job.flow?.paused())await job.flow.ready();
+   check(job);
+   return await runRead(blob,file);
+  }finally{
+   if(waiting.length)waiting.shift()();else running--;
+  }
+ }
+ async function runRead(blob,file){
   check(job);
   if(timedOut(file))throw Error('Read timed out');
   try{
