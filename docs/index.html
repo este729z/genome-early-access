@@ -9043,6 +9043,23 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 #cxPage .nbDesk .nbLinks{display:flex}
 #cxPage .nbDesk button.nbAct{color:#0d4f4b}
 #cxPage .nbDesk .nbMain{overflow-wrap:anywhere;min-width:0}
+
+
+.nbx{--bg:#f4fbfa;--fg:#12312e;--mu:#4a6764;--bd:#b9dcd7;--ac:#0f766e;--ah:#115e59;--on:#fff;display:grid;gap:.4rem;padding:.6rem .75rem;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,sans-serif}
+:root[data-theme=dark] .nbx{--bg:#0f1f1d;--fg:#d9f2ee;--mu:#9bbcb7;--bd:#24443f;--ac:#2dd4bf;--ah:#5eead4;--on:#052e2a}
+.nbx-bar{display:flex;flex-wrap:wrap;gap:.4rem}
+.nbx-btn{padding:.35rem .75rem;border:1px solid var(--ac);border-radius:6px;background:var(--ac);color:var(--on);font:inherit;font-weight:600;cursor:pointer}
+.nbx-btn:hover:not(:disabled){background:var(--ah);border-color:var(--ah)}
+.nbx-btn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.nbx-btn:disabled{opacity:.5;cursor:not-allowed}
+.nbx-alt{background:transparent;color:var(--ac)}
+.nbx-alt:hover:not(:disabled){color:var(--on)}
+.nbx-note{margin:0;color:var(--mu);font-size:12px}
+.nbx-status:empty,.nbx-review:empty{display:none}
+.nbx-status{font-weight:600;color:var(--ac)}
+.nbx-review{padding:.4rem;border-top:1px dashed var(--bd)}
+@media (max-width:520px){.nbx-bar{flex-direction:column}.nbx-btn{width:100%}}
+.nbx-review ul{max-height:14rem;overflow:auto;overflow-wrap:anywhere}.nbx-review:empty{display:none}
 .asScope{border:1px solid #d4e7e4;border-radius:10px;background:#f6fbfa;color:#153c42;font:14px/1.45 system-ui,sans-serif;margin:8px 0}
 .asScope summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style-position:inside}
 .asScope summary:focus-visible,.asScope button:focus-visible,.asScope input:focus-visible{outline:2px solid #5b6b8c;outline-offset:2px}
@@ -52511,12 +52528,14 @@ function notebookView(pins,entries,h){
  var P=Array.isArray(pins)?pins:[],E=Array.isArray(entries)?entries:[];function sid(v){var n=typeof v==='number'?v:(typeof v==='string'&&/^\d+$/.test(v)?Number(v):NaN);return Number.isSafeInteger(n)&&n>=0?String(n):null}
  function c(n,s,p){return n+' '+(n===1?s:p)}
  function row(id,act,title,meta,status,btn){return '<li class="nbRow"><div class="nbMain"><span class="nbTitle">'+h(title)+'</span>'+(meta?'<span class="nbMeta">'+h(meta)+'</span>':'')+'</div>'+status+'<button type="button" class="nbAct" data-own="'+act+':'+id+'" aria-label="'+h(btn+': '+title)+'">'+h(btn)+'</button></li>'}var pr=[],sr=[],or=[],miss=0;P.forEach(function(p){var id=sid(p&&p.id);if(id===null)return;var q=String(p.question||'Untitled question'),m=Math.max(0,Math.floor(Number(p.missing)||0));if(m)miss++;pr.push(row(id,'nbPin',q,p.scopeLabel?String(p.scopeLabel):'',m?'<span class="nbWarn">'+c(m,'source','sources')+' missing</span>':'<span class="nbOk">Pinned</span>','Review'))});
- E.forEach(function(e){var id=sid(e&&e.id);if(id===null)return;(e.selected?sr:or).push(row(id,'nbEvidence',String(e.name||'Untitled passage'),[e.place, String(e.excerpt||'').slice(0,180)].filter(Boolean).join(' · '),e.selected?'<span class="nbSel">Selected</span>':'','Inspect'))});var ps=sr.length+or.length,t=pr.length+ps;function g(k,ti,a){return a.length?'<section class="nbGroup" aria-labelledby="nbG'+k+'"><h3 id="nbG'+k+'">'+ti+' <span class="nbN">'+a.length+'</span></h3><ul class="nbList">'+a.join('')+'</ul></section>':''}return '<div class="nbDesk"><header class="nbHead"><div><h2>Notebook</h2><p class="nbLife">Kept in this tab only. Reloading or closing the page clears it. Passages follow the current search scope.</p></div><nav class="nbLinks" aria-label="Notebook sources"><a href="#mine-ask">Ask</a><a href="#mine-explore">Explore</a></nav></header><ul class="nbStats"><li><b>'+pr.length+'</b> '+(pr.length===1?'question':'questions')+'</li><li><b>'+ps+'</b> '+(ps===1?'passage':'passages')+'</li>'+(miss?'<li class="nbStatWarn"><b>'+miss+'</b> need scope check</li>':'')+'</ul><div class="nbTools"><label for="nbSearch">Search notebook</label><input id="nbSearch" type="search" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Filter by question, scope or passage"'+(t?'':' disabled')+'><span id="nbCount" role="status" aria-live="polite">'+c(t,'item','items')+'</span></div>'+(t?g(1,'Saved questions',pr)+g(2,'Selected passages',sr)+g(3,'Pinned passages',or)+'<p class="nbNone" hidden>No items match your search.</p>':'<div class="nbEmpty"><p>Nothing here yet.</p><p>Pin a question in <a href="#mine-ask">Ask</a> or pin a highlighted passage from a search answer.</p></div>')+'</div>'}
+ E.forEach(function(e){var id=sid(e&&e.id);if(id===null)return;(e.selected?sr:or).push(row(id,'nbEvidence',String(e.name||'Untitled passage'),[e.place, String(e.excerpt||'').slice(0,180)].filter(Boolean).join(' · '),e.selected?'<span class="nbSel">Selected</span>':'','Inspect'))});var ps=sr.length+or.length,t=pr.length+ps;function g(k,ti,a){return a.length?'<section class="nbGroup" aria-labelledby="nbG'+k+'"><h3 id="nbG'+k+'">'+ti+' <span class="nbN">'+a.length+'</span></h3><ul class="nbList">'+a.join('')+'</ul></section>':''}return '<div class="nbDesk"><header class="nbHead"><div><h2>Notebook</h2><p class="nbLife">Save before closing or reloading this tab. Passages follow the current search scope.</p></div><nav class="nbLinks" aria-label="Notebook sources"><a href="#mine-ask">Ask</a><a href="#mine-explore">Explore</a></nav></header><ul class="nbStats"><li><b>'+pr.length+'</b> '+(pr.length===1?'question':'questions')+'</li><li><b>'+ps+'</b> '+(ps===1?'passage':'passages')+'</li>'+(miss?'<li class="nbStatWarn"><b>'+miss+'</b> need scope check</li>':'')+'</ul><div class="nbTools"><label for="nbSearch">Search notebook</label><input id="nbSearch" type="search" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Filter by question, scope or passage"'+(t?'':' disabled')+'><span id="nbCount" role="status" aria-live="polite">'+c(t,'item','items')+'</span></div>'+(t?g(1,'Saved questions',pr)+g(2,'Selected passages',sr)+g(3,'Pinned passages',or)+'<p class="nbNone" hidden>No items match your search.</p>':'<div class="nbEmpty"><p>Nothing here yet.</p><p>Pin a question in <a href="#mine-ask">Ask</a> or pin a highlighted passage from a search answer.</p></div>')+'</div>'}
 function showNotebook(){
  const page=one('cxPage');
  if(!page||session)return false;
  const pins=pinList(),entries=passageShelf.entries(items,previousScope?.ids);
  page.innerHTML=notebookView(pins,entries,h);
+ page.querySelector('.nbHead').insertAdjacentHTML('afterend',notebookTransferView(pins.length+entries.length,h));
+ mountNotebookTransfer(page,pins,entries);
  one('cxHome').hidden=true;page.hidden=false;
  const input=one('nbSearch'),status=one('nbCount');
  if(input&&status)input.oninput=()=>{
@@ -52551,6 +52570,123 @@ function inspectNotebook(action){
 }
 
 if(typeof module!=="undefined"&&module.exports)module.exports={notebookView};
+
+function notebookTransferView(count,esc){const n=Math.max(0,Number(count)||0);return '<section class="nbx" aria-label="Save and resume notebook"><div class="nbx-bar"><button type="button" class="nbx-btn" data-nb-save'+(n?'':' disabled')+'>Save '+esc(String(n))+' pin'+(n===1?'':'s')+'</button><button type="button" class="nbx-btn nbx-alt" data-nb-load>Resume from file</button><input type="file" data-nb-input accept=".json,application/json" hidden></div><p class="nbx-note">Saves a local JSON file with your questions, file names and paths, and fingerprints. Document contents are not included. The file can still reveal sensitive details, so keep it private. Reselect originals before importing. Questions resume with their saved files. Answers and filters are excluded.</p><div role="status" aria-live="polite" data-nb-status class="nbx-status"></div><div data-nb-review class="nbx-review"></div></section>'}
+function mountNotebookTransfer(page,pins,entries){
+ const get=k=>page.querySelector('[data-nb-'+k+']'),save=get('save'),load=get('load'),input=get('input'),status=get('status'),review=get('review');
+ const binding=workspaceBinding(items),scope=previousScope?.ids,selected=scope?new Set(scope):null;
+ const current=()=>active()&&!session&&!page.hidden&&page.contains(status)&&location.hash==='#mine-saved'&&sameWorkspaceFiles(binding,items)&&
+  (selected?previousScope?.ids?.size===selected.size&&[...selected].every(id=>previousScope.ids.has(id)):!previousScope?.ids);
+ const requireOK=(v,msg='Invalid notebook. Choose a GENOME notebook JSON file.')=>{if(!v)throw Error(msg)};
+ const guard=()=>requireOK(current(),'Workspace changed. Reopen Notebook and try again.');
+ const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+ const digestText=t=>hash(new TextEncoder().encode(t));
+ const path=f=>f.path||f.file.name;
+ const limit=2*1024*1024;
+ async function checkFiles(files){
+  requireOK(files.length&&files.length<=1500&&files.every(f=>f.file instanceof File&&f.file.size<=32*1024*1024)&&files.reduce((n,f)=>n+f.file.size,0)<=256*1024*1024,'Choose original files up to 32 MiB each and 256 MiB total.');
+  const out=[];
+  for(const f of files){
+   guard();status.textContent='Checking originals · '+(out.length+1)+' of '+files.length;
+   out.push({path:path(f),size:f.file.size,hash:await hash(await f.file.arrayBuffer())});
+  }
+  guard();return out;
+ }
+ async function run(fn){
+  guard();review.replaceChildren();save.disabled=load.disabled=input.disabled=true;
+  try{requireOK(!!globalThis.crypto?.subtle,'Use a secure browser connection for file verification.');await fn()}
+  finally{load.disabled=input.disabled=false;save.disabled=!pins.length&&!entries.length}
+ }
+ const report=e=>{status.textContent=e.message||'Could not read those files. Try again.'};
+ save.onclick=()=>run(async()=>{
+  const originals=[],indexes=new Map(),refs=ids=>Array.from(ids,id=>{
+   const f=items.find(x=>x.id===id);
+   requireOK(f&&(!selected||selected.has(id)),'Some pins need files outside this search. Return to the original scope before saving.');
+   if(!indexes.has(id)){indexes.set(id,originals.length);originals.push(f)}
+   return indexes.get(id);
+  });
+  requireOK(pins.every(p=>p.question?.length<=8192)&&entries.every(p=>(p.question||"").length<=8192),"Questions must be at most 8,192 characters.");
+  const questions=pins.map(p=>{
+   requireOK(!p.missing&&!p.routeIds&&!p.prior?.atlas&&!p.prior?.sheetPair&&!p.focused&&!p.prior?.route&&!p.prior?.comparison&&!p.prior?.key,'A route, comparison or missing source cannot be restored safely. Unpin that question before saving.');
+   return {question:p.question,files:refs(p.ids.length?p.ids:items.map(f=>f.id)),focus:p.focus==null?null:refs([p.focus])[0]};
+  });
+  const passages=[];
+  for(const entry of entries){
+   const p=passageShelf.read(entry.id,items,selected);
+   requireOK(p&&p.ids.size===entry.scopeCount,'A passage needs its original scope. Restore it before saving.');
+   passages.push({question:entry.question||'',files:refs(p.ids),file:refs([p.file.id])[0],start:p.hit.start,end:p.hit.end,hash:await digestText(p.hit.raw)});
+  }
+  requireOK(originals.every(o=>items.filter(f=>(!selected||selected.has(f.id))&&path(f)===path(o)&&o.file.size===f.file.size).length===1),'Duplicate source names and sizes. Select the containing folders so GENOME can distinguish paths.');
+  const files=await checkFiles(originals);
+  const data=new Blob([JSON.stringify({format:'GENOME-notebook-v1',files,questions,passages})],{type:'application/json'});
+  requireOK(data.size<=limit,'This notebook exceeds 2 MiB. Save fewer pins.');
+  const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download='GENOME-notebook.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  status.textContent='Download requested. Keep the notebook and original files together. Answers and filters are recalculated.';
+ }).catch(report);
+ load.onclick=()=>input.click();
+ input.onchange=()=>{
+  const file=input.files[0];input.value='';if(!file)return;
+  run(async()=>{
+   requireOK(file.size>0&&file.size<=limit,'Choose a notebook JSON up to 2 MiB.');
+   let data;try{data=JSON.parse(await file.text())}catch{requireOK(false)}
+   guard();requireOK(data?.format==='GENOME-notebook-v1');
+   const {questions:q,passages:p,files}=data;
+   requireOK([q,p].every(a=>Array.isArray(a)&&a.length<=32)&&q.length+p.length>0&&Array.isArray(files)&&files.length&&files.length<=1500);
+   const matched=files.map(rec=>{
+    const choices=items.filter(f=>(!selected||selected.has(f.id))&&path(f)===rec?.path&&f.file.size===rec?.size);
+    requireOK(choices.length===1,'Missing, changed or ambiguous original. Select each original once with the same path and scope.');
+    return choices[0];
+   });
+   requireOK(new Set(matched).size===files.length);
+   const refs=new Set(),seen=new Set();
+   const index=i=>Number.isSafeInteger(i)&&i>=0&&i<files.length;
+   for(const row of [...q,...p]){
+    requireOK(typeof row?.question==='string'&&row.question.length<=8192&&Array.isArray(row.files)&&row.files.length&&row.files.length<=files.length&&row.files.every(index)&&new Set(row.files).size===row.files.length);
+    row.files.forEach(i=>refs.add(i));
+   }
+   requireOK(refs.size===files.length);
+   for(const row of q)requireOK(row.question.trim()&&(row.focus===null||row.files.includes(row.focus)));
+   const verified=await checkFiles(matched);
+   requireOK(verified.every((f,i)=>files[i].hash===f.hash),'File contents changed. No pins restored. Select the exact original versions.');
+   const snippets=[];
+   for(const row of p){
+    const {file:i,start,end}=row,f=matched[i];
+    requireOK(row.files.includes(i)&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>start&&end-start<=600&&typeof f.text==='string'&&end<=f.text.length);
+    const raw=f.text.slice(start,end),span=f.spans?.findIndex(s=>s.start<=start&&s.end>=end);
+    const hit={start,end,raw,id:f.id},record={passage:{start,end,span,hits:[hit]}};
+    const ids=new Set(row.files.map(j=>matched[j].id));
+    requireOK(await digestText(raw)===row.hash&&createPassageShelf().pin(record,items,ids,row.question),'The passage is unavailable in this preview. Nothing was restored.');
+    snippets.push({record,ids,question:row.question});
+   }
+   guard();
+   const pending=[];
+   for(const row of q){
+    const ids=row.files.map(i=>matched[i].id),focus=row.focus===null?null:matched[row.focus].id;
+    const key=JSON.stringify(['resumed',row.question,ids,focus]);
+    if(seen.has(key)||pinList().some(s=>s.question===row.question&&(s.focus??null)===focus&&JSON.stringify(s.ids.length?s.ids:items.map(f=>f.id))===JSON.stringify(ids)))continue;
+    seen.add(key);pending.push({key,question:row.question,ids,focus,prior:{selected:true,question:'Resumed notebook'}});
+   }
+   requireOK(pinnedQuestions.size+pending.length<=32&&passageShelf.entries(items,null).length+p.length<=32,'Remove some existing pins first. Each notebook holds 32 questions and 32 passages.');
+   status.textContent=files.length+' originals verified. Review before restoring. Questions run only when requested. Saved answers and filters are excluded.';
+   const list=document.createElement('ul');
+   for(const row of [...q,...p]){
+    const li=document.createElement('li');li.textContent=(q.includes(row)?'Question · '+row.question:'Passage · '+path(matched[row.file]))+' · '+row.files.length+(row.files.length===1?' file':' files');
+    const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Review sources';details.append(summary);
+    details.ontoggle=()=>{if(details.open&&details.childElementCount===1){const names=document.createElement('p');names.textContent=row.files.map(i=>path(matched[i])).join(' · ');details.append(names)}};
+    li.append(details);list.append(li);
+   }
+   const ok=document.createElement('button');ok.type='button';ok.className='nbx-btn';ok.textContent='Restore verified pins';
+   ok.onclick=()=>{
+    if(!current()||!review.contains(ok)){status.textContent='Reopen Notebook to refresh.';return}
+    for(const row of pending){const id=++pinSerial;pinnedQuestions.set(id,{...row,id})}
+    for(const s of snippets)passageShelf.pin(s.record,items,s.ids,s.question);
+    one('pinnedQuestions').innerHTML=savedQuestions(pinList());renderEvidenceShelf();showNotebook();
+    get('status').textContent='Restored. Review a question to run it on its original files.';
+   };
+   review.append(list,ok);
+  }).catch(report);
+ };
+}
 
 const ASCOV={full:'Full text',partial:'Partial text',name:'Name only',unreadable:'Unreadable'};
 function askScopeNorm(s){return String(s==null?'':s).normalize('NFKC').toLowerCase()}
@@ -58187,7 +58323,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'compare-theme-311';
+  const expectedRelease = 'notebook-resume-314';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

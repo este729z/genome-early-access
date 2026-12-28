@@ -171,7 +171,7 @@ For quicker browser access, use the install option in your browser menu or Safar
 
 **[Investigations](https://este729z.github.io/genome-early-access/#mine-investigations)** opens the checks available for your selection. Review the included files and text coverage in Ask before relying on an answer.
 
-**[Notebook](https://este729z.github.io/genome-early-access/#mine-saved)** groups pinned questions and passages in this tab. **[History](https://este729z.github.io/genome-early-access/#mine-history)** compares 2–12 dated inventories. Select a date and a change category to open supporting records. The separate modification timeline groups files by the month they last changed. **[Reports](https://este729z.github.io/genome-early-access/#mine-reports)** shows your Explorer selection’s file sizes and search coverage. These views work locally in this tab.
+**[Notebook](https://este729z.github.io/genome-early-access/#mine-saved)** groups pinned questions and passages. Save a local notebook and reselect the original files to resume after a reload. **[History](https://este729z.github.io/genome-early-access/#mine-history)** compares 2–12 dated inventories. Select a date and a change category to open supporting records. The separate modification timeline groups files by the month they last changed. **[Reports](https://este729z.github.io/genome-early-access/#mine-reports)** shows your Explorer selection’s file sizes and search coverage. These views work locally in this tab.
 
 ## Desktop availability
 
