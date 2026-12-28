@@ -45,6 +45,13 @@ To inspect individual routes, find **Observed routes**, select a route and a cas
 
 **Which approach is more accurate on the same tickets?** In AI Replay, open **Compare the same tickets and inspect evidence**. The chart compares AI, the keyword rule and the original staff decision only where both automated methods suggested a route. Select an outcome to review the tickets behind it. Tickets where only one method suggested a route, or neither did, are shown separately. The overall comparison still includes staff decisions when automation deferred.
 
+
+**Explore a demo source.** In Home, select a department, then choose a source in the storage chart or legend. Compare its growth, capacity and share alongside department totals. Use the source details to open its inventory or folders when available. Select the same source again to clear focus.
+
+**Test an AI idea.** In the demo AI adoption view, check **Test before a pilot**. Supported ideas describe the records needed and link to AI Replay in My workspace. For other ideas, compare observed pilot results instead.
+
+**Follow a relationship.** In personal Atlas, trace a path and center on another file. Back restores the route. In Explorer, moving up returns keyboard focus to the folder you just left.
+
 ## Choose a business question
 
 | Goal | Example to explore | Decision the records help you make |
