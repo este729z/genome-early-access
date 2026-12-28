@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'routing-investment-265';
+const RELEASE = 'workflow-paths-267';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
