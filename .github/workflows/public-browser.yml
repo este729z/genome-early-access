@@ -38,14 +38,19 @@ jobs:
             
             
             await p.goto(base+'#mine');
-            await p.setViewportSize({width:390,height:810});await p.evaluate(()=>window.genomeAppearance.set('dark'));
-            await p.evaluate(()=>location.hash='mine-saved');await snap();
-            assert.ok(await p.isVisible('.nbx-bar a[href="#mine"]'));assert.ok(await p.isVisible('[data-nb-load]'));
-            const unknown={format:'GENOME-notebook-v1',files:[{path:'outside.csv',size:5,hash:'0'}],questions:[{question:'missing',files:[0],focus:null}],passages:[]};
-            await p.setInputFiles('[data-nb-input]',{name:'external.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(unknown))});
-            await snap();console.log(await p.innerText('[data-nb-status]'));
-            assert.equal(await p.locator('.nbx-review button').count(),0);assert.match(await p.innerText('[data-nb-status]'),/Missing/);
-            console.log('CHARTFRAME '+(await p.locator('.nbDesk').screenshot({type:'jpeg',quality:55})).toString('base64'));
+            await p.evaluate(()=>location.hash='connections');await snap();
+            console.log(errors,(await p.innerText('main')).slice(0,350));
+            await p.locator('input[name=cxNeed][value=unsure]').check();await snap();
+            const picker=p.locator('#cxPathPicker'),search=picker.locator('input[type=search]');
+            console.log(errors,(await picker.innerText()).slice(0,340));
+            await search.fill('OneFS');await picker.locator('.cxpath-provider').first().click();await snap();
+            console.log((await picker.innerText()).slice(-520));
+            assert.ok(!(await picker.innerText()).includes('Live sign-in'));
+            await search.fill('Amazon S3');await picker.locator('.cxpath-provider').first().click();await snap();
+            const signed=picker.getByRole('button',{name:/View listing setup/});
+            console.log('CHARTFRAME '+(await picker.screenshot({type:'jpeg',quality:50})).toString('base64'));
+            await signed.click();await snap();
+            assert.ok(await p.isVisible('[data-own="cxS3"]'));assert.ok(!await p.isVisible('[data-own="cxAzure"]'));
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
