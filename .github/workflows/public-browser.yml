@@ -25,19 +25,18 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=21d111f-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='7f00052e2b8220ff277653d9e12b06bae6724817'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
+            assert.ok(found);
+
             const files=[["west.txt","Maren approved Cedar on 2025-03-15.\nJoel reviewed Lark on 2025-02-02."],["east.txt","Lila approved Cedar on 2025-03-16.\nVictor reviewed Lark on 2025-02-13.\nEscalate the routing variance."],["outside.txt","Keith reviewed Lark."],["small.txt","Z"]];
             await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
             await p.waitForTimeout(1300);await p.evaluate(()=>location.hash='mine-ask');await snap();
@@ -52,6 +51,9 @@ jobs:
             assert.match(await answer.innerText(),/Joel/);
             assert.match(await answer.innerText(),/Victor/);
             assert.doesNotMatch(await answer.innerText(),/Keith|outside.txt/);
+            await answer.locator('.ah-row').filter({hasText:'Joel'}).locator('button').first().click();
+            assert.match(await p.locator('dialog[open] mark').first().innerText(),/Joel reviewed Lark/);
+            await p.keyboard.press('Escape');
             await answer.locator('[data-own="askLocal:askCited"]').click();
             await ask('What is the smallest file?');
             assert.match(await answer.innerText(),/west.txt/);
