@@ -10940,6 +10940,22 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .ris236 button{font:inherit;color:inherit;background:transparent;border:1px solid var(--muted,GrayText);border-radius:4px;padding:.1rem .5rem;cursor:pointer}
 .ris236 button:focus-visible,.ris236 summary:focus-visible{outline:2px solid var(--ink,CanvasText);outline-offset:2px}
 
+
+.ds252{overflow-wrap:anywhere;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:1rem;font:15px/1.45 system-ui,sans-serif;max-width:52rem}
+.ds252 h3{margin:0 0 .75rem;font-size:1.05rem}
+.ds252 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem}
+.ds252 .r{border:1px solid var(--line);border-radius:8px;padding:.75rem}
+.ds252 .h{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-size:.9rem}
+.ds252 .h b{font-variant-numeric:tabular-nums}
+.ds252 .t{height:.75rem;margin-top:.5rem;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:99px;overflow:hidden}
+.ds252 .t i{display:block;height:100%;border-radius:inherit;background:var(--teal)}
+.ds252 .t .u{background:repeating-linear-gradient(45deg,var(--teal) 0 6px,color-mix(in srgb,var(--teal) 65%,#fff) 6px 12px)}
+.ds252 .ax{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+.ds252 .r p{margin:.5rem 0 0}
+.ds252 .k,.ds252 .w{margin:.75rem 0 0}
+.ds252 .w{border-left:3px solid var(--teal);padding-left:.6rem}
+.ds252 .n{margin:.75rem 0 0;font-size:.85rem;color:var(--muted)}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -39540,6 +39556,7 @@ function replayDecision(r,estimate){
  if(estimate.ruleCost&&!estimate.ruleCost.qualityWorse&&r.comparison.ruleWins>=r.comparison.modelWins&&
     r.comparison.rule.introduced<=r.introduced&&(estimate.risk?.ruleAtLeast??estimate.ruleCost.atLeastAsValuable))
   return result('Do not invest','The simpler rule matched or beat the model on overall accuracy and estimated first-year value with no more new errors. Test the rule under supervision first.');
+ if(estimate.risk?.sensitivity?.fragile)return result('Proceed with human supervision','A higher new-error rate within the test range would erase the first-year gain. Keep routing decisions with staff and test a fresh period before expanding.');
  if(r.introduced||r.covered!==r.n||r.review||r.interval[0]<.85)return result('Proceed with human supervision','Keep every decision with an agent. Investigate errors and abstentions before expanding beyond a supervised test.');
  return result('Proceed to pilot','The first-year estimate is positive, all tickets were covered and no new errors appeared. Validate on a new period with human review.');
 }
@@ -39746,6 +39763,22 @@ function stressValue(first, recurring, den, monthlyVolume, introduced, cost) {
   positive:ai.firstYearPositive,limit:ai.maxCostPerError!=null?formatReplayGap(ai.maxCostPerError,1n):r.introduced?'No positive first-year margin':'No new mistakes observed',
   ruleFirst:rule?formatReplayGap(rule.netFirstNum,den):null,ruleErrors:rule?r.comparison.rule.introduced:null,
   ruleAtLeast:!!rule&&adjusted<=0n};
+ // Vary errors among suggested routes only. Deferred tickets stay manual.
+ // Round the Wilson endpoint upwards to the displayed 0.01 percentage point.
+ const downside=(value,errors,suggestions)=>{
+  const upper=replayInterval(errors,suggestions)[1];
+  const basis=Math.min(10000,Math.ceil(upper*10000));
+  const scale=10000n;
+  const penalty=BigInt(inputs.volume)*12n*cost*BigInt(suggestions)*BigInt(basis)*6000n;
+  const net=value.scaledFirst*scale-penalty;
+  return {observedPct:100*errors/suggestions,upperPct:basis/100,
+   stress:formatReplayGap(net,den*scale),positive:net>0n};
+ };
+ const sensitivity=downside(model,r.introduced,r.covered);
+ const alternative=rule?downside(ruleModel,r.comparison.rule.introduced,r.comparison.rule.suggested):null;
+ model.risk.sensitivity={...sensitivity,first:model.risk.first,
+  fragile:model.risk.positive&&!sensitivity.positive,
+  ruleStress:alternative?.stress??null,ruleUpperPct:alternative?.upperPct??null};
  return model;
 }
 function replayValue(r,inputs){
@@ -41619,7 +41652,7 @@ function replayPairNote(pair){
  if(!pair)return '';
  if(!pair.changed)return '<p>No scored ticket changed from correct to wrong or vice versa.</p>';
  const value=pair.p<0.001?'&lt; 0.001':'= '+pair.p.toFixed(3);
- return '<p>On '+pair.changed+' tickets only one route was correct. The exact two-sided McNemar test compares corrections with introduced errors on these tickets (p '+value+'). It assumes independent tickets. A small p-value alone cannot establish business value or future accuracy.</p>';
+ return '<p>On '+pair.changed+' tickets only one route was correct. The exact two-sided McNemar test compares corrections with introduced errors on these tickets (p '+value+'). The summary uses a two-sided 5% cutoff and assumes independent tickets. A small p-value alone cannot establish business value or future accuracy.</p>';
 }
 function replaySummary(r,esc,practice=false){
 const N=x=>Number.isFinite(+x)?+x:0,e=x=>esc(String(x??'')),f=x=>N(x).toLocaleString();
@@ -41649,7 +41682,7 @@ return `<section class="rp rp-verdict" aria-label="AI replay summary">
 ${n?'<div class="rp-split" aria-hidden="true">'+segments+'</div>':''}</div>
 ${c?`<figure class="rp-chart"><figcaption>Correct routes on the same ${f(c)} ${c===1?'ticket':'tickets'}</figcaption>
 ${row('AI',k,ai,r.interval)}${row('Original',h,hu,r.humanInterval)}
-<p class="rp-cmp">${cmp} This comparison describes the test tickets only.</p><details><summary>What do the ranges mean?</summary><p>The dot marks observed accuracy. Each 95% Wilson interval estimates accuracy on tickets the AI answered. A wider range means more uncertainty. These ranges do not establish whether either approach is better.</p>${replayPairNote(r.paired)}</details></figure>`:n?'<p>AI deferred every test ticket. There is no accuracy comparison.</p>':'<p>No test tickets were available for comparison.</p>'}
+<p class="rp-cmp">${cmp} ${r.paired?e(pairedTakeaway(p,i,r.paired.p)):"This comparison describes the test tickets only."}</p><details><summary>What do the ranges mean?</summary><p>The dot marks observed accuracy. Each 95% Wilson interval estimates accuracy on tickets the AI answered. A wider range means more uncertainty. These ranges do not establish whether either approach is better.</p>${replayPairNote(r.paired)}</details></figure>`:n?'<p>AI deferred every test ticket. There is no accuracy comparison.</p>':'<p>No test tickets were available for comparison.</p>'}
 ${replayCoverageView(r,e,practice)}<div class="rp-outcomes"><strong>Inspect test tickets</strong>
 ${outcome('prevented','AI corrected the original route',p)}
 ${outcome('introduced','AI introduced an error',i)}
@@ -41693,6 +41726,19 @@ return `<fieldset class="rpb-set"><legend>Routing mistakes</legend>
 </fieldset>`;
 }
 
+
+function downsideView(s,esc){
+const c=v=>Math.max(0,Math.min(100,+v||0)),f=v=>c(v).toFixed(2)+'%';
+const row=(k,p,m,x)=>`<div class="r"><div class="h"><span>${k}</span><b>${f(p)}</b></div><div class="t" role="img" aria-label="${k}: ${f(p)} of suggestions introducing a new error, on a 0 to 100% scale"><i class="${x}" style="width:${c(p)}%"></i></div><div class="ax" aria-hidden="true"><span>0%</span><span>100%</span></div><p>First-year net: <b>${esc(s[m])}</b></p></div>`;
+return `<section class="ds252" aria-labelledby="ds252h"><h3 id="ds252h">Would higher error rates erase the gain?</h3><div class="g">${row('Observed new errors per suggestion',s.observedPct,'first','o')}${row('Upper end of 95% Wilson interval',s.upperPct,'stress','u')}</div>${s.ruleStress!=null?`<p class="k">Rule at its own upper rate (${f(s.ruleUpperPct)}) · first-year net  <b>${esc(s.ruleStress)}</b></p>`:''}${s.fragile?`<p class="w" role="note"><strong>The first-year gain disappears at the higher rate.</strong> Check a fresh set of tickets before expanding.</p>`:''}<p class="n">Rates count new mistakes among suggested routes. The higher scenario uses the upper end of the 95% Wilson interval rounded up to 0.01 percentage points. It assumes similar independent tickets and holds workload, coverage and costs fixed. Future rates can differ.</p></section>`;
+}
+
+function pairedTakeaway(prevented,introduced,p){
+ if(prevented+introduced===0)return 'Both got the same tickets right and wrong. This sample cannot establish equal accuracy.';
+ if(prevented===introduced)return 'The gains and losses cancel out. Review which tickets changed.';
+ if(!Number.isFinite(p)||p>=0.05)return 'The paired results show no clear accuracy advantage. Test more independent tickets.';
+ return (prevented>introduced?'AI routing':'Original routing')+' had a clear accuracy advantage on these test tickets, assuming independent cases.';
+}
 function replayRiskView(r,esc){
 const kv=(k,v)=>`<div class="rpb-kv"><dt class="rpb-key">${k}</dt><dd>${esc(String(v))}</dd></div>`;
 return `<section class="rpb-set" aria-labelledby="rpbRiskH"><h3 id="rpbRiskH">Routing mistake risk</h3>
@@ -42203,7 +42249,7 @@ if(typeof document!=='undefined')document.addEventListener('submit',event=>{
  const inputs=Object.fromEntries(new FormData(event.target));
  const x=replayValue(run.result,inputs);
  const out=one('rpEstimate');
- out.innerHTML=x?(x.risk?replayRiskView(x.risk,h)+'<h3>Before mistake costs</h3><p>The comparisons, payback and sensitivity estimates below cover labor and operating assumptions only.</p>':'')+routingDecisionMatrix(x,h)+replayEstimate(x,h)+(x.qualityWorse?'':replayAnalysisViews.sensitivityView(routingScenarios(run.result,inputs),h))+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
+ out.innerHTML=x?(x.risk?replayRiskView(x.risk,h)+downsideView(x.risk.sensitivity,h)+'<h3>Before mistake costs</h3><p>The comparisons, payback and sensitivity estimates below cover labor and operating assumptions only.</p>':'')+routingDecisionMatrix(x,h)+replayEstimate(x,h)+(x.qualityWorse?'':replayAnalysisViews.sensitivityView(routingScenarios(run.result,inputs),h))+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
  replayEvaluation(run,x);
 });
 if(typeof document!=='undefined')document.addEventListener('input',event=>{
@@ -54863,7 +54909,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'cloud-trace-250';
+  const expectedRelease = 'replay-downside-252';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
