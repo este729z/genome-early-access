@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'selection-recovery-289';
+const RELEASE = 'workflow-time-296';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
