@@ -42,7 +42,7 @@ jobs:
             await p.waitForTimeout(1400);await p.evaluate(()=>location.hash='mine-compare');await snap();
             await p.locator('[data-pair-action="listedCompare:0"]').click();await snap();
             console.log((await p.innerText('.gpair-result')).slice(0,310),errors);
-            await p.locator('[data-own^="listedRow:a:"]').first().click();await snap();
+            assert.match(await p.innerText('.gpair-result'),/review excluded or repeated/);await p.locator('[data-own^="listedSource:0"]').first().click();await snap();
             const risk=p.locator('dialog[open] .rr-pattern');console.log((await risk.innerText()).slice(0,370),errors);
             await risk.locator('summary').last().click();await risk.locator('[data-own="inventoryRow:2"]').click();await snap();
             assert.match(await p.innerText('#listingSource'),/Sales\/RED.txt/);
