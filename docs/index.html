@@ -5070,6 +5070,13 @@ border:1px solid var(--gp-line);border-radius:10px;padding:14px 16px;display:gri
 @media (forced-colors:active){.gpair-tools .gpair-btn{border-color:ButtonText}.gpair-tools .gpair-btn:focus-visible{outline-color:Highlight}}
 .gpair{grid-template-columns:minmax(0,1fr)}.gpair-result{overflow-x:auto}.gpair-tools{min-width:0}.gpair-tools button[data-pair-action="listedCompare:0"]{background:#08695f;color:white}
 
+/* Keep listing results in the workspace theme even when the OS differs. */
+:root[data-theme=dark] .ldx{--bg:#171d26;--fg:#f1f5f9;--mu:#b9c6d7;--ln:#384453;--ch:#232e3b;--p:#59dfb5;--n:#ff9188;--ac:#80dbce;--iar-w:#ffc16d;--iar-x:#bcb6ff;color-scheme:dark}
+:root[data-theme=light] .ldx{--bg:#fff;--fg:#18212d;--mu:#48586b;--ln:#dce1e8;--ch:#f3f6f9;--p:#086650;--n:#a12327;--ac:#096960;--iar-w:#875100;--iar-x:#4247aa;color-scheme:light}
+:root[data-theme] .ldx .ldx-f b{opacity:1}
+:root[data-theme] .ldx .ldx-h p,:root[data-theme] .ldx .ldx-e,:root[data-theme] .ldx .ldx-k{color:var(--mu)}
+.gpair .gpair-result{scroll-margin-top:5rem}
+
 .gc-cmp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.4;color:var(--ink);background:var(--surface);font-variant-numeric:tabular-nums}
 .gc-cmp caption{text-align:left;font-size:var(--type-caption);color:var(--muted);padding:0 0 8px}
 .gc-cmp th,.gc-cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;overflow-wrap:anywhere}
@@ -58180,7 +58187,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'compare-inventories-309';
+  const expectedRelease = 'compare-theme-311';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
