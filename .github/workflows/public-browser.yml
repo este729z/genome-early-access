@@ -25,57 +25,42 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=16292d1-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='8a9ba57e489776f8e4ee5088d36541a3119c4a14'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            assert.ok(found);
-
-            const files=[["receive.csv","Case ID,Step,Timestamp\n007,Intake,2025-05-01T09:00:00Z\n7,Intake,2025-05-01T10:00:00Z\nX,Intake,2025-05-01T11:00:00Z\nY,Intake,2025-05-01T12:00:00Z"],["dispatch.csv","Request ID,Stage,Event Time\n007,Ship,2025-05-01T12:00:00Z\n7,Ship,2025-05-01T15:00:00Z\nX,Ship,2025-05-01T11:00:00Z\nZ,Ship,2025-05-01T19:00:00Z"]];
-            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));
-            await p.waitForTimeout(1300);await p.evaluate(()=>location.hash='mine-pilot');await snap();
-            const all=p.locator('[data-own="useWorkspace:pilot"]:visible');
-            if(await all.count())await all.click();
-            await snap();
-            console.log('studio', (await p.locator('main').innerText()).slice(-1300),errors);
-            const paths=p.locator('#pvPaths');
-            console.log('join',await p.locator('#pvJoin').count(),errors);
-            await p.click('[data-join-build]');
-            assert.equal(await paths.locator('.gjflow').count(),0);
-            await p.check('[data-join-confirm]');await p.click('[data-join-build]');
-            const status=p.locator('[data-join-status]');
-            console.log('coverage',await status.innerText(),errors);
-            assert.match(await status.innerText(),/2 shared cases used · 2 in one log only · 1 with tied times/);
-            assert.match(await paths.locator('.gjflow').innerText(),/4 h/);assert.match(await paths.locator('.gjflow').innerText(),/5 h/);
-            await p.click('[data-lab-tab="ask"]');
-            const input=p.locator('.grtime input');
-            await input.fill('Which csaes took longer than 3 hours?');await input.press('Enter');
-            const result=p.locator('[data-route-answer]');
-            console.log(await result.innerText(),errors);
-            assert.match(await result.innerText(),/1 of 2 cases/);
-            await p.click('[data-route-proof="0"]');
-            await p.selectOption('[data-lab-case]',{label:'7 · 5 h'});
-            for(const [i,t] of [[1,'7,Intake'],[2,'7,Ship']]){
-              await p.click('.pv267-line li:nth-child('+i+') button');
-              assert.ok((await p.locator('dialog[open] mark').first().innerText()).includes(t));
-              await p.keyboard.press('Escape');
+            
+            
+            
+            
+            await p.goto(base+'#mine');
+            const files=[["plant.csv","Case ID,Step,Timestamp\n007,Intake,2025-05-01T09:00:00Z\n007,Ship,2025-05-01T10:00:00Z\n007,Intake,2025-05-01T11:00:00Z\n007,Ship,2025-05-01T14:00:00Z\n7,Intake,2025-05-02T10:00:00Z\n7,Ship,2025-05-02T16:00:00Z"],["dispatch.tsv","Request ID\tStage\tEvent Time\n007\tIntake\t2025-05-01T00:00:00Z\n007\tShip\t2025-05-01T09:00:00Z\nX\tIntake\t2025-05-01T11:00:00Z\nY\tShip\t2025-05-01T19:00:00Z"]];
+            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/tab-separated-values',buffer:Buffer.from(text)})));
+            await p.waitForTimeout(1500);await p.evaluate(()=>location.hash='mine-ask');await snap();
+            const ask=async q=>{
+              await p.fill('#localQuery',q);await p.press('#localQuery','Enter');await snap();
+              let out=await p.innerText('#localAnswer');console.log(out.slice(0,1100),errors);return out;
+            };
+            const out=await ask('How long from "Intake" to "Ship"?');
+            assert.match(out,/4 h median · 6 h p90/);
+            assert.match(out,/9 h median · 9 h p90/);
+            const links=p.locator('#localAnswer [data-own^="answer:"]');
+            assert.equal(await links.count(),8);
+            for(let j=0;j<8;j++){
+             const l=links.nth(j),label=await l.innerText();await l.click();
+             const line=await p.locator('dialog[open] mark').first().innerText();
+             const [name,row]=label.split(' · Row ');
+             const raw=files.find(f=>f[0]===name)[1].split('\n')[parseInt(row)-1];
+             assert.equal(line,raw);await p.keyboard.press('Escape');
             }
-            await input.fill('Which cases took at least 3 hours?');
-            assert.equal(await p.locator('[data-lab-case]').count(),0);
-            await input.press('Enter');assert.match(await result.innerText(),/2 of 2 cases/);
-            await p.locator('[data-route-question]').first().click();
-            assert.match(await result.innerText(),/4 h median · 5 h p90/);
-            await p.setViewportSize({width:390,height:844});
-            await p.evaluate(()=>document.documentElement.dataset.theme='dark');await snap();
-            assert.ok(await result.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await p.uncheck('[data-join-confirm]');
-            assert.equal(await p.locator('.grtime-result').count(),0);
+            const counts=await ask('Which cases took longer than 5 hours?');
+            assert.match(counts,/1 of 2 cases/);assert.match(counts,/1 of 1 cases/);
+            const missing=await ask('How long from “Intake” to “Missing”?');
+            assert.match(missing,/No matching direct transition/);assert.equal(await links.count(),0);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS

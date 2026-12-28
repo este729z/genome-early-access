@@ -26666,7 +26666,8 @@ function showPersonalAsk(chosenEndpoints=null){
  }
  
  if(!one('localQuery').value&&!one('localAnswer').hasChildNodes())one('localQuery').value=personalQuestion;
- const signals=focusedFile==null&&businessQuestion(personalQuestion);
+ const timing=focusedFile==null&&routeTimeIntent(personalQuestion);
+ const signals=timing?{scoped:false}:focusedFile==null&&businessQuestion(personalQuestion);
  const issue=!signals&&focusedFile==null&&issueQuery(personalQuestion);
  const variance=!signals&&!issue&&focusedFile==null&&varianceQuestion(personalQuestion);
  const pilot=!signals&&!variance&&focusedFile==null&&pilotQuestion(personalQuestion);
@@ -26708,7 +26709,7 @@ function showPersonalAsk(chosenEndpoints=null){
   return;
  }
  if(signals||atlas||jointDue&&(answered?.pairedIndex!==dateIndex||!liveAnswerScope(answered,items,previousScope))||linkAnswer&&answered?.reviewToken!==(focusedLinks?linkReview.token:null)||!answered||answered.question!==personalQuestion||answered.events!==events||answered.calendarRange!==range?.label||
-   (pilot&&(answered.pilotIndex!==dateIndex||answered.pilotPending!==!!inspector||answered.screen&&!aiSame(answered.screen,scope)||!liveAnswerScope(answered,items,previousScope)))){
+   ((pilot||timing)&&(answered.pilotIndex!==dateIndex||answered.pilotPending!==!!inspector||answered.screen&&!aiSame(answered.screen,scope)||!liveAnswerScope(answered,items,previousScope)))){
   const within=rows=>rows.flatMap(row=>{
    const hits=row.hits.filter(hit=>previousScope.ids.has(hit.id));
    return hits.length?[{...row,hits,reason:row.kind==='timeline'?'Mentioned in the previous results. Verify the passage.':row.reason}]:[];
@@ -26737,7 +26738,7 @@ function showPersonalAsk(chosenEndpoints=null){
   const evidence=scoped&&['connections','impact'].includes(intent.k)?connectionEvidence(scope,observations,scopeLinks):intent.k==='impact'?scopeLinks:internal?scopeLinks.filter(row=>row.kind==='reference'&&row.hits.length===2&&row.hits.every(hit=>previousScope.ids.has(hit.id))):!scoped&&scopeLinks.length&&(intent.k==='connections'||intent.k==='references')?
    [...observations.filter(row=>row.kind!=='reference'),...scopeLinks]:observations;
 
-  const result=signals?(intent.k==='business'?businessAnswer(signals,scope):{title:'Select files first',next:'Choose the source tables to review.',rows:[]}):intent.k==='issue'?issueAnswer(issue,scope,eligiblePassageSpan):intent.k==='tableCalc'?(variance?varianceAnswer(variance,scope):tableCalculation(tabular,scope)):intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
+  const result=signals?(intent.k==='business'?(timing?timingFromLogs(personalQuestion,scope):businessAnswer(signals,scope)):{title:'Select files first',next:'Choose the source tables to review.',rows:[]}):intent.k==='issue'?issueAnswer(issue,scope,eligiblePassageSpan):intent.k==='tableCalc'?(variance?varianceAnswer(variance,scope):tableCalculation(tabular,scope)):intent.k==='excerpt'?(statedAnswer(directStatement,scope)||questionEvidence(personalQuestion,scope)||localAnswer({k:'unsupported'},scope,[],[])):
    metric&&intent.k==='size'?metricResponse(metric,scope):intent.k==='aiPilots'?(inspector||!dateIndex?
    {title:inspector?'Checking your files…':'AI pilot screening unavailable',next:inspector?'Suggestions will appear when the document checks finish.':'Retry the document checks before screening.',rows:[]}:
    screenPilotQuestion(scope,pilot.replay)):routePair?(inspector||(!dateIndex&&!focusedLinks)?
@@ -26767,7 +26768,7 @@ function showPersonalAsk(chosenEndpoints=null){
    result.title='What should I check in those files?';
    result.next='I couldn’t apply all the conditions. Choose a question below or rephrase yours.';
   }
-  answered={...result,...(pilot?{pilotIndex:dateIndex,pilotPending:!!inspector}:{}),sourceSet:captureAnswerScope(scope),scoped:!!scoped,linkAnswer,focusedLinks:linkAnswer&&!!focusedLinks,reviewToken:linkAnswer&&focusedLinks?linkReview.token:null,kind:intent.k,question:personalQuestion,events,calendarRange:range?.label};
+  answered={...result,...(pilot||timing?{pilotIndex:dateIndex,pilotPending:!!inspector}:{}),sourceSet:captureAnswerScope(scope),scoped:!!scoped,linkAnswer,focusedLinks:linkAnswer&&!!focusedLinks,reviewToken:linkAnswer&&focusedLinks?linkReview.token:null,kind:intent.k,question:personalQuestion,events,calendarRange:range?.label};
  }
  const {title,next,rows}=answered;
  const first=answerPageStart(rows,answerPage);
@@ -27017,6 +27018,45 @@ function reusablePreview(files,group,file){
  if(!suffix)return null;
  return files.find(x=>x.group===group&&x.coverage==='full'&&x.file.name.includes('.')&&
   x.file.name.split('.').pop().toLowerCase()===suffix&&x.file.type===file.type)||null
+}
+
+function timingFromLogs(question,files){
+ const unavailable={title:'No eligible workflow history',next:'Choose a complete CSV or TSV with Case ID, Step and Timestamp. Use one date format and at least two distinct event times per case. Restricted or incomplete files are excluded.',rows:[]};
+ if(inspector||!dateIndex)return {title:inspector?'Checking workflow records…':'Document checks unavailable',next:'Finish checking the selected records before comparing times.',rows:[]};
+ const audit=aiAudit(files,'retrieval',Date.now(),null,recordReviewModel(files,dateIndex));
+ if(!audit||audit.rows.length!==files.length||files.some(f=>audit.by.get(f.id)?.file!==f))return unavailable;
+ const rows=[],summary=[];
+ let bytes=0,used=0,total=0;
+ for(const r of audit.rows){
+  const f=r.file;
+  if(!/\.[ct]sv$/i.test(f.file.name))continue;
+  total++;
+  if(used>=6||!workflowFileAllowed(audit,r)||bytes+f.text.length>1200000)continue;
+  bytes+=f.text.length;
+  const table=opportunityTable(f,tableRows);
+  if(!table||table.rows.length>3000)continue;
+  const unique=re=>table.keys.filter(k=>re.test(k)).length===1?table.keys.findIndex(k=>re.test(k)):-1;
+  const ci=unique(/^(case|process instance|workflow|request) id$/),si=unique(/^(step|activity|event|stage)$/),ti=unique(/^(date|timestamp|observed at|event time|occurred at|event at|period|recorded at)$/);
+  if([ci,si,ti].includes(-1))continue;
+  const events=table.rows.map(row=>({caseId:row.exact[ci],step:row.cells[si],at:opportunityTime(row.cells[ti]),stamp:row.cells[ti],ref:row.ref}));
+  if(events.some(e=>!e.caseId.trim()||e.caseId.length>256||/[\x00-\x1f\x7f]/.test(e.caseId)||!e.step||e.step.length>90||!Number.isFinite(e.at)||e.stamp.length!==events[0].stamp.length))continue;
+  const model=processPaths(events);
+  if(!model.used)continue;
+  used++;
+  const cases=model.routes.flatMap(route=>route.cases),answer=routeTimeAnswer(cases,question);
+  const prefix=(f.path||f.file.name)+' · ';
+  summary.push(prefix+answer.title+' ('+model.used+' of '+model.total+' cases included)');
+  for(const item of answer.rows.slice(0,8)){
+   const samples=item.pair?typicalWaitProof(cases,item.pair,2):[{id:item.ids[0],positions:[0,cases[item.ids[0]].events.length-1]}];
+   const hits=samples.flatMap(({id,positions})=>positions.map(pos=>{
+    const ev=cases[id].events[pos],ref=model.proofs[ev.proof];
+    return {id:f.id,start:ref.start,end:ref.end,row:ref.label.slice(4),column:cases[id].id+' · '+ev.step,raw:f.text.slice(ref.start,ref.end)};
+   }));
+   rows.push({kind:'businessSignal',title:prefix+item.label+' · '+item.detail,reason:item.pair?'Open the middle case or cases behind the median. Repeats count once per case.':'First and last recorded events.',hits});
+  }
+ }
+ if(!used)return unavailable;
+ return {title:summary.join(' / '),rows,next:used+' of '+total+' CSV/TSV files analyzed separately. Up to eight results per log. Single events, tied times and duplicate histories are excluded. Elapsed time includes waiting. To link case IDs, use AI Studio → Trace across logs.'};
 }
 
 
@@ -39103,7 +39143,7 @@ function tableApplications(t,add,paths,logs){
    const offer=typeof module!=='undefined'&&module.exports?require('./workflow-replay.js').handoffApplication:handoffApplication;
    if(paths&&events.length<=3000&&new Set(events.map(e=>e.stamp.length)).size===1){
     if(logs&&events.every(e=>e.stamp.length===20)&&rows.every(r=>r.exact[ci].length<=256&&!/[\x00-\x1f\x7f]/.test(r.exact[ci])))logs.push({fileId:file.id,text:file.text,name:file.path||file.file.name,count:events.length,key:header[ci],events:events.map((e,i)=>({...e,caseId:rows[i].exact[ci]}))});
-    const series=processPaths(events);
+    const series=processPaths(events.map((event,i)=>({...event,caseId:rows[i].exact[ci]})));
     if(series.used)paths.push({...series,fileId:file.id,name:file.file.name,text:file.text});
    }
    offer(events,name,add);
@@ -39231,6 +39271,13 @@ function linkedApplications(documents,edges,termsFor,add){
  }
 }
 
+function workflowFileAllowed(audit,r){
+ const f=r.file;
+  if(audit.restricted.has(r.id)||f.coverage!=='full'||f.cut||!f.text||f.spans?.length||
+     f.searchText!=null&&f.searchText!==f.text||f.group==null||
+     r.issues.some(issue=>/identical|duplicate|access|sensitivity|source path|conflicting|Reconcile|encoding/i.test(issue)))return false;
+ return true;
+}
 function opportunityDiscovery(audit,refs){
  const node=typeof module!=='undefined'&&module.exports;
  const parse=node?require('./table-rows.js').tableRows:tableRows;
@@ -39239,9 +39286,7 @@ function opportunityDiscovery(audit,refs){
  let bytes=0;
  for(const r of audit.rows){
   const f=r.file;
-  if(audit.restricted.has(r.id)||f.coverage!=='full'||f.cut||!f.text||f.spans?.length||
-     f.searchText!=null&&f.searchText!==f.text||f.group==null||
-     r.issues.some(issue=>/identical|duplicate|access|sensitivity|source path|conflicting|Reconcile|encoding/i.test(issue)))continue;
+  if(!workflowFileAllowed(audit,r))continue;
   if(files.length>=100||bytes+f.text.length>1200000)continue;
   files.push(f);bytes+=f.text.length;
   if(/\.[ct]sv$/i.test(f.file.name)){
@@ -39845,19 +39890,96 @@ function routeTimeStats(cases) {
 }
 
 
-function routeTimeAnswer(cases,question){
+const namedWaitQuery = (() => {
+  const MAX = 250;
+  const Q = '["\\u201C]([^"\\u201C\\u201D\\r\\n]*)["\\u201D]';
+  const END = '\\s*\\??$';
+  const PATTERNS = [
+    new RegExp('^how\\s+long\\s+from\\s+' + Q + '\\s+to\\s+' + Q + END, 'iu'),
+    new RegExp('^how\\s+long\\s+between\\s+' + Q + '\\s+and\\s+' + Q + END, 'iu'),
+    new RegExp('^how\\s+long\\s+does\\s+it\\s+take\\s+to\\s+get\\s+from\\s+' + Q + '\\s+to\\s+' + Q + END, 'iu')
+  ];
+  const valid = (name) => typeof name === 'string' && name.trim() !== '';
+
+  return function namedWaitQuery(text) {
+    if (typeof text !== 'string' || text.length > MAX) return null;
+    const input = text.trim();
+    if (!input) return null;
+    for (const re of PATTERNS) {
+      const m = re.exec(input);
+      if (m) {
+        const from = m[1];
+        const to = m[2];
+        return valid(from) && valid(to) ? { from, to } : null;
+      }
+    }
+    return null;
+  };
+})();
+
+
+function typicalWaitProof(cases, pair, limit) {
+  if (!Array.isArray(cases) || !pair || !Array.isArray(pair.ids)) return [];
+  const ids = pair.ids;
+  const waits = Array.isArray(pair.waits) ? pair.waits : [];
+  const max = typeof limit === 'number' && Number.isFinite(limit)
+    ? Math.max(0, Math.floor(limit))
+    : ids.length;
+  const n = ids.length;
+  const mid = n === 0 ? [] : n % 2 ? [(n - 1) / 2] : [n / 2 - 1, n / 2];
+  const order = mid.slice();
+  for (let j = 0; j < n; j++) if (mid.indexOf(j) < 0) order.push(j);
+  const seen = new Set();
+  const out = [];
+  for (const j of order) {
+    if (out.length >= max) break;
+    const id = ids[j];
+    if (!Number.isInteger(id) || id < 0 || seen.has(id)) continue;
+    seen.add(id);
+    const c = cases[id];
+    const ev = c && Array.isArray(c.events) ? c.events : null;
+    if (!ev) continue;
+    const tr = [];
+    for (let k = 0; k + 1 < ev.length; k++) {
+      const a = ev[k], b = ev[k + 1];
+      if (a && b && a.step === pair.from && b.step === pair.to) {
+        const w = b.at - a.at;
+        if (Number.isFinite(w)) tr.push({ k, w });
+      }
+    }
+    if (!tr.length) continue;
+    tr.sort((x, y) => x.w - y.w || x.k - y.k);
+    const m = tr.length;
+    const pick = m % 2 ? [tr[(m - 1) / 2]] : [tr[m / 2 - 1], tr[m / 2]];
+    const positions = Array.from(new Set(pick.flatMap(t => [t.k, t.k + 1]))).sort((x, y) => x - y);
+    const median = pick.length === 1 ? pick[0].w : (pick[0].w + pick[1].w) / 2;
+    const ms = typeof waits[j] === 'number' && Number.isFinite(waits[j]) ? waits[j] : median;
+    out.push({ id, positions, ms });
+  }
+  return out;
+}
+
+function routeTimeIntent(question){
+ const named=namedWaitQuery(question);
  const q=String(question).trim().toLowerCase().replace(/[?.!]+$/,'').replace(/\s+/g,' ').replace(/\b(longset|longst|longets)\b/g,'longest').replace(/\b(csaes|caes|casess)\b/g,'cases').replace(/\b(houres|horus)\b/g,'hours');
- const empty={title:'Ask about elapsed time',note:'Try “Which case was fastest?”, “Where is the longest wait?” or “Which cases took at least 2 days?”',rows:[]};
- if(!cases.length||!q||q.length>250)return empty;
+ if(!q||q.length>250)return null;
  const match=q.match(/^(?:(?:which|what|show|list|find|how many)(?: me)?(?: all)? )?(?:cases?|requests?|tickets?)(?: that)?(?: took| taking| lasted| lasting| were| ran for)? (longer than|more than|over|above|at least|under|less than|shorter than|at most|up to) (\d+(?:\.\d{1,6})?) *(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d)$/);
  const gap=/^(?:where (?:is|was|are|were|did we see) |(?:show|find|list)(?: me)? |(?:what|which) (?:is|was|are|were) )?(?:our |the )?(?:longest|slowest|biggest) (?:waits?|delays?|handoffs?|transitions?|gaps?|bottlenecks?)(?: between steps)?$/.test(q);
  const ranked=q.match(/^(?:(?:show|list|find)(?: me)? |(?:what|which) (?:is|was|are|were) )?(?:the )?(slowest|longest|shortest|fastest) (?:cases?|tickets?|requests?)$/)||q.match(/^(?:what|which) (?:cases?|requests?|tickets?) (?:was|were|took|finished)(?: the)? (longest|slowest|shortest|fastest)$/);
- if(!match&&!gap&&!ranked)return empty;
+ return match||gap||ranked||named?{match,gap,ranked,named}:null;
+}
+function routeTimeAnswer(cases,question){
+ const query=routeTimeIntent(question);
+ const empty={title:'Ask about elapsed time',note:'Try “Which case was fastest?”, “How long from "Intake" to "Ship"?” or “Which cases took at least 2 days?”',rows:[]};
+ if(!query||!cases.length)return empty;
+ const {match,gap,ranked,named}=query;
  const {durations,pairs}=routeTimeStats(cases);
  const fmt=ms=>{for(const [scale,label] of [[86400000,'d'],[3600000,'h'],[60000,'min'],[1000,'s'],[1,'ms']])if(ms>=scale)return (ms/scale).toLocaleString('en-US',{maximumFractionDigits:3})+' '+label;return '0 ms'};
- if(gap){
-  const rows=pairs.slice(0,8).map(({from,to,median,p90,ids},index)=>({index,label:from+' → '+to,detail:fmt(median)+' median · '+fmt(p90)+' p90 · '+ids.length+(ids.length===1?' case':' cases'),ms:median,ids}));
-  return {title:'Longest typical waits between steps',note:'Top '+rows.length+' of '+pairs.length+' adjacent step pairs. Repeated waits use one median per case. The 90th percentile uses nearest rank. Elapsed time includes waiting and does not explain the cause.',rows};
+ if(gap||named){
+  const selected=named?pairs.filter(p=>p.from===named.from&&p.to===named.to):pairs.slice(0,8);
+  if(!selected.length)return {title:'No matching direct transition in these cases',note:'Check spelling, capitalization and step order. Only consecutive recorded events are compared.',rows:[]};
+  const rows=selected.map(({from,to,median,p90,ids},index)=>({pair:selected[index],index,label:from+' → '+to,detail:fmt(median)+' median · '+fmt(p90)+' p90 · '+ids.length+(ids.length===1?' case':' cases'),ms:median,ids}));
+  return {title:named?'Time between consecutive steps':'Longest typical waits between steps',note:(named?'Exact step names in the requested order. ':'Top '+rows.length+' of '+pairs.length+' adjacent step pairs. ')+'Repeated waits use one median per case. The 90th percentile uses nearest rank. Elapsed time includes waiting and does not explain the cause.',rows};
  }
  let list=durations,ascending=ranked&&/shortest|fastest/.test(ranked[1]);
  if(match){
@@ -57037,7 +57159,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workflow-time-296';
+  const expectedRelease = 'ask-log-evidence-298';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
