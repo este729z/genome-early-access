@@ -53239,7 +53239,7 @@ function inventoryChangeView(model, esc) {
     const on = p.key === m.selected;
     return `<button type="button" class="gdiff-tab" data-delta-kind="${esc(String(p.key ?? ''))}" aria-pressed="${on}">` +
       `<span class="gdiff-tl">${esc(String(p.label ?? ''))}</span>` +
-      `<span class="gdiff-tc">${esc(nat(p.count).toLocaleString())} paths</span>` +
+      `<span class="gdiff-tc">${esc(nat(p.count).toLocaleString())} ${p.count===1?'path':'paths'}</span>` +
       `<span class="${tone(p.delta)}">${esc(signed(p.delta))}</span></button>`;
   }).join('');
 
@@ -53273,7 +53273,7 @@ function inventoryChangeView(model, esc) {
   return `<section class="gdiff" aria-label="${esc(`Inventory change ${before} to ${after}`)}">` +
     `<h3 class="gdiff-hd">${esc(sel ? String(sel.label ?? '') : 'Inventory change')}<span>${esc(before)} \u2192 ${esc(after)}</span></h3>` +
     `<div class="gdiff-tabs" role="group" aria-label="Change categories">${tabs}</div>${list}` +
-    `<p class="gdiff-note">\u201cNot listed\u201d means the inventory omitted this path. Check coverage before assuming it was created or deleted.</p>${nav}</section>`;
+    `<p class="gdiff-note">\u201cNot listed\u201d means the inventory omitted this path. Check coverage before assuming it was created or deleted.</p>${total>PAGE?nav:''}</section>`;
 }
 
 
@@ -53373,7 +53373,7 @@ function mountInventoryHistory(page,files,prior){
   const paired=parts[0].delta+parts[1].delta;
   const signed=n=>(n>0n?'+':'')+n.toLocaleString('en-US')+' B';
   output.innerHTML=inventoryHistoryChart(points,intervalIndex,h)+
-   '<p class="gobs-summary">Change on matching paths <strong>'+signed(paired)+'</strong> · Difference from one-sided listings <strong>'+signed(parts[2].delta+parts[3].delta)+'</strong></p>'+
+   '<p class="gobs-summary">Change on shared paths <strong>'+signed(paired)+'</strong> · Paths in just one report <strong>'+signed(parts[2].delta+parts[3].delta)+'</strong></p>'+
    inventoryChangeView({before:points[intervalIndex-1].date,after:points[intervalIndex].date,parts,selected,rows,offset,total:filtered.length},h);
  }
  form.addEventListener('input',e=>{

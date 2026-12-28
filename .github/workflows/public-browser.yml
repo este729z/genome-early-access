@@ -54,6 +54,8 @@ jobs:
             await p.click('[data-observe="1"]');
             const summary=await p.innerText('.gobs-summary');
             assert.match(summary,/\+11 B/);assert.match(summary,/-10 B/);
+            assert.equal(await p.locator('.gdiff-nav').count(),0);
+            assert.match(await p.innerText('[data-delta-kind=larger]'),/1 path\b/);
             await p.click('[data-delta-kind=larger]');
             for(const [side,name,n] of [['a','early.csv','7'],['b','middle.csv','19']]){
              await p.locator('[data-delta-hit$=":'+side+'"]').first().click();
