@@ -75,6 +75,8 @@ To inspect individual routes, find **Observed routes**, select a route and a cas
 
 ## Try your own files in a minute
 
+**Before sharing a download**, check filenames, paths and quoted passages for private details. Automatic checks can miss credentials. [How to prepare files safely](GUIDE.md#open-your-files).
+
 1. [Open your workspace](https://este729z.github.io/genome-early-access/#mine). Choose a folder or a few related files you have permission to read. Use **Menu** on a phone.
 2. In **Ask GENOME**, try `Which documents mention both “budget” and “approval”?` with two terms from your documents. Follow up with `Which of those also mention “renewal”?`
 3. Open a matching passage. Check **Search coverage** to see which files GENOME could read in full. Your selection stays in this tab as you change views. Reloading or closing the tab clears it. **Clear workspace** leaves the originals in place.

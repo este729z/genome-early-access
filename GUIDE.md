@@ -71,6 +71,12 @@ Under **My files**, choose the task that fits the evidence you have. The results
 
 ## Open your files
 
+**Working with sensitive files**
+
+- Start with a copy of the files you’re authorized to analyze. Leave out private keys, password files and configuration exports containing access tokens.
+- For AI Replay, use consistent pseudonyms across intake and outcome records. Preserve case identifiers, timestamps and queue labels needed to compare decisions.
+- Before sending a report, notebook or pilot result to someone else, inspect the saved file locally. Check filenames, folder paths, quoted evidence and links for identifying details or embedded access credentials. A successful download does not establish that the file is safe to share.
+
 [Use my own data](https://este729z.github.io/genome-early-access/#mine) opens an empty workspace. Choose files, drop a folder or use the folder picker where available. Select a file type or **Extra copies** to narrow the list. Clear filters and search for a phrase, then select a match to read the highlighted text. **Clear workspace** forgets your selection without editing the originals.
 
 **Getting started.** In My workspace, use the blue **Choose files** button for individual files or **Choose folder** for a directory where supported. The highlighted sidebar item marks your current view in both themes.
