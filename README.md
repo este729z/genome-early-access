@@ -49,7 +49,7 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 **Review a corrected decision.** Ask “How many days from review to approval for Project Maple?” using your project name. For direct English statements with explicit labels such as “Correction:” or “Retraction:”, Ask shows the original passages and withholds the interval for review. Drafts and proposals cannot establish an approval. Check the wording and authority of the sources before deciding which date applies.
 
-**Which queues should staff handle?** In AI Replay, select predicted destinations together. Compare correct routes and extra staff cases using the original staff decisions. Choose **Inspect affected tickets**, search by ticket ID, subject or queue, then switch between intake and verified outcome. This historical scenario leaves routing and the original cost estimate unchanged. Validate the plan on fresh tickets.
+**Which queues should staff handle?** In AI Replay, select predicted destinations together. Compare correct routes and extra staff cases using the original staff decisions. Choose **Inspect affected tickets**, search by ticket ID, subject or queue, then switch between intake and verified outcome. Choose **Estimate this plan** and enter your costs to compare year-one net value, annual savings, payback and new errors with the original replay. Reassigning a queue removes its automation savings and its new error costs. Setup and running costs stay fixed. The original recommendation and live routing stay unchanged. Validate the plan on fresh tickets.
 
 **Compare storage growth.** In the demo, choose a second source under **Compare growth**. Change dates or open the second source by name to keep both sources and the same period in view.
 

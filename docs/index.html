@@ -11017,6 +11017,35 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .rp-search button{color:inherit;background:transparent;text-decoration:underline}
 .rp-search span{font-size:.9rem;color:var(--muted)}
 
+.plan264{color:inherit;font:inherit;max-width:100%;min-width:0;display:grid;gap:.75rem}
+.plan264 .dec{display:flex;gap:.75rem;align-items:center;padding:.75rem 1rem;border-radius:.6rem;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 20%,transparent)}
+.plan264 .dec.up{background:color-mix(in srgb,#16a34a 14%,transparent)}
+.plan264 .dec.down{background:color-mix(in srgb,#dc2626 14%,transparent)}
+.plan264 .arw{font-size:1.4rem;line-height:1}
+.plan264 .up .arw{color:#16a34a}.plan264 .down .arw{color:#dc2626}
+.plan264 small{display:block;opacity:.75}
+.plan264 strong{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.plan264 .adv{margin:0;font-weight:600}
+.plan264 .wrap{overflow-x:auto}
+.plan264 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.plan264 th,.plan264 td{padding:.5rem .6rem;text-align:right;border-bottom:1px solid color-mix(in srgb,currentColor 15%,transparent)}
+.plan264 th[scope=row],.plan264 thead th:first-child{text-align:left;font-weight:500}
+.plan264 thead th{font-size:.8rem;opacity:.75}
+.plan264 td:last-child{font-weight:600;background:color-mix(in srgb,currentColor 5%,transparent)}
+.plan264 tbody tr:hover{background:color-mix(in srgb,currentColor 6%,transparent)}
+.plan264 .note{margin:0;font-size:.85rem;opacity:.8}
+.plan264 summary{cursor:pointer;font-weight:500}
+.plan264 summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.plan264 ul{margin:.5rem 0 0;padding-left:1.2rem;opacity:.85}
+@media (max-width:420px){
+ .plan264 th,.plan264 td{padding:.4rem .3rem;font-size:.85rem}
+ .plan264 strong{font-size:1.25rem}
+}
+
+.plan264{margin-block:1rem;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.plan264 .wrap{max-width:100%}
+.plan264 .dec>div{min-width:0}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -40070,6 +40099,39 @@ function reviewPlan(cases,indices){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports.reviewPlan=reviewPlan;
 
+// Replay budget fields have passed replayValue. Compare both policies on the
+// same held-out cases with integer cents and hundredths of a minute.
+function reviewPlanMoney(cases,plan,inputs){
+ const cents=s=>BigInt(s.split('.')[0]+(s.split('.')[1]||'').padEnd(2,'0'));
+ const volume=BigInt(inputs.volume),hourly=cents(inputs.hourly),review=cents(inputs.review);
+ const risk=inputs.mistakeCost!=null&&inputs.mistakeCost!=='';
+ const cost=risk?cents(inputs.mistakeCost):0n;
+ const den=BigInt(cases.length)*6000n;
+ const fixed=cents(inputs.monthly)*12n*den,setup=cents(inputs.setup)*den;
+ const policy=staff=>{
+  let time=0n,errors=0n;
+  for(const c of cases){
+   if(c.ai==null||(staff&&plan.keys.has(c.key)))continue;
+   time+=BigInt(c.minutes)-review;
+   if(c.kind==='introduced')errors++;
+  }
+  const hours=time*volume*12n;
+  const annual=hours*hourly-fixed-errors*volume*12n*cost*6000n;
+  const months=annual>0n?(setup*12n+annual-1n)/annual:null;
+  return {net:annual-setup,view:{first:formatReplayGap(annual-setup,den),annual:formatReplayGap(annual,den),
+    hours:(Number(hours)/Number(den)).toLocaleString('en-US',{maximumFractionDigits:2}),
+    errors:String(errors),payback:months===null?'No positive return':months===0n?'Immediate':months.toLocaleString('en-US')+(months===1n?' month':' months')}};
+ };
+ const base=policy(false),alt=policy(true),change=alt.net-base.net;
+ const advice=!plan.remaining?'All predictions return to staff. Fixed costs remain, with no automation savings.':
+  plan.afterCorrect<plan.beforeCorrect?'The plan made more routing mistakes. Review those tickets before relying on savings.':
+  alt.net<=0n?'The plan does not recover costs in year one under these assumptions.':
+  change<0n?'The plan lowers estimated net value. Weigh the extra staff time against the errors avoided.':
+  'Compare on fresh tickets before a pilot. This estimate uses the same cases used to choose the queues.';
+ return {base:base.view,plan:alt.view,flat:change===0n,delta:formatReplayGap(change,den),risk,advice};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports.reviewPlanMoney=reviewPlanMoney;
+
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
   const nf = n => n.toLocaleString('en-US');
@@ -41993,7 +42055,7 @@ ${f("review", "Human check", "Minutes per prediction", "0.01", "0.01")}
 ${replayRiskInput()}
 ${report?routingCosts(report)+replayTimeCheck(report):''}
 <button type="submit" class="rpb-btn">Calculate</button>
-<div id="rpEstimate" class="rpb-out" aria-live="polite" aria-atomic="true"></div>
+<div id="rpPlanMoney" tabindex="-1" aria-live="polite"></div><div id="rpEstimate" class="rpb-out" aria-live="polite" aria-atomic="true"></div>
 </form>`;
 }
 
@@ -42265,7 +42327,7 @@ function reviewPlanView(groups, esc) {
   <h3 id="rpvTitle">Which queues should staff handle?</h3>
   <p class="rpv-note">Choose one or more predicted destinations to replay with the original staff decisions. This changes no live routing.</p>
   <fieldset><legend>Predicted destination (tickets)</legend><ul>${items}</ul></fieldset>
-  <div id="rpPlanResult" aria-live="polite"></div>
+  <div id="rpPlanResult" aria-live="polite"></div><button type="button" hidden id="rpPlanJump" data-own="rpPlan:budget"></button>
 </section>`;
 }
 
@@ -42287,15 +42349,59 @@ function reviewPlanResult(p, esc) {
     ${row("AI predictions remaining", p.remaining)}
   </dl>
   ${p.extra > 0 ? `<button type="button" data-own="rpPlan:show">Inspect affected tickets</button>` : ""}
-  <p class="rpv-note">Use a fresh test before adopting a plan chosen from these results. Cost estimates below still use the original experiment.</p>`;
+  <p class="rpv-note">Use a fresh test before adopting a plan chosen from these results. The comparison uses your budget. The original recommendation stays separate.</p>`;
 }
 
+
+function planMoneyView(m, esc) {
+  const b = m.base || {}, p = m.plan || {};
+  const d = String(m.delta ?? '');
+  const neg = /^\s*[-−(]/.test(d);
+  const rows = [
+    ['First-year net', 'first'],
+    ['Recurring annual net', 'annual'],
+    ['Hours saved annually', 'hours'],
+    ['Payback', 'payback'],
+    ['New errors in test', 'errors']
+  ].map(([l, k]) =>
+    `<tr><th scope="row">${l}</th><td>${esc(b[k] ?? '—')}</td><td>${esc(p[k] ?? '—')}</td></tr>`
+  ).join('');
+  return `<section class="plan264" aria-label="Routing plan decision">
+  <div class="dec ${m.flat?'flat':neg?'down':'up'}">
+    <span class="arw" aria-hidden="true">${m.flat?'=':neg?'▼':'▲'}</span>
+    <div><small>Year-one change, staff plan vs original replay</small>
+    <strong>${esc(d || '—')}</strong></div>
+  </div>
+  <p class="adv">${esc(m.advice ?? '')}</p>
+  <div class="wrap"><table>
+    <thead><tr><th scope="col">Metric</th><th scope="col">Original replay</th><th scope="col">Staff plan</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>
+  ${m.risk ? '' : '<p class="note">No cost per new error supplied. New errors are unpriced.</p>'}
+  <details><summary>How this was estimated</summary><ul>
+    <li>Selected queues revert to recorded staff time. Only remaining AI predictions earn time savings, after review. Monthly ticket volume and the test mix are held constant.</li>
+    <li>Setup and running costs are treated as fixed.</li>
+    <li>New errors are penalized only if a cost per error was supplied.</li>
+    <li>No credit is given for mistakes the plan corrects.</li>
+  </ul></details>
+</section>`;
+}
+
+function updatePlanMoney(run){
+ const slot=one('rpPlanMoney'),jump=one('rpPlanJump');
+ if(!slot||!jump)return;
+ const active=run.plan?.extra>0;
+ slot.innerHTML=!active?'':run.budget?planMoneyView(reviewPlanMoney(run.result.cases,run.plan,run.budget),h):
+  '<p>Enter your budget below to compare this staff plan with the original replay.</p>';
+ jump.hidden=!active;
+ jump.textContent=run.budget?'Compare costs and payback':'Estimate this plan';
+}
 function updateReviewPlan(run){
  const result=one('rpPlanResult');
  if(!result)return;
  const indices=Array.from(result.closest('.rpv').querySelectorAll('[data-plan-index]:checked'),el=>Number(el.dataset.planIndex));
  run.plan=reviewPlan(run.result.cases,indices);
- result.innerHTML=reviewPlanResult(run.plan,h);
+ result.innerHTML=reviewPlanResult(run.plan,h);updatePlanMoney(run);
  if(run.planOnly){
   run.planOnly=run.plan.extra>0;
   replayRows(run,'all',0,false);
@@ -42435,6 +42541,10 @@ function replayClick(action){
  }
  if(op==='rpPlan'){
   if(!run.plan?.extra)return;
+  if(value==='budget'){
+   const target=run.budget?one('rpPlanMoney'):one('rpBudget').querySelector('input');
+   target.focus({preventScroll:true});target.scrollIntoView({block:'center'});return;
+  }
   run.planOnly=true;run.pairedGroup=-1;run.queue=-1;run.period=null;run.lens='all';
   one('rpSearch').value='';
   one('rpByQueue').innerHTML=replayQueues(run.groups,-1,h,run.groupPage);
@@ -42535,7 +42645,7 @@ if(typeof document!=='undefined')document.addEventListener('submit',event=>{
  const x=replayValue(run.result,inputs);
  const out=one('rpEstimate');
  out.innerHTML=x?(x.risk?replayRiskView(x.risk,h)+downsideView(x.risk.sensitivity,h)+'<h3>Before mistake costs</h3><p>The comparisons, payback and sensitivity estimates below cover labor and operating assumptions only.</p>':'')+routingDecisionMatrix(x,h)+replayEstimate(x,h)+(x.qualityWorse?'':replayAnalysisViews.sensitivityView(routingScenarios(run.result,inputs),h))+destinationEstimate(x,h)+(x.qualityWorse?'<strong>Labor scenario only. The model introduced more errors than it corrected. Do not rely on this as an investment return.</strong>':''):'Check all amounts. Enter all three rule costs or leave all three blank. Enter whole monthly volume, review time from 0.01 to 1,440 minutes and nonnegative USD values with up to two decimal places.';
- replayEvaluation(run,x);
+ run.budget=x?inputs:null;updatePlanMoney(run);replayEvaluation(run,x);
 });
 if(typeof document!=='undefined')document.addEventListener('input',event=>{
  if(event.target.id==='rpSearch'||event.target.matches('[data-plan-index]')){
@@ -42546,7 +42656,7 @@ if(typeof document!=='undefined')document.addEventListener('input',event=>{
   const el=one('rpResult');if(el){el.run=null;el.textContent=''}
  }else if(event.target.form?.id==='rpBudget'){
   const run=replayCurrent();if(!run)return;
-  one('rpEstimate').textContent='';replayEvaluation(run,null);
+  run.budget=null;updatePlanMoney(run);one('rpEstimate').textContent='';replayEvaluation(run,null);
  }
 });
 
@@ -55210,7 +55320,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'review-plan-260';
+  const expectedRelease = 'routing-investment-265';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
