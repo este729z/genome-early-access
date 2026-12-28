@@ -10,6 +10,10 @@
 
 [Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data. Use **Preview a folder move** to check proposed paths against loaded files for Windows, macOS and Linux.
 
+**Try a spreadsheet.** Choose a complete CSV, TSV or workbook sheet with up to 500 data rows. In **Ask → Analyze a table**, compare groups and open the rows behind each result. For a two-step question, rank a group first and then calculate within it. Check the proposed calculation before running it.
+
+**Planning a migration?** Use the [input guide](GUIDE.md) to review access across a business split, sequence application moves or check whether a storage source still has consumers. These reviews use the records you select and leave your storage unchanged.
+
 After selecting files in Explorer, open **Solutions** in your workspace and choose **Ask about selected files** to limit a new question to those files. The regular Ask link keeps your current Ask scope.
 
 | What would you like to do? | Explore an example | Try it with your files |
