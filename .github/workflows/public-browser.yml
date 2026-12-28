@@ -1,25 +1,30 @@
-name: Confirm distribution inputs
+name: Compare browser distribution trees
 on:
   push:
     branches: [codex/atlas-live-719d8c0489]
 permissions:
   contents: read
 jobs:
-  inspect:
+  check:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 7c712f96a265ab7258589b96ca01488f7bc95ec0
+          fetch-depth: 2
           persist-credentials: false
-      - name: Record identities of published static files and public build dependencies
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7c712f96a265ab7258589b96ca01488f7bc95ec0
+          path: baseline
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compare every file, mode and object identity
         run: |
-          set -eu
-          find docs -type f -print0 | sort -z | xargs -0 sha256sum
-          cd "$RUNNER_TEMP"
-          printf '%s\n' '{"name":"genome-browser-release","private":true,"dependencies":{"terser":"5.39.0"}}' > package.json
-          npm install --package-lock-only --ignore-scripts --no-fund --no-audit
-          npm ci --ignore-scripts --no-fund --no-audit
-          node -e "for (const [key,value] of Object.entries(require('./package-lock.json').packages)) console.log('DEPENDENCY '+JSON.stringify([key,value]))"
-          npm ls --all
+          set -euo pipefail
+          for dir in . baseline; do
+            git -C "$dir" rev-list -1 --parents HEAD
+            git -C "$dir" ls-tree -r HEAD
+            git -C "$dir" diff --no-renames --name-only HEAD^ HEAD
+          done
+          diff -u <(git ls-tree -r HEAD -- docs/) <(git -C baseline ls-tree -r HEAD -- docs/)
