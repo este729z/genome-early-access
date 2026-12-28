@@ -6,6 +6,8 @@ Copyright © 2026 Estifanos Zerai-Misgun. All rights reserved.
 
 **[Desktop installers](README.md#desktop-availability)** for macOS and Windows (release 2) and Ubuntu (release 1) use the [Early Access Evaluation License](EVALUATION-LICENSE.md). They are for evaluation only. Share the official links to the installers.
 
+The browser runs a production build on your device. Its scripts can be inspected by anyone using the site. The [GENOME license](GENOME-LICENSE.md) applies to the proprietary application. Third-party components retain their own licenses.
+
 ## Browser workspaces
 
 The guided demo uses fictional records, prepared responses and local calculations. My workspace starts empty. GENOME reads only the files you select, processes them locally and does not send their contents or your search terms to a server. Browser suggestions use text and filename patterns, not live AI. Preview and search coverage vary by format. Verify potential matches in the original documents.
