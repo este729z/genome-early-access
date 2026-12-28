@@ -806,6 +806,34 @@ body.simple.mine main:has(#browse:not([hidden])){max-width:1512px;gap:18px}
 .gscanrecover .gsr-retry:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media (max-width:480px){.gscanrecover{flex-direction:column}.gscanrecover .gsr-retry{width:100%}}
 
+
+.gfi{--gfi-fg:var(--fg,#1d2330);--gfi-mute:var(--muted,#5b6475);--gfi-line:var(--border,#d9dee7);--gfi-acc:var(--accent,#2f6fdf);--gfi-track:#eef1f6;--gfi-hover:#f4f6fa;font:inherit;color:var(--gfi-fg);display:grid;gap:6px;min-width:0}
+:root[data-theme=dark] .gfi{--gfi-fg:var(--fg,#e4e8f0);--gfi-mute:var(--muted,#9aa3b5);--gfi-line:var(--border,#353c4a);--gfi-acc:var(--accent,#6ea0ff);--gfi-track:#262c38;--gfi-hover:#1f2430}
+.gfi-bar-top{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.gfi-seg{display:inline-flex;border:1px solid var(--gfi-line);border-radius:6px;overflow:hidden}
+.gfi-tog{font:inherit;font-size:13px;line-height:1;padding:5px 9px;min-height:32px;background:none;color:var(--gfi-mute);border:0;cursor:pointer}
+.gfi-seg .gfi-tog+.gfi-tog{border-left:1px solid var(--gfi-line)}
+.gfi-tog[aria-pressed=true]{background:var(--gfi-acc);color:#fff}
+.gfi-tog:disabled{opacity:.4;cursor:default}
+.gfi-sum,.gfi-note,.gfi-empty{margin:0;font-size:13px;color:var(--gfi-mute)}
+.gfi-note{font-style:italic}
+.gfi-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.gfi-open{width:100%;display:grid;grid-template-columns:minmax(0,9em) minmax(40px,1fr) auto;grid-template-areas:"l t v" "l t m";column-gap:8px;align-items:center;font:inherit;font-size:13px;text-align:left;color:inherit;background:none;border:0;border-radius:4px;padding:4px 6px;cursor:pointer}
+.gfi-open:hover:not(:disabled){background:var(--gfi-hover)}
+.gfi-open:disabled{cursor:default;opacity:.6}
+.gfi-tog:focus-visible,.gfi-open:focus-visible{outline:2px solid var(--gfi-acc);outline-offset:1px}
+.gfi-label{grid-area:l;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gfi-track{grid-area:t;height:6px;border-radius:3px;background:var(--gfi-track);overflow:hidden}
+.gfi-fill{display:block;height:100%;background:var(--gfi-acc);border-radius:3px}
+.gfi-val{grid-area:v;text-align:right;font-variant-numeric:tabular-nums}
+.gfi-meta{grid-area:m;text-align:right;font-size:12px;color:var(--gfi-mute);font-variant-numeric:tabular-nums}
+.gfi-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:13px;color:var(--gfi-mute)}
+.gfi-pager .gfi-tog{border:1px solid var(--gfi-line);border-radius:4px}
+@media (max-width:420px){.gfi-open{grid-template-columns:1fr auto;grid-template-areas:"l v" "t m"}}
+@media (prefers-reduced-motion:no-preference){.gfi-fill{transition:width .2s ease}}
+
+[data-breakdown]{margin:1rem 0;min-width:0}.gfi-tog[aria-pressed=true]{background:#106660;color:white}:root[data-theme=dark] .gfi-tog[aria-pressed=true]{background:#86dfd0;color:#112032}.gfi-open{min-height:44px}.gfi-list{padding:0}
+
 .dx-h{position:absolute;top:0;bottom:0;width:12px;z-index:2;cursor:col-resize;touch-action:none}
 .dx-h[data-s=n]{left:calc(var(--dx-nav,15rem) - 6px)}
 .dx-h[data-s=i]{right:calc(var(--dx-insp,18rem) - 6px)}
@@ -52929,24 +52957,218 @@ function assessmentBatches(files,format){
  });
  return {total:files.length,size:size(files),batches};
 }
-function showAssessment(index=-1,offset=0){
+
+const assessmentInventory=(()=>{
+const DAY = 86400000;
+const MIB = 1048576;
+const GIB = 1073741824;
+
+const AGE_BINS = [
+  { label: 'Modified < 30 days', max: 30 * DAY },
+  { label: 'Modified 30–89 days', max: 90 * DAY },
+  { label: 'Modified 90–364 days', max: 365 * DAY },
+  { label: 'Modified 365–1,094 days', max: 1095 * DAY },
+  { label: 'Modified ≥ 1,095 days', max: Infinity }
+];
+const AGE_UNKNOWN = 'Unknown modified date';
+const AGE_FUTURE = 'Future modified date';
+
+const SIZE_BINS = [
+  { label: 'Empty (0 B)', max: 1 },
+  { label: '< 1 MiB', max: MIB },
+  { label: '1 to <100 MiB', max: 100 * MIB },
+  { label: '100 MiB to <1 GiB', max: GIB },
+  { label: '1 to <10 GiB', max: 10 * GIB },
+  { label: '≥ 10 GiB', max: Infinity }
+];
+const SIZE_INVALID = 'Unknown size';
+const NO_EXT = '(no extension)';
+
+function validSize(s) {
+  return Number.isSafeInteger(s) && s >= 0;
+}
+
+function typeLabel(name) {
+  if (typeof name !== 'string') return NO_EXT;
+  const base = name.slice(Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\')) + 1);
+  const dot = base.lastIndexOf('.');
+  // Leading-dot files (".bashrc") and trailing dots ("file.") have no extension.
+  if (dot <= 0 || dot === base.length - 1) return NO_EXT;
+  return base.slice(dot); // exact case and characters preserved
+}
+
+function facetInventory(files, now) {
+  if (!Array.isArray(files)) throw new TypeError('files must be an array');
+  if (!Number.isFinite(now)) throw new TypeError('now must be epoch milliseconds');
+
+  const mk = (label) => ({ label, ids: [], bytes: 0 });
+  const age = AGE_BINS.map((b) => mk(b.label));
+  const ageUnknown = mk(AGE_UNKNOWN);
+  const ageFuture = mk(AGE_FUTURE);
+  const size = SIZE_BINS.map((b) => mk(b.label));
+  const sizeInvalid = mk(SIZE_INVALID);
+  const types = new Map();
+
+  files.forEach((f, i) => {
+    const file = f && typeof f === 'object' ? f : {};
+    const ok = validSize(file.size);
+    const bytes = ok ? file.size : 0;
+    const add = (bin) => { bin.ids.push(i); bin.bytes += bytes; };
+
+    const m = file.modified;
+    if (typeof m !== 'number' || !Number.isFinite(m)) add(ageUnknown);
+    else if (m > now) add(ageFuture);
+    else {
+      const d = now - m;
+      add(age[AGE_BINS.findIndex((b) => d < b.max)]);
+    }
+
+    if (!ok) add(sizeInvalid);
+    else add(size[SIZE_BINS.findIndex((b) => bytes < b.max)]);
+
+    const t = typeLabel(file.name);
+    if (!types.has(t)) types.set(t, mk(t));
+    add(types.get(t));
+  });
+
+  const type = Array.from(types.values()).sort((a, b) =>
+    b.bytes - a.bytes || b.ids.length - a.ids.length ||
+    (a.label < b.label ? -1 : a.label > b.label ? 1 : 0));
+
+  return {
+    age: age.concat([ageFuture, ageUnknown]),
+    size: size.concat([sizeInvalid]),
+    type
+  };
+}
+function facetInventoryView(model, state, esc, bytes) {
+  const PAGE = 6;
+  const GROUPS = [['age', 'Age'], ['size', 'Size'], ['type', 'Type']];
+  const METRICS = [['bytes', 'Bytes'], ['count', 'Files']];
+  const s = state || {};
+  const group = GROUPS.some(g => g[0] === s.group) ? s.group : 'age';
+  const metric = s.metric === 'count' ? 'count' : 'bytes';
+  const other = metric === 'bytes' ? 'count' : 'bytes';
+  const fmtB = n => (typeof bytes === 'function' ? String(bytes(n)) : n + ' B');
+  const fmtN = n => n.toLocaleString('en-US');
+  const files = n => fmtN(n) + (n === 1 ? ' file' : ' files');
+  const src = model && Array.isArray(model[group]) ? model[group] : [];
+  const rows = src.map((r, i) => {
+    r = r || {};
+    const b = Number(r.bytes);
+    const label = r.label == null || r.label === '' ? '(unlabelled)' : String(r.label);
+    return { i, label, count: Array.isArray(r.ids) ? r.ids.length : 0, bytes: Number.isFinite(b) && b > 0 ? b : 0 };
+  });
+  for(let i=rows.length-1;i>=0;i--)if(!rows[i].count)rows.splice(i,1);
+  rows.sort((a, b) => b[metric] - a[metric] || b[other] - a[other] || a.i - b.i);
+  const total = rows.reduce((t, r) => t + r[metric], 0);
+  const totBytes = rows.reduce((t, r) => t + r.bytes, 0);
+  const totCount = rows.reduce((t, r) => t + r.count, 0);
+  const max = rows.length ? rows[0][metric] : 0;
+  const last = rows.length ? Math.floor((rows.length - 1) / PAGE) * PAGE : 0;
+  let off = Math.floor(Number(s.offset));
+  if (!Number.isFinite(off) || off < 0) off = 0;
+  off = Math.min(Math.floor(off / PAGE) * PAGE, last);
+  const pct = v => {
+    if (!(total > 0) || v <= 0) return '0%';
+    const p = (v / total) * 100;
+    return p < 0.1 ? '<0.1%' : p.toFixed(1) + '%';
+  };
+  const toggle = (attr, list, cur, name) =>
+    '<div class="gfi-seg" role="group" aria-label="' + esc(name) + '">' +
+    list.map(([v, t]) =>
+      '<button type="button" class="gfi-tog" data-' + attr + '="' + esc(v) + '" aria-pressed="' + (v === cur) + '">' + esc(t) + '</button>'
+    ).join('') + '</div>';
+
+  let h = '<section class="gfi" aria-label="File breakdown">';
+  h += '<div class="gfi-bar-top">' + toggle('facet-group', GROUPS, group, 'Group by') +
+    toggle('facet-metric', METRICS, metric, 'Measure') + '</div>';
+  h += '<p class="gfi-sum">' + esc(fmtB(totBytes) + ' · ' + files(totCount) + ' · sorted by ' +
+    (metric === 'bytes' ? 'bytes' : 'file count')) + '</p>';
+  if (group === 'age') h += '<p class="gfi-note">' + esc('Age uses the last modified date. Access history is unknown.') + '</p>';
+  if (!rows.length) return h + '<p class="gfi-empty">' + esc('No items in this facet.') + '</p></section>';
+
+  h += '<ol class="gfi-list" start="' + (off + 1) + '">';
+  for (const r of rows.slice(off, off + PAGE)) {
+    const v = r[metric];
+    const w = max > 0 && v > 0 ? ((v / max) * 100).toFixed(1) : '0';
+    const share = pct(v);
+    const primary = metric === 'bytes' ? fmtB(r.bytes) : files(r.count);
+    const secondary = (metric === 'bytes' ? files(r.count) : fmtB(r.bytes)) + ' · ' + share;
+    const aria = 'Open ' + r.label + ': ' + fmtB(r.bytes) + ', ' + files(r.count) + ', ' + share + ' of ' + (metric === 'bytes' ? 'bytes' : 'files');
+    h += '<li class="gfi-row"><button type="button" class="gfi-open" data-facet-open="' + r.i + '" aria-label="' + esc(aria) + '"' + (r.count ? '' : ' disabled') + '>' +
+      '<span class="gfi-label">' + esc(r.label) + '</span>' +
+      '<span class="gfi-track" aria-hidden="true"><span class="gfi-fill" style="width:' + w + '%"></span></span>' +
+      '<span class="gfi-val">' + esc(primary) + '</span>' +
+      '<span class="gfi-meta">' + esc(secondary) + '</span></button></li>';
+  }
+  h += '</ol>';
+  if (rows.length > PAGE) {
+    const end = Math.min(off + PAGE, rows.length);
+    const prev = Math.max(0, off - PAGE), next = off + PAGE;
+    h += '<nav class="gfi-pager" aria-label="Facet pages">' +
+      '<button type="button" class="gfi-tog" data-facet-offset="' + prev + '"' + (off === 0 ? ' disabled' : '') + ' aria-label="Previous groups">‹</button>' +
+      '<span aria-live="polite">' + esc((off + 1) + '–' + end + ' of ' + rows.length) + '</span>' +
+      '<button type="button" class="gfi-tog" data-facet-offset="' + next + '"' + (next > last ? ' disabled' : '') + ' aria-label="Next groups">›</button></nav>';
+  }
+  return h + '</section>';
+}
+
+
+ return {model:facetInventory,view:facetInventoryView};
+})();
+function assessmentPivot(files,view){
+ const {group,metric,offset,now,filters}=view;
+ const model=assessmentInventory.model(files.map(f=>({name:f.file.name,size:f.size,modified:f.file.lastModified||null})),now);
+ const active=Object.entries(filters);
+ const reset=active.map(([key,value])=>'<button type="button" data-facet-remove="'+key+'">'+h(value)+' ×</button>').join('');
+ return {model,html:'<div data-breakdown><div class="actions">'+reset+'</div>'+assessmentInventory.view(model,{group,metric,offset},h,fmt)+'</div>'};
+}
+function changeAssessmentPivot(event){
+ const btn=event.target.closest('button'),page=one('cxPage'),state=page?.assessment;
+ if(!btn||!state||page.hidden||session||!active()||location.hash!=='#mine-assessments'||!page.contains(btn))return;
+ if(!sameWorkspaceFiles(state.binding,items))return showAssessment();
+ const {facetGroup,facetMetric,facetOpen,facetRemove,facetOffset}=btn.dataset;
+ const view={...state.view,filters:{...state.view.filters},offset:0};
+ if(facetRemove)delete view.filters[facetRemove];
+ else if(facetGroup)view.group=facetGroup;
+ else if(facetMetric)view.metric=facetMetric;
+ else if(facetOffset!=null)view.offset=Number(facetOffset);
+ else if(facetOpen!=null){
+  const row=state.pivot.model[view.group][Number(facetOpen)];
+  if(!row?.ids.length)return;
+  view.filters[view.group]=row.label;
+  view.group=['type','size','age'].find(k=>!(k in view.filters))||view.group;
+ }else return;
+ showAssessment(state.index,0,view);
+ page.querySelector('[data-breakdown] [data-facet-group][aria-pressed=true]')?.focus({preventScroll:true});
+}
+function showAssessment(index=-1,offset=0,view={group:'type',metric:'bytes',offset:0,filters:{},now:Date.now()}){
  const page=one('cxPage');
  if(!page||session||!items.length||!active()||location.hash!=='#mine-assessments')return false;
  const model=assessmentBatches(items,fmt);
  const selected=model.batches[index];
  if(index!==-1&&!selected)return false;
- const files=selected?selected.entries:items;
+ const all=selected?selected.entries:items;
+ let files=all;
+ if(Object.keys(view.filters).length){
+  const full=assessmentInventory.model(all.map(f=>({name:f.file.name,size:f.size,modified:f.file.lastModified||null})),view.now);
+  const sets=Object.entries(view.filters).map(([k,v])=>new Set(full[k].find(row=>row.label===v)?.ids));
+  files=all.filter((_,i)=>sets.every(set=>set.has(i)));
+ }
+ const pivot=Number.isSafeInteger(all.reduce((sum,f)=>sum+f.size,0))?assessmentPivot(files,view):null;
  const sorted=files.slice().sort((a,b)=>b.size-a.size||a.id-b.id);
  const visible=sorted.slice(offset,offset+12);
  if(!visible.length)return false;
- const headline=selected?selected.label:'All selections';
+ const headline=[selected?selected.label:'All selections',...Object.values(view.filters)].join(' · ');
  const cards=visible.map(f=>'<button type="button" class="asmt-row" data-own="batchFile:'+f.id+'"><span class="asmt-n"><b>'+h(f.file.name)+'</b><small>'+h(f.path===f.file.name?f.type:f.path)+'</small></span><span class="asmt-c">'+h(fmt(f.size))+'</span></button>').join('');
  const trayHtml='<div class="actions">'+button('batchAsk','Ask about '+files.length+(files.length===1?' file':' files'),'primary')+
  button('batchSize','Largest files','secondary')+'<a href="#connections">Add a source</a></div><h2>'+h(headline)+'</h2><div class="asmt-list">'+cards+'</div><div class="actions">'+
  (offset?button('batchPage:'+(offset-12),'Previous','secondary'):'')+'<span>'+(offset+1)+'–'+(offset+visible.length)+' of '+files.length+'</span>'+
  (offset+12<files.length?button('batchPage:'+(offset+12),'Next','secondary'):'')+'</div>';
- page.innerHTML=assessmentView({...model,active:index,coverageHtml:coverage(files,'Search coverage · outside the selection counts as excluded'),trayHtml:batchPairView(model.batches,index,h)+trayHtml},h);
- page.assessment={index,binding:workspaceBinding(items),ids:new Set(files.map(f=>f.id)),visible,headline};
+ page.innerHTML=assessmentView({...model,active:index,coverageHtml:coverage(files,'Search coverage · outside the selection counts as excluded'),trayHtml:(Object.keys(view.filters).length?'':batchPairView(model.batches,index,h))+(pivot?.html||'')+trayHtml},h);
+ page.querySelector('[data-breakdown]')?.addEventListener('click',changeAssessmentPivot);
+ page.assessment={view,pivot,index,binding:workspaceBinding(items),ids:new Set(files.map(f=>f.id)),visible,headline};
  one('cxHome').hidden=true;page.hidden=false;
  mountLimitedCoverage(page,files);
  return revealPlace(page);
@@ -52969,7 +53191,7 @@ function assessmentAction(action){
   runComparison();
   return;
  }
- if(kind==='batchPage')return showAssessment(state.index,Number(key));
+ if(kind==='batchPage')return showAssessment(state.index,Number(key),state.view);
  if(kind==='batchFile'){
   const f=state.visible.find(f=>f.id===Number(key));
   if(f)return openFile(f,{pathOnly:true,start:-1,end:-1},undefined,state.ids);
@@ -57159,7 +57381,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'ask-log-evidence-298';
+  const expectedRelease = 'assessment-breakdown-300';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
