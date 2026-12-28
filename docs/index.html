@@ -10584,6 +10584,84 @@ html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4
 .mx269 .mx-k span{font-size:.78rem;letter-spacing:0;text-transform:capitalize}
 .mx269,.mx269 .mx-l{grid-template-columns:minmax(0,1fr)}
 
+
+.gdrft{--bg:#fff;--fg:#14171f;--mu:#5b6473;--ln:#e3e6ec;--b:#8a94a6;--a:#3a5bd9;--up:#b42318;--dn:#067647;--wb:#fff7e6;--wf:#7a4b00;font:14px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:16px}
+@media (prefers-color-scheme:dark){.gdrft{--bg:#12151c;--fg:#e8ebf1;--mu:#9aa3b2;--ln:#2a303c;--b:#6b7486;--a:#7d97ff;--up:#ff8a80;--dn:#6ce0a6;--wb:#2b2412;--wf:#f5c66b}}
+.gdrft h3{margin:0 0 4px;font-size:16px}.gdrft-top p,.gdrft-note{margin:0;color:var(--mu)}
+.gdrft-key{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;color:var(--mu);font-size:12px}.gdrft-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.gdrft-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.gdrft-row{border:1px solid var(--ln);border-radius:10px;padding:12px}
+.gdrft-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600}.gdrft-name{overflow-wrap:anywhere}
+.gdrft-slower .gdrft-delta{color:var(--up)}.gdrft-faster .gdrft-delta{color:var(--dn)}.gdrft-same .gdrft-delta{color:var(--mu)}
+.gdrft-bars{display:grid;gap:4px;margin:8px 0}.gdrft-bar{display:grid;grid-template-columns:52px 1fr 72px;gap:8px;align-items:center}
+.gdrft-lbl{color:var(--mu);font-size:12px}.gdrft-val{text-align:right;font-variant-numeric:tabular-nums}
+.gdrft-track{height:10px;background:var(--ln);border-radius:5px;overflow:hidden}.gdrft-fill{display:block;height:100%;border-radius:5px}
+.gdrft-b{background:var(--b)}.gdrft-a{background:var(--a)}
+.gdrft-warn{background:var(--wb);color:var(--wf);border-radius:6px;padding:6px 8px;margin:8px 0;font-size:12px}
+.gdrft-det summary{cursor:pointer;color:var(--mu)}.gdrft-det dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0}.gdrft-det dd{margin:0}
+.gdrft-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gdrft-btn{font:inherit;min-height:36px;padding:6px 12px;border:1px solid var(--ln);border-radius:8px;background:transparent;color:var(--fg);cursor:pointer}
+.gdrft-btn:hover:not(:disabled){border-color:var(--a)}.gdrft-btn:focus-visible{outline:2px solid var(--a);outline-offset:2px}.gdrft-btn:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:520px){.gdrft{padding:12px}.gdrft-bar{grid-template-columns:44px 1fr 60px}.gdrft-btn{flex:1}}
+@media (prefers-reduced-motion:no-preference){.gdrft-fill{transition:width .3s}}
+
+.gctrl{font:inherit;color:inherit;display:grid;gap:1rem;container-type:inline-size;line-height:1.45}
+.gctrl *{box-sizing:border-box}
+.gctrl-pick{display:grid;grid-template-columns:1fr auto 1fr;gap:.75rem;align-items:end}
+.gctrl-pick label{display:grid;gap:.3rem;font-size:.78em;letter-spacing:.04em;text-transform:uppercase;opacity:.75}
+.gctrl select{font:inherit;font-size:1rem;text-transform:none;letter-spacing:normal;color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:.4rem;padding:.45rem .6rem;min-width:0;width:100%}
+.gctrl-arrow{padding-bottom:.5rem;opacity:.6}
+.gctrl-note{margin:0;font-size:.85em;opacity:.7}
+.gctrl-cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem;list-style:none;margin:0;padding:0}
+.gctrl button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:.5rem}
+.gctrl button:hover:not(:disabled){background:color-mix(in srgb,currentColor 6%,transparent)}
+.gctrl button:focus-visible,.gctrl select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.gctrl button:disabled{cursor:default;opacity:.45}
+.gctrl-cand{width:100%;text-align:left;padding:.65rem .75rem;display:grid;gap:.4rem}
+.gctrl-cand-t{font-weight:600;overflow-wrap:anywhere}
+.gctrl-cand-n{font-size:.82em;opacity:.75;font-variant-numeric:tabular-nums}
+.gctrl-bar{display:flex;height:.5rem;border-radius:99px;overflow:hidden;background:color-mix(in srgb,currentColor 8%,transparent)}
+.gctrl-bar span{display:block;height:100%}
+.gctrl-s-pass{background:color-mix(in srgb,currentColor 80%,transparent)}
+.gctrl-s-missing{background:color-mix(in srgb,currentColor 45%,transparent)}
+.gctrl-s-reversed{background:repeating-linear-gradient(45deg,color-mix(in srgb,currentColor 45%,transparent) 0 3px,transparent 3px 6px)}
+.gctrl-s-absent{background:color-mix(in srgb,currentColor 15%,transparent)}
+.gctrl-res{display:grid;gap:.75rem}
+.gctrl-head{margin:0;font-size:1.05em;font-weight:600;font-variant-numeric:tabular-nums}
+.gctrl-rows{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.gctrl-row{display:grid;grid-template-columns:.75rem 1fr auto auto;gap:.6rem;align-items:center}
+.gctrl-sw{width:.75rem;height:.75rem;border-radius:2px}
+.gctrl-row b{font-weight:600}
+.gctrl-row small{display:block;opacity:.7;font-size:.82em}
+.gctrl-num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.gctrl-drill{padding:.3rem .6rem;font-size:.85em}
+.gctrl-empty{margin:0;opacity:.75}
+@container (max-width:30rem){.gctrl-pick{grid-template-columns:1fr}.gctrl-arrow{display:none}.gctrl-row{grid-template-columns:.75rem 1fr auto}.gctrl-drill{grid-column:2/-1;justify-self:start}}
+
+.grwrk{--bg:#fff;--fg:#14171f;--mut:#5b6474;--bd:#e3e7ee;--trk:#eef1f6;--acc:#3557d6;--acc2:#7a8ff0;--err:#b42318;--card:#f8f9fc;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:20px;display:grid;gap:18px}
+@media (prefers-color-scheme:dark){.grwrk{--bg:#12151c;--fg:#e9ecf3;--mut:#9aa3b5;--bd:#2a303d;--trk:#1e2330;--acc:#7f9bff;--acc2:#4b63c9;--err:#ff8a80;--card:#181c25}}
+.grwrk h3,.grwrk h4{margin:0;font-weight:650;letter-spacing:-.01em}.grwrk h3{font-size:1.15rem}.grwrk h4{font-size:1rem}
+.grwrk-muted,.grwrk-note{color:var(--mut);margin:0}
+.grwrk-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0}
+.grwrk-kpis div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.grwrk-kpis dt{color:var(--mut);font-size:.8rem}.grwrk-kpis dd{margin:2px 0 0;font-size:1.2rem;font-weight:650;font-variant-numeric:tabular-nums}
+.grwrk-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.grwrk-row{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto auto;align-items:center;gap:10px}
+.grwrk-label{overflow-wrap:anywhere;font-weight:550}
+.grwrk-track{height:10px;background:var(--trk);border-radius:99px;overflow:hidden}
+.grwrk-bar{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px}
+.grwrk-num{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.85rem}
+.grwrk button{font:inherit;cursor:pointer;border-radius:8px;padding:6px 12px;border:1px solid var(--acc);background:transparent;color:var(--acc)}
+.grwrk button[type=submit]{background:var(--acc);color:var(--bg);font-weight:600}
+.grwrk button:focus-visible,.grwrk input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.grwrk-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.grwrk-form label{display:grid;gap:4px;font-weight:550}.grwrk-form small{color:var(--mut);font-weight:400}
+.grwrk-form input{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg)}
+.grwrk-err{color:var(--err);margin:0;font-weight:550}
+@media (max-width:640px){.grwrk{padding:14px}.grwrk-row{grid-template-columns:1fr auto}.grwrk-track{grid-column:1/-1;grid-row:2}.grwrk-num{grid-column:1}}
+@media (prefers-reduced-motion:no-preference){.grwrk-bar{transition:width .3s ease}}
+.gplab-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.7rem}.gplab-nav button[aria-pressed=true]{color:white;background:#185a85}.gplab,.gplab *{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}.gplab-proof:not(:empty){margin-block:1rem}.gplab button{white-space:normal}
+
 .da158{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--bd:#d6dbe1;--ac:#0b5cad;--acf:#fff;--soft:#f3f6f9;list-style:none;margin:0 0 .75rem;padding:1rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font:inherit;line-height:1.5;display:grid;gap:.6rem;min-width:0}
 html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--ac:#4c9be8;--acf:#0d1117;--soft:#1f262e}
 .da158 *{box-sizing:border-box}
@@ -38913,7 +38991,7 @@ function processPaths(events){
   if(!routes.has(k))routes.set(k,{steps,count:0,cases:[]});
   const route=routes.get(k);
   const ms=list[list.length-1].at-list[0].at;
-  const trace=list.map((e,i)=>({step:e.step,stamp:e.stamp,gap:i?duration(e.at-list[i-1].at):'',proof:proofs.push(e.ref)-1}));
+  const trace=list.map((e,i)=>({step:e.step,at:e.at,stamp:e.stamp,gap:i?duration(e.at-list[i-1].at):'',proof:proofs.push(e.ref)-1}));
   route.cases.push({id,ms,duration:duration(ms),events:trace});
   route.count++;used++;
  }
@@ -39195,6 +39273,304 @@ function compareMappedRecords(a,b,ka,va,kb,vb){
  }
  return {rows,proofs,counts};
 }
+
+const processDrift=(()=>{
+function processDrift(cases, esc) {
+  if (!Array.isArray(cases) || cases.length < 2) return null;
+  const out = typeof esc === 'function' ? esc : defaultEsc;
+  const n = cases.length;
+  const starts = new Array(n);
+  const ends = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const ev = cases[i] && cases[i].events;
+    if (!Array.isArray(ev) || ev.length < 2) return null;
+    starts[i] = ev[0].at;
+    ends[i] = ev[ev.length - 1].at;
+  }
+  // Cut is an observed start time (upper median), so tied starts are never split:
+  // every case starting exactly at the cut belongs to the later period.
+  const sorted = starts.slice().sort(numAsc);
+  const cut = sorted[n >> 1];
+  const pairs = new Map();
+  let early = 0;
+  let late = 0;
+  for (let i = 0; i < n; i++) {
+    let side;
+    if (ends[i] < cut) { side = 0; early++; }
+    else if (starts[i] >= cut) { side = 1; late++; }
+    else continue; // crosses the cut: excluded from both periods
+    const ev = cases[i].events;
+    const local = new Map();
+    for (let j = 1; j < ev.length; j++) {
+      const from = String(ev[j - 1].step);
+      const to = String(ev[j].step);
+      const key = JSON.stringify([from, to]);
+      let rec = local.get(key);
+      if (!rec) { rec = { from, to, d: [] }; local.set(key, rec); }
+      rec.d.push(ev[j].at - ev[j - 1].at);
+    }
+    for (const [key, rec] of local) {
+      let p = pairs.get(key);
+      if (!p) {
+        p = { from: rec.from, to: rec.to, v: [[], []], ids: [[], []] };
+        pairs.set(key, p);
+      }
+      p.v[side].push(median(rec.d));
+      p.ids[side].push(i);
+    }
+  }
+  if (!early || !late) return null;
+  const ranked = [];
+  for (const p of pairs.values()) {
+    if (!p.v[0].length || !p.v[1].length) continue;
+    const before = median(p.v[0]);
+    const after = median(p.v[1]);
+    const delta = after - before;
+    if (delta > 0) ranked.push({ p, before, after, delta });
+  }
+  ranked.sort((a, b) =>
+    b.delta - a.delta || cmp(a.p.from, b.p.from) || cmp(a.p.to, b.p.to));
+  const rows = ranked.map(r => ({
+    from: out(r.p.from),
+    to: out(r.p.to),
+    before: r.before,
+    after: r.after,
+    delta: r.delta,
+    earlyIds: r.p.ids[0],
+    lateIds: r.p.ids[1]
+  }));
+  return { cut, early, late, rows };
+}
+
+function numAsc(a, b) { return a - b; }
+
+function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+
+function median(arr) {
+  const s = arr.slice().sort(numAsc);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+function defaultEsc(s) {
+  return String(s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+
+return processDrift;})();
+const {processControl,processControlOptions,processControlCandidates}=(()=>{
+'use strict';
+
+// Process-control ordering analysis over per-case step sequences.
+// Step names are untrusted. They are returned verbatim as data and never
+// rendered here. Callers must pass them through the supplied esc() before
+// inserting them into HTML. Lookups use Map/Set only, so names like
+// "__proto__" are safe.
+
+var PC_MAX_CANDIDATE_STEPS = 24; // bounds candidate search to O(cases * 24^2)
+var PC_MAX_CANDIDATES = 6;
+
+function pcFirstIndex(events) {
+  var m = new Map();
+  for (var i = 0; i < events.length; i++) {
+    var s = events[i] && events[i].step;
+    if (typeof s === 'string' && !m.has(s)) m.set(s, i);
+  }
+  return m;
+}
+
+function pcIndex(cases) {
+  if (!Array.isArray(cases)) return null;
+  var out = [];
+  for (var i = 0; i < cases.length; i++) {
+    var c = cases[i];
+    if (!c || !Array.isArray(c.events)) return null;
+    out.push(pcFirstIndex(c.events));
+  }
+  return out;
+}
+
+function pcCompare(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+// Returns {pass, missing, reversed, absent} with zero-based case indices,
+// or null when input is invalid, steps are equal, or either step is unknown.
+//   pass:     required occurs before the first target
+//   reversed: required occurs only after the first target
+//   missing:  target occurs, required never observed
+//   absent:   target never observed
+function processControl(cases, required, target) {
+  if (typeof required !== 'string' || typeof target !== 'string' || required === target) return null;
+  var maps = pcIndex(cases);
+  if (!maps) return null;
+  var seenReq = false, seenTgt = false;
+  for (var i = 0; i < maps.length; i++) {
+    if (maps[i].has(required)) seenReq = true;
+    if (maps[i].has(target)) seenTgt = true;
+  }
+  if (!seenReq || !seenTgt) return null;
+  var r = { pass: [], missing: [], reversed: [], absent: [] };
+  for (var j = 0; j < maps.length; j++) {
+    var t = maps[j].get(target);
+    if (t === undefined) { r.absent.push(j); continue; }
+    var q = maps[j].get(required);
+    if (q === undefined) r.missing.push(j);
+    else if (q < t) r.pass.push(j);
+    else r.reversed.push(j);
+  }
+  return r;
+}
+
+// Sorted distinct step names (code-unit order, deterministic).
+function processControlOptions(cases) {
+  var maps = pcIndex(cases);
+  if (!maps) return [];
+  var set = new Set();
+  for (var i = 0; i < maps.length; i++) maps[i].forEach(function (_, k) { set.add(k); });
+  return Array.from(set).sort(pcCompare);
+}
+
+// Suggests up to 6 likely prerequisite pairs with their counts. These are
+// observations, not mandates. A pair qualifies only when the prerequisite
+// precedes the target in at least 2 cases AND in more cases than it is
+// missing or reversed combined. Search is limited to the most frequent steps.
+function processControlCandidates(cases) {
+  var maps = pcIndex(cases);
+  if (!maps) return [];
+  var freq = new Map();
+  for (var i = 0; i < maps.length; i++) {
+    maps[i].forEach(function (_, k) { freq.set(k, (freq.get(k) || 0) + 1); });
+  }
+  var steps = Array.from(freq.keys()).sort(function (a, b) {
+    return (freq.get(b) - freq.get(a)) || pcCompare(a, b);
+  }).slice(0, PC_MAX_CANDIDATE_STEPS);
+  var n = steps.length, size = n * n;
+  var pass = new Array(size).fill(0);
+  var missing = new Array(size).fill(0);
+  var reversed = new Array(size).fill(0);
+  for (var c = 0; c < maps.length; c++) {
+    var m = maps[c];
+    var pos = steps.map(function (s) { return m.get(s); });
+    for (var b = 0; b < n; b++) {
+      var t = pos[b];
+      if (t === undefined) continue;
+      for (var a = 0; a < n; a++) {
+        if (a === b) continue;
+        var q = pos[a], k = a * n + b;
+        if (q === undefined) missing[k]++;
+        else if (q < t) pass[k]++;
+        else reversed[k]++;
+      }
+    }
+  }
+  var out = [];
+  for (var x = 0; x < n; x++) {
+    for (var y = 0; y < n; y++) {
+      if (x === y) continue;
+      var idx = x * n + y;
+      if (pass[idx] >= 2 && pass[idx] > missing[idx] + reversed[idx]) {
+        out.push({ required: steps[x], target: steps[y], pass: pass[idx], missing: missing[idx], reversed: reversed[idx] });
+      }
+    }
+  }
+  out.sort(function (p, q) {
+    return (q.pass - p.pass) ||
+      ((p.missing + p.reversed) - (q.missing + q.reversed)) ||
+      pcCompare(p.required, q.required) || pcCompare(p.target, q.target);
+  });
+  return out.slice(0, PC_MAX_CANDIDATES);
+}
+
+
+return {processControl,processControlOptions,processControlCandidates};})();
+const processRework=(()=>{
+function processRework(cases, inputs, esc) {
+  var e = typeof esc === 'function' ? esc : function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var out = { rows: [], affected: [], repeats: 0, estimate: null, error: null };
+  function fail(msg) { out.error = msg; return out; }
+  if (!Array.isArray(cases)) return fail('Cases must be an array.');
+  var map = new Map(), aff = new Set(), R = 0;
+  for (var i = 0; i < cases.length; i++) {
+    var c = cases[i];
+    if (!c || typeof c.id !== 'string' || !Array.isArray(c.events) || c.events.length < 2) {
+      return fail('Invalid case at index ' + i + '.');
+    }
+    var seen = new Set(), prev = -Infinity;
+    for (var j = 0; j < c.events.length; j++) {
+      var ev = c.events[j];
+      if (!ev || typeof ev.step !== 'string' || typeof ev.at !== 'number' || !isFinite(ev.at) || ev.at <= prev) {
+        return fail('Invalid event ' + j + ' in case index ' + i + '.');
+      }
+      prev = ev.at;
+      if (seen.has(ev.step)) {
+        R++; aff.add(i);
+        var r = map.get(ev.step);
+        if (!r) { r = { step: ev.step, repeats: 0, ids: new Set() }; map.set(ev.step, r); }
+        r.repeats++; r.ids.add(i);
+      } else seen.add(ev.step);
+    }
+  }
+  var rows = Array.from(map.values()).sort(function (a, b) {
+    return b.repeats - a.repeats || (a.step < b.step ? -1 : a.step > b.step ? 1 : 0);
+  });
+  out.rows = rows.map(function (r) {
+    return { step: e(r.step), repeats: r.repeats, ids: Array.from(r.ids).sort(function (a, b) { return a - b; }) };
+  });
+  out.affected = Array.from(aff).sort(function (a, b) { return a - b; });
+  out.repeats = R;
+  if (inputs === null || inputs === undefined) return out;
+  if (typeof inputs !== 'object' || Array.isArray(inputs)) return fail('What-if inputs must be an object or null.');
+
+  function dec(v, lo, hi) {
+    if (typeof v !== 'string' || !/^\d{1,15}(\.\d{1,2})?$/.test(v)) return null;
+    var p = v.split('.');
+    var n = BigInt(p[0]) * 100n + BigInt(((p[1] || '') + '00').slice(0, 2));
+    return n < lo * 100n || n > hi * 100n ? null : n;
+  }
+  var m = dec(inputs.minutes, 0n, 1440n);
+  var h = dec(inputs.hourly, 0n, 10000n);
+  var a = dec(inputs.avoid, 0n, 100n);
+  var s = dec(inputs.setup, 0n, 10000000000n);
+  var mo = dec(inputs.monthly, 0n, 1000000000n);
+  var V = typeof inputs.annual === 'string' && /^\d{1,10}$/.test(inputs.annual) ? BigInt(inputs.annual) : null;
+  if (m === null || m === 0n) return fail('Minutes per repeat must be a numeric string above 0 and at most 1440.');
+  if (h === null || h === 0n) return fail('Hourly rate must be a numeric string above 0 and at most 10000.');
+  if (a === null) return fail('Avoidable percent must be a numeric string from 0 to 100.');
+  if (V === null || V < 1n || V > 1000000000n) return fail('Annual volume must be an integer string from 1 to 1000000000.');
+  if (s === null) return fail('Setup cost must be a numeric string from 0 to 10000000000.');
+  if (mo === null) return fail('Monthly cost must be a numeric string from 0 to 1000000000.');
+  if (cases.length === 0) return fail('No cases to extrapolate from.');
+
+  function rdiv(n, d) {
+    return n >= 0n ? (2n * n + d) / (2n * d) : -((2n * -n + d) / (2n * d));
+  }
+  function fmt(c) {
+    var neg = c < 0n, x = neg ? -c : c;
+    var ip = (x / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + ip + '.' + (x % 100n).toString().padStart(2, '0');
+  }
+  // hours = (R/N) * V * (m/100)/60 * (a/10000); repeats are counted, not timed.
+  var num = BigInt(R) * V * m * a;
+  var den = BigInt(cases.length) * 60000000n;
+  var g = num * h;
+  var pd = g - 12n * mo * den;
+  out.estimate = {
+    hours: fmt(rdiv(num * 100n, den)),
+    gross: fmt(rdiv(g, den)),
+    net: fmt(rdiv(g - den * (s + 12n * mo), den)),
+    payback: pd > 0n ? fmt(rdiv(1200n * s * den, pd)) : 'n/a'
+  };
+  return out;
+}
+
+
+return processRework;})();
 
 // Same complete-file checks as desktop Replay. Keep the cache tied to the selected File object.
 const ticketSourceCheck=(()=>{
@@ -41825,6 +42201,7 @@ function pathExplorer(m, esc) {
   return `<section class="pv267" aria-label="Path explorer">
   <div><h3>Observed routes · ${esc(m.name)}</h3>
     <p>${n(m.total)} cases · ${n(m.used)} used · ${n(m.skipped)} skipped. Elapsed time includes waiting, from the first recorded step to the last.${m.skipped?" Single events, tied timestamps and identical histories are excluded.":""}</p></div>
+<div class="gplab"><div class="gplab-nav" role="group" aria-label="Investigate this event log"><button type="button" data-lab-tab="delay">Where did work slow down?</button><button type="button" data-lab-tab="order">Check step order</button><button type="button" data-lab-tab="repeat">Estimate repeat costs</button></div><div class="gplab-pane"></div><div class="gplab-proof"></div></div>
   <div><small>Route · cases · median elapsed time</small><ol class="pv267-mix">${mix}</ol></div>
   <div class="pv267-pick">
     <label>Route<select data-path-route>${rOpts}</select></label>
@@ -42077,6 +42454,210 @@ function opportunityClick(action){
 }
 
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{opportunityPlan,opportunityPlanModel,opportunityList});
+
+function processDriftView(model, esc) {
+  const e = v => esc(String(v == null ? '' : v));
+  const num = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
+  const cnt = v => (Number.isInteger(v) && v >= 0 ? v : 0);
+  const ids = a => (Array.isArray(a) ? a : []);
+  const fd = ms => {
+    if (typeof ms !== 'number' || !Number.isFinite(ms)) return '—';
+    const a = Math.abs(ms);
+    const [d, u] = a < 1e3 ? [1, 'ms'] : a < 6e4 ? [1e3, 's'] : a < 36e5 ? [6e4, 'min'] : a < 864e5 ? [36e5, 'h'] : [864e5, 'd'];
+    const v = a / d;
+    return (ms < 0 ? '-' : '') + (d > 1 && v < 10 ? v.toFixed(1) : Math.round(v)) + ' ' + u;
+  };
+  const rows = model && Array.isArray(model.rows) ? model.rows.slice(0, 12) : [];
+  if (!rows.length) {
+    return '<section class="gdrft" aria-label="Transition drift"><p class="gdrft-empty">No slower shared transitions found or too few comparable cases.</p></section>';
+  }
+  const early = cnt(model.early), late = cnt(model.late);
+  const cut = typeof model.cut === 'number' && Number.isFinite(model.cut)
+    ? new Date(model.cut).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : 'unknown';
+  const max = Math.max(1, ...rows.map(r => Math.max(num(r.before), num(r.after))));
+  const pct = v => (num(v) / max * 100).toFixed(1);
+  const btn = (i, side, list, label) => {
+    const k = list.length;
+    return `<button type="button" class="gdrft-btn" data-process-proof="drift:${i}:${side}"${k ? '' : ' disabled'} aria-label="${e(`Show ${k} ${label} cases`)}">${e(`${label} cases (${k})`)}</button>`;
+  };
+  const items = rows.map((r, i) => {
+    const eI = ids(r.earlyIds), lI = ids(r.lateIds);
+    const before = num(r.before), after = num(r.after);
+    const delta = typeof r.delta === 'number' && Number.isFinite(r.delta) ? r.delta : after - before;
+    const p = before > 0 ? Math.round(delta / before * 100) : null;
+    const dir = delta > 0 ? 'slower' : delta < 0 ? 'faster' : 'same';
+    const dtext = dir === 'same' ? 'No change' : `${fd(Math.abs(delta))} ${dir}${p == null ? '' : ` (${p > 0 ? '+' : ''}${p}%)`}`;
+    const thin = eI.length < 5 || lI.length < 5;
+    const name = `${r.from} → ${r.to}`;
+    return `<li class="gdrft-row gdrft-${dir}">` +
+      `<div class="gdrft-head"><span class="gdrft-name">${e(name)}</span><span class="gdrft-delta">${e(dtext)}</span></div>` +
+      `<div class="gdrft-bars" role="img" aria-label="${e(`${name}: before ${fd(before)}, after ${fd(after)}`)}">` +
+      `<div class="gdrft-bar"><span class="gdrft-lbl">Before</span><span class="gdrft-track"><span class="gdrft-fill gdrft-b" style="width:${pct(before)}%"></span></span><span class="gdrft-val">${e(fd(before))}</span></div>` +
+      `<div class="gdrft-bar"><span class="gdrft-lbl">After</span><span class="gdrft-track"><span class="gdrft-fill gdrft-a" style="width:${pct(after)}%"></span></span><span class="gdrft-val">${e(fd(after))}</span></div></div>` +
+      (thin ? `<p class="gdrft-warn">${e(`Small sample: ${eI.length} before, ${lI.length} after. Treat as indicative.`)}</p>` : '') +
+      `<details class="gdrft-det"><summary>Details</summary><dl><dt>Before median</dt><dd>${e(fd(before))} across ${eI.length} cases</dd><dt>After median</dt><dd>${e(fd(after))} across ${lI.length} cases</dd><dt>Method</dt><dd>Median of per-case median transition times</dd></dl></details>` +
+      `<div class="gdrft-acts">${btn(i, 'early', eI, 'Before')}${btn(i, 'late', lI, 'After')}</div></li>`;
+  }).join('');
+  const more = model.rows.length > 12 ? `<p class="gdrft-note">${e(`Showing 12 of ${model.rows.length} transitions.`)}</p>` : '';
+  const caveat = early < 5 || late < 5 ? `<p class="gdrft-warn" role="note">${e(`Few cases in one period (${early} before, ${late} after); differences may be noise.`)}</p>` : '';
+  return `<section class="gdrft" aria-label="Transition drift">` +
+    `<header class="gdrft-top"><h3>Which transitions slowed</h3><p>${e(`Split at ${cut} by case start. Before: ${early} cases finished before the split. After: ${late} cases.`)}</p>` +
+    `<div class="gdrft-key"><span><i class="gdrft-b"></i>Before</span><span><i class="gdrft-a"></i>After</span><span>${e(`Common scale, max ${fd(max)}`)}</span></div></header>` +
+    caveat + `<ol class="gdrft-list">${items}</ol>${more}</section>`;
+}
+
+
+
+
+
+
+function processControlView(steps, candidates, esc) {
+  const S = Array.isArray(steps) ? steps : [];
+  const C = (Array.isArray(candidates) ? candidates : []).slice(0, 6);
+  const n = v => { v = Math.floor(Number(v)); return isFinite(v) && v > 0 ? v : 0; };
+  const pct = (v, t) => t > 0 ? Math.round(v / t * 1000) / 10 : 0;
+  const c0 = C[0];
+  let r = c0 ? S.indexOf(c0.required) : 0;
+  if (r < 0) r = 0;
+  let t = c0 ? S.indexOf(c0.target) : 1;
+  if (t < 0 || t === r) t = S.length > 1 ? (r === 0 ? 1 : 0) : -1;
+  const opts = sel => S.map((s, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${esc(String(s))}</option>`).join("");
+  const cands = C.map((c, i) => {
+    const p = n(c.pass), m = n(c.missing), v = n(c.reversed), tot = p + m + v;
+    const seg = [["pass", p], ["missing", m], ["reversed", v]]
+      .map(([k, x]) => x ? `<span class="gctrl-s-${k}" style="width:${pct(x, tot)}%"></span>` : "").join("");
+    return `<li><button type="button" class="gctrl-cand" data-control-choice="${i}"><span class="gctrl-cand-t">${esc(String(c.required))} → ${esc(String(c.target))}</span><span class="gctrl-bar" aria-hidden="true">${seg}</span><span class="gctrl-cand-n">${p} first · ${m} missing · ${v} later only · ${pct(p, tot)}% of ${tot}</span></button></li>`;
+  }).join("");
+  return `<section class="gctrl" aria-label="Prerequisite explorer"><div class="gctrl-pick"><label>Required step<select data-control-required>${opts(r)}</select></label><span class="gctrl-arrow" aria-hidden="true">→</span><label>Target step<select data-control-target>${opts(t)}</select></label></div><p class="gctrl-note">Suggested pairs reflect a frequent order with exceptions; they are observations, not proof of an obligation.</p>${cands ? `<ul class="gctrl-cands" aria-label="Suggested pairs">${cands}</ul>` : `<p class="gctrl-empty">No frequent orderings found.</p>`}<div class="gctrl-res" data-control-result aria-live="polite"></div></section>`;
+}
+
+function processControlResult(model, esc) {
+  const ok = model && typeof model === "object" && ["pass", "missing", "reversed", "absent"].every(k => Array.isArray(model[k]));
+  if (!ok) return `<p class="gctrl-empty">${esc("Choose two different steps to compare.")}</p>`;
+  const rows = [
+    ["pass", "Required first", "Required step occurs before the first target"],
+    ["missing", "Missing", "Target occurs without the required step"],
+    ["reversed", "Later only", "Required step appears only after the first target"],
+    ["absent", "No target", "Target step never occurs"]
+  ];
+  const c = {}; let total = 0;
+  rows.forEach(([k]) => { c[k] = model[k].length; total += c[k]; });
+  const pct = (v, t) => t > 0 ? Math.round(v / t * 1000) / 10 : 0;
+  const reach = c.pass + c.missing + c.reversed;
+  const bar = rows.map(([k]) => c[k] ? `<span class="gctrl-s-${k}" style="width:${pct(c[k], total)}%"></span>` : "").join("");
+  const list = rows.map(([k, label, desc]) =>
+    `<li class="gctrl-row"><span class="gctrl-sw gctrl-s-${k}" aria-hidden="true"></span><span><b>${esc(label)}</b><small>${esc(desc)}</small></span><span class="gctrl-num">${c[k]} · ${pct(c[k], total)}%</span><button type="button" class="gctrl-drill" data-process-proof="control:${k}"${c[k] ? "" : " disabled"}>View cases</button></li>`
+  ).join("");
+  return `<p class="gctrl-head">${c.pass} of ${reach} cases reaching the target had the required step first (${pct(c.pass, reach)}%)</p><div class="gctrl-bar" aria-hidden="true">${bar}</div><ul class="gctrl-rows">${list}</ul>`;
+}
+
+
+// GENOME rework view: repeated workflow activities and economic what-if form
+
+
+function processReworkEstimate(model, esc) {
+  var m = model || {}, e = m.estimate;
+  if (m.error) return '<p class="grwrk-err" role="alert">' + esc(String(m.error)) + '</p>';
+  if (!e) return '<p class="grwrk-muted">Enter every assumption above to estimate the economic impact of avoidable repeats.</p>';
+  var f = [['hours', 'Avoidable labor hours / year'], ['gross', 'Annual labor value · USD'], ['net', 'Year 1 net · USD'], ['payback', 'Payback · months']];
+  return '<dl class="grwrk-kpis">' + f.map(function (x) {
+    return '<div><dt>' + x[1] + '</dt><dd>' + esc(String(e[x[0]] == null ? '—' : e[x[0]])) + '</dd></div>';
+  }).join('') + '</dl>';
+}
+
+function processReworkView(model, esc) {
+  var m = model || {}, rows = Array.isArray(m.rows) ? m.rows : [], top = rows.slice(0, 10);
+  var aff = Array.isArray(m.affected) ? m.affected.length : 0, tot = Number(m.repeats) || 0;
+  var fmt = function (n) { return esc(Number(n).toLocaleString('en-US')); };
+  var max = top.reduce(function (a, r) { return Math.max(a, Number(r.repeats) || 0); }, 0);
+  var list = top.length ? '<ol class="grwrk-list">' + top.map(function (r, i) {
+    var n = Number(r.repeats) || 0, c = Array.isArray(r.ids) ? r.ids.length : 0, s = esc(String(r.step));
+    var p = max ? Math.max(2, Math.round(n / max * 100)) : 0;
+    return '<li class="grwrk-row"><span class="grwrk-label">' + s + '</span><span class="grwrk-track" aria-hidden="true"><span class="grwrk-bar" style="width:' + p + '%"></span></span><span class="grwrk-num">' + fmt(n) + ' repeats · ' + fmt(c) + ' cases</span><button type="button" class="grwrk-drill" data-process-proof="rework:' + i + '" aria-label="Show evidence: ' + fmt(c) + ' cases repeating ' + s + '">Evidence</button></li>';
+  }).join('') + '</ol>' : '<p class="grwrk-muted">No repeated activities were found in these cases.</p>';
+  var fld = function (name, label, hint, integer, max100) {
+    return '<label>' + label + ' <small>' + hint + '</small><input type="number" name="' + name + '" required min="0"' + (max100 ? ' max="100"' : '') + (integer ? ' step="1" inputmode="numeric"' : ' step="0.01" inputmode="decimal"') + '></label>';
+  };
+  return '<section class="grwrk" aria-labelledby="grwrk-title"><header><h3 id="grwrk-title">Repeated workflow activities</h3><p class="grwrk-note">Repeated steps may be required. Check the cases before estimating avoidable work. Labor value is not cash savings.</p></header>' +
+    '<dl class="grwrk-kpis"><div><dt>Total repeats</dt><dd>' + fmt(tot) + '</dd></div><div><dt>Affected cases</dt><dd>' + fmt(aff) + '</dd></div><div><dt>Repeated activities</dt><dd>' + fmt(rows.length) + '</dd></div></dl>' +
+    '<h4>Top ' + top.length + ' repeated activities</h4>' + list +
+    '<h4>Economic what-if</h4><form class="grwrk-form" data-rework-form novalidate>' +
+    fld('minutes', 'Labor minutes per repeat', '(0.00)') + fld('hourly', 'Hourly cost', '(USD/hour, 0.00)') + fld('avoid', 'Avoidable share', '(%, 0.00–100.00)', false, true) +
+    fld('annual', 'Annual comparable cases', '(whole number)', true) + fld('setup', 'One-time setup cost', '(USD, 0.00)') + fld('monthly', 'Monthly running cost', '(USD, 0.00)') +
+    '<div><button type="submit">Estimate impact</button></div></form>' +
+    '<div data-rework-estimate aria-live="polite">' + processReworkEstimate(m, esc) + '</div></section>';
+}
+
+
+
+// Keep evidence indices tied to the active event log and its original row bindings.
+function processLabAction(event){
+ const el=event.target.closest('[data-lab-tab],[data-process-proof],[data-control-choice],[data-control-required],[data-control-target],[data-rework-form],[data-lab-case]');
+ const lab=el?.closest('.gplab');
+ if(!lab)return;
+ const isForm=el.hasAttribute('data-rework-form');
+ if(event.type==='submit'&&isForm)event.preventDefault();
+ if(isForm?!['submit','input'].includes(event.type):event.type!==(el.tagName==='SELECT'?'change':'click'))return;
+ const sessionState=aiReview,paths=activePaths(sessionState);
+ if(!paths||!one('pvPaths').contains(lab))return;
+ const m=paths[sessionState.pathSource??0],pane=lab.querySelector('.gplab-pane'),proof=lab.querySelector('.gplab-proof');
+ if(!m)return;
+ if(el.dataset.labTab){
+  const cases=m.routes.flatMap((r,ri)=>r.cases.map((c,ci)=>({...c,ri,ci})));
+  const state=lab.analysis={cases,m};
+  for(const tab of lab.querySelectorAll('[data-lab-tab]'))tab.setAttribute('aria-pressed',String(tab===el));
+  proof.replaceChildren();
+  if(el.dataset.labTab==='delay'){
+   state.drift=processDrift(cases,String);
+   pane.innerHTML=processDriftView(state.drift,h);
+  }else if(el.dataset.labTab==='repeat'){
+   state.rework=processRework(cases,null,String);
+   pane.innerHTML=processReworkView(state.rework,h);
+  }else{
+   state.steps=processControlOptions(cases);
+   state.pairs=processControlCandidates(cases);
+   pane.innerHTML=processControlView(state.steps,state.pairs,h);
+   update();
+  }
+  return;
+ }
+ const state=lab.analysis;
+ if(!state||state.m!==m)return;
+ function update(index){
+  const current=lab.analysis;
+  const a=pane.querySelector('[data-control-required]'),b=pane.querySelector('[data-control-target]');
+  if(!a||!b)return;
+  const pair=current.pairs[index];
+  if(pair){a.value=String(current.steps.indexOf(pair.required));b.value=String(current.steps.indexOf(pair.target))}
+  current.order=processControl(current.cases,current.steps[a.value],current.steps[b.value]);
+  pane.querySelector('[data-control-result]').innerHTML=processControlResult(current.order,h);
+  proof.replaceChildren();current.shown=null;
+ }
+ if(isForm){
+  const output=pane.querySelector('[data-rework-estimate]');
+  output.innerHTML=processReworkEstimate(event.type==='submit'?processRework(state.cases,Object.fromEntries(new FormData(el)),String):null,h);
+  return;
+ }
+ if(el.hasAttribute('data-lab-case')){
+  const entry=state.cases[state.shown?.[Number(el.value)]];
+  if(!entry||m.routes[entry.ri]?.cases[entry.ci]?.events!==entry.events)return;
+  const route=lab.closest('.pv267').querySelector('[data-path-route]');
+  route.value=String(entry.ri);chooseProcessPath(route);
+  const pick=lab.closest('.pv267').querySelector('[data-path-case]');
+  pick.value=String(entry.ci);chooseProcessPath(pick);
+  const line=lab.closest('.pv267').querySelector('.pv267-line');
+  line.querySelector('button')?.focus({preventScroll:true});line.scrollIntoView({block:'nearest'});
+  return;
+ }
+ if(!el.dataset.processProof){update(el.dataset.controlChoice);return}
+ const [kind,k,side]=el.dataset.processProof.split(':');
+ const ids=kind==='drift'?state.drift?.rows[k]?.[side+'Ids']:kind==='control'?state.order?.[k]:state.rework?.rows[k]?.ids;
+ if(!Array.isArray(ids)||!ids.length)return;
+ state.shown=ids;
+ proof.innerHTML='<label>Inspect a case · '+ids.length+' matching<select data-lab-case><option value="" disabled selected>Choose case</option>'+ids.map((i,j)=>'<option value="'+j+'">'+h(state.cases[i].id)+' · '+h(state.cases[i].duration)+'</option>').join('')+'</select></label>';
+ proof.querySelector('select').focus();
+}
+if(typeof document!=='undefined')for(const type of ['click','change','submit','input'])document.addEventListener(type,processLabAction);
 
 function discoveryAnswerCard(row,i,esc){var e=function(x){return esc(String(x==null?'':x))};
  var r=row||{},it=r.item||{},hits=(Array.isArray(r.hits)?r.hits:[]).slice(0,2),k=e(i),id='da158-'+k;
@@ -55822,7 +56403,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'cited-workspace-280';
+  const expectedRelease = 'workflow-investigations-284';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
