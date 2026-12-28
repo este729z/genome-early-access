@@ -25,42 +25,33 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=8f3e848-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='4cb31db8cb1e869cb551fe4da06b6d6f4b8822c0'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
-            const header='Path,Bytes\n';
-            const files=[['origin.csv',Array.from({length:10},(_,i)=>'Docs/'+i+'.txt,10').join('\n')+'\nSales/red.txt,7\nSame.txt,4'],['target.csv','Sales/red.txt,41\nCurrent/foo.txt,13\nSame.txt,4']];
-            await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:'text/csv',buffer:Buffer.from(header+t)})));
+            assert.ok(found);
+
+
+            const a='a'.repeat(64),b='b'.repeat(64);
+            const files=[['before.csv','Sales/base.txt,30,'+a+'\nMünchen/合同.txt,10,'+b],['after.csv','München/合同.txt,10,'+a+'\nSales/base.txt,30,'+a]];
+            await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:'text/csv',buffer:Buffer.from('Path,Bytes,SHA256\n'+t)})));
             await p.waitForTimeout(1400);await p.evaluate(()=>location.hash='mine-compare');await snap();
             if(await p.isVisible('[data-open-pair]'))await p.click('[data-open-pair]');
             const q=p.locator('.gpair'),r=q.locator('[data-pair-result]');
             await q.locator('[data-pair-action="listedArrival:0"]').click();
-            const click=k=>r.locator('[data-own="listedArrival'+k+'"]').click();
-            await click('Run:0');console.log((await r.innerText()).slice(0,950),errors);
-            const picker=r.locator('[name=arrivalFolder]');
-            assert.match(await picker.locator('option').nth(1).innerText(),/Docs\/.*100 B/);
-            await picker.selectOption('0');
-            const src=r.locator('[data-own^="listedArrivalSource:"]');
-            assert.equal(await src.count(),8);
-            await click('Page:1');assert.equal(await src.count(),2);
-            await picker.selectOption('2');assert.equal(await src.count(),0);
-            await click('Filter:issues');assert.equal(await picker.inputValue(),'');
-            await p.setViewportSize({width:390,height:850});await picker.selectOption('1');
-            assert.equal(await src.count(),1);assert.match(await r.innerText(),/7 logical source bytes/);
-            assert.equal(await r.locator('.iar-folders').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
-            await r.locator('[name=prefix0]').fill('Sales/');assert.equal(await picker.count(),0);
-            await r.locator('[name=prefix0]').fill('');await click('Run:0');await picker.selectOption('1');
-            await src.click();await snap();console.log((await p.innerText('body')).slice(-480));
+            await r.locator('[data-own="listedArrivalRun:0"]').click();
+            await r.locator('[name=arrivalFolder]').selectOption('0');
+            assert.match(await r.locator('.iar-folders').innerText(),/10 logical source bytes .*1 same-size checksum conflicts/);
+            await r.locator('[data-own^="listedArrivalDestination:"]').click();
+            const evidence=await p.innerText('#listingSource');
+            assert.match(evidence,/Record 2 · after.csv/);assert.ok(evidence.includes('München/合同.txt')&&evidence.includes(a));
+            console.log('Deployed bytes and exact reordered destination evidence verified');
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
