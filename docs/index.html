@@ -8781,6 +8781,118 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .ocr-res q{font-family:ui-monospace,monospace;word-break:break-all}
 .ocr-clear{margin-left:.5rem}
 .ocr-res code{word-break:break-all}
+
+
+.cxpath{
+  --cx-accent:var(--accent,#0f766e);
+  --cx-accent-strong:#115e59;
+  --cx-accent-soft:#e6f4f3;
+  --cx-on-accent:#ffffff;
+  --cx-bg:#ffffff;
+  --cx-surface:#f8fafc;
+  --cx-border:#cbd5e1;
+  --cx-text:#0f172a;
+  --cx-muted:#475569;
+  --cx-warn:#92400e;
+  --cx-warn-soft:#fef3c7;
+  --cx-focus:#0f766e;
+  color:var(--cx-text);
+  background:var(--cx-bg);
+  border:1px solid var(--cx-border);
+  border-radius:8px;
+  padding:16px;
+  display:grid;
+  gap:12px;
+  font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;
+  min-width:0;
+}
+:root[data-theme=dark] .cxpath{
+  --cx-accent:var(--accent,#2dd4bf);
+  --cx-accent-strong:#5eead4;
+  --cx-accent-soft:#134e4a;
+  --cx-on-accent:#042f2e;
+  --cx-bg:#0f172a;
+  --cx-surface:#1e293b;
+  --cx-border:#334155;
+  --cx-text:#e2e8f0;
+  --cx-muted:#94a3b8;
+  --cx-warn:#fcd34d;
+  --cx-warn-soft:#422006;
+  --cx-focus:#5eead4;
+}
+.cxpath *,.cxpath *::before,.cxpath *::after{box-sizing:inherit}
+.cxpath-title{margin:0;font-size:1.15rem;font-weight:600}
+.cxpath-sub{margin:2px 0 0;color:var(--cx-muted)}
+.cxpath-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.cxpath-tasks{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.cxpath-tasks legend{padding:0;margin-bottom:4px;font-weight:600;font-size:.85rem;color:var(--cx-muted)}
+.cxpath-task{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--cx-border);border-radius:999px;background:var(--cx-surface);cursor:pointer}
+.cxpath-task input{margin:0;accent-color:var(--cx-accent)}
+.cxpath-task:has(input:checked){border-color:var(--cx-accent);background:var(--cx-accent-soft)}
+.cxpath-task:has(input:focus-visible){outline:2px solid var(--cx-focus);outline-offset:2px}
+.cxpath-count{font-variant-numeric:tabular-nums;font-weight:600;color:var(--cx-accent-strong);min-width:1.5em;text-align:center}
+.cxpath-search{display:grid;gap:4px;flex:1 1 220px;min-width:0}
+.cxpath-search label{font-weight:600;font-size:.85rem;color:var(--cx-muted)}
+.cxpath-search input{width:100%;padding:8px 10px;border:1px solid var(--cx-border);border-radius:6px;background:var(--cx-bg);color:var(--cx-text);font:inherit}
+.cxpath-status{margin:0;color:var(--cx-muted);font-size:.9rem}
+.cxpath-body{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:12px;align-items:start}
+.cxpath-list{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:32rem;overflow:auto;border:1px solid var(--cx-border);border-radius:6px;padding:4px;background:var(--cx-surface)}
+.cxpath-provider{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;padding:8px 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.cxpath-provider:hover{background:var(--cx-bg)}
+.cxpath-provider[aria-pressed="true"]{border-color:var(--cx-accent);background:var(--cx-accent-soft)}
+.cxpath-pname{font-weight:600;overflow-wrap:anywhere}
+.cxpath-pmeta{color:var(--cx-muted);font-size:.8rem;white-space:nowrap}
+.cxpath-chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.cxpath-chip,.cxpath-badge{display:inline-block;padding:1px 7px;border-radius:4px;font-size:.75rem;font-weight:600;border:1px solid var(--cx-border);color:var(--cx-muted);background:var(--cx-bg)}
+.cxpath-k-signed.cxpath-chip,.cxpath-k-signed .cxpath-badge{border-color:var(--cx-accent);color:var(--cx-accent-strong)}
+.cxpath-k-inventory.cxpath-chip,.cxpath-k-inventory .cxpath-badge{border-style:dashed;border-color:var(--cx-warn);color:var(--cx-warn);background:var(--cx-warn-soft)}
+.cxpath-k-unknown.cxpath-chip,.cxpath-k-unknown .cxpath-badge{border-style:dotted}
+.cxpath-none{padding:12px;display:grid;gap:8px;justify-items:start}
+.cxpath-none p{margin:0}
+.cxpath-detail{border:1px solid var(--cx-border);border-radius:6px;padding:12px;background:var(--cx-bg);min-width:0}
+.cxpath-dhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.cxpath-dtitle{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
+.cxpath-dsum{margin:6px 0 10px;color:var(--cx-muted)}
+.cxpath-methods{display:grid;gap:10px}
+.cxpath-method{border:1px solid var(--cx-border);border-left:4px solid var(--cx-border);border-radius:6px;padding:10px 12px;background:var(--cx-surface);display:grid;gap:6px}
+.cxpath-method.cxpath-k-signed{border-left-color:var(--cx-accent)}
+.cxpath-method.cxpath-k-inventory{border-left-color:var(--cx-warn)}
+.cxpath-mhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cxpath-mtitle{margin:0;font-size:.95rem;overflow-wrap:anywhere}
+.cxpath-mode{margin:0;color:var(--cx-muted);font-size:.85rem}
+.cxpath-facts{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 16px}
+.cxpath-facts dt{font-weight:600;font-size:.8rem;color:var(--cx-muted);text-transform:uppercase;letter-spacing:.03em}
+.cxpath-facts dd{margin:2px 0 0;overflow-wrap:anywhere}
+.cxpath-facts ul{margin:0;padding-left:1.1em}
+.cxpath-other{margin-top:10px}
+.cxpath-other summary{cursor:pointer;color:var(--cx-muted);padding:4px 0}
+.cxpath-other .cxpath-methods{margin-top:8px}
+.cxpath-empty,.cxpath-muted{color:var(--cx-muted)}
+.cxpath-empty{margin:0}
+.cxpath-action,.cxpath-clear,.cxpath-back{justify-self:start;padding:7px 14px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}
+.cxpath-action{border:1px solid var(--cx-accent);background:var(--cx-accent);color:var(--cx-on-accent)}
+.cxpath-action:hover{background:var(--cx-accent-strong);border-color:var(--cx-accent-strong)}
+.cxpath-clear,.cxpath-back{border:1px solid var(--cx-border);background:var(--cx-surface);color:var(--cx-text)}
+.cxpath-back{padding:4px 10px;font-weight:500}
+.cxpath button:focus-visible,.cxpath input[type=search]:focus-visible,.cxpath summary:focus-visible,.cxpath-dtitle:focus-visible{outline:2px solid var(--cx-focus);outline-offset:2px}
+.cxpath-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:720px){
+  .cxpath{padding:12px}
+  .cxpath-body{grid-template-columns:1fr}
+  .cxpath-list{max-height:16rem}
+  .cxpath-tasks{width:100%}
+  .cxpath-task{flex:1 1 calc(50% - 6px);justify-content:space-between}
+  .cxpath-action{width:100%;justify-self:stretch}
+}
+@media (min-width:721px){
+  .cxpath-back{display:none}
+}
+@media (forced-colors:active){
+  .cxpath-provider[aria-pressed="true"],.cxpath-task:has(input:checked){outline:2px solid Highlight}
+}
+
+.cxStart:has(#cxPathPicker){display:block}#cxPathPicker{min-width:0}#cxPathPicker .cxpath-head{display:block;position:static;padding:0;background:transparent;height:auto}
 .cxObjectReview{box-sizing:border-box;max-width:640px;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:10px;padding:16px;font:14px/1.45 system-ui,sans-serif}.cxObjectReview h3{margin:0 0 4px;font-size:16px;color:#0f172a}.cxObjectReview code{font:12px ui-monospace,monospace;color:#0f766e;word-break:break-all}.cxObjectReview .cxFile{margin:0;color:#475569}.cxObjectReview dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:12px 0}.cxObjectReview dt{color:#64748b;font-weight:600}.cxObjectReview dd{margin:0}.cxObjectReview .cxSub{margin:8px 0 4px;font-weight:600;color:#475569}.cxObjectReview .cxEx{list-style:none;margin:0;padding:0;border-top:1px solid #e2e8f0}.cxObjectReview .cxEx li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid #e2e8f0}.cxObjectReview .cxEx span{color:#64748b;white-space:nowrap}.cxObjectReview .cxNote{margin:12px 0;padding:8px 10px;background:#f0fdfa;border-left:3px solid #0d9488;color:#134e4a}.cxObjectReview .cxBusy{margin:0 0 8px;color:#0f766e}.cxObjectReview.cxErr{border-color:#fca5a5}.cxObjectReview .cxActs{display:flex;flex-wrap:wrap;gap:8px}.cxObjectReview button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #0d9488;background:#0d9488;color:#fff;cursor:pointer}.cxObjectReview button:hover{background:#0f766e}.cxObjectReview button.cxSecondary{background:#fff;color:#334155;border-color:#cbd5e1}.cxObjectReview button.cxSecondary:hover{background:#f1f5f9}.cxObjectReview button:focus-visible{outline:2px solid #14b8a6;outline-offset:2px}.cxObjectReview button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:480px){.cxObjectReview{padding:12px}.cxObjectReview dl{grid-template-columns:1fr;gap:2px}.cxObjectReview dd{margin-bottom:6px}.cxObjectReview .cxEx li{flex-direction:column;gap:0}.cxObjectReview .cxActs button{flex:1 1 100%}}
 #cxPage .cxObjectReview :is(p,h3,dt,dd,li){color:#153c42}
 #cxPage .cxObjectReview dd,.cxObjectReview .cxEx code{min-width:0;overflow-wrap:anywhere}
@@ -16419,9 +16531,7 @@ function cxNeedPanel(need,button,controls){
   guide('s3','Amazon S3')+guide('azure','Azure Blob')+guide('gcs','Google Cloud Storage'));
  if(need==='server')return row('Connect to a live source','Use GENOME Desktop for direct sign-in. For a mapped share or synced folder, select Files and folders instead.',
   guide('powerscale','PowerScale / OneFS')+guide('nas','Network storage')+guide('sftp','SFTP')+button('cxFind','Other providers','secondary')+'<a href="#download">Get desktop</a>');
- if(need==='unsure')return row('What can you open?',
-  'For a folder in Finder or File Explorer, select Files and folders. For a CSV or TSV report, select File inventory. For a bucket or container, select Cloud storage. If you only have a server address, select Remote source.',
-  button('cxFind','Search all source guides','secondary'));
+ if(need==='unsure')return '<div id="cxPathPicker"></div>';
  return row('Open on this device','Pick files or a folder. GENOME reads only what you choose, in this tab. Network and synced drives work if they appear in Finder or File Explorer.',controls(),['cxOpenT','cxOpenD']);
 }
 function cxStartPanel(button,controls){
@@ -16536,12 +16646,13 @@ function connectionPage(show,id,downloads=false){
   cxFilter=e.currentTarget.value;
   one('cxCards').innerHTML=cxCards();
  };
+ mountSourcePaths();
  const q=one('cxNeedQ');
  if(q)q.onchange=e=>{
   if(e.target.name!=='cxNeed'||!cxNeeds.some(n=>n[0]===e.target.value))return;
   cxNeed=e.target.value;
   for(const r of q.querySelectorAll('label'))r.className='cxRow '+(r.querySelector('input').checked?'cxPrimary':'cxAlt');
-  one('cxNeedOut').innerHTML=cxNeedPanel(cxNeed,button,controls);
+  one('cxNeedOut').innerHTML=cxNeedPanel(cxNeed,button,controls);mountSourcePaths();
   cxBusy();
  };
  cxBusy();
@@ -16617,6 +16728,350 @@ async function cxAction(what,key){
   return;
  }
  if(what==='cxAsk')return investigateSelection({ids,route:true,selected:true,question:'Files in this selection'},'Total size of these files');
+}
+
+const CXPATH_TASKS = Object.freeze([
+  { id: 'all', label: 'All tasks' },
+  { id: 'read', label: 'Read documents' },
+  { id: 'sizes', label: 'Inspect sizes' },
+  { id: 'account', label: 'Connect on desktop' }
+]);
+const CXPATH_TASK_IDS = CXPATH_TASKS.map(t => t.id);
+
+const CXPATH_KINDS = Object.freeze({
+  mounted:{name:'On this device',mode:'Browser · local files',tasks:['read','sizes'],action:'webkitdirectory' in document.createElement('input')?'Choose folder':'Choose files',next:'Select only files you have permission to read.',requires:['A folder accessible on this device'],provides:['File metadata and supported document previews']},
+  synced:{name:'Synced copy',mode:'Browser · downloaded files',tasks:['read','sizes'],action:'webkitdirectory' in document.createElement('input')?'Choose folder':'Choose files',next:'Make online-only files available locally first.',requires:['Sync client on this device'],provides:['Local copies and supported previews']},
+  inventory:{name:'Storage inventory',mode:'Browser · snapshot',tasks:['sizes'],action:'Choose CSV or TSV',next:'Choose a report with Path and Bytes columns.',requires:['An exported inventory'],provides:['Listed paths and sizes only']},
+  signed:{name:'Temporary link',mode:'Browser · read-only listing',tasks:['sizes'],action:'View listing setup',next:'Paste the temporary link only into the separate reader.',requires:['A valid temporary listing link and browser access to the storage endpoint'],provides:['Names, sizes and scope only']},
+  desktop:{name:'GENOME Desktop',mode:'Installed app · live setup',tasks:['account'],action:'View desktop setup',next:'Open the provider guide to launch the setup form in your running app.',requires:['Installed GENOME and authorized access to this source'],provides:['Source setup and scope selection on desktop']}
+});
+
+let cxpathSeq = 0;
+
+function cxDefaultEsc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function cxEsc(esc) {
+  return function (v) {
+    const s = v == null ? '' : String(v);
+    const out = typeof esc === 'function' ? String(esc(s)) : cxDefaultEsc(s);
+    return out.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  };
+}
+
+function cxList(v) {
+  if (Array.isArray(v)) return v.filter(x => x != null && String(x).trim() !== '').map(x => String(x).trim());
+  if (v == null) return [];
+  const s = String(v).trim();
+  return s ? [s] : [];
+}
+
+function cxNormalize(records) {
+  return (Array.isArray(records) ? records : []).map((r, i) => {
+    const rec = r && typeof r === 'object' ? r : {};
+    const methods = (Array.isArray(rec.methods) ? rec.methods : []).map((m, j) => {
+      const mm = m && typeof m === 'object' ? m : {};
+      const kind = typeof mm.kind === 'string' && Object.prototype.hasOwnProperty.call(CXPATH_KINDS, mm.kind) ? mm.kind : null;
+      return { index: j, kind, label: mm.label == null ? '' : String(mm.label).trim(), requires: cxList(mm.requires), provides: cxList(mm.provides), raw: m };
+    });
+    const label = (rec.label == null ? '' : String(rec.label).trim()) || (rec.id == null ? '' : String(rec.id).trim()) || 'Unnamed provider';
+    return { index: i, id: rec.id == null ? '' : String(rec.id), label, methods, raw: r };
+  });
+}
+
+function cxState(s) {
+  const st = s && typeof s === 'object' ? s : {};
+  return {
+    task: CXPATH_TASK_IDS.includes(st.task) ? st.task : 'all',
+    query: typeof st.query === 'string' ? st.query : '',
+    selected: Number.isInteger(st.selected) ? st.selected : null
+  };
+}
+
+function cxTaskLabel(id) {
+  const t = CXPATH_TASKS.find(x => x.id === id);
+  return t ? t.label : id;
+}
+
+function cxMethodMatches(m, task) {
+  if (task === 'all') return true;
+  return !!(m.kind && CXPATH_KINDS[m.kind].tasks.includes(task));
+}
+
+function cxRecordMatchesQuery(r, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return true;
+  return r.label.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || String(r.raw.aliases||'').toLowerCase().includes(q);
+}
+
+function cxPathFiltered(norm, state) {
+  return norm.filter(r => cxRecordMatchesQuery(r, state.query) && (state.task === 'all' || r.methods.some(m => cxMethodMatches(m, state.task))));
+}
+
+function cxTaskCounts(norm, query) {
+  const out = {};
+  for (const t of CXPATH_TASK_IDS) out[t] = cxPathFiltered(norm, { task: t, query }).length;
+  return out;
+}
+
+function cxStatusText(shown, total, state) {
+  let s = shown + ' of ' + total + ' provider' + (total === 1 ? '' : 's') + ' shown';
+  if (state.task !== 'all') s += ' for ' + cxTaskLabel(state.task).toLowerCase();
+  const q = state.query.trim();
+  if (q) s += ' matching "' + q + '"';
+  return s + '.';
+}
+
+function cxRenderListItems(visible, state, uid, e) {
+  if (!visible.length) {
+    return '<li class="cxpath-none"><p>No providers match.</p><button type="button" class="cxpath-clear" data-cx="clear">Clear search and task</button></li>';
+  }
+  return visible.map(r => {
+    const ms = r.methods.filter(m => cxMethodMatches(m, state.task));
+    const kinds = Array.from(new Set(ms.map(m => m.kind || 'unknown')));
+    const chips = kinds.map(k => '<span class="cxpath-chip cxpath-k-' + k + '">' + e(k === 'unknown' ? 'Unrecognized' : CXPATH_KINDS[k].name) + '</span>').join('');
+    const sel = state.selected === r.index;
+    return '<li><button type="button" class="cxpath-provider" data-cx-provider="' + r.index + '" aria-pressed="' + sel + '" aria-controls="' + e(uid) + '-detail">' +
+      '<span class="cxpath-pname">' + e(r.label) + '</span>' +
+      '<span class="cxpath-pmeta">' + ms.length + ' method' + (ms.length === 1 ? '' : 's') + '</span>' +
+      '<span class="cxpath-chips">' + (chips || '<span class="cxpath-muted">No methods</span>') + '</span>' +
+      '</button></li>';
+  }).join('');
+}
+
+function cxRenderMethod(rec, m, e) {
+  const k = m.kind ? CXPATH_KINDS[m.kind] : null;
+  const title = m.label || (k ? k.name : 'Unnamed method');
+  const req = m.requires.length ? m.requires : (k ? k.requires : []);
+  const prov = m.provides.length ? m.provides : (k ? k.provides : []);
+  const tasks = k ? k.tasks.map(cxTaskLabel).join(', ') : 'None';
+  const list = arr => arr.length ? '<ul>' + arr.map(x => '<li>' + e(x) + '</li>').join('') + '</ul>' : '<span class="cxpath-muted">Nothing listed</span>';
+  const cls = k ? 'cxpath-k-' + m.kind : 'cxpath-k-unknown';
+  return '<article class="cxpath-method ' + cls + '" aria-label="' + e(title) + '">' +
+    '<div class="cxpath-mhead"><span class="cxpath-badge">' + e(k ? k.name : 'Unrecognized method') + '</span><h4 class="cxpath-mtitle">' + e(title) + '</h4></div>' +
+    '<p class="cxpath-mode">' + e(k ? k.mode : 'Not supported in this view') + '</p>' +
+    '<dl class="cxpath-facts">' +
+    '<div><dt>Required</dt><dd>' + list(req) + '</dd></div>' +
+    '<div><dt>Evidence available</dt><dd>' + list(prov) + '</dd></div>' +
+    '<div><dt>Supports</dt><dd>' + e(tasks) + '</dd></div>' +
+    '<div><dt>Next action</dt><dd>' + e(k ? k.next : 'No action is available for this method type.') + '</dd></div>' +
+    '</dl>' +
+    (k ? '<button type="button" class="cxpath-action" data-cx-open="' + rec.index + ':' + m.index + '" aria-label="' + e(k.action + ': ' + rec.label + ', ' + title) + '">' + e(k.action) + '</button>' : '') +
+    '</article>';
+}
+
+function cxRenderDetail(norm, state, e) {
+  const rec = state.selected == null ? null : norm[state.selected];
+  if (!rec) return '<p class="cxpath-empty">Select a provider to see what each method requires, the evidence it provides and the exact next action.</p>';
+  const taskLabel = cxTaskLabel(state.task).toLowerCase();
+  const primary = rec.methods.filter(m => cxMethodMatches(m, state.task));
+  const other = state.task === 'all' ? [] : rec.methods.filter(m => !cxMethodMatches(m, state.task));
+  let h = '<div class="cxpath-dhead"><h3 class="cxpath-dtitle" tabindex="-1" data-cx="detail-heading">' + e(rec.label) + '</h3>' +
+    '<button type="button" class="cxpath-back" data-cx="back">Back to providers</button></div>';
+  if (!rec.methods.length) return h + '<p class="cxpath-empty">No connection methods are listed for this provider.</p>';
+  h += '<p class="cxpath-dsum">' + primary.length + ' of ' + rec.methods.length + ' method' + (rec.methods.length === 1 ? '' : 's') +
+    (state.task === 'all' ? ' listed.' : ' support ' + e(taskLabel) + '.') + '</p>';
+  if (primary.length) h += '<div class="cxpath-methods">' + primary.map(m => cxRenderMethod(rec, m, e)).join('') + '</div>';
+  if (other.length) {
+    h += '<details class="cxpath-other"><summary>Other methods (' + other.length + '), not for ' + e(taskLabel) + '</summary>' +
+      '<div class="cxpath-methods">' + other.map(m => cxRenderMethod(rec, m, e)).join('') + '</div></details>';
+  }
+  return h;
+}
+
+function connectionPathView(records, esc, initialState) {
+  const e = cxEsc(esc);
+  const norm = cxNormalize(records);
+  const state = cxState(initialState);
+  const uid = 'cxpath-' + (++cxpathSeq);
+  const visible = cxPathFiltered(norm, state);
+  if (state.selected != null && !visible.some(r => r.index === state.selected)) state.selected = null;
+  const counts = cxTaskCounts(norm, state.query);
+  const tasks = CXPATH_TASKS.map(t =>
+    '<label class="cxpath-task"><input type="radio" name="' + uid + '-task" value="' + t.id + '" data-cx="task"' + (state.task === t.id ? ' checked' : '') + '>' +
+    '<span>' + e(t.label) + '</span><span class="cxpath-count"><span data-cx-count="' + t.id + '">' + counts[t.id] + '</span><span class="cxpath-sr"> providers</span></span></label>'
+  ).join('');
+  return '<section class="cxpath" data-cx-root="' + uid + '" aria-labelledby="' + uid + '-title">' +
+    '<header class="cxpath-head"><h2 id="' + uid + '-title" class="cxpath-title">Choose by task</h2>' +
+    '<p class="cxpath-sub">Choose a task, find a provider, then review what each method needs before acting.</p></header>' +
+    '<div class="cxpath-controls">' +
+    '<fieldset class="cxpath-tasks"><legend>Task</legend>' + tasks + '</fieldset>' +
+    '<div class="cxpath-search"><label for="' + uid + '-q">Search providers</label>' +
+    '<input id="' + uid + '-q" type="search" data-cx="search" autocomplete="off" spellcheck="false" value="' + e(state.query) + '" aria-describedby="' + uid + '-status"></div>' +
+    '</div>' +
+    '<p id="' + uid + '-status" class="cxpath-status" role="status" aria-live="polite" data-cx="status">' + e(cxStatusText(visible.length, norm.length, state)) + '</p>' +
+    '<div class="cxpath-body">' +
+    '<ul class="cxpath-list" data-cx="list" data-cx-uid="' + uid + '" aria-label="Providers">' + cxRenderListItems(visible, state, uid, e) + '</ul>' +
+    '<div id="' + uid + '-detail" class="cxpath-detail" data-cx="detail" role="region" aria-label="Provider details">' + cxRenderDetail(norm, state, e) + '</div>' +
+    '</div></section>';
+}
+
+function bindConnectionPath(root, records, esc, openMethod) {
+  if (!root || typeof root.querySelector !== 'function' || typeof root.addEventListener !== 'function') {
+    throw new TypeError('bindConnectionPath: root element required');
+  }
+  const e = cxEsc(esc);
+  const norm = cxNormalize(records);
+  const q = sel => root.querySelector(sel);
+  if (!q('[data-cx="list"]')) root.innerHTML = connectionPathView(records, esc);
+  const list = q('[data-cx="list"]');
+  const detail = q('[data-cx="detail"]');
+  const status = q('[data-cx="status"]');
+  const search = q('[data-cx="search"]');
+  if (!list || !detail || !status || !search) throw new Error('bindConnectionPath: component markup not found');
+  const uid = list.getAttribute('data-cx-uid') || 'cxpath-bound';
+  const checked = Array.from(root.querySelectorAll('[data-cx="task"]')).find(r => r.checked);
+  const state = cxState({ task: checked ? checked.value : 'all', query: search.value || '' });
+
+  function update() {
+    const visible = cxPathFiltered(norm, state);
+    if (state.selected != null && !visible.some(r => r.index === state.selected)) state.selected = null;
+    list.innerHTML = cxRenderListItems(visible, state, uid, e);
+    detail.innerHTML = cxRenderDetail(norm, state, e);
+    status.textContent = cxStatusText(visible.length, norm.length, state);
+    const counts = cxTaskCounts(norm, state.query);
+    for (const t of CXPATH_TASK_IDS) {
+      const el = q('[data-cx-count="' + t + '"]');
+      if (el) el.textContent = String(counts[t]);
+    }
+  }
+
+  function focusProvider(idx) {
+    const btn = q('[data-cx-provider="' + idx + '"]');
+    if (btn && typeof btn.focus === 'function') { btn.focus(); return true; }
+    return false;
+  }
+
+  function onInput(ev) {
+    const t = ev.target;
+    if (t && t.matches && t.matches('[data-cx="search"]')) {
+      state.query = String(t.value || '');
+      update();
+    }
+  }
+
+  function onChange(ev) {
+    const t = ev.target;
+    if (t && t.matches && t.matches('[data-cx="task"]') && CXPATH_TASK_IDS.includes(t.value)) {
+      state.task = t.value;
+      update();
+    }
+  }
+
+  function onClick(ev) {
+    const t = ev.target;
+    if (!t || typeof t.closest !== 'function') return;
+    const openBtn = t.closest('[data-cx-open]');
+    if (openBtn) {
+      if (openBtn.disabled) return;
+      const parts = String(openBtn.getAttribute('data-cx-open') || '').split(':');
+      const rec = norm[Number(parts[0])];
+      const m = rec && parts.length === 2 ? rec.methods[Number(parts[1])] : null;
+      if (rec && m && m.kind && typeof openMethod === 'function') openMethod(rec.raw, m.raw);
+      return;
+    }
+    const prov = t.closest('[data-cx-provider]');
+    if (prov) {
+      const idx = Number(prov.getAttribute('data-cx-provider'));
+      if (!Number.isInteger(idx) || !norm[idx]) return;
+      state.selected = idx;
+      update();
+      const h = q('[data-cx="detail-heading"]');
+      if (h && typeof h.focus === 'function') h.focus();
+      return;
+    }
+    if (t.closest('[data-cx="clear"]')) {
+      state.query = '';
+      state.task = 'all';
+      search.value = '';
+      Array.from(root.querySelectorAll('[data-cx="task"]')).forEach(r => { r.checked = r.value === 'all'; });
+      update();
+      if (typeof search.focus === 'function') search.focus();
+      return;
+    }
+    if (t.closest('[data-cx="back"]')) {
+      const idx = state.selected;
+      if (idx == null || !focusProvider(idx)) { if (typeof search.focus === 'function') search.focus(); }
+    }
+  }
+
+  function onKeydown(ev) {
+    const t = ev.target;
+    if (!t) return;
+    if (ev.key === 'Escape' && t.matches && t.matches('[data-cx="search"]')) {
+      if (t.value) {
+        ev.preventDefault();
+        t.value = '';
+        state.query = '';
+        update();
+      }
+      return;
+    }
+    const prov = typeof t.closest === 'function' ? t.closest('[data-cx-provider]') : null;
+    if (prov && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(ev.key)) {
+      const all = Array.from(root.querySelectorAll('[data-cx-provider]'));
+      const i = all.indexOf(prov);
+      if (i < 0 || !all.length) return;
+      let n = i;
+      if (ev.key === 'ArrowDown') n = Math.min(all.length - 1, i + 1);
+      else if (ev.key === 'ArrowUp') n = Math.max(0, i - 1);
+      else if (ev.key === 'Home') n = 0;
+      else n = all.length - 1;
+      ev.preventDefault();
+      all[n].focus();
+      return;
+    }
+    if (ev.key === 'Escape' && typeof t.closest === 'function' && t.closest('[data-cx="detail"]') && state.selected != null) {
+      ev.preventDefault();
+      focusProvider(state.selected);
+    }
+  }
+
+  root.addEventListener('input', onInput);
+  root.addEventListener('change', onChange);
+  root.addEventListener('click', onClick);
+  root.addEventListener('keydown', onKeydown);
+  update();
+
+  return {
+    getState: () => ({ task: state.task, query: state.query, selected: state.selected }),
+    destroy() {
+      root.removeEventListener('input', onInput);
+      root.removeEventListener('change', onChange);
+      root.removeEventListener('click', onClick);
+      root.removeEventListener('keydown', onKeydown);
+    }
+  };
+}
+
+
+function cxPathRecords(){
+ return cxCatalog.map(p=>{
+  const methods=[];
+  const add=(kind,label,requires)=>methods.push({kind,label,requires});
+  if(p.id==='local'||cxMethod(p,'mount'))add('mounted',p.id==='local'?'Local or external folder':p.id==='sftp'?'Existing SSHFS mount':'Mounted share',p.id==='local'?undefined:['Mount the share in your operating system before choosing it.']);
+  if(cxMethod(p,'sync'))add('synced','Synced folder');
+  if(!['local','drive','onedrive','sharepoint'].includes(p.id))add('inventory','Exported file list');
+  if(location.protocol==='https:'&&['s3','azure','gcs'].includes(p.id))add('signed',p.id==='azure'?'List-only container SAS':p.id==='s3'?'Presigned bucket listing':'Temporary object listing');
+  if(cxMethod(p,'desktop'))add('desktop','Set up '+p.name);
+  return {id:p.id,label:p.name,aliases:p.aliases,methods};
+ }).filter(r=>r.methods.length);
+}
+function mountSourcePaths(){
+ const root=one('cxPathPicker');
+ if(!root)return;
+ const records=cxPathRecords();
+ bindConnectionPath(root,records,h,(r,m)=>{
+  if(!root.isConnected||session||!records.includes(r)||!r.methods.includes(m))return;
+  if(m.kind==='desktop'){cxMode='desktop';go('connections-'+r.id);return}
+  if(m.kind==='signed'){
+   const action=({s3:'cxS3',gcs:'cxGCS',azure:'cxAzure'})[r.id];
+   if(action&&location.protocol==='https:'){cxMode='json';go('connections-'+r.id)}
+   return;
+  }
+  click(m.kind==='inventory'||!('webkitdirectory' in document.createElement('input'))?'files':'folder');
+ });
 }
 
 const desktopReleases=[
@@ -44287,7 +44742,7 @@ function replayRows(run,filter,page,focus=true){
  const labels={different:'Different final routes',model:'Only the classifier approach matched',rule:'Only the rule approach matched'};
  const banner=run.planOnly?'<p>Original predictions for the selected destinations · '+button('rpSummary:all','Show all tickets','link')+'</p>':subset?'<p>Same-ticket comparison · '+h(subset.name)+' · '+button('rpSummary:all','Show all tickets','link')+'</p>':windowData?'<p>Showing '+(run.period==='early'?'earlier':'later')+' test tickets · '+button('rpPeriod:all','Show all periods','link')+'</p>':group?localQueueFilters(group,lens):labels[lens]?'<p>'+labels[lens]+' · '+button('rpLens:all','Show all tests','link')+'</p>':'';
  for(const b of one('rpResult').querySelectorAll('.rc159-btn'))b.setAttribute('aria-pressed',String(!run.planOnly&&!subset&&!group&&!windowData&&b.dataset.own==='rpLens:'+lens));
- box.innerHTML=(group?'<p>Showing tickets verified for <strong>'+h(group.name)+'</strong> · '+button('rpQueue:all','Show all queues','link')+'</p>':'')+banner+replayCases(rows,filter,page,h,run.result);
+ box.innerHTML=(group?'<p>Showing tickets verified for <strong>'+h(group.name)+'</strong> · '+button('rpQueue:all','Show all queues','link')+'</p>':'')+banner+(['introduced','all'].includes(filter)?replayRoutePatterns(rows,h):'')+replayCases(rows,filter,page,h,run.result);
  if(focus)box.focus({preventScroll:true});
 }
 function replayIsolationView(report, esc) {
@@ -44526,6 +44981,81 @@ if(typeof document!=='undefined')document.addEventListener('input',event=>{
 });
 
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{replayIsolationView,replayAlternativesView,replayBreakpointsHTML,destinationReview,destinationReviewView});
+
+
+function routingClusters(cases) {
+  const list = Array.isArray(cases) ? cases : [];
+  const WEEK = /^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/;
+  const has = v => v !== null && v !== undefined && v !== '';
+  const byIdx = (a, b) => (typeof a === 'number' && typeof b === 'number') ? a - b : String(a).localeCompare(String(b));
+  const queues = new Map();
+  const routes = new Map();
+  const excluded = { noOutcome: [], deferred: [], noModel: [], noHuman: [], humanAlsoWrong: [], badWeek: [] };
+
+  for (const c of list) {
+    if (!c || typeof c !== 'object') continue;
+    const i = c.index;
+    if (!has(c.verified)) { excluded.noOutcome.push(i); continue; }
+    const v = String(c.verified);
+    let q = queues.get(v);
+    if (!q) { q = { evaluated: 0, deferred: 0, deferredIndexes: [] }; queues.set(v, q); }
+    if (c.deferred === true) { q.deferred++; q.deferredIndexes.push(i); excluded.deferred.push(i); continue; }
+    if (!has(c.model)) { excluded.noModel.push(i); continue; }
+    q.evaluated++;
+    const m = String(c.model);
+    if (m === v || c.introduced === false) continue;
+    if (!has(c.human)) { excluded.noHuman.push(i); continue; }
+    if (String(c.human) !== v) { excluded.humanAlsoWrong.push(i); continue; }
+    if (typeof c.week !== 'string' || !WEEK.test(c.week)) { excluded.badWeek.push(i); continue; }
+    const key = JSON.stringify([v, m]);
+    let r = routes.get(key);
+    if (!r) { r = { verified: v, predicted: m, introduced: 0, weeks: new Set(), indexes: [] }; routes.set(key, r); }
+    r.introduced++;
+    r.weeks.add(c.week);
+    r.indexes.push(i);
+  }
+
+  const pairs = [];
+  for (const r of routes.values()) {
+    if (r.weeks.size < 2) continue;
+    const q = queues.get(r.verified);
+    pairs.push({
+      verified: r.verified,
+      predicted: r.predicted,
+      introduced: r.introduced,
+      distinctWeeks: r.weeks.size,
+      weeks: [...r.weeks].sort(),
+      indexes: r.indexes.slice().sort(byIdx),
+      queueEvaluated: q.evaluated,
+      introducedRate: q.evaluated ? r.introduced / q.evaluated : null,
+      queueDeferred: q.deferred,
+      
+    });
+  }
+  pairs.sort((a, b) =>
+    b.introduced - a.introduced ||
+    b.distinctWeeks - a.distinctWeeks ||
+    a.verified.localeCompare(b.verified) ||
+    a.predicted.localeCompare(b.predicted));
+
+  for (const k of Object.keys(excluded)) excluded[k].sort(byIdx);
+  return { total: list.length, pairs, excluded };
+}
+
+
+function replayRoutePatterns(rows,esc){
+ const cases=rows.map((c,index)=>{
+  const d=new Date(c.when),valid=Number.isFinite(c.when)&&Number.isFinite(d.getTime());
+  d.setUTCDate(d.getUTCDate()+3-(d.getUTCDay()+6)%7);
+  const year=d.getUTCFullYear(),week=Math.floor((d-Date.UTC(year,0,1))/604800000)+1;
+  return {index,verified:c.actual,model:c.ai,human:c.human,deferred:c.kind==='review'||c.ai==null,introduced:c.kind==='introduced',week:valid?year+'-W'+String(week).padStart(2,'0'):''};
+ });
+ const {pairs}=routingClusters(cases);
+ if(!pairs.length)return '';
+ return '<section class="rr-pattern"><h3>Recurring routing mistakes</h3><p>Staff chose the verified queue but the classifier sent tickets elsewhere in at least two decision weeks (UTC). Counts use the current search before outcome filters.</p>'+
+  pairs.map(p=>'<details><summary>'+esc(p.verified)+' → '+esc(p.predicted)+' · '+p.introduced+' new errors in '+p.distinctWeeks+' weeks</summary><p>'+p.introduced+' of '+p.queueEvaluated+' predictions for tickets verified as '+esc(p.verified)+'. Deferred to staff: '+p.queueDeferred+'. Check these cases before automating this route.</p>'+
+  p.indexes.map(i=>{const c=rows[i];return '<div><strong>'+esc(String(c.id))+'</strong> · '+esc(new Date(c.when).toISOString().slice(0,10))+' '+button('rpInput:'+c.key,'Original ticket','link')+' '+button('rpOutcome:'+c.key,'Verified outcome','link')+'</div>'}).join('')+'</details>').join('')+'</section>';
+}
 
 function replayWelcome(){
  return '<section id="replayWelcome" aria-labelledby="replayHeading">'+
@@ -58335,7 +58865,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'notebook-entry-316';
+  const expectedRelease = 'connection-paths-322';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

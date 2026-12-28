@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'notebook-entry-316';
+const RELEASE = 'connection-paths-322';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
