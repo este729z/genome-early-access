@@ -308,6 +308,8 @@ Select a chart group and choose **Investigate files** to open it in the selectio
 
 ### Read a storage report
 
+Open a standard Path and Bytes inventory to review repeated paths, missing sizes and names that may collide on a case-insensitive destination. Choose a record to check the original fields. Custom column mappings and object JSON use their own readers.
+
 **Match existing storage reports.** In Connections, choose **Inventory and metadata** or your storage provider. Under **Use an existing storage report**, open a UTF-8 CSV or TSV (128 KiB, 1,500 data rows, 32 columns, 1,024 characters per field). Check the full path and whole logical byte columns. Include a namespace for repeated paths across shares. For mixed rows, select the entry type so folder totals and unrecognized entries are excluded. Confirm and choose **Apply mapping**. Inspect **Columns used** and **Excluded rows** in the original file. The choices stay in this tab. This reads a report, without connecting to the source.
 
 **Review access and ownership.** Select one storage report in Explorer. If it has a Last Access or atime column, choose a cutoff and **Review access**. With an Owner column, try `Storage by owner last accessed before 2025-01-01 under "Finance/" in bucket "Ops"`. Select an owner to inspect files or drill into folders. Dates use YYYY-MM-DD or ISO timestamps with explicit time zones converted to UTC. Blank, invalid and future dates are separate. Reported ownership and access may be incomplete. This does not determine what can safely be deleted.
