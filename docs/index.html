@@ -9613,6 +9613,82 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .gh-hist .gh-dual .gh-m{min-height:32px}.gh-hist .gh-dual .gh-r{grid-template-columns:minmax(16px,1fr) auto 3.4em}.gh-hist .gh-dual .gh-o{box-sizing:border-box}
 
 html[data-theme] #cxPage .gh-hist{color:var(--ink);background:var(--surface);--m:var(--muted);--t2:color-mix(in srgb,var(--ink) 9%,var(--surface));border:1px solid var(--line)}html[data-theme=dark] #cxPage .gh-hist{--t:#87b7ff}html[data-theme=dark] #cxPage .gh-hist .gh-m[aria-pressed=true]{background:#24446b;color:#fff}html[data-theme=dark] #cxPage .gh-hist .gh-dual{--a:#f3b86b;--a2:#ffd9ad}html[data-theme] #cxPage .gh-hist .gh-f>*{border-color:var(--line)}html[data-theme] #cxPage .gh-hist :is(.gm-cmp p,.gm-cmp h3,.gh-fn){color:var(--ink)}html[data-theme] #localAnswer [data-own=resetLocal]{margin-inline-start:1rem;padding:6px 4px}html[data-theme=dark] .gp-pace{--gp-e:#93a4f0;--gp-l:#f0a65a}
+.gobs{--gobs-fg:#1b1f24;--gobs-muted:#5b6470;--gobs-track:#e6e9ed;--gobs-bar:#7b8794;--gobs-accent:#0b57d0;--gobs-sel:#eef4ff;--gobs-hover:#f4f6f8;--gobs-up:#9a3412;--gobs-down:#166534;margin:0;font:inherit;color:var(--gobs-fg)}
+:root[data-theme=dark] .gobs{--gobs-fg:#e6e9ed;--gobs-muted:#a3acb7;--gobs-track:#2b3138;--gobs-bar:#6b7684;--gobs-accent:#8ab4f8;--gobs-sel:#1c2a40;--gobs-hover:#22282f;--gobs-up:#fdba74;--gobs-down:#86efac}
+.gobs-cap{font-weight:600;margin:0 0 .5rem}
+.gobs-list{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+.gobs-in{position:relative;box-sizing:border-box;width:100%;display:grid;grid-template-columns:7rem minmax(0,1fr) 6.5rem 7rem;grid-template-areas:"d t v c";align-items:center;gap:.75rem;padding:.45rem .6rem;border:1px solid transparent;border-radius:.4rem;background:none;color:inherit;font:inherit;text-align:left}
+.gobs-date{grid-area:d}.gobs-track{grid-area:t}.gobs-val{grid-area:v}.gobs-chg{grid-area:c}
+.gobs-base .gobs-in{color:var(--gobs-muted)}
+button.gobs-in{cursor:pointer}
+button.gobs-in:hover{background:var(--gobs-hover)}
+.gobs-in[aria-pressed=true]{background:var(--gobs-sel);border-color:var(--gobs-accent);font-weight:600}
+.gobs-in[aria-pressed=true] .gobs-bar{background:var(--gobs-accent)}
+button.gobs-in:focus-visible{outline:2px solid var(--gobs-accent);outline-offset:2px}
+.gobs-track{display:block;height:.6rem;background:var(--gobs-track);border-radius:.3rem;overflow:hidden}
+.gobs-bar{display:block;height:100%;background:var(--gobs-bar)}
+.gobs-val,.gobs-chg{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.gobs-chg{color:var(--gobs-muted)}.gobs-up{color:var(--gobs-up)}.gobs-down{color:var(--gobs-down)}
+.gobs-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media (max-width:32rem){.gobs-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d v" "t t" ". c";gap:.35rem .75rem}}
+@media (forced-colors:active){.gobs-bar{background:CanvasText}.gobs-in[aria-pressed=true]{border-color:Highlight}}
+
+.gdiff{--bg:#fff;--fg:#14161a;--mu:#5d6470;--ln:#e3e6ea;--ac:#2456d6;--up:#0b7a4b;--dn:#b4232f;--chip:#f4f6f8;font:13px/1.45 system-ui,sans-serif;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}
+:root[data-theme=dark] .gdiff{--bg:#15171b;--fg:#e8eaee;--mu:#9aa1ad;--ln:#2a2e35;--ac:#7aa2ff;--up:#4cc98d;--dn:#ff7b86;--chip:#1e2127}
+.gdiff *{box-sizing:border-box}
+.gdiff-hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;font-weight:600}
+.gdiff-hd span{color:var(--mu);font-weight:400}
+.gdiff-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.gdiff-tab{all:unset;cursor:pointer;display:grid;gap:2px;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--chip)}
+.gdiff-tab[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.gdiff-tab:focus-visible,.gdiff-hit:focus-visible,.gdiff-nav button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.gdiff-tl{font-weight:600}.gdiff-tc{color:var(--mu);font-size:12px}
+.gdiff-up{color:var(--up)}.gdiff-dn{color:var(--dn)}
+.gdiff-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ln)}
+.gdiff-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+.gdiff-nm{font-weight:600;overflow-wrap:anywhere}
+.gdiff-pt{grid-column:1;color:var(--mu);font:13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.gdiff-v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gdiff-v small{display:block;color:var(--mu);font-size:12px}
+.gdiff-hit{all:unset;cursor:pointer;color:var(--ac);border-bottom:1px dotted currentColor}
+.gdiff-unl{color:var(--mu);font-style:italic}
+.gdiff-empty,.gdiff-note{color:var(--mu);padding:10px 0;margin:0}
+.gdiff-note{font-size:13px;padding-bottom:0}
+.gdiff-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:var(--mu)}
+.gdiff-nav button{font:inherit;color:var(--fg);background:var(--chip);border:1px solid var(--ln);border-radius:6px;padding:4px 10px;cursor:pointer}
+.gdiff-nav button:disabled{opacity:.45;cursor:default}
+@media(max-width:640px){.gdiff-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.gdiff-row{grid-template-columns:1fr 1fr}.gdiff-nm,.gdiff-pt{grid-column:1/-1}.gdiff-v{text-align:left}}
+
+.gdated{--gd-bg:#fff;--gd-fg:#1b1f24;--gd-muted:#57606a;--gd-line:#d0d7de;--gd-accent:#0b5cad;--gd-accent-fg:#fff;--gd-field:#fff;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gd-fg)}
+:root[data-theme=dark] .gdated{--gd-bg:#161b22;--gd-fg:#e6edf3;--gd-muted:#9da7b3;--gd-line:#30363d;--gd-accent:#4c9be8;--gd-accent-fg:#0d1117;--gd-field:#0d1117}
+.gdated__panel{background:var(--gd-bg);border:1px solid var(--gd-line);border-radius:8px}
+.gdated__summary{cursor:pointer;padding:.6rem .85rem;font-weight:600}
+.gdated__summary:focus-visible,.gdated input:focus-visible,.gdated__submit:focus-visible{outline:2px solid var(--gd-accent);outline-offset:2px}
+.gdated__body{padding:0 .85rem .85rem}
+.gdated__intro{margin:0 0 .6rem;color:var(--gd-muted)}
+.gdated__set{border:0;margin:0;padding:0;min-width:0}
+.gdated__legend{font-weight:600;padding:0;margin-bottom:.35rem}
+.gdated__list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.gdated__field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.6rem}
+.gdated__name{overflow-wrap:anywhere}
+.gdated__date{font:inherit;color:var(--gd-fg);background:var(--gd-field);border:1px solid var(--gd-line);border-radius:6px;padding:.3rem .45rem;min-height:2rem;color-scheme:light dark}
+.gdated__confirm{display:flex;align-items:flex-start;gap:.5rem;margin:.75rem 0}
+.gdated__confirm input{margin-top:.2rem;accent-color:var(--gd-accent)}
+.gdated__submit{font:inherit;font-weight:600;color:var(--gd-accent-fg);background:var(--gd-accent);border:0;border-radius:6px;padding:.4rem 1rem;min-height:2.25rem;cursor:pointer}
+.gdated__status{margin:.5rem 0 0;min-height:1.2em;color:var(--gd-muted)}
+.gdated__output:not(:empty){margin-top:.75rem}
+@media (max-width:520px){.gdated__field{grid-template-columns:1fr;gap:.25rem}.gdated__date,.gdated__submit{width:100%}}
+@media (prefers-reduced-motion:reduce){.gdated *{transition:none!important}}
+.gdated{margin:1rem auto;max-width:72rem;min-width:0}
+.gdated .gdated__panel,.gdated .gdated__summary{color:var(--gd-fg);background:var(--gd-bg)}
+.gdated .gdiff-tab,.gdated .gdiff-v,.gdated .gdiff-hit,.gobs-summary{overflow-wrap:anywhere;white-space:normal;min-width:0}
+.gdated .gdiff-tab{color:var(--fg)}
+.gdated .gdiff .gdiff-hd{color:var(--fg)}
+.gdated .gdiff-row .gdiff-sr{color:inherit}
+.gdated .gobs-summary{font-size:1rem;font-variant-numeric:tabular-nums}
+.gdated .gdiff .gdiff-note,.gdated .gdiff .gdiff-empty{color:var(--mu)}
+.gdated *{box-sizing:border-box}
+
 .ga .fp-lead,.fp-pair,.fp-strip{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
 .ga .fp-lead{background:#fff;color:#102d39;padding:22px clamp(14px,2vw,30px);align-items:center;border-block:1px solid #dce6ea}
 .ga .fp-lead h3{font-size:clamp(18px,1.6vw,25px);margin:6px 0;letter-spacing:-.03em;color:#0e2e39}
@@ -53030,8 +53106,10 @@ function showLocalHistory(month='all',pageIndex=0){
  const files=historyScope();
  if(!files.length||(studyIds.size&&files.length!==studyIds.size))return journeyHint('history');
  const rows=files.map(({id,file,path})=>({id,name:file.name,path,modified:file.lastModified,bytes:file.size}));
+ const prior=page.querySelector('[data-observed]');
  const title=studyIds.size?'Explorer selection':'All files';
  page.innerHTML='<div class="cx-actions"><a href="#mine-explore">'+title+' · '+files.length+' · Review in Explorer</a></div>'+historyViewPersonal(rows,h,month,pageIndex);
+ mountInventoryHistory(page,files,prior);
  const picker=one('histOlder');
  if(picker)picker.onchange=()=>showLocalHistory(picker.value);
  page.dataset.month=month;
@@ -53044,7 +53122,7 @@ function inspectHistory(action){
  if(kind==='histPage')return showLocalHistory(one('cxPage').dataset.month,Number(key));
  if(kind==='histMonth')return showLocalHistory(key);
  const file=historyScope().find(f=>f.id===Number(key));
- if(file&&items.includes(file))openFile(file,{pathOnly:true,start:-1,end:-1});
+ if(file&&items.includes(file))openFile(file,{pathOnly:true,start:-1,end:-1},undefined,new Set(historyScope().map(f=>f.id)));
 }
 
 function monthComparison(rows,month,h){
@@ -53080,6 +53158,259 @@ if(typeof module!=="undefined"&&module.exports)module.exports={historyViewPerson
 
 function historyMonthPicker(all,sel,h){if(!Array.isArray(all)||all.length<=12)return '';const o=all.map(k=>`<option value='${h(k)}'${k===sel?' selected':''}>${h(k.slice(0,4)+'-'+k.slice(4))}</option>`).join('');return `<label class='hist-older' for='histOlder'><span>Jump to month</span><select id='histOlder'>${all.includes(sel)?'':`<option value='' selected disabled>Select month…</option>`}${o}</select></label>`;}
 function historyPager(total,page){const P=30,t=Math.max(0,total|0);if(t<=P)return '';const n=Math.ceil(t/P),p=Math.min(Math.max(0,page|0),n-1),a=p*P+1,b=Math.min(t,a+P-1);const btn=(x,q,d,l)=>`<button type='button' class='hist-pg-btn' data-own='histPage:${Math.min(Math.max(0,q),n-1)}'${d?' disabled':''} aria-label='${l}'>${x}</button>`;return `<div role="navigation" class='hist-pager' aria-label='File pages'>${btn('‹ Prev',p-1,p===0,'Previous page')}<span class='hist-pg-info' aria-live='polite'>${a}–${b} of ${t} · page ${p+1}/${n}</span>${btn('Next ›',p+1,p>=n-1,'Next page')}</div>`;}
+
+
+function inventoryHistoryChart(points, active, esc) {
+  if (typeof esc !== 'function') throw new TypeError('esc must be a function');
+  if (!Array.isArray(points) || points.length < 2 || points.length > 12) throw new RangeError('points must contain 2 to 12 entries');
+  const n = points.length;
+  if (!Number.isInteger(active) || active < 1 || active > n - 1) throw new RangeError('active must be an integer from 1 to N-1');
+  const UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'];
+  const group = b => b.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const human = b => {
+    if (b < 1024n) return b + ' B';
+    let k = 0, u = 1n;
+    while (k < UNITS.length - 1 && u * 1024n <= b) { u *= 1024n; k++; }
+    let t = (b * 10n + u / 2n) / u;
+    if (t >= 10240n && k < UNITS.length - 1) { u *= 1024n; k++; t = (b * 10n + u / 2n) / u; }
+    return (t / 10n) + '.' + (t % 10n) + ' ' + UNITS[k];
+  };
+  let max = 0n, prevDate = '';
+  points.forEach((p, i) => {
+    if (!p || typeof p.bytes !== 'bigint' || p.bytes < 0n) throw new TypeError('bytes must be a nonnegative bigint at ' + i);
+    if (typeof p.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(p.date)) throw new TypeError('date must be YYYY-MM-DD at ' + i);
+    if (typeof p.name !== 'string') throw new TypeError('name must be a string at ' + i);
+    if (p.date < prevDate) throw new RangeError('points must be sorted by date');
+    prevDate = p.date;
+    if (p.bytes > max) max = p.bytes;
+  });
+  const rows = points.map((p, i) => {
+    const bp = max === 0n ? 0n : (p.bytes * 10000n) / max;
+    const pct = (bp / 100n) + '.' + String(bp % 100n).padStart(2, '0');
+    const exact = group(p.bytes) + ' bytes';
+    let chg = 'Baseline', chgExact = 'baseline', cls = 'gobs-flat';
+    if (i > 0) {
+      const d = p.bytes - points[i - 1].bytes;
+      const a = d < 0n ? -d : d;
+      if (d === 0n) { chg = '±0 B'; chgExact = '±0 bytes'; }
+      else {
+        const s = d > 0n ? '+' : '−';
+        chg = s + human(a); chgExact = s + group(a) + ' bytes';
+        cls = d > 0n ? 'gobs-up' : 'gobs-down';
+      }
+    }
+    const title = esc(p.name + ' — ' + exact + ' (change ' + chgExact + ')');
+    const inner =
+      '<span class="gobs-date">' + esc(p.date) + '</span>' +
+      '<span class="gobs-track" aria-hidden="true"><span class="gobs-bar" style="width:' + pct + '%"></span></span>' +
+      '<span class="gobs-val" aria-hidden="true">' + esc(human(p.bytes)) + '</span>' +
+      '<span class="gobs-chg ' + cls + '" aria-hidden="true">' + esc(chg) + '</span>' +
+      '<span class="gobs-sr">' + esc(', ' + p.name + ', ' + exact + ', change ' + chgExact) + '</span>';
+    return i === 0
+      ? '<li class="gobs-row gobs-base"><div class="gobs-in" title="' + title + '">' + inner + '</div></li>'
+      : '<li class="gobs-row"><button type="button" class="gobs-in" data-observe="' + i + '" aria-pressed="' + (i === active) + '" title="' + title + '">' + inner + '</button></li>';
+  });
+  return '<figure class="gobs"><figcaption class="gobs-cap">' + esc('Logical size · Select a date to compare with the previous report') +
+    '</figcaption><ol class="gobs-list">' + rows.join('') + '</ol></figure>';
+}
+
+
+function inventoryChangeView(model, esc) {
+  const m = model || {};
+  const PAGE = 6;
+  const parts = Array.isArray(m.parts) ? m.parts : [];
+  const rows = Array.isArray(m.rows) ? m.rows : [];
+  const nat = (n) => { const v = Number(n); return Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; };
+  const big = (v) => (typeof v === 'bigint' ? v : null);
+  const bytes = (v) => v.toLocaleString() + ' B';
+  const signed = (v) => {
+    const d = big(v) ?? 0n;
+    return (d > 0n ? '+' : d < 0n ? '\u2212' : '') + bytes(d < 0n ? -d : d);
+  };
+  const tone = (v) => { const d = big(v) ?? 0n; return d > 0n ? 'gdiff-up' : d < 0n ? 'gdiff-dn' : ''; };
+  const baseName = (p) => { const s = String(p ?? '').split(/[\\/]+/).filter(Boolean); return s.length ? s[s.length - 1] : String(p ?? ''); };
+  const before = String(m.before ?? '');
+  const after = String(m.after ?? '');
+  const offset = nat(m.offset);
+  const total = nat(m.total);
+  const sel = parts.find((p) => p && p.key === m.selected);
+
+  const tabs = parts.map((p) => {
+    const on = p.key === m.selected;
+    return `<button type="button" class="gdiff-tab" data-delta-kind="${esc(String(p.key ?? ''))}" aria-pressed="${on}">` +
+      `<span class="gdiff-tl">${esc(String(p.label ?? ''))}</span>` +
+      `<span class="gdiff-tc">${esc(nat(p.count).toLocaleString())} ${p.count===1?'path':'paths'}</span>` +
+      `<span class="${tone(p.delta)}">${esc(signed(p.delta))}</span></button>`;
+  }).join('');
+
+  const side = (r, k, date, name) => {
+    const v = big(r[k]);
+    const cap = `<small>${esc(date)}</small>`;
+    if (v === null) {
+      return `<span class="gdiff-v">${cap}<span class="gdiff-unl" title="${esc(`Absent from the ${date} listing. Deletion is unconfirmed.`)}">Not listed</span></span>`;
+    }
+    return `<span class="gdiff-v">${cap}<button type="button" class="gdiff-hit" data-delta-hit="${nat(r.index)}:${k}" aria-label="${esc(`Show ${date} evidence for ${name}: ${v.toLocaleString()} bytes`)}">${esc(bytes(v))}</button></span>`;
+  };
+
+  const list = rows.length
+    ? `<ul class="gdiff-list">${rows.map((r) => {
+        const path = String(r.path ?? '');
+        const name = baseName(path);
+        const cont = String(r.container ?? '');
+        return `<li class="gdiff-row"><span class="gdiff-nm">${esc(name)}</span>` +
+          side(r, 'a', before, name) + side(r, 'b', after, name) +
+          `<span class="gdiff-pt"><span class="gdiff-sr">${esc(cont)}</span>${cont ? ' \u00b7 ' : ''}${esc(path)}</span></li>`;
+      }).join('')}</ul>`
+    : `<p class="gdiff-empty">No paths in this change category.</p>`;
+
+  const end = Math.min(offset + rows.length, total);
+  const prev = Math.max(0, offset - PAGE);
+  const next = offset + PAGE;
+  const nav = `<div class="gdiff-nav"><button type="button" data-delta-offset="${prev}"${offset <= 0 ? ' disabled' : ''}>Previous</button>` +
+    `<span aria-live="polite">${esc(total ? `${(offset + 1).toLocaleString()}\u2013${end.toLocaleString()} of ${total.toLocaleString()}` : '0 of 0')}</span>` +
+    `<button type="button" data-delta-offset="${next}"${next >= total ? ' disabled' : ''}>Next</button></div>`;
+
+  return `<section class="gdiff" aria-label="${esc(`Inventory change ${before} to ${after}`)}">` +
+    `<h3 class="gdiff-hd">${esc(sel ? String(sel.label ?? '') : 'Inventory change')}<span>${esc(before)} \u2192 ${esc(after)}</span></h3>` +
+    `<div class="gdiff-tabs" role="group" aria-label="Change categories">${tabs}</div>${list}` +
+    `<p class="gdiff-note">\u201cNot listed\u201d means the inventory omitted this path. Check coverage before assuming it was created or deleted.</p>${total>PAGE?nav:''}</section>`;
+}
+
+
+function datedInventoryForm(files, esc) {
+  if (typeof esc !== 'function') throw new TypeError('esc must be a function');
+  if (!Array.isArray(files) || files.length < 2 || files.length > 12) {
+    throw new RangeError('files must be an array of 2 to 12 items');
+  }
+  const rows = files.map(function (file, i) {
+    if (!file || typeof file.label !== 'string') {
+      throw new TypeError('files[' + i + '].label must be a string');
+    }
+    const name = esc(file.label);
+    return '<li class="gdated__row"><label class="gdated__field">' +
+      '<span class="gdated__name">' + name + '</span>' +
+      '<input class="gdated__date" type="date" name="captured-' + i + '" data-captured="' + i + '"' +
+      ' aria-label="' + esc('Inventory date for ' + file.label) + '">' +
+      '</label></li>';
+  }).join('');
+  return '<section class="gdated" aria-label="' + esc('GENOME History') + '">' +
+    '<details class="gdated__panel" open>' +
+    '<summary class="gdated__summary">' + esc('Compare dated inventories') + '</summary>' +
+    '<div class="gdated__body">' +
+    '<p class="gdated__intro">' + esc('Enter the date each inventory was actually taken. Leave a date blank to skip that file.') + '</p>' +
+    '<form class="gdated__form" data-observations novalidate>' +
+    '<fieldset class="gdated__set"><legend class="gdated__legend">' + esc('Inventory dates') + '</legend>' +
+    '<ul class="gdated__list">' + rows + '</ul></fieldset>' +
+    '<label class="gdated__confirm"><input type="checkbox" name="comparable" data-comparable>' +
+    '<span>' + esc('I checked that locations and filters match across the chosen reports.') + '</span></label>' +
+    '<div class="gdated__actions"><button class="gdated__submit" type="submit">' + esc('Compare') + '</button></div>' +
+    '<p class="gdated__status" data-observation-status role="status" aria-live="polite"></p>' +
+    '</form>' +
+    '<div class="gdated__output" data-observation-output></div>' +
+    '</div></details></section>';
+}
+
+
+function observedInventorySeries(files,dates,today){
+ const points=files.map((file,i)=>({file,name:file.file.name,date:dates[i]})).filter(p=>p.date);
+ const fail=error=>({error});
+ if(points.length<2||points.length>12)return fail('Enter capture dates for 2–12 reports. Leave the others blank.');
+ for(const point of points){
+  const date=new Date(point.date+'T00:00:00Z');
+  if(!/^\d{4}-\d\d-\d\d$/.test(point.date)||!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==point.date||point.date>today)
+   return fail('Use a valid capture date no later than today.');
+ }
+ points.sort((a,b)=>a.date.localeCompare(b.date));
+ if(new Set(points.map(x=>x.date)).size!==points.length)return fail('Choose just one report per date. Leave other dates blank.');
+ if(!sameListingScope(points.map(p=>p.file)))return fail('Match the provider, location and filters across the exports first.');
+ const intervals=[];
+ for(const [i,p] of points.entries()){
+  const rows=!p.file.cut&&listingRows(p.file);
+  const table=rows&&inventoryFileListing(rows,exportMap(p.file));
+  if(!table||table.excluded||!table.entries.length||table.entries.length>1500)
+   return fail('Check '+p.name+' for an incomplete preview, invalid sizes or duplicate paths. Use a complete file listing.');
+  p.table=table;
+  p.bytes=table.entries.reduce((n,e)=>n+BigInt(e.bytes),0n);
+  if(!i)continue;
+  const result=compareListings(points[i-1].table,table);
+  if(result.error)return fail('Use unique paths and the same namespace columns across all reports.');
+  intervals[i]=result;
+ }
+ return {points,intervals};
+}
+
+function mountInventoryHistory(page,files,prior){
+ const reports=files.filter(hasInventoryHeader);
+ if(reports.length<2)return;
+ if(prior?.historyCurrent?.()){page.querySelector('.gh-hist')?.before(prior);return}
+ const host=document.createElement('div');
+ page.querySelector('.gh-hist')?.before(host);
+ if(reports.length>12){
+  host.innerHTML='<p>To compare changes over time, select 2–12 storage reports in <a href="#mine-explore">Explorer</a>.</p>';
+  return;
+ }
+ const binding=workspaceBinding(files),snap={snapshot:reports.map(listingFileSnapshot)};
+ const names=reports.map(f=>f.file.name);
+ host.innerHTML=datedInventoryForm(reports.map((f,i)=>({label:names.indexOf(names[i])===names.lastIndexOf(names[i])?names[i]:f.path+' · '+(i+1)})),h);
+ const form=host.querySelector('[data-observations]'),output=host.querySelector('[data-observation-output]'),status=host.querySelector('[data-observation-status]');
+ host.dataset.observed='';host.historyCurrent=()=>sameWorkspaceFiles(binding,historyScope())&&listingSeriesCurrent(snap,historyScope().filter(hasInventoryHeader));
+ const fields=[...form.querySelectorAll('[data-captured]')],consent=form.querySelector('[data-comparable]');
+ let data=null,intervalIndex=0,selected='',offset=0,visible=[],signature='';
+ const dates=()=>fields.map(el=>el.value);
+ const clear=message=>{output.replaceChildren();data=null;visible=[];status.textContent=message};
+ const current=()=>!session&&activeHistoryPage()&&host.historyCurrent();
+ function activeHistoryPage(){return active()&&location.hash==='#mine-history'&&!page.hidden&&page.contains(host)&&activeWorkspace()}
+ function activeWorkspace(){return one('cxPage')===page&&(!studyIds.size||studyIds.size===files.length)}
+ function render(){
+  const {points,intervals}=data,comparison=intervals[intervalIndex];
+  const parts=[['larger','Larger'],['smaller','Smaller'],['second','Only later'],['first','Only earlier'],['equal','Same size']].map(([key,label])=>({
+   key,label,count:comparison.counts[key],delta:comparison.rows.reduce((n,r)=>r.kind===key?n+BigInt(r.delta):n,0n)
+  }));
+  if(!selected)selected=comparison.rows[0].kind;
+  const filtered=comparison.rows.map((r,index)=>({...r,index})).filter(r=>r.kind===selected);
+  visible=filtered.slice(offset,offset+6);
+  const rows=visible.map(r=>({...r,a:r.from==null?null:BigInt(r.from),b:r.to==null?null:BigInt(r.to)}));
+  const paired=parts[0].delta+parts[1].delta;
+  const signed=n=>(n>0n?'+':'')+n.toLocaleString('en-US')+' B';
+  output.innerHTML=inventoryHistoryChart(points,intervalIndex,h)+
+   '<p class="gobs-summary">Change on shared paths <strong>'+signed(paired)+'</strong> · Paths in just one report <strong>'+signed(parts[2].delta+parts[3].delta)+'</strong></p>'+
+   inventoryChangeView({before:points[intervalIndex-1].date,after:points[intervalIndex].date,parts,selected,rows,offset,total:filtered.length},h);
+ }
+ form.addEventListener('input',e=>{
+  if(e.target!==consent)consent.checked=false;
+  clear('');
+ });
+ form.addEventListener('submit',e=>{
+  e.preventDefault();clear('');
+  if(!current())return clear('The selection changed. Reopen History.');
+  if(!consent.checked)return clear('Confirm that reports cover the same locations and filters.');
+  const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  const model=observedInventorySeries(reports,dates(),today);
+  if(model.error)return clear(model.error);
+  signature=JSON.stringify(dates());data=model;intervalIndex=model.points.length-1;selected='';offset=0;
+  render();
+ });
+ output.addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn||!data)return;
+  if(!current()||!consent.checked||signature!==JSON.stringify(dates()))return clear('Recheck the selected reports and dates.');
+  const d=btn.dataset;
+  if(d.deltaHit!=null){
+   const [ix,side]=d.deltaHit.split(':'),row=visible.find(r=>String(r.index)===ix);
+   if(!row||!['a','b'].includes(side)||row[side]==null)return;
+   const target=data.points[intervalIndex-(side==='a'?1:0)].file;
+   openFile(target,undefined,undefined,new Set(data.points.map(p=>p.file.id)));
+   if(inventoryOpen?.file===target)inventoryRecord(row[side]);
+   return;
+  }
+  if(d.observe!=null&&data.intervals[Number(d.observe)]){intervalIndex=Number(d.observe);selected='';offset=0}
+  else if(d.deltaKind!=null){selected=d.deltaKind;offset=0}
+  else if(d.deltaOffset!=null)offset=Number(d.deltaOffset);
+  else return;
+  render();
+  output.querySelector('[data-delta-kind="'+selected+'"]')?.focus({preventScroll:true});
+ });
+}
 
 function taskIntakeView(target, title, summary, canFolder, esc) {
   const t = target==='pilot'?'Use your own files':esc(String(title || ''));
@@ -57697,7 +58028,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'report-findings-304';
+  const expectedRelease = 'inventory-history-306';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
