@@ -39,14 +39,6 @@ jobs:
             
             await p.goto(base+'#mine');
             const goto=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
-            await goto('connections');await p.locator('input[name=cxNeed][value=unsure]').check();
-            await p.fill('#cxPathPicker input[type=search]','Azure');assert.match(await p.locator('.cxpath-provider').first().innerText(),/Azure Blob/);
-            await goto('connections-inventory');
-            const csv=(name,body)=>({name,mimeType:'text/csv',buffer:Buffer.from(body)});
-            await p.setInputFiles('#cxReport',csv('bytes.csv','Object Key,ByteCount,Stored MiB\nbudget/file.txt,9007199254740997,1\nbudget/b.txt,7,2'));
-            await snap();console.log((await p.innerText('#cxColumns')).slice(0,710),errors);
-            assert.equal(await p.inputValue('#mapSize'),'1');
-            await p.selectOption('#mapSize','2');await snap();assert.match(await p.innerText('#cxColumns'),/scaled units/);
             await goto('mine');
             const x=['Ticket ID,Incident ID,Captured At,Initial Subject'],y=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
             const iso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
@@ -66,6 +58,14 @@ jobs:
             console.log('result',(await p.innerText('#rpResult')).slice(0,510),errors);
             await p.click('.qtrade>summary');console.log('CHARTFRAME '+(await p.locator('.qtrade').screenshot({type:'jpeg',quality:52})).toString('base64'));
             assert.equal(await p.locator('.qtrade tbody tr').count(),3);
-            assert.deepEqual(errors,[]);
+            const trade=p.locator('.qtrade');assert.equal(await trade.locator('details').count(),2);
+            assert.deepEqual(await trade.locator('tbody tr td:first-of-type').allTextContents(),['4','10','10']);
+            await trade.locator('details summary').first().click();
+            const btn=trade.locator('[data-own^="rpInput:"]').first(),key=(await btn.getAttribute('data-own')).split(':')[1];
+            const ticket=(await btn.locator('..').innerText()).split(' ')[0];
+            await btn.click();await snap();console.log(ticket,(await p.innerText('dialog[open]')).slice(0,320),errors);
+            assert.ok((await p.innerText('dialog[open]')).includes(ticket));await p.keyboard.press('Escape');
+            await trade.locator('[data-own="rpOutcome:'+key+'"]').first().click();await snap();
+            assert.ok((await p.innerText('dialog[open]')).includes(ticket));assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS

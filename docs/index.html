@@ -45160,8 +45160,18 @@ const onlyWrong = (a, b) => [...a.wrong].filter(k => !b.wrong.has(k)).sort();
   }
  }
  const table=Object.values(overall).map(x=>'<tr><th scope="row">'+esc(x.label)+'</th><td>'+x.errors+'</td><td>'+x.reviews+'</td><td>'+ (frontier.includes(x.id)?'Keep in consideration':'Outperformed')+'</td></tr>').join('');
- const exceptions=risks.map(({name,a,b,keys})=>'<details><summary>'+esc(name)+' · '+esc(a.label)+' made '+a.errors+' errors vs '+b.errors+' for '+esc(b.label)+' on '+a.n+' tickets</summary><p>Cases where only the first option was wrong in this comparison</p>'+keys.map(k=>'<div>'+esc(String(rows[k].id))+' '+button('rpInput:'+k,'Intake','link')+' '+button('rpOutcome:'+k,'Verified outcome','link')+'</div>').join('')+'</details>').join('');
- return '<details class="qtrade"><summary>Errors vs manual reviews · '+rows.length+' test tickets'+(risks.length?' · '+new Set(risks.map(x=>normalize(x.name))).size+' queues need review':'')+'</summary><div style="padding:1rem;overflow:auto"><table><thead><tr><th>Method</th><th>Errors</th><th>Manual reviews</th><th>Comparison</th></tr></thead><tbody>'+table+'</tbody></table><p>Each method uses the same verified tickets. Staff handle every manual ticket and every deferral. A method is outperformed if another reduces errors or reviews without increasing the other.</p>'+
+ const combined=new Map();
+ for(const risk of risks){
+  const k=JSON.stringify([normalize(risk.name),risk.a.id,risk.b.errors,risk.keys]);
+  if(!combined.has(k))combined.set(k,{...risk,alternatives:[]});
+  combined.get(k).alternatives.push(risk.b.label);
+ }
+ const exceptions=[...combined.values()].map(({name,a,b,alternatives,keys})=>'<details><summary>'+esc(name)+' · '+esc(a.label)+' made '+a.errors+' errors vs '+b.errors+(alternatives.length>1?' each':'')+' for '+esc(alternatives.join(' and '))+' on '+a.n+' tickets</summary><p>Tickets where '+esc(a.label)+' was wrong and '+esc(alternatives.join(' and '))+' matched the verified destination</p>'+keys.map(k=>'<div>'+esc(String(rows[k].id))+' '+button('rpInput:'+k,'Intake','link')+' '+button('rpOutcome:'+k,'Verified outcome','link')+'</div>').join('')+'</details>').join('');
+ const count=new Set(risks.map(x=>normalize(x.name))).size;
+ const best=Math.min(...Object.values(overall).map(x=>x.errors));
+ const bestNames=Object.values(overall).filter(x=>x.errors===best).map(x=>x.label);
+ const summary=bestNames.length===3?'All three methods made '+best+' errors each.':esc(bestNames.join(' and '))+' had the fewest errors ('+best+').';
+ return '<details class="qtrade"><summary>Errors vs manual reviews · '+rows.length+' test tickets'+(risks.length?' · '+count+(count===1?' queue needs review':' queues need review'):'')+'</summary><div style="padding:1rem;overflow:auto"><p><strong>'+summary+'</strong></p><table><thead><tr><th>Method</th><th>Errors</th><th>Manual reviews</th><th>Comparison</th></tr></thead><tbody>'+table+'</tbody></table><p>Each method uses the same verified tickets. Staff handle every manual ticket and every deferral. A method is outperformed if another reduces errors or reviews without increasing the other.</p>'+
  (exceptions?'<h4>Fewer errors overall, more in these queues</h4>'+exceptions:'')+'<p>Historical counts only. Small groups can change with a single ticket. Review time and cost are separate estimates.</p></div></details>';
 }
 
