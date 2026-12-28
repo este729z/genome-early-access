@@ -25,19 +25,18 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=cce32a0-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='77ee4e4f18c89d5d14b33b8e20960b0a6f1227e4'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
+            assert.ok(found);
+
             const files=[["plant.csv","Case ID,Step,Timestamp\n007,Intake,2025-05-01T09:00:00Z\n007,Ship,2025-05-01T10:00:00Z\n007,Intake,2025-05-01T11:00:00Z\n007,Ship,2025-05-01T14:00:00Z\n7,Intake,2025-05-02T10:00:00Z\n7,Ship,2025-05-02T16:00:00Z"],["dispatch.tsv","Request ID\tStage\tEvent Time\n007\tIntake\t2025-05-01T00:00:00Z\n007\tShip\t2025-05-01T09:00:00Z\nX\tIntake\t2025-05-01T11:00:00Z\nY\tShip\t2025-05-01T19:00:00Z"]];
             await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/tab-separated-values',buffer:Buffer.from(text)})));
             await p.waitForTimeout(1500);await p.evaluate(()=>location.hash='mine-ask');await snap();
@@ -61,6 +60,16 @@ jobs:
             assert.match(counts,/1 of 2 cases/);assert.match(counts,/1 of 1 cases/);
             const missing=await ask('How long from “Intake” to “Missing”?');
             assert.match(missing,/No matching direct transition/);assert.equal(await links.count(),0);
+
+            for(const route of ['mine','mine-explore','mine-atlas','mine-ask','mine-saved','mine-investigations','mine-insights','mine-analytics','mine-pilot','mine-history','mine-compare','mine-assessments','mine-reports','settings','connections','download','home','sources','atlas','ask','saved','cases','radar','analytics','ai','history','compare','assessments','reports']){
+              await p.evaluate(hash=>location.hash=hash,route);await snap();
+              const data=await p.evaluate(()=>{
+                const e=document.querySelector('main');
+                const vis=el=>el.getClientRects().length&&el.offsetWidth;
+                const labels=[...e.querySelectorAll('button,a,select,summary,input')].filter(vis).map(x=>x.getAttribute('aria-label')||x.innerText||x.placeholder||x.title).filter(Boolean);
+                return [location.hash,e.innerText.replace(/\s+/g,' ').slice(0,215),[...new Set(labels)].slice(0,14).map(s=>s.slice(0,36)).join('|'),e.scrollWidth-e.clientWidth]
+              }); console.log('SURVEY '+JSON.stringify([route,...data]));
+            }
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
