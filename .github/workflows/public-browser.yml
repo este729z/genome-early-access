@@ -29,10 +29,75 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cp docs/{index.html,sw.js,s3-reader.js,gcs-reader.js,azure-reader.js,listing-review.js} baseline/docs/
+
           cd baseline
-          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
+          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1 terser@5.39.0
           export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          cd "$RUNNER_TEMP/check"
+          node --input-type=module <<'JS'
+          import {minify} from 'terser';
+          const forbidden=[
+           ['map', /(?:[#@]\s*sourceMappingURL\s*=|["']sourcesContent["']\s*:)/i],
+           ['private key', /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/],
+           ['token', /\b(?:gh[pousr]_[a-zA-Z0-9]{30,}|github_pat_[a-zA-Z0-9_]{50,}|(?:AKIA|ASIA)[0-9A-Z]{16}|sk-(?:proj-|ant-)?[a-zA-Z0-9_-]{36,})\b/],
+           ['developer path', /(?:\/Users\/[^/\s]+\/|[a-z]:\\Users\\[^\\\s]+\\|\/home\/runner\/work\/)/i],
+           ['repository metadata', /(?:\/\.git\/|\/\.codex\/|\/\.claude\/)/i]
+          ];
+          function inspectPublicText(body){
+           for(const [rule,pattern] of forbidden)if(pattern.test(body))throw Error('Public build refused · '+rule);
+          }
+          async function releaseHTML(html){
+           inspectPublicText(html);
+           const tags=Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi));
+           const expected=[' type="text/plain" id="discovery-worker"',' type="text/plain" id="pdf-worker"','','',''];
+           if(tags.length!==expected.length||tags.some((m,i)=>m[1]!==expected[i]))throw Error('Review script manifest');
+           let offset=0,out='';
+           for(const [i,m] of tags.entries()){
+            const {code,map}=await minify(m[2],{ecma:2022,module:i===1,compress:false,mangle:{toplevel:i<2,reserved:['expectedRelease']},sourceMap:false,format:{inline_script:true,comments:/^!|@license|@preserve|@copyright|SPDX-License-Identifier|copyright\s/i}});
+            if(!code||map||/<\/script\b/i.test(code))throw Error('Unsafe output');
+            out+=html.slice(offset,m.index)+'<script'+m[1]+'>'+code+'</script>';
+            offset=m.index+m[0].length;
+           }
+           out+=html.slice(offset);
+           const source=Array.from(html.matchAll(/^\s*const expectedRelease = '([a-zA-Z0-9._-]+)';\s*$/gm));
+           let markers=0;
+           out=out.replace(/const expectedRelease=(['"])([a-zA-Z0-9._-]+)\1;/g,(_,quote,id)=>{
+            if(source.length!==1||source[0][1]!==id)throw Error('Unexpected offline release identity');
+            markers++;
+            return "\nconst expectedRelease = '"+id+"';\n";
+           });
+           if(markers!==1)throw Error('Missing offline release identity');
+           inspectPublicText(out);
+           if(out.length>=html.length*.96)throw Error('Unprocessed browser build');
+           return out;
+          }
+          async function compileAsset(path,body){
+           inspectPublicText(body);
+           if(path==='docs/index.html')return releaseHTML(body);
+           if(!/^docs\/(?:sw|listing-review|azure-reader|gcs-reader|s3-reader)\.js$/.test(path))throw Error('Unexpected script');
+           const {code,map}=await minify(body,{ecma:2022,compress:false,mangle:{toplevel:false},sourceMap:false,format:{comments:/^!|@license|@preserve|@copyright|SPDX-License-Identifier|copyright\s/i}});
+           if(!code||map)throw Error('Missing output or unexpected source map');
+           inspectPublicText(code);return code+'\n';
+          }
+          import {createHash} from 'node:crypto';
+          import {writeFileSync} from 'node:fs';
+          const files={"docs/s3-reader.js":"eece3c14d46a61fb427956b24b33695d45ce7b81","docs/gcs-reader.js":"fe7afdc47e759f7cc2efb4e45be0cc80d2486a70","docs/azure-reader.js":"1c81790e01e9e9401fecaa7ec2eafa188f092f1d","docs/sw.js":"bffcb95791ba239cf2cb1f4a706be2fae54911bb","docs/listing-review.js":"f4890e559763dfc6dd5718f49d29a4cafd36d734","docs/index.html":"7e1ab4cc6c6a0b28575c943933b578ba130d44ad"};
+          const output=new Map();
+          for(const [path,id] of Object.entries(files)){
+           const url='https://raw.githubusercontent.com/este729z/genome-early-access/fb019305aeb4f0f56ebe94c1666174d02d9d1751/'+path;
+           const response=await fetch(url);
+           if(!response.ok)throw Error('missing input');
+           const bytes=Buffer.from(await response.arrayBuffer());
+           if(createHash('sha1').update('blob '+bytes.length+String.fromCharCode(0)).update(bytes).digest('hex')!==id)throw Error('Unexpected input');
+           const candidate=await compileAsset(path,bytes.toString('utf8').replaceAll('routing-evidence-340','browser-dist-349'));
+           const data=Buffer.from(candidate);
+           output.set(path,candidate);
+           writeFileSync(path.slice(5),data);
+           console.log('OUTPUT '+path+' '+createHash('sha256').update(data).digest('hex')+' '+data.length);
+          }
+          JS
+          cd -
+          cp "$RUNNER_TEMP/check/"{index.html,sw.js,s3-reader.js,gcs-reader.js,azure-reader.js,listing-review.js} docs/
           export CHROME="$(command -v google-chrome)"
           python3 -m http.server 8333 --bind 127.0.0.1 --directory docs > "$RUNNER_TEMP/preview.log" 2>&1 &
           server=$!
