@@ -25,45 +25,46 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=bd0cca3-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='fd486486355ea8d72b175b88c615a2e6088ab9fe'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            const prev=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/bd0cca34d57eaf675b7605d40fea4d6ef0d153eb/docs/index.html');assert.ok(prev.ok);const old=await prev.text();
+            await p.route(base+'?prior',r=>r.fulfill({contentType:'text/html',body:old}));
+            await p.addInitScript(()=>{
+              window.readStats={peak:0,active:0,aborted:0};
+              const st=window.readStats,original=Blob.prototype.arrayBuffer,native=FileReader.prototype.readAsArrayBuffer,stop=FileReader.prototype.abort;
+              const active=new WeakSet(), timer=setTimeout;
+              const begin=()=>{st.active++;st.peak=Math.max(st.peak,st.active)};
+              Blob.prototype.arrayBuffer=async function(){begin();try{await new Promise(r=>timer(r,55));return await original.call(this)}finally{st.active--}};
+              FileReader.prototype.readAsArrayBuffer=function(blob){
+                begin();active.add(this);
+                this.addEventListener('loadend',()=>{if(active.delete(this))st.active--},{once:true});
+                if(window.stall&&blob.name==='remote.txt')return;
+                timer(()=>{if(active.has(this))native.call(this,blob)},55);
+              };
+              FileReader.prototype.abort=function(){st.aborted++;if(active.delete(this))st.active--;return stop.call(this)};
+              window.setTimeout=(fn,ms,...args)=>timer(fn,window.stall&&ms===30000?400:ms,...args);
+            });
+            const inputs=Array.from({length:20},(_,i)=>({name:'sample'+i+'.txt',mimeType:'text/plain',buffer:Buffer.from('batch '+i+' '+'a'.repeat(24000+i*100))}));
+            for(const prior of [true,false]){
+              await p.goto(base+(prior?'?prior':'')+'#mine');
+              const start=Date.now();
+              await p.setInputFiles('#choose',inputs);
+              await p.waitForFunction(()=>document.querySelector('#work')?.textContent.includes('Added 20 files'));
+              const stats=await p.evaluate(()=>window.readStats);
+              console.log('import',prior?'before':'after',Date.now()-start,stats,errors);
+              if(!prior)assert.ok(stats.peak>1&&stats.peak<=4);
             }
-            assert.ok(found);
-
-            const files=[["receive.csv","Case ID,Step,Timestamp\n007,Intake,2025-05-01T09:00:00Z\n7,Intake,2025-05-01T10:00:00Z\nX,Intake,2025-05-01T11:00:00Z\nY,Intake,2025-05-01T12:00:00Z"],["dispatch.csv","Request ID,Stage,Event Time\n007,Ship,2025-05-01T12:00:00Z\n7,Ship,2025-05-01T15:00:00Z\nX,Ship,2025-05-01T11:00:00Z\nZ,Ship,2025-05-01T19:00:00Z"]];
-            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));
-            await p.waitForTimeout(1300);await p.evaluate(()=>location.hash='mine-pilot');await snap();
-            const all=p.locator('[data-own="useWorkspace:pilot"]:visible');
-            if(await all.count())await all.click();
-            await snap();
-            console.log('studio', (await p.locator('main').innerText()).slice(-1300),errors);
-            const paths=p.locator('#pvPaths');
-            console.log('join',await p.locator('#pvJoin').count(),errors);
-            await p.click('[data-join-build]');
-            assert.equal(await paths.locator('.gjflow').count(),0);
-            await p.check('[data-join-confirm]');await p.click('[data-join-build]');
-            const status=p.locator('[data-join-status]');
-            console.log('coverage',await status.innerText(),errors);
-            assert.match(await status.innerText(),/2 shared cases used · 2 in one log only · 1 with tied times/);
-            assert.match(await paths.locator('.gjflow').innerText(),/4 h/);assert.match(await paths.locator('.gjflow').innerText(),/5 h/);
-            await paths.locator('[data-join-proof="0"]').click();
-            await p.selectOption('[data-lab-case]',{label:'007 · 3 h'});
-            for(const [i,t] of [[1,'007,Intake'],[2,'007,Ship']]){
-              await p.click('.pv267-line li:nth-child('+i+') button');
-              assert.ok((await p.locator('dialog[open] mark').first().innerText()).includes(t));
-              await p.keyboard.press('Escape');
-            }
-            await p.setViewportSize({width:390,height:844});
-            assert.ok(await paths.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await p.uncheck('[data-join-confirm]');
-            assert.equal(await p.locator('.gjflow,.pv267-line').count(),0);
+            await p.goto('about:blank');await p.goto(base+'#mine');await p.evaluate(()=>window.stall=true);
+            await p.setInputFiles('#choose',[{name:'remote.txt',mimeType:'text/plain',buffer:Buffer.from('Stored externally')},...inputs.slice(0,2)]);
+            await p.waitForSelector('[data-own="retryTimedOut"]');
+            console.log('recovery',await p.locator('#readRecovery').innerText(),errors);
+            assert.equal(await p.evaluate(()=>window.readStats.aborted),1);
+            await p.evaluate(()=>window.stall=false);
+            await p.click('[data-own="retryTimedOut"]');
+            await p.waitForFunction(()=>!document.querySelector('#live')&&!document.querySelector('#readRecovery'));
+            console.log('retry',await p.locator('#work').innerText(),errors);
+            assert.match(await p.locator('#totals').innerText(),/3 of 3|3\s+OF 3/i);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
