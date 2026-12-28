@@ -21376,7 +21376,7 @@ function intervalQuestion(text){
  if(!actions.every(Boolean)||actions[0]===actions[1])return null;
  return {actions,subject:m[5]};
 }
-const DECISION_HEDGE='reportedly|allegedly|apparently|possibly|probably|likely|tentatively|supposedly';
+const DECISION_HEDGE='reportedly|allegedly|apparently|possibly|probably|likely|tentatively|conditionally|provisionally|supposedly';
 
 
 // "approve" -> "approved" only if the candidate is an actual statement verb; otherwise null (skip, don't guess).
@@ -21416,11 +21416,94 @@ function decisionPolarity(core){
 }
 
 
+const decisionPrefix=(()=>{
+const MAX_STACK = 5;
+
+const RANK = Object.freeze({
+  reported: 0,
+  correction: 1,
+  tentative: 2,
+  withdrawn: 3,
+});
+
+const VOCAB = Object.freeze({
+  correction: ['correction', 'corrected', 'erratum', 'amended', 'amendment'],
+  withdrawn: ['retraction', 'retracted', 'withdrawn', 'rescinded', 'revoked', 'cancelled', 'canceled'],
+  tentative: ['proposed', 'proposal', 'draft', 'tentative', 'provisional', 'pending', 'unconfirmed', 'unverified', 'conditional'],
+  reported: ['confirmed', 'update', 'updated', 'reported'],
+});
+
+const LABELS = (() => {
+  const m = new Map();
+  for (const kind of Object.keys(VOCAB)) {
+    for (const word of VOCAB[kind]) m.set(word, kind);
+  }
+  return m;
+})();
+
+// Non-global regexes: no lastIndex state, no shared mutation.
+const BRACKET_RE = /^\[\s*([A-Za-z]{2,20})\s*\](?:[ \t]*:)?[ \t]*/;
+const COLON_RE = /^([A-Za-z]{2,20})[ \t]*:(?=\s|$)\s*/;
+
+function matchLabel(text) {
+  const m = BRACKET_RE.exec(text) || COLON_RE.exec(text);
+  if (!m) return null;
+  const kind = LABELS.get(m[1].toLowerCase());
+  if (!kind) return null;
+  return { kind, label: m[1], length: m[0].length };
+}
+
+function decisionPrefix(raw) {
+  if (typeof raw !== 'string') return null;
+
+  let rest = raw.replace(/^[\s\uFEFF]+/, '');
+  let best = null;
+
+  for (let i = 0; i < MAX_STACK; i++) {
+    const hit = matchLabel(rest);
+    if (!hit) break;
+    if (best === null || RANK[hit.kind] > RANK[best.kind]) {
+      best = { kind: hit.kind, label: hit.label };
+    }
+    rest = rest.slice(hit.length);
+  }
+
+  if (best === null) return null;
+
+  const core = rest.trim();
+  if (core === '') return null;
+
+  return { core, kind: best.kind, label: best.label };
+}
+
+
+return decisionPrefix;
+})();
+function contextualDecision(core,matchSubject){
+ const marker=decisionPrefix(core);
+ let body=marker?.core||core;
+ // A corrected date can cite both a replacement and a rejected date.
+ // Preserve the entire original sentence as evidence, never infer precedence.
+ const corrected=marker?.kind==='correction'&&/^(.+?) (\w+) date (?:is|was) (\d{4}-\d\d-\d\d)(?:,? not (\d{4}-\d\d-\d\d))?$/iu.exec(body);
+ if(corrected&&Object.hasOwn(decisionEvents,corrected[2].toLowerCase())){
+  const [_,subject,event,date]=corrected;
+  body=subject+' was '+decisionEvents[event.toLowerCase()]+' on '+date;
+ }
+ const withdrawn=/^(.+?) (\w+)(?: announcement)? (?:is|was|has been) (?:withdrawn|rescinded|revoked|retracted)$/iu.exec(body);
+ if(withdrawn&&Object.hasOwn(decisionEvents,withdrawn[2].toLowerCase())){
+  return {core:withdrawn[1]+' was '+decisionEvents[withdrawn[2].toLowerCase()],status:'withdrawn'};
+ }
+ const review=/^(.+?) review was completed on (.+)$/iu.exec(body);
+ if(review&&matchSubject(review[1]))body=review[1]+' was reviewed on '+review[2];
+ return {core:body,status:marker?.kind};
+}
 function decisionInterval(history,actions){
  const endpoints=[];
  for(const action of actions){
   const matches=history.filter(e=>e.verb===action);
   const qualified=history.filter(e=>e.qualifiedVerb===action);
+  if(qualified.some(e=>e.status==='withdrawn'))return {reason:'A withdrawal affects this action. Check which decision still applies before calculating elapsed time.'};
+  if(qualified.some(e=>e.status==='correction'))return {reason:'A correction affects this action. Compare the original and revised accounts before using either date.'};
   if(qualified.some(e=>e.negated&&(!e.day||matches.some(m=>m.day===e.day))))
    return {reason:'A passage disputes this action. Review the original wording before using these dates.'};
   if(qualified.length&&!matches.length)return {reason:'A denial or uncertain statement cannot establish a date for this action.'};
@@ -21488,8 +21571,9 @@ function qualifiedStatementAnswer(query,rows,history,limited){
   }
   if(strict)conflicts.push(strict);else if(loose)possible.push(loose);
  }
- const title=conflicts.length?'Conflicting accounts':possible.length?'Possible conflict':positive.length?'Review separate statements':'No confirmed answer in these passages';
- const next=conflicts.length?'One account reports the action and another denies it. Check both sources before relying on a name or date.':possible.length?'A report and a denial may describe different events. Check the missing name or date in the original passages.':positive.length?'These statements differ in who, when or how certain the source is. Review each in context.':'These passages deny the action or describe it as uncertain.';
+ const revision=history.some(e=>e.status==='withdrawn')?'Withdrawal':history.some(e=>e.status==='correction')?'Correction':'';
+ const title=revision?revision+' needs review':conflicts.length?'Conflicting accounts':possible.length?'Possible conflict':positive.length?'Review separate statements':'No confirmed answer in these passages';
+ const next=revision?'Check which decision still applies. The source passages include a '+revision.toLowerCase()+'.':conflicts.length?'One account reports the action and another denies it. Check both sources before relying on a name or date.':possible.length?'A report and a denial may describe different events. Check the missing name or date in the original passages.':positive.length?'These statements differ in who, when or how certain the source is. Review each in context.':'These passages deny the action or describe it as uncertain.';
  return {title:title+' · '+query.subject,next:next+(limited?' Only part of the selection was checked.':''),rows,statements:{context:query,history,conflicts,possible}};
 }
 
@@ -21533,10 +21617,15 @@ function statedAnswer(query,files){
      const start=offset+sentence.index+sentence[0].indexOf(raw),end=start+raw.length;
      if(end===n&&n<text.length&&n<span.end||search.slice(start,end)!==raw)continue;
      let core=raw.replace(/\.$/,'').replace(/\s+/g,' '),day=null;
-     const stamped=statementStamp(core);
+     const context=ongoing?{core}:contextualDecision(core,x=>clean(x).replace(/^the /,'')===subject);
+     const stamped=statementStamp(context.core);
      if(!stamped)continue;
      ({core,day}=stamped);
-     const polarity=!ongoing&&/\b(?:did|does|do|never|not|has|have|had|may|might|could|reportedly|allegedly|apparently|possibly|probably|likely|tentatively|supposedly|unconfirmed)\b|n[’']t\b/iu.test(core)?decisionPolarity(core):null;
+     let polarity=!ongoing&&/\b(?:did|does|do|never|not|has|have|had|may|might|could|reportedly|allegedly|apparently|possibly|probably|likely|tentatively|conditionally|provisionally|supposedly|unconfirmed)\b|n[’']t\b/iu.test(core)?decisionPolarity(core):null;
+     const status=context.status;
+     if(status&&status!=='reported'){
+      polarity={core:polarity?.core||core,negated:polarity?.negated||false,hedge:polarity?.hedge||status};
+     }
      const parsed=polarity?.core||core;
      const p=passive.exec(parsed),a=p?null:active.exec(parsed);
      if(!p&&!a)continue;
@@ -21551,7 +21640,8 @@ function statedAnswer(query,files){
        const entry={actor:actor||null,day,verb:eventVerb,index:rows.length,file};
        if(polarity){
         entry.qualifiedVerb=eventVerb;entry.negated=polarity.negated;entry.hedge=polarity.hedge;
-        entry.verb=(polarity.hedge?'Uncertain · ':'')+(polarity.negated?'Denied · ':'')+eventVerb;
+        entry.status=status;
+        entry.verb=(status==='withdrawn'?'Withdrawn · ':status==='correction'?'Correction · ':polarity.hedge?'Uncertain · ':'')+(polarity.negated?'Denied · ':'')+eventVerb;
        }
        history.push(entry);
        rows.push({title:file,reason:raw,hits:[{id:f.id,start,end,raw}]});
@@ -54909,7 +54999,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'replay-downside-252';
+  const expectedRelease = 'decision-review-254';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
