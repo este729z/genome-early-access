@@ -25,53 +25,38 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=721cc9b-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='faaf9e148001ea4c24deb87b06d67984a97d4a3f'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
-            const header='Path,Bytes\n';
-            const files=[['late.csv','Alpha/red.txt,41\nBeta/blue.bin,90\nNew/tiny.bin,0'],['early.csv','Alpha/red.txt,7\nBeta/blue.bin,100\nGone/older.bin,10'],['middle.csv','Alpha/red.txt,19\nBeta/blue.bin,99\nNew/tiny.bin,0'],['noise.txt','other file']];
-            await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(name.endsWith('.csv')?header+t:t)})));
+            assert.ok(found);
+
+            const files=[['before.csv','A,9007199254740993\nB,7'],['after.csv','A,9007199254740997\nB,7'],['repeat.csv','A,30\nA,24']];
+            await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:'text/csv',buffer:Buffer.from('Path,Bytes\n'+t)})));
             await p.waitForTimeout(1400);await p.evaluate(()=>location.hash='mine-history');await snap();
-            console.log('History', (await p.innerText('main')).slice(0,520),errors);
             const fill=(name,d)=>p.locator('input[aria-label*="'+name+'"]').fill(d);
             const submit=async()=>{await p.check('[data-comparable]');await p.click('.gdated__submit');await snap()};
-            await fill('late.csv','2025-03-01');await fill('early.csv','2025-01-01');await fill('middle.csv','2025-01-01');await submit();
-            assert.match(await p.innerText('[data-observation-status]'),/one report per date/);
-            await fill('middle.csv','2025-02-01');
-            assert.equal(await p.isChecked('[data-comparable]'),false);
-            await submit();console.log('compare',await p.innerText('.gdated'),errors);
-            assert.match(await p.innerText('.gobs-summary'),/\+13 B/);
-            await p.click('[data-observe="1"]');
-            const summary=await p.innerText('.gobs-summary');
-            assert.match(summary,/\+11 B/);assert.match(summary,/-10 B/);
-            assert.equal(await p.locator('.gdiff-nav').count(),0);
-            assert.match(await p.innerText('[data-delta-kind=larger]'),/1 path\b/);
-            await p.click('[data-delta-kind=larger]');
-            for(const [side,name,n] of [['a','early.csv','7'],['b','middle.csv','19']]){
-             await p.locator('[data-delta-hit$=":'+side+'"]').first().click();
-             const record=await p.innerText('dialog[open] #listingSource');
-             assert.ok(record.includes(name)&&record.includes('Alpha/red.txt')&&record.endsWith(n),record);
-             await p.keyboard.press('Escape');
-            }
-            await p.click('[data-delta-kind=second]');
-            assert.equal(await p.locator('[data-delta-hit]').count(),1);
-            assert.match(await p.innerText('.gdiff-list'),/0 B/);
-            assert.match(await p.innerText('.gdiff-list'),/Not listed/);
-            await p.setViewportSize({width:390,height:844});await p.evaluate(()=>document.documentElement.dataset.theme='dark');await snap();
-            const box=p.locator('[data-observation-output]');
-            console.log('CHARTFRAME '+(await box.screenshot({type:'jpeg',quality:64})).toString('base64'));
-            assert.ok(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await p.uncheck('[data-comparable]');assert.equal(await p.locator('[data-delta-hit]').count(),0);
+            await fill('before.csv','2025-01-01');await fill('after.csv','2025-02-01');await fill('repeat.csv','2025-03-01');await submit();
+            console.log(await p.innerText('[data-observation-status]'),errors);
+            assert.match(await p.innerText('[data-observation-status]'),/duplicate paths/);
+            assert.equal(await p.locator('.gdiff').count(),0);
+            await fill('repeat.csv','');await submit();
+            console.log(await p.innerText('.gdated'),errors);
+            assert.match(await p.innerText('.gobs-summary'),/\+4 B/);
+            assert.match(await p.innerText('.gdiff-list'),/9,007,199,254,740,997/);
+            await p.locator('[data-delta-kind=equal]').focus();await p.keyboard.press('Enter');
+            assert.equal(await p.locator('[data-delta-hit]').count(),2);
+            await p.locator('[data-delta-hit$=":a"]').click();
+            assert.match(await p.innerText('#listingSource'),/before.csv/);
+            await p.keyboard.press('Escape');
+            await fill('after.csv','2025-02-02');
+            assert.equal(await p.locator('.gdiff').count(),0);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
