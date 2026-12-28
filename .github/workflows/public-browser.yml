@@ -102,6 +102,10 @@ jobs:
             await p.click('[data-own="cxLoadObjectList"]');
             await p.waitForTimeout(750);
             assert.match(await p.locator('#gn-finding-title').innerText(),/2 objects · 440 bytes/);
+            const proof=p.locator('#detail[open]');
+            if(await proof.count()){
+              assert.match(await proof.innerText(),/440/);await p.keyboard.press('Escape');
+            }
             await p.click('[data-own="dxInventoryStart"]');
             const detail=await p.locator('#inventoryStudyResult').innerText();
             console.log('folder study',detail.slice(0,430));
