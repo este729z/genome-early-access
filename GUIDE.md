@@ -639,6 +639,10 @@ Move previews keep links between added files available for review, even when no 
 
 **Can we finish copying by a deadline?** Select files in Explorer, then **Investigate selection** → **Check a destination and plan copy order**. Choose a platform, set the maximum GB per window and choose **Plan copy order**. Enter sustained Mbps, window length and any per-file overhead. Open **Check a cutover date**, choose available days, enter dates to skip and reserve whole days for verification or recovery. Leave the reserve at zero to model copying alone. Select **Estimate time**. The calendar assumes one window per eligible day and includes the deadline. Open a window to inspect its source files. A proposed schedule must be applied to inspect its new order. Changing the schedule clears the previous destination check. When the schedule fits, check the latest starting date and spare days. When it misses the deadline, review the file count and logical bytes in affected windows. Open the first affected window to inspect its files. Held files remain outside this estimate. Reserved days are an allowance you choose, not a prediction of verification or recovery time. No files are transferred.
 
+### Compare inventory exports directly
+
+Open **Compare** after adding two or more inventory exports. When folder comparison is available, choose **Compare inventories** there. An active Explorer selection limits the choices. Choose the baseline and comparison reports, then select a check. Swap the order to reverse direction. Changing either report clears the previous result. Owner and storage tier comparisons appear when both reports supply those fields. Matching path and size alone cannot establish identical content.
+
 ### Compare the source and destination
 
 **Compare file selections.** Add files in two separate picks. Open Assessments, select the source group and choose Compare with. Review up to 500 files combined by relative path or visible filename and checked content. Individual file picks are partial and cannot establish that a whole folder was copied. Compare also retains its folder and subfolder controls.

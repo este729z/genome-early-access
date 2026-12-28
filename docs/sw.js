@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'inventory-history-306';
+const RELEASE = 'compare-inventories-309';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
