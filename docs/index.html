@@ -795,6 +795,17 @@ body.simple.mine main:has(#browse:not([hidden])){max-width:1512px;gap:18px}
 #browse .dx-branch bdi{flex:1 1 0;min-width:0}
 #browse .dx-metric{overflow-wrap:anywhere}
 
+
+.gscanrecover{--gsr-bg:#fff8e6;--gsr-fg:#3d2c00;--gsr-bd:#e0b84a;--gsr-btn-bg:#3d2c00;--gsr-btn-fg:#fff;display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:flex-start;margin:.5rem 0;padding:.625rem .75rem;border:1px solid var(--gsr-bd);border-left-width:4px;border-radius:6px;background:var(--gsr-bg);color:var(--gsr-fg);font:inherit;line-height:1.4}
+:root[data-theme="dark"] .gscanrecover{--gsr-bg:#2b2410;--gsr-fg:#f3e3b5;--gsr-bd:#8a6d1f;--gsr-btn-bg:#f3e3b5;--gsr-btn-fg:#2b2410}
+.gscanrecover .gsr-body{flex:1 1 16rem;min-width:0}
+.gscanrecover .gsr-title{margin:0 0 .25rem;font-weight:600;font-size:1em}
+.gscanrecover .gsr-list{margin:0;padding-left:1.1rem}
+.gscanrecover .gsr-list li{margin:.125rem 0}
+.gscanrecover .gsr-retry{flex:0 0 auto;min-height:2.5rem;padding:.5rem .875rem;border:1px solid var(--gsr-bd);border-radius:6px;background:var(--gsr-btn-bg);color:var(--gsr-btn-fg);font:inherit;cursor:pointer}
+.gscanrecover .gsr-retry:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:480px){.gscanrecover{flex-direction:column}.gscanrecover .gsr-retry{width:100%}}
+
 .dx-h{position:absolute;top:0;bottom:0;width:12px;z-index:2;cursor:col-resize;touch-action:none}
 .dx-h[data-s=n]{left:calc(var(--dx-nav,15rem) - 6px)}
 .dx-h[data-s=i]{right:calc(var(--dx-insp,18rem) - 6px)}
@@ -49875,20 +49886,140 @@ if(typeof module!=='undefined'&&module.exports)module.exports={selectionFlow,fol
 'use strict';
 // Reuse only one job's complete small-file snapshots, at most 6 MiB per job;
 // small files over that budget are read directly. No buffer is persisted.
+'use strict';
+
+function cancellableBytes(blob, options) {
+  const opts = options || {};
+  const signal = opts.signal;
+  const timeout = opts.timeout;
+  const Reader = opts.Reader || (typeof FileReader !== 'undefined' ? FileReader : undefined);
+
+  const mkErr = (name, message) => {
+    const e = new Error(message);
+    e.name = name;
+    return e;
+  };
+
+  return new Promise((resolve, reject) => {
+    if (typeof timeout !== 'number' || !Number.isFinite(timeout) || timeout <= 0) {
+      reject(mkErr('RangeError', 'timeout must be a positive finite number'));
+      return;
+    }
+    if (!blob || typeof blob.size !== 'number' || blob.size < 0) {
+      reject(mkErr('TypeError', 'blob must be a Blob'));
+      return;
+    }
+    if (typeof Reader !== 'function') {
+      reject(mkErr('NotReadableError', 'FileReader unavailable'));
+      return;
+    }
+    if (signal && signal.aborted) {
+      reject(mkErr('AbortError', 'Read aborted'));
+      return;
+    }
+
+    let reader = null;
+    let timer = null;
+    let done = false;
+
+    const finish = (settle, value) => {
+      if (done) return;
+      done = true;
+      if (timer !== null) clearTimeout(timer);
+      timer = null;
+      if (signal) signal.removeEventListener('abort', onAbort);
+      if (reader) {
+        reader.onload = null;
+        reader.onerror = null;
+        reader.onabort = null;
+      }
+      settle(value);
+    };
+
+    const cancel = (name, message) => {
+      if (done) return;
+      const r = reader;
+      finish(reject, mkErr(name, message));
+      if (r) {
+        try { r.abort(); } catch (_) { /* reader already idle */ }
+      }
+    };
+
+    function onAbort() { cancel('AbortError', 'Read aborted'); }
+
+    try {
+      reader = new Reader();
+      reader.onload = () => {
+        const res = reader.result;
+        const isBuf = Object.prototype.toString.call(res) === '[object ArrayBuffer]';
+        if (!isBuf || res.byteLength !== blob.size) {
+          finish(reject, mkErr('NotReadableError', 'Read size mismatch'));
+        } else {
+          finish(resolve, res);
+        }
+      };
+      reader.onerror = () => finish(reject, mkErr('NotReadableError', 'Read failed'));
+      reader.onabort = () => finish(reject, mkErr('AbortError', 'Read aborted'));
+      if (signal) signal.addEventListener('abort', onAbort, { once: true });
+      timer = setTimeout(() => cancel('TimeoutError', 'Read timed out'), timeout);
+      reader.readAsArrayBuffer(blob);
+    } catch (_) {
+      cancel('NotReadableError', 'Read failed');
+    }
+  });
+}
+
+
 function selectionReads(job,check){
+ const controller=new AbortController(),timed=new WeakSet(),ahead=new Map();
+ const abort=()=>controller.abort();
+ job.abortBytes=abort;
+ const timedOut=file=>timed.has(file);
+ // Share four read slots across previews, signature sampling and byte comparisons.
+ let running=0;
+ const waiting=[];
+ async function bytesOf(blob,file=blob){
+  if(running>=4)await new Promise(resolve=>waiting.push(resolve));
+  else running++;
+  try{
+   if(job.flow?.paused())await job.flow.ready();
+   check(job);
+   return await runRead(blob,file);
+  }finally{
+   if(waiting.length)waiting.shift()();else running--;
+  }
+ }
+ async function runRead(blob,file){
+  check(job);
+  if(timedOut(file))throw Error('Read timed out');
+  try{
+   return await (typeof FileReader==='function'&&blob instanceof Blob?
+    cancellableBytes(blob,{signal:controller.signal,timeout:30000}):blob.arrayBuffer());
+  }catch(error){
+   if(error.name==='TimeoutError')timed.add(file);
+   throw error;
+  }
+ }
+ function medium(file){
+  return file.size>12288&&file.size<=2097152&&(/\.(?:txt|text|md|markdown|rst|log|yaml|yml|ini|cfg|toml|xml|sql|csv|tsv|json|jsonl|ndjson|docx|xlsx|pptx)$/i.test(file.name)||
+    (!file.name.includes('.')&&file.type==='text/plain'));
+ }
  const SMALL=12288, BUDGET=6291456, checks=new Map();
  let small=new WeakMap(),cached=0;
  async function read(file,from=0,to=file.size){
   if(job.flow?.paused())await job.flow.ready();
   check(job);to=Math.min(to,file.size);
+  if(ahead.has(file)){
+   const bytes=await ahead.get(file);check(job);return bytes.slice(from,to);
+  }
   if(file.size>SMALL||(!small.has(file)&&cached+file.size>BUDGET)){
-   const bytes=await file.slice(from,to).arrayBuffer();check(job);
+   const bytes=await bytesOf(file.slice(from,to),file);check(job);
    if(bytes.byteLength!==to-from)throw Error('File changed');
    return bytes
   }
   let pending=small.get(file);
   if(!pending){
-   pending=(async()=>{const bytes=await file.arrayBuffer();check(job);
+   pending=(async()=>{const bytes=await bytesOf(file);check(job);
     if(bytes.byteLength!==file.size)throw Error('File changed');
     return bytes})();
    small.set(file,pending);cached+=file.size
@@ -49897,20 +50028,23 @@ function selectionReads(job,check){
   catch(error){if(small.get(file)===pending&&small.delete(file))cached-=file.size;throw error}
  }
  function preview(file){
-  check(job);if(file.size>SMALL)return file;
+  check(job);
   return {name:file.name,type:file.type,size:file.size,arrayBuffer:()=>read(file)}
  }
- // Read up to four consecutive small selections concurrently, using the
- // existing cache. Keep validation, duplicate decisions and insertion in
- // selection order. A queued failure belongs only to that file.
+ // Schedule at most four entries. Keep medium previews only in this window
+ // (at most 8 MiB). All decisions and insertions stay in selection order.
  async function prepare(pending,index){
   if(job.flow?.paused())await job.flow.ready();
   check(job);
+  const windowFiles=new Set(pending.slice(index,index+4).map(pair=>pair[0]));
+  for(const f of ahead.keys())if(!windowFiles.has(f))ahead.delete(f);
   for(let i=index;i<Math.min(index+4,pending.length);i++){
    if(checks.has(i))continue;
    const file=pending[i][0];
    if(!file.size)continue;
-   if(i!==index&&(file.size>SMALL||(!small.has(file)&&cached+file.size>BUDGET)))break;
+   if(medium(file)){
+    if(!ahead.has(file))ahead.set(file,bytesOf(file));
+   }else if(i!==index&&(file.size>SMALL||(!small.has(file)&&cached+file.size>BUDGET)))break;
    checks.set(i,read(file,0,1).then(()=>null,error=>({error})));
   }
   const outcome=await checks.get(index);
@@ -49919,7 +50053,7 @@ function selectionReads(job,check){
   check(job);
   if(outcome)throw outcome.error;
  }
- return {read,preview,prepare,clear(){checks.clear();small=new WeakMap();cached=0}}
+ return {read,preview,prepare,bytesOf,timedOut,clear(){abort();ahead.clear();delete job.abortBytes;checks.clear();small=new WeakMap();cached=0}}
 }
 
 // Index only this selection. A removed or canceled File must never survive into a new scan.
@@ -49978,7 +50112,7 @@ function comparisonIndex(existing,job,readSignature,compareBytes,check){
  return {remember,identify,repeated,peers:group=>groups.get(group)||[]}
 }
 
-if(typeof module!=='undefined'&&module.exports)module.exports={selectionReads,comparisonIndex};
+if(typeof module!=='undefined'&&module.exports)module.exports={selectionReads,comparisonIndex,cancellableBytes};
 
 function retryablePreview(e) {
   return !!e && typeof e === 'object' &&
@@ -50068,7 +50202,48 @@ function previewRecoveryView(items, esc) {
     `</ul></details></section>`;
 }
 
+function scanRecoveryView(timedOut, unreadable, esc) {
+  const toCount = (n) => {
+    const v = Math.floor(Number(n));
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  };
+  const total = toCount(timedOut);
+  if (total === 0) return '';
+  const retryable = Math.min(toCount(unreadable), total);
+  const files = (n) => esc(String(n)) + ' ' + esc(n === 1 ? 'file' : 'files');
+
+  let html = '<section class="gscanrecover" role="status" aria-live="polite">'
+    + '<div class="gsr-body">'
+    + '<p class="gsr-title">' + esc('Content reads timed out for ') + files(total) + esc(' in this workspace.') + '</p>'
+    + '<ul class="gsr-list">'
+    + '<li>Some files may still need a duplicate check. Select them again after reconnecting storage.</li>'
+    + '<li>' + esc('Reconnect your drive or make cloud files available offline.') + '</li>';
+  if (retryable > 0) {
+    html += '<li>' + esc('Retry re-reads text previews only.') + '</li>';
+  }
+  html += '</ul></div>';
+  if (retryable > 0) {
+    html += '<button type="button" class="gsr-retry" data-own="retryTimedOut">'
+      + esc('Retry text previews for ') + files(retryable)
+      + '</button>';
+  }
+  return html + '</section>';
+}
+
+
+function refreshReadNotice(){
+ const prior=one('readRecovery'),work=one('work');
+ const affected=!session&&active()?items.filter(f=>f.readTimedOut):[];
+ if(!affected.length||!work){prior?.remove();return}
+ const count=affected.filter(retryablePreview).length;
+ if(prior?.dataset.summary===affected.length+':'+count)return;
+ const slot=prior||document.createElement('div');
+ slot.id='readRecovery';slot.dataset.summary=affected.length+':'+count;
+ slot.innerHTML=scanRecoveryView(affected.length,count,h);
+ if(!prior)work.after(slot);
+}
 function results(){
+ refreshReadNotice();
  if(!active()||!items.length)return;
  const n=directoryCurrent(),g=groups(),result=one('results');
  studyControls(true);
@@ -50531,7 +50706,7 @@ function openFile(x,hit,comparison,scope,dashboard){
 }
 function preservePartial(job){
  if(!job||session!==job)return;
- job.flow?.stop();
+ job.abortBytes?.();job.flow?.stop();
  excluded+=(job.omitted||0)+Math.max(0,job.max-job.done);
  if(!job.listed)interruptedListing=true;
  overflow||=!!job.full;
@@ -50539,8 +50714,9 @@ function preservePartial(job){
 }
 function stop(){
  if(session?.retry){
+  session.abortBytes?.();
   session=null;if(cancelRead)cancelRead();
-  status='Retry canceled. Your original results are unchanged.';render();return
+  refreshReadNotice();status='Retry canceled. Your original results are unchanged.';render();return
  }
  preservePartial(session);status='Analysis canceled. Completed files stay in this workspace.';render()}
 function refreshDue(done,now,previous){
@@ -50554,7 +50730,7 @@ async function signature(file,job,reads){
  if(signatures.has(file))return signatures.get(file);
  const n=file.size,span=4096;
  const sample=n<=span*3?file:new Blob([file.slice(0,span),file.slice(Math.floor((n-span)/2),Math.floor((n-span)/2)+span),file.slice(n-span)]);
- const bytes=await (reads&&n<=span*3?reads.read(file):sample.arrayBuffer());check(job);
+ const bytes=await (reads&&n<=span*3?reads.read(file):reads?.bytesOf?reads.bytesOf(sample,file):sample.arrayBuffer());check(job);
  if(bytes.byteLength!==Math.min(n,span*3))throw Error('File changed');
  const key=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).join('.');
  check(job);signatures.set(file,key);return key
@@ -50579,7 +50755,7 @@ async function retrySelectedPreviews(subset=null){
  if(!files.length)return;
  const originals=new Map(files.map(entry=>[entry,entry.file]));
  const job=session={retry:true,max:files.length,done:0};
- const reads=selectionReads(job,check),recovered=new Map();
+ const reads=selectionReads(job,check),recovered=new Map();refreshReadNotice();
  const current=entry=>session===job&&originals.get(entry)===entry.file&&items.includes(entry)&&retryablePreview(entry);
  status='Retrying text previews…';progress();
  try{
@@ -50595,19 +50771,19 @@ async function retrySelectedPreviews(subset=null){
    yieldTurn:()=>new Promise(resolve=>setTimeout(resolve,0))
   });
  }catch{
-  if(session===job){session=null;status='Retry interrupted. Your original results are unchanged.';progress()}
+  if(session===job){session=null;refreshReadNotice();status='Retry interrupted. Your original results are unchanged.';progress()}
   return
  }finally{reads.clear()}
  if(session!==job)return;
  let restored=0;
  for(const [entry,r] of recovered){
   if(!current(entry))continue;
-  Object.assign(entry,{coverage:r.coverage,text:r.text,searchText:r.searchText,spans:r.spans,rows:r.rows||[],
+  Object.assign(entry,{readTimedOut:false,coverage:r.coverage,text:r.text,searchText:r.searchText,spans:r.spans,rows:r.rows||[],
    note:[entry.group==null?'Duplicate check incomplete.':null,r.note].filter(Boolean).join(' ')});
   searchOffsets.delete(entry);restored++;
  }
  session=null;
- if(!restored){status='No previews recovered. Check that the original files are readable and select them again if they changed.';progress();return 0}
+ if(!restored){refreshReadNotice();status='No previews recovered. Check that the original files are readable and select them again if they changed.';progress();return 0}
  if(detail.open)detail.close();
  const prior=previousScope;
  const pending=one('localQuery')?.value||personalQuestion;
@@ -50635,7 +50811,7 @@ async function add(input,linkedPaths,openFiles=false){
  if(session||!input.length)return;
  const returnToTask=beginTaskIntake(startRoute);
  const selection={},job=session={done:0,max:0,omitted:0,listed:false,full:false},pending=[],room=1500-items.length;let missing=0,full=false,skipped=0,lastPaint=0;cancelTasks();
- const reads=selectionReads(job,check);
+ const reads=selectionReads(job,check);refreshReadNotice();
  job.flow=selectionFlow(progress);
  status='Reading selected folder entries…';render();
  const listing=folderScan(input,room,pending,{linkedPaths,flow:job.flow,check:()=>check(job),rest:()=>new Promise(r=>setTimeout(r,0)),tick:(d,n)=>{status='Reading selected folder entries… '+d+' folder'+(d===1?'':'s')+' scanned, '+n+' file'+(n===1?'':'s')+' found';progress()}}),stopScan=()=>{listing.stop()};
@@ -50657,9 +50833,11 @@ async function add(input,linkedPaths,openFiles=false){
  const earlier=comparison.repeated(file,group,dir,selection);
  if(earlier&&(earlier.file===file||!await decide(earlier,path))){check(job);skipped++;job.omitted++;job.done++;continue}
  if(job.flow.paused())await job.flow.ready();
- try{check(job);const r=reusablePreview(comparison.peers(group),group,file)??await (type==='PDF'?pdfPreview(file):window.GenomeExtract(reads.preview(file)));coverage=r.coverage||'partial';text=r.text;searchText=r.searchText;spans=r.spans;rows=r.rows;note=[note,r.note].filter(Boolean).join(' ')}
+ try{check(job);if(reads.timedOut(file))throw Error('Timed out');const r=reusablePreview(comparison.peers(group),group,file)??await (type==='PDF'?pdfPreview(file):window.GenomeExtract(reads.preview(file)));coverage=r.coverage||'partial';text=r.text;searchText=r.searchText;spans=r.spans;rows=r.rows;note=[note,r.note].filter(Boolean).join(' ')}
  catch(e){check(job);note+=' Text preview unavailable.'}
- check(job);items.push({selection,file,path,dir,type,id,size,text,searchText,spans,rows,note,group,coverage});comparison.remember(items.at(-1));job.done++;
+ check(job);const readTimedOut=reads.timedOut(file);
+ if(readTimedOut)note='Storage did not respond within 30 seconds. Reconnect and retry the preview.'+(group==null?' Duplicate check incomplete.':'');
+ items.push({selection,file,path,dir,type,id,size,text,searchText,spans,rows,note,group,coverage,readTimedOut});comparison.remember(items.at(-1));job.done++;
  if(job.done<job.max&&refreshDue(job.done,performance.now(),lastPaint)){
   render();lastPaint=performance.now();await new Promise(r=>setTimeout(r,0))
  }else if(job.done%10===0){progress();await new Promise(r=>setTimeout(r,0))}
@@ -51041,6 +51219,7 @@ function click(action){
  if(action==='wavePause:0')return one('preflightResult')?.snapshot?.checkTicket?.toggle?.();
  if(action==='waveStop:0')return resetWaveRead('Folder check canceled. No results retained.');
  if(action==='refreshAskLinks')return refreshAskLinks();
+ if(action==='retryTimedOut')return retrySelectedPreviews(items.filter(f=>f.readTimedOut));
  if(action==='retryPreviews')return retrySelectedPreviews();
  if(action==='retryDiscovery'||action==='stopDiscovery')return discoveryCommand(action);
  if(/^(?:waveImpact(?:Open|Page|Quote|Trace|Close|Linked)|waveCheckSave|waveCheckRetry|waveCheckRoot|waveCheckAsk|waveCheckFilter|waveCheckPage|waveCheckSource|destCompare|destAsk|destSet|destTarget|destFile|destPage|waveFile|wavePage|holdTrail|holdReference|holdEvidence|forecastWindow|forecastApply|forecastRestore|capacityShow|capacityUse|waveCut(?:Window|Evidence|Links|Page)):/.test(action))return preflightClick(action);
@@ -51752,14 +51931,14 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='clear'){
  detail.innerHTML='<h2 id="proof-title">Clear my workspace?</h2><p>Forget the files and results in this tab. Original files stay untouched.</p><div class="actions">'+button('erase','Clear workspace','primary')+'<button class="secondary close">Keep files</button></div>';detail.showModal();return
  }
- if(what==='erase'){forgetLinked();clearPins();relationshipMemory.clear();folderReview=null;session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();sort='name';status='Workspace cleared. Your original files are unchanged.';detail.close();detail.replaceChildren();return render()}
+ if(what==='erase'){forgetLinked();clearPins();relationshipMemory.clear();folderReview=null;session?.abortBytes?.();session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];refreshReadNotice();resetFilters();sort='name';status='Workspace cleared. Your original files are unchanged.';detail.close();detail.replaceChildren();return render()}
  if(what==='pauseSelection')return session?.flow?.toggle();
  if(what==='cancel')return stop();
  if(what==='files'||what==='folder')return one(what==='files'?'choose':'dirs').click();
  if(what==='sourceGuide'||what==='powerScaleGuide')return go(what==='sourceGuide'?'connections':'connections-powerscale');
  if(what==='showQuestions'){personalSection('ask');one('localQuery').focus();one('localQuery').scrollIntoView?.({block:'center'});return}
  if(what==='add'){const drop=one('drop');drop.classList.toggle('chooseMore');if(drop.classList.contains('chooseMore'))drop.querySelector('[data-own=files]').focus();return}
- if(what==='remove'&&x){relationshipMemory.clear();if(session)stop();if(x.selection)x.selection.removed=true;if(focusedFile===x.id){focusedFile=null;personalQuestion='';one('localQuery').value=''}items=items.filter(t=>t!==x);scan();status='Removed from this tab only.';if(!items.length){clearPins();relationshipMemory.clear();resetFilters()}}
+ if(what==='remove'&&x){relationshipMemory.clear();if(session)stop();if(x.selection)x.selection.removed=true;if(focusedFile===x.id){focusedFile=null;personalQuestion='';one('localQuery').value=''}items=items.filter(t=>t!==x);refreshReadNotice();scan();status='Removed from this tab only.';if(!items.length){clearPins();relationshipMemory.clear();resetFilters()}}
  if(what==='duplicates'){const next=!dups;resetFilters();dups=next}
  if(what==='largest'){resetFilters();sort='size';directoryFlat=true}
  if(what==='all')resetFilters();
@@ -51780,7 +51959,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='cpFolder')ret
 window.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files')){e.preventDefault();e.dataTransfer.dropEffect=active()&&!session?'copy':'none';one('drop')?.classList.add('over')}});
 window.addEventListener('dragleave',e=>{if(!e.relatedTarget)one('drop')?.classList.remove('over')});
 window.addEventListener('drop',e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();if(active()){one('drop').classList.remove('over');add(dragEntries(e.dataTransfer),undefined,location.hash==='#mine')}});
-window.addEventListener('pagehide',()=>{forgetLinked();clearPins();relationshipMemory.clear();session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];resetFilters();status='';detail.close();detail.replaceChildren();if(active())render()});
+window.addEventListener('pagehide',()=>{forgetLinked();clearPins();relationshipMemory.clear();session?.abortBytes?.();session?.flow?.stop();session=null;cancelTasks();excluded=0;overflow=false;interruptedListing=false;items=[];refreshReadNotice();resetFilters();status='';detail.close();detail.replaceChildren();if(active())render()});
 
 
 document.addEventListener('submit',event=>{
@@ -53350,7 +53529,7 @@ function syncMinePane(target){
   shortcuts.innerHTML=links.map(([key,label])=>'<a href="#mine-'+key+'">'+spaceIcon(key)+label+'</a>').join('');
  }
  for(const el of home.children){
-  const visible=el.id==='myHeading'||el.id==='drop'||
+  const visible=el.id==='myHeading'||el.id==='drop'||el.id==='readRecovery'||
    (el.id==='work'&&(state.busy||!state.loaded||view==='explore'||view==='home'))||
    (active.has(el.id)&&(el.id!=='workspaceShortcuts'||state.loaded&&!state.busy));
   el.toggleAttribute('data-inactive-view',!visible);
@@ -56654,7 +56833,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'cross-log-286';
+  const expectedRelease = 'selection-recovery-289';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
