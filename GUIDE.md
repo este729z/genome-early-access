@@ -186,6 +186,8 @@ For example, try “Who approved the Maple budget?” with your own project name
 
 **Compare decision dates.** Ask “How many days from review to approval for the Maple budget?” or follow a two-action timeline with “How long did that take?” Open either date to read the original statement. Ask compares reported calendar dates and flags reversed, missing or conflicting dates. For a disputed approval, ask “Who approved Project Maple?” with your own project name. Open the reported action and the denial to compare the original wording. If a name or date is missing, Ask flags a possible conflict because the accounts could describe different events.
 
+**Compare conflicting accounts.** Ask shares its decision search across readable files. When more than 120 passages match, it groups repeated statements and prioritizes distinct accounts. Open a date to check its wording. If too many different accounts remain, narrow the selection.
+
 **Review a corrected decision.** Ask “How many days from review to approval for Project Maple?” using your project name. For direct English statements with explicit labels such as “Correction:” or “Retraction:”, Ask shows the original passages and withholds the interval for review. Drafts and proposals cannot establish an approval. Check the wording and authority of the sources before deciding which date applies.
 
 **Decision timelines.** Ask keeps reported dates beside unrelated questions. If the passages give competing approval dates, review the cited sentences before choosing an interval.

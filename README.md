@@ -45,6 +45,8 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 **Compare two sources.** Under **Compare growth**, choose a second simulated source. The dates above control both rows. Compare the change in TB with the percentage increase, then select a measurement to inspect its dated inventory record. Try comparing Design archive with People exports from July to September.
 
+**Compare conflicting accounts.** Ask shares its decision search across readable files. When more than 120 passages match, it groups repeated statements and prioritizes distinct accounts. Open a date to check its wording. If too many different accounts remain, narrow the selection.
+
 **Review a corrected decision.** Ask “How many days from review to approval for Project Maple?” using your project name. For direct English statements with explicit labels such as “Correction:” or “Retraction:”, Ask shows the original passages and withholds the interval for review. Drafts and proposals cannot establish an approval. Check the wording and authority of the sources before deciding which date applies.
 
 **How dependable is the routing result?** AI Replay summarizes the paired accuracy test on tickets with a suggestion. A small observed improvement can be inconclusive. Enter a cost per new mistake to compare first-year net value at the observed error rate and the upper end of its 95% Wilson interval. The calculation holds coverage fixed and leaves deferred tickets with staff. If the higher rate erases the gain, Replay calls for human supervision or a more cautious decision. Both checks assume independent, representative tickets.
