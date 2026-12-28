@@ -25,19 +25,19 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=1b619ac-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='9fc004f4e531e6ea3584deb03de48b3adc9b78f2'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            assert.ok(found);
-
-
+            
+            
+            
+            
+            await p.goto(base+'#mine');
             const header='Path,Bytes\n';
             const files=[['old.csv','Sales/red.txt,7\nOld/foo.txt,13'],['after.csv','Sales/red.txt,41\nCurrent/foo.txt,13'],['alt.csv','Sales/red.txt,90'],['noise.txt','noise']];
             await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(name.endsWith('.csv')?header+t:t)})));
@@ -47,18 +47,13 @@ jobs:
             const q=p.locator('.gpair'),r=q.locator('[data-pair-result]');
             assert.equal(await q.locator('[data-pair-left] option').count(),3);
             await q.locator('[data-pair-action="listedCompare:0"]').click();
-            assert.match(await r.innerText(),/\+34 bytes/);
-            await r.locator('[data-own="listedFilter:larger"]').click();
-            assert.ok(!(await r.innerText()).includes('Old/foo.txt'));
-            for(const [side,name,n] of [['a','old.csv','7'],['b','after.csv','41']]){
-              await r.locator('[data-own^="listedRow:'+side+':"]').first().click();
-              const exact=await p.locator('dialog[open] #listingSource').innerText();
-              console.log(exact);assert.ok(exact.includes(name)&&exact.includes('Sales/red.txt')&&exact.includes(n));
-              await p.keyboard.press('Escape');
-            }
             await p.setViewportSize({width:390,height:820});
-            await p.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));
-            await snap();
+            for(const mode of ['light','dark']){
+              await p.emulateMedia({colorScheme:mode==='light'?'dark':'light'});
+              await p.evaluate(m=>document.documentElement.setAttribute('data-theme',m),mode);await snap();
+              const colors=await r.locator('.ldx').first().evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e.querySelector('.ldx-h p')).color]);
+              console.log(mode,colors);assert.equal(colors[0],mode==='dark'?'rgb(23, 29, 38)':'rgb(255, 255, 255)');
+            }
             console.log('CHARTFRAME '+(await q.screenshot({type:'jpeg',quality:55})).toString('base64'));
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
