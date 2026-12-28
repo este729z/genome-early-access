@@ -53,7 +53,8 @@ jobs:
             await p.click('[data-own="retryTimedOut"]');
             await p.waitForFunction(()=>!document.querySelector('#live')&&!document.querySelector('#readRecovery'));
             console.log('retry',await p.locator('#work').innerText(),errors);
-            assert.match(await p.locator('#totals').innerText(),/3 of 3|3\s+OF 3/i);
+            assert.equal(await p.locator('#totals .stat').filter({hasText:'Searchable text'}).locator('strong').textContent(),'3');
+            assert.equal(await p.locator('#totals [data-own="all"] strong').textContent(),'3');
             await p.goto('about:blank');await p.goto(base+'#mine');
             await p.evaluate(()=>window.stall=true);
             await p.setInputFiles('#choose',[{name:'remote.txt',mimeType:'text/plain',buffer:Buffer.from('cancel remote read')},...inputs]);
@@ -65,7 +66,7 @@ jobs:
             await p.setInputFiles('#choose',[inputs[0],{...inputs[0],name:'exact-copy.txt'},{...inputs[0],name:'different.txt',buffer:Buffer.alloc(inputs[0].buffer.length,98)}]);
             await p.waitForFunction(()=>document.querySelector('#work')?.textContent.includes('Added 3 files'));
             console.log('same size and duplicates',await p.locator('#totals').innerText());
-            assert.equal(await p.locator('#totals [data-own="duplicates"] strong').innerText(),'1');
+            assert.equal(await p.locator('#totals [data-own="duplicates"] strong').textContent(),'1');
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
