@@ -21577,7 +21577,25 @@ function qualifiedStatementAnswer(query,rows,history,limited){
  return {title:title+' · '+query.subject,next:next+(limited?' Only part of the selection was checked.':''),rows,statements:{context:query,history,conflicts,possible}};
 }
 
+// Give short sources their full share first, then divide the remaining scan budget.
+function decisionAllowances(files){
+ const demand=files.map(f=>!f.text||['name','unreadable'].includes(f.coverage)||(f.searchText??f.text).length!==f.text.length?0:Math.min(200000,f.text.length));
+ const order=demand.map((_,i)=>i).sort((a,b)=>demand[a]-demand[b]);
+ let remaining=2000000;
+ order.forEach((i,j)=>{
+  demand[i]=Math.min(demand[i],Math.floor(remaining/(order.length-j)));
+  remaining-=demand[i];
+ });
+ return demand;
+}
 function statedAnswer(query,files){
+ const stats={};
+ const answer=scanDecisionStatements(query,files,stats);
+ if(answer&&stats.count>answer.rows.length)answer.next+=' Showing '+answer.rows.length+' of '+stats.count+' matching passages. Repeated statements are grouped and some sources may be omitted.';
+ return answer;
+}
+function scanDecisionStatements(query,files,stats){
+
  if(!query)return null;
  const clean=s=>s.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
  const subject=clean(query.subject).replace(/^the /,'');
@@ -21591,21 +21609,20 @@ function statedAnswer(query,files){
  const passive=timeline?new RegExp('^(.+?) was ('+statementVerbs+')(?: by (.+))?$','iu'):new RegExp('^(.+?) '+(ongoing?'is':'was')+' '+past+'(?: by (.+))?$','iu');
  const nameOK=s=>/^\p{Lu}[\p{L}\p{M}’'-]*(?: (?:de |van |von |da |del )?\p{Lu}[\p{L}\p{M}’'-]*){0,5}$/u.test(s)&&
   !/\b(?:it|we|you|she|he|they|i|who|nobody|someone|everyone|none|unknown|n\/a|tbd|unconfirmed|not|never|no|if|unless|possibly|probably|allegedly|draft|proposed|example|pending|unverified|nobody|nothing|yesterday|today|tomorrow|later|formerly|reportedly)\b/i.test(s);
- let budget=2000000,limited=false;
- for(const f of files){
-  if(budget<=0||rows.length>=120){limited=true;break}
+ const budgets=decisionAllowances(files),first=[],facts=new Map(),sources=new Map(),signals=new Map();
+ let limited=false,overflow=false,count=0;
+ for(const [fileIndex,f] of files.entries()){
   if(!f.text||['name','unreadable'].includes(f.coverage)){limited=true;continue}
   const text=f.text,search=f.searchText??text;
   if(search.length!==text.length){limited=true;continue}
-  const n=Math.min(text.length,200000,budget);
-  budget-=n;
+  const n=budgets[fileIndex];
   if(n<text.length||f.coverage!=='full')limited=true;
   const spans=f.spans?.length?f.spans:[{start:0,end:text.length}];
   let prev=0;
   if(spans.some(s=>!s||s.start<prev||(prev=s.end)>text.length)){limited=true;continue}
   for(const span of spans){
    if(!eligiblePassageSpan(span)){limited=true;continue}
-   if(span.start>=n||rows.length>=120){limited=true;break}
+   if(span.start>=n){limited=true;break}
    const segment=text.slice(span.start,Math.min(span.end,n));
    for(const m of segment.matchAll(/[^\r\n]+/g)){
     if(m[0].length>4096){limited=true;continue}
@@ -21633,30 +21650,41 @@ function statedAnswer(query,files){
      const actor=p?p[timeline?3:2]:a[1],target=p?p[1]:a[timeline?3:2];
      if(clean(target).replace(/^the /,'')!==subject||actor&&!nameOK(actor))continue;
      if(!polarity&&!combine&&(query.field==='date'?!day:!actor))continue;
-     if(combine||polarity){
-       if(rows.length>=120){limited=true;break}
-       const file=f.file?.name||f.path;
-       const eventVerb=timeline?(p||a)[2].toLowerCase():verb;
-       const entry={actor:actor||null,day,verb:eventVerb,index:rows.length,file};
-       if(polarity){
-        entry.qualifiedVerb=eventVerb;entry.negated=polarity.negated;entry.hedge=polarity.hedge;
-        entry.status=status;
-        entry.verb=(status==='withdrawn'?'Withdrawn · ':status==='correction'?'Correction · ':polarity.hedge?'Uncertain · ':'')+(polarity.negated?'Denied · ':'')+eventVerb;
-       }
-       history.push(entry);
-       rows.push({title:file,reason:raw,hits:[{id:f.id,start,end,raw}]});
-       continue;
+     const file=f.file?.name||f.path,eventVerb=timeline?(p||a)[2].toLowerCase():verb;
+     const entry={actor:actor||null,day,verb:eventVerb,file};
+     if(polarity){
+      entry.qualifiedVerb=eventVerb;entry.negated=polarity.negated;entry.hedge=polarity.hedge;
+      entry.status=status;
+      entry.verb=(status==='withdrawn'?'Withdrawn · ':status==='correction'?'Correction · ':polarity.hedge?'Uncertain · ':'')+(polarity.negated?'Denied · ':'')+eventVerb;
      }
-     if(!ongoing)history.push({actor:actor||null,day,verb,index:rows.length,file:f.file?.name||f.path});
-     const value=query.field==='date'?day:actor,key=clean(value);
-     if(rows.length===120){limited=true;break}
-     if(!names.has(key))names.set(key,{label:value,index:rows.length,ids:new Set(),count:0});
-     const item=names.get(key);item.ids.add(f.id);item.count++;
-     rows.push({title:f.file?.name||f.path,reason:raw,hits:[{id:f.id,start,end,raw}]});
+     const record={entry,row:{title:file,reason:raw,hits:[{id:f.id,start,end,raw}]},order:count++};
+     const fact=JSON.stringify([entry.verb,clean(actor||''),day,status,entry.hedge]);
+     if(first.length<120)first.push(record);
+     if(!facts.has(fact)){
+      if(facts.size<120)facts.set(fact,record);
+      else overflow=true;
+     }
+     if(sources.size<120&&!sources.has(f.id))sources.set(f.id,record);
+     if(signals.size<120&&!signals.has(entry.verb))signals.set(entry.verb,record);
+     if(!combine&&!polarity){
+      const value=query.field==='date'?day:actor,key=clean(value);
+      if(!names.has(key)&&names.size<120)names.set(key,{label:value,ids:new Set(),count:0});
+      const item=names.get(key);
+      if(item){item.ids.add(f.id);item.count++;record.item=item}
+     }
     }
    }
   }
  }
+ stats.count=count;
+ const selected=count<=120?first:[...new Set([...signals.values(),...facts.values(),...sources.values()])].slice(0,120).sort((a,b)=>a.order-b.order);
+ for(const {entry,row,item} of selected){
+  entry.index=rows.length;
+  if(item)item.index??=entry.index;
+  if(!ongoing)history.push(entry);
+  rows.push(row);
+ }
+ if(overflow)return {title:query.subject+' · Too many distinct statements',next:'Narrow the selection before drawing a conclusion.',rows,statements:{context:query,history,interval:null}};
  if(!rows.length)return null;
  if(!timeline&&history.some(e=>e.qualifiedVerb)){
   return qualifiedStatementAnswer(query,rows,history,limited);
@@ -54999,7 +55027,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'decision-review-254';
+  const expectedRelease = 'decision-diversity-256';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
