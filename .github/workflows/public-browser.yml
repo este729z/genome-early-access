@@ -53,7 +53,7 @@ jobs:
             const status=p.locator('[data-join-status]');
             console.log('coverage',await status.innerText(),errors);
             assert.match(await status.innerText(),/2 shared cases used · 2 in one log only · 1 with tied times/);
-            console.log('flows',await paths.locator('.gjflow').innerText());
+            assert.match(await paths.locator('.gjflow').innerText(),/4 h/);assert.match(await paths.locator('.gjflow').innerText(),/5 h/);
             await paths.locator('[data-join-proof="0"]').click();
             await p.selectOption('[data-lab-case]',{label:'007 · 3 h'});
             for(const [i,t] of [[1,'007,Intake'],[2,'007,Ship']]){

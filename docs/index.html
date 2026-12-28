@@ -42534,7 +42534,7 @@ function opportunityView(s){
  }
  s.selectedOpportunity??=0;s.opportunityPage??=0;
  const issue=s.opportunities.searchIssue;
- return replayMatches(s)+(s.opportunities.logs?'<div id="pvJoin">'+joinLogPicker(s.opportunities.logs,h)+'</div>':'')+pathsView(s)+mappingView(s)+(issue?'<p class="opp-foot" role="status"><strong>Search Replay</strong> · '+h(issue)+'</p>':'')+
+ return replayMatches(s)+(s.opportunities.logs?'<div id="pvJoin">'+joinLogPicker(s.opportunities.logs,h,s.opportunities.paths.find(m=>m.sources))+'</div>':'')+pathsView(s)+mappingView(s)+(issue?'<p class="opp-foot" role="status"><strong>Search Replay</strong> · '+h(issue)+'</p>':'')+
    (s.opportunities.rows.length?'<div id="oppStudio">'+opportunityBody(s)+'</div>':'');
 }
 function opportunityClick(action){
@@ -42810,7 +42810,7 @@ function processLabAction(event){
 }
 if(typeof document!=='undefined')for(const type of ['click','change','submit','input'])document.addEventListener(type,processLabAction);
 
-function joinLogPicker(logs, esc) {
+function joinLogPicker(logs, esc, joined) {
   var list = Array.isArray(logs) ? logs : [];
   var pre = list.length === 2;
   var items = list.map(function (log, i) {
@@ -42819,7 +42819,7 @@ function joinLogPicker(logs, esc) {
     var countText = esc(String(isFinite(count) ? count : 0));
     var key = esc(String(log && log.key != null ? log.key : ''));
     return '<li class="gjlog-item"><label class="gjlog-opt">' +
-      '<input type="checkbox" data-join-log="' + i + '"' + (pre ? ' checked' : '') + '>' +
+      '<input type="checkbox" data-join-log="' + i + '"' + ((joined?joined.sources.includes(log):pre) ? ' checked' : '') + '>' +
       '<span class="gjlog-name">' + name + '</span>' +
       '<span class="gjlog-meta">' + countText + ' events · case ID column <code>' + key + '</code></span>' +
       '</label></li>';
@@ -42827,12 +42827,12 @@ function joinLogPicker(logs, esc) {
   return '<section class="gjlog" aria-label="Trace cases across logs">' +
     '<fieldset class="gjlog-set"><legend class="gjlog-title">Choose logs to trace across</legend>' +
     '<p class="gjlog-note">Cases are matched only where case IDs are exactly the same text, including capitals and spaces. ' +
-    'Everything runs here; nothing is uploaded. A case missing from a log will show an incomplete history.</p>' +
+    'Only cases present in at least two logs are included. Missing events can leave gaps.</p>' +
     '<ul class="gjlog-list">' + items + '</ul></fieldset>' +
-    '<label class="gjlog-confirm"><input type="checkbox" data-join-confirm>' +
+    '<label class="gjlog-confirm"><input type="checkbox" data-join-confirm'+(joined?' checked':'')+'>' +
     '<span>The selected logs use the same case IDs for the same cases</span></label>' +
     '<div class="gjlog-actions"><button type="button" class="gjlog-btn" data-join-build>Trace across logs</button>' +
-    '<div class="gjlog-status" data-join-status role="status" aria-live="polite"></div></div>' +
+    '<div class="gjlog-status" data-join-status role="status" aria-live="polite">'+(joined?esc(joined.coverage):'')+'</div></div>' +
     '</section>';
 }
 
