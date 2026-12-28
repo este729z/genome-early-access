@@ -1,106 +1,66 @@
-name: Stage verified public browser blobs
+name: Workspace layout
 on:
   push:
-    branches: [codex/atlas-live-719d8c0489]
-permissions: {}
+    branches:
+      - codex/atlas-live-719d8c0489
+    paths:
+      - docs/index.html
+      - docs/sw.js
+      - .github/workflows/public-browser.yml
+      - .github/check-workspace.cjs
+      - .github/atlas-check.cjs
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  stage:
-    if: github.repository == 'este729z/genome-early-access' && github.actor == 'este729z'
-    permissions:
-      contents: write
+  layout:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Rebuild only public inputs in isolation
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: fb019305aeb4f0f56ebe94c1666174d02d9d1751
+          path: baseline
+          persist-credentials: false
+      - name: Verify the workspace with synthetic files on desktop and phone
+        shell: bash
         run: |
-          set -eu
-          cd "$RUNNER_TEMP"
-          mkdir dist
-          cat > build.mjs <<'JS'
-          import {minify} from 'terser';
-          const forbidden=[
-           ['map', /(?:[#@]\s*sourceMappingURL\s*=|["']sourcesContent["']\s*:)/i],
-           ['private key', /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/],
-           ['token', /\b(?:gh[pousr]_[a-zA-Z0-9]{30,}|github_pat_[a-zA-Z0-9_]{50,}|(?:AKIA|ASIA)[0-9A-Z]{16}|sk-(?:proj-|ant-)?[a-zA-Z0-9_-]{36,})\b/],
-           ['developer path', /(?:\/Users\/[^/\s]+\/|[a-z]:\\Users\\[^\\\s]+\\|\/home\/runner\/work\/)/i],
-           ['repository metadata', /(?:\/\.git\/|\/\.codex\/|\/\.claude\/)/i]
-          ];
-          function inspectPublicText(body){
-           for(const [rule,pattern] of forbidden)if(pattern.test(body))throw Error('Public build refused · '+rule);
-          }
-          async function releaseHTML(html){
-           inspectPublicText(html);
-           const tags=Array.from(html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi));
-           const expected=[' type="text/plain" id="discovery-worker"',' type="text/plain" id="pdf-worker"','','',''];
-           if(tags.length!==expected.length||tags.some((m,i)=>m[1]!==expected[i]))throw Error('Review script manifest');
-           let offset=0,out='';
-           for(const [i,m] of tags.entries()){
-            const {code,map}=await minify(m[2],{ecma:2022,module:i===1,compress:false,mangle:{toplevel:i<2,reserved:['expectedRelease']},sourceMap:false,format:{inline_script:true,comments:/^!|@license|@preserve|@copyright|SPDX-License-Identifier|copyright\s/i}});
-            if(!code||map||/<\/script\b/i.test(code))throw Error('Unsafe output');
-            out+=html.slice(offset,m.index)+'<script'+m[1]+'>'+code+'</script>';
-            offset=m.index+m[0].length;
-           }
-           out+=html.slice(offset);
-           const source=Array.from(html.matchAll(/^\s*const expectedRelease = '([a-zA-Z0-9._-]+)';\s*$/gm));
-           let markers=0;
-           out=out.replace(/const expectedRelease=(['"])([a-zA-Z0-9._-]+)\1;/g,(_,quote,id)=>{
-            if(source.length!==1||source[0][1]!==id)throw Error('Unexpected offline release identity');
-            markers++;
-            return "\nconst expectedRelease = '"+id+"';\n";
-           });
-           if(markers!==1)throw Error('Missing offline release identity');
-           inspectPublicText(out);
-           if(out.length>=html.length*.96)throw Error('Unprocessed browser build');
-           return out;
-          }
-          async function compileAsset(path,body){
-           inspectPublicText(body);
-           if(path==='docs/index.html')return releaseHTML(body);
-           if(!/^docs\/(?:sw|listing-review|azure-reader|gcs-reader|s3-reader)\.js$/.test(path))throw Error('Unexpected script');
-           const {code,map}=await minify(body,{ecma:2022,compress:false,mangle:{toplevel:false},sourceMap:false,format:{comments:/^!|@license|@preserve|@copyright|SPDX-License-Identifier|copyright\s/i}});
-           if(!code||map)throw Error('Missing output or unexpected source map');
-           inspectPublicText(code);return code+'\n';
-          }
-          import {createHash} from 'node:crypto';
-          import {writeFileSync} from 'node:fs';
-          const files={"docs/s3-reader.js":"eece3c14d46a61fb427956b24b33695d45ce7b81","docs/gcs-reader.js":"fe7afdc47e759f7cc2efb4e45be0cc80d2486a70","docs/azure-reader.js":"1c81790e01e9e9401fecaa7ec2eafa188f092f1d","docs/sw.js":"bffcb95791ba239cf2cb1f4a706be2fae54911bb","docs/listing-review.js":"f4890e559763dfc6dd5718f49d29a4cafd36d734","docs/index.html":"7e1ab4cc6c6a0b28575c943933b578ba130d44ad"};
-          const output=new Map();
-          for(const [path,id] of Object.entries(files)){
-           const url='https://raw.githubusercontent.com/este729z/genome-early-access/fb019305aeb4f0f56ebe94c1666174d02d9d1751/'+path;
-           let response;for(let i=0;i<4;i++){response=await fetch(url+'?candidate='+i);if(response.ok)break;await new Promise(done=>setTimeout(done,2000))}
-           if(!response.ok)throw Error('missing input');
-           const bytes=Buffer.from(await response.arrayBuffer());
-           if(createHash('sha1').update('blob '+bytes.length+String.fromCharCode(0)).update(bytes).digest('hex')!==id)throw Error('Unexpected input');
-           const candidate=await compileAsset(path,bytes.toString('utf8').replaceAll('routing-evidence-340','browser-dist-349'));
-           const data=Buffer.from(candidate);
-           output.set(path,candidate);
-           writeFileSync(path.slice(5),data);
-           console.log('OUTPUT '+path+' '+createHash('sha256').update(data).digest('hex')+' '+data.length);
-          }
+          set -euo pipefail
+          cp -r baseline original
+          cp docs/{index.html,sw.js,s3-reader.js,gcs-reader.js,azure-reader.js,listing-review.js} baseline/docs/
+          cd baseline
+          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          export CHROME="$(command -v google-chrome)"
+          python3 -m http.server 8333 --bind 127.0.0.1 --directory docs > "$RUNNER_TEMP/preview.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          python3 -m http.server 8334 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE/original/docs" >/dev/null 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:process.env.CHROME});
+            try{
+              const states=[];
+              for(const port of [8334,8333]){
+                const p=await browser.newPage({serviceWorkers:'block'}),errors=[];
+                p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
+                await p.goto('http://127.0.0.1:'+port+'/#mine');
+                const welcome=p.locator('#drop .gn-welcome'),help=p.locator('#cxHome details').filter({hasText:'How are files handled?'});
+                await welcome.waitFor();const widths=[];
+                for(const width of [390,1360]){
+                  await p.setViewportSize({width,height:800});await p.evaluate(()=>document.fonts.ready);
+                  widths.push([(await welcome.boundingBox()).width,(await help.boundingBox()).width]);
+                }
+                await p.setInputFiles('#choose', [['Budget.txt','Check Contract.txt for the terms.'],['Contract.txt','Payment due on 2029-01-06.'],['Schedule.txt','Review Budget.txt before approval.']].map(([name,body])=>({name,mimeType:'text/plain',buffer:Buffer.from(body)})));
+                const picks=p.locator('#browse [data-own^="dxPick:"]');await picks.first().waitFor();assert.equal(await picks.count(),3);
+                await picks.first().click();await p.click('#dxFocus');await p.locator('#browse[data-focus]').waitFor();await p.click('#dxFocus');
+                assert.deepEqual(errors,[]);states.push(widths);console.log('WIDTHS',widths);
+              }
+              assert.deepEqual(states[0],states[1]);
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
           JS
-          docker run --rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/build.mjs:/work/build.mjs:ro" -v "$PWD/dist:/work/dist" --tmpfs /work/node_modules:rw,mode=1777 -w /work/dist node:22-bookworm-slim sh -c 'npm install --prefix /work/node_modules --ignore-scripts --no-audit --no-fund --no-save terser@5.39.0 && cp /work/build.mjs /work/node_modules/build.mjs && node /work/node_modules/build.mjs'
-      - name: Store only previously tested byte identities without updating any branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          cd "$RUNNER_TEMP"
-          python3 -I - <<'PY'
-          import os, stat, hashlib, json, base64, urllib.request
-          checks={"s3-reader.js":["0c4bd31339122a85bcfc565d09a040e337a4765aac42dda134d809a6c7fbb598",4210],"gcs-reader.js":["ecbd32324b68692e8cf6414c8884cf22649a7bb37004cd8627e3372528386e2a",3909],"azure-reader.js":["db76b207677a6396db296fa4f778eaa411cbe6981f1e23b6d9369c4cc8591a82",3491],"sw.js":["968909b96997218c83b2f302cf86e96f4f9712842ad5732114d7b21773cbf127",4013],"listing-review.js":["26c39069250ac3060bd5be209dd521641a6f10bd3fccb6b0ab39b25c9fc18325",13989],"index.html":["f93aa165b464d4d2e566059e5c4ac1d85ba5ecbb65aa0c19c4004535283d5050",3283349]}
-          files={}
-          for name,(digest,size) in checks.items():
-              path='dist/'+name
-              meta=os.lstat(path)
-              if not stat.S_ISREG(meta.st_mode) or meta.st_size!=size:raise ValueError('Unexpected file')
-              with open(path,'rb') as f:data=f.read()
-              if hashlib.sha256(data).hexdigest()!=digest:raise ValueError('Unexpected browser revision')
-              files[name]=data
-          for name,data in files.items():
-              if name!="index.html":continue
-              payload=json.dumps(dict(content=base64.b64encode(data).decode(),encoding='base64')).encode()
-              request=urllib.request.Request('https://api.github.com/repos/este729z/genome-early-access/git/blobs',data=payload,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'})
-              sha=json.load(urllib.request.urlopen(request,timeout=40))['sha']
-              if sha!=hashlib.sha1(b'blob '+str(len(data)).encode()+bytes([0])+data).hexdigest():raise ValueError('Blob mismatch')
-              print('STAGED',name,sha)
-          PY
