@@ -16034,7 +16034,7 @@ function cxNeedPanel(need,button,controls){
  const row=(t,d,body,ids)=>'<section class="cxRow cxPrimary"'+(ids?' aria-labelledby="'+ids[0]+'" aria-describedby="'+ids[1]+'"':'')+'><div><p class="cxTitle"'+(ids?' id="'+ids[0]+'"':'')+'>'+t+'</p><p class="cxDesc"'+(ids?' id="'+ids[1]+'"':'')+'>'+d+'</p></div><div class="cxActions">'+body+'</div></section>';
  if(need==='list')return row('Analyze an inventory','Choose a CSV or TSV with Path and Bytes columns. <a href="#connections-inventory">Match other column names</a>. GENOME reads the listing, not the files it describes.',button('files','Choose CSV or TSV','secondary'),['cxInvT','cxInvD']);
  if(need==='bucket')return row('Read a cloud storage listing',
-  (https?'For Amazon S3 and Azure Blob, open the provider guide to use a temporary signed listing link or a saved JSON file. ':'Signed links require HTTPS. Use a saved JSON listing here. ')+'Google Cloud Storage accepts saved JSON. Listings show object names and sizes, without contents.',
+  (https?'For Amazon S3, Azure Blob and Google Cloud Storage, open the provider guide to use a temporary signed listing link or a saved JSON file. ':'Signed links require HTTPS. Use a saved JSON listing here. ')+'Listings show object names and sizes, without contents.',
   guide('s3','Amazon S3')+guide('azure','Azure Blob')+guide('gcs','Google Cloud Storage'));
  if(need==='server')return row('Connect to a live source','Use GENOME Desktop for direct sign-in. For a mapped share or synced folder, select Files and folders instead.',
   guide('powerscale','PowerScale / OneFS')+guide('nas','Network storage')+guide('sftp','SFTP')+button('cxFind','Other providers','secondary')+'<a href="#download">Get desktop</a>');
@@ -25764,12 +25764,12 @@ function updateNext(){
  panel.business=null;
  panel.inventory=shortcut?items.slice():null;
  if(shortcut){
-  const count=items.length;
+  const count=items.length,listing=count===1?objectReading(items[0]):null;
   panel.hidden=false;
   panel.innerHTML='<article class="gn gn-finding" aria-labelledby="gn-finding-title">'+
    '<p class="gn-kicker">'+count+' storage '+(count===1?'inventory':'inventories')+'</p>'+
-   '<h2 class="gn-title" id="gn-finding-title">'+h(shortcut.title)+'</h2>'+
-   '<p class="gn-lede">'+(count===1?'Inspect the paths and byte counts in your export.':
+   '<h2 class="gn-title" id="gn-finding-title">'+(listing?h(listing.count.toLocaleString('en-US')+' object'+(listing.count===1?'':'s')+' · '+listing.bytes.toLocaleString('en-US')+' bytes'):h(shortcut.title))+'</h2>'+
+   '<p class="gn-lede">'+(listing?'Object sizes reported in the listing. File statistics below describe the JSON report.':count===1?'Inspect the paths and byte counts in your export.':
     count===2?'Check larger files, unmatched paths and possible moves. Confirm which export came first.':
     'Order your snapshots, trace growth to individual paths and estimate expansion costs.')+'</p>'+
    '<div class="gn-actions">'+button('dxInventoryStart',shortcut.label,'primary')+

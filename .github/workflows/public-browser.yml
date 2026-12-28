@@ -101,7 +101,19 @@ jobs:
             assert.doesNotMatch(await box.innerText(),/X-Goog|gserviceaccount/);
             await p.click('[data-own="cxLoadObjectList"]');
             await p.waitForTimeout(750);
-            console.log('loaded',p.url(),(await p.locator('main').innerText()).slice(-480));
+            assert.match(await p.locator('#gn-finding-title').innerText(),/2 objects · 440 bytes/);
+            await p.click('[data-own="dxInventoryStart"]');
+            const detail=await p.locator('#inventoryStudyResult').innerText();
+            console.log('folder study',detail.slice(0,430));
+            assert.match(detail,/ops/);assert.match(detail,/440/);
+            for(const id of ['s3','azure']){
+              const page=await ctx.newPage();
+              await page.goto(base+id+'-reader.html');
+              await page.waitForSelector('[data-'+id+'-reader-ready]',{timeout:5000});
+              await page.fill('#sas','invalid');await page.click('#review');
+              assert.ok(await page.isHidden('#read'));
+              await page.close();
+            }
             assert.equal(calls,1);assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
