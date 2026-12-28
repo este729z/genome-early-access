@@ -25660,7 +25660,30 @@ function followIntent(question){
  if(/\b(?:those|these|them|(?:previous|prior|last) results)\b/i.test(unquoted))return 'clarify';
  return '';
 }
+function citedFileScope(answer){
+ if(answer?.kind!=='excerpt'||!answer.rows?.length)return null;
+ const files=new Map(answer.sourceSet.map(s=>[s.id,s.item])),ids=new Set();
+ for(const row of answer.rows){
+  if(!row.hits?.length)return null;
+  for(const hit of row.hits){
+   const f=files.get(hit.id),{start,end,raw}=hit;
+   if(!f||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||
+      !raw||end>f.text?.length||f.text?.slice(start,end)!==raw||(f.searchText??f.text)?.slice(start,end)!==raw)return null;
+   if(f.spans?.length&&(!f.spans.some(s=>eligiblePassageSpan(s)&&s.start<=start&&s.end>=end)||
+      f.spans.some(s=>!eligiblePassageSpan(s)&&s.start<end&&s.end>start)))return null;
+   ids.add(f.id);
+  }
+ }
+ return {ids,question:answer.question};
+}
+function citedFileQuestion(text){
+ const prefix=/^(?:in|from|among|using|across|within|based on) (?:only )?(?:the |those |these |your )?(?:cited|referenced above|quoted) (?:files|documents|sources)\s*[:,]?\s+(.+)$/i.exec(text);
+ if(prefix)return prefix[1];
+ const suffix=/^(.+?)\s+(?:in|from|among|using|across|within|based on) (?:only )?(?:the |those |these |your )?(?:cited|quoted) (?:files|documents|sources)[?.!]*$/i.exec(text);
+ return suffix?suffix[1]:null;
+}
 function followScope(answer){
+ if(answer?.kind==='excerpt')return citedFileScope(answer);
  if(answer?.kind==='route'&&answer.rows[0]?.kind==='reference')return {ids:new Set(answer.rows.flatMap(row=>row.hits.map(hit=>hit.id))),question:answer.question,route:true};
  if(answer?.kind==='connections'&&answer.file){
   const ids=new Set([answer.file.id]);
@@ -26771,7 +26794,8 @@ function showPersonalAsk(chosenEndpoints=null){
   button('askLocal:insideHere','Trace links within these files','secondary')+button('askLocal:moveHere','Review move groups','secondary'):'';
  const wordingAction=fileSet&&[...fileSet.ids].filter(id=>dateIndex?.get(id)?.topicTerms?.size).length>=2?
   button('askLocal:wordingHere','Compare shared wording','secondary'):'';
- const studyAction=answerStudyControl(answered,scope,follow==='clarify'?null:followScope(answered)?.ids);
+ const cited=citedFileScope(answered);
+ const studyAction=(cited?'<div class="actions">'+button('askLocal:askCited','Ask about '+cited.ids.size+(cited.ids.size===1?' cited file':' cited files'),'secondary')+'</div>':'')+answerStudyControl(answered,scope,follow==='clarify'?null:followScope(answered)?.ids);
  const narrowActions=canNarrow?
   '<div class="actions">'+statusAction+compareAction+internalAction+wordingAction+(!inspector&&dateIndex?button('askLocal:aiPilots','AI uses for these files','secondary'):'')+(intent.k==='size'?'':button('askLocal:sizeHere','Total size','secondary'))+(jointDue?'':deadlineFollowUp(answered)?button('askLocal:jointDue','Check deadlines alongside mentions','secondary'):button('askLocal:dueHere','Check deadlines in these files','secondary'))+
   button('askLocal:datesHere','Timeline for these files')+'</div>'+
@@ -50837,6 +50861,15 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  if(what==='askLocal'||what==='resetLocal'){
  const field=one('localQuery');if(session||!items.length||!field)return;
  let typed=n==='manual'?completeAskInput(field):'';
+ const citedQuery=typed&&citedFileQuestion(typed);
+ if(n==='askCited'||citedQuery){
+  const subset=citedFileScope(answered);
+  if(!subset||answered.events!==events||answered.question!==personalQuestion||!liveAnswerScope(answered,items,previousScope)){
+   field.setCustomValidity('Ask for a passage or decision first. Its citations must still be available.');
+   field.focus();field.reportValidity();field.setCustomValidity('');return;
+  }
+  return investigateSelection({...subset,selected:true,originView:previousScope?.originView,dashboard:previousScope?.dashboard,linkMode:previousScope?.linkMode},citedQuery||'');
+ }
  if(typed&&answered?.statements?.context&&answered.events===events&&answered.question===personalQuestion&&liveAnswerScope(answered,items,previousScope)){
   const expanded=statementFollowup(typed,answered.statements.context);
   if(expanded)typed=expanded;
@@ -50863,7 +50896,7 @@ openFile(f,{start:s,end:e},undefined,locked?ids:undefined);
  focusedFile=null;answerPage=0;personalQuestion=paired?paired:what==='resetLocal'?'':n==='wordingHere'?'Compare shared wording in these files':n==='moveHere'?'Show move groups in these files':n==='insideHere'?'Show references between these files':n==='sizeHere'?'How big are those files?':n==='ledgerHere'?'Compare amounts and statuses in these files':n==='statusesHere'?'Compare statuses in these files':n==='conflictsHere'?'Compare conflicting dates in these files':n==='dueHere'?'Check deadlines in these files':n==='datesHere'?'Timeline for these files':(Object.prototype.hasOwnProperty.call(prompts,n)?prompts[n]:typed);
  const retry=answered?.kind==='unsupported'&&previousScope;
  const pilotIntent=pilotQuestion(personalQuestion);
- const explicitSubset=businessQuestion(personalQuestion)?.scoped??(pilotIntent?(pilotIntent.scoped||pilotIntent.contextual):askRouteQuery(personalQuestion)||impactTarget(personalQuestion)?false:invoiceQuestion(personalQuestion)?invoiceQuestion(personalQuestion).scoped:recordAskQuery(personalQuestion)?recordAskQuery(personalQuestion).scoped:fileDeadlineWindow(personalQuestion,calendarWindow)?.scoped??phraseQuery(personalQuestion)?.scoped??(measuredQuery(personalQuestion)?.scoped||dueWindow(personalQuestion)?.scoped||followIntent(personalQuestion)));
+ const explicitSubset=businessQuestion(personalQuestion)?.scoped??(pilotIntent?(pilotIntent.scoped||pilotIntent.contextual):askRouteQuery(personalQuestion)||impactTarget(personalQuestion)?false:invoiceQuestion(personalQuestion)?invoiceQuestion(personalQuestion).scoped:recordAskQuery(personalQuestion)?recordAskQuery(personalQuestion).scoped:fileDeadlineWindow(personalQuestion,calendarWindow)?.scoped??phraseQuery(personalQuestion)?.scoped??(metricQuestion(personalQuestion)?.scoped||measuredQuery(personalQuestion)?.scoped||dueWindow(personalQuestion)?.scoped||followIntent(personalQuestion)));
  const locked=(previousScope?.bound||previousScope?.selected)?previousScope:null;
  const subset=explicitSubset&&(retry||followScope(answered));
  const narrow=subset&&explicitSubset==='connections'?{...subset,bound:true}:subset;
@@ -55789,7 +55822,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'replay-forward-278';
+  const expectedRelease = 'cited-workspace-280';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
