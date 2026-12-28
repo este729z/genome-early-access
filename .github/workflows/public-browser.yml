@@ -27,31 +27,25 @@ jobs:
             data=r.read(end-start+1)
             assert len(data)==end-start+1
             return data
-          def probe(pair):
-           tag,a=pair
-           try:
-            n=a['size']
-            if a['name'].endswith('.bin'):
-             if n>=1073741824:return
-             parts=[v for t,v in assets if t==tag and v['name'].endswith('.bin')]
-             data=get(a,n-2097152,n-1)
-             with tempfile.TemporaryFile() as f:
-              f.seek((len(parts)-1)*1073741824+n-len(data));f.write(data);f.flush()
-              with zipfile.ZipFile(f) as z:
-               counts=collections.Counter(os.path.splitext(i.filename)[1].lower() for i in z.infolist())
-               summary=[(re.sub('[^A-Za-z0-9._-]','_',os.path.basename(i.filename))[:48],i.header_offset,i.compress_size,i.file_size) for i in z.infolist() if i.file_size>16000000]
-               return [tag,len(z.infolist()),{e:counts[e] for e in ['.py','.pyc','.map','.ts','.tsx','.ps1','.sh','.js']},summary[:12]]
-            data=get(a,0,n-1)
-            digest=hashlib.sha256(data).hexdigest()
-            assert 'sha256:'+digest==a['digest']
-            strings=data+data.decode('utf-16-le','ignore').encode()
-            refs=list(dict.fromkeys(re.findall(rb'sha256-([0-9a-f]{64})\.bin',strings)))
-            with tempfile.NamedTemporaryFile(suffix=os.path.splitext(a['name'])[1]) as tmp:
-             tmp.write(data);tmp.flush()
-             listing=subprocess.run(['7z','l','-slt',tmp.name],capture_output=True,timeout=15)
-             return [tag,'installer',n,listing.returncode,[x[:8].decode() for x in refs],len(re.findall(rb'(?im)^Path = .+\.(py|ts|tsx|map|cs|swift)$',listing.stdout))]
-           except Exception as e:return [tag,type(e).__name__]
-          with concurrent.futures.ThreadPoolExecutor(4) as pool:
-           for entry in pool.map(probe,assets):
-            if entry:print('RESULT',json.dumps(entry))
+          import tarfile,io
+          for tag,a in assets:
+           if not a['name'].endswith(('.deb','.dmg')) or 'macos-arm64-1' in tag:continue
+           b=get(a,0,a['size']-1)
+           assert 'sha256:'+hashlib.sha256(b).hexdigest()==a['digest']
+           with tempfile.NamedTemporaryFile(suffix=os.path.splitext(a['name'])[1]) as tmp:
+            tmp.write(b);tmp.flush()
+            if a['name'].endswith('.deb'):
+             buf=subprocess.check_output(['dpkg-deb','--fsys-tarfile',tmp.name])
+             tf=tarfile.open(fileobj=io.BytesIO(buf))
+             print('Installer',tag,collections.Counter(os.path.splitext(i.name)[1] for i in tf if i.isfile()).most_common(8))
+            else:buf=subprocess.run(['7z','x','-so',tmp.name],capture_output=True).stdout
+            refs=[x[:8].decode() for x in dict.fromkeys(re.findall(rb'sha256-([0-9a-f]{64})\.bin',buf))]
+            print('Refs',tag,refs)
+            for t,p in assets:
+             if t[13:-1]==tag[13:-1] and p['name'].endswith('.bin') and p['size']<1073741824:
+              n=p['size'];data=get(p,n-16777216,n-1)
+              with tempfile.TemporaryFile() as f:
+               f.seek((len([v for k,v in assets if k==t and v['name'].endswith('.bin')])-1)*1073741824+n-len(data));f.write(data);f.flush()
+               with zipfile.ZipFile(f) as z:
+                print('Runtime',t,len(z.infolist()),collections.Counter(os.path.splitext(i.filename)[1] for i in z.infolist()).most_common(9),[os.path.basename(i.filename)[:45] for i in z.infolist() if i.filename.endswith('.py') or i.file_size>300000000][:10])
           PY
