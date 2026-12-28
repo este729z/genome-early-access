@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'cloud-trace-250';
+const RELEASE = 'replay-downside-252';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
