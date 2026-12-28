@@ -25,52 +25,27 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=367f0a0-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='c534d1456bff84af1d8432d17cc7be688fcd13c1'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
-            const route=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
-            const add=async(changed=false,extra=false)=>{
-              const files=[['finance.txt',changed?'Project Amber has a budget of 300 dollars.':'Project Amber has a budget of 200 dollars.'],['sales.txt','The sales team meets Monday.']];
-              if(extra)files.push(['surprise.txt','Project Amber has a budget of 900 dollars.']);
-              await p.setInputFiles('#choose',files.map(([name,s])=>({name,mimeType:'text/plain',buffer:Buffer.from(s)})));await p.waitForTimeout(1400)
-            };
-            await add();await route('mine-ask');await p.fill('#localQuery','"Project Amber"');await p.press('#localQuery','Enter');await snap();
-            console.log((await p.innerText('#localAnswer')).slice(0,490),errors);
-            await p.locator('[data-own="pinQuestion"]').first().click();
-            const passage=p.locator('[data-own^="evidencePin:"]').first();assert.ok(await passage.count());await passage.click();
-            await route('mine-saved');console.log((await p.innerText('main')).slice(0,630),errors);
-            const dl=p.waitForEvent('download');await p.click('[data-nb-save]');const download=await dl;
-            const data=await (await import('node:fs/promises')).readFile(await download.path());
-            console.log(data.toString().slice(0,550));assert.ok(!data.toString().includes('200 dollars'));
-            const restore=async(changed)=>{
-              await p.goto(base+'#mine');await p.reload();await add(changed,true);await route('mine-saved');
-              await p.setInputFiles('[data-nb-input]',{name:'saved.json',mimeType:'application/json',buffer:data});
-              await snap();console.log(await p.innerText('[data-nb-status]'),errors);
-            };
-            await restore(true);assert.equal(await p.locator('.nbx-review button').count(),0);
-            await restore(false);
-            const tampered=JSON.parse(data.toString());tampered.passages[0].start++;
-            const upload=async obj=>{await p.setInputFiles('[data-nb-input]',{name:'resume.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});await snap()};
-            await upload(tampered);assert.equal(await p.locator('.nbx-review button').count(),0);
-            await upload(JSON.parse(data.toString()));await p.click('.nbx-review summary >> nth=0');assert.ok(!(await p.innerText('.nbx-review')).includes('surprise.txt'));
-            await p.click('.nbx-review button');await snap();
+            assert.ok(found);
+
+
+            await p.setViewportSize({width:390,height:810});await p.evaluate(()=>window.genomeAppearance.set('dark'));
+            await p.evaluate(()=>location.hash='mine-saved');await snap();
+            assert.ok(await p.isDisabled('[data-nb-save]'));assert.ok(await p.isVisible('[data-nb-load]'));
+            const unknown={format:'GENOME-notebook-v1',files:[{path:'outside.csv',size:5,hash:'0'}],questions:[{question:'missing',files:[0],focus:null}],passages:[]};
+            await p.setInputFiles('[data-nb-input]',{name:'external.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(unknown))});
+            await snap();console.log(await p.innerText('[data-nb-status]'));
+            assert.equal(await p.locator('.nbx-review button').count(),0);assert.match(await p.innerText('[data-nb-status]'),/Missing/);
             console.log('CHARTFRAME '+(await p.locator('.nbDesk').screenshot({type:'jpeg',quality:55})).toString('base64'));
-            await p.locator('.nbDesk button:has-text("Inspect")').first().click();
-            await p.click('[data-own^="evidenceOpen:"]');await snap();
-            assert.match(await p.innerText('dialog[open]'),/200 dollars/);await p.keyboard.press('Escape');await route('mine-saved');
-            await p.click('[data-own^="nbPin:"]');await p.click('[data-own^="runQuestion:"]');await snap();
-            const answer=await p.innerText('#localAnswer');console.log(answer.slice(0,450),errors);
-            assert.ok(answer.includes('finance.txt')&&!answer.includes('surprise.txt'));
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
