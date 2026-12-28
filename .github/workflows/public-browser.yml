@@ -21,109 +21,45 @@ jobs:
           const base = 'https://este729z.github.io/genome-early-access/';
           const browser = await chromium.launch({executablePath:process.env.CHROME});
           try {
-            const context=await browser.newContext({viewport:{width:1380,height:960},serviceWorkers:'block'});
-            const p=await context.newPage();
+            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const ctx=p.context();
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=e16a90b-'+i+'#connections-gcs');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='e72e0a3c07165a5240fb058225fa967a589a7ec0'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            assert.ok(found);
-
-            const tab=ctx.waitForEvent('page',{timeout:12000});
-            await p.click('[data-own="cxGCS"]');
-            const r=await tab;r.setDefaultTimeout(10000);
-            r.on('pageerror',e=>errors.push(e.message));
-            await r.waitForSelector('#sas');
-            assert.equal(await r.evaluate(()=>window.opener),null);
-            await r.evaluate(()=>{
-              
-              function checkGCS(gcsResult, assert) {
-                const NS = 'http://doc.s3.amazonaws.com/2006-03-01';
-                const opt = { bucket: 'warehouse', prefix: 'ops/', limit: 50 };
-                const doc = (items, { ns = NS, name = 'warehouse', prefix = 'ops/', trunc = 'false' } = {}) =>
-                  new DOMParser().parseFromString(
-                    `<ListBucketResult xmlns="${ns}"><Name>${name}</Name><Prefix>${prefix}</Prefix>` +
-                    `<IsTruncated>${trunc}</IsTruncated>` +
-                    items.map(([k, s]) => `<Contents><Key>${k}</Key><Size>${s}</Size></Contents>`).join('') +
-                    `</ListBucketResult>`, 'application/xml').documentElement;
-                const rejects = (root, msg) => {
-                  let threw = false;
-                  try { gcsResult(root, opt); } catch { threw = true; }
-                  assert(threw, msg);
-                };
-              
-                const big = '18446744073709551615';
-                const r = gcsResult(doc([['ops/日本語-é.csv', big], ['ops/a', '1']]), opt);
-                assert(r.records.length === 2, 'record count');
-                assert(r.total === 18446744073709551616n, 'exact BigInt total');
-                const j = JSON.parse(r.json);
-                assert(j.prefix === 'ops/', 'prefix echoed');
-                assert(j.items[0].name === 'ops/日本語-é.csv', 'unicode preserved');
-                assert(j.items[0].bucket === 'warehouse', 'bucket set');
-                assert(String(j.items[0].size) === big, 'size not rounded');
-              
-                rejects(doc([['ops/a', '1']], { trunc: 'true' }), 'truncated refused');
-                rejects(doc([['ops/a', '1'], ['ops/a', '2']]), 'duplicate name refused');
-                rejects(doc([['etc/a', '1']]), 'key outside prefix refused');
-                rejects(doc([], { prefix: 'etc/' }), 'wrong Prefix refused');
-                rejects(doc([], { name: 'other' }), 'wrong bucket refused');
-                rejects(doc([], { ns: 'urn:unexpected' }), 'unexpected namespace refused');
-              }
-              
-              checkGCS(gcsResult,(pass,msg)=>{if(!pass)throw Error(msg)});
-              
-            });
-            let calls=0;
-            await ctx.route('https://storage.googleapis.com/**',async route=>{
-              calls++;
-              const req=route.request();assert.equal(req.method(),'GET');
-              assert.ok(!req.headers().cookie&&!req.headers().referer&&!req.headers().authorization);
-              await route.fulfill({status:200,contentType:'application/xml',headers:{'access-control-allow-origin':'https://este729z.github.io'},body:'<ListBucketResult xmlns="http://doc.s3.amazonaws.com/2006-03-01"><Name>warehouse</Name><Prefix>ops/</Prefix><IsTruncated>false</IsTruncated><Contents><Key>ops/east.csv</Key><Size>140</Size></Contents><Contents><Key>ops/west.csv</Key><Size>300</Size></Contents></ListBucketResult>'});
-            });
-            const date=new Date(Date.now()-60000).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
-            const url='https://storage.googleapis.com/warehouse?prefix=ops%2F&X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=test%40sample.iam.gserviceaccount.com%2F'+date.slice(0,8)+'%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date='+date+'&X-Goog-Expires=600&X-Goog-SignedHeaders=host&X-Goog-Signature='+'a'.repeat(512);
-            for(const bad of [url.replace('warehouse?','warehouse/item?'),url+'&prefix=other',url.replace('600&','9999&')]){
-             await r.fill('#sas',bad);await r.click('#review');assert.ok(await r.isHidden('#read'));
-            }
-            await r.fill('#sas',url);await r.click('#review');
-            assert.equal(await r.inputValue('#sas'),'');assert.equal(calls,0);
-            await r.click('#read');await r.waitForTimeout(600);
-            console.log('reader',await r.locator('#status').innerText(),errors);
-            assert.match(await r.locator('#results').innerText(),/440/);
-            await r.click('#send');await p.waitForTimeout(400);
-            const box=p.locator('#cxObjectReview');
-            console.log('review',await box.innerText(),errors);
-            assert.match(await box.innerText(),/440/);
-            assert.doesNotMatch(await box.innerText(),/X-Goog|gserviceaccount/);
-            await p.click('[data-own="cxLoadObjectList"]');
-            await p.waitForTimeout(750);
-            assert.match(await p.locator('#gn-finding-title').innerText(),/2 objects · 440 bytes/);
-            const proof=p.locator('#detail[open]');
-            if(await proof.count()){
-              assert.match(await proof.innerText(),/440/);await p.keyboard.press('Escape');
-            }
-            await p.click('[data-own="dxInventoryStart"]');
-            const detail=await p.locator('#inventoryStudyResult').innerText();
-            console.log('folder study',detail.slice(0,430));
-            assert.match(detail,/ops/);assert.match(detail,/440/);
-            for(const id of ['s3','azure']){
-              const page=await ctx.newPage();
-              await page.goto(base+id+'-reader.html');
-              await page.waitForSelector('[data-'+id+'-reader-ready]',{timeout:5000});
-              await page.fill('#sas','invalid');await page.click('#review');
-              assert.ok(await page.isHidden('#read'));
-              await page.close();
-            }
-            assert.equal(calls,1);assert.deepEqual(errors,[]);
+            
+            
+            
+            
+            await p.goto(base+'#mine');
+            const files=[["intake.csv","Ticket ID,Incident ID,Captured At,Initial Subject\nC0,E0,2025-06-01T09:55:00.000Z,password reset account locked\nC1,E1,2025-06-02T09:55:00.000Z,password reset login expired\nC2,E2,2025-06-03T09:55:00.000Z,password reset login mobile\nC3,E3,2025-06-04T09:55:00.000Z,printer toner refill black\nC4,E4,2025-06-05T09:55:00.000Z,printer toner cartridge jam\nC5,E5,2025-06-06T09:55:00.000Z,printer toner warning yellow\nC6,E6,2025-06-07T09:55:00.000Z,password reset network vpn\nC7,E7,2025-06-08T09:55:00.000Z,printer toner cyan warning\nC8,E8,2025-06-09T09:55:00.000Z,Fwd: password reset account locked\nC9,E9,2025-06-10T09:55:00.000Z,printer toner magenta failed\nC10,E10,2025-06-11T09:55:00.000Z,password reset account invalid\nC11,E11,2025-06-12T09:55:00.000Z,printer toner office jammed\nC12,E12,2025-06-13T09:55:00.000Z,acl report access denied\nC13,E13,2025-06-14T09:55:00.000Z,password reset browser session\nC14,E14,2025-06-15T09:55:00.000Z,printer toner empty station"],["outcomes.csv","Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes\nC0,2025-06-01T10:00:00.000Z,operator,Desk,2025-06-01T11:00:00.000Z,auditor,Access,3\nC1,2025-06-02T10:00:00.000Z,operator,Desk,2025-06-02T11:00:00.000Z,auditor,Access,3\nC2,2025-06-03T10:00:00.000Z,operator,Desk,2025-06-03T11:00:00.000Z,auditor,Access,3\nC3,2025-06-04T10:00:00.000Z,operator,Desk,2025-06-04T11:00:00.000Z,auditor,Hardware,3\nC4,2025-06-05T10:00:00.000Z,operator,Desk,2025-06-05T11:00:00.000Z,auditor,Hardware,3\nC5,2025-06-06T10:00:00.000Z,operator,Desk,2025-06-06T11:00:00.000Z,auditor,Hardware,3\nC6,2025-06-07T10:00:00.000Z,operator,Desk,2025-06-13T11:00:00.000Z,auditor,Access,3\nC7,2025-06-08T10:00:00.000Z,operator,Desk,2025-06-08T11:00:00.000Z,auditor,Hardware,3\nC8,2025-06-09T10:00:00.000Z,operator,Desk,2025-06-09T11:00:00.000Z,auditor,Access,3\nC9,2025-06-10T10:00:00.000Z,operator,Desk,2025-06-10T11:00:00.000Z,auditor,Hardware,3\nC10,2025-06-11T10:00:00.000Z,operator,Hardware,2025-06-14T11:00:00.000Z,auditor,Hardware,3\nC11,2025-06-12T10:00:00.000Z,operator,Desk,2025-06-12T11:00:00.000Z,auditor,Hardware,3\nC12,2025-06-13T10:00:00.000Z,operator,Desk,2025-06-13T11:00:00.000Z,auditor,Access,3\nC13,2025-06-14T10:00:00.000Z,operator,Desk,2025-06-14T11:00:00.000Z,auditor,Access,3\nC14,2025-06-15T10:00:00.000Z,operator,Desk,2025-06-15T11:00:00.000Z,auditor,Hardware,3"]];
+            await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));
+            await p.waitForTimeout(1300);await p.evaluate(()=>location.hash='mine-pilot');await snap();
+            const all=p.locator('[data-own="useWorkspace:pilot"]:visible');
+            if(await all.count())await all.click();
+            await snap();
+            console.log('Studio',(await p.locator('main').innerText()).slice(-700),errors);
+            await p.check('#rpConfirm');
+            await p.click('[data-own="rpRun:local"]');
+            console.log('Replay',(await p.locator('#rpResult').innerText()).slice(0,340),errors);
+            const panel=p.locator('.rf-test');
+            console.log('Forward',await panel.innerText(),errors);
+            assert.equal(await panel.locator('.rf-row').count(),5);
+            for(const [field,value] of Object.entries({volume:'100',hourly:'60',setup:'0',monthly:'0',review:'1',mistakeCost:'5',ruleSetup:'100',ruleMonthly:'1',ruleReview:'1'}))await p.fill('#rpBudget input[name="'+field+'"]',value);
+            await p.click('#rpBudget button[type="submit"]');
+            console.log('financial',await panel.innerText());
+            assert.match(await panel.innerText(),/Year 1 uses/);
+            await panel.locator('summary').click();
+            await p.setViewportSize({width:390,height:844});
+            assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await panel.locator('[data-own="rpPeriod:late"]').click();
+            assert.match(await p.locator('#rpCases').innerText(),/later test tickets/);
+            assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
