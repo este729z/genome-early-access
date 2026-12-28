@@ -52536,6 +52536,7 @@ function showNotebook(){
  page.innerHTML=notebookView(pins,entries,h);
  page.querySelector('.nbHead').insertAdjacentHTML('afterend',notebookTransferView(pins.length+entries.length,h));
  mountNotebookTransfer(page,pins,entries);
+ if(!items.length)page.querySelector('.nbx-bar').insertAdjacentHTML('afterbegin','<a href="#mine" class="nbx-btn">Add original files</a>');
  one('cxHome').hidden=true;page.hidden=false;
  const input=one('nbSearch'),status=one('nbCount');
  if(input&&status)input.oninput=()=>{
@@ -54080,9 +54081,9 @@ function personalDestination(place){
  }
  if(target==='home')return revealPlace(items.length?one('myHeading'):one('drop'));
  if(session)return revealPlace(one('work'));
+ if(target==='saved')return showNotebook();
  if(!items.length)return journeyHint(target);
  if(target==='assessments')return showAssessment();
- if(target==='saved')return showNotebook();
  if(target==='analytics'){
   const box=one('fileAnalytics');return box&&!box.hidden&&box.textContent.trim()?revealPlace(box):revealPlace(one('totals'));
  }
@@ -58323,7 +58324,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'notebook-resume-314';
+  const expectedRelease = 'notebook-entry-316';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
