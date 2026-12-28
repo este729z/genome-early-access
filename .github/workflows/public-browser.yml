@@ -25,36 +25,47 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=8ee2410-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='c302a3b56a60ab7361d1f3fd1a7254b4fbc53bec'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            assert.ok(found);
-
-            await p.emulateMedia({colorScheme:'dark'});
-            const files=[["warehouse.csv","Case ID,Stage,Timestamp\nR1,Inspect,2025-03-01T11:00:00Z\nR1,Receive,2025-03-01T09:00:00Z\nR1,Ship,2025-03-01T13:00:00Z\nR2,Receive,2025-03-02T09:00:00Z\nR2,Inspect,2025-03-02T10:00:00Z\nR2,Ship,2025-03-02T11:00:00Z\nR3,Receive,2025-03-03T09:00:00Z\nR3,Inspect,2025-03-03T11:00:00Z\nR3,Return,2025-03-04T09:00:00Z\nR4,Receive,2025-03-05T09:00:00Z"],["approvals.tsv","Request ID\tActivity\tEvent time\nR1\tSubmit\t2025-04-01\nR1\tCheck\t2025-04-03\nR1\tApprove\t2025-04-08\nR2\tSubmit\t2025-04-01\nR2\tReject\t2025-04-01"]];
+            
+            
+            
+            
+            await p.goto(base+'#mine');
+            const files=[["devices.csv","Asset Tag,Assigned Team\n007,Operations\n7,Finance\nQ1,Design\nQ1,Production\nQ2,Warehouse\nQ3,Support\nQ4,Sales"],["service.tsv","Owner\tDevice ID\nFacilities\t007\nFinance\t7\nDesign\tQ1\n\tQ2\nSupport\tQ3\nSales\tQ8"]];
             await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));
             await p.waitForTimeout(1300);await p.evaluate(()=>location.hash='mine-pilot');await snap();
             const all=p.locator('[data-own="useWorkspace:pilot"]:visible');
             if(await all.count())await all.click();
             await snap();
-            const picker=p.locator('select[data-path-source]');
-            await picker.selectOption({label:'approvals.tsv'});
-            const paths=p.locator('#pvPaths');
-            assert.match(await paths.innerText(),/1 used · 1 skipped/);
-            assert.match(await paths.locator('.pv267-cmp').innerText(),/7 d/);
-            await p.click('.pv267-line li:nth-child(3) button');
-            assert.match(await p.locator('dialog[open] mark').first().innerText(),/R1\s+Approve/);
-            await p.keyboard.press('Escape');
-            await picker.selectOption({label:'warehouse.csv'});
-            assert.match(await paths.innerText(),/3 used/);
-            assert.doesNotMatch(await paths.innerText(),/Approve/);
+            await p.click('#mxReview summary');
+            const select=async(id,label)=>p.selectOption('#mx'+id,{label});
+            await select('A','devices.csv');await select('B','service.tsv');
+            await select('AKey','Asset Tag');await select('AValue','Assigned Team');
+            await select('BKey','Device ID');await select('BValue','Owner');
+            await p.click('[data-own="oppMap:run"]');
+            const out=p.locator('#mxOutput');
+            console.log('Comparison',await out.innerText(),errors);
+            assert.deepEqual(await out.locator('.mx-k b').allTextContents(),['1','1','2','1','2']);
+            assert.equal(await out.locator('code').innerText(),'007');
+            for(const [i,t] of [[0,/007,Operations/],[1,/Facilities\\s+007/]]){
+              await out.locator('.mx-v').nth(i).click();
+              assert.match(await p.locator('dialog[open] mark').first().innerText(),t);
+              await p.keyboard.press('Escape');
+            }
+            await p.click('[data-own="oppBucket:ambiguous"]');
+            assert.equal(await out.locator('.mx-v').count(),3);
+            await p.setViewportSize({width:390,height:844});
+            await out.evaluate(el=>el.scrollIntoView({block:'center'}));await photo('route');
+            assert.ok(await out.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await select('AKey','Assigned Team');
+            assert.equal(await out.locator('.mx-v').count(),0);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
