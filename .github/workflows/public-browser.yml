@@ -1,78 +1,36 @@
-name: Public browser journey
+name: Public distribution inventory
 on:
   push:
     branches: [codex/atlas-live-719d8c0489]
 permissions: {}
 jobs:
-  browser:
+  inventory:
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 12
     steps:
-      - name: Review public light and dark themes and evidence interactions
+      - name: Read public distribution formats without executing payloads
         shell: bash
         run: |
-          set -euo pipefail
+          set -eu
           cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
-          export CHROME="$(command -v google-chrome)"
-          node --input-type=module <<'JS'
-          import { chromium } from 'playwright-core';
-          import assert from 'node:assert/strict';
-          const base = 'https://este729z.github.io/genome-early-access/';
-          const browser = await chromium.launch({executablePath:process.env.CHROME});
-          try {
-            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
-            p.setDefaultTimeout(11000);
-            const errors=[];p.on('pageerror',e=>errors.push(e.message));
-            const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=replay340-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='7e1ab4cc6c6a0b28575c943933b578ba130d44ad'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
-            }
-            assert.ok(found);
-
-
-            const meta=async path=>{const res=await fetch('https://api.github.com/repos/este729z/genome-early-access/'+path);if(!res.ok){console.log('Metadata status',res.status);return null}return res.json()};
-            const tree=await meta('git/trees/main?recursive=1');
-            if(tree)console.log('Public files',JSON.stringify([tree.truncated,tree.tree.length,tree.tree.filter(f=>f.type==='blob').map(f=>f.path).slice(0,150)]));
-            const releases=await meta('releases?per_page=25');
-            if(releases)for(const rel of releases)console.log('Assets',rel.tag_name,JSON.stringify(rel.assets.map(a=>a.name)));
-            const goto=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
-            const csv=(name,body)=>({name,mimeType:'text/csv',buffer:Buffer.from(body)});
-            const x=['Ticket ID,Incident ID,Captured At,Initial Subject'],y=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
-            const iso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
-            for(let i=0;i<120;i++){
-              let t=Date.UTC(2025,0,1+i),id='Case'+i,queue=['Billing','Technical','Access'][i%3];
-              const phrase=['refund payment invoice','crash support runtime','password login locked'][i%3];
-              const tag=String.fromCharCode(97+Math.floor(i/26),97+i%26);
-              const subject=(i>=90&&i%3===0?'password login':phrase)+' location'+tag+' device'+tag+' issue'+tag;
-              x.push([id,'Incident'+i,iso(t),subject].join(','));
-              y.push([id,iso(t+60000),'agentA',i%7===1?'Billing':queue,iso(t+600000),'reviewerB',queue,8].join(','));
-            }
-            await p.setInputFiles('#choose',[csv('intake.csv',x.join('\n')),csv('outcomes.csv',y.join('\n'))]);await p.waitForTimeout(1900);await goto('mine-pilot');
-            if(await p.isVisible('[data-own="useWorkspace:pilot"]'))await p.click('[data-own="useWorkspace:pilot"]');await snap();
-            console.log('pilot', (await p.innerText('main')).slice(0,410),errors);
-            if(!await p.isVisible('#rpConfirm'))console.log(await p.locator('[data-own^=rp]').evaluateAll(n=>n.slice(0,15).map(x=>x.dataset.own)));
-            await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();
-            console.log('result',(await p.innerText('#rpResult')).slice(0,510),errors);
-            const cases=p.locator('#rpCases');
-            await cases.locator('[data-own="rpFilter:introduced"]').click();
-            const first=cases.locator('.rpc-i').first();
-            await first.locator('summary').first().click();
-            const why=first.locator('[data-own^="rpWhy:"]');
-            await why.click();
-            const info=first.locator('.rp-why');
-            console.log('why',await info.innerText(),errors);
-            assert.equal(await info.locator('tbody tr').count(),2);
-            assert.deepEqual(await info.locator('tbody tr td:last-child').allTextContents(),['Staff review','Staff review']);
-            await p.uncheck('#rpConfirm');await snap();
-            assert.equal(await p.locator('.rp-why:visible').count(),0);
-            assert.deepEqual(errors,[]);
-          } finally {await browser.close()}
-          JS
+          python3 -u - <<'PY'
+          import hashlib, urllib.request as req, re, json, concurrent.futures, zlib, lzma, subprocess, os
+          repo='este729z/genome-early-access'
+          releases=json.load(req.urlopen('https://api.github.com/repos/'+repo+'/releases?per_page=25',timeout=20))
+          assets=[(r['tag_name'],a) for r in releases for a in r['assets'] if a['name'].endswith(('.bin','.deb','.dmg','.exe'))]
+          def probe(pair):
+           tag,a=pair
+           try:
+            url=a['browser_download_url']
+            assert url.startswith('https://github.com/'+repo+'/releases/download/')
+            with req.urlopen(req.Request(url,headers={'Range':'bytes=0-131071'}),timeout=25) as f:b=f.read(131072)
+            fmt=subprocess.check_output(['file','-b','-'],input=b).decode().split(',')[0][:42]
+            if b.startswith(b'\x1f\x8b'):b=zlib.decompressobj(31).decompress(b,1048576)
+            if b.startswith(b'\xfd7zXZ'):b=lzma.LZMADecompressor(memlimit=160000000).decompress(b,max_length=1048576)
+            if b.startswith(b'\x28\xb5\x2f\xfd'):b=subprocess.run(['zstd','-dc'],input=b,capture_output=True).stdout[:1048576]
+            kind=subprocess.check_output(['file','-b','-'],input=b).decode().split(',')[0][:42]
+            labels=[x for x in ('blobs/sha256','manifest.json','layer.tar','squashfs','rootfs','genome-backend','genome-frontend','genome-local-ai','QFI') if x.encode() in b]
+            print('INFO',tag[13:],a['name'][:15],a['size'],fmt,kind,labels)
+           except Exception as e:print('unavailable',type(e).__name__)
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:list(pool.map(probe,assets))
+          PY
