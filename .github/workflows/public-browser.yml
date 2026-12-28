@@ -25,20 +25,20 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=9600acc-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='08eab42b374404dc2478e81ff2416b6147f6bf92'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
-            const files=[["devices.csv","Asset Tag,Assigned Team\n007,Operations\n7,Finance\nQ1,Design\nQ1,Production\nQ2,Warehouse\nQ3,Support\nQ4,Sales"],["service.tsv","Owner\tDevice ID\nFacilities\t007\nFinance\t7\nDesign\tQ1\n\tQ2\nSupport\tQ3\nSales\tQ8"]];
+            assert.ok(found);
+
+            await p.emulateMedia({colorScheme:'dark'});
+            const files=[["catalog.csv","Item Code,Catalog state\nZ0,Available\nZ1,Available\nZ2,Available\nZ3,Available\nZ4,Available\nZ5,Available\nZ6,Available\nZ7,Available\nZ8,Available"],["web.tsv","Listing status\tSKU\nBackorder\tZ0\nBackorder\tZ1\nBackorder\tZ2\nBackorder\tZ3\nBackorder\tZ4\nBackorder\tZ5\nBackorder\tZ6\nBackorder\tZ7\nBackorder\tZ8"]];
             await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/csv',buffer:Buffer.from(text)})));
             await p.waitForTimeout(1300);await p.evaluate(()=>location.hash='mine-pilot');await snap();
             const all=p.locator('[data-own="useWorkspace:pilot"]:visible');
@@ -46,26 +46,22 @@ jobs:
             await snap();
             await p.click('#mxReview summary');
             const select=async(id,label)=>p.selectOption('#mx'+id,{label});
-            await select('A','devices.csv');await select('B','service.tsv');
-            await select('AKey','Asset Tag');await select('AValue','Assigned Team');
-            await select('BKey','Device ID');await select('BValue','Owner');
+            await select('A','catalog.csv');await select('B','web.tsv');
+            await select('AKey','Item Code');await select('AValue','Catalog state');
+            await select('BKey','SKU');await select('BValue','Listing status');
             await p.click('[data-own="oppMap:run"]');
             const out=p.locator('#mxOutput');
             console.log('Comparison',await out.innerText(),errors);
-            assert.deepEqual(await out.locator('.mx-k b').allTextContents(),['1','1','2','1','2']);
-            assert.equal(await out.locator('code').innerText(),'007');
-            for(const [i,t] of [[0,/007,Operations/],[1,/^Facilities\t007$/]]){
-              await out.locator('.mx-v').nth(i).click();
-              assert.match(await p.locator('dialog[open] mark').first().innerText(),t);
-              await p.keyboard.press('Escape');
-            }
-            await p.click('[data-own="oppBucket:ambiguous"]');
-            assert.equal(await out.locator('.mx-v').count(),3);
-            await p.setViewportSize({width:390,height:844});
-            await out.evaluate(el=>el.scrollIntoView({block:'center'}));await photo('route');
-            assert.ok(await out.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await select('AKey','Assigned Team');
-            assert.equal(await out.locator('.mx-v').count(),0);
+            assert.equal(await out.locator('.mx-k b').first().innerText(),'9');
+            await p.click('[data-own="oppSheet:1"]');
+            assert.equal(await out.locator('.mx-r').count(),3);
+            await out.locator('.mx-r').last().locator('.mx-v').last().click();
+            assert.equal(await p.locator('dialog[open] mark').first().innerText(),'Backorder\tZ8');
+            await p.keyboard.press('Escape');
+            await select('AValue','Item Code');
+            assert.equal(await out.locator('.mx-r').count(),0);
+            await p.click('[data-own="oppMap:run"]');
+            assert.match(await out.innerText(),/separate ID/);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
