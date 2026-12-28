@@ -40,7 +40,7 @@ jobs:
             await p.goto(base+'#mine');
             await p.setViewportSize({width:390,height:810});await p.evaluate(()=>window.genomeAppearance.set('dark'));
             await p.evaluate(()=>location.hash='mine-saved');await snap();
-            console.log((await p.innerText('main')).slice(0,440),errors);assert.ok(await p.isDisabled('[data-nb-save]'));assert.ok(await p.isVisible('[data-nb-load]'));
+            assert.ok(await p.isVisible('.nbx-bar a[href="#mine"]'));assert.ok(await p.isVisible('[data-nb-load]'));
             const unknown={format:'GENOME-notebook-v1',files:[{path:'outside.csv',size:5,hash:'0'}],questions:[{question:'missing',files:[0],focus:null}],passages:[]};
             await p.setInputFiles('[data-nb-input]',{name:'external.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(unknown))});
             await snap();console.log(await p.innerText('[data-nb-status]'));

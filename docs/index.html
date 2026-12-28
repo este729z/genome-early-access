@@ -9060,6 +9060,17 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .nbx-review{padding:.4rem;border-top:1px dashed var(--bd)}
 @media (max-width:520px){.nbx-bar{flex-direction:column}.nbx-btn{width:100%}}
 .nbx-review ul{max-height:14rem;overflow:auto;overflow-wrap:anywhere}.nbx-review:empty{display:none}
+
+.nbDesk .nbx-bar{margin-bottom:4px}
+.nbDesk .nbx-btn[data-nb-save]:disabled,.nbDesk:has(.nbEmpty) :is(.nbTools,.nbStats){display:none}
+.nbDesk .nbx-bar a.nbx-btn{color:var(--on);text-decoration:none;text-align:center}
+.nbDesk .nbx{margin-top:12px}
+.nbDesk .nbOk{color:var(--nbT)}
+:root[data-theme=dark] #cxPage .nbDesk{--nbT:#90e4d5;--nbM:#203943;--nbA:#60c9bc;--nbL:#394658;background:#151c26;color:#edf1f8}
+:root[data-theme=dark] #cxPage .nbDesk :is(.nbRow,.nbAct,#nbSearch){background:#1e2937;color:#eef4fb;border-color:var(--nbL)}
+:root[data-theme=dark] #cxPage .nbDesk :is(.nbAct:hover,.nbRow:hover){background:#28394b}
+:root[data-theme=dark] #cxPage .nbDesk :is(.nbMeta,.nbLife,.nbEmpty,.nbNone,#nbCount){color:#bac5d2;border-color:#526074}
+:root[data-theme=dark] #cxPage .nbDesk :is(.nbWarn,.nbStatWarn){background:#432f19;color:#ffd38a}
 .asScope{border:1px solid #d4e7e4;border-radius:10px;background:#f6fbfa;color:#153c42;font:14px/1.45 system-ui,sans-serif;margin:8px 0}
 .asScope summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style-position:inside}
 .asScope summary:focus-visible,.asScope button:focus-visible,.asScope input:focus-visible{outline:2px solid #5b6b8c;outline-offset:2px}
