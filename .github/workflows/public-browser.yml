@@ -25,19 +25,18 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=c70e248-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='6c279101ab35db040397f868333d293680fb4c22'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
+            assert.ok(found);
+
             const files=[['west.txt','west'],['old.txt',''],['east.csv','City,Count\\nEast,3']];
             await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:'text/plain',buffer:Buffer.from(t)})));
             await p.waitForTimeout(1200);await p.evaluate(()=>location.hash='mine-assessments');await snap();
@@ -57,6 +56,13 @@ jobs:
             console.log('answer',await p.innerText('#localAnswer'),errors);
             assert.match(await p.innerText('#localAnswer'),/west.txt/);
             assert.doesNotMatch(await p.innerText('#localAnswer'),/east.csv/);
+            await p.setViewportSize({width:1440,height:940});
+            for(const page of ['reports','investigations','history','assessments']){
+              await p.evaluate(s=>location.hash='mine-'+s,page);await snap();
+              const use=p.locator('[data-own^="useWorkspace:"]:visible');if(await use.count())await use.first().click();
+              await snap();console.log('DEEP',page,(await p.innerText('main')).replace(/\s+/g,' ').slice(0,610))
+            }
+            const settings=p.locator('[data-nav=settings]:visible');if(await settings.count()){await settings.first().click();console.log('SETTINGS',await p.innerText('#gnSettings'))}
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
