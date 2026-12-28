@@ -5033,6 +5033,43 @@ button.agg-file:hover{border-color:#14b8a6;background:#11294a}
 }
 
 
+
+.gpair{--gp-bg:#fff;--gp-fg:#1d1d1f;--gp-mute:#6e6e73;--gp-line:#d2d2d7;--gp-field:#fbfbfd;--gp-accent:#0a66d8;--gp-badge:#eef3fb;
+font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--gp-fg);background:var(--gp-bg);
+border:1px solid var(--gp-line);border-radius:10px;padding:14px 16px;display:grid;gap:12px;max-width:100%;box-sizing:border-box}
+:root[data-theme=dark] .gpair{--gp-bg:#1c1c1e;--gp-fg:#f2f2f7;--gp-mute:#a1a1a6;--gp-line:#3a3a3c;--gp-field:#2c2c2e;--gp-accent:#4c9bff;--gp-badge:#22324a}
+.gpair *,.gpair *::before,.gpair *::after{box-sizing:border-box}
+.gpair-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gpair-title{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.gpair-scope{margin:2px 0 0;color:var(--gp-mute);font-size:12.5px}
+.gpair-badge{display:inline-block;padding:1px 7px;border-radius:5px;background:var(--gp-badge);color:var(--gp-accent);font-weight:600}
+.gpair-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px}
+.gpair-field{display:grid;gap:4px;min-width:0}
+.gpair-label{font-size:12px;font-weight:600;color:var(--gp-mute)}
+.gpair-select{width:100%;min-width:0;font:inherit;color:var(--gp-fg);background:var(--gp-field);border:1px solid var(--gp-line);border-radius:7px;padding:6px 8px;text-overflow:ellipsis}
+.gpair-btn{font:inherit;color:var(--gp-fg);background:var(--gp-field);border:1px solid var(--gp-line);border-radius:7px;padding:6px 10px;cursor:pointer}
+.gpair-btn:hover{border-color:var(--gp-accent)}
+.gpair-link{color:var(--gp-accent);font-size:13px}
+.gpair-swap{min-width:36px;min-height:34px}
+.gpair-select:focus-visible,.gpair-btn:focus-visible,.gpair-result:focus-visible{outline:2px solid var(--gp-accent);outline-offset:2px}
+.gpair-actions{display:flex;flex-wrap:wrap;gap:8px}
+.gpair-actions:empty,.gpair-status:empty{display:none}
+.gpair-status{margin:0;font-size:12.5px;color:var(--gp-mute)}
+.gpair-result{min-width:0;overflow-wrap:anywhere}
+@media (max-width:560px){.gpair-row{grid-template-columns:1fr}.gpair-swap{justify-self:start}}
+@media (prefers-reduced-motion:no-preference){.gpair-btn,.gpair-select{transition:border-color .15s}}
+.gpair-tools{--gp-bg:#fff;--gp-fg:#1a1d23;--gp-bd:#8a93a3;--gp-hov:#eef2f8;--gp-tip:#4a5160;--gp-focus:#0b57d0;margin:.5rem 0;font:inherit;color:var(--gp-fg)}
+:root[data-theme=dark] .gpair-tools{--gp-bg:#1e2229;--gp-fg:#e8ebf0;--gp-bd:#6b7483;--gp-hov:#2a303a;--gp-tip:#b9c0cc;--gp-focus:#8ab4f8}
+.gpair-tools .gpair-row{display:flex;flex-wrap:wrap;gap:.375rem}
+.gpair-tools .gpair-btn{flex:0 1 auto;min-height:2.25rem;padding:.375rem .75rem;border:1px solid var(--gp-bd);border-radius:.375rem;background:var(--gp-bg);color:var(--gp-fg);font:inherit;font-size:.875rem;line-height:1.2;cursor:pointer}
+.gpair-tools .gpair-btn:hover{background:var(--gp-hov)}
+.gpair-tools .gpair-btn:focus{outline:none}
+.gpair-tools .gpair-btn:focus-visible{outline:3px solid var(--gp-focus);outline-offset:2px}
+.gpair-tools .gpair-tip{margin:.375rem 0 0;font-size:.8125rem;color:var(--gp-tip)}
+@media (max-width:480px){.gpair-tools .gpair-btn{flex:1 1 100%;min-height:2.75rem;text-align:left}}
+@media (forced-colors:active){.gpair-tools .gpair-btn{border-color:ButtonText}.gpair-tools .gpair-btn:focus-visible{outline-color:Highlight}}
+.gpair{grid-template-columns:minmax(0,1fr)}.gpair-result{overflow-x:auto}.gpair-tools{min-width:0}.gpair-tools button[data-pair-action="listedCompare:0"]{background:#08695f;color:white}
+
 .gc-cmp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.4;color:var(--ink);background:var(--surface);font-variant-numeric:tabular-nums}
 .gc-cmp caption{text-align:left;font-size:var(--type-caption);color:var(--muted);padding:0 0 8px}
 .gc-cmp th,.gc-cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;overflow-wrap:anywhere}
@@ -49126,6 +49163,9 @@ function listingAction(action,query=null,initialFilter=null){
  const selected=studyFiles();
  if(selected.length<2||selected.length>12||selected.length!==studyIds.size||
    !selected.every(f=>studyIds.has(f.id)&&hasInventoryHeader(f)))return;
+ return renderBoundListing(panel,selected,action,query,initialFilter);
+}
+function renderBoundListing(panel,selected,action,query=null,initialFilter=null){
  if(action.startsWith('listedFolders:'))return listingFolderProofAction(action,selected,panel);
  if(action.startsWith('listedOverlap:'))return reportOverlapAction(action,selected,panel);
  panel.overlap=null;
@@ -49142,7 +49182,7 @@ function listingAction(action,query=null,initialFilter=null){
   return;
  }
  panel.arrival=null;
- if(kind==='listedDrivers')return listingAction('listedCompare:0',listingQuestion('Which folders drove the change?'));
+ if(kind==='listedDrivers')return renderBoundListing(panel,selected,'listedCompare:0',listingQuestion('Which folders drove the change?'));
  const ownerMode=kind==='listedOwners'||query?.kind==='ownerChanges';
  const tierMode=kind==='listedTiers'||query?.kind==='tierChanges';
  if(kind==='listedCompare'||kind==='listedMoves'||kind==='listedTiers'||ownerMode){
@@ -53860,7 +53900,7 @@ function journeyHint(target){
   pilot:['AI Studio','In Explorer, select the files you want to test. Compare possible AI tasks and check what the files can support.'],
   history:['History','Add files to explore last-modified dates and compare monthly file groups.'],
   saved:['Notebook','Pin questions or save passages in Ask GENOME to revisit them while this tab is open.'],
-  compare:['Compare folders','Add two folders to compare their contents.'],
+  compare:['Compare folders or inventories','Add two folders, separate file selections or two inventories with paths and byte counts.'],
   reports:['Reports','Select files in Explorer to summarize findings and see what still needs checking. On desktop, reports use saved scans.'],
   assessments:['Assessments','Choose a data source. The desktop app can scan it and save the results.']
  };
@@ -53904,6 +53944,7 @@ function personalDestination(place){
   const box=one('fileAnalytics');return box&&!box.hidden&&box.textContent.trim()?revealPlace(box):revealPlace(one('totals'));
  }
  if(target==='history')return showLocalHistory();
+ if(target==='compare'&&mountReportPair())return true;
  if(['investigations','pilot','reports'].includes(target)){
   const files=studyFiles();
   if(!files.length||files.length!==studyIds.size)return journeyHint(target);
@@ -53995,6 +54036,117 @@ function useAnswerStudy(action){
  studyOpen=true;
  if(typeof personalSection==='function')personalSection('explore');
  return true;
+}
+
+function reportPairPicker(options, esc) {
+  const o = options || {};
+  const names = Array.isArray(o.names) ? o.names.map((n) => String(n == null ? '' : n)) : [];
+  const scoped = !!o.scoped;
+  const folders = !!o.folders;
+  const count = names.length;
+  const rightDefault = count > 1 ? 1 : 0;
+  const scopeLabel = scoped ? 'Explorer selection' : 'All workspace inventories';
+  const scopeNote = scoped
+    ? count + ' inventories from the current Explorer selection'
+    : count + ' inventories across the workspace';
+  const opts = (selected) => names.map((name, i) =>
+    '<option value="' + i + '"' + (i === selected ? ' selected' : '') + '>' + esc(name) + '</option>'
+  ).join('');
+  const select = (side, label, selected) =>
+    '<label class="gpair-field"><span class="gpair-label">' + esc(label) + '</span>' +
+    '<select class="gpair-select" data-pair-' + side + ' aria-label="' + esc(label + ' inventory') + '"' +
+    (count < 2 ? ' disabled' : '') + '>' + opts(selected) + '</select></label>';
+  return '<section class="gpair" aria-label="Compare inventories">' +
+    '<header class="gpair-head">' +
+      '<div class="gpair-titles"><h2 class="gpair-title">Compare inventories</h2>' +
+      '<p class="gpair-scope" data-scope="' + (scoped ? 'selection' : 'workspace') + '">' +
+      '<span class="gpair-badge">' + esc(scopeLabel) + '</span> ' +
+      '<span class="gpair-note">' + esc(scopeNote) + '</span></p></div>' +
+      (folders ? '<button type="button" class="gpair-btn gpair-link" data-pair-folders>Compare folders instead</button>' : '') +
+    '</header>' +
+    '<div class="gpair-row">' +
+      select('left', 'Baseline', 0) +
+      '<button type="button" class="gpair-btn gpair-swap" data-pair-swap aria-label="Swap baseline and comparison" title="Swap">\u21C4</button>' +
+      select('right', 'Comparison', rightDefault) +
+    '</div>' +
+    '<div class="gpair-actions" data-pair-actions></div>' +
+    '<p class="gpair-status" data-pair-status role="status" aria-live="polite"></p>' +
+    '<div class="gpair-result" data-pair-result tabindex="-1"></div>' +
+  '</section>';
+}
+
+function reportPairActions(features, esc) {
+  var f = features || {};
+  var items = [
+    ['listedCompare:0', 'Compare paths and sizes'],
+    ['listedArrival:0', 'Verify a copy'],
+    ['listedMoves:0', 'Possible moves'],
+    ['listedDrivers:0', 'Folder changes']
+  ];
+  if (f.owners === true) items.push(['listedOwners:0', 'Owners']);
+  if (f.tiers === true) items.push(['listedTiers:0', 'Storage tiers']);
+  var buttons = items.map(function (it) {
+    return '<button type="button" class="gpair-btn" data-pair-action="' + esc(it[0]) + '">' + esc(it[1]) + '</button>';
+  }).join('');
+  return '<div class="gpair-tools" role="group" aria-label="' + esc('Pair actions') + '">' +
+    '<div class="gpair-row">' + buttons + '</div>' +
+    '<p class="gpair-tip">' + esc('Matching paths and sizes alone cannot prove identical contents.') + '</p>' +
+    '</div>';
+}
+
+function mountReportPair(force=false){
+ const page=one('cxPage'),folders=one('folderReview');
+ folders?.querySelector('[data-open-pair]')?.remove();
+ const scoped=!!studyIds.size, scope=scoped?studyFiles():items;
+ if(!page||session||scoped&&scope.length!==studyIds.size)return false;
+ const reports=scope.filter(hasInventoryHeader);
+ if(reports.length<2)return false;
+ const binding=workspaceBinding(scope), snap={snapshot:reports.map(listingFileSnapshot)};
+ function current(){
+  if(!active()||session||location.hash!=='#mine-compare'||scoped!==!!studyIds.size)return false;
+  const now=scoped?studyFiles():items;
+  return (!scoped||now.length===studyIds.size)&&sameWorkspaceFiles(binding,now)&&listingSeriesCurrent(snap,now.filter(hasInventoryHeader));
+ }
+ const offerFolders=folders&&!folders.hidden;
+ if(offerFolders&&!force){
+  const launch=document.createElement('button');
+  launch.type='button';launch.className='secondary';launch.dataset.openPair='';
+  launch.textContent='Compare inventories ('+reports.length+')';
+  launch.onclick=()=>{if(current())mountReportPair(true);else visitPersonal('compare')};
+  folders.querySelector('summary')?.after(launch);
+  return false;
+ }
+ const names=reports.map((f,i)=>(i+1)+' · '+(f.path||f.file.name));
+ page.innerHTML=reportPairPicker({names,scoped,folders:offerFolders},h);
+ one('cxHome').hidden=true;page.hidden=false;
+ const root=page.querySelector('.gpair'),get=k=>root.querySelector('[data-pair-'+k+']');
+ const left=get('left'),right=get('right'),status=get('status'),tools=get('actions');
+ let panel=get('result'),pair;
+ function reset(){
+  const fresh=panel.cloneNode(false);panel.replaceWith(fresh);panel=fresh;
+  tools.replaceChildren();pair=null;
+  if(!current()){status.textContent='The selection changed. Reopen Compare to refresh.';return}
+  const a=reports[left.value],b=reports[right.value];
+  if(!a||!b||a===b){status.textContent='Choose two different inventories.';return}
+  pair=[a,b];status.textContent='';
+  tools.innerHTML=reportPairActions({owners:pair.every(hasOwnerField),tiers:pair.every(hasReportedTiers)},h);
+ }
+ left.onchange=right.onchange=reset;
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.hasAttribute('data-pair-folders'))return visitPersonal('compare');
+  const action=b.dataset.pairAction||b.dataset.own;
+  if(action?.startsWith('listed'))e.stopPropagation();
+  if(!current()||pair&&(reports[left.value]!==pair[0]||reports[right.value]!==pair[1]))return reset();
+  if(b.hasAttribute('data-pair-swap')){
+   [left.value,right.value]=[right.value,left.value];reset();return;
+  }
+  if(!pair||!action?.startsWith('listed'))return;
+  renderBoundListing(panel,pair,action);
+  panel.querySelectorAll('[data-own^="listedSwap:"],[data-own^="listedArrivalSwap:"]').forEach(el=>el.remove());
+ });
+ reset();return revealPlace(page);
 }
 
 return {start,shell,render,workspaceState,personalPlaces,personalDestination,connectionPage,forgetLinked}
@@ -58028,7 +58180,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-history-306';
+  const expectedRelease = 'compare-inventories-309';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
