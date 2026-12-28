@@ -8764,6 +8764,31 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .os248 button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .os248 button:disabled{cursor:default;border-color:var(--line);color:var(--muted)}
 @media (max-width:30rem){.os248{padding:.75rem}.os248 ul{grid-template-columns:1fr}}
+
+
+.ct250{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:.75rem;font:14px/1.4 system-ui,sans-serif}
+.ct250 h3{margin:0;font-size:1rem;overflow-wrap:anywhere}
+.ct250 p{margin:.1rem 0 .5rem;color:var(--muted);overflow-wrap:anywhere}
+.ct250 ol{list-style:none;margin:0;padding:0}
+.ct250 ol>li{display:grid;grid-template-columns:1.5rem 1fr auto auto;gap:.5rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line)}
+.ct250 .ct-bar{height:.75rem;border:1px solid var(--line)}
+.ct250 .ct-bar i{display:block;height:100%;background:var(--teal)}
+.ct250 data{font-variant-numeric:tabular-nums}
+.ct250 button{background:var(--surface);color:var(--ink);border:2px solid var(--teal);padding:.2rem .5rem;font:inherit;cursor:pointer}
+.ct250 button:hover{background:var(--teal);color:var(--surface)}
+.ct250 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.ct250 ul{grid-column:2/-1;margin:0;padding-left:1rem}
+.ct250 .ct-m span{grid-column:2/-1;color:var(--muted);font-style:italic}
+@media(max-width:480px){.ct250 ol>li{grid-template-columns:1.5rem 1fr}.ct250 data,.ct250 button{grid-column:2;justify-self:start}}
+
+.ct250,.ct250-wrap{min-width:0;overflow-wrap:anywhere}
+.ct250-wrap{padding:.75rem 0;color:var(--ink)}
+.ct250-wrap summary{cursor:pointer;font-weight:650;color:var(--teal)}
+.ct250-controls{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem;margin:.75rem 0}
+.ct250-controls label{display:grid;gap:.25rem;flex:1 1 13rem;min-width:0}
+.ct250-controls :is(input,select,button){font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);padding:.5rem;border-radius:.4rem;min-width:0;max-width:100%}
+.ct250-controls button:disabled{color:var(--muted)}
+.ct250-wrap pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:20rem;overflow:auto}
 .cxLinked{--t:#0b3d3a;--m:#c8f5e4;--w:#fff;background:var(--w);color:var(--t);border:2px solid var(--t);border-radius:10px;padding:12px;font:14px/1.4 system-ui,sans-serif;max-width:100%;box-sizing:border-box}
 .cxLinked header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start}
 .cxLinked h3{margin:0;font-size:16px;word-break:break-word}
@@ -15129,6 +15154,58 @@ function objectOriginalRecord(entry,index){
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{objectChangeModel,objectOriginalRecord});
 
+
+function cloudPattern(points) {
+  const flags = new Set();
+  let seen = false, gap = false, prev = null, dir = 0;
+  points.forEach((p, i) => {
+    if (p == null) {
+      if (seen) gap = true;
+      prev = null; dir = 0;
+      return;
+    }
+    if (!seen && i > 0) flags.add('late');
+    if (gap) flags.add('returned');
+    if (prev) {
+      const d = p.bytes > prev.bytes ? 1 : p.bytes < prev.bytes ? -1 : 0;
+      if (d && dir && d !== dir) flags.add('reversal');
+      if (d) dir = d;
+      if (!d && Array.isArray(p.changes) && p.changes.length) flags.add('metadata');
+    }
+    seen = true; gap = false; prev = p;
+  });
+  if (seen && points[points.length - 1] == null) flags.add('absent');
+  return ['late', 'returned', 'reversal', 'metadata', 'absent'].filter(f => flags.has(f));
+}
+
+function cloudHistories(exports,confirmed,series=listingSeries){
+ const batch=objectBatchModel(exports);
+ if((batch.location===null||batch.prefix===null)&&confirmed!==true)throw Error('confirmScope');
+ const inputs=exports.map(({result})=>{
+  const bucketed=result.rows[0].length===3;
+  return {bucketed,excluded:0,entries:result.rows.slice(1).map((row,i)=>({
+   container:bucketed?row[0]:'',path:row.at(-2),bytes:row.at(-1),index:i+1
+  }))};
+ });
+ const data=series(inputs);
+ if(data.error||data.totals.some((t,i)=>t.bytes!==exports[i].result.bytes||t.count!==exports[i].result.count))throw Error('history');
+ const counts={returned:0,reversal:0,metadata:0,absent:0,late:0};
+ const items=Array.from(data.histories.values(),({container,path,readings})=>{
+  const points=readings.map((entry,j)=>{
+   if(!entry)return null;
+   const index=entry.index-1,prior=readings[j-1];
+   const changes=prior?comparableObjectFields(exports[j-1].result.signals?.[prior.index-1],exports[j].result.signals?.[index])
+    .filter(f=>f.changed).map(f=>f.name+': '+f.left+' → '+f.right):[];
+   return {bytes:BigInt(entry.bytes),index,changes};
+  });
+  const flags=cloudPattern(points);
+  for(const f of flags)counts[f]++;
+  return {container:container||batch.location||'',path,points,flags};
+ });
+ return {items,counts};
+}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cloudPattern,cloudHistories});
+
 function objectBatchView(batch,h){
   var b=batch||{},list=Array.isArray(b.entries)?b.entries:[],n=list.length,ok=n>=2&&n<=12,busy=!!b.busy,off=busy?' disabled':'';
   var big=function(v){try{return typeof v==='bigint'?v:BigInt(v)}catch(e){return 0n}};
@@ -15650,6 +15727,72 @@ function inspectObjectChange(box, pending, what, key) {
 }
 
 
+
+function cloudTraceView(item,h){
+const e=v=>h(String(v)),P=(item&&item.points||[]).slice(0,12);
+let m=0n;for(const p of P)if(p&&p.bytes>m)m=p.bytes;
+const rows=P.map((p,j)=>{const L=String.fromCharCode(65+j);
+if(!p)return`<li class="ct-m"><b>${L}</b><span>Not listed</span></li>`;
+const w=m>0n?Number(p.bytes*10000n/m)/100:0,
+c=(p.changes||[]).map(x=>`<li>${e(x)}</li>`).join('');
+return`<li><b>${L}</b><div class="ct-bar" aria-hidden="true"><i style="width:${w}%"></i></div><data value="${e(p.bytes)}">${e(p.bytes.toLocaleString('en-US'))} B</data><button type="button" data-ct-proof="${e(j+'.'+p.index)}" aria-label="Open source ${L}, listing ${e(p.index+1)}">Open ${L}</button>${c?`<ul aria-label="Changes at ${L}">${c}</ul>`:''}</li>`}).join('');
+return`<section class="ct250" aria-label="Source evidence timeline"><h3>${e(item.path??'')}</h3><p>${e(item.container??'')}</p><ol>${rows}</ol></section>`}
+function mountCloudTrace(zone,box,ticket,same){
+ if(ticket.exports.length<3)return;
+ const wrap=document.createElement('details');
+ wrap.className='ct250-wrap';
+ wrap.innerHTML='<summary>Trace an object across all '+ticket.exports.length+' reports</summary>';
+ zone.querySelector('.oc-overview').before(wrap);
+ const live=()=>wrap.isConnected&&box.pending===ticket&&ticket.change&&(!same||same.checked);
+ wrap.ontoggle=()=>{
+  if(!wrap.open||!live()||wrap.querySelector('.ct250-controls'))return;
+  let data;
+  try{data=cloudHistories(ticket.exports,same?.checked===true)}
+  catch{wrap.open=false;wrap.querySelector('summary').textContent='Check the report scopes and totals to trace objects.';return}
+  const labels={all:'All objects',returned:'Listed again after a gap',reversal:'Size changed direction',metadata:'Metadata changed at equal size',absent:'Missing from final report',late:'First listed after A'};
+  const form=document.createElement('div');
+  form.innerHTML='<p>Reports follow selection order. A gap can reflect coverage or filters. It does not establish deletion. Metadata changes compare adjacent reports only.</p>'+
+   '<div class="ct250-controls"><label>Pattern<select>'+Object.entries(labels).map(([k,label])=>'<option value="'+k+'">'+label+' ('+(k==='all'?data.items.length:data.counts[k])+')</option>').join('')+'</select></label>'+
+   '<label>Find a key or bucket<input type="search" maxlength="1024" autocomplete="off"></label>'+
+   '<button type="button">Previous</button><button type="button">Next</button></div>'+
+   '<p role="status"></p><div class="ct250-result"></div><pre hidden tabindex="-1"></pre>';
+  wrap.append(form);
+  const select=form.querySelector('select'),query=form.querySelector('input'),[prev,next]=form.querySelectorAll('button');
+  const result=form.querySelector('.ct250-result'),proof=form.querySelector('pre'),status=form.querySelector('[role=status]');
+  let found=[],pos=0;
+  function draw(){
+   if(!live())return;
+   proof.hidden=true;proof.textContent='';
+   prev.disabled=pos===0;next.disabled=pos+1>=found.length;
+   const item=found[pos];
+   status.textContent=item?(pos+1)+' of '+found.length+' · '+(item.flags.map(f=>labels[f]).join(' · ')||'No flagged pattern'):'No matching paths. Try another pattern or key.';
+   result.innerHTML=item?cloudTraceView(item,h):'';
+  }
+  function filter(){
+   const q=query.value.toLowerCase();
+   found=data.items.filter(it=>(select.value==='all'||it.flags.includes(select.value))&&(!q||it.path.toLowerCase().includes(q)||it.container.toLowerCase().includes(q)));
+   pos=0;draw();
+  }
+  query.oninput=select.onchange=filter;
+  prev.onclick=()=>{if(pos>0){pos--;draw()}};
+  next.onclick=()=>{if(pos+1<found.length){pos++;draw()}};
+  result.onclick=event=>{
+   const b=event.target.closest('[data-ct-proof]');
+   if(!b||!live()||!found[pos])return;
+   const [j,index]=b.dataset.ctProof.split('.').map(Number);
+   if(found[pos].points[j]?.index!==index)return;
+   try{
+    const entry=ticket.exports[j],row=entry.result.rows[index+1];
+    if(row.at(-2)!==found[pos].path||row.length===3&&row[0]!==found[pos].container)throw Error('record');
+    const record=objectOriginalRecord(entry,index);
+    proof.textContent=String.fromCharCode(65+j)+' · '+entry.file.name+' · '+record.key+'\n'+JSON.stringify(record.record,null,2);
+   }catch{proof.textContent='Unable to confirm this record. Reselect the reports.'}
+   proof.hidden=false;proof.focus();
+  };
+  filter();
+ };
+}
+
 function mountObjectChange(box,ticket,model){
  const report=box.querySelector('.gob');
  const zone=document.createElement('div');
@@ -15663,12 +15806,14 @@ function mountObjectChange(box,ticket,model){
   const overview=zone.querySelector('.oc-overview');
   zone.querySelector('.oc-paths').replaceChildren();zone.querySelector('.oc-proof').replaceChildren();
   const pane=zone.querySelector('.oc-paths');delete pane.dataset.kind;pane.oninput=pane.onkeydown=pane.onclick=null;
+  zone.querySelector('.ct250-wrap')?.remove();
   ticket.change=null;
   if(same&&!same.checked){overview.textContent='Confirm the location and filters above to see changes by path.';return}
   try{
    const change=objectChangeModel(ticket.exports,picker?Number(picker.value):0,same?.checked===true);
    overview.innerHTML=objectChangeBrief(change,h)+objectSignalView(change,h);
    ticket.change=change;
+   mountCloudTrace(zone,box,ticket,same);
   }catch{overview.textContent='Could not reconcile the report totals. Check the original files.'}
  };
  if(same)same.onchange=update;
@@ -54718,7 +54863,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'object-signals-248';
+  const expectedRelease = 'cloud-trace-250';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
