@@ -51,7 +51,7 @@ jobs:
             assert.match(await answer.innerText(),/Joel/);
             assert.match(await answer.innerText(),/Victor/);
             assert.doesNotMatch(await answer.innerText(),/Keith|outside.txt/);
-            await answer.locator('.ah-row').filter({hasText:'Joel'}).locator('button').first().click();
+            await answer.getByRole('button',{name:'View passage'}).first().click();
             assert.match(await p.locator('dialog[open] mark').first().innerText(),/Joel reviewed Lark/);
             await p.keyboard.press('Escape');
             await answer.locator('[data-own="askLocal:askCited"]').click();
