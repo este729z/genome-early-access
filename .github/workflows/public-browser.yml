@@ -6,6 +6,13 @@ permissions: {}
 jobs:
   inventory:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        platform: [windows-x64, macos-arm64, ubuntu-x64, windows-arm64, ubuntu-arm64]
+    env:
+      PLATFORM: ${{ matrix.platform }}
     timeout-minutes: 12
     steps:
       - name: Read public distribution formats without executing payloads
@@ -14,47 +21,66 @@ jobs:
           set -eu
           cd "$RUNNER_TEMP"
           python3 -u - <<'PY'
-          import hashlib, urllib.request as req, re, json, concurrent.futures, zlib, lzma, subprocess, os
-          repo='este729z/genome-early-access'
-          base='https://github.com/'+repo+'/releases/download/'
-          assets=[]
-          for tag,names in [["early-access-windows-x64-2",["GENOME-Windows-x64.exe"]],["early-access-windows-arm64-2",["GENOME-Windows-ARM64.exe"]],["early-access-macos-arm64-2",["GENOME-macOS-AppleSilicon.dmg"]],["early-access-windows-x64-1",["GENOME-Windows-x64.exe","sha256-0e56341cbbdcdaa8f5c9f626795e2b747dce860f3ae12909750b04f76e28f540.bin","sha256-3c49ea013ed55c70146ecc2b74baf3acc5833e16933d0c8102f35a9e72d61a7e.bin","sha256-42c23e407cbb6c09ba23b59add166a70f5cede9e667a6c9334835bfa661128b0.bin","sha256-69e76656ed4c488b841c3d1bd153acf1eb02cc25624735463dde600c85b5c503.bin","sha256-da466255399cb84a45f66952080f3e226c62c617b74305b595a86e07639af30c.bin"]],["early-access-windows-arm64-1",["GENOME-Windows-ARM64.exe","sha256-50b9c3c5d04163f1999c33e299cfad955a708d7ad8ab92f96378dd4d1e99ef7a.bin","sha256-81a4fcb7ad1c4ee22e5a1d3abf0bcaeefbc614411166ace7d513aeeb2ad75ec8.bin","sha256-aa06ed672ecc3f0c2096992008f1e32e56d022d2d6ef5ca89e8d44d11e5239bf.bin","sha256-bc852b4a6de2251f0299ba01015368566267cbac74cf9997c47f83795590892a.bin","sha256-d5dea33c625d75fb4ee376a3369135a43bd3cdbc4cd2d16435daaaa5502cab14.bin"]],["early-access-macos-arm64-1",["GENOME-macOS-AppleSilicon.dmg","sha256-05e4a84cdd3a20178a05850bd05e6336d245999148ac0682701e7931e769c602.bin","sha256-301341ad3603e18bb3ff6c3fb3df9e120feed241225931e98cab523654576788.bin","sha256-6d47b61f27076fc836f7a81a0eb4fd1b8057f86e5a4d2256f014d8c4f1971601.bin","sha256-76c19d2fddf6121acd3bf74c84926782e4fbb64803225c9555244203c5cdc516.bin","sha256-90618f672309cc2b84d000718c8ba5cdd428e1b04d7fb5bae59ad87be8744f75.bin","sha256-fdecbe5df1dfd0f2dc8e3a91a62c205926550443c1bea436aabb6b94fcf572c2.bin"]],["early-access-ubuntu-x64-1",["GENOME-Ubuntu-x64.deb","sha256-616f913beef4844256743b6e5ce45a7cb63b22269ad010706717b58b77939721.bin","sha256-6d0842059a40f7e061965f0decd8f81b44c2baa62b11b10940160a624630b124.bin","sha256-6f25ac87994d164ef58f9ac9f67176f78091d300e426a1f52c03ad5b3ace635e.bin","sha256-8df45fb75c7dcf5f1139a16a255a842a578af78a4baeca5c4f7c211f62fb9a21.bin","sha256-debe12c31d235dbaf79ca08ed730978cf8935b69d94b35190a63519ee7324d6e.bin"]],["early-access-ubuntu-arm64-1",["GENOME-Ubuntu-ARM64.deb","sha256-30a432b444ce772749be451139a78cb402b914da30f8c0834b755104aee28102.bin","sha256-4a1f9b7ddab20b9ba80ccbe709351cb2ed52749d50dd13614a3752f71687e653.bin","sha256-5ad11b4483c69a0c5f8ee75725adc493386ae78ed588aaa6bcb06b03fc813b48.bin","sha256-86173b3cdd80ef47be411ff47dbc2fce1a7e8f7be5b8dcdb1b30c25a65b4a0c5.bin","sha256-b5f9841f9a08d4f9b27a39646bf9ab413761f64b6b02a90b2f9492c6d906637e.bin"]]]:
-           if not ('ubuntu' in tag or 'macos' in tag) or tag.endswith('arm64-1') and 'macos' in tag and not names:continue
-           sums=req.urlopen(base+tag+'/SHA256SUMS.txt',timeout=25).read().decode()
-           for name in names:
-            if name.endswith('.dmg') and tag.endswith('-1'):continue
-            digest=next(line.split()[0] for line in sums.splitlines() if line.endswith(name))
-            url=base+tag+'/'+name
-            with req.urlopen(req.Request(url,method='HEAD'),timeout=30) as f:n=int(f.headers['Content-Length'])
-            assets.append((tag,dict(name=name,digest='sha256:'+digest,browser_download_url=url,size=n)))
-          import zipfile, tempfile, collections
-          def get(a,start,end):
-           u=a['browser_download_url']
-           assert u.startswith('https://github.com/'+repo+'/releases/download/')
-           with req.urlopen(req.Request(u,headers={'Range':f'bytes={start}-{end}'}),timeout=40) as r:
-            assert r.status==206 or start==0
-            data=r.read(end-start+1)
-            assert len(data)==end-start+1
-            return data
-          import tarfile,io
-          for tag,a in assets:
-           if not a['name'].endswith(('.deb','.dmg')) or 'macos-arm64-1' in tag:continue
-           b=get(a,0,a['size']-1)
-           assert 'sha256:'+hashlib.sha256(b).hexdigest()==a['digest']
-           with tempfile.NamedTemporaryFile(suffix=os.path.splitext(a['name'])[1]) as tmp:
-            tmp.write(b);tmp.flush()
-            if a['name'].endswith('.deb'):
-             buf=subprocess.check_output(['dpkg-deb','--fsys-tarfile',tmp.name])
-             tf=tarfile.open(fileobj=io.BytesIO(buf))
-             print('Installer',tag,collections.Counter(os.path.splitext(i.name)[1] for i in tf if i.isfile()).most_common(8))
-            else:buf=subprocess.run(['7z','x','-so',tmp.name],capture_output=True).stdout
-            refs=[x[:8].decode() for x in dict.fromkeys(re.findall(rb'sha256-([0-9a-f]{64})\.bin',buf))]
-            print('Refs',tag,refs)
-            for t,p in assets:
-             if t[13:-1]==tag[13:-1] and p['name'].endswith('.bin') and p['size']<1073741824:
-              n=p['size'];data=get(p,n-16777216,n-1)
-              with tempfile.TemporaryFile() as f:
-               f.seek((len([v for k,v in assets if k==t and v['name'].endswith('.bin')])-1)*1073741824+n-len(data));f.write(data);f.flush()
-               with zipfile.ZipFile(f) as z:
-                print('Runtime',t,len(z.infolist()),collections.Counter(os.path.splitext(i.filename)[1] for i in z.infolist()).most_common(9),[os.path.basename(i.filename)[:45] for i in z.infolist() if i.filename.endswith('.py') or i.file_size>300000000][:10])
+          import os,sys,hashlib,tarfile,zipfile,collections,subprocess,tempfile,concurrent.futures,io,shutil,time
+          platform=os.environ['PLATFORM']
+          tag='early-access-'+platform+'-1'
+          refs={"windows-x64":["69e76656","42c23e40","3c49ea01","0e56341c","da466255"],"windows-arm64":["aa06ed67","d5dea33c","bc852b4a","50b9c3c5","81a4fcb7"],"macos-arm64":["90618f67","76c19d2f","05e4a84c","301341ad","fdecbe5d","6d47b61f"],"ubuntu-x64":["6f25ac87","6d084205","616f913b","8df45fb7","debe12c3"],"ubuntu-arm64":["b5f9841f","86173b3c","30a432b4","4a1f9b7d","5ad11b44"]}[platform]
+          parts=next(paths for t,paths in [["early-access-windows-x64-2",["GENOME-Windows-x64.exe"]],["early-access-windows-arm64-2",["GENOME-Windows-ARM64.exe"]],["early-access-macos-arm64-2",["GENOME-macOS-AppleSilicon.dmg"]],["early-access-windows-x64-1",["GENOME-Windows-x64.exe","sha256-0e56341cbbdcdaa8f5c9f626795e2b747dce860f3ae12909750b04f76e28f540.bin","sha256-3c49ea013ed55c70146ecc2b74baf3acc5833e16933d0c8102f35a9e72d61a7e.bin","sha256-42c23e407cbb6c09ba23b59add166a70f5cede9e667a6c9334835bfa661128b0.bin","sha256-69e76656ed4c488b841c3d1bd153acf1eb02cc25624735463dde600c85b5c503.bin","sha256-da466255399cb84a45f66952080f3e226c62c617b74305b595a86e07639af30c.bin"]],["early-access-windows-arm64-1",["GENOME-Windows-ARM64.exe","sha256-50b9c3c5d04163f1999c33e299cfad955a708d7ad8ab92f96378dd4d1e99ef7a.bin","sha256-81a4fcb7ad1c4ee22e5a1d3abf0bcaeefbc614411166ace7d513aeeb2ad75ec8.bin","sha256-aa06ed672ecc3f0c2096992008f1e32e56d022d2d6ef5ca89e8d44d11e5239bf.bin","sha256-bc852b4a6de2251f0299ba01015368566267cbac74cf9997c47f83795590892a.bin","sha256-d5dea33c625d75fb4ee376a3369135a43bd3cdbc4cd2d16435daaaa5502cab14.bin"]],["early-access-macos-arm64-1",["GENOME-macOS-AppleSilicon.dmg","sha256-05e4a84cdd3a20178a05850bd05e6336d245999148ac0682701e7931e769c602.bin","sha256-301341ad3603e18bb3ff6c3fb3df9e120feed241225931e98cab523654576788.bin","sha256-6d47b61f27076fc836f7a81a0eb4fd1b8057f86e5a4d2256f014d8c4f1971601.bin","sha256-76c19d2fddf6121acd3bf74c84926782e4fbb64803225c9555244203c5cdc516.bin","sha256-90618f672309cc2b84d000718c8ba5cdd428e1b04d7fb5bae59ad87be8744f75.bin","sha256-fdecbe5df1dfd0f2dc8e3a91a62c205926550443c1bea436aabb6b94fcf572c2.bin"]],["early-access-ubuntu-x64-1",["GENOME-Ubuntu-x64.deb","sha256-616f913beef4844256743b6e5ce45a7cb63b22269ad010706717b58b77939721.bin","sha256-6d0842059a40f7e061965f0decd8f81b44c2baa62b11b10940160a624630b124.bin","sha256-6f25ac87994d164ef58f9ac9f67176f78091d300e426a1f52c03ad5b3ace635e.bin","sha256-8df45fb75c7dcf5f1139a16a255a842a578af78a4baeca5c4f7c211f62fb9a21.bin","sha256-debe12c31d235dbaf79ca08ed730978cf8935b69d94b35190a63519ee7324d6e.bin"]],["early-access-ubuntu-arm64-1",["GENOME-Ubuntu-ARM64.deb","sha256-30a432b444ce772749be451139a78cb402b914da30f8c0834b755104aee28102.bin","sha256-4a1f9b7ddab20b9ba80ccbe709351cb2ed52749d50dd13614a3752f71687e653.bin","sha256-5ad11b4483c69a0c5f8ee75725adc493386ae78ed588aaa6bcb06b03fc813b48.bin","sha256-86173b3cdd80ef47be411ff47dbc2fce1a7e8f7be5b8dcdb1b30c25a65b4a0c5.bin","sha256-b5f9841f9a08d4f9b27a39646bf9ab413761f64b6b02a90b2f9492c6d906637e.bin"]]] if t==tag)
+          names=[next(n for n in parts if n.startswith('sha256-'+ref)) for ref in refs]
+          assert len(names)==len(set(names))==len([n for n in parts if n.endswith('.bin')])
+          def fetch(i):
+           name=names[i]
+           for j in range(3):
+            u='https://github.com/este729z/genome-early-access/releases/download/'+tag+'/'+name
+            p=str(i)+'.part'
+            if subprocess.run(['curl','-fsSL','--retry','2','--max-time','200','-o',p,u]).returncode==0:
+             with open(p,'rb') as f:
+              if hashlib.file_digest(f,'sha256').hexdigest()==name[7:-4]:return
+            time.sleep(2)
+           raise ValueError('part integrity')
+          with concurrent.futures.ThreadPoolExecutor(3) as pool:list(pool.map(fetch,range(len(names))))
+          print('All parts verified',platform,len(names))
+          counts=collections.Counter()
+          def record(name):
+           n=name.removeprefix('./').lower()
+           if any('/'+k+'/' in '/'+n for k in ['node_modules','site-packages','vendor','dist-packages','.venv']):return
+           if n.startswith(('app/','service/')) or any(k in n for k in ['backend/app/','collector/','local-ai/','migrations/','frontend/app/','/service/','/source/']):
+            ext=os.path.splitext(n)[1]
+            if ext in {'.py','.pyc','.ts','.tsx','.map','.jsx','.js','.pyi','.env','.pem','.pyo'}:counts['app'+ext]+=1
+            if 'bytecode' in n and n.endswith('.json'):counts['bytecode notices']+=1
+            if '/.git/' in n:counts['git']+=1
+          def scan(stream,depth=0):
+           assert depth<5
+           with tarfile.open(fileobj=stream,mode='r|*',bufsize=1024*256) as t:
+            for m in t:
+             if not m.isfile():continue
+             record(m.name)
+             if m.name.endswith(('.tar','.tar.gz','.tgz','.tar.xz')) or ('blobs/sha256/' in m.name and m.size>512):
+              try:scan(t.extractfile(m),depth+1)
+              except tarfile.ReadError:
+               if m.size>1048576:counts['unparsed_large']+=1
+              else:counts['nested archives']+=1
+             if depth==0 and m.size>50000000:print('Container',m.size,os.path.splitext(m.name)[1][:10])
+          with tempfile.TemporaryFile() as f:
+           for i in range(len(names)):
+            with open(str(i)+'.part','rb') as part:shutil.copyfileobj(part,f,4*1024**2)
+            os.unlink(str(i)+'.part')
+           f.flush()
+           with zipfile.ZipFile(f) as z:
+            for entry in z.infolist():
+             record(entry.filename)
+             if entry.filename.endswith('.pyz') and entry.file_size<40000000:
+              with zipfile.ZipFile(io.BytesIO(z.read(entry))) as inner:
+               for j in inner.namelist():
+                if j.endswith(('.py','.pyc')):counts['zipapp'+os.path.splitext(j)[1]]+=1
+             if entry.filename.endswith(('.py','.pyc')) and ('/backend/app/' in entry.filename or '/local-ai/' in entry.filename):
+              counts['first-party'+os.path.splitext(entry.filename)[1]]+=1
+             if entry.filename.endswith('.py'):counts['outer python']+=1
+             if entry.filename.endswith(('genome-images.tar','linux-bundle.tar')):
+              with z.open(entry) as stream:
+               scan(stream)
+               while stream.read(1024**2):pass
+               counts['containers inspected']+=1
+           print('SUMMARY',platform,dict(counts))
+           assert counts['app.pyc']+counts['app.py']>0
           PY
