@@ -81,6 +81,7 @@ On phones, open **…** to switch workspaces, change the theme or connect data.
 
 **Home** summarizes your selection. Pick a task in the sidebar to open one view at a time.
 
+- **Review findings across files.** In [Reports](https://este729z.github.io/genome-early-access/#mine-reports), filter by source or finding type and open the supporting records. Save the filtered findings as a text file on your device.
 - **Investigate a selection.** Open **Assessments** to review a file selection by type, size or time since modification. Switch between logical bytes and file count. Select a bar to narrow the list, then pick another group to combine filters. Remove individual filters with × or choose the selection again to reset. **Largest files** and **Ask** use the filtered files. Reloading clears this browser session.
 - **Find what takes up space.** Open **Analytics**. In **Storage explorer**, switch between file types and folders. Select **Modified** to group files by the year they last changed. Use **Inside each folder** to drill into subfolders. Choose a bar, slice or heatmap cell to inspect the files or ask about that group.
 - **Ask about just one folder.** Choose a folder in Explorer, filter the results and select **Ask about** with the file count. Try `Show deadlines` or `Find "renewal"`. Open the source to check your answer, or investigate the matching files together.
