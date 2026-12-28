@@ -11124,6 +11124,25 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .plan264 .wrap{max-width:100%}
 .plan264 .dec>div{min-width:0}
 
+.rf-test{margin-block:.85rem;overflow-wrap:anywhere}
+.rf-test :is(p,h3){margin:0}
+.rf-test .rf-row{display:grid;grid-template-columns:1.35fr 1fr 1fr .8fr 1.15fr;gap:.6rem;align-items:center;padding:.45rem 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rf-row span:last-child{text-align:right}
+.rf-head{color:var(--m);font-size:.9em}
+.rf-row i{display:block;height:.32rem;margin-top:.3rem;border-radius:.15rem;background:linear-gradient(90deg,var(--accent,#258b83) var(--fill),var(--line) var(--fill))}
+.rf-test summary{cursor:pointer}
+@container(max-width:560px){
+ .rf-test .rf-head{display:none}
+ .rf-test .rf-row:not(.rf-head){grid-template-columns:1fr 1fr}
+ .rf-row b{grid-column:1/-1}
+ .rf-row span:last-child{text-align:left}
+ .rf-row span:before{display:block;font-size:.85em;color:var(--m)}
+ .rf-row span:nth-child(2):before{content:"Correct"}
+ .rf-row span:nth-child(3):before{content:"Fixed / new"}
+ .rf-row span:nth-child(4):before{content:"Manual"}
+ .rf-row span:nth-child(5):before{content:"Year 1 net"}
+}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -39957,6 +39976,7 @@ function replayDecision(r,estimate){
  if(estimate.ruleCost&&!estimate.ruleCost.qualityWorse&&r.comparison.ruleWins>=r.comparison.modelWins&&
     r.comparison.rule.introduced<=r.introduced&&(estimate.risk?.ruleAtLeast??estimate.ruleCost.atLeastAsValuable))
   return result('Do not invest','The simpler rule matched or beat the model on overall accuracy and estimated first-year value with no more new errors. Test the rule under supervision first.');
+ if(r.forward&&r.forward.model.correct<r.forward.human.correct)return result('Improve the underlying data first','AI made more mistakes than staff on later tickets. Investigate what changed and test a fresh period before investing.');
  if(estimate.risk?.sensitivity?.fragile)return result('Proceed with human supervision','A higher new-error rate within the test range would erase the first-year gain. Keep routing decisions with staff and test a fresh period before expanding.');
  if(r.introduced||r.covered!==r.n||r.review||r.interval[0]<.85)return result('Proceed with human supervision','Keep every decision with an agent. Investigate errors and abstentions before expanding beyond a supervised test.');
  return result('Proceed to pilot','The first-year estimate is positive, all tickets were covered and no new errors appeared. Validate on a new period with human review.');
@@ -40298,6 +40318,40 @@ function reviewPlanMoney(cases,plan,inputs){
  return {base:base.view,plan:alt.view,flat:change===0n,delta:formatReplayGap(change,den),risk,advice};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports.reviewPlanMoney=reviewPlanMoney;
+
+// Select eligible predicted destinations before consulting the later outcomes.
+// Both policies keep the original staff decision whenever the classifier defers.
+function replayForward(cases,periods,inputs){
+ const cutoff=periods?.late?.from;
+ if(!Number.isFinite(cutoff))return null;
+ const early=cases.filter(c=>c.when<cutoff),later=cases.filter(c=>c.when>=cutoff);
+ if(!early.length||!later.length)return null;
+ const known=early.filter(c=>Number.isFinite(c.verified)&&c.verified<cutoff);
+ const norm=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+ const choices=destinationReview(known).map(q=>({name:q.name,fixed:q.lost,added:q.avoided,keep:q.lost>q.avoided,n:q.rows.length}));
+ const eligible=new Set(choices.filter(q=>q.keep).map(q=>norm(q.name)));
+ const groups=destinationReview(later);
+ const back=groups.flatMap((q,i)=>eligible.has(norm(q.name))?[]:[i]);
+ const plan=reviewPlan(later,back);
+ const score=select=>{
+  let correct=0,staff=0,fixed=0,added=0;
+  for(const c of later){
+   const pick=select(c),ok=norm(pick??c.human)===norm(c.actual),original=norm(c.human)===norm(c.actual);
+   if(ok)correct++;
+   if(pick==null)staff++;
+   if(ok&&!original)fixed++;
+   if(!ok&&original)added++;
+  }
+  return {correct,staff,fixed,added};
+ };
+ const money=inputs?reviewPlanMoney(later,plan,inputs):null;
+ const human=score(()=>null),model=score(c=>c.ai),rule=score(c=>c.rule),limited=score(c=>plan.keys.has(c.key)?null:c.ai);
+ const priced=inputs&&['ruleSetup','ruleMonthly','ruleReview'].every(k=>typeof inputs[k]==='string'&&/^\d+(?:\.\d{1,2})?$/.test(inputs[k]));
+ const ruleMoney=priced?reviewPlanMoney(later.map(c=>({...c,ai:c.rule,kind:c.rule!=null&&norm(c.rule)!==norm(c.actual)&&norm(c.human)===norm(c.actual)?'introduced':'other'})),{keys:new Set(),remaining:later.length-rule.staff},{...inputs,setup:inputs.ruleSetup,monthly:inputs.ruleMonthly,review:inputs.ruleReview}).base:null;
+ return {choices,cutoff,known:known.length,excluded:early.length-known.length,n:later.length,human,model,limited,rule,money,ruleMoney,
+  held:groups.filter(q=>!eligible.has(norm(q.name))).map(q=>q.name)};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports.replayForward=replayForward;
 
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
@@ -42576,9 +42630,32 @@ function replayCurrent(){
  if(!current||run.pair.some((f,i)=>f!==current[i]))return null;
  return run;
 }
+function forwardPanel(f,esc){
+ if(!f)return '';
+ const row=(name,s,money)=>'<div class="rf-row"><b>'+name+'</b><span><strong>'+s.correct+'/'+f.n+'</strong><i style="--fill:'+100*s.correct/f.n+'%"></i></span><span>'+s.fixed+' / '+s.added+'</span><span>'+s.staff+'</span><span>'+esc(money||'—')+'</span></div>';
+ const kept=f.choices.filter(q=>q.keep);
+ const advice=f.model.correct<f.human.correct?'AI made more mistakes than staff on later tickets. Keep routing manual.':
+  !kept.length?'No destination earned a place in the restricted test. Keep routing manual.':
+  f.limited.staff===f.n?'No later predictions qualified. Test more tickets before estimating a benefit.':
+  f.limited.correct<f.human.correct?'The restricted policy lost ground to staff. Investigate its mistakes before a pilot.':
+  f.rule.correct>=f.limited.correct?'The simple rule was at least as accurate as restricted AI. Compare review effort and costs first.':
+  f.limited.correct>f.model.correct?'Restricting AI avoided more mistakes on later tickets. Check the added workload.':
+  'Restricting AI did not improve accuracy over the full model on later tickets.';
+ const day=new Date(f.cutoff).toISOString().replace('T',' ').replace('.000Z',' UTC');
+ return '<section class="rp217 rf-test" aria-label="Later ticket comparison"><h3>Would the routing policy hold up?</h3><p>'+advice+'</p>'+
+ '<p>From '+esc(day)+' · '+f.n+' later tickets. Restricted AI only suggests destinations where earlier predictions corrected more mistakes than they introduced. Other tickets keep the original staff decision.</p>'+
+ '<div class="rf-row rf-head"><span>Approach</span><span>Correct</span><span>Fixed / new</span><span>Manual</span><span>Year 1 net</span></div>'+
+ row('Staff',f.human,'Baseline')+row('Simple rule',f.rule,f.ruleMoney?.first)+row('All AI suggestions',f.model,f.money?.base.first)+row('Restricted AI',f.limited,f.money?.plan.first)+
+ '<p>Manual counts full staff decisions. Suggestions still require a human check. '+(f.money?'Year 1 uses the later ticket mix at your entered volume and costs. '+(f.money.risk?'New mistakes priced as entered.':'Mistakes unpriced.'):'Enter costs below to estimate year 1.')+' A dash means costs are missing. Small samples can mislead.</p>'+
+ '<details><summary>How destinations qualified · '+f.known+' earlier outcomes available</summary><p>'+f.excluded+' earlier outcomes excluded because verification was unavailable before the cutoff.</p>'+
+ f.choices.map(q=>'<p><strong>'+esc(q.name)+'</strong> · '+(q.keep?'Allow suggestions':'Keep manual')+' · '+q.fixed+' fixed, '+q.added+' new errors across '+q.n+' predictions</p>').join('')+
+ (f.held.length?'<p>Later destinations kept manual, including any unseen earlier · '+f.held.map(x=>esc(x)).join(', ')+'</p>':'')+'</details>'+
+ '<div><button type="button" data-own="rpPeriod:early">Inspect earlier tickets</button> <button type="button" data-own="rpPeriod:late">Inspect later tickets</button></div></section>';
+}
 function replayEvaluation(run,estimate){
  const r=run.result;
- one('rpMetrics').innerHTML=replaySummary({...r,...replayDecision(r,estimate)},h);
+ const forward=replayForward(r.cases,run.stability,run.budget);
+ one('rpMetrics').innerHTML=replaySummary({...r,...replayDecision({...r,forward},estimate)},h)+forwardPanel(forward,h);
 }
 function replayAlternativesView(data, esc) {
   const d = data && typeof data === "object" ? data : {};
@@ -55712,7 +55789,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'cloud-reader-272';
+  const expectedRelease = 'replay-forward-278';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

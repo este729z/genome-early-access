@@ -4,7 +4,7 @@
  */
 'use strict';
 
-const RELEASE = 'cloud-reader-272';
+const RELEASE = 'replay-forward-278';
 const scope = new URL(self.registration.scope);
 const CACHE_PREFIX = 'genome-browser-shell:' + encodeURIComponent(scope.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + RELEASE;
