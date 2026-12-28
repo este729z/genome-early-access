@@ -44,7 +44,7 @@ jobs:
             assert.equal(await panel.locator('.cxpath-provider').count(),20);
             await panel.locator('[data-cx=task][value=sizes]').check();
             await panel.locator('input[type=search]').fill('Azure');
-            await panel.locator('.cxpath-provider').first().press('Enter');await snap();
+            await panel.locator('.cxpath-provider').filter({hasText:'Azure Blob Storage'}).press('Enter');await snap();
             await panel.getByRole('button',{name:/View listing setup/}).click();await snap();
             assert.ok(await p.isVisible('[data-own="cxAzure"]'));
             assert.deepEqual(errors,[]);
