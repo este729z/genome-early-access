@@ -10662,6 +10662,39 @@ html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4
 @media (prefers-reduced-motion:no-preference){.grwrk-bar{transition:width .3s ease}}
 .gplab-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.7rem}.gplab-nav button[aria-pressed=true]{color:white;background:#185a85}.gplab,.gplab *{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}.gplab-proof:not(:empty){margin-block:1rem}.gplab button{white-space:normal}
 
+.gjlog{--gj-bg:#fff;--gj-fg:#1b1f24;--gj-muted:#5b6470;--gj-line:#d8dde3;--gj-accent:#2457c5;--gj-accent-fg:#fff;--gj-hover:#f3f6fa;font:inherit;color:var(--gj-fg);background:var(--gj-bg);border:1px solid var(--gj-line);border-radius:8px;padding:.75rem;max-width:40rem}:root[data-theme="dark"] .gjlog{--gj-bg:#16191e;--gj-fg:#e6e9ee;--gj-muted:#9aa4b1;--gj-line:#2e343c;--gj-accent:#6d9bff;--gj-accent-fg:#0d1117;--gj-hover:#1f242b}.gjlog *{box-sizing:border-box}.gjlog-set{border:0;margin:0;padding:0;min-width:0}.gjlog-title{font-weight:600;padding:0;margin-bottom:.25rem}.gjlog-note{margin:0 0 .5rem;color:var(--gj-muted);font-size:.875em;line-height:1.4}.gjlog-list{list-style:none;margin:0 0 .5rem;padding:0;display:grid;gap:.25rem}.gjlog-opt,.gjlog-confirm{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .5rem;padding:.375rem .5rem;border-radius:6px;cursor:pointer}.gjlog-opt:hover,.gjlog-confirm:hover{background:var(--gj-hover)}.gjlog-opt input,.gjlog-confirm input{margin:0;accent-color:var(--gj-accent);flex:none}.gjlog-name{font-weight:500;overflow-wrap:anywhere;min-width:0}.gjlog-meta{color:var(--gj-muted);font-size:.85em;overflow-wrap:anywhere}.gjlog-meta code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95em}.gjlog-confirm{font-size:.9em}.gjlog-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.5rem}.gjlog-btn{font:inherit;font-weight:600;padding:.4rem .9rem;border:0;border-radius:6px;background:var(--gj-accent);color:var(--gj-accent-fg);cursor:pointer}.gjlog-btn:hover{filter:brightness(1.08)}.gjlog-btn:disabled{opacity:.55;cursor:not-allowed}.gjlog input:focus-visible,.gjlog-btn:focus-visible{outline:2px solid var(--gj-accent);outline-offset:2px}.gjlog-status{font-size:.875em;color:var(--gj-muted);min-height:1.2em}@media (max-width:480px){.gjlog{padding:.5rem}.gjlog-btn{width:100%}}
+
+.gjflow{--gj-bg:#fff;--gj-fg:#1a1d24;--gj-mut:#5b6270;--gj-line:#e3e6ec;--gj-card:#f7f8fb;--gj-med:#3b6ef5;--gj-p90:#f0a23b;--gj-warn:#a35a00;--gj-focus:#3b6ef5;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gj-fg);background:var(--gj-bg);border:1px solid var(--gj-line);border-radius:14px;padding:16px;max-width:100%;box-sizing:border-box}
+:root[data-theme="dark"] .gjflow{--gj-bg:#14171d;--gj-fg:#e8ebf1;--gj-mut:#9aa3b2;--gj-line:#2a2f39;--gj-card:#1b1f27;--gj-med:#6d95ff;--gj-p90:#f5b75e;--gj-warn:#f5b75e;--gj-focus:#8fb0ff}
+.gjflow *{box-sizing:border-box}
+.gjflow h3{margin:0 0 4px;font-size:16px}
+.gjflow .gj-sum{margin:0 0 12px;color:var(--gj-mut)}
+.gjflow .gj-legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 10px;color:var(--gj-mut);font-size:12px}
+.gjflow .gj-key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.gjflow .gj-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gjflow .gj-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--gj-card);border:1px solid var(--gj-line);border-radius:10px;padding:10px 12px;cursor:pointer;transition:border-color .15s}
+.gjflow .gj-row:hover{border-color:var(--gj-med)}
+.gjflow .gj-row:focus-visible{outline:2px solid var(--gj-focus);outline-offset:2px}
+.gjflow .gj-path{min-width:0;overflow-wrap:anywhere}
+.gjflow .gj-sys{font-weight:600}
+.gjflow .gj-step{display:block;color:var(--gj-mut);font-size:12px}
+.gjflow .gj-arrow{color:var(--gj-mut);margin:0 4px}
+.gjflow .gj-meta{font-size:12px;color:var(--gj-mut)}
+.gjflow .gj-small{color:var(--gj-warn);font-weight:600}
+.gjflow .gj-bars{display:grid;gap:4px}
+.gjflow .gj-bar{display:grid;grid-template-columns:34px 1fr 64px;gap:6px;align-items:center;font-size:12px}
+.gjflow .gj-track{height:8px;background:var(--gj-line);border-radius:4px;overflow:hidden}
+.gjflow .gj-fill{display:block;height:100%;border-radius:4px}
+.gjflow .gj-m .gj-fill{background:var(--gj-med)}
+.gjflow .gj-p .gj-fill{background:var(--gj-p90)}
+.gjflow .gj-val{text-align:right;font-variant-numeric:tabular-nums}
+.gjflow .gj-note{margin:12px 0 0;font-size:12px;color:var(--gj-mut)}
+.gjflow .gj-empty{color:var(--gj-mut);margin:0}
+@media (max-width:600px){.gjflow{padding:12px}.gjflow .gj-row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.gjflow .gj-row{transition:none}}
+
+#pvJoin,.gjflow{min-width:0;overflow-wrap:anywhere}.gjlog-list{max-height:18rem;overflow:auto}
+
 .da158{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--bd:#d6dbe1;--ac:#0b5cad;--acf:#fff;--soft:#f3f6f9;list-style:none;margin:0 0 .75rem;padding:1rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font:inherit;line-height:1.5;display:grid;gap:.6rem;min-width:0}
 html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--ac:#4c9be8;--acf:#0d1117;--soft:#1f262e}
 .da158 *{box-sizing:border-box}
@@ -38980,7 +39013,7 @@ function processPaths(events){
  for(const [id,list] of groups){
   list.sort((a,b)=>a.at-b.at);
   if(list.length<2||list.some((e,i)=>i&&e.at===list[i-1].at))continue;
-  const signature=JSON.stringify(list.map(e=>[e.step,e.at]));
+  const signature=JSON.stringify(list.map(e=>[e.step,e.at,e.source]));
   signatures.set(signature,(signatures.get(signature)||0)+1);
   candidates.push({id,list,signature});
  }
@@ -38991,7 +39024,7 @@ function processPaths(events){
   if(!routes.has(k))routes.set(k,{steps,count:0,cases:[]});
   const route=routes.get(k);
   const ms=list[list.length-1].at-list[0].at;
-  const trace=list.map((e,i)=>({step:e.step,at:e.at,stamp:e.stamp,gap:i?duration(e.at-list[i-1].at):'',proof:proofs.push(e.ref)-1}));
+  const trace=list.map((e,i)=>({step:e.step,at:e.at,source:e.source,stamp:e.stamp,gap:i?duration(e.at-list[i-1].at):'',proof:proofs.push(e.ref)-1}));
   route.cases.push({id,ms,duration:duration(ms),events:trace});
   route.count++;used++;
  }
@@ -39005,7 +39038,7 @@ function processPaths(events){
   routes:[...routes.values()].sort((a,b)=>b.count-a.count||b.medianMs-a.medianMs)};
 }
 
-function tableApplications(t,add,paths){
+function tableApplications(t,add,paths,logs){
  const {file,header,keys,rows}=t;
  const col=re=>keys.findIndex(k=>re.test(k));
  const ci=col(/^(case|process instance|workflow|request) id$/),si=col(/^(step|activity|event|stage)$/);
@@ -39021,6 +39054,7 @@ function tableApplications(t,add,paths){
    unique(/^(date|timestamp|observed at|event time|occurred at|event at|period|recorded at)$/)){
    const offer=typeof module!=='undefined'&&module.exports?require('./workflow-replay.js').handoffApplication:handoffApplication;
    if(paths&&events.length<=3000&&new Set(events.map(e=>e.stamp.length)).size===1){
+    if(logs&&events.every(e=>e.stamp.length===20)&&rows.every(r=>r.exact[ci].length<=256&&!/[\x00-\x1f\x7f]/.test(r.exact[ci])))logs.push({fileId:file.id,text:file.text,name:file.path||file.file.name,count:events.length,key:header[ci],events:events.map((e,i)=>({...e,caseId:rows[i].exact[ci]}))});
     const series=processPaths(events);
     if(series.used)paths.push({...series,fileId:file.id,name:file.file.name,text:file.text});
    }
@@ -39185,8 +39219,8 @@ function opportunityDiscovery(audit,refs){
   });
   candidates.push(item);
  }
- const paths=[];
- for(const table of tables){tableApplications(table,add,paths);pairApplication(table,add);mediaAndAnswers(table,add)}
+ const paths=[],logs=[];
+ for(const table of tables){tableApplications(table,add,paths,logs);pairApplication(table,add);mediaAndAnswers(table,add)}
  let searchIssue;
  if(tables.length>=2){
   const offer=node?require('./search-replay.js').searchApplication:searchApplication;
@@ -39245,7 +39279,7 @@ function opportunityDiscovery(audit,refs){
  const ranked=candidates.sort((a,b)=>b.priority-a.priority||b.reach-a.reach||a.name.localeCompare(b.name));
  const extraTrials=ranked.slice(8).filter(x=>x.fieldAudit||x.replay||x.workflowTrial||x.forecastTrial||x.searchTrial);
  const exportsForReview=tables.filter(t=>t.header.length>=2);
- return {...(exportsForReview.length>=2?{exportsForReview}:{}),...(paths.length?{paths}:{}),...(searchIssue?{searchIssue}:{}),...(extraTrials.length?{extraTrials}:{}),rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
+ return {...(exportsForReview.length>=2?{exportsForReview}:{}),...(logs.length>=2?{paths,logs}:paths.length?{paths}:{}),...(searchIssue?{searchIssue}:{}),...(extraTrials.length?{extraTrials}:{}),rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={compareMappedRecords,processPaths,opportunityDiscovery,deriveSeries,deriveProcess,derivePairs,seriesExceptions,textPairProfile};
 
@@ -39571,6 +39605,118 @@ function processRework(cases, inputs, esc) {
 
 
 return processRework;})();
+
+'use strict';
+
+/**
+ * joinLogInsight(cases): finds handoff delays between systems in combined event logs.
+ * Input events are assumed pre-filtered to distinct times and ordered by `at`.
+ * Output is raw data (not HTML); callers rendering it must escape via the supplied esc.
+ * Durations are elapsed wall-clock ms between adjacent events; no labor/effort assumptions.
+ */
+function joinLogInsight(cases) {
+  const list = Array.isArray(cases) ? cases : [];
+  const groups = new Map(); // key -> { from, to, step, next, perCase: Map<caseIndex, number[]> }
+  let count = 0;
+  let transfers = 0;
+
+  const median = (sorted) => {
+    const n = sorted.length;
+    const mid = n >> 1;
+    return n % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  };
+  const asc = (a, b) => a - b;
+
+  for (let i = 0; i < list.length; i++) {
+    const events = list[i] && Array.isArray(list[i].events) ? list[i].events : [];
+    let caseHasTransfer = false;
+    for (let j = 1; j < events.length; j++) {
+      const prev = events[j - 1];
+      const cur = events[j];
+      if (!prev || !cur || prev.source === cur.source) continue;
+      const dt = cur.at - prev.at;
+      if (!Number.isFinite(dt)) continue;
+      const from = prev.source;
+      const to = cur.source;
+      const step = String(prev.step);
+      const next = String(cur.step);
+      // JSON encoding avoids separator collisions for arbitrary Unicode step names.
+      const key = JSON.stringify([from, step, to, next]);
+      let g = groups.get(key);
+      if (!g) {
+        g = { from, to, step, next, perCase: new Map() };
+        groups.set(key, g);
+      }
+      let arr = g.perCase.get(i);
+      if (!arr) {
+        arr = [];
+        g.perCase.set(i, arr);
+      }
+      arr.push(dt);
+      transfers++;
+      caseHasTransfer = true;
+    }
+    if (caseHasTransfer) count++;
+  }
+
+  const rows = [];
+  for (const g of groups.values()) {
+    const ids = [];
+    const caseMedians = [];
+    for (const [idx, durations] of g.perCase) {
+      ids.push(idx);
+      caseMedians.push(median(durations.slice().sort(asc)));
+    }
+    ids.sort(asc);
+    caseMedians.sort(asc);
+    const rank = Math.max(1, Math.ceil(0.9 * caseMedians.length));
+    rows.push({
+      from: g.from,
+      to: g.to,
+      step: g.step,
+      next: g.next,
+      median: median(caseMedians),
+      p90: caseMedians[rank - 1],
+      ids,
+    });
+  }
+
+  // Array.prototype.sort is stable (ES2019+); ties keep first-seen order.
+  rows.sort((a, b) => b.ids.length - a.ids.length || b.median - a.median);
+
+  return { count, transfers, rows };
+}
+
+
+// Explicitly selected logs only. A matching display label is not authority to join.
+function combinedProcessPaths(logs,indices,confirmed){
+ if(confirmed!==true||!Array.isArray(indices)||indices.length<2||indices.length>12||
+    new Set(indices).size!==indices.length||indices.some(i=>!Number.isSafeInteger(i)||!logs[i]))return {error:'Choose 2–12 logs and confirm that case IDs refer to the same work.'};
+ const sources=indices.map(i=>logs[i]);
+ if(new Set(sources.map(s=>s.fileId)).size!==sources.length)return {error:'Choose distinct logs.'};
+ if(sources.reduce((n,s)=>n+s.events.length,0)>3000)return {error:'Choose smaller exports with up to 3,000 events combined.'};
+ const groups=new Map();
+ for(const [source,log] of sources.entries()){
+  for(const row of log.events){
+   if(row.stamp.length!==20||row.ref.id!==log.fileId)return {error:'Choose logs with complete UTC timestamps to the second.'};
+   if(!groups.has(row.caseId))groups.set(row.caseId,[]);
+   groups.get(row.caseId).push({...row,source});
+  }
+ }
+ const events=[];
+ let unmatched=0,tied=0;
+ for(const rows of groups.values()){
+  if(new Set(rows.map(r=>r.source)).size<2){unmatched++;continue}
+  if(new Set(rows.map(r=>r.at)).size!==rows.length){tied++;continue}
+  events.push(...rows);
+ }
+ const series=processPaths(events);
+ const repeated=series.skipped;
+ const coverage=series.used+' shared cases used · '+unmatched+' in one log only · '+tied+' with tied times · '+repeated+' with repeated histories excluded.';
+ if(!series.used)return {error:'No unambiguous histories across logs. '+coverage};
+ const cases=series.routes.flatMap(r=>r.cases);
+ return {...series,total:groups.size,skipped:groups.size-series.used,sources,name:'Across '+sources.length+' logs',coverage,insight:joinLogInsight(cases)};
+}
 
 // Same complete-file checks as desktop Replay. Keep the cache tied to the selected File object.
 const ticketSourceCheck=(()=>{
@@ -42194,14 +42340,14 @@ function pathExplorer(m, esc) {
     <li>
       ${i ? `<span class="pv267-gap">+${esc(e.gap)}</span>` : ''}
       <button type="button" data-own="oppTrace:${n(e.proof)}">
-        <strong>${esc(e.step)}</strong><time>${esc(e.stamp)}</time>
+        <strong>${esc(e.step)}</strong>${m.sources?'<small>'+esc(m.sources[e.source].name)+'</small>':''}<time>${esc(e.stamp)}</time>
       </button>
     </li>`).join('') : '<li class="pv267-empty">No cases on this route.</li>';
 
   return `<section class="pv267" aria-label="Path explorer">
   <div><h3>Observed routes · ${esc(m.name)}</h3>
     <p>${n(m.total)} cases · ${n(m.used)} used · ${n(m.skipped)} skipped. Elapsed time includes waiting, from the first recorded step to the last.${m.skipped?" Single events, tied timestamps and identical histories are excluded.":""}</p></div>
-<div class="gplab"><div class="gplab-nav" role="group" aria-label="Investigate this event log"><button type="button" data-lab-tab="delay">Where did work slow down?</button><button type="button" data-lab-tab="order">Check step order</button><button type="button" data-lab-tab="repeat">Estimate repeat costs</button></div><div class="gplab-pane"></div><div class="gplab-proof"></div></div>
+<div class="gplab"><div class="gplab-nav" role="group" aria-label="Investigate this event log"><button type="button" data-lab-tab="delay">Where did work slow down?</button><button type="button" data-lab-tab="order">Check step order</button><button type="button" data-lab-tab="repeat">Estimate repeat costs</button></div>${m.insight?joinLogInsightView(m.insight,m.sources,esc):''}<div class="gplab-pane"></div><div class="gplab-proof"></div></div>
   <div><small>Route · cases · median elapsed time</small><ol class="pv267-mix">${mix}</ol></div>
   <div class="pv267-pick">
     <label>Route<select data-path-route>${rOpts}</select></label>
@@ -42218,7 +42364,7 @@ function pathExplorer(m, esc) {
 
 function pathsView(s){
  const paths=s.opportunities.paths;
- if(!paths?.length)return '';
+ if(!paths?.length)return s.opportunities.logs?'<div id="pvPaths"></div>':'';
  const i=s.pathSource??0;
  const pick=paths.length<2?'':'<label>Event log <select data-path-source>'+paths.map((m,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>'+h(m.name)+'</option>').join('')+'</select></label>';
  return '<div id="pvPaths">'+pick+pathExplorer(paths[i],h)+'</div>';
@@ -42228,7 +42374,7 @@ function activePaths(s){
  if(!host||!root?.open||!root.contains(host)||!active()||!studyOpen||session||inspector||!s?.opportunities?.paths||
   s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen))return;
  const restricted=aiRestrictedIds(s.files);
- if(s.opportunities.paths.some(m=>!s.files.some(f=>f.id===m.fileId&&!restricted.has(f.id)&&f.coverage==='full'&&!f.cut&&
+ if([...(s.opportunities.logs||[]),...s.opportunities.paths.filter(m=>!m.sources)].some(m=>!s.files.some(f=>f.id===m.fileId&&!restricted.has(f.id)&&f.coverage==='full'&&!f.cut&&
   !f.spans?.length&&f.text===m.text&&(f.searchText??f.text)===m.text)))return;
  return s.opportunities.paths;
 }
@@ -42388,7 +42534,7 @@ function opportunityView(s){
  }
  s.selectedOpportunity??=0;s.opportunityPage??=0;
  const issue=s.opportunities.searchIssue;
- return replayMatches(s)+pathsView(s)+mappingView(s)+(issue?'<p class="opp-foot" role="status"><strong>Search Replay</strong> · '+h(issue)+'</p>':'')+
+ return replayMatches(s)+(s.opportunities.logs?'<div id="pvJoin">'+joinLogPicker(s.opportunities.logs,h,s.opportunities.paths.find(m=>m.sources))+'</div>':'')+pathsView(s)+mappingView(s)+(issue?'<p class="opp-foot" role="status"><strong>Search Replay</strong> · '+h(issue)+'</p>':'')+
    (s.opportunities.rows.length?'<div id="oppStudio">'+opportunityBody(s)+'</div>':'');
 }
 function opportunityClick(action){
@@ -42398,7 +42544,7 @@ function opportunityClick(action){
   if(!paths||!one('pvPaths').querySelector('[data-own="'+action+'"]'))return;
   const m=paths[s.pathSource??0],i=Number(action.split(':')[1]);
   if(!m.routes[m.route].cases[m.caseIndex].events.some(e=>e.proof===i))return;
-  const ref=m.proofs[i],f=s.files.find(f=>f.id===m.fileId);
+  const ref=m.proofs[i],f=s.files.find(f=>f.id===ref?.id&&(m.sources?m.sources.some(log=>log.fileId===f.id):f.id===m.fileId));
   if(f&&ref?.id===f.id&&Number.isSafeInteger(ref.start)&&Number.isSafeInteger(ref.end)&&ref.start>=0&&ref.end>ref.start&&ref.end<=f.text.length)
    openFile(f,ref,undefined,new Set([f.id]));
   return;
@@ -42592,7 +42738,7 @@ function processReworkView(model, esc) {
 
 // Keep evidence indices tied to the active event log and its original row bindings.
 function processLabAction(event){
- const el=event.target.closest('[data-lab-tab],[data-process-proof],[data-control-choice],[data-control-required],[data-control-target],[data-rework-form],[data-lab-case]');
+ const el=event.target.closest('[data-join-proof],[data-lab-tab],[data-process-proof],[data-control-choice],[data-control-required],[data-control-target],[data-rework-form],[data-lab-case]');
  const lab=el?.closest('.gplab');
  if(!lab)return;
  const isForm=el.hasAttribute('data-rework-form');
@@ -42620,6 +42766,11 @@ function processLabAction(event){
    update();
   }
   return;
+ }
+ if(el.hasAttribute('data-join-proof')&&m.insight){
+  const row=m.insight.rows[Number(el.dataset.joinProof)];
+  if(!row)return;
+  lab.analysis??={cases:m.routes.flatMap((r,ri)=>r.cases.map((c,ci)=>({...c,ri,ci}))),m};
  }
  const state=lab.analysis;
  if(!state||state.m!==m)return;
@@ -42649,15 +42800,115 @@ function processLabAction(event){
   line.querySelector('button')?.focus({preventScroll:true});line.scrollIntoView({block:'nearest'});
   return;
  }
- if(!el.dataset.processProof){update(el.dataset.controlChoice);return}
- const [kind,k,side]=el.dataset.processProof.split(':');
- const ids=kind==='drift'?state.drift?.rows[k]?.[side+'Ids']:kind==='control'?state.order?.[k]:state.rework?.rows[k]?.ids;
+ if(!el.dataset.processProof&&!el.hasAttribute('data-join-proof')){update(el.dataset.controlChoice);return}
+ const [kind,k,side]=(el.dataset.processProof||'join:'+el.dataset.joinProof).split(':');
+ const ids=kind==='join'?m.insight.rows[k].ids:kind==='drift'?state.drift?.rows[k]?.[side+'Ids']:kind==='control'?state.order?.[k]:state.rework?.rows[k]?.ids;
  if(!Array.isArray(ids)||!ids.length)return;
  state.shown=ids;
  proof.innerHTML='<label>Inspect a case · '+ids.length+' matching<select data-lab-case><option value="" disabled selected>Choose case</option>'+ids.map((i,j)=>'<option value="'+j+'">'+h(state.cases[i].id)+' · '+h(state.cases[i].duration)+'</option>').join('')+'</select></label>';
  proof.querySelector('select').focus();
 }
 if(typeof document!=='undefined')for(const type of ['click','change','submit','input'])document.addEventListener(type,processLabAction);
+
+function joinLogPicker(logs, esc, joined) {
+  var list = Array.isArray(logs) ? logs : [];
+  var pre = list.length === 2;
+  var items = list.map(function (log, i) {
+    var name = esc(String(log && log.name != null ? log.name : ''));
+    var count = Number(log && log.count);
+    var countText = esc(String(isFinite(count) ? count : 0));
+    var key = esc(String(log && log.key != null ? log.key : ''));
+    return '<li class="gjlog-item"><label class="gjlog-opt">' +
+      '<input type="checkbox" data-join-log="' + i + '"' + ((joined?joined.sources.includes(log):pre) ? ' checked' : '') + '>' +
+      '<span class="gjlog-name">' + name + '</span>' +
+      '<span class="gjlog-meta">' + countText + ' events · case ID column <code>' + key + '</code></span>' +
+      '</label></li>';
+  }).join('');
+  return '<section class="gjlog" aria-label="Trace cases across logs">' +
+    '<fieldset class="gjlog-set"><legend class="gjlog-title">Choose logs to trace across</legend>' +
+    '<p class="gjlog-note">Cases are matched only where case IDs are exactly the same text, including capitals and spaces. ' +
+    'Only cases present in at least two logs are included. Missing events can leave gaps.</p>' +
+    '<ul class="gjlog-list">' + items + '</ul></fieldset>' +
+    '<label class="gjlog-confirm"><input type="checkbox" data-join-confirm'+(joined?' checked':'')+'>' +
+    '<span>The selected logs use the same case IDs for the same cases</span></label>' +
+    '<div class="gjlog-actions"><button type="button" class="gjlog-btn" data-join-build>Trace across logs</button>' +
+    '<div class="gjlog-status" data-join-status role="status" aria-live="polite">'+(joined?esc(joined.coverage):'')+'</div></div>' +
+    '</section>';
+}
+
+function joinLogInsightView(model, logs, esc) {
+  const m = model || {};
+  const rows = Array.isArray(m.rows) ? m.rows.slice(0, 8) : [];
+  const L = Array.isArray(logs) ? logs : [];
+  const num = v => (Number.isFinite(+v) && +v > 0 ? +v : 0);
+  const int = v => Math.round(num(v));
+  const fx = v => (v < 10 ? v.toFixed(1).replace(/\.0$/, '') : String(Math.round(v)));
+  const dur = ms => {
+    ms = num(ms);
+    if (ms < 1000) return Math.round(ms) + ' ms';
+    const s = ms / 1000; if (s < 60) return fx(s) + ' s';
+    const mi = s / 60; if (mi < 60) return fx(mi) + ' min';
+    const h = mi / 60; if (h < 48) return fx(h) + ' h';
+    return fx(h / 24) + ' d';
+  };
+  const sys = i => {
+    const l = L[i];
+    return esc(l && l.name != null && String(l.name) !== '' ? String(l.name) : 'Log ' + (int(i) + 1));
+  };
+  const txt = v => esc(v == null ? '' : String(v));
+  const cases = int(m.count), trans = int(m.transfers);
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  let h = '<section class="gjflow" aria-label="Cross-system transitions">' +
+    '<h3>Cross-system transitions</h3>' +
+    '<p class="gj-sum">' + esc(plural(cases, 'case') + ' with transfers · ' + plural(trans, 'transition')) + '</p>';
+  if (!rows.length) {
+    return h + '<p class="gj-empty">No cross-system transitions observed.</p></section>';
+  }
+  const max = Math.max(1, ...rows.map(r => Math.max(num(r.p90), num(r.median))));
+  const pct = v => Math.min(100, (num(v) / max) * 100).toFixed(1);
+  h += '<p class="gj-legend" aria-hidden="true"><span><span class="gj-key" style="background:var(--gj-med)"></span>Median</span>' +
+    '<span><span class="gj-key" style="background:var(--gj-p90)"></span>P90</span><span>Common scale: ' + esc(dur(max)) + '</span></p><ol class="gj-list">';
+  rows.forEach((r, i) => {
+    r = r || {};
+    const n = Array.isArray(r.ids) ? r.ids.length : 0;
+    const small = n < 5;
+    const from = sys(r.from), to = sys(r.to), med = esc(dur(r.median)), p90 = esc(dur(r.p90));
+    const label = from + ' to ' + to + ', ' + esc(plural(n, 'case')) + ', median ' + med + ', p90 ' + p90 +
+      (small ? ', small sample' : '') + '. Inspect cases';
+    h += '<li><button type="button" class="gj-row" data-join-proof="' + i + '" aria-label="' + label + '">' +
+      '<span class="gj-path"><span class="gj-sys">' + from + '</span><span class="gj-arrow" aria-hidden="true">→</span>' +
+      '<span class="gj-sys">' + to + '</span><span class="gj-step">' + txt(r.step) + ' → ' + txt(r.next) + '</span>' +
+      '<span class="gj-meta">' + esc(plural(n, 'case')) + (small ? ' · <span class="gj-small">small sample</span>' : '') + '</span></span>' +
+      '<span class="gj-bars" aria-hidden="true">' +
+      '<span class="gj-bar gj-m"><span>Med</span><span class="gj-track"><span class="gj-fill" style="width:' + pct(r.median) + '%"></span></span><span class="gj-val">' + med + '</span></span>' +
+      '<span class="gj-bar gj-p"><span>P90</span><span class="gj-track"><span class="gj-fill" style="width:' + pct(r.p90) + '%"></span></span><span class="gj-val">' + p90 + '</span></span>' +
+      '</span></button></li>';
+  });
+  const more = Array.isArray(m.rows) && m.rows.length > 8 ? ' Showing top 8 of ' + m.rows.length + ' transition types.' : '';
+  return h + '</ol><p class="gj-note">' + esc('P90 uses nearest rank over per-case medians. Rows under 5 cases are small samples; treat timings as indicative. Transitions show observed sequence, not causation.' + more) + '</p></section>';
+}
+
+
+function logJoinAction(e){
+ const el=e.target.closest('[data-join-build],[data-join-log],[data-join-confirm]');
+ if(!el||el.hasAttribute('data-join-build')!==(e.type==='click'))return;
+ const s=aiReview,paths=activePaths(s);
+ const root=one('pvJoin');
+ if(!paths||!root?.contains(el)||!s.opportunities.logs)return;
+ const status=root.querySelector('[data-join-status]'),confirm=root.querySelector('[data-join-confirm]');
+ if(paths.at(-1)?.sources)paths.pop();
+ s.pathSource=0;
+ status.textContent='';
+ if(el.hasAttribute('data-join-log'))confirm.checked=false;
+ if(e.type==='click'){
+  const indices=Array.from(root.querySelectorAll('[data-join-log]:checked'),x=>Number(x.dataset.joinLog));
+  const m=combinedProcessPaths(s.opportunities.logs,indices,confirm.checked);
+  if(m.error)status.textContent=m.error;
+  else{s.pathSource=paths.length;paths.push(m);status.textContent=m.coverage}
+ }
+ one('pvPaths').outerHTML=pathsView(s);
+}
+if(typeof document!=='undefined')for(const kind of ['change','click'])document.addEventListener(kind,logJoinAction);
 
 function discoveryAnswerCard(row,i,esc){var e=function(x){return esc(String(x==null?'':x))};
  var r=row||{},it=r.item||{},hits=(Array.isArray(r.hits)?r.hits:[]).slice(0,2),k=e(i),id='da158-'+k;
@@ -56403,7 +56654,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'workflow-investigations-284';
+  const expectedRelease = 'cross-log-286';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
