@@ -133,9 +133,9 @@ function listingSummary(records,total,doc){const d=doc||document,f=d.createDocum
 
 // Standalone page. Do not import the personal workspace, or pass it a SAS.
 if(typeof document!=='undefined')(()=>{
- const s3=document.body.dataset.reader==='s3';
- const provider=s3?'s3':'azure';
- if((s3?typeof s3Request:typeof azureRequest)!=='function'){document.body.textContent='Reader unavailable. Reconnect and reload this page.';document.body.hidden=false;return}
+ const gcs=document.body.dataset.reader==='gcs',s3=document.body.dataset.reader==='s3',bucket=gcs||s3;
+ const provider=gcs?'gcs':s3?'s3':'azure';
+ if((gcs?typeof gcsRequest:s3?typeof s3Request:typeof azureRequest)!=='function'){document.body.textContent='Reader unavailable. Reconnect and reload this page.';document.body.hidden=false;return}
  if(window.top!==window.self||window.opener||location.protocol!=='https:'||location.search||location.hash){
   document.body.textContent='Open the storage reader directly in its own HTTPS tab without URL parameters.';
   document.body.hidden=false;return
@@ -178,7 +178,7 @@ if(typeof document!=='undefined')(()=>{
   scope=null;el("send").hidden=true;
   clearTimeout(expiry);
   operation?.abort();operation=null;pending=null;listing=null;
-  for(const id of (s3?['sas']:['prefix','sas'])){el(id).value='';el(id).disabled=false}
+  for(const id of (bucket?['sas']:['prefix','sas'])){el(id).value='';el(id).disabled=false}
   el('review').hidden=false;
   for(const id of ['read','save','results'])el(id).hidden=true;
   el('results').replaceChildren();
@@ -189,11 +189,11 @@ if(typeof document!=='undefined')(()=>{
  window.addEventListener('pagehide',clear);
  el('cancel').onclick=()=>{clear();el('sas').focus()};
  el('review').onclick=()=>{
-  try{pending=s3?s3Request(el('sas').value):azureRequest(el('sas').value,el('prefix').value)}
-  catch{clear();status(s3?'Use an unexpired, regional ListObjectsV2 URL signed for up to one hour. Grouping and page tokens are not supported.':'Check the HTTPS container address, list-only permission, start time and expiry within 60 minutes. Account keys and broader access are refused.');el('sas').focus();return}
-  el('sas').value='';if(!s3)el('prefix').disabled=true;el('sas').disabled=true;
+  try{pending=gcs?gcsRequest(el('sas').value):s3?s3Request(el('sas').value):azureRequest(el('sas').value,el('prefix').value)}
+  catch{clear();status(gcs?'Use a Google V4 RSA signed bucket listing link valid now for up to one hour. Check the bucket root and prefix.':s3?'Use an unexpired, regional ListObjectsV2 URL signed for up to one hour. Grouping and page tokens are not supported.':'Check the HTTPS container address, list-only permission, start time and expiry within 60 minutes. Account keys and broader access are refused.');el('sas').focus();return}
+  el('sas').value='';if(!bucket)el('prefix').disabled=true;el('sas').disabled=true;
   el('review').hidden=true;el('read').hidden=false;
-  el('destination').textContent=s3?'AWS S3 · '+pending.bucket+' · '+pending.region+' · '+(pending.prefix?'Prefix '+JSON.stringify(pending.prefix):'Full bucket listing'):pending.endpoint+'/'+pending.container+' · '+(pending.prefix?'Prefix '+JSON.stringify(pending.prefix):'Full container listing');
+  el('destination').textContent=bucket?(gcs?'Google Cloud Storage · '+pending.bucket:'AWS S3 · '+pending.bucket+' · '+pending.region)+' · '+(pending.prefix?'Prefix '+JSON.stringify(pending.prefix):'Full bucket listing'):pending.endpoint+'/'+pending.container+' · '+(pending.prefix?'Prefix '+JSON.stringify(pending.prefix):'Full container listing');
   status('Only this storage endpoint will receive the request. Confirm the destination and prefix above.');
   expiry=setTimeout(()=>{clear();status('Review expired. Enter a new URL to continue.')},Math.min(120000,pending.expires-Date.now()));
   el('read').focus();
@@ -206,8 +206,8 @@ if(typeof document!=='undefined')(()=>{
   el('read').hidden=true;
   status('Reading object names and sizes…');
   try{
-   scope=s3?{bucket:pending.bucket,prefix:pending.prefix}:{account:new URL(pending.endpoint).hostname.split('.')[0],container:pending.container,prefix:pending.prefix};
-   const reading=s3?readS3(pending,task.signal):readAzure(pending,task.signal,count=>{
+   scope=bucket?{bucket:pending.bucket,prefix:pending.prefix}:{account:new URL(pending.endpoint).hostname.split('.')[0],container:pending.container,prefix:pending.prefix};
+   const reading=gcs?readGCS(pending,task.signal):s3?readS3(pending,task.signal):readAzure(pending,task.signal,count=>{
     if(operation===task)status('Read '+count+' names. Checking for more…');
    });
    pending=null;
@@ -217,7 +217,7 @@ if(typeof document!=='undefined')(()=>{
    if(!result.records.length){clear();status('No current objects returned. Check your prefix.');return}
    listing=result.json;
    const area=el('results');
-   area.hidden=false;area.replaceChildren(listingSummary(s3?result.records.map(r=>({name:r.Key,properties:{contentLength:r.Size}})):result.records,result.total,document));
+   area.hidden=false;area.replaceChildren(listingSummary(bucket?result.records.map(r=>({name:r.Key,properties:{contentLength:r.Size}})):result.records,result.total,document));
    status(channel?'Inspect the listing below. Choose Review in GENOME to send names, sizes and scope to your original tab without the access URL.':'Save this JSON and select it in the corresponding Connections guide.');
    el('send').hidden=!channel;el('save').hidden=false;el(channel?'send':'save').focus();
   }catch(error){
@@ -232,7 +232,7 @@ if(typeof document!=='undefined')(()=>{
  };
  el('save').onclick=()=>{
   if(!listing)return;
-  const data=s3?listing:JSON.stringify({genomeAzure:1,...scope,blobs:JSON.parse(listing)});
+  const data=bucket?listing:JSON.stringify({genomeAzure:1,...scope,blobs:JSON.parse(listing)});
   if(new TextEncoder().encode(data).length>131072){status('Including the source details exceeds 128 KiB. Review in GENOME or choose a narrower prefix.');return}
   const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
   link.href=url;link.download=provider+'-listing-'+Date.now()+'.json';link.click();
