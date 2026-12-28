@@ -9502,7 +9502,34 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 .rpBar,.rpPct{grid-column:1/-1}
 }
 
-#cxPage .rpDesk{min-width:0;width:100%;margin:auto;overflow-wrap:anywhere}#cxPage .rpLink{min-width:0}.gh-hist{--t:#0f5257;--t2:#e6f0f0;--m:#5b6b6d;background:#fff;color:#1c2526;font:13px/1.45 system-ui,-apple-system,sans-serif;padding:16px;border-radius:10px;box-shadow:0 1px 3px rgba(15,82,87,.08)}
+#cxPage .rpDesk{min-width:0;width:100%;margin:auto;overflow-wrap:anywhere}#cxPage .rpLink{min-width:0}
+[data-report-findings]{margin:1.4rem 0;min-width:0;border-block:1px solid #8998a855;padding-block:1rem}
+.rpf .rpf-title{font-size:1.25rem;margin:0}
+.rpf :is(.rpf-coverage,.rpf-count,.rpf-reason,.rpf-next){font-size:.93rem;margin:.35rem 0;color:inherit}
+.rpf .rpf-count{font-weight:600;font-variant-numeric:tabular-nums}
+.rpf-filters,.rpf-row-head,.rpf-hits,.rpf-pager:not([hidden]){display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.rpf-filters{align-items:end;margin-block:1rem}
+.rpf-field{display:grid;min-width:0;flex:1 1 12rem;font-size:.9rem;gap:.25rem}
+.rpf .rpf-select,.rpf button{font:inherit;min-width:0;max-width:100%;color:inherit;background:transparent;border:1px solid #8495a4;border-radius:6px;padding:.42rem .64rem;overflow-wrap:anywhere}
+.rpf select{width:100%}
+.rpf button:disabled{opacity:.6}
+.rpf .rpf-list{list-style:none;padding:0;margin:0}
+.rpf-row{padding:1rem 0;border-top:1px solid #8998a855}
+.rpf-row-head{justify-content:space-between}
+.rpf .rpf-row-title{font-size:1.05rem;line-height:1.4;margin:0;color:inherit}
+.rpf-metric{font-weight:650;font-variant-numeric:tabular-nums;color:#075f59}
+.rpf .rpf-hit{font-size:.9rem;text-decoration:underline;text-underline-offset:3px;color:#075f59;background:#f0f7f6;border:0;text-align:start}
+.rpf .rpf-hits{margin-top:.68rem}
+.rpf .rpf-more,.rpf-save{background:none;color:inherit;padding:.3rem 0;border:0}
+.rpf-more summary,.rpf-save summary{color:inherit;cursor:pointer;font-weight:600}
+.rpf-more .rpf-hit{margin:.25rem}
+.rpf-pager{justify-content:end}
+:root[data-theme=dark] #cxPage .rpDesk{background:#151e2a;color:#ebf1f7;border-color:#425061;color-scheme:dark}
+:root[data-theme=dark] #cxPage .rpDesk :is(.rpf-metric,.rpf-hit,.rpLink){color:#91e5d2}
+:root[data-theme=dark] #cxPage .rpDesk :is(.rpf-hit,.rpf-select,.rpGhost){background:#213249;color:#e3f1ff}
+:root[data-theme=dark] #cxPage .rpDesk :is(.rpSub,.rpStats dt,.rpNote,.rpPath,.rpEmpty){color:#c1cfde}
+:root[data-theme=dark] #cxPage .rpDesk :is(.rpStats dd,.rpName){color:#91e5d2}
+.gh-hist{--t:#0f5257;--t2:#e6f0f0;--m:#5b6b6d;background:#fff;color:#1c2526;font:13px/1.45 system-ui,-apple-system,sans-serif;padding:16px;border-radius:10px;box-shadow:0 1px 3px rgba(15,82,87,.08)}
 .gh-hist h2{margin:0 0 4px;font-size:16px;font-weight:600;color:var(--t)}
 .gh-hist .gh-note,.gh-hist .gh-more,.gh-hist .gh-empty{margin:0 0 12px;color:var(--m);font-size:12px}
 .gh-hist ul,.gh-hist ol{list-style:none;margin:0;padding:0}
@@ -52621,7 +52648,7 @@ function reportsHome(rows,available,h){rows=Array.isArray(rows)?rows:[];availabl
  const lim=c.partial+c.other;
  const li=top.map(r=>{const b=n(r.bytes),p=total?Math.round(b/total*1000)/10:0;return `<li class="rpTop"><button type="button" class="rpLink" data-own="rpFile:${s(r.id)}"><span class="rpName">${s(r.name)}</span><span class="rpPath">${s(r.path)}</span></button><span class="rpSize">${s(fmt(b))}</span><span class="rpBar" role="img" aria-label="${s(p+'% of selected logical size')}"><span style="width:${p}%"></span></span><span class="rpPct" aria-hidden="true">${s(p+'%')}</span></li>`}).join('');
  const btn=[];if(available.decision===true)btn.push('<button type="button" class="rpBtn" data-own="rpDecision">Review insights by role</button>');if(available.wave===true)btn.push('<button type="button" class="rpBtn" data-own="rpWave">Open migration wave report</button>');
- const body=rows.length?`<dl class="rpStats"><div><dt>Selected items</dt><dd>${s(rows.length)}</dd></div><div><dt>Logical size</dt><dd>${s(fmt(total))}</dd></div><div><dt>Full text</dt><dd>${s(c.full)}</dd></div><div><dt>Partial text</dt><dd>${s(c.partial)}</dd></div><div><dt>No text search</dt><dd>${s(c.other)}</dd></div></dl>${lim?`<p class="rpNote" role="note">${s(lim)} of ${s(rows.length)} files could not be searched in full. File sizes still count.</p>`:''}<p class="rpNote">File size totals do not measure physical space or savings.</p><h3 class="rpH3">Largest named files</h3>${li?`<ol class="rpList">${li}</ol>`:'<p class="rpEmpty">No named files in this selection.</p>'}`:'<p class="rpEmpty">No items selected. Choose files in Explorer to preview a report.</p>';return `<section class="rpDesk" aria-labelledby="rpTitle"><div class="rpHead"><h2 id="rpTitle">Reports</h2><p class="rpSub">Live preview of your current Explorer selection</p></div>${body}<div class="rpActions" aria-label="Report actions"><a class="rpBtn rpGhost" href="#mine-explore">Edit selection in Explorer</a><a class="rpBtn rpGhost" href="#download-reports">Desktop reports</a>${btn.join('')}</div></section>`}
+ const body=rows.length?`<dl class="rpStats"><div><dt>Selected items</dt><dd>${s(rows.length)}</dd></div><div><dt>Logical size</dt><dd>${s(fmt(total))}</dd></div><div><dt>Full text</dt><dd>${s(c.full)}</dd></div><div><dt>Partial text</dt><dd>${s(c.partial)}</dd></div><div><dt>No text search</dt><dd>${s(c.other)}</dd></div></dl>${lim?`<p class="rpNote" role="note">${s(lim)} of ${s(rows.length)} files could not be searched in full. File sizes still count.</p>`:''}<p class="rpNote">File size totals do not measure physical space or savings.</p><div data-report-findings></div><h3 class="rpH3">Largest named files</h3>${li?`<ol class="rpList">${li}</ol>`:'<p class="rpEmpty">No named files in this selection.</p>'}`:'<p class="rpEmpty">No items selected. Choose files in Explorer to preview a report.</p>';return `<section class="rpDesk" aria-labelledby="rpTitle"><div class="rpHead"><h2 id="rpTitle">Reports</h2><p class="rpSub">Live preview of your current Explorer selection</p></div>${body}<div class="rpActions" aria-label="Report actions"><a class="rpBtn rpGhost" href="#mine-explore">Edit selection in Explorer</a><a class="rpBtn rpGhost" href="#download-reports">Desktop reports</a>${btn.join('')}</div></section>`}
 function reportTargets(){
  const panel=one('preflightResult'),snap=panel?.snapshot;
  return {decision:!!decisionFiles(decisionSession),wave:!!(snap?.checkResult&&snap.plan&&waveCheckCurrent(panel,snap,snap.plan)&&one('waveCheckResults')?.querySelector('[data-own="waveCheckSave:summary"]'))};
@@ -52631,6 +52658,7 @@ function showSelectionReport(){
  if(session||!files.length||files.length!==studyIds.size)return journeyHint('reports');
  page.innerHTML=reportsHome(files.map(f=>({name:f.file.name,path:f.path,id:f.id,coverage:f.coverage,bytes:f.file.size})),reportTargets(),h);
  page.reportFiles=files.slice();
+ mountFindingReport(page.querySelector("[data-report-findings]"),files);
  one('cxHome').hidden=true;page.hidden=false;
  return revealPlace(page);
 }
@@ -52641,7 +52669,7 @@ function reportAction(action){
  if(files.length!==studyIds.size||page.reportFiles?.length!==files.length||!files.every((f,i)=>page.reportFiles[i]===f))return showSelectionReport();
  if(action.startsWith('rpFile:')){
   const file=files.find(f=>f.id===Number(action.split(':')[1]));
-  if(file&&items.includes(file))openFile(file,{pathOnly:true,start:-1,end:-1});
+  if(file&&items.includes(file))openFile(file,{pathOnly:true,start:-1,end:-1},undefined,new Set(studyIds));
   return;
  }
  const wave=action==='rpWave';
@@ -52688,6 +52716,294 @@ function comparisonDocument(report){
   headline:warnings?'Destination paths need review':allMatched?'Selected file contents match':'Review differences before copying',
   metrics:[['Source size',report.sourceLogicalBytes],['Matched',report.identicalSourceBytes],['New or changed',report.newOrChangedSourceBytes],['Unresolved',report.unresolvedSourceBytes]].map(([label,n])=>({label,value:bytes(n)})),checks,detailsHtml};
  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GENOME · Comparison report</title><style>'+comparisonBriefCss+'</style></head><body>'+comparisonBrief(model,escape)+'</body></html>';
+}
+
+function evidenceFacets(rows) {
+  if (!Array.isArray(rows)) return [];
+  const byId = new Map();
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index];
+    if (!row || typeof row !== 'object' || !Array.isArray(row.hits)) continue;
+    for (const hit of row.hits) {
+      if (!hit || typeof hit !== 'object') continue;
+      const { id, start, end } = hit;
+      if (!Number.isInteger(id)) continue;
+      if (typeof start !== 'number' || typeof end !== 'number') continue;
+      if (!Number.isFinite(start) || !Number.isFinite(end)) continue;
+      if (start < 0 || end <= start) continue;
+      let facet = byId.get(id);
+      if (!facet) {
+        facet = { id, indexSet: new Set(), keys: new Set(), passages: [] };
+        byId.set(id, facet);
+      }
+      const key = index + ':' + start + ':' + end;
+      if (facet.keys.has(key)) continue;
+      facet.keys.add(key);
+      facet.indexSet.add(index);
+      facet.passages.push({ index, start, end });
+    }
+  }
+  const out = [];
+  for (const facet of byId.values()) {
+    const indices = Array.from(facet.indexSet).sort((a, b) => a - b);
+    const passages = facet.passages.sort(
+      (a, b) => a.index - b.index || a.start - b.start || a.end - b.end
+    );
+    out.push({ id: facet.id, indices, passages });
+  }
+  out.sort(
+    (a, b) =>
+      b.indices.length - a.indices.length ||
+      b.passages.length - a.passages.length ||
+      a.id - b.id
+  );
+  return out;
+}
+
+
+function reportFindingsView(model, esc) {
+  var PAGE = 5, VISIBLE_HITS = 3;
+  var m = model && typeof model === 'object' ? model : {};
+  var e = function (v) { return esc(v == null ? '' : String(v)); };
+  var int = function (v) { var n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0; };
+  var arr = function (v) { return Array.isArray(v) ? v : []; };
+  var str = function (v) { return v == null ? '' : String(v); };
+
+  var total = int(m.total), matched = int(m.matched), offset = int(m.offset);
+  var source = str(m.source), kind = str(m.kind);
+  var rows = arr(m.rows).slice(0, PAGE);
+  var filtered = source !== '' || kind !== '';
+
+  function select(attr, label, allLabel, current, options) {
+    var opts = ['<option value=""' + (current === '' ? ' selected' : '') + '>' + e(allLabel) + '</option>'];
+    arr(options).forEach(function (o) {
+      if (!o || typeof o !== 'object') return;
+      var val = str(o.value);
+      if (val === '') return;
+      opts.push('<option value="' + e(val) + '"' + (val === current ? ' selected' : '') + '>' +
+        e(str(o.label) || val) + ' (' + e(int(o.count)) + ')</option>');
+    });
+    return '<label class="rpf-field"><span class="rpf-field-label">' + e(label) + '</span>' +
+      '<select class="rpf-select" ' + attr + '>' + opts.join('') + '</select></label>';
+  }
+
+  function hitButton(rowIndex, hit, j) {
+    var lbl = str(hit && hit.label) || 'Original ' + (j + 1);
+    return '<button type="button" class="rpf-hit" data-rpf-open="' + e(rowIndex + ':' + j) + '">' + e(lbl) + '</button>';
+  }
+
+  function row(r) {
+    if (!r || typeof r !== 'object') return '';
+    var idx = int(r.index), hits = arr(r.hits), title = str(r.title) || 'Untitled finding';
+    var first = hits.slice(0, VISIBLE_HITS).map(function (h, j) { return hitButton(idx, h, j); }).join('');
+    var rest = hits.slice(VISIBLE_HITS).map(function (h, j) { return hitButton(idx, h, j + VISIBLE_HITS); }).join('');
+    var more = rest ? '<details class="rpf-more"><summary class="rpf-more-summary">' +
+      e(hits.length - VISIBLE_HITS) + ' more</summary>' + rest + '</details>' : '';
+    var metric = str(r.metric), reason = str(r.reason), next = str(r.next);
+    return '<li class="rpf-row">' +
+      '<div class="rpf-row-head"><h3 class="rpf-row-title">' + e(title) + '</h3>' +
+      (metric ? '<span class="rpf-metric">' + e(metric) + '</span>' : '') + '</div>' +
+      (reason ? '<p class="rpf-reason"><span></span>' + e(reason) + '</p>' : '') +
+      (next ? '<p class="rpf-next"><span></span>' + e(next) + '</p>' : '') +
+      (hits.length ? '<div class="rpf-hits" role="group" aria-label="' + e('Originals for ' + title) + '">' + first + more + '</div>' : '') +
+      '</li>';
+  }
+
+  var from = matched && rows.length ? offset + 1 : 0;
+  var to = matched ? Math.min(offset + rows.length, matched) : 0;
+  var countText = filtered
+    ? 'Showing ' + from + '–' + to + ' of ' + matched + ' matching (' + total + ' total)'
+    : 'Showing ' + from + '–' + to + ' of ' + total;
+
+  var prevOff = Math.max(0, offset - PAGE), nextOff = offset + PAGE;
+  var hasPrev = offset > 0, hasNext = nextOff < matched;
+
+  var body = rows.length
+    ? '<ol class="rpf-list" start="' + e(offset + 1) + '">' + rows.map(row).join('') + '</ol>'
+    : '<p class="rpf-empty">' + e(filtered ? 'No findings match these filters.' : 'No findings yet.') + '</p>';
+
+  return '<section class="rpf" aria-label="Findings">' +
+    '<div class="rpf-head"><h2 class="rpf-title">Findings</h2>' +
+    (str(m.coverage) ? '<p class="rpf-coverage">' + e(m.coverage) + '</p>' : '') +
+    '<p class="rpf-count" role="status" aria-live="polite">' + e(countText) + '</p></div>' +
+    '<div class="rpf-filters" role="group" aria-label="Filter findings">' +
+    select('data-rpf-source', 'Source', 'All sources', source, m.sources) +
+    select('data-rpf-kind', 'Kind', 'All kinds', kind, m.kinds) +
+    '<button type="button" class="rpf-reset" data-rpf-reset' + (filtered ? '' : ' disabled') + '>Clear filters</button></div>' +
+    body +
+    '<nav class="rpf-pager" ' + (matched<=PAGE?'hidden':'') + ' aria-label="Findings pages">' +
+    '<button type="button" class="rpf-page rpf-page-prev" data-rpf-page="' + e(prevOff) + '"' + (hasPrev ? '' : ' disabled') + '>Previous</button>' +
+    '<button type="button" class="rpf-page rpf-page-next" data-rpf-page="' + e(nextOff) + '"' + (hasNext ? '' : ' disabled') + '>Next</button>' +
+    '</nav></section>';
+}
+
+
+function reportBriefText(model){
+ const REPORT_BRIEF_MAX = 250000;
+const FIELD_MAX = 4000;
+const EVIDENCE_MAX = 20000;
+
+
+  const m = model && typeof model === 'object' ? model : {};
+  const rows = Array.isArray(m.rows) ? m.rows : [];
+
+  function cap(s, max) {
+    if (s.length <= max) return s;
+    let cut = max;
+    const c = s.charCodeAt(cut - 1);
+    if (c >= 0xD800 && c <= 0xDBFF) cut -= 1;
+    return s.slice(0, cut) + ' [field truncated]';
+  }
+  function clean(v, max) {
+    if (typeof v !== 'string' && typeof v !== 'number') return '';
+    let s = String(v)
+      .replace(/[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+      .replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]+/g, ' ')
+      .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '$1\uFFFD')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return cap(s, max || FIELD_MAX);
+  }
+  function count(n) {
+    return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? String(Math.floor(n)) : 'unknown';
+  }
+  function orNA(s) { return s || 'Not provided'; }
+
+  const source = clean(m.sourceLabel);
+  const kind = clean(m.kindLabel);
+  const header = [
+    'GENOME report brief',
+    'Scope: ' + (source ? 'Source: ' + source : 'All selected sources'),
+    'Filter: ' + (kind ? 'Kind: ' + kind : 'All kinds'),
+    'Matched: ' + count(m.matched) + ' of ' + count(m.total) + ' findings',
+    'Matching findings before export limits: ' + rows.length,
+    'Coverage and limitations: ' + orNA(clean(m.coverage)),
+    '',
+    'Findings',
+    ''
+  ].join('\n') + '\n';
+
+  function evidence(hits) {
+    const list = Array.isArray(hits) ? hits : [];
+    const out = [];
+    let len = 0;
+    let i = 0;
+    for (; i < list.length; i++) {
+      const label = clean(list[i] && list[i].label, 500);
+      if (!label) continue;
+      if (len + label.length + 2 > EVIDENCE_MAX) break;
+      out.push(label);
+      len += label.length + 2;
+    }
+    let text = out.length ? out.join('; ') : 'None listed';
+    if (i < list.length) text += ' [' + (list.length - i) + ' more evidence labels omitted]';
+    return text;
+  }
+
+  let text = header;
+  let included = 0;
+  const reserve = 300;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] && typeof rows[i] === 'object' ? rows[i] : {};
+    const block = [
+      (i + 1) + '. ' + orNA(clean(r.title)),
+      '   Metric: ' + orNA(clean(r.metric)),
+      '   Reason: ' + orNA(clean(r.reason)),
+      '   Next step: ' + orNA(clean(r.next)),
+      '   Evidence: ' + evidence(r.hits),
+      ''
+    ].join('\n') + '\n';
+    if (text.length + block.length + reserve > REPORT_BRIEF_MAX) break;
+    text += block;
+    included++;
+  }
+  if (!rows.length) text += 'No findings match the current filters.\n';
+  if (included < rows.length) {
+    text += '[Output truncated at ' + REPORT_BRIEF_MAX + ' characters: ' + included + ' of ' +
+      rows.length + ' findings included; ' + (rows.length - included) + ' omitted.]\n';
+  }
+  return text.length > REPORT_BRIEF_MAX ? text.slice(0, REPORT_BRIEF_MAX) : text;
+}
+
+
+function mountFindingReport(panel,files){
+ if(inspector){panel.innerHTML='<p>Checking documents… Reopen Reports when the checks finish.</p>';return}
+ const binding=workspaceBinding(files),idx=dateIndex;
+ const byId=new Map(files.map(f=>[f.id,f])),names=new Map();
+ for(const f of files)names.set(f.file.name,1+(names.get(f.file.name)||0));
+ const label=f=>f.file.name+(names.get(f.file.name)>1?' · file '+f.id:'');
+ const rows=[],business=businessSignals(files);
+ let omitted=0;
+ function add(kind,title,metric,reason,next,hits){
+  if(!hits?.length||hits.some(hit=>!validMentionRange(byId.get(hit.id),hit))){omitted++;return}
+  rows.push({index:rows.length,kind,title,metric,reason,next,hits:hits.map(hit=>({...hit,label:label(byId.get(hit.id))+(hit.row?' · Row '+hit.row:'')}))});
+ }
+ for(const lead of business.items){
+  const kind=lead.kind==='process'?'Rework':lead.kind==='work'?'Assignments':'Financial review';
+  add(kind,lead.title,lead.metric,lead.why,lead.next,lead.records.map(r=>({id:r.fileId,row:r.row,start:r.start,end:r.end,raw:r.raw})));
+ }
+ let limited=false;
+ if(idx&&!inspector){
+  const due=datesInFiles(idx,byId.keys(),'deadlines',101,null,files.length);
+  limited=due.length>100;
+  for(const row of due.slice(0,100))add('Deadlines','Possible deadline',row.date,row.reason,'Verify the date and current commitment in the original.',row.hits);
+  for(const row of sensitivityAnswer(idx,files).rows)add('Sharing review',row.title,'Possible match',row.reason,'Check whether this content can be shared.',row.hits);
+ }
+ const coverage=[files.length+' selected · '+files.filter(f=>f.coverage==='full').length+' with full text.',
+  business.total?business.checked+' of '+business.total+' tables checked for business signals · '+business.skipped+' rows excluded. Up to 20 rework groups.':'',
+  idx&&!inspector?'Date and privacy checks use available text only.':'Date and privacy checks unavailable. Reopen Reports after scanning.',
+  limited?'Only the first 100 possible deadline dates are shown.':'',
+  omitted?omitted+' findings withheld because a citation could not be confirmed.':''].filter(Boolean).join(' ');
+ if(!rows.length){
+  panel.innerHTML='<h3>No supported findings to show</h3><p>'+h(coverage)+'</p><a href="#mine-investigations">Explore other checks</a>';
+  return;
+ }
+ const sources=evidenceFacets(rows).map(x=>({value:String(x.id),label:label(byId.get(x.id)),count:x.indices.length}));
+ const kinds=Array.from(new Set(rows.map(r=>r.kind)),value=>({value,label:value,count:rows.filter(r=>r.kind===value).length}));
+ let source='',kind='',offset=0,matched=[],visible=[];
+ function render(){
+  matched=rows.filter(r=>(!source||r.hits.some(hit=>String(hit.id)===source))&&(!kind||r.kind===kind));
+  visible=matched.slice(offset,offset+5);
+  panel.innerHTML=reportFindingsView({total:rows.length,matched:matched.length,offset,source,kind,sources,kinds,coverage,rows:visible},h)+
+   (matched.length?'<details class="rpf-save"><summary>Save filtered findings</summary><p>The text file includes all matching findings and supporting filenames, including related sources. Check for sensitive details before sharing.</p><button class="rpBtn" type="button" data-rpf-save>Download text report</button><p role="status"></p></details>':'');
+ }
+ function act(e){
+  const el=e.target.closest('select,button');
+  if(!el||!panel.contains(el)||e.type!==(el.tagName==='SELECT'?'change':'click'))return;
+  if(!active()||session||location.hash!=='#mine-reports'||one('cxPage').hidden)return;
+  const current=studyFiles();
+  if(inspector||idx!==dateIndex||current.length!==studyIds.size||!sameWorkspaceFiles(binding,current)||current.some(f=>!items.includes(f)))return showSelectionReport();
+  const d=el.dataset;
+  if(d.rpfOpen!=null){
+   const [i,j]=d.rpfOpen.split(':').map(Number);
+   const hit=visible.find(r=>r.index===i)?.hits[j],file=byId.get(hit?.id);
+   if(!file||!validMentionRange(file,hit))return showSelectionReport();
+   return openFile(file,hit,undefined,new Set(byId.keys()));
+  }
+  if(d.rpfSave!=null){
+   if(!matched.length||matched.some(r=>r.hits.some(hit=>!validMentionRange(byId.get(hit.id),hit))))return showSelectionReport();
+   const status=el.parentNode.querySelector('[role=status]');
+   try{
+    const body=reportBriefText({sourceLabel:sources.find(x=>x.value===source)?.label,kindLabel:kind,coverage,total:rows.length,matched:matched.length,rows:matched});
+    const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
+    try{const a=document.createElement('a');a.href=url;a.download='GENOME-findings.txt';a.click();status.textContent='Download requested.'}
+    finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
+   }catch{status.textContent='Download unavailable. Check browser permissions and try again.'}
+   return;
+  }
+  let focus='.rpf-title';
+  if(d.rpfSource!=null){source=el.value;offset=0;focus='[data-rpf-source]'}
+  else if(d.rpfKind!=null){kind=el.value;offset=0;focus='[data-rpf-kind]'}
+  else if(d.rpfReset!=null){source=kind='';offset=0}
+  else if(d.rpfPage!=null)offset=Number(d.rpfPage);
+  else return;
+  render();
+  const target=panel.querySelector(focus);
+  if(focus==='.rpf-title')target.tabIndex=-1;
+  target.focus();
+ }
+ panel.addEventListener('change',act);panel.addEventListener('click',act);
+ render();
 }
 
 function historyViewPersonal(rows,h,sel,pageIndex=0){sel=sel==null?'all':String(sel);if(!/^(\d{6}|unknown|all)$/.test(sel))sel='all';
@@ -57381,7 +57697,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'assessment-breakdown-300';
+  const expectedRelease = 'report-findings-304';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {

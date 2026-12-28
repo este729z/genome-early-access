@@ -25,44 +25,47 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=c70e248-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='6c279101ab35db040397f868333d293680fb4c22'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            assert.ok(found);
-
-            const files=[['west.txt','west'],['old.txt',''],['east.csv','City,Count\\nEast,3']];
-            await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:'text/plain',buffer:Buffer.from(t)})));
-            await p.waitForTimeout(1200);await p.evaluate(()=>location.hash='mine-assessments');await snap();
-            const pivot=p.locator('[data-breakdown]');
-            console.log((await p.innerText('main')).slice(0,1100),errors);
-            await pivot.locator('[data-facet-metric=count]').click();
-            await pivot.locator('[data-facet-open]').filter({hasText:'.txt'}).click();
-            assert.equal(await p.locator('[data-own^="batchFile:"]').count(),2);
-            await pivot.locator('[data-facet-open]').filter({hasText:'Empty'}).click();
-            assert.equal(await p.locator('[data-own^="batchFile:"]').count(),1);
-            assert.match(await p.innerText('[data-own^="batchFile:"]'),/old.txt/);
-            await p.setViewportSize({width:390,height:844});await p.evaluate(()=>document.documentElement.dataset.theme='dark');await snap();
-            assert.ok(await pivot.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await pivot.locator('[data-facet-remove=size]').click();
-            assert.equal(await p.locator('[data-own^="batchFile:"]').count(),2);
-            await p.click('[data-own=batchSize]');await snap();
-            console.log('answer',await p.innerText('#localAnswer'),errors);
-            assert.match(await p.innerText('#localAnswer'),/west.txt/);
-            assert.doesNotMatch(await p.innerText('#localAnswer'),/east.csv/);
-            await p.setViewportSize({width:1440,height:940});
-            for(const page of ['reports','investigations','history','assessments']){
-              await p.evaluate(s=>location.hash='mine-'+s,page);await snap();
-              const use=p.locator('[data-own^="useWorkspace:"]:visible');if(await use.count())await use.first().click();
-              await snap();console.log('DEEP',page,(await p.innerText('main')).replace(/\s+/g,' ').slice(0,610))
+            
+            
+            
+            
+            await p.goto(base+'#mine');
+            const header="Event ID,Process,Step,Minutes,Outcome\n";
+            const files=[['shift-a.csv',header+'A1,Returns,Check <x>,10,Rework\nA2,Intake,Scan,5,Rework\nA3,Intake,Scan,11,Rework'],['shift-b.csv',header+'B1,Returns,Check <x>,20,Rework\nB2,Dispatch,Send,3,Complete'],['notice.txt','Please submit the lease review by 2027-03-15.']];
+            await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:name.endsWith('csv')?'text/csv':'text/plain',buffer:Buffer.from(t)})));
+            await p.waitForTimeout(1500);await p.evaluate(()=>location.hash='mine-reports');await snap();
+            const use=p.locator('[data-own="useWorkspace:reports"]:visible');if(await use.count())await use.click();
+            await snap();console.log((await p.innerText('main')).slice(0,1900),errors);
+            const report=p.locator('.rpf');
+            assert.match(await report.innerText(),/30 min of rework/);
+            assert.match(await report.innerText(),/16 min of rework/);
+            assert.equal(await report.locator('x').count(),0);
+            await p.selectOption('[data-rpf-kind]','Rework');
+            const opts=await p.locator('[data-rpf-source] option').allTextContents();
+            await p.selectOption('[data-rpf-source]',{label:opts.find(t=>t.includes('shift-b.csv'))});
+            assert.equal(await p.locator('.rpf-row').count(),1);
+            for(const [file,id] of [['shift-a.csv','A1'],['shift-b.csv','B1']]){
+             await report.locator('[data-rpf-open]').filter({hasText:file}).click();
+             const quote=await p.locator('dialog[open] mark').first().innerText();
+             assert.equal(quote,files.find(f=>f[0]===file)[1].split('\n')[1]);await p.keyboard.press('Escape');
             }
-            const settings=p.locator('[data-nav=settings]:visible');if(await settings.count()){await settings.first().click();console.log('SETTINGS',await p.innerText('#gnSettings'))}
+            await p.click('.rpf-save summary');
+            const [download]=await Promise.all([p.waitForEvent('download'),p.click('[data-rpf-save]')]);
+            const txt=await (await import('node:fs/promises')).readFile(await download.path(),'utf8');
+            console.log(txt.slice(0,800));
+            for(const part of ['shift-a.csv','shift-b.csv','30 min of rework'])assert.ok(txt.includes(part));
+            assert.doesNotMatch(txt,/16 min of rework|A1,Returns|B1,Returns/);
+            await p.setViewportSize({width:390,height:844});await p.evaluate(()=>document.documentElement.dataset.theme='dark');
+            await p.click('[data-rpf-reset]');await snap();
+            assert.ok(await report.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
