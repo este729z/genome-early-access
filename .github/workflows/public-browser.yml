@@ -25,30 +25,28 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=0da2248-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='dd867d0fd2ced83e34bc08eeaa5db267b672a2c7'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
-            await p.setInputFiles('#choose',['old.csv','after.csv'].map((name,i)=>({name,mimeType:'text/csv',buffer:Buffer.from('Path,Bytes\nSales/red.txt,'+(i?41:7)+'\nSales/RED.txt,15\nSales/blue.txt,13\nSales/blue.txt,17')})));
-            await p.waitForTimeout(1400);await p.evaluate(()=>location.hash='mine-compare');await snap();
-            await p.locator('[data-pair-action="listedCompare:0"]').click();await snap();
-            console.log((await p.innerText('.gpair-result')).slice(0,310),errors);
-            assert.match(await p.innerText('.gpair-result'),/review excluded or repeated/);await p.locator('[data-own^="listedSource:0"]').first().click();await snap();
-            const risk=p.locator('dialog[open] .rr-pattern');console.log((await risk.innerText()).slice(0,370),errors);
-            await risk.locator('summary').last().click();await risk.locator('[data-own="inventoryRow:2"]').click();await snap();
-            assert.match(await p.innerText('#listingSource'),/Sales\/RED.txt/);
-            await risk.locator('summary').first().click();await risk.locator('[data-own="inventoryRow:4"]').click();await snap();
-            assert.match(await p.innerText('#listingSource'),/17/);
-            console.log('CHARTFRAME '+(await risk.screenshot({type:'jpeg',quality:50})).toString('base64'));
+            assert.ok(found);
+
+
+            await p.evaluate(()=>location.hash='connections');await snap();
+            await p.locator('input[name=cxNeed][value=unsure]').check();
+            const panel=p.locator('#cxPathPicker');
+            assert.equal(await panel.locator('.cxpath-provider').count(),20);
+            await panel.locator('[data-cx=task][value=sizes]').check();
+            await panel.locator('input[type=search]').fill('Azure');
+            await panel.locator('.cxpath-provider').first().press('Enter');await snap();
+            await panel.getByRole('button',{name:/View listing setup/}).click();await snap();
+            assert.ok(await p.isVisible('[data-own="cxAzure"]'));
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
