@@ -21479,6 +21479,28 @@ function decisionPrefix(raw) {
 
 return decisionPrefix;
 })();
+
+function decisionLogLine(core) {
+  let s = String(core).trim()
+    .replace(/^(?:[-*•+]\s+|\(?\d+[.)]\s+)/, '') // bullet or "1." / "1)" / "(1)"
+    .replace(/\.\s*$/, '');
+  let status;
+
+  if (/\s*\(revised\)\s*$/i.test(s)) {
+    s = s.replace(/\s*\(revised\)\s*$/i, '').replace(/\.\s*$/, '');
+    status = 'correction';
+  }
+
+  // A log timestamp dates the record. Only use an explicit event date for elapsed time.
+  const log=/^(\d{4}-\d\d-\d\d|\d{1,2}[/.]\d{1,2}[/.]\d{2,4})\s*\|\s*(.+)$/.exec(s);
+  if(log)s=log[2];
+  const numeric=/\s+on\s+(?:\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}|\d{4}[/\.]\d{1,2}[/\.]\d{1,2})$/i;
+  if(numeric.test(s)){
+    s=s.replace(numeric,'');
+    status=status||'unclear';
+  }
+  return {core:s,status,logged:!!log};
+}
 function contextualDecision(core,matchSubject){
  const marker=decisionPrefix(core);
  let body=marker?.core||core;
@@ -21504,6 +21526,8 @@ function decisionInterval(history,actions){
   const qualified=history.filter(e=>e.qualifiedVerb===action);
   if(qualified.some(e=>e.status==='withdrawn'))return {reason:'A withdrawal affects this action. Check which decision still applies before calculating elapsed time.'};
   if(qualified.some(e=>e.status==='correction'))return {reason:'A correction affects this action. Compare the original and revised accounts before using either date.'};
+  if(qualified.some(e=>e.status==='unclear'))return {reason:'A numeric date has an unclear format. Check the original record and confirm the date using a month name or YYYY-MM-DD.'};
+  if(qualified.some(e=>e.status==='logged'))return {reason:'A log date may differ from the event date. Check the dated record before calculating elapsed time.'};
   if(qualified.some(e=>e.negated&&(!e.day||matches.some(m=>m.day===e.day))))
    return {reason:'A passage disputes this action. Review the original wording before using these dates.'};
   if(qualified.length&&!matches.length)return {reason:'A denial or uncertain statement cannot establish a date for this action.'};
@@ -21616,7 +21640,7 @@ function scanDecisionStatements(query,files,stats){
   const text=f.text,search=f.searchText??text;
   if(search.length!==text.length){limited=true;continue}
   const n=budgets[fileIndex];
-  if(n<text.length||f.coverage!=='full')limited=true;
+  if(n<text.length||f.coverage!=='full'||f.cut||search!==text)limited=true;
   const spans=f.spans?.length?f.spans:[{start:0,end:text.length}];
   let prev=0;
   if(spans.some(s=>!s||s.start<prev||(prev=s.end)>text.length)){limited=true;continue}
@@ -21634,12 +21658,14 @@ function scanDecisionStatements(query,files,stats){
      const start=offset+sentence.index+sentence[0].indexOf(raw),end=start+raw.length;
      if(end===n&&n<text.length&&n<span.end||search.slice(start,end)!==raw)continue;
      let core=raw.replace(/\.$/,'').replace(/\s+/g,' '),day=null;
-     const context=ongoing?{core}:contextualDecision(core,x=>clean(x).replace(/^the /,'')===subject);
+     const log=ongoing?{core}:decisionLogLine(core);
+     const context=ongoing?log:contextualDecision(log.core,x=>clean(x).replace(/^the /,'')===subject);
      const stamped=statementStamp(context.core);
      if(!stamped)continue;
      ({core,day}=stamped);
      let polarity=!ongoing&&/\b(?:did|does|do|never|not|has|have|had|may|might|could|reportedly|allegedly|apparently|possibly|probably|likely|tentatively|conditionally|provisionally|supposedly|unconfirmed)\b|n[’']t\b/iu.test(core)?decisionPolarity(core):null;
-     const status=context.status;
+     const qualifier=log.status||(log.logged&&!day?'logged':null);
+     const status=context.status==='withdrawn'||context.status==='correction'?context.status:qualifier||context.status;
      if(status&&status!=='reported'){
       polarity={core:polarity?.core||core,negated:polarity?.negated||false,hedge:polarity?.hedge||status};
      }
@@ -21655,7 +21681,7 @@ function scanDecisionStatements(query,files,stats){
      if(polarity){
       entry.qualifiedVerb=eventVerb;entry.negated=polarity.negated;entry.hedge=polarity.hedge;
       entry.status=status;
-      entry.verb=(status==='withdrawn'?'Withdrawn · ':status==='correction'?'Correction · ':polarity.hedge?'Uncertain · ':'')+(polarity.negated?'Denied · ':'')+eventVerb;
+      entry.verb=(status==='withdrawn'?'Withdrawn · ':status==='correction'?'Correction · ':status==='logged'?'Log entry · ':status==='unclear'?'Date unclear · ':polarity.hedge?'Uncertain · ':'')+(polarity.negated?'Denied · ':'')+eventVerb;
      }
      const record={entry,row:{title:file,reason:raw,hits:[{id:f.id,start,end,raw}]},order:count++};
      const fact=JSON.stringify([entry.verb,clean(actor||''),day,status,entry.hedge]);
@@ -21693,9 +21719,9 @@ function scanDecisionStatements(query,files,stats){
   history.sort((a,b)=>a.day===b.day?a.index-b.index:!a.day?1:!b.day?-1:a.day<b.day?-1:1);
   if(query.interval){
    const interval=decisionInterval(history,query.actions);
-   const blocked=interval.reason;
+   const blocked=interval.reason||(limited?'Some material could not be checked for conflicting dates. Select complete, shorter records or add readable text before calculating the interval.':null);
    return {title:query.subject+' · '+(blocked?'Dates need review':'Time between reported dates'),
-    next:(blocked||'Calendar days between the dates in these passages. This does not measure working time.')+(limited?' Only part of the selection was checked.':''),
+    next:(blocked||'Calendar days between the dates in these passages. This does not measure working time.')+(limited&&interval.reason?' Only part of the selection was checked.':''),
     rows,statements:{context:query,history,interval:blocked?null:interval}};
   }
   const missing=query.actions?.filter(action=>!history.some(e=>e.verb===action))||[];
@@ -55027,7 +55053,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'decision-diversity-256';
+  const expectedRelease = 'decision-coverage-258';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
