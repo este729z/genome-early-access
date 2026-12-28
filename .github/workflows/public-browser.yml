@@ -18,19 +18,40 @@ jobs:
           repo='este729z/genome-early-access'
           releases=json.load(req.urlopen('https://api.github.com/repos/'+repo+'/releases?per_page=25',timeout=20))
           assets=[(r['tag_name'],a) for r in releases for a in r['assets'] if a['name'].endswith(('.bin','.deb','.dmg','.exe'))]
+          import zipfile, tempfile, collections
+          def get(a,start,end):
+           u=a['browser_download_url']
+           assert u.startswith('https://github.com/'+repo+'/releases/download/')
+           with req.urlopen(req.Request(u,headers={'Range':f'bytes={start}-{end}'}),timeout=40) as r:
+            assert r.status==206 or start==0
+            data=r.read(end-start+1)
+            assert len(data)==end-start+1
+            return data
           def probe(pair):
            tag,a=pair
            try:
-            url=a['browser_download_url']
-            assert url.startswith('https://github.com/'+repo+'/releases/download/')
-            with req.urlopen(req.Request(url,headers={'Range':'bytes=0-131071'}),timeout=25) as f:b=f.read(131072)
-            fmt=subprocess.check_output(['file','-b','-'],input=b).decode().split(',')[0][:42]
-            if b.startswith(b'\x1f\x8b'):b=zlib.decompressobj(31).decompress(b,1048576)
-            if b.startswith(b'\xfd7zXZ'):b=lzma.LZMADecompressor(memlimit=160000000).decompress(b,max_length=1048576)
-            if b.startswith(b'\x28\xb5\x2f\xfd'):b=subprocess.run(['zstd','-dc'],input=b,capture_output=True).stdout[:1048576]
-            kind=subprocess.check_output(['file','-b','-'],input=b).decode().split(',')[0][:42]
-            labels=[x for x in ('blobs/sha256','manifest.json','layer.tar','squashfs','rootfs','genome-backend','genome-frontend','genome-local-ai','QFI') if x.encode() in b]
-            print('INFO',tag[13:],a['name'][:15],a['size'],fmt,kind,labels)
-           except Exception as e:print('unavailable',type(e).__name__)
-          with concurrent.futures.ThreadPoolExecutor(4) as pool:list(pool.map(probe,assets))
+            n=a['size']
+            if a['name'].endswith('.bin'):
+             if n>=1073741824:return
+             parts=[v for t,v in assets if t==tag and v['name'].endswith('.bin')]
+             data=get(a,n-2097152,n-1)
+             with tempfile.TemporaryFile() as f:
+              f.seek((len(parts)-1)*1073741824+n-len(data));f.write(data);f.flush()
+              with zipfile.ZipFile(f) as z:
+               counts=collections.Counter(os.path.splitext(i.filename)[1].lower() for i in z.infolist())
+               summary=[(re.sub('[^A-Za-z0-9._-]','_',os.path.basename(i.filename))[:48],i.header_offset,i.compress_size,i.file_size) for i in z.infolist() if i.file_size>16000000]
+               return [tag,len(z.infolist()),{e:counts[e] for e in ['.py','.pyc','.map','.ts','.tsx','.ps1','.sh','.js']},summary[:12]]
+            data=get(a,0,n-1)
+            digest=hashlib.sha256(data).hexdigest()
+            assert 'sha256:'+digest==a['digest']
+            strings=data+data.decode('utf-16-le','ignore').encode()
+            refs=list(dict.fromkeys(re.findall(rb'sha256-([0-9a-f]{64})\.bin',strings)))
+            with tempfile.NamedTemporaryFile(suffix=os.path.splitext(a['name'])[1]) as tmp:
+             tmp.write(data);tmp.flush()
+             listing=subprocess.run(['7z','l','-slt',tmp.name],capture_output=True,timeout=15)
+             return [tag,'installer',n,listing.returncode,[x[:8].decode() for x in refs],len(re.findall(rb'(?im)^Path = .+\.(py|ts|tsx|map|cs|swift)$',listing.stdout))]
+           except Exception as e:return [tag,type(e).__name__]
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:
+           for entry in pool.map(probe,assets):
+            if entry:print('RESULT',json.dumps(entry))
           PY
