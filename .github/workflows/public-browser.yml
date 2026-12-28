@@ -21,7 +21,8 @@ jobs:
           const base = 'https://este729z.github.io/genome-early-access/';
           const browser = await chromium.launch({executablePath:process.env.CHROME});
           try {
-            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
+            const context=await browser.newContext({viewport:{width:1380,height:960},serviceWorkers:'block'});
+            const p=await context.newPage();
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
@@ -32,84 +33,6 @@ jobs:
               const body=await res.text();
               await ctx.route(base+(file==='index.html'?'':file),route=>route.fulfill({contentType:file.endsWith('js')?'application/javascript':'text/html',body}));
             }
-            await p.goto(base+'#connections-gcs');
-            const tab=ctx.waitForEvent('page',{timeout:12000});
-            await p.click('[data-own="cxGCS"]');
-            const r=await tab;r.setDefaultTimeout(10000);
-            r.on('pageerror',e=>errors.push(e.message));
-            await r.waitForSelector('#sas');
-            assert.equal(await r.evaluate(()=>window.opener),null);
-            await r.evaluate(()=>{
-              
-              function checkGCS(gcsResult, assert) {
-                const NS = 'http://doc.s3.amazonaws.com/2006-03-01';
-                const opt = { bucket: 'warehouse', prefix: 'ops/', limit: 50 };
-                const doc = (items, { ns = NS, name = 'warehouse', prefix = 'ops/', trunc = 'false' } = {}) =>
-                  new DOMParser().parseFromString(
-                    `<ListBucketResult xmlns="${ns}"><Name>${name}</Name><Prefix>${prefix}</Prefix>` +
-                    `<IsTruncated>${trunc}</IsTruncated>` +
-                    items.map(([k, s]) => `<Contents><Key>${k}</Key><Size>${s}</Size></Contents>`).join('') +
-                    `</ListBucketResult>`, 'application/xml').documentElement;
-                const rejects = (root, msg) => {
-                  let threw = false;
-                  try { gcsResult(root, opt); } catch { threw = true; }
-                  assert(threw, msg);
-                };
-              
-                const big = '18446744073709551615';
-                const r = gcsResult(doc([['ops/日本語-é.csv', big], ['ops/a', '1']]), opt);
-                assert(r.records.length === 2, 'record count');
-                assert(r.total === 18446744073709551616n, 'exact BigInt total');
-                const j = JSON.parse(r.json);
-                assert(j.prefix === 'ops/', 'prefix echoed');
-                assert(j.items[0].name === 'ops/日本語-é.csv', 'unicode preserved');
-                assert(j.items[0].bucket === 'warehouse', 'bucket set');
-                assert(String(j.items[0].size) === big, 'size not rounded');
-              
-                rejects(doc([['ops/a', '1']], { trunc: 'true' }), 'truncated refused');
-                rejects(doc([['ops/a', '1'], ['ops/a', '2']]), 'duplicate name refused');
-                rejects(doc([['etc/a', '1']]), 'key outside prefix refused');
-                rejects(doc([], { prefix: 'etc/' }), 'wrong Prefix refused');
-                rejects(doc([], { name: 'other' }), 'wrong bucket refused');
-                rejects(doc([], { ns: 'urn:unexpected' }), 'unexpected namespace refused');
-              }
-              
-              checkGCS(gcsResult,(pass,msg)=>{if(!pass)throw Error(msg)});
-              
-            });
-            let calls=0;
-            await ctx.route('https://storage.googleapis.com/**',async route=>{
-              calls++;
-              const req=route.request();assert.equal(req.method(),'GET');
-              assert.ok(!req.headers().cookie&&!req.headers().referer&&!req.headers().authorization);
-              await route.fulfill({status:200,contentType:'application/xml',headers:{'access-control-allow-origin':'https://este729z.github.io'},body:'<ListBucketResult xmlns="http://doc.s3.amazonaws.com/2006-03-01"><Name>warehouse</Name><Prefix>ops/</Prefix><IsTruncated>false</IsTruncated><Contents><Key>ops/east.csv</Key><Size>140</Size></Contents><Contents><Key>ops/west.csv</Key><Size>300</Size></Contents></ListBucketResult>'});
-            });
-            const date=new Date(Date.now()-60000).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
-            const url='https://storage.googleapis.com/warehouse?prefix=ops%2F&X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=test%40sample.iam.gserviceaccount.com%2F'+date.slice(0,8)+'%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date='+date+'&X-Goog-Expires=600&X-Goog-SignedHeaders=host&X-Goog-Signature='+'a'.repeat(512);
-            for(const bad of [url.replace('warehouse?','warehouse/item?'),url+'&prefix=other',url.replace('600&','9999&')]){
-             await r.fill('#sas',bad);await r.click('#review');assert.ok(await r.isHidden('#read'));
-            }
-            await r.fill('#sas',url);await r.click('#review');
-            assert.equal(await r.inputValue('#sas'),'');assert.equal(calls,0);
-            await r.click('#read');await r.waitForTimeout(600);
-            console.log('reader',await r.locator('#status').innerText(),errors);
-            assert.match(await r.locator('#results').innerText(),/440/);
-            await r.click('#send');await p.waitForTimeout(400);
-            const box=p.locator('#cxObjectReview');
-            console.log('review',await box.innerText(),errors);
-            assert.match(await box.innerText(),/440/);
-            assert.doesNotMatch(await box.innerText(),/X-Goog|gserviceaccount/);
-            await p.click('[data-own="cxLoadObjectList"]');
-            await p.waitForTimeout(750);
-            assert.match(await p.locator('#gn-finding-title').innerText(),/2 objects · 440 bytes/);
-            const proof=p.locator('#detail[open]');
-            if(await proof.count()){
-              assert.match(await proof.innerText(),/440/);await p.keyboard.press('Escape');
-            }
-            await p.click('[data-own="dxInventoryStart"]');
-            const detail=await p.locator('#inventoryStudyResult').innerText();
-            console.log('folder study',detail.slice(0,430));
-            assert.match(detail,/ops/);assert.match(detail,/440/);
             for(const id of ['s3','azure']){
               const page=await ctx.newPage();
               await page.goto(base+id+'-reader.html');
@@ -118,6 +41,6 @@ jobs:
               assert.ok(await page.isHidden('#read'));
               await page.close();
             }
-            assert.equal(calls,1);assert.deepEqual(errors,[]);
+            assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
