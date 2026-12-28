@@ -15507,7 +15507,7 @@ function objectChangeBrief(d,h){
   return `<section class="ocb ocb-bad" role="alert" aria-labelledby="ocb-h${I}"><h3 id="ocb-h${I}">Change summary unavailable</h3><p class="ocb-m">The comparison ${F} → ${T} has missing or non-whole values. No totals are shown. Check the original files.</p></section>`;
  const M=[d.larger,d.smaller,d.onlyA,d.onlyB,A(d.matched),A(d.net)].reduce((x,y)=>y>x?y:x,0n),
   S=v=>(v>0n?'+':v<0n?'−':'')+h(A(v).toLocaleString('en-US'))+' B',
-  W=v=>M?Number(A(v)*1000n/M)/10:0,
+  W=v=>M?Number(A(v)*5000n/M)/100:0,
   bar=v=>`<span class="ocb-t" aria-hidden="true"><span class="ocb-b ${v<0n?'ocb-n':'ocb-p'}" style="width:${W(v)}%"></span></span>`,
   row=(g,l,v,c)=>{const on=v!==0n||c>0,n=c!=null?P(c,'path'):'';return `<li><button type="button" class="ocb-r" data-own="cxObjectPaths:${I}.${g}"${on?'':' disabled'} aria-label="${l}: ${S(v)}${n?', '+n:''}. Open contributing paths"><span class="ocb-l">${l}${n?` <small>${n}</small>`:''}</span>${bar(v)}<span class="ocb-v">${S(v)}</span></button></li>`},
   tot=(l,v)=>`<div class="ocb-s"><span class="ocb-l">${l}</span>${bar(v)}<span class="ocb-v">${S(v)}</span></div>`,

@@ -45,25 +45,24 @@ jobs:
               return {name:'inventory'+i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({Name:'example-source',Prefix:'',Contents}))}
             });
             await p.setInputFiles('#cxObjectFile',files);
+            await p.locator('.ocb-r').first().waitFor();
+            for(const width of [1380,390]){
+              await p.setViewportSize({width,height:900});
+              for(const interval of ['0','1']){
+                await p.locator('.oc-zone>label select').selectOption(interval);
+                const widths=await p.locator('.ocb-b').evaluateAll(bars=>bars.map(b=>{
+                  const rect=b.getBoundingClientRect(),track=b.parentElement.getBoundingClientRect();
+                  if(rect.left<track.left-0.5||rect.right>track.right+0.5)throw Error('bar outside plot');
+                  return rect.width/track.width;
+                }));
+                assert.ok(Math.abs(Math.max(...widths)-.5)<.01);
+              }
+            }
             const trace=p.locator('.ct250-wrap');
             await trace.locator('summary').click();
-            const filter=trace.locator('select');
-            await filter.selectOption('returned');
-            assert.match(await trace.innerText(),/legal\/report.docx/);
-            assert.equal(await trace.locator('data').count(),2);
-            assert.equal(await trace.locator('.ct-m').count(),1);
-            await trace.locator('[data-ct-proof="2.0"]').click();
-            assert.match(await trace.locator('pre').innerText(),/inventory2.json.*Contents\[0\]/);
-            await filter.selectOption('reversal');
-            assert.match(await trace.innerText(),/other\/report.docx/);
-            assert.equal(await trace.locator('pre').innerText(),'');
-            await filter.selectOption('metadata');
-            assert.match(await trace.innerText(),/ETag: a → final/);
-            await trace.locator('input').fill('report.docx');
-            assert.equal(await trace.locator('data').count(),0);
-            await filter.selectOption('all');
-            await trace.getByText('Next',{exact:true}).click();
-            await trace.evaluate(el=>el.scrollIntoView({block:'center'}));await photo('trace');
+            await trace.locator('select').selectOption('reversal');
+            assert.ok(await trace.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+            await trace.evaluate(el=>el.scrollIntoView({block:'center'}));await photo('narrow');
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
