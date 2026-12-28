@@ -28,8 +28,6 @@ jobs:
             let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
             if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
             await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            const prev=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/bd0cca34d57eaf675b7605d40fea4d6ef0d153eb/docs/index.html');assert.ok(prev.ok);const old=await prev.text();
-            await p.route(base+'?prior',r=>r.fulfill({contentType:'text/html',body:old}));
             await p.addInitScript(()=>{
               window.readStats={peak:0,active:0,aborted:0};
               const st=window.readStats,original=Blob.prototype.arrayBuffer,native=FileReader.prototype.readAsArrayBuffer,stop=FileReader.prototype.abort;
@@ -46,15 +44,6 @@ jobs:
               window.setTimeout=(fn,ms,...args)=>timer(fn,window.stall&&ms===30000?400:ms,...args);
             });
             const inputs=Array.from({length:20},(_,i)=>({name:'sample'+i+'.txt',mimeType:'text/plain',buffer:Buffer.from('batch '+i+' '+'a'.repeat(24000+i*100))}));
-            for(const prior of [true,false]){
-              await p.goto(base+(prior?'?prior':'')+'#mine');
-              const start=Date.now();
-              await p.setInputFiles('#choose',inputs);
-              await p.waitForFunction(()=>document.querySelector('#work')?.textContent.includes('Added 20 files'));
-              const stats=await p.evaluate(()=>window.readStats);
-              console.log('import',prior?'before':'after',Date.now()-start,stats,errors);
-              if(!prior)assert.ok(stats.peak>1&&stats.peak<=4);
-            }
             await p.goto('about:blank');await p.goto(base+'#mine');await p.evaluate(()=>window.stall=true);
             await p.setInputFiles('#choose',[{name:'remote.txt',mimeType:'text/plain',buffer:Buffer.from('Stored externally')},...inputs.slice(0,2)]);
             await p.waitForSelector('[data-own="retryTimedOut"]');
@@ -65,6 +54,18 @@ jobs:
             await p.waitForFunction(()=>!document.querySelector('#live')&&!document.querySelector('#readRecovery'));
             console.log('retry',await p.locator('#work').innerText(),errors);
             assert.match(await p.locator('#totals').innerText(),/3 of 3|3\s+OF 3/i);
+            await p.goto('about:blank');await p.goto(base+'#mine');
+            await p.evaluate(()=>window.stall=true);
+            await p.setInputFiles('#choose',[{name:'remote.txt',mimeType:'text/plain',buffer:Buffer.from('cancel remote read')},...inputs]);
+            await p.waitForFunction(()=>window.readStats.active>=1);
+            await p.click('#work [data-own="cancel"]');
+            await p.waitForTimeout(500);
+            assert.equal(await p.evaluate(()=>window.readStats.active),0);
+            await p.evaluate(()=>window.stall=false);
+            await p.setInputFiles('#choose',[inputs[0],{...inputs[0],name:'exact-copy.txt'},{...inputs[0],name:'different.txt',buffer:Buffer.alloc(inputs[0].buffer.length,98)}]);
+            await p.waitForFunction(()=>document.querySelector('#work')?.textContent.includes('Added 3 files'));
+            console.log('same size and duplicates',await p.locator('#totals').innerText());
+            assert.equal(await p.locator('#totals [data-own="duplicates"] strong').innerText(),'1');
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS

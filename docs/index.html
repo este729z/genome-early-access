@@ -53529,7 +53529,7 @@ function syncMinePane(target){
   shortcuts.innerHTML=links.map(([key,label])=>'<a href="#mine-'+key+'">'+spaceIcon(key)+label+'</a>').join('');
  }
  for(const el of home.children){
-  const visible=el.id==='myHeading'||el.id==='drop'||
+  const visible=el.id==='myHeading'||el.id==='drop'||el.id==='readRecovery'||
    (el.id==='work'&&(state.busy||!state.loaded||view==='explore'||view==='home'))||
    (active.has(el.id)&&(el.id!=='workspaceShortcuts'||state.loaded&&!state.busy));
   el.toggleAttribute('data-inactive-view',!visible);
