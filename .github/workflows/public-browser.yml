@@ -1,80 +1,25 @@
-name: Public browser journey
+name: Confirm distribution inputs
 on:
   push:
     branches: [codex/atlas-live-719d8c0489]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  browser:
+  inspect:
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 3
     steps:
-      - name: Review public light and dark themes and evidence interactions
-        shell: bash
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 7c712f96a265ab7258589b96ca01488f7bc95ec0
+          persist-credentials: false
+      - name: Record identities of published static files and public build dependencies
         run: |
-          set -euo pipefail
+          set -eu
+          find docs -type f -print0 | sort -z | xargs -0 sha256sum
           cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
-          export CHROME="$(command -v google-chrome)"
-          node --input-type=module <<'JS'
-          import { chromium } from 'playwright-core';
-          import assert from 'node:assert/strict';
-          const base = 'https://este729z.github.io/genome-early-access/';
-          const browser = await chromium.launch({executablePath:process.env.CHROME});
-          try {
-            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
-            p.setDefaultTimeout(11000);
-            const errors=[];p.on('pageerror',e=>errors.push(e.message));
-            const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=dist349-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='fed3e8370bac25d41dae26d99d5e40cdb615616e'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
-            }
-            assert.ok(found);
-
-
-            for(const [name,[sha,size]] of Object.entries({"s3-reader.js":["0c4bd31339122a85bcfc565d09a040e337a4765aac42dda134d809a6c7fbb598",4210],"gcs-reader.js":["ecbd32324b68692e8cf6414c8884cf22649a7bb37004cd8627e3372528386e2a",3909],"azure-reader.js":["db76b207677a6396db296fa4f778eaa411cbe6981f1e23b6d9369c4cc8591a82",3491],"sw.js":["968909b96997218c83b2f302cf86e96f4f9712842ad5732114d7b21773cbf127",4013],"listing-review.js":["26c39069250ac3060bd5be209dd521641a6f10bd3fccb6b0ab39b25c9fc18325",13989],"index.html":["f93aa165b464d4d2e566059e5c4ac1d85ba5ecbb65aa0c19c4004535283d5050",3283349]})){
-              const reply=await p.request.get(base+name+'?build=dist349');
-              assert.ok(reply.ok());const bytes=await reply.body();
-              assert.equal(bytes.length,size);
-              assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),sha);
-              console.log('Verified',name,size);
-            }
-            const goto=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
-            const csv=(name,body)=>({name,mimeType:'text/csv',buffer:Buffer.from(body)});
-            const x=['Ticket ID,Incident ID,Captured At,Initial Subject'],y=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
-            const iso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
-            for(let i=0;i<120;i++){
-              let t=Date.UTC(2025,0,1+i),id='Case'+i,queue=['Billing','Technical','Access'][i%3];
-              const phrase=['refund payment invoice','crash support runtime','password login locked'][i%3];
-              const tag=String.fromCharCode(97+Math.floor(i/26),97+i%26);
-              const subject=(i>=90&&i%3===0?'password login':phrase)+' location'+tag+' device'+tag+' issue'+tag;
-              x.push([id,'Incident'+i,iso(t),subject].join(','));
-              y.push([id,iso(t+60000),'agentA',i%7===1?'Billing':queue,iso(t+600000),'reviewerB',queue,8].join(','));
-            }
-            await p.setInputFiles('#choose',[csv('intake.csv',x.join('\n')),csv('outcomes.csv',y.join('\n'))]);await p.waitForTimeout(1900);await goto('mine-pilot');
-            if(await p.isVisible('[data-own="useWorkspace:pilot"]'))await p.click('[data-own="useWorkspace:pilot"]');await snap();
-            console.log('pilot', (await p.innerText('main')).slice(0,410),errors);
-            if(!await p.isVisible('#rpConfirm'))console.log(await p.locator('[data-own^=rp]').evaluateAll(n=>n.slice(0,15).map(x=>x.dataset.own)));
-            await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();
-            console.log('result',(await p.innerText('#rpResult')).slice(0,510),errors);
-            const cases=p.locator('#rpCases');
-            await cases.locator('[data-own="rpFilter:introduced"]').click();
-            const first=cases.locator('.rpc-i').first();
-            await first.locator('summary').first().click();
-            const why=first.locator('[data-own^="rpWhy:"]');
-            await why.click();
-            const info=first.locator('.rp-why');
-            console.log('why',await info.innerText(),errors);
-            assert.equal(await info.locator('tbody tr').count(),2);
-            assert.deepEqual(await info.locator('tbody tr td:last-child').allTextContents(),['Staff review','Staff review']);
-            await p.uncheck('#rpConfirm');await snap();
-            assert.equal(await p.locator('.rp-why:visible').count(),0);
-            assert.deepEqual(errors,[]);
-          } finally {await browser.close()}
-          JS
+          printf '%s\n' '{"name":"genome-browser-release","private":true,"dependencies":{"terser":"5.39.0"}}' > package.json
+          npm install --package-lock-only --ignore-scripts --no-fund --no-audit
+          npm ci --ignore-scripts --no-fund --no-audit
+          node -e "for (const [key,value] of Object.entries(require('./package-lock.json').packages)) console.log('DEPENDENCY '+JSON.stringify([key,value]))"
+          npm ls --all
