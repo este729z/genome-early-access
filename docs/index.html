@@ -10506,6 +10506,44 @@ html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4
   }
 }
 
+.pv267{color:inherit;font:inherit;display:grid;gap:1rem;max-width:56rem}
+.pv267 h3{margin:0;font-size:1.05rem}
+.pv267 header p,.pv267-empty{margin:.25rem 0 0;opacity:.7;font-size:.85rem}
+.pv267 ol{list-style:none;margin:0;padding:0}
+.pv267-mix{display:grid;gap:.4rem}
+.pv267-mix li{display:grid;grid-template-columns:minmax(0,2fr) minmax(4rem,3fr) auto;gap:.6rem;align-items:center;font-size:.85rem;padding:.3rem .5rem;border-radius:.4rem}
+.pv267-mix li.on{outline:1px solid var(--teal)}
+.pv267-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv267-num{font-variant-numeric:tabular-nums;opacity:.8}
+.pv267 meter{width:100%;height:.6rem;accent-color:var(--teal)}
+.pv267-pick{display:flex;flex-wrap:wrap;gap:.75rem}
+.pv267-pick label{display:grid;gap:.2rem;font-size:.75rem;flex:1 1 12rem}
+.pv267 select{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.4rem;padding:.35rem .5rem;min-width:0}
+.pv267-cmp{display:flex;flex-wrap:wrap;gap:.5rem;margin:0}
+.pv267-cmp div{flex:1 1 8rem;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:.5rem;padding:.5rem .7rem}
+.pv267-cmp dt{font-size:.7rem;opacity:.7}
+.pv267-cmp dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.pv267-line{position:relative;padding-left:1.25rem}
+.pv267-line::before{content:"";position:absolute;left:.4rem;top:.6rem;bottom:.6rem;border-left:2px solid var(--teal)}
+.pv267-line li{position:relative;padding:.2rem 0}
+.pv267-line li::before{content:"";position:absolute;left:-1.1rem;bottom:1rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--teal)}
+.pv267-gap{display:block;font-size:.72rem;opacity:.65;padding:.1rem 0 .25rem}
+.pv267-line button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;width:100%;padding:.45rem .6rem;border-radius:.4rem;color:inherit}
+.pv267-line button:hover{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.pv267-line button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.pv267-line time{font-size:.8rem;opacity:.75;font-variant-numeric:tabular-nums}
+@media(max-width:34rem){.pv267-mix li{grid-template-columns:1fr auto}.pv267-mix meter{grid-column:1/-1;grid-row:2}}
+
+#pvPaths{margin:1rem 0;min-width:0;overflow-wrap:anywhere}
+#pvPaths select{max-width:100%;min-width:0;color:inherit;background:var(--panel);font-size:.9rem}
+.pv267{grid-template-columns:minmax(0,1fr);padding:1rem;border:1px solid var(--line);border-radius:.65rem}
+.pv267-pick label,.pv267-cmp div{min-width:0;font-size:.88rem}
+.pv267 .pv267-line{padding-left:1.25rem;max-height:28rem;overflow:auto}
+.pv267 .pv267-mix{max-height:15rem;overflow:auto;padding:.2rem}
+.pv267 .pv267-name{color:inherit;background:transparent;text-align:left;font-weight:600;border:0;cursor:pointer;padding:.35rem 0}
+.pv267 .pv267-name:hover{text-decoration:underline}
+.pv267-gap,.pv267-cmp dt{opacity:1;font-size:.82rem}
+
 .da158{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--bd:#d6dbe1;--ac:#0b5cad;--acf:#fff;--soft:#f3f6f9;list-style:none;margin:0 0 .75rem;padding:1rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font:inherit;line-height:1.5;display:grid;gap:.6rem;min-width:0}
 html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--ac:#4c9be8;--acf:#0d1117;--soft:#1f262e}
 .da158 *{box-sizing:border-box}
@@ -38748,7 +38786,50 @@ function teamReturnApplications(table,events,name,add){
  }
 }
 
-function tableApplications(t,add){
+
+// Keep source files independent. Shared case IDs across systems are not a join key.
+function processPaths(events){
+ const groups=new Map(),routes=new Map(),proofs=[],signatures=new Map();
+ const duration=ms=>{
+  for(const [unit,scale] of [['d',86400000],['h',3600000],['min',60000],['s',1000]]){
+   if(ms>=scale)return (ms/scale).toLocaleString('en-US',{maximumFractionDigits:2})+' '+unit;
+  }
+  return ms+' ms';
+ };
+ for(const e of events){
+  if(!groups.has(e.caseId))groups.set(e.caseId,[]);
+  groups.get(e.caseId).push(e);
+ }
+ const candidates=[];
+ for(const [id,list] of groups){
+  list.sort((a,b)=>a.at-b.at);
+  if(list.length<2||list.some((e,i)=>i&&e.at===list[i-1].at))continue;
+  const signature=JSON.stringify(list.map(e=>[e.step,e.at]));
+  signatures.set(signature,(signatures.get(signature)||0)+1);
+  candidates.push({id,list,signature});
+ }
+ let used=0;
+ for(const {id,list,signature} of candidates){
+  if(signatures.get(signature)>1)continue;
+  const steps=list.map(e=>e.step),k=JSON.stringify(steps);
+  if(!routes.has(k))routes.set(k,{steps,count:0,cases:[]});
+  const route=routes.get(k);
+  const ms=list[list.length-1].at-list[0].at;
+  const trace=list.map((e,i)=>({step:e.step,stamp:e.stamp,gap:i?duration(e.at-list[i-1].at):'',proof:proofs.push(e.ref)-1}));
+  route.cases.push({id,ms,duration:duration(ms),events:trace});
+  route.count++;used++;
+ }
+ for(const route of routes.values()){
+  route.cases.sort((a,b)=>b.ms-a.ms||a.id.localeCompare(b.id));
+  const n=route.count;
+  route.medianMs=(route.cases[(n-1)>>1].ms+route.cases[n>>1].ms)/2;
+  route.median=duration(route.medianMs);
+ }
+ return {total:groups.size,used,skipped:groups.size-used,proofs,route:0,caseIndex:0,
+  routes:[...routes.values()].sort((a,b)=>b.count-a.count||b.medianMs-a.medianMs)};
+}
+
+function tableApplications(t,add,paths){
  const {file,header,keys,rows}=t;
  const col=re=>keys.findIndex(k=>re.test(k));
  const ci=col(/^(case|process instance|workflow|request) id$/),si=col(/^(step|activity|event|stage)$/);
@@ -38763,6 +38844,10 @@ function tableApplications(t,add){
   if(unique(/^(case|process instance|workflow|request) id$/)&&unique(/^(step|activity|event|stage)$/)&&
    unique(/^(date|timestamp|observed at|event time|occurred at|event at|period|recorded at)$/)){
    const offer=typeof module!=='undefined'&&module.exports?require('./workflow-replay.js').handoffApplication:handoffApplication;
+   if(paths&&events.length<=3000&&new Set(events.map(e=>e.stamp.length)).size===1){
+    const series=processPaths(events);
+    if(series.used)paths.push({...series,fileId:file.id,name:file.file.name,text:file.text});
+   }
    offer(events,name,add);
    teamReturnApplications(t,events,name,add);
   }
@@ -38924,7 +39009,8 @@ function opportunityDiscovery(audit,refs){
   });
   candidates.push(item);
  }
- for(const table of tables){tableApplications(table,add);pairApplication(table,add);mediaAndAnswers(table,add)}
+ const paths=[];
+ for(const table of tables){tableApplications(table,add,paths);pairApplication(table,add);mediaAndAnswers(table,add)}
  let searchIssue;
  if(tables.length>=2){
   const offer=node?require('./search-replay.js').searchApplication:searchApplication;
@@ -38982,9 +39068,9 @@ function opportunityDiscovery(audit,refs){
  }
  const ranked=candidates.sort((a,b)=>b.priority-a.priority||b.reach-a.reach||a.name.localeCompare(b.name));
  const extraTrials=ranked.slice(8).filter(x=>x.fieldAudit||x.replay||x.workflowTrial||x.forecastTrial||x.searchTrial);
- return {...(searchIssue?{searchIssue}:{}),...(extraTrials.length?{extraTrials}:{}),rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
+ return {...(paths.length?{paths}:{}),...(searchIssue?{searchIssue}:{}),...(extraTrials.length?{extraTrials}:{}),rows:ranked.slice(0,8),found:ranked.length,checked:prose.length+tables.length,total:audit.rows.length};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={opportunityDiscovery,deriveSeries,deriveProcess,derivePairs,seriesExceptions,textPairProfile};
+if(typeof module!=='undefined'&&module.exports)module.exports={processPaths,opportunityDiscovery,deriveSeries,deriveProcess,derivePairs,seriesExceptions,textPairProfile};
 
 // Same complete-file checks as desktop Replay. Keep the cache tied to the selected File object.
 const ticketSourceCheck=(()=>{
@@ -41544,6 +41630,112 @@ function opportunityBody(s){
  '<div id="oppDetail" tabindex="-1">'+opportunityBrief({...x,intervals:x.intervals?.slice(start/2,start/2+3),trips:x.trips?.slice(start/3,start/3+2),proofs:x.proofs.slice(start,start+6)},h)+opportunityPlan(x,h)+
  (x.fieldAudit?'':proofPager(page,count,h))+'</div>';
 }
+
+function pathExplorer(m, esc) {
+  const n = v => (Number.isFinite(+v) ? +v : 0);
+  const routes = Array.isArray(m && m.routes) ? m.routes : [];
+  if (!routes.length) return '<section class="pv267"><p class="pv267-empty">No observed routes.</p></section>';
+  const ri = Math.min(Math.max(n(m.route) | 0, 0), routes.length - 1);
+  const r = routes[ri];
+  const cases = r.cases || [];
+  const ci = Math.min(Math.max(n(m.caseIndex) | 0, 0), Math.max(cases.length - 1, 0));
+  const c = cases[ci];
+  const max = Math.max(...routes.map(x => n(x.count)), 1);
+  const label = x => esc((x.steps || []).join(' → '));
+
+  const mix = routes.map((x, i) => `
+    <li class="${i === ri ? 'on' : ''}">
+      <button type="button" class="pv267-name" data-path-pick="${i}" aria-pressed="${i===ri}" title="${label(x)}">${label(x)}</button>
+      <meter min="0" max="${max}" value="${n(x.count)}" aria-label="Route ${i + 1}: ${n(x.count)} cases"></meter>
+      <span class="pv267-num">${n(x.count)} · ${esc(x.median)}</span>
+    </li>`).join('');
+
+  const rOpts = routes.map((x, i) =>
+    `<option value="${i}"${i === ri ? ' selected' : ''}>${i + 1}. ${label(x)} (${n(x.count)})</option>`).join('');
+  const cOpts = cases.map((x, i) =>
+    `<option value="${i}"${i === ci ? ' selected' : ''}>${esc(x.id)} · ${esc(x.duration)}</option>`).join('');
+
+  const line = c ? (c.events || []).map((e, i) => `
+    <li>
+      ${i ? `<span class="pv267-gap">+${esc(e.gap)}</span>` : ''}
+      <button type="button" data-own="oppTrace:${n(e.proof)}">
+        <strong>${esc(e.step)}</strong><time>${esc(e.stamp)}</time>
+      </button>
+    </li>`).join('') : '<li class="pv267-empty">No cases on this route.</li>';
+
+  return `<section class="pv267" aria-label="Path explorer">
+  <div><h3>Observed routes · ${esc(m.name)}</h3>
+    <p>${n(m.total)} cases · ${n(m.used)} used · ${n(m.skipped)} skipped. Elapsed time includes waiting, from the first recorded step to the last.${m.skipped?" Single events, tied timestamps and identical histories are excluded.":""}</p></div>
+  <div><small>Route · cases · median elapsed time</small><ol class="pv267-mix">${mix}</ol></div>
+  <div class="pv267-pick">
+    <label>Route<select data-path-route>${rOpts}</select></label>
+    <label>Case · longest first<select data-path-case${cases.length ? '' : ' disabled'}>${cOpts}</select></label>
+  </div>
+  <dl class="pv267-cmp">
+    <div><dt>Cases</dt><dd>${n(r.count)}</dd></div>
+    <div><dt>Median elapsed</dt><dd>${esc(r.median)}</dd></div>
+    ${c ? `<div><dt>This case</dt><dd>${esc(c.duration)}</dd></div>` : ''}
+  </dl>
+  <div><small>Open any step to inspect the original row.</small><ol class="pv267-line">${line}</ol></div>
+</section>`;
+}
+
+function pathsView(s){
+ const paths=s.opportunities.paths;
+ if(!paths?.length)return '';
+ const i=s.pathSource??0;
+ const pick=paths.length<2?'':'<label>Event log <select data-path-source>'+paths.map((m,j)=>'<option value="'+j+'"'+(i===j?' selected':'')+'>'+h(m.name)+'</option>').join('')+'</select></label>';
+ return '<div id="pvPaths">'+pick+pathExplorer(paths[i],h)+'</div>';
+}
+function activePaths(s){
+ const root=one('dxAiStudio'),host=one('pvPaths');
+ if(!host||!root?.open||!root.contains(host)||!active()||!studyOpen||session||inspector||!s?.opportunities?.paths||
+  s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen))return;
+ const restricted=aiRestrictedIds(s.files);
+ if(s.opportunities.paths.some(m=>!s.files.some(f=>f.id===m.fileId&&!restricted.has(f.id)&&f.coverage==='full'&&!f.cut&&
+  !f.spans?.length&&f.text===m.text&&(f.searchText??f.text)===m.text)))return;
+ return s.opportunities.paths;
+}
+function chooseProcessPath(el){
+ const s=aiReview,paths=activePaths(s);
+ if(!paths||!one('pvPaths').contains(el))return;
+ const m=paths[s.pathSource??0],idx=Number(el.dataset.pathPick??el.value);
+ if(!Number.isSafeInteger(idx)||idx<0)return;
+ let selector='[data-path-route]';
+ if(el.hasAttribute('data-path-source')){
+  if(!paths[idx])return;
+  s.pathSource=idx;selector='[data-path-source]';
+ }else if(el.hasAttribute('data-path-case')){
+  if(!m.routes[m.route]?.cases[idx])return;
+  m.caseIndex=idx;selector='[data-path-case]';
+ }else{
+  if(!m.routes[idx])return;
+  m.route=idx;m.caseIndex=0;
+ }
+ const template=document.createElement('template');
+ template.innerHTML=pathsView(s);
+ const next=template.content.firstElementChild,old=one('pvPaths');
+ if(el.tagName==='SELECT'){
+  const panel=next.querySelector('.pv267');
+  if(selector==='[data-path-source]'){old.querySelector('.pv267').replaceWith(panel);return}
+  const prior=old.querySelector('.pv267');
+  prior.querySelector('.pv267-cmp').replaceWith(panel.querySelector('.pv267-cmp'));
+  prior.querySelector('.pv267-line').replaceWith(panel.querySelector('.pv267-line'));
+  if(selector==='[data-path-route]'){
+   prior.querySelector('[data-path-case]').replaceWith(panel.querySelector('[data-path-case]'));
+   prior.querySelector('.pv267-mix').replaceWith(panel.querySelector('.pv267-mix'));
+  }
+  return;
+ }
+ old.replaceWith(next);
+ next.querySelector('[data-path-route]').focus({preventScroll:true});
+ next.querySelector('.pv267-pick').scrollIntoView({block:'nearest'});
+}
+if(typeof document!=='undefined'){
+ document.addEventListener('change',e=>{if(e.target.matches('[data-path-route],[data-path-case],[data-path-source]'))chooseProcessPath(e.target)});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-path-pick]');if(b)chooseProcessPath(b)});
+}
+
 function opportunityView(s){
  s.opportunities??=opportunityDiscovery(s.audit,s.refs);
  if(s.opportunities.extraTrials){
@@ -41552,10 +41744,20 @@ function opportunityView(s){
  }
  s.selectedOpportunity??=0;s.opportunityPage??=0;
  const issue=s.opportunities.searchIssue;
- return replayMatches(s)+(issue?'<p class="opp-foot" role="status"><strong>Search Replay</strong> · '+h(issue)+'</p>':'')+
+ return replayMatches(s)+pathsView(s)+(issue?'<p class="opp-foot" role="status"><strong>Search Replay</strong> · '+h(issue)+'</p>':'')+
    (s.opportunities.rows.length?'<div id="oppStudio">'+opportunityBody(s)+'</div>':'');
 }
 function opportunityClick(action){
+ if(/^oppTrace:\d+$/.test(action)){
+  const s=aiReview,paths=activePaths(s);
+  if(!paths||!one('pvPaths').querySelector('[data-own="'+action+'"]'))return;
+  const m=paths[s.pathSource??0],i=Number(action.split(':')[1]);
+  if(!m.routes[m.route].cases[m.caseIndex].events.some(e=>e.proof===i))return;
+  const ref=m.proofs[i],f=s.files.find(f=>f.id===m.fileId);
+  if(f&&ref?.id===f.id&&Number.isSafeInteger(ref.start)&&Number.isSafeInteger(ref.end)&&ref.start>=0&&ref.end>ref.start&&ref.end<=f.text.length)
+   openFile(f,ref,undefined,new Set([f.id]));
+  return;
+ }
  const s=aiReview,box=one('oppStudio'),root=one('dxAiStudio');
  if(!active()||!studyOpen||session||inspector||!box||!root?.open||!root.contains(box)||!s?.opportunities||
     s.ids.size||s.pilot||!aiSame(s,studyFiles())||s.files.length!==studyIds.size||root.dataset.ai!==String(s.gen)||
@@ -55320,7 +55522,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'routing-investment-265';
+  const expectedRelease = 'workflow-paths-267';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
