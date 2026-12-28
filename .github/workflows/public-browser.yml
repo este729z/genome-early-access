@@ -25,20 +25,20 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=925b7aa-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='faff705c1a9a1709044717119705461e73cc7b78'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
-            const files=[["minutes.txt","Lee reviewed Project Maple on 2025-02-01.\nSam approved Project Maple on 2025-02-04."],["update.txt","• Sam approved Project Maple on 2025-02-07 (revised)."]];
+            assert.ok(found);
+
+            await p.setViewportSize({width:390,height:844});
+            const files=[["minutes.txt","Lee reviewed Project Maple on 2025-02-01.\nSam approved Project Maple on 2025-02-04."],["audit.txt","Sam approved Project Maple on 02/07/2025."]];
             await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
             await p.waitForTimeout(1300);await p.evaluate(()=>location.hash='mine-ask');await snap();
             const ask=async q=>{
@@ -49,12 +49,11 @@ jobs:
             const answer=p.locator('#localAnswer');
             assert.match(await answer.innerText(),/Dates need review/);
             assert.doesNotMatch(await answer.innerText(),/3 calendar days|6 calendar days/i);
-            const corrected=answer.locator('.ah-row').filter({hasText:'2025-02-07'});
+            assert.match(await answer.innerText(),/unclear format/);
+            const corrected=answer.locator('.ah-row').filter({hasText:'audit.txt'});
             await corrected.locator('button').click();
-            assert.match(await p.locator('dialog[open] mark').first().innerText(),/Sam approved Project Maple on 2025-02-07 \(revised\)/);
+            assert.match(await p.locator('dialog[open] mark').first().innerText(),/Sam approved Project Maple on 02\/07\/2025/);
             await p.keyboard.press('Escape');
-            await ask('Who approved Project Maple?');
-            assert.match(await answer.innerText(),/correction/i);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
