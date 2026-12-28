@@ -33,12 +33,12 @@ jobs:
             await p.addInitScript(()=>{
               window.readStats={peak:0,active:0,aborted:0};
               const st=window.readStats,original=Blob.prototype.arrayBuffer,native=FileReader.prototype.readAsArrayBuffer,stop=FileReader.prototype.abort;
-              const active=new WeakSet(), timer=setTimeout;
+              const active=new Set(), timer=setTimeout;
               const begin=()=>{st.active++;st.peak=Math.max(st.peak,st.active)};
               Blob.prototype.arrayBuffer=async function(){begin();try{await new Promise(r=>timer(r,55));return await original.call(this)}finally{st.active--}};
               FileReader.prototype.readAsArrayBuffer=function(blob){
-                begin();active.add(this);
-                for(const kind of ['load','error'])this.addEventListener(kind,()=>{if(active.delete(this))st.active--},{once:true});
+                for(const f of active)if(f.readyState===2&&active.delete(f))st.active--;begin();active.add(this);
+                for(const kind of ['load','error'])this.addEventListener(kind,()=>{if(active.delete(this))st.active--},{once:true,capture:true});
                 if(window.stall&&blob.name==='remote.txt')return;
                 timer(()=>{if(active.has(this))native.call(this,blob)},55);
               };
