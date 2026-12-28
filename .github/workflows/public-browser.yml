@@ -47,7 +47,7 @@ jobs:
             await add();await route('mine-ask');await p.fill('#localQuery','"Project Amber"');await p.press('#localQuery','Enter');await snap();
             console.log((await p.innerText('#localAnswer')).slice(0,490),errors);
             await p.locator('[data-own="pinQuestion"]').first().click();
-            const passage=p.locator('[data-own^="evidencePin:"]').first();if(await passage.count())await passage.click();
+            const passage=p.locator('[data-own^="evidencePin:"]').first();assert.ok(await passage.count());await passage.click();
             await route('mine-saved');console.log((await p.innerText('main')).slice(0,630),errors);
             const dl=p.waitForEvent('download');await p.click('[data-nb-save]');const download=await dl;
             const data=await (await import('node:fs/promises')).readFile(await download.path());
@@ -58,8 +58,16 @@ jobs:
               await snap();console.log(await p.innerText('[data-nb-status]'),errors);
             };
             await restore(true);assert.equal(await p.locator('.nbx-review button').count(),0);
-            await restore(false);await p.click('.nbx-review button');await snap();
+            await restore(false);
+            const tampered=JSON.parse(data.toString());tampered.passages[0].start++;
+            const upload=async obj=>{await p.setInputFiles('[data-nb-input]',{name:'resume.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});await snap()};
+            await upload(tampered);assert.equal(await p.locator('.nbx-review button').count(),0);
+            await upload(JSON.parse(data.toString()));await p.click('.nbx-review summary >> nth=0');assert.ok(!(await p.innerText('.nbx-review')).includes('surprise.txt'));
+            await p.click('.nbx-review button');await snap();
             console.log('CHARTFRAME '+(await p.locator('.nbDesk').screenshot({type:'jpeg',quality:55})).toString('base64'));
+            await p.locator('.nbDesk button:has-text("Inspect")').first().click();
+            await p.click('[data-own^="evidenceOpen:"]');await snap();
+            assert.match(await p.innerText('dialog[open]'),/200 dollars/);await p.keyboard.press('Escape');await route('mine-saved');
             await p.click('[data-own^="nbPin:"]');await p.click('[data-own^="runQuestion:"]');await snap();
             const answer=await p.innerText('#localAnswer');console.log(answer.slice(0,450),errors);
             assert.ok(answer.includes('finance.txt')&&!answer.includes('surprise.txt'));

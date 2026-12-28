@@ -5077,23 +5077,6 @@ border:1px solid var(--gp-line);border-radius:10px;padding:14px 16px;display:gri
 :root[data-theme] .ldx .ldx-h p,:root[data-theme] .ldx .ldx-e,:root[data-theme] .ldx .ldx-k{color:var(--mu)}
 .gpair .gpair-result{scroll-margin-top:5rem}
 
-
-.nbx{--bg:#f4fbfa;--fg:#12312e;--mu:#4a6764;--bd:#b9dcd7;--ac:#0f766e;--ah:#115e59;--on:#fff;display:grid;gap:.4rem;padding:.6rem .75rem;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,sans-serif}
-:root[data-theme=dark] .nbx{--bg:#0f1f1d;--fg:#d9f2ee;--mu:#9bbcb7;--bd:#24443f;--ac:#2dd4bf;--ah:#5eead4;--on:#052e2a}
-.nbx-bar{display:flex;flex-wrap:wrap;gap:.4rem}
-.nbx-btn{padding:.35rem .75rem;border:1px solid var(--ac);border-radius:6px;background:var(--ac);color:var(--on);font:inherit;font-weight:600;cursor:pointer}
-.nbx-btn:hover:not(:disabled){background:var(--ah);border-color:var(--ah)}
-.nbx-btn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.nbx-btn:disabled{opacity:.5;cursor:not-allowed}
-.nbx-alt{background:transparent;color:var(--ac)}
-.nbx-alt:hover:not(:disabled){color:var(--on)}
-.nbx-note{margin:0;color:var(--mu);font-size:12px}
-.nbx-status:empty,.nbx-review:empty{display:none}
-.nbx-status{font-weight:600;color:var(--ac)}
-.nbx-review{padding:.4rem;border-top:1px dashed var(--bd)}
-@media (max-width:520px){.nbx-bar{flex-direction:column}.nbx-btn{width:100%}}
-.nbx-review ul{max-height:14rem;overflow:auto;overflow-wrap:anywhere}.nbx-review:empty{display:none}
-
 .gc-cmp{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.4;color:var(--ink);background:var(--surface);font-variant-numeric:tabular-nums}
 .gc-cmp caption{text-align:left;font-size:var(--type-caption);color:var(--muted);padding:0 0 8px}
 .gc-cmp th,.gc-cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;overflow-wrap:anywhere}
@@ -9060,6 +9043,23 @@ body.mine #cxHome #browse:focus-visible .dx-nav{outline:2px solid #40887e;outlin
 #cxPage .nbDesk .nbLinks{display:flex}
 #cxPage .nbDesk button.nbAct{color:#0d4f4b}
 #cxPage .nbDesk .nbMain{overflow-wrap:anywhere;min-width:0}
+
+
+.nbx{--bg:#f4fbfa;--fg:#12312e;--mu:#4a6764;--bd:#b9dcd7;--ac:#0f766e;--ah:#115e59;--on:#fff;display:grid;gap:.4rem;padding:.6rem .75rem;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,sans-serif}
+:root[data-theme=dark] .nbx{--bg:#0f1f1d;--fg:#d9f2ee;--mu:#9bbcb7;--bd:#24443f;--ac:#2dd4bf;--ah:#5eead4;--on:#052e2a}
+.nbx-bar{display:flex;flex-wrap:wrap;gap:.4rem}
+.nbx-btn{padding:.35rem .75rem;border:1px solid var(--ac);border-radius:6px;background:var(--ac);color:var(--on);font:inherit;font-weight:600;cursor:pointer}
+.nbx-btn:hover:not(:disabled){background:var(--ah);border-color:var(--ah)}
+.nbx-btn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.nbx-btn:disabled{opacity:.5;cursor:not-allowed}
+.nbx-alt{background:transparent;color:var(--ac)}
+.nbx-alt:hover:not(:disabled){color:var(--on)}
+.nbx-note{margin:0;color:var(--mu);font-size:12px}
+.nbx-status:empty,.nbx-review:empty{display:none}
+.nbx-status{font-weight:600;color:var(--ac)}
+.nbx-review{padding:.4rem;border-top:1px dashed var(--bd)}
+@media (max-width:520px){.nbx-bar{flex-direction:column}.nbx-btn{width:100%}}
+.nbx-review ul{max-height:14rem;overflow:auto;overflow-wrap:anywhere}.nbx-review:empty{display:none}
 .asScope{border:1px solid #d4e7e4;border-radius:10px;background:#f6fbfa;color:#153c42;font:14px/1.45 system-ui,sans-serif;margin:8px 0}
 .asScope summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style-position:inside}
 .asScope summary:focus-visible,.asScope button:focus-visible,.asScope input:focus-visible{outline:2px solid #5b6b8c;outline-offset:2px}
@@ -52605,6 +52605,7 @@ function mountNotebookTransfer(page,pins,entries){
    if(!indexes.has(id)){indexes.set(id,originals.length);originals.push(f)}
    return indexes.get(id);
   });
+  requireOK(pins.every(p=>p.question?.length<=8192)&&entries.every(p=>(p.question||"").length<=8192),"Questions must be at most 8,192 characters.");
   const questions=pins.map(p=>{
    requireOK(!p.missing&&!p.routeIds&&!p.prior?.atlas&&!p.prior?.sheetPair&&!p.focused&&!p.prior?.route&&!p.prior?.comparison&&!p.prior?.key,'A route, comparison or missing source cannot be restored safely. Unpin that question before saving.');
    return {question:p.question,files:refs(p.ids.length?p.ids:items.map(f=>f.id)),focus:p.focus==null?null:refs([p.focus])[0]};
@@ -52615,6 +52616,7 @@ function mountNotebookTransfer(page,pins,entries){
    requireOK(p&&p.ids.size===entry.scopeCount,'A passage needs its original scope. Restore it before saving.');
    passages.push({question:entry.question||'',files:refs(p.ids),file:refs([p.file.id])[0],start:p.hit.start,end:p.hit.end,hash:await digestText(p.hit.raw)});
   }
+  requireOK(originals.every(o=>items.filter(f=>(!selected||selected.has(f.id))&&path(f)===path(o)&&o.file.size===f.file.size).length===1),'Duplicate source names and sizes. Select the containing folders so GENOME can distinguish paths.');
   const files=await checkFiles(originals);
   const data=new Blob([JSON.stringify({format:'GENOME-notebook-v1',files,questions,passages})],{type:'application/json'});
   requireOK(data.size<=limit,'This notebook exceeds 2 MiB. Save fewer pins.');
@@ -52668,7 +52670,10 @@ function mountNotebookTransfer(page,pins,entries){
    status.textContent=files.length+' originals verified. Review before restoring. Questions run only when requested. Saved answers and filters are excluded.';
    const list=document.createElement('ul');
    for(const row of [...q,...p]){
-    const li=document.createElement('li');li.textContent=(q.includes(row)?'Question · '+row.question:'Passage · '+path(matched[row.file]))+' · '+row.files.length+' files';list.append(li);
+    const li=document.createElement('li');li.textContent=(q.includes(row)?'Question · '+row.question:'Passage · '+path(matched[row.file]))+' · '+row.files.length+(row.files.length===1?' file':' files');
+    const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Review sources';details.append(summary);
+    details.ontoggle=()=>{if(details.open&&details.childElementCount===1){const names=document.createElement('p');names.textContent=row.files.map(i=>path(matched[i])).join(' · ');details.append(names)}};
+    li.append(details);list.append(li);
    }
    const ok=document.createElement('button');ok.type='button';ok.className='nbx-btn';ok.textContent='Restore verified pins';
    ok.onclick=()=>{
@@ -58318,7 +58323,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'notebook-resume-313';
+  const expectedRelease = 'notebook-resume-314';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
