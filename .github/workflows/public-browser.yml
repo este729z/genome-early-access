@@ -33,6 +33,7 @@ jobs:
           cd baseline
           npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1 terser@5.39.0
           export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          export SITE="$PWD"
           cd "$RUNNER_TEMP/check"
           node --input-type=module <<'JS'
           import {minify} from 'terser';
@@ -84,10 +85,7 @@ jobs:
           const files={"docs/s3-reader.js":"eece3c14d46a61fb427956b24b33695d45ce7b81","docs/gcs-reader.js":"fe7afdc47e759f7cc2efb4e45be0cc80d2486a70","docs/azure-reader.js":"1c81790e01e9e9401fecaa7ec2eafa188f092f1d","docs/sw.js":"bffcb95791ba239cf2cb1f4a706be2fae54911bb","docs/listing-review.js":"f4890e559763dfc6dd5718f49d29a4cafd36d734","docs/index.html":"7e1ab4cc6c6a0b28575c943933b578ba130d44ad"};
           const output=new Map();
           for(const [path,id] of Object.entries(files)){
-           const url='https://raw.githubusercontent.com/este729z/genome-early-access/fb019305aeb4f0f56ebe94c1666174d02d9d1751/'+path;
-           const response=await fetch(url);
-           if(!response.ok)throw Error('missing input');
-           const bytes=Buffer.from(await response.arrayBuffer());
+           const bytes=(await import('node:fs')).readFileSync(process.env.SITE+'/'+path);
            if(createHash('sha1').update('blob '+bytes.length+String.fromCharCode(0)).update(bytes).digest('hex')!==id)throw Error('Unexpected input');
            const candidate=await compileAsset(path,bytes.toString('utf8').replaceAll('routing-evidence-340','browser-dist-349'));
            const data=Buffer.from(candidate);
