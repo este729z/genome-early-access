@@ -25,37 +25,27 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=63d8d9a-'+i+'#connections-gcs');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='3645367596d48d3c6ef743ce01ef6b1678c53694'){found=true;break}
+              }
+              await p.waitForTimeout(5000);
             }
-            
-            
-            
-            
-            await p.goto(base+'#connections-s3');
-            const files=[0,1].map(i=>{
-              const Contents=[{Key:'legal/report.docx',Size:1024,ETag:i?'XYZ':'abc',StorageClass:i?'GLACIER':'STANDARD'},{Key:'other/report.docx',Size:1024},{Key:'notes.txt',Size:12,ETag:'a'}];
-              if(i)Contents.reverse();
-              return {name:'inventory'+i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({Name:'example-source',Prefix:'',Contents}))}
-            });
+            assert.ok(found);
+            await p.setViewportSize({width:390,height:844});
+            const files=[0,1].map(i=>({name:i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({prefix:'',items:[{bucket:'demo',name:'design/file.bin',size:'201',generation:i?'9007199254740993':'9007199254740992'}]}))}));
             await p.setInputFiles('#cxObjectFile',files);
             const box=p.locator('.os248');
-            await box.waitFor();
-            console.log('comparison',await box.innerText(),errors);
             await box.locator('[data-own="cxObjectPaths:0.signals"]').click();
             const panel=p.locator('.oc-paths');
-            assert.match(await panel.innerText(),/STANDARD.*GLACIER/);
-            assert.equal(await panel.locator('.ocr-i').count(),1);
-            await panel.locator('[data-own="cxObjectRow:1.2"]').click();
-            assert.match(await p.locator('.oc-proof').innerText(),/XYZ/);
-            await box.locator('[data-own="cxObjectPaths:0.unknown"]').click();
-            await panel.locator('summary').first().click();
-            assert.match(await panel.innerText(),/other\/report.docx/);
+            assert.match(await panel.innerText(),/9007199254740992.*9007199254740993/);
+            await panel.locator('[data-own="cxObjectRow:0.0"]').click();
+            assert.match(await p.locator('.oc-proof').innerText(),/9007199254740992/);
+            assert.ok(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
