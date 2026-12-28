@@ -54,7 +54,7 @@ jobs:
             console.log('Comparison',await out.innerText(),errors);
             assert.deepEqual(await out.locator('.mx-k b').allTextContents(),['1','1','2','1','2']);
             assert.equal(await out.locator('code').innerText(),'007');
-            for(const [i,t] of [[0,/007,Operations/],[1,/Facilities\\s+007/]]){
+            for(const [i,t] of [[0,/007,Operations/],[1,/^Facilities\t007$/]]){
               await out.locator('.mx-v').nth(i).click();
               assert.match(await p.locator('dialog[open] mark').first().innerText(),t);
               await p.keyboard.press('Escape');
