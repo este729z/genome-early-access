@@ -415,6 +415,8 @@ Enter the cost of overestimating and underestimating each unit, setup and per-pe
 
 ### GENOME AI Replay for ticket routing
 
+Open **Errors vs manual reviews** after running a ticket pair. Compare staff, keyword routing and the classifier on the same verified cases. A deferred ticket uses the original staff decision. Expand any queue that performed worse despite a better overall result to inspect the intake and verification records.
+
 **Recurring routing mistakes** highlights a wrong destination repeated across two or more UTC decision weeks when staff chose the verified queue. Open the affected tickets and outcomes. The counts reflect the current search before outcome filters.
 
 Under **Results by verified queue**, compare tickets where only the rule or only the classifier was correct. Both methods fall back to the original staff route for deferred tickets. Select a queue, then choose **Only rule correct**, **Only classifier approach correct** or **Different final routes**. Use the case filters underneath to narrow those tickets without changing queues. A deferred method can win because the original staff route was correct. Open a case to see which method deferred.
@@ -687,7 +689,7 @@ From an AI use case in Ask, AI Studio or the guided demo, open **Compare pilot r
 
 ## Connect a source
 
-In **Connections**, choose **Files and folders**, **File inventory**, **Cloud storage** or **Remote source**. **Help me choose** filters providers by task. Search by name or protocol and select a provider to compare requirements, evidence and available next steps. Temporary listing links retrieve metadata only. On HTTPS, the S3, Azure and Google Cloud Storage guides can open a separate reader for a temporary listing link. Review the names and sizes before importing. If the reader disconnects, reopen it or choose a saved JSON export. Direct account sign-in requires GENOME Desktop.
+In **Connections**, choose **Files and folders**, **File inventory**, **Cloud storage** or **Remote source**. **Help me choose** filters providers by task. Provider names appear before alias matches. During inventory mapping, check unit warnings against the original records. ByteCount and ContentLength can describe whole bytes. Scaled storage units require a new export in logical bytes. Search by name or protocol and select a provider to compare requirements, evidence and available next steps. Temporary listing links retrieve metadata only. On HTTPS, the S3, Azure and Google Cloud Storage guides can open a separate reader for a temporary listing link. Review the names and sizes before importing. If the reader disconnects, reopen it or choose a saved JSON export. Direct account sign-in requires GENOME Desktop.
 
 **Choose how to access your data.** [Connections](https://este729z.github.io/genome-early-access/#connections) separates mounted folders, synced files and saved object listings from **Live setup** in GENOME Desktop. For a direct, read-only Amazon S3, Azure Blob or Google Cloud Storage listing, use a temporary access link in the separate reader. Select Live setup and a provider to open its configuration in your running desktop app. Keep credentials out of the workspace, search and Ask.
 

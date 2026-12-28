@@ -171,7 +171,7 @@ For quicker browser access, use the install option in your browser menu or Safar
 
 **[Investigations](https://este729z.github.io/genome-early-access/#mine-investigations)** opens the checks available for your selection. Review the included files and text coverage in Ask before relying on an answer.
 
-**Connections → Help me choose** compares ways to read documents, inspect sizes or set up a remote source in GENOME Desktop. In AI Replay ticket results, inspect recurring routing errors by destination and decision week.
+**Connections → Help me choose** compares ways to read documents, inspect sizes or set up a remote source in GENOME Desktop. In AI Replay ticket results, compare errors and manual reviews, check which queues did worse, and inspect recurring errors by destination and decision week.
 
 **[Notebook](https://este729z.github.io/genome-early-access/#mine-saved)** groups pinned questions and passages. Save a local notebook and reselect the original files to resume after a reload. **[History](https://este729z.github.io/genome-early-access/#mine-history)** compares 2–12 dated inventories. Select a date and a change category to open supporting records. The separate modification timeline groups files by the month they last changed. **[Reports](https://este729z.github.io/genome-early-access/#mine-reports)** shows your Explorer selection’s file sizes and search coverage. These views work locally in this tab.
 
