@@ -27056,7 +27056,7 @@ function timingFromLogs(question,files){
   }
  }
  if(!used)return unavailable;
- return {title:summary.join(' / '),rows,next:used+' of '+total+' CSV/TSV files analyzed separately. Up to eight results per log. Single events, tied times and duplicate histories are excluded. Elapsed time includes waiting. To link case IDs, use AI Studio → Trace across logs.'};
+ return {businessBinding:workspaceBinding(files),title:summary.join(' / '),rows,next:used+' of '+total+' CSV/TSV files analyzed separately. Up to eight results per log. Single events, tied times and duplicate histories are excluded. Elapsed time includes waiting. To link case IDs, use AI Studio → Trace across logs.'};
 }
 
 
