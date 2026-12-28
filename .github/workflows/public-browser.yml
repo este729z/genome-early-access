@@ -38,34 +38,29 @@ jobs:
             
             
             await p.goto(base+'#mine');
-            const goto=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
-            const csv=(name,body)=>({name,mimeType:'text/csv',buffer:Buffer.from(body)});
-            const x=['Ticket ID,Incident ID,Captured At,Initial Subject'],y=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
-            const iso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
-            for(let i=0;i<120;i++){
-              let t=Date.UTC(2025,0,1+i),id='Case'+i,queue=['Billing','Technical','Access'][i%3];
-              const phrase=['refund payment invoice','crash support runtime','password login locked'][i%3];
-              const tag=String.fromCharCode(97+Math.floor(i/26),97+i%26);
-              const subject=(i>=90&&i%3===0?'password login locked':phrase)+' location'+tag+' device'+tag+' issue'+tag;
-              x.push([id,'Incident'+i,iso(t),subject].join(','));
-              y.push([id,iso(t+60000),'agentA',i%7===1?'Billing':queue,iso(t+600000),'reviewerB',queue,8].join(','));
-            }
-            await p.setInputFiles('#choose',[csv('intake.csv',x.join('\n')),csv('outcomes.csv',y.join('\n'))]);await p.waitForTimeout(1900);await goto('mine-pilot');
-            if(await p.isVisible('[data-own="useWorkspace:pilot"]'))await p.click('[data-own="useWorkspace:pilot"]');await snap();
-            console.log('pilot', (await p.innerText('main')).slice(0,410),errors);
-            if(!await p.isVisible('#rpConfirm'))console.log(await p.locator('[data-own^=rp]').evaluateAll(n=>n.slice(0,15).map(x=>x.dataset.own)));
-            await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();
-            console.log('result',(await p.innerText('#rpResult')).slice(0,510),errors);
-            await p.click('.qtrade>summary');console.log('CHARTFRAME '+(await p.locator('.qtrade').screenshot({type:'jpeg',quality:52})).toString('base64'));
-            assert.equal(await p.locator('.qtrade tbody tr').count(),3);
-            const trade=p.locator('.qtrade');assert.equal(await trade.locator('details').count(),2);
-            assert.deepEqual(await trade.locator('tbody tr td:first-of-type').allTextContents(),['4','10','10']);
-            await trade.locator('details summary').first().click();
-            const btn=trade.locator('[data-own^="rpInput:"]').first(),key=(await btn.getAttribute('data-own')).split(':')[1];
-            const ticket=(await btn.locator('..').innerText()).split(' ')[0];
-            await btn.click();await snap();console.log(ticket,(await p.innerText('dialog[open]')).slice(0,320),errors);
-            assert.ok((await p.innerText('dialog[open]')).includes(ticket));await p.keyboard.press('Escape');
-            await trade.locator('[data-own="rpOutcome:'+key+'"]').first().click();await snap();
-            assert.ok((await p.innerText('dialog[open]')).includes(ticket));assert.deepEqual(errors,[]);
+            const header='Path,Bytes\n';
+            const files=[['origin.csv',Array.from({length:10},(_,i)=>'Docs/'+i+'.txt,10').join('\n')+'\nSales/red.txt,7\nSame.txt,4'],['target.csv','Sales/red.txt,41\nCurrent/foo.txt,13\nSame.txt,4']];
+            await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:'text/csv',buffer:Buffer.from(header+t)})));
+            await p.waitForTimeout(1400);await p.evaluate(()=>location.hash='mine-compare');await snap();
+            if(await p.isVisible('[data-open-pair]'))await p.click('[data-open-pair]');
+            const q=p.locator('.gpair'),r=q.locator('[data-pair-result]');
+            await q.locator('[data-pair-action="listedArrival:0"]').click();
+            const click=k=>r.locator('[data-own="listedArrival'+k+'"]').click();
+            await click('Run:0');console.log((await r.innerText()).slice(0,950),errors);
+            const picker=r.locator('[name=arrivalFolder]');
+            assert.match(await picker.locator('option').nth(1).innerText(),/Docs\/.*100 B/);
+            await picker.selectOption('0');
+            const src=r.locator('[data-own^="listedArrivalSource:"]');
+            assert.equal(await src.count(),8);
+            await click('Page:1');assert.equal(await src.count(),2);
+            await picker.selectOption('2');assert.equal(await src.count(),0);
+            await click('Filter:issues');assert.equal(await picker.inputValue(),'');
+            await p.setViewportSize({width:390,height:850});await picker.selectOption('1');
+            assert.equal(await src.count(),1);assert.match(await r.innerText(),/7 logical source bytes/);
+            assert.equal(await r.locator('.iar-folders').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
+            await r.locator('[name=prefix0]').fill('Sales/');assert.equal(await picker.count(),0);
+            await r.locator('[name=prefix0]').fill('');await click('Run:0');await picker.selectOption('1');
+            await src.click();await snap();console.log((await p.innerText('body')).slice(-480));
+            assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
