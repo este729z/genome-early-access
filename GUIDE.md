@@ -19,6 +19,10 @@ After selecting files in Explorer, open **Solutions** in your workspace and choo
 
 **Compare two sources.** Under **Compare growth**, choose a second simulated source. The dates above control both rows. Compare the change in TB with the percentage increase, then select a measurement to inspect its dated inventory record. Try comparing Design archive with People exports from July to September.
 
+**Which queues should staff handle?** In AI Replay, select predicted destinations together. Compare correct routes and extra staff cases using the original staff decisions. Choose **Inspect affected tickets**, search by ticket ID, subject or queue, then switch between intake and verified outcome. This historical scenario leaves routing and the original cost estimate unchanged. Validate the plan on fresh tickets.
+
+**Compare storage growth.** In the demo, choose a second source under **Compare growth**. Change dates or open the second source by name to keep both sources and the same period in view.
+
 **How dependable is the routing result?** AI Replay summarizes the paired accuracy test on tickets with a suggestion. A small observed improvement can be inconclusive. Enter a cost per new mistake to compare first-year net value at the observed error rate and the upper end of its 95% Wilson interval. The calculation holds coverage fixed and leaves deferred tickets with staff. If the higher rate erases the gain, Replay calls for human supervision or a more cautious decision. Both checks assume independent, representative tickets.
 
 **What if a routing mistake is expensive?** In AI Replay’s ticket budget, optionally enter the average downstream cost per newly introduced mistake, counting mistakes caught by reviewers as zero. Exclude reviewer labor already in the budget. Replay scales the observed new mistakes across all test tickets to your annual volume. It shows the adjusted first-year net, payback and largest whole-cent cost that still leaves a positive first year. The same assumption applies to the rule if priced. No savings are assigned to prevented mistakes. Leave the field blank for the original labor scenario.

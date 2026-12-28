@@ -10956,6 +10956,67 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 .ds252 .w{border-left:3px solid var(--teal);padding-left:.6rem}
 .ds252 .n{margin:.75rem 0 0;font-size:.85rem;color:var(--muted)}
 
+.rpv {
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: .5rem;
+  padding: .75rem 1rem;
+  font: inherit;
+  max-width: 48rem;
+}
+.rpv h3, .rpv h4 { margin: 0 0 .4rem; font-size: 1rem; }
+.rpv .rpv-note { margin: .25rem 0 .6rem; font-size: .85em; color: color-mix(in srgb, currentColor 70%, transparent); }
+.rpv fieldset { border: 0; margin: 0; padding: 0; }
+.rpv legend { font-weight: 600; margin-bottom: .3rem; }
+.rpv ul {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: .25rem .75rem;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+.rpv li label { display: flex; align-items: center; gap: .4rem; cursor: pointer; padding: .15rem 0; }
+.rpv .rpv-n {
+  margin-left: auto; font-variant-numeric: tabular-nums; font-size: .85em;
+  padding: 0 .4rem; border-radius: 1rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.rpv input:focus-visible, .rpv button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.rpv #rpPlanResult {
+  margin-top: .75rem; padding-top: .6rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+.rpv .rpv-m {
+  display: grid; grid-template-columns: 8rem 1fr auto;
+  align-items: center; gap: .5rem; margin: .25rem 0;
+}
+.rpv meter { width: 100%; height: .8rem; }
+.rpv dl {
+  display: grid; grid-template-columns: max-content auto;
+  gap: .15rem 1rem; margin: .6rem 0;
+}
+.rpv dt { color: color-mix(in srgb, currentColor 75%, transparent); }
+.rpv dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+.rpv button {
+  font: inherit; color: inherit; cursor: pointer;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: .35rem; padding: .3rem .7rem;
+}
+.rpv button:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+
+
+@media (max-width: 30rem) {
+  .rpv .rpv-m { grid-template-columns: 1fr; gap: .1rem; }
+  .rpv dl { grid-template-columns: 1fr auto; }
+}
+
+.rpv fieldset,.rpv li,.rpv label,.rpv span{min-width:0;overflow-wrap:anywhere}
+.rpv ul{max-height:15rem;overflow:auto}
+.rpc-subject{overflow-wrap:anywhere}
+.rp-search{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin:.75rem 0}
+.rp-search input{min-width:0;flex:1 1 14rem;max-width:100%;font:inherit;color:inherit;background:transparent;padding:.55rem;border:1px solid currentColor;border-radius:.4rem}
+.rp-search button{color:inherit;background:transparent;text-decoration:underline}
+.rp-search span{font-size:.9rem;color:var(--muted)}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -39994,6 +40055,21 @@ function routingScenarios(r,inputs){
 }
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{replayPeriods,routingScenarios});
 
+function reviewPlan(cases,indices){
+ const groups=destinationReview(cases);
+ const picks=new Set(indices.filter(i=>Number.isSafeInteger(i)&&groups[i]));
+ const rows=[...picks].flatMap(i=>groups[i].rows);
+ const norm=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+ const beforeCorrect=cases.filter(c=>norm(c.ai??c.human)===norm(c.actual)).length;
+ const reviews=cases.filter(c=>c.ai==null).length+rows.length;
+ const avoided=rows.filter(c=>c.kind==='introduced').length;
+ const lost=rows.filter(c=>c.kind==='prevented').length;
+ return {n:cases.length,selected:picks.size,extra:rows.length,reviews,remaining:cases.length-reviews,
+  avoided,lost,beforeCorrect,afterCorrect:beforeCorrect+avoided-lost,
+  remainingErrors:cases.filter(c=>c.kind==='introduced').length-avoided,keys:new Set(rows.map(c=>c.key))};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports.reviewPlan=reviewPlan;
+
 function explainRework(events) {
   const MISSING_LABEL = 'Unspecified';
   const nf = n => n.toLocaleString('en-US');
@@ -41846,7 +41922,7 @@ const pages=Math.max(1,Math.ceil(sel.length/5));
 const p=Math.min(pages-1,Math.max(0,Math.floor(Number(page))||0));
 const view=sel.slice(p*5,p*5+5);
 const e=v=>esc(v==null?'':String(v));
-const dt=v=>{const d=new Date(v);return isNaN(d)?'Unknown':d.toISOString().replace('T',' ').slice(0,16)+' UTC'};
+const dt=v=>{const d=new Date(v);return isNaN(d)?'Unknown':d.toISOString().replace('T',' ').replace(/(?:\.000)?Z$/,' UTC')};
 const cnt=k=>k==='all'?list.length:list.filter(r=>r&&r.kind===k).length;
 const tabs=Object.keys(K).map(k=>`<button type="button" class="rpc-f" data-own="rpFilter:${k}" aria-pressed="${k===f}">${K[k]} <span class="rpc-n">${cnt(k)}</span></button>`).join('');
 const items=view.map(r=>{
@@ -41854,7 +41930,7 @@ const key=Number.isInteger(r.key)?r.key:0;
 const ai=r.ai==null?'<em>Deferred to staff</em> · '+e(r.human):e(r.ai);
 const kd=K[r.kind]||'Unknown';
 return `<li class="rpc-i"><details><summary><span class="rpc-k rpc-${Object.prototype.hasOwnProperty.call(K,r.kind)?r.kind:'x'}">${e(kd)}</span><span class="rpc-t">${e(r.id)}</span><span class="rpc-r">${e(r.reason)}</span></summary>
-<dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified route</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Keyword rule</dt><dd>${e(r.rule??('Deferred to staff · '+r.human))}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified at</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
+<p class="rpc-subject"><bdi>${e(r.subject)}</bdi></p><dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified route</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Keyword rule</dt><dd>${e(r.rule??('Deferred to staff · '+r.human))}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified at</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
 ${report?replayRuleEvidence(r,report,esc):''}<div class="rpc-a"><button type="button" data-own="rpInput:${key}">View input evidence</button><button type="button" data-own="rpOutcome:${key}">View outcome evidence</button></div></details></li>`}).join('');
 const html=`<section class="rpc" aria-label="Replay cases"><div class="rpc-fs" role="group" aria-label="Filter cases">${tabs}</div>
 ${view.length?`<ul class="rpc-l">${items}</ul>`:'<p class="rpc-e">No cases match this filter.</p>'}
@@ -42180,19 +42256,68 @@ function replayAlternativesView(data, esc) {
 </details></section>`;
 }
 
-function replayRows(run,filter,page){
+
+function reviewPlanView(groups, esc) {
+  const items = groups.map((g, i) => `
+    <li><label><input type="checkbox" data-plan-index="${i}">
+      <span>${esc(g.name)}</span> <span class="rpv-n">${g.rows.length}</span></label></li>`).join("");
+  return `<section class="rpv" aria-labelledby="rpvTitle">
+  <h3 id="rpvTitle">Which queues should staff handle?</h3>
+  <p class="rpv-note">Choose one or more predicted destinations to replay with the original staff decisions. This changes no live routing.</p>
+  <fieldset><legend>Predicted destination (tickets)</legend><ul>${items}</ul></fieldset>
+  <div id="rpPlanResult" aria-live="polite"></div>
+</section>`;
+}
+
+function reviewPlanResult(p, esc) {
+  const pct = (v) => (p.n ? (v / p.n * 100).toFixed(1) : 0);
+  const m = (id, label, v) => `
+    <div class="rpv-m"><label for="${id}">${label}</label>
+      <meter id="${id}" min="0" max="${p.n}" value="${v}">${pct(v)}%</meter>
+      <span>${esc(String(v))} / ${esc(String(p.n))} (${pct(v)}%)</span></div>`;
+  const row = (k, v) => `<dt>${k}</dt><dd>${esc(String(v))}</dd>`;
+  return `<h4>${esc(String(p.selected))} ${p.selected===1?"queue":"queues"} selected · ${esc(String(p.n))} test tickets · correct routes</h4>
+  ${m("rpBefore", "Original replay", p.beforeCorrect)}
+  ${m("rpAfter", "With this plan", p.afterCorrect)}
+  <dl>
+    ${row("Extra staff cases", p.extra)}
+    ${row("Total staff cases", p.reviews)}
+    ${row("New errors avoided", p.avoided)}
+    ${row("Potential corrections lost", p.lost)}
+    ${row("AI predictions remaining", p.remaining)}
+  </dl>
+  ${p.extra > 0 ? `<button type="button" data-own="rpPlan:show">Inspect affected tickets</button>` : ""}
+  <p class="rpv-note">Use a fresh test before adopting a plan chosen from these results. Cost estimates below still use the original experiment.</p>`;
+}
+
+function updateReviewPlan(run){
+ const result=one('rpPlanResult');
+ if(!result)return;
+ const indices=Array.from(result.closest('.rpv').querySelectorAll('[data-plan-index]:checked'),el=>Number(el.dataset.planIndex));
+ run.plan=reviewPlan(run.result.cases,indices);
+ result.innerHTML=reviewPlanResult(run.plan,h);
+ if(run.planOnly){
+  run.planOnly=run.plan.extra>0;
+  replayRows(run,'all',0,false);
+ }
+}
+function replayRows(run,filter,page,focus=true){
  run.filter=filter;
  const box=one('rpCases');
  const subset=run.alternatives?.groups[run.pairedGroup];
  const selected=subset?new Set(subset.keys):null;
  const group=run.groups[run.queue],lens=run.lens||'all';
  const windowData=run.period?run.stability[run.period]:null;
- const rows=(selected?run.result.cases.filter(c=>selected.has(c.key)):group?.rows??run.result.cases).filter(c=>!windowData||(c.when>=windowData.from&&c.when<=windowData.to)).filter(c=>lens==='all'||(lens==='different'?c.differs:c.winner===lens));
+ const scoped=(run.planOnly?run.result.cases.filter(c=>run.plan.keys.has(c.key)):selected?run.result.cases.filter(c=>selected.has(c.key)):group?.rows??run.result.cases).filter(c=>!windowData||(c.when>=windowData.from&&c.when<=windowData.to)).filter(c=>lens==='all'||(lens==='different'?c.differs:c.winner===lens));
+ const normalize=v=>String(v??'').normalize('NFKC').toLowerCase().trim();
+ const term=normalize(one('rpSearch')?.value);
+ const rows=term?scoped.filter(c=>[c.id,c.subject,c.human,c.actual,c.ai,c.rule].some(x=>normalize(x).includes(term))):scoped;
+ one('rpMatchCount').textContent=rows.length+' of '+scoped.length+' tickets before outcome filters';
  const labels={different:'Different final routes',model:'Only the classifier approach matched',rule:'Only the rule approach matched'};
- const banner=subset?'<p>Same-ticket comparison · '+h(subset.name)+' · '+button('rpSummary:all','Show all tickets','link')+'</p>':windowData?'<p>Showing '+(run.period==='early'?'earlier':'later')+' test tickets · '+button('rpPeriod:all','Show all periods','link')+'</p>':group?localQueueFilters(group,lens):labels[lens]?'<p>'+labels[lens]+' · '+button('rpLens:all','Show all tests','link')+'</p>':'';
- for(const b of one('rpResult').querySelectorAll('.rc159-btn'))b.setAttribute('aria-pressed',String(!subset&&!group&&!windowData&&b.dataset.own==='rpLens:'+lens));
+ const banner=run.planOnly?'<p>Original predictions for the selected destinations · '+button('rpSummary:all','Show all tickets','link')+'</p>':subset?'<p>Same-ticket comparison · '+h(subset.name)+' · '+button('rpSummary:all','Show all tickets','link')+'</p>':windowData?'<p>Showing '+(run.period==='early'?'earlier':'later')+' test tickets · '+button('rpPeriod:all','Show all periods','link')+'</p>':group?localQueueFilters(group,lens):labels[lens]?'<p>'+labels[lens]+' · '+button('rpLens:all','Show all tests','link')+'</p>':'';
+ for(const b of one('rpResult').querySelectorAll('.rc159-btn'))b.setAttribute('aria-pressed',String(!run.planOnly&&!subset&&!group&&!windowData&&b.dataset.own==='rpLens:'+lens));
  box.innerHTML=(group?'<p>Showing tickets verified for <strong>'+h(group.name)+'</strong> · '+button('rpQueue:all','Show all queues','link')+'</p>':'')+banner+replayCases(rows,filter,page,h,run.result);
- box.focus({preventScroll:true});
+ if(focus)box.focus({preventScroll:true});
 }
 function replayIsolationView(report, esc) {
   const r = report || {}, cut = Number(r.cutoff);
@@ -42261,7 +42386,7 @@ function replayIsolationView(report, esc) {
 
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Alt|Period|Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|SkipInput|SkipOutcome|Match|Queue|GroupPage|Local|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Plan|Clear|Alt|Period|Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|SkipInput|SkipOutcome|Match|Queue|GroupPage|Local|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -42283,15 +42408,15 @@ function replayClick(action){
    return;
   }
   const run=out.run={owner:s,pair,result:r,alternatives:replayAlternatives(r.cases),pairedGroup:-1,stability:replayPeriods(r.cases),period:null,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
-  out.innerHTML='<div id="rpMetrics"></div>'+replayAnalysisViews.stabilityView(run.stability,h)+routingComparison(r.comparison,h)+replayAlternativesView(run.alternatives,h)+destinationReviewView(r,h)+
+  out.innerHTML='<div id="rpMetrics"></div>'+replayAnalysisViews.stabilityView(run.stability,h)+routingComparison(r.comparison,h)+replayAlternativesView(run.alternatives,h)+(r.covered?reviewPlanView(destinationReview(r.cases),h):'')+destinationReviewView(r,h)+
     '<details class="rp-method"><summary>How we tested · '+r.omitted.length+' excluded of '+parsed.rows.length+'</summary>'+
     '<p>Split by routing time at '+h(new Date(r.cutoff).toISOString())+' (about 60% earlier). Only labels verified before the split train the local Naive Bayes classifier. It uses subject words, with a minimum of two known matches, two earlier examples in the winning queue and a 3:1 score ratio over the next queue.</p>'+
     '<p>The rule uses words of three or more characters seen in at least three training cases, always with the same verified route. No matches or conflicting routes mean manual review. Both approaches are frozen before checking the later outcomes.</p>'+
     '<p>We group tickets connected by incident or at least 80% word-set overlap after removing numbers. Test groups linked to training are excluded. Within each group we keep at most the earliest case. Different wording can hide related cases. We rely on the supplied timestamps, reviewer identities and verified routes. The interval assumes independent cases and does not predict future performance.</p>'+
     '<p>These are historical comparisons. They cannot prove what an agent would have done with assistance. The pilot screen requires 30 test cases, 20 predictions, half the cases covered and a 60% lower accuracy bound. Any new errors, abstentions or lower bound under 85% require supervision.</p>'+
     '</details>'+(r.omitted.length?'<details><summary>Inspect excluded tickets · '+r.omitted.length+'</summary>'+replayIsolationView(r,h)+'</details>':'')+
-    '<div id="rpByQueue" tabindex="-1">'+replayQueues(run.groups,-1,h,0)+'</div>'+(r.covered?replayBudget(h,r):'')+'<h3>Review individual decisions</h3><div id="rpCases" tabindex="-1"></div>';
-  replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
+    '<div id="rpByQueue" tabindex="-1">'+replayQueues(run.groups,-1,h,0)+'</div>'+(r.covered?replayBudget(h,r):'')+'<h3>Review individual decisions</h3><div class="rp-search"><label for="rpSearch">Find a ticket</label><input type="search" id="rpSearch" autocomplete="off" placeholder="ID, subject or queue"><button type="button" data-own="rpClear:all">Clear search</button><span id="rpMatchCount" role="status"></span></div><div id="rpCases" tabindex="-1"></div>';
+  updateReviewPlan(run);replayEvaluation(run,null);replayRows(run,'all',0);out.focus();return;
  }
  const run=replayCurrent();if(!run)return;
  if(['rpSkipInput','rpSkipOutcome','rpMatch'].includes(op)){
@@ -42305,6 +42430,19 @@ function replayClick(action){
   return;
  }
  if(run.result.error)return;
+ if(op==='rpClear'){
+  one('rpSearch').value='';replayRows(run,run.filter,0,false);one('rpSearch').focus();return;
+ }
+ if(op==='rpPlan'){
+  if(!run.plan?.extra)return;
+  run.planOnly=true;run.pairedGroup=-1;run.queue=-1;run.period=null;run.lens='all';
+  one('rpSearch').value='';
+  one('rpByQueue').innerHTML=replayQueues(run.groups,-1,h,run.groupPage);
+  replayRows(run,'all',0);one('rpCases').scrollIntoView({block:'start'});return;
+ }
+ if(['rpAlt','rpPeriod','rpRisk','rpErrors','rpReviews','rpSummary','rpLens','rpQueue'].includes(op)){
+  run.planOnly=false;one('rpSearch').value='';
+ }
  if(op==='rpAlt'){
   const index=Number(value);
   if(!Number.isSafeInteger(index)||!run.alternatives?.groups[index]?.keys.length)return;
@@ -42382,9 +42520,12 @@ function replayClick(action){
  }
  const row=(op==='rpSkip'?run.result.omitted:(op==='rpEarly'||op==='rpVerified')?run.result.earlier:run.result.cases)[Number(value)];
  if(!row)return;
- const ref=op==='rpOutcome'||op==='rpVerified'||op==='rpSkip'&&row.reason.startsWith('Verification')?row.outcome:row.input;
+ const ref=op==='rpOutcome'||op==='rpVerified'||op==='rpSkip'&&String(row.reason??'').startsWith('Verification')?row.outcome:row.input;
+ if(!ref||!Number.isSafeInteger(ref.start)||!Number.isSafeInteger(ref.end))return;
  const f=run.pair.find(x=>x.id===ref.id);
- if(f&&ref.start>=0&&ref.end<=f.text.length&&ref.start<ref.end)openFile(f,ref,undefined,new Set(run.pair.map(x=>x.id)));
+ const intake=op==='rpInput';
+ const peer=intake||op==='rpOutcome'?{side:'peer',record:row.id+' · '+(intake?'Original intake':'Verified outcome'),opposite:intake?'verified outcome':'original intake',value:row.id,action:(intake?'rpOutcome:':'rpInput:')+value}:undefined;
+ if(f&&ref.start>=0&&ref.end<=f.text.length&&ref.start<ref.end)openFile(f,ref,peer,new Set(run.pair.map(x=>x.id)));
 }
 if(typeof document!=='undefined')document.addEventListener('submit',event=>{
  if(event.target.id!=='rpBudget')return;
@@ -42397,7 +42538,11 @@ if(typeof document!=='undefined')document.addEventListener('submit',event=>{
  replayEvaluation(run,x);
 });
 if(typeof document!=='undefined')document.addEventListener('input',event=>{
- if(event.target.id==='rpConfirm'){
+ if(event.target.id==='rpSearch'||event.target.matches('[data-plan-index]')){
+  const run=replayCurrent();if(!run||!one('rpResult').contains(event.target))return;
+  if(event.target.id==='rpSearch')replayRows(run,run.filter,0,false);
+  else updateReviewPlan(run);
+ }else if(event.target.id==='rpConfirm'){
   const el=one('rpResult');if(el){el.run=null;el.textContent=''}
  }else if(event.target.form?.id==='rpBudget'){
   const run=replayCurrent();if(!run)return;
@@ -52901,7 +53046,7 @@ function peerView(m, esc) {
     `<option value="${esc(String(o.id))}"${o.id === R.id ? ' selected' : ''}>${esc(o.name)}</option>`).join('');
   const max = Math.max(L.start,L.end,R.start,R.end,1);
   const cell=(s,i,value)=>`<button type="button" data-to="proof-s${s.id}" data-proof-month="${i}" aria-label="${esc(s.name)}, ${esc(dates[i])}: ${tb(value)}. Inspect record">${tb(value)}<span aria-hidden="true"><i style="width:${100*value/max}%"></i></span></button>`;
-  const line=s=>`<div class="peer-row"><strong>${esc(s.name)}</strong>${cell(s,m.first,s.start)}${cell(s,m.last,s.end)}<b>${tb(s.delta,true)}<small>${pc(s.pct)}</small></b></div>`;
+  const line=s=>`<div class="peer-row"><strong>${s.id===R.id?`<button type="button" data-peer-open data-to="source-${s.id}" aria-label="Explore ${esc(s.name)} for this same period">${esc(s.name)} ↗</button>`:esc(s.name)}</strong>${cell(s,m.first,s.start)}${cell(s,m.last,s.end)}<b>${tb(s.delta,true)}<small>${pc(s.pct)}</small></b></div>`;
   const diff=L.delta-R.delta, rate=L.pct==null||R.pct==null?null:L.pct-R.pct;
   const insight=diff===0?'Both sources changed by the same amount.':
     esc((diff>0?L:R).name)+(Math.min(L.delta,R.delta)>=0?' added '+tb(Math.abs(diff))+' more.':' had a '+tb(Math.abs(diff))+' higher net change.');
@@ -52932,15 +53077,27 @@ if(typeof document!=='undefined')document.addEventListener('change',event=>{
  const template=document.createElement('template');
  template.innerHTML=peerView(model,esc);
  const next=template.content.firstElementChild;
- panel.replaceWith(next);
- next.querySelector('select').focus({preventScroll:true});
+ panel.querySelector('p').textContent=next.querySelector('p').textContent;
+ panel.lastElementChild.replaceWith(next.lastElementChild);
 });
+if(typeof document!=='undefined')document.addEventListener('click',event=>{
+ const link=event.target.closest('[data-peer-open]'),root=link?.closest('[data-source-history]');
+ if(!root)return;
+ const i=Number(root.dataset.sourceHistory),j=Number(root.querySelector('select[data-peer]')?.value);
+ if(!Number.isInteger(j)||!rows[j]||i===j||link.dataset.to!=='source-'+j)return;
+ const state=sourcePeriods.get(i)||{first:0,last:2,mode:'usage'};
+ sourcePeriods.set(i,{...state,peer:j});
+ sourcePeriods.set(j,{...state,peer:i});
+},true);
+
 if(typeof document!=='undefined')document.addEventListener('click',event=>{
  const b=event.target.closest('[data-sh-mode],[data-sh-period]'),root=b?.closest('[data-source-history]');
  if(!root)return;
  const i=Number(root.dataset.sourceHistory);
  if(!Number.isInteger(i)||!rows[i])return;
  const state=sourcePeriods.get(i)||{first:0,last:2,mode:'usage'};
+ const pick=root.querySelector('select[data-peer]');
+ if(pick)state.peer=Number(pick.value);
  if(['usage','growth'].includes(b.dataset.shMode))state.mode=b.dataset.shMode;
  else if(['0-1','0-2','1-2'].includes(b.dataset.shPeriod))[state.first,state.last]=b.dataset.shPeriod.split('-').map(Number);
  else return;
@@ -55053,7 +55210,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'decision-coverage-258';
+  const expectedRelease = 'review-plan-260';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
