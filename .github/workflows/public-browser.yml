@@ -38,23 +38,31 @@ jobs:
             
             
             await p.goto(base+'#mine');
-            const header='Path,Bytes\n';
-            const files=[['old.csv','Sales/red.txt,7\nOld/foo.txt,13'],['after.csv','Sales/red.txt,41\nCurrent/foo.txt,13'],['alt.csv','Sales/red.txt,90'],['noise.txt','noise']];
-            await p.setInputFiles('#choose',files.map(([name,t])=>({name,mimeType:name.endsWith('.csv')?'text/csv':'text/plain',buffer:Buffer.from(name.endsWith('.csv')?header+t:t)})));
-            await p.waitForTimeout(1400);await p.evaluate(()=>location.hash='mine-compare');await snap();
-            if(await p.isVisible('[data-open-pair]'))await p.click('[data-open-pair]');
-            console.log((await p.innerText('main')).slice(0,500),errors);
-            const q=p.locator('.gpair'),r=q.locator('[data-pair-result]');
-            assert.equal(await q.locator('[data-pair-left] option').count(),3);
-            await q.locator('[data-pair-action="listedCompare:0"]').click();
-            await p.setViewportSize({width:390,height:820});
-            for(const mode of ['light','dark']){
-              await p.emulateMedia({colorScheme:mode==='light'?'dark':'light'});
-              await p.evaluate(m=>window.genomeAppearance.set(m),mode);await snap();
-              const colors=await r.locator('.ldx').first().evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e.querySelector('.ldx-h p')).color]);
-              console.log(mode,colors);assert.equal(colors[0],mode==='dark'?'rgb(23, 29, 38)':'rgb(255, 255, 255)');
-            }
-            console.log('CHARTFRAME '+(await q.screenshot({type:'jpeg',quality:55})).toString('base64'));
+            const route=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
+            const add=async(changed=false,extra=false)=>{
+              const files=[['finance.txt',changed?'Project Amber has a budget of 300 dollars.':'Project Amber has a budget of 200 dollars.'],['sales.txt','The sales team meets Monday.']];
+              if(extra)files.push(['surprise.txt','Project Amber has a budget of 900 dollars.']);
+              await p.setInputFiles('#choose',files.map(([name,s])=>({name,mimeType:'text/plain',buffer:Buffer.from(s)})));await p.waitForTimeout(1400)
+            };
+            await add();await route('mine-ask');await p.fill('#localQuery','"Project Amber"');await p.press('#localQuery','Enter');await snap();
+            console.log((await p.innerText('#localAnswer')).slice(0,490),errors);
+            await p.locator('[data-own="pinQuestion"]').first().click();
+            const passage=p.locator('[data-own^="evidencePin:"]').first();if(await passage.count())await passage.click();
+            await route('mine-saved');console.log((await p.innerText('main')).slice(0,630),errors);
+            const dl=p.waitForEvent('download');await p.click('[data-nb-save]');const download=await dl;
+            const data=await (await import('node:fs/promises')).readFile(await download.path());
+            console.log(data.toString().slice(0,550));assert.ok(!data.toString().includes('200 dollars'));
+            const restore=async(changed)=>{
+              await p.goto(base+'#mine');await p.reload();await add(changed,true);await route('mine-saved');
+              await p.setInputFiles('[data-nb-input]',{name:'saved.json',mimeType:'application/json',buffer:data});
+              await snap();console.log(await p.innerText('[data-nb-status]'),errors);
+            };
+            await restore(true);assert.equal(await p.locator('.nbx-review button').count(),0);
+            await restore(false);await p.click('.nbx-review button');await snap();
+            console.log('CHARTFRAME '+(await p.locator('.nbDesk').screenshot({type:'jpeg',quality:55})).toString('base64'));
+            await p.click('[data-own^="nbPin:"]');await p.click('[data-own^="runQuestion:"]');await snap();
+            const answer=await p.innerText('#localAnswer');console.log(answer.slice(0,450),errors);
+            assert.ok(answer.includes('finance.txt')&&!answer.includes('surprise.txt'));
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
