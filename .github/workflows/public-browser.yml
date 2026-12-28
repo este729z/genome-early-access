@@ -25,44 +25,30 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
-            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
-            }
-            
-            
-            
-            
-            await p.goto(base+'#connections-s3');
-            const files=[0,1,2].map(i=>{
-              const Contents=[{Key:'other/report.docx',Size:[9,30,8][i]},{Key:'notes.txt',Size:12,ETag:i===2?'final':'a'}];
-              if(i!==1)Contents.push({Key:'legal/report.docx',Size:0});
-              if(i===2)Contents.reverse();
-              return {name:'inventory'+i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({Name:'example-source',Prefix:'',Contents}))}
-            });
-            await p.setInputFiles('#cxObjectFile',files);
-            await p.locator('.ocb-r').first().waitFor();
-            for(const width of [1380,390]){
-              await p.setViewportSize({width,height:900});
-              for(const interval of ['0','1']){
-                await p.locator('.oc-zone>label select').selectOption(interval);
-                const widths=await p.locator('.ocb-b').evaluateAll(bars=>bars.map(b=>{
-                  const rect=b.getBoundingClientRect(),track=b.parentElement.getBoundingClientRect();
-                  if(rect.left<track.left-0.5||rect.right>track.right+0.5)throw Error('bar outside plot');
-                  return rect.width/track.width;
-                }));
-                assert.ok(Math.abs(Math.max(...widths)-.5)<.01);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=cd908b2-'+i+'#connections-azure');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='f0515bbcee7eeaf95dda1a6342f44ae22c51c67a'){found=true;break}
               }
+              await p.waitForTimeout(5000);
             }
-            const trace=p.locator('.ct250-wrap');
+            assert.ok(found);
+            const files=[0,1,2].map(i=>({name:'part'+i+'.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify([{name:'budget.csv',properties:{contentLength:90,blobTier:i?'Cool':'Hot'}}]))}));
+            await p.setInputFiles('#cxObjectFile',files);
+            const same=p.locator('#cxSameScope'),trace=p.locator('.ct250-wrap');
+            await same.waitFor();
+            assert.equal(await trace.count(),0);
+            await same.check();
             await trace.locator('summary').click();
-            await trace.locator('select').selectOption('reversal');
-            assert.ok(await trace.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await trace.evaluate(el=>el.scrollIntoView({block:'center'}));await photo('narrow');
+            await trace.locator('select').selectOption('metadata');
+            assert.match(await trace.innerText(),/Hot → Cool/);
+            await trace.locator('[data-ct-proof="1.0"]').click();
+            assert.match(await trace.locator('pre').innerText(),/part1.json/);
+            await same.uncheck();
+            assert.equal(await trace.count(),0);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
