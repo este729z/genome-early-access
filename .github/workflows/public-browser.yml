@@ -50,7 +50,7 @@ jobs:
             await p.setViewportSize({width:390,height:820});
             for(const mode of ['light','dark']){
               await p.emulateMedia({colorScheme:mode==='light'?'dark':'light'});
-              await p.evaluate(m=>document.documentElement.setAttribute('data-theme',m),mode);await snap();
+              await p.evaluate(m=>window.genomeAppearance.set(m),mode);await snap();
               const colors=await r.locator('.ldx').first().evaluate(e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e.querySelector('.ldx-h p')).color]);
               console.log(mode,colors);assert.equal(colors[0],mode==='dark'?'rgb(23, 29, 38)':'rgb(255, 255, 255)');
             }
