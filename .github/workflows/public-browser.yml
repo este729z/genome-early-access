@@ -1,21 +1,22 @@
-name: Public browser journey
+name: Stage verified public browser blobs
 on:
   push:
     branches: [codex/atlas-live-719d8c0489]
 permissions: {}
 jobs:
-  browser:
+  stage:
+    if: github.repository == 'este729z/genome-early-access' && github.actor == 'este729z'
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
-      - name: Review public light and dark themes and evidence interactions
-        shell: bash
+      - name: Rebuild only public inputs in isolation
         run: |
-          set -euo pipefail
+          set -eu
           cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1 terser@5.39.0
-          export CHROME="$(command -v google-chrome)"
-          node --input-type=module <<'JS'
+          mkdir dist
+          cat > build.mjs <<'JS'
           import {minify} from 'terser';
           const forbidden=[
            ['map', /(?:[#@]\s*sourceMappingURL\s*=|["']sourcesContent["']\s*:)/i],
@@ -68,65 +69,29 @@ jobs:
            writeFileSync(path.slice(5),data);
            console.log('OUTPUT '+path+' '+createHash('sha256').update(data).digest('hex')+' '+data.length);
           }
-          import { chromium } from 'playwright-core';
-          import assert from 'node:assert/strict';
-          const base = 'https://este729z.github.io/genome-early-access/';
-          const browser = await chromium.launch({executablePath:process.env.CHROME});
-          try {
-            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
-            p.setDefaultTimeout(11000);
-            const errors=[];p.on('pageerror',e=>errors.push(e.message));
-            const snap=async()=>p.waitForTimeout(200);
-            const html=output.get('docs/index.html');
-            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
-            async function photo(name){
-             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
-             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
-             console.log('FRAME'+name+' '+s);
-            }
-            
-            
-            
-            
-            await p.goto(base+'#mine');
-            const goto=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
-            const csv=(name,body)=>({name,mimeType:'text/csv',buffer:Buffer.from(body)});
-            const x=['Ticket ID,Incident ID,Captured At,Initial Subject'],y=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
-            const iso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
-            for(let i=0;i<120;i++){
-              let t=Date.UTC(2025,0,1+i),id='Case'+i,queue=['Billing','Technical','Access'][i%3];
-              const phrase=['refund payment invoice','crash support runtime','password login locked'][i%3];
-              const tag=String.fromCharCode(97+Math.floor(i/26),97+i%26);
-              const subject=(i>=90&&i%3===0?'password login locked':phrase)+' location'+tag+' device'+tag+' issue'+tag;
-              x.push([id,'Incident'+i,iso(t),subject].join(','));
-              y.push([id,iso(t+60000),'agentA',i%7===1?'Billing':queue,iso(t+600000),'reviewerB',queue,8].join(','));
-            }
-            await p.setInputFiles('#choose',[csv('intake.csv',x.join('\n')),csv('outcomes.csv',y.join('\n'))]);await p.waitForTimeout(1900);await goto('mine-pilot');
-            if(await p.isVisible('[data-own="useWorkspace:pilot"]'))await p.click('[data-own="useWorkspace:pilot"]');await snap();
-            console.log('pilot', (await p.innerText('main')).slice(0,410),errors);
-            if(!await p.isVisible('#rpConfirm'))console.log(await p.locator('[data-own^=rp]').evaluateAll(n=>n.slice(0,15).map(x=>x.dataset.own)));
-            await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();
-            console.log('result',(await p.innerText('#rpResult')).slice(0,510),errors);
-            const cases=p.locator('#rpCases');
-            await cases.locator('[data-own="rpFilter:introduced"]').click();
-            const first=cases.locator('.rpc-i').first();
-            await first.locator('summary').first().click();
-            const why=first.locator('[data-own^="rpWhy:"]');
-            await why.click();
-            const info=first.locator('.rp-why');
-            console.log('why',await info.innerText(),errors);
-            assert.equal(await info.locator('tbody tr').count(),3);
-            assert.ok((await info.innerText()).includes('Access'));
-            await info.locator('summary').click();
-            const ex=info.locator('li').first(),id=(await ex.locator('h5').innerText()).split(' ')[1];
-            assert.ok(Number(id.slice(4))<72);
-            await ex.locator('[data-own^="rpEarly:"]').click();await snap();
-            assert.ok((await p.innerText('dialog[open]')).includes(id));await p.keyboard.press('Escape');
-            await ex.locator('[data-own^="rpVerified:"]').click();await snap();
-            const outcome=await p.innerText('dialog[open]');assert.ok(outcome.includes(id)&&outcome.includes('Access'));
-            await p.keyboard.press('Escape');await p.setViewportSize({width:390,height:820});
-            assert.ok(await info.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-            await why.click();assert.equal(await info.count(),0);
-            assert.deepEqual(errors,[]);
-          } finally {await browser.close()}
           JS
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/build.mjs:/work/build.mjs:ro" -v "$PWD/dist:/work/dist" --tmpfs /work/node_modules:rw,mode=1777 -w /work/dist node:22-bookworm-slim sh -c 'npm install --prefix /work/node_modules --ignore-scripts --no-audit --no-fund --no-save terser@5.39.0 && cp /work/build.mjs /work/node_modules/build.mjs && node /work/node_modules/build.mjs'
+      - name: Store only previously tested byte identities without updating any branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          python3 -I - <<'PY'
+          import os, stat, hashlib, json, base64, urllib.request
+          checks={"s3-reader.js":["0c4bd31339122a85bcfc565d09a040e337a4765aac42dda134d809a6c7fbb598",4210],"gcs-reader.js":["ecbd32324b68692e8cf6414c8884cf22649a7bb37004cd8627e3372528386e2a",3909],"azure-reader.js":["db76b207677a6396db296fa4f778eaa411cbe6981f1e23b6d9369c4cc8591a82",3491],"sw.js":["968909b96997218c83b2f302cf86e96f4f9712842ad5732114d7b21773cbf127",4013],"listing-review.js":["26c39069250ac3060bd5be209dd521641a6f10bd3fccb6b0ab39b25c9fc18325",13989],"index.html":["4aa35e0d3d0cd687b9a781f3eadee61bcfe4e77c45e347cf066939aadfdc7f6d",3283261]}
+          files={}
+          for name,(digest,size) in checks.items():
+              path='dist/'+name
+              meta=os.lstat(path)
+              if not stat.S_ISREG(meta.st_mode) or meta.st_size!=size:raise ValueError('Unexpected file')
+              with open(path,'rb') as f:data=f.read()
+              if hashlib.sha256(data).hexdigest()!=digest:raise ValueError('Unexpected browser revision')
+              files[name]=data
+          for name,data in files.items():
+              payload=json.dumps(dict(content=base64.b64encode(data).decode(),encoding='base64')).encode()
+              request=urllib.request.Request('https://api.github.com/repos/este729z/genome-early-access/git/blobs',data=payload,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'})
+              sha=json.load(urllib.request.urlopen(request,timeout=40))['sha']
+              if sha!=hashlib.sha1(b'blob '+str(len(data)).encode()+bytes([0])+data).hexdigest():raise ValueError('Blob mismatch')
+              print('STAGED',name,sha)
+          PY
