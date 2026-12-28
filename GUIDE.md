@@ -415,6 +415,8 @@ Enter the cost of overestimating and underestimating each unit, setup and per-pe
 
 ### GENOME AI Replay for ticket routing
 
+**Why did AI choose that queue?** Expand a tested ticket and select **Explain the AI decision**. Compare the two leading queues, remove one word at a time in the automatic sensitivity test and open the original training records. GENOME tests the first eight recognized words and shows up to two examples per queue. This explains classifier behavior without changing the trial.
+
 Open **Errors vs manual reviews** after running a ticket pair. Compare staff, keyword routing and the classifier on the same verified cases. A deferred ticket uses the original staff decision. Expand any queue that performed worse despite a better overall result to inspect the intake and verification records.
 
 **Recurring routing mistakes** highlights a wrong destination repeated across two or more UTC decision weeks when staff chose the verified queue. Open the affected tickets and outcomes. The counts reflect the current search before outcome filters.

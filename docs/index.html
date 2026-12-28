@@ -11662,6 +11662,8 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
 
 .qtrade table{min-width:32rem}.qtrade details div{overflow-wrap:anywhere}
 
+.rp-why{min-width:0;overflow-wrap:anywhere;padding:.75rem 0}.rp-why-scroll{max-width:100%;overflow:auto}.rp-why table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.rp-why :is(th,td,caption){text-align:left;padding:.5rem}.rp-why tr{border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}.rp-why summary{cursor:pointer;padding:.65rem 0}.rp-why li{margin:.6rem 0}.rp-why h5{font:inherit;font-weight:650;margin:0}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -41291,6 +41293,38 @@ function replayTickets(files,restricted){
 
 // Fit a smoothed multinomial naive Bayes classifier on prior verified routes.
 // Per-document terms are binary. No test vocabulary, route list or ticket metadata enters training.
+
+// Private to this evaluation. Never serialize training rows or recompute labels from test results.
+const replayExplanations=new WeakMap();
+function explainRouting(predict,training,terms,original){
+ const audit={};
+ const prediction=predict(terms,audit);
+ if(prediction.ai!==original)return null;
+ const {known,ranked}=audit;
+ const [a,b]=ranked;
+ const top=a?.c.label,second=b?.c.label;
+ const focus=known.slice(0,8);
+ const evidence=focus.map(term=>{
+  const next=predict(terms.filter(t=>t!==term)).ai;
+  return {term,topCount:a?.c.freq.get(term)||0,secondCount:b?.c.freq.get(term)||0,
+   change:next===original?undefined:next};
+ });
+ const examples=[];
+ for(const label of [top,second]){
+  if(!label)continue;
+  const candidates=[];
+  training.forEach((record,index)=>{
+   if(record.label!==label)return;
+   const words=focus.filter(t=>record.terms.includes(t));
+   if(words.length)candidates.push({index,label,words});
+  });
+  candidates.sort((x,y)=>y.words.length-x.words.length||x.index-y.index);
+  examples.push(...candidates.slice(0,2));
+ }
+ return {top,second,ai:original,reason:prediction.reason,known:known.length,total:terms.length,
+  topN:a?.c.n,secondN:b?.c.n,terms:evidence,examples};
+}
+
 function replayFit(training){
  const classes=new Map(),vocab=new Set();
  for(const {terms,label} of training){
@@ -41299,14 +41333,18 @@ function replayFit(training){
   c.n++;
   for(const t of terms){vocab.add(t);c.total++;c.freq.set(t,(c.freq.get(t)||0)+1)}
  }
- return terms=>{
+ return (terms,audit)=>{
   const known=terms.filter(t=>vocab.has(t));
-  if(known.length<2)return {ai:null,reason:'Fewer than two familiar words'};
+  if(known.length<2){
+   if(audit)Object.assign(audit,{known,ranked:[]});
+   return {ai:null,reason:'Fewer than two familiar words'};
+  }
   const ranked=Array.from(classes.values(),c=>{
    let score=Math.log((c.n+1)/(training.length+classes.size));
    for(const t of known)score+=Math.log(((c.freq.get(t)||0)+1)/(c.total+vocab.size));
    return {c,score};
   }).sort((a,b)=>b.score-a.score);
+  if(audit)Object.assign(audit,{known,ranked});
   const best=ranked[0];
   if(!best||best.c.n<2||!ranked[1]||best.score-ranked[1].score<Math.log(3))
    return {ai:null,reason:'Too little separation or route history'};
@@ -41439,7 +41477,10 @@ function replayExperiment(rows){
  const cases=held.map(({row},key)=>{
   const {ai,reason}=guesses[key],ok=ai!=null&&norm(ai)===norm(row.actual),human=norm(row.human)===norm(row.actual);
   const kind=ai==null?'review':ok?(human?'bothCorrect':'prevented'):(human?'introduced':'bothWrong');
-  return {...row,key,...guesses[key],kind};
+  const item={...row,key,...guesses[key],kind};
+  const frozenTerms=held[key].terms;
+  replayExplanations.set(item,()=>explainRouting(predict,training,frozenTerms,ai));
+  return item;
  });
  const count=k=>cases.filter(x=>x.kind===k).length,n=cases.length,review=count('review'),covered=n-review;
  const prevented=count('prevented'),introduced=count('introduced'),bothWrong=count('bothWrong'),correct=prevented+count('bothCorrect'),human=introduced+count('bothCorrect');
@@ -44319,6 +44360,63 @@ ${outcome('review','Sent to review',v)}
 </section>`;
 }
 
+function routingWhy(x, esc) {
+  const e = v => esc(v == null ? '' : String(v));
+  const terms = Array.isArray(x && x.terms) ? x.terms : [];
+  const examples = Array.isArray(x && x.examples) ? x.examples : [];
+  const top = e(x && x.top), second = e(x && x.second);
+  const effect = t =>
+    t.change === undefined ? e('No change')
+    : t.change === null ? e('Staff review')
+    : e('Changes to ') + e(t.change);
+
+  const termRows = terms.map(t => `
+        <tr>
+          <th scope="row">${e(t.term)}</th>
+          <td>${e(t.topCount)}</td>
+          <td>${e(t.secondCount)}</td>
+          <td>${effect(t)}</td>
+        </tr>`).join('');
+
+  const exampleItems = examples.map(x2 => {
+    const words = Array.isArray(x2.words) ? x2.words : [];
+    return `
+        <li>
+          <article aria-label="${e('Training example ')}${e(x2.id)}">
+            <h5>${e('Example ')}${e(x2.id)}${e(' · ')}${e(x2.label)}</h5>
+            <p>${e('Words: ')}${words.map(e).join(e(', ')) || e('None recorded')}</p>
+            <button type="button" data-own="${e('rpEarly:')}${e(x2.index)}" aria-label="${e('Open training intake for example ')}${e(x2.id)}">${e('Training intake')}</button>
+            <button type="button" data-own="${e('rpVerified:')}${e(x2.index)}" aria-label="${e('Open verified outcome for example ')}${e(x2.id)}">${e('Verified outcome')}</button>
+          </article>
+        </li>`;
+  }).join('');
+
+  return `
+<section class="rp-why" aria-label="Routing explanation">
+    <p><strong>${e(x.ai??'Staff review')}</strong> · ${e(x.known)} of ${e(x.total)} distinct words recognized</p>
+    ${x.top==null?'<p>With fewer than two known words, the classifier defers before ranking queues.</p>':`
+    <p>Top scores · ${top} and ${second}. Counts show earlier verified tickets containing each word. Removing one word tests the model’s sensitivity, not the cause of the incident.</p>
+    <div class="rp-why-scroll" tabindex="0" role="region" aria-label="Word comparison"><table>
+        <caption>First ${terms.length} recognized words · remove one at a time</caption>
+        <thead>
+          <tr>
+            <th scope="col">${e('Word')}</th>
+            <th scope="col">${top} (${e(x.topN)})</th>
+            <th scope="col">${second} (${e(x.secondN)})</th>
+            <th scope="col">${e('If removed alone')}</th>
+          </tr>
+        </thead>
+        <tbody>${termRows}
+        </tbody>
+      </table></div>
+    <details>
+      <summary>${e('Earlier tickets with these words')}${e(' (')}${e(examples.length)}${e(')')}</summary>
+      ${examples.length ? `<p>Up to two examples per queue with the most displayed words in common.</p><ol>${exampleItems}
+      </ol>` : `<p>${e('No earlier ticket in these queues shares a displayed word.')}</p>`}
+    </details>`}
+  </section>`;
+}
+
 function replayCases(rows,filter,page,esc,report){
 const K={all:'All',prevented:'Potential corrections',introduced:'New errors',review:'Review',bothWrong:'Both wrong',bothCorrect:'Both correct'};
 const list=Array.isArray(rows)?rows:[];
@@ -44337,6 +44435,7 @@ const ai=r.ai==null?'<em>Deferred to staff</em> · '+e(r.human):e(r.ai);
 const kd=K[r.kind]||'Unknown';
 return `<li class="rpc-i"><details><summary><span class="rpc-k rpc-${Object.prototype.hasOwnProperty.call(K,r.kind)?r.kind:'x'}">${e(kd)}</span><span class="rpc-t">${e(r.id)}</span><span class="rpc-r">${e(r.reason)}</span></summary>
 <p class="rpc-subject"><bdi>${e(r.subject)}</bdi></p><dl class="rpc-c"><div><dt>Human</dt><dd>${e(r.human)}</dd></div><div><dt>Verified route</dt><dd>${e(r.actual)}</dd></div><div><dt>AI</dt><dd>${ai}</dd></div><div><dt>Keyword rule</dt><dd>${e(r.rule??('Deferred to staff · '+r.human))}</dd></div><div><dt>Decided</dt><dd><time datetime="${e(r.at)}">${dt(r.at)}</time></dd></div><div><dt>Verified at</dt><dd><time datetime="${e(r.verifiedAt)}">${dt(r.verifiedAt)}</time></dd></div></dl>
+${report&&replayExplanations.has(r)?'<button type="button" aria-expanded="false" data-own="rpWhy:'+key+'">Explain the AI decision</button><div hidden></div>':''}
 ${report?replayRuleEvidence(r,report,esc):''}<div class="rpc-a"><button type="button" data-own="rpInput:${key}">View input evidence</button><button type="button" data-own="rpOutcome:${key}">View outcome evidence</button></div></details></li>`}).join('');
 const html=`<section class="rpc" aria-label="Replay cases"><div class="rpc-fs" role="group" aria-label="Filter cases">${tabs}</div>
 ${view.length?`<ul class="rpc-l">${items}</ul>`:'<p class="rpc-e">No cases match this filter.</p>'}
@@ -44859,7 +44958,7 @@ function replayIsolationView(report, esc) {
 
 function replayClick(action){
  const s=replayScope(),out=one('rpResult');
- if(!s||!out||!/^rp(?:Plan|Clear|Alt|Period|Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|SkipInput|SkipOutcome|Match|Queue|GroupPage|Local|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
+ if(!s||!out||!/^rp(?:Why|Plan|Clear|Alt|Period|Run|Destination|Errors|Reviews|Risk|Summary|Filter|Page|Input|Outcome|Skip|SkipInput|SkipOutcome|Match|Queue|GroupPage|Local|Lens|Early|Verified):[A-Za-z0-9]+$/.test(action))return;
  const [op,value]=action.split(':');
  const control=one('rpStart').querySelector('[data-own="'+action+'"]');
  if(!control||control.disabled)return;
@@ -44903,6 +45002,22 @@ function replayClick(action){
   return;
  }
  if(run.result.error)return;
+ if(op==='rpWhy'){
+  const row=run.result.cases[Number(value)],panel=control.nextElementSibling;
+  if(!panel||!one('rpCases')?.contains(control)||!row)return;
+  const open=panel.hidden;
+  panel.replaceChildren();
+  if(open){
+   const info=replayExplanations.get(row)?.();
+   if(!info)return;
+   info.examples=info.examples.map(ex=>({...ex,id:run.result.earlier[ex.index].id}));
+   panel.innerHTML=routingWhy(info,h);
+  }
+  panel.hidden=!open;
+  control.setAttribute('aria-expanded',String(open));
+  control.textContent=open?'Hide explanation':'Explain the AI decision';
+  return;
+ }
  if(op==='rpClear'){
   one('rpSearch').value='';replayRows(run,run.filter,0,false);one('rpSearch').focus();return;
  }
@@ -59211,7 +59326,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'folder-review-338';
+  const expectedRelease = 'routing-evidence-340';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
