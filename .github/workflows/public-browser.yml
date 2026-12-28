@@ -6,7 +6,7 @@ on:
     paths:
       - docs/index.html
       - docs/sw.js
-      - .github/workflows/workspace-layout.yml
+      - .github/workflows/public-browser.yml
       - .github/check-workspace.cjs
       - .github/atlas-check.cjs
   workflow_dispatch:
@@ -29,7 +29,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cp .github/workflows/public-browser.yml "$RUNNER_TEMP/job.yml"
           cp docs/{index.html,sw.js,s3-reader.js,gcs-reader.js,azure-reader.js,listing-review.js} baseline/docs/
           cd baseline
           npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
