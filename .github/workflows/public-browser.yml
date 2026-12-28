@@ -45,14 +45,14 @@ jobs:
             console.log((await p.innerText('main')).slice(0,1100),errors);
             await pivot.locator('[data-facet-metric=count]').click();
             await pivot.locator('[data-facet-open]').filter({hasText:'.txt'}).click();
-            assert.equal(await p.locator('.asmt-row').count(),2);
+            assert.equal(await p.locator('[data-own^="batchFile:"]').count(),2);
             await pivot.locator('[data-facet-open]').filter({hasText:'Empty'}).click();
-            assert.equal(await p.locator('.asmt-row').count(),1);
-            assert.match(await p.innerText('.asmt-row'),/old.txt/);
+            assert.equal(await p.locator('[data-own^="batchFile:"]').count(),1);
+            assert.match(await p.innerText('[data-own^="batchFile:"]'),/old.txt/);
             await p.setViewportSize({width:390,height:844});await p.evaluate(()=>document.documentElement.dataset.theme='dark');await snap();
             assert.ok(await pivot.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
             await pivot.locator('[data-facet-remove=size]').click();
-            assert.equal(await p.locator('.asmt-row').count(),2);
+            assert.equal(await p.locator('[data-own^="batchFile:"]').count(),2);
             await p.click('[data-own=batchSize]');await snap();
             console.log('answer',await p.innerText('#localAnswer'),errors);
             assert.match(await p.innerText('#localAnswer'),/west.txt/);
