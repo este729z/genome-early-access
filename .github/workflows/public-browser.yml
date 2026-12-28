@@ -1,66 +1,80 @@
-name: Workspace layout
+name: Public browser journey
 on:
   push:
-    branches:
-      - codex/atlas-live-719d8c0489
-    paths:
-      - docs/index.html
-      - docs/sw.js
-      - .github/workflows/public-browser.yml
-      - .github/check-workspace.cjs
-      - .github/atlas-check.cjs
-  workflow_dispatch:
-permissions:
-  contents: read
+    branches: [codex/atlas-live-719d8c0489]
+permissions: {}
 jobs:
-  layout:
+  browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: fb019305aeb4f0f56ebe94c1666174d02d9d1751
-          path: baseline
-          persist-credentials: false
-      - name: Verify the workspace with synthetic files on desktop and phone
+      - name: Review public light and dark themes and evidence interactions
         shell: bash
         run: |
           set -euo pipefail
-          cp -r baseline original
-          cp docs/{index.html,sw.js,s3-reader.js,gcs-reader.js,azure-reader.js,listing-review.js} baseline/docs/
-          cd baseline
-          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
-          export NODE_PATH="$RUNNER_TEMP/check/node_modules"
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-fund --no-audit --no-save playwright-core@1.56.1
           export CHROME="$(command -v google-chrome)"
-          python3 -m http.server 8333 --bind 127.0.0.1 --directory docs > "$RUNNER_TEMP/preview.log" 2>&1 &
-          server=$!
-          trap 'kill "$server" || true' EXIT
-          python3 -m http.server 8334 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE/original/docs" >/dev/null 2>&1 &
-          node <<'JS'
-          const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
-          (async()=>{
-            const browser=await chromium.launch({executablePath:process.env.CHROME});
-            try{
-              const states=[];
-              for(const port of [8334,8333]){
-                const p=await browser.newPage({serviceWorkers:'block'}),errors=[];
-                p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(12000);
-                await p.goto('http://127.0.0.1:'+port+'/#mine');
-                const welcome=p.locator('#drop .gn-welcome'),help=p.locator('#cxHome details').filter({hasText:'How are files handled?'});
-                await welcome.waitFor();const widths=[];
-                for(const width of [390,1360]){
-                  await p.setViewportSize({width,height:800});await p.evaluate(()=>document.fonts.ready);
-                  widths.push([(await welcome.boundingBox()).width,(await help.boundingBox()).width]);
-                }
-                await p.setInputFiles('#choose', [['Budget.txt','Check Contract.txt for the terms.'],['Contract.txt','Payment due on 2029-01-06.'],['Schedule.txt','Review Budget.txt before approval.']].map(([name,body])=>({name,mimeType:'text/plain',buffer:Buffer.from(body)})));
-                const picks=p.locator('#browse [data-own^="dxPick:"]');await picks.first().waitFor();assert.equal(await picks.count(),3);
-                await picks.first().click();await p.click('#dxFocus');await p.locator('#browse[data-focus]').waitFor();await p.click('#dxFocus');
-                assert.deepEqual(errors,[]);states.push(widths);console.log('WIDTHS',widths);
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core';
+          import assert from 'node:assert/strict';
+          const base = 'https://este729z.github.io/genome-early-access/';
+          const browser = await chromium.launch({executablePath:process.env.CHROME});
+          try {
+            const p=await browser.newPage({viewport:{width:1380,height:960},serviceWorkers:'block'});
+            p.setDefaultTimeout(11000);
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            const snap=async()=>p.waitForTimeout(200);
+            const crypto=await import('node:crypto');
+            let found=false;
+            for(let i=0;i<12;i++){
+              const r=await p.goto(base+'?build=dist349-'+i+'#mine');
+              if(r?.ok()){
+                const bytes=await r.body();
+                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='fed3e8370bac25d41dae26d99d5e40cdb615616e'){found=true;break}
               }
-              assert.deepEqual(states[0],states[1]);
-            }finally{await browser.close()}
-          })().catch(e=>{console.error(e);process.exitCode=1});
+              await p.waitForTimeout(5000);
+            }
+            assert.ok(found);
+
+
+            for(const [name,[sha,size]] of Object.entries({"s3-reader.js":["0c4bd31339122a85bcfc565d09a040e337a4765aac42dda134d809a6c7fbb598",4210],"gcs-reader.js":["ecbd32324b68692e8cf6414c8884cf22649a7bb37004cd8627e3372528386e2a",3909],"azure-reader.js":["db76b207677a6396db296fa4f778eaa411cbe6981f1e23b6d9369c4cc8591a82",3491],"sw.js":["968909b96997218c83b2f302cf86e96f4f9712842ad5732114d7b21773cbf127",4013],"listing-review.js":["26c39069250ac3060bd5be209dd521641a6f10bd3fccb6b0ab39b25c9fc18325",13989],"index.html":["f93aa165b464d4d2e566059e5c4ac1d85ba5ecbb65aa0c19c4004535283d5050",3283349]})){
+              const reply=await p.request.get(base+name+'?build=dist349');
+              assert.ok(reply.ok());const bytes=await reply.body();
+              assert.equal(bytes.length,size);
+              assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),sha);
+              console.log('Verified',name,size);
+            }
+            const goto=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
+            const csv=(name,body)=>({name,mimeType:'text/csv',buffer:Buffer.from(body)});
+            const x=['Ticket ID,Incident ID,Captured At,Initial Subject'],y=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
+            const iso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
+            for(let i=0;i<120;i++){
+              let t=Date.UTC(2025,0,1+i),id='Case'+i,queue=['Billing','Technical','Access'][i%3];
+              const phrase=['refund payment invoice','crash support runtime','password login locked'][i%3];
+              const tag=String.fromCharCode(97+Math.floor(i/26),97+i%26);
+              const subject=(i>=90&&i%3===0?'password login':phrase)+' location'+tag+' device'+tag+' issue'+tag;
+              x.push([id,'Incident'+i,iso(t),subject].join(','));
+              y.push([id,iso(t+60000),'agentA',i%7===1?'Billing':queue,iso(t+600000),'reviewerB',queue,8].join(','));
+            }
+            await p.setInputFiles('#choose',[csv('intake.csv',x.join('\n')),csv('outcomes.csv',y.join('\n'))]);await p.waitForTimeout(1900);await goto('mine-pilot');
+            if(await p.isVisible('[data-own="useWorkspace:pilot"]'))await p.click('[data-own="useWorkspace:pilot"]');await snap();
+            console.log('pilot', (await p.innerText('main')).slice(0,410),errors);
+            if(!await p.isVisible('#rpConfirm'))console.log(await p.locator('[data-own^=rp]').evaluateAll(n=>n.slice(0,15).map(x=>x.dataset.own)));
+            await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();
+            console.log('result',(await p.innerText('#rpResult')).slice(0,510),errors);
+            const cases=p.locator('#rpCases');
+            await cases.locator('[data-own="rpFilter:introduced"]').click();
+            const first=cases.locator('.rpc-i').first();
+            await first.locator('summary').first().click();
+            const why=first.locator('[data-own^="rpWhy:"]');
+            await why.click();
+            const info=first.locator('.rp-why');
+            console.log('why',await info.innerText(),errors);
+            assert.equal(await info.locator('tbody tr').count(),2);
+            assert.deepEqual(await info.locator('tbody tr td:last-child').allTextContents(),['Staff review','Staff review']);
+            await p.uncheck('#rpConfirm');await snap();
+            assert.equal(await p.locator('.rp-why:visible').count(),0);
+            assert.deepEqual(errors,[]);
+          } finally {await browser.close()}
           JS
