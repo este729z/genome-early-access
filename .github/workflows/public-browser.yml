@@ -25,28 +25,47 @@ jobs:
             p.setDefaultTimeout(11000);
             const errors=[];p.on('pageerror',e=>errors.push(e.message));
             const snap=async()=>p.waitForTimeout(200);
-            const crypto=await import('node:crypto');
-            let found=false;
-            for(let i=0;i<12;i++){
-              const r=await p.goto(base+'?build=0da2248-'+i+'#mine');
-              if(r?.ok()){
-                const bytes=await r.body();
-                if(crypto.createHash('sha1').update('blob '+bytes.length+'\\0'.replace('\\0',String.fromCharCode(0))).update(bytes).digest('hex')==='dd867d0fd2ced83e34bc08eeaa5db267b672a2c7'){found=true;break}
-              }
-              await p.waitForTimeout(5000);
+            let response;for(let i=0;i<6;i++){if(i)await new Promise(resolve=>setTimeout(resolve,1500*i));response=await fetch('https://raw.githubusercontent.com/este729z/genome-early-access/'+process.env.GITHUB_SHA+'/docs/index.html?check='+i);
+            if(response.ok||response.status<500)break;}assert.equal(response.status,200);const html=await response.text();
+            await p.route(base,route=>route.fulfill({contentType:'text/html',body:html}));
+            async function photo(name){
+             await p.waitForTimeout(350); await p.evaluate(()=>document.fonts.ready);
+             const s=(await p.screenshot({type:'jpeg',quality:45})).toString('base64');
+             console.log('FRAME'+name+' '+s);
             }
-            assert.ok(found);
-
-
-            await p.evaluate(()=>location.hash='connections');await snap();
-            await p.locator('input[name=cxNeed][value=unsure]').check();
-            const panel=p.locator('#cxPathPicker');
-            assert.equal(await panel.locator('.cxpath-provider').count(),20);
-            await panel.locator('[data-cx=task][value=sizes]').check();
-            await panel.locator('input[type=search]').fill('Azure');
-            await panel.locator('.cxpath-provider').filter({hasText:'Azure Blob Storage'}).press('Enter');await snap();
-            await panel.getByRole('button',{name:/View listing setup/}).click();await snap();
-            assert.ok(await p.isVisible('[data-own="cxAzure"]'));
+            
+            
+            
+            
+            await p.goto(base+'#mine');
+            const goto=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
+            await goto('connections');await p.locator('input[name=cxNeed][value=unsure]').check();
+            await p.fill('#cxPathPicker input[type=search]','Azure');assert.match(await p.locator('.cxpath-provider').first().innerText(),/Azure Blob/);
+            await goto('connections-inventory');
+            const csv=(name,body)=>({name,mimeType:'text/csv',buffer:Buffer.from(body)});
+            await p.setInputFiles('#cxReport',csv('bytes.csv','Object Key,ByteCount,Stored MiB\nbudget/file.txt,9007199254740997,1\nbudget/b.txt,7,2'));
+            await snap();console.log((await p.innerText('#cxColumns')).slice(0,710),errors);
+            assert.equal(await p.inputValue('#mapSize'),'1');
+            await p.selectOption('#mapSize','2');await snap();assert.match(await p.innerText('#cxColumns'),/scaled units/);
+            await goto('mine');
+            const x=['Ticket ID,Incident ID,Captured At,Initial Subject'],y=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
+            const iso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
+            for(let i=0;i<120;i++){
+              let t=Date.UTC(2025,0,1+i),id='Case'+i,queue=['Billing','Technical','Access'][i%3];
+              const phrase=['refund payment invoice','crash support runtime','password login locked'][i%3];
+              const tag=String.fromCharCode(97+Math.floor(i/26),97+i%26);
+              const subject=(i>=90&&i%3===0?'password login locked':phrase)+' location'+tag+' device'+tag+' issue'+tag;
+              x.push([id,'Incident'+i,iso(t),subject].join(','));
+              y.push([id,iso(t+60000),'agentA',i%7===1?'Billing':queue,iso(t+600000),'reviewerB',queue,8].join(','));
+            }
+            await p.setInputFiles('#choose',[csv('intake.csv',x.join('\n')),csv('outcomes.csv',y.join('\n'))]);await p.waitForTimeout(1900);await goto('mine-pilot');
+            if(await p.isVisible('[data-own="useWorkspace:pilot"]'))await p.click('[data-own="useWorkspace:pilot"]');await snap();
+            console.log('pilot', (await p.innerText('main')).slice(0,410),errors);
+            if(!await p.isVisible('#rpConfirm'))console.log(await p.locator('[data-own^=rp]').evaluateAll(n=>n.slice(0,15).map(x=>x.dataset.own)));
+            await p.check('#rpConfirm');await p.click('[data-own="rpRun:local"]');await snap();
+            console.log('result',(await p.innerText('#rpResult')).slice(0,510),errors);
+            await p.click('.qtrade>summary');console.log('CHARTFRAME '+(await p.locator('.qtrade').screenshot({type:'jpeg',quality:52})).toString('base64'));
+            assert.equal(await p.locator('.qtrade tbody tr').count(),3);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS

@@ -11636,6 +11636,32 @@ html[data-theme=dark] .rq153{--bg:#111;--fg:#f5f5f5;--mu:#ccc;--bd:#8a8a8a;--c:#
  .rf-row span:nth-child(5):before{content:"Year 1 net"}
 }
 
+
+.qtrade{--qt-accent:#0f766e;--qt-accent-soft:#ccfbf1;--qt-bg:#fff;--qt-panel:#f6f7f8;--qt-border:#d8dde2;--qt-text:#1f2933;--qt-muted:#5b6670;--qt-warn-bg:#fff7e6;--qt-warn-bd:#d97706;--qt-warn-tx:#7a3e00;
+  display:block;margin:1rem 0;border:1px solid var(--qt-border);border-radius:8px;background:var(--qt-bg);color:var(--qt-text);overflow:hidden}
+:root[data-theme=dark] .qtrade{--qt-accent:#2dd4bf;--qt-accent-soft:#134e4a;--qt-bg:#14181c;--qt-panel:#1c2228;--qt-border:#2e363e;--qt-text:#e3e8ec;--qt-muted:#9aa5af;--qt-warn-bg:#2a1f0c;--qt-warn-bd:#f59e0b;--qt-warn-tx:#fcd9a0}
+
+.qtrade>summary{display:flex;align-items:center;gap:.5rem;padding:.75rem 1rem;cursor:pointer;font-weight:600;background:var(--qt-panel);border-left:4px solid var(--qt-accent);list-style:none;user-select:none}
+.qtrade>summary::-webkit-details-marker{display:none}
+.qtrade>summary::before{content:"▸";color:var(--qt-accent);transition:transform .15s}
+.qtrade[open]>summary::before{transform:rotate(90deg)}
+.qtrade>summary:hover{background:var(--qt-accent-soft)}
+.qtrade>summary:focus-visible{outline:2px solid var(--qt-accent);outline-offset:-2px}
+
+.qtrade table{width:100%;border-collapse:collapse;margin:.75rem 0;font-size:.9rem}
+.qtrade th,.qtrade td{padding:.5rem .75rem;border-bottom:1px solid var(--qt-border);text-align:left;vertical-align:top}
+.qtrade thead th{color:var(--qt-accent);border-bottom:2px solid var(--qt-accent)}
+.qtrade tbody th[scope=row]{width:35%;background:var(--qt-panel);color:var(--qt-muted);font-weight:600}
+
+.qtrade-warning{margin:.75rem 1rem;padding:.6rem .8rem;border-left:4px solid var(--qt-warn-bd);background:var(--qt-warn-bg);color:var(--qt-warn-tx);border-radius:4px}
+
+.qtrade details{margin:.5rem 1rem;border:1px solid var(--qt-border);border-radius:6px;background:var(--qt-panel)}
+.qtrade details>summary{padding:.5rem .75rem;cursor:pointer;color:var(--qt-accent);font-weight:500}
+.qtrade details[open]>summary{border-bottom:1px solid var(--qt-border)}
+.qtrade details>*:not(summary){padding:0 .75rem}
+
+.qtrade table{min-width:32rem}.qtrade details div{overflow-wrap:anywhere}
+
 .rpl162-panel{--rpl162-fg:var(--ink);--rpl162-mute:var(--muted);--rpl162-line:var(--line);--rpl162-acc:var(--link);color:var(--ink);font:400 var(--type-ui)/1.45 var(--sans);max-width:100%;overflow-wrap:anywhere}
 .rpl162-title{margin:0;font-size:var(--type-section);font-weight:650}
 .rpl162-sum{margin:4px 0 0}
@@ -16825,7 +16851,9 @@ function cxRecordMatchesQuery(r, query) {
 }
 
 function cxPathFiltered(norm, state) {
-  return norm.filter(r => cxRecordMatchesQuery(r, state.query) && (state.task === 'all' || r.methods.some(m => cxMethodMatches(m, state.task))));
+  const q=state.query.trim().toLowerCase();
+  const rank=r=>!q?0:r.id===q||r.label.toLowerCase()===q?0:r.label.toLowerCase().startsWith(q)?1:r.label.toLowerCase().includes(q)?2:3;
+  return norm.filter(r => cxRecordMatchesQuery(r, state.query) && (state.task === 'all' || r.methods.some(m => cxMethodMatches(m, state.task)))).sort((a,b)=>rank(a)-rank(b));
 }
 
 function cxTaskCounts(norm, query) {
@@ -44853,7 +44881,7 @@ function replayClick(action){
    return;
   }
   const run=out.run={owner:s,pair,result:r,alternatives:replayAlternatives(r.cases),pairedGroup:-1,stability:replayPeriods(r.cases),period:null,filter:'all',queue:-1,groupPage:0,groups:replayQueueBreakdown(r.cases)};
-  out.innerHTML='<div id="rpMetrics"></div>'+replayAnalysisViews.stabilityView(run.stability,h)+routingComparison(r.comparison,h)+replayAlternativesView(run.alternatives,h)+(r.covered?reviewPlanView(destinationReview(r.cases),h):'')+destinationReviewView(r,h)+
+  out.innerHTML='<div id="rpMetrics"></div>'+replayAnalysisViews.stabilityView(run.stability,h)+routingComparison(r.comparison,h)+routingTradeoffs(r.cases,h)+replayAlternativesView(run.alternatives,h)+(r.covered?reviewPlanView(destinationReview(r.cases),h):'')+destinationReviewView(r,h)+
     '<details class="rp-method"><summary>How we tested · '+r.omitted.length+' excluded of '+parsed.rows.length+'</summary>'+
     '<p>Split by routing time at '+h(new Date(r.cutoff).toISOString())+' (about 60% earlier). Only labels verified before the split train the local Naive Bayes classifier. It uses subject words, with a minimum of two known matches, two earlier examples in the winning queue and a 3:1 score ratio over the next queue.</p>'+
     '<p>The rule uses words of three or more characters seen in at least three training cases, always with the same verified route. No matches or conflicting routes mean manual review. Both approaches are frozen before checking the later outcomes.</p>'+
@@ -45074,6 +45102,67 @@ function replayRoutePatterns(rows,esc){
  return '<section class="rr-pattern"><h3>Recurring routing mistakes</h3><p>Staff chose the verified queue but the classifier sent tickets elsewhere in at least two decision weeks (UTC). Counts use the current search before outcome filters.</p>'+
   pairs.map(p=>'<details><summary>'+esc(p.verified)+' → '+esc(p.predicted)+' · '+p.introduced+' new errors in '+p.distinctWeeks+' weeks</summary><p>'+p.introduced+' of '+p.queueEvaluated+' predictions for tickets verified as '+esc(p.verified)+'. Deferred to staff: '+p.queueDeferred+'. Check these cases before automating this route.</p>'+
   p.indexes.map(i=>{const c=rows[i];return '<div><strong>'+esc(String(c.id))+'</strong> · '+esc(new Date(c.when).toISOString().slice(0,10))+' '+button('rpInput:'+c.key,'Original ticket','link')+' '+button('rpOutcome:'+c.key,'Verified outcome','link')+'</div>'}).join('')+'</details>').join('')+'</section>';
+}
+
+function routingTradeoffs(rows,esc){
+ const normalize=v=>v==null?null:v.normalize('NFKC').toLowerCase().replace(/\s+/gu,' ').trim();
+ if(!rows.length)return '';
+ const STRATS = [
+  { id: 'human', label: 'Human only' },
+  { id: 'rule',  label: 'Keyword rule + human review' },
+  { id: 'ai',    label: 'Classifier + human review' },
+];
+
+
+function decide(r, s) {
+  if (s === 'human') return { pred: r.human, review: true };      // baseline: human touches every case
+  const p = r[s];
+  return p == null ? { pred: r.human, review: true } : { pred: p, review: false }; // null defers to human
+}
+
+
+ function evalSet(rows) {
+  const out = {};
+  for (const { id, label } of STRATS) {
+    let errors = 0, reviews = 0; const wrong = new Set();
+    for (const r of rows) {
+      const d = decide(r, id);
+      if (d.review) reviews++;
+      if (d.pred !== r.actual) { errors++; wrong.add(r.key); }
+    }
+    out[id] = { id, label, n: rows.length, errors, reviews, wrong };
+  }
+  return out;
+}
+
+function pareto(m) {
+  const a = Object.values(m);
+  return a.filter(x => !a.some(y => y !== x && y.errors <= x.errors && y.reviews <= x.reviews &&
+    (y.errors < x.errors || y.reviews < x.reviews))).map(x => x.id);
+}
+
+const onlyWrong = (a, b) => [...a.wrong].filter(k => !b.wrong.has(k)).sort();
+
+ const cases=rows.map(c=>({key:c.key,actual:normalize(c.actual),human:normalize(c.human),rule:normalize(c.rule),ai:normalize(c.ai)}));
+ const overall=evalSet(cases),frontier=pareto(overall);
+ const queues=new Map();
+ for(const c of cases){
+  if(!queues.has(c.actual))queues.set(c.actual,[]);
+  queues.get(c.actual).push(c);
+ }
+ const risks=[];
+ for(const group of queues.values()){
+  const local=evalSet(group);
+  for(const {id:a} of STRATS)for(const {id:b} of STRATS){
+   if(overall[a].errors>=overall[b].errors||local[a].errors<=local[b].errors)continue;
+   const keys=onlyWrong(local[a],local[b]);
+   risks.push({name:rows[group[0].key].actual,a:local[a],b:local[b],keys});
+  }
+ }
+ const table=Object.values(overall).map(x=>'<tr><th scope="row">'+esc(x.label)+'</th><td>'+x.errors+'</td><td>'+x.reviews+'</td><td>'+ (frontier.includes(x.id)?'Keep in consideration':'Outperformed')+'</td></tr>').join('');
+ const exceptions=risks.map(({name,a,b,keys})=>'<details><summary>'+esc(name)+' · '+esc(a.label)+' made '+a.errors+' errors vs '+b.errors+' for '+esc(b.label)+' on '+a.n+' tickets</summary><p>Cases where only the first option was wrong in this comparison</p>'+keys.map(k=>'<div>'+esc(String(rows[k].id))+' '+button('rpInput:'+k,'Intake','link')+' '+button('rpOutcome:'+k,'Verified outcome','link')+'</div>').join('')+'</details>').join('');
+ return '<details class="qtrade"><summary>Errors vs manual reviews · '+rows.length+' test tickets'+(risks.length?' · '+new Set(risks.map(x=>normalize(x.name))).size+' queues need review':'')+'</summary><div style="padding:1rem;overflow:auto"><table><thead><tr><th>Method</th><th>Errors</th><th>Manual reviews</th><th>Comparison</th></tr></thead><tbody>'+table+'</tbody></table><p>Each method uses the same verified tickets. Staff handle every manual ticket and every deferral. A method is outperformed if another reduces errors or reviews without increasing the other.</p>'+
+ (exceptions?'<h4>Fewer errors overall, more in these queues</h4>'+exceptions:'')+'<p>Historical counts only. Small groups can change with a single ticket. Review time and cost are separate estimates.</p></div></details>';
 }
 
 function replayWelcome(){
@@ -46255,7 +46344,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports.consolidationModel
 function exportFields(head){
  const aliases={
   path:['path','full path','filepath','file path','fullpath','absolute path','pathname','object key','key','blob name','object path','file name with path'],
-  size:['bytes','size bytes','logical bytes','logical size bytes','logical size in bytes','content length','size in bytes','file size bytes','file size in bytes','length bytes','sizebytes'],
+  size:['bytes','bytecount','byte count','logical byte count','logicalbytecount','contentlength','size bytes','logical bytes','logical size bytes','logical size in bytes','content length','size in bytes','file size bytes','file size in bytes','length bytes','sizebytes'],
   bucket:['container','bucket','container name','bucket name','share','share name','filesystem','file system','volume','namespace'],
   kind:['entry type','file type','type','object type','kind','node type','file kind','entry kind','inode type']
  };
@@ -46274,8 +46363,8 @@ function exportProblem(head,m){
  const used=columns.filter(i=>i>=0);
  if(new Set(used).size!==used.length)return 'Choose a different column for each field.';
  const raw=head[m.size].replace(/([kmgtpe])iB/gi,(_,k)=>' '+k.toLowerCase()+'ib ');
- const name=raw.replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[^a-z0-9]+/g,' ');
- if(/%/.test(raw)||/\b(?:[kmgtpe]i?b|[kmgtpe]bytes?|(?:kilo|mega|giga|tera|peta|exa|kibi|mebi|gibi|tebi|pebi|exbi)bytes?|physical|allocated|allocation|blocks?|disk|compressed|sectors?|bits?|count|percent)\b/.test(name))
+ const name=raw.replace(/^(?:logical[ _-]*)?byte[ _-]*count$/i,'bytes').replace(/([a-z])([A-Z])/g,'$1 $2').toLowerCase().replace(/[^a-z0-9]+/g,' ');
+ if(/%/.test(raw)||/\b(?:[kmgtpe]i?b|[kmgtpe]bytes?|(?:kilo|mega|giga|tera|peta|exa|kibi|mebi|gibi|tebi|pebi|exbi)bytes?|physical|allocated|allocation|blocks?|pages?|clusters?|disk|compressed|sectors?|bits?|[kmgtpe]i?bits?|(?:kilo|mega|giga|tera|peta|exa|kibi|mebi|gibi|tebi|pebi|exbi)bits?|count|percent)\b/.test(name))
   return 'Choose logical size in whole bytes. Allocated space, blocks and scaled units cannot be used.';
  if(m.bucket<0&&exportFields(head).bucket>=0)return 'Include the location column to keep identical paths on different storage separate.';
  return '';
@@ -48409,6 +48498,12 @@ function inspectExportColumns(rows){
   const add=(role,matched)=>fields.push({name:labels[role],column:(i+1)+'. '+label,matched,checked:n});
   if(known.path===0||alias.path.test(key)||path&&path>=.8*n){
    add('path',path);if(known.path===0||path>=.8*n)paths.push(i);
+  }
+  const unit=label.replace(/([a-z])([A-Z])/g,'$1 $2').match(/\b(?:[KMGTPE]i?[Bb]|(?:kilo|mega|giga|tera|peta|exa|kibi|mebi|gibi|tebi|pebi|exbi)(?:bytes?|bits?)|blocks?|sectors?|clusters?|pages?)\b/i);
+  const mixed=vals.flatMap((v,j)=>/^\s*[+-]?\d+(?:\.\d+)?\s*(?:[kmgtpe]i?b|bytes?|bits?|blocks?|sectors?)\s*$/i.test(v)?[j+2]:[]);
+  if(unit||mixed.length){
+   const detail=unit?' reports '+unit[0]:' contains unit labels';
+   notes.push('Column '+(i+1)+detail+(mixed.length?' · check record '+mixed.slice(0,4).join(', '):'')+'. Export whole logical bytes. No conversion was applied.');
   }
   if(known.size===0||alias.size.test(key)){
    add('size',size);
@@ -59066,7 +59161,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'inventory-conflicts-326';
+  const expectedRelease = 'replay-tradeoffs-331';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
