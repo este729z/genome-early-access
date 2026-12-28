@@ -5070,6 +5070,25 @@ border:1px solid var(--gp-line);border-radius:10px;padding:14px 16px;display:gri
 @media (forced-colors:active){.gpair-tools .gpair-btn{border-color:ButtonText}.gpair-tools .gpair-btn:focus-visible{outline-color:Highlight}}
 .gpair{grid-template-columns:minmax(0,1fr)}.gpair-result{overflow-x:auto}.gpair-tools{min-width:0}.gpair-tools button[data-pair-action="listedCompare:0"]{background:#08695f;color:white}
 
+
+.rr-pattern{--bg:#fff;--fg:#1a1d23;--mu:#5b6270;--bd:#e3e6eb;--ac:#2f5bd3;--sf:#f6f7f9;color:var(--fg);background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:clamp(1rem,3vw,1.5rem);font:15px/1.55 system-ui,sans-serif}
+:root[data-theme=dark] .rr-pattern{--bg:#14171c;--fg:#e8eaee;--mu:#9aa2b1;--bd:#2a2f38;--ac:#7aa2ff;--sf:#1b1f26}
+.rr-pattern h3{margin:0 0 .35rem;font-size:1.15rem;font-weight:650;letter-spacing:-.01em}
+.rr-pattern>p{margin:0 0 1rem;color:var(--mu)}
+.rr-pattern details{border:1px solid var(--bd);border-radius:8px;background:var(--sf);margin-top:.5rem}
+.rr-pattern summary{cursor:pointer;padding:.7rem .9rem;font-weight:600;font-variant-numeric:tabular-nums;border-radius:8px}
+.rr-pattern summary:hover{color:var(--ac)}
+.rr-pattern details[open]>summary{border-bottom:1px solid var(--bd);border-radius:8px 8px 0 0}
+.rr-pattern details>div{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .75rem;padding:.6rem .9rem;border-top:1px solid var(--bd)}
+.rr-pattern details>div:first-of-type{border-top:0}
+.rr-pattern strong{font:600 .9rem ui-monospace,monospace}
+.rr-pattern details>div>span,.rr-pattern time{color:var(--mu);font-size:.85rem;margin-right:auto}
+.rr-pattern button{font:inherit;font-size:.82rem;padding:.3rem .7rem;min-height:32px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer}
+.rr-pattern button:hover{border-color:var(--ac);color:var(--ac)}
+.rr-pattern :is(summary,button):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:480px){.rr-pattern details>div>:is(span,time){flex-basis:100%;order:1}.rr-pattern button{flex:1;min-height:40px;order:2}}
+@media(prefers-reduced-motion:no-preference){.rr-pattern :is(summary,button){transition:color .15s,border-color .15s}}
+
 /* Keep listing results in the workspace theme even when the OS differs. */
 :root[data-theme=dark] .ldx{--bg:#171d26;--fg:#f1f5f9;--mu:#b9c6d7;--ln:#384453;--ch:#232e3b;--p:#59dfb5;--n:#ff9188;--ac:#80dbce;--iar-w:#ffc16d;--iar-x:#bcb6ff;color-scheme:dark}
 :root[data-theme=light] .ldx{--bg:#fff;--fg:#18212d;--mu:#48586b;--ln:#dce1e8;--ch:#f3f6f9;--p:#086650;--n:#a12327;--ac:#096960;--iar-w:#875100;--iar-x:#4247aa;color-scheme:light}
@@ -48799,7 +48818,7 @@ function inventoryPanel(file){
  inventoryOpen={file,rows,entries:summary.entries};
  return '<details open id="listingReview"><summary>Storage by location · exported records</summary>'+(objectReading(file)?'<p>'+h(objectReading(file).provider)+' JSON · Compare only exports from the same storage and filters. Missing paths do not prove deletion.</p>':'')+'<p>In Explorer, select two exports for a comparison or 3–12 for storage history.</p>'+
   (summary.accepted?'<label>Find a path or bucket <input type="search" id="inventoryFilter" autocomplete="off" spellcheck="false" placeholder="Search accepted records"></label><div id="inventoryMatches" tabindex="-1" hidden></div>':'')+
-  (exportMap(file)?exportContext(rows[0],exportMap(file)):'')+inventoryView(summary,h)+'<div id="listingSource" tabindex="-1"></div></details>';
+  (exportMap(file)?exportContext(rows[0],exportMap(file)):'')+(objectReading(file)||exportMap(file)?'':inventoryReviewRisks(rows,h))+inventoryView(summary,h)+'<div id="listingSource" tabindex="-1"></div></details>';
 }
 function inventoryRecord(index){
  const current=inventoryOpen;
@@ -49126,6 +49145,188 @@ function inventoryReconcileView(r,h){
 
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{inventoryReconcileView});
 
+
+function inventoryReadiness(rows) {
+  const LIMIT = 20;
+  const cats = ['empty', 'separator', 'ambiguousColumn', 'missingColumn', 'missingField', 'blankPath', 'blankBytes', 'invalidBytes', 'unsafeBytes', 'duplicatePath', 'rootAmbiguity'];
+  const m = { ready: false, records: 0, columns: { path: -1, bytes: -1 }, flags: {}, counts: {}, samples: {}, limit: LIMIT };
+  cats.forEach(c => { m.flags[c] = false; m.counts[c] = 0; m.samples[c] = []; });
+  const add = (c, r) => { m.flags[c] = true; m.counts[c]++; if (m.samples[c].length < LIMIT) m.samples[c].push(r); };
+  if (!Array.isArray(rows) || !rows.length || !Array.isArray(rows[0])) { add('empty', 0); return m; }
+  const h = rows[0];
+  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const P = ['path', 'filename', 'fullpath', 'key'], B = ['bytes', 'size', 'sizebytes', 'contentlength'];
+  const hit = [[], []];
+  h.forEach((c, i) => { const n = norm(c); if (P.includes(n)) hit[0].push(i); if (B.includes(n)) hit[1].push(i); });
+  if (h.length === 1 && /[,\t]/.test(String(h[0]))) add('separator', 0);
+  hit.forEach(a => { if (a.length > 1) add('ambiguousColumn', 0); else if (!a.length) add('missingColumn', 0); });
+  const pi = hit[0].length === 1 ? hit[0][0] : -1, bi = hit[1].length === 1 ? hit[1][0] : -1;
+  m.columns = { path: pi, bytes: bi };
+  m.records = rows.length - 1;
+  if (!m.records) add('empty', 0);
+  const seen = new Set(), roots = { abs: [], rel: [] }, rootN = { abs: 0, rel: 0 };
+  const absRe = /^(\/|\\|[A-Za-z]:[\\/]|[A-Za-z][A-Za-z0-9+.-]*:\/\/)/;
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    if (!Array.isArray(r)) { add('missingField', i); continue; }
+    if (r.length !== h.length) add('missingField', i);
+    if ((r.length === 1 && h.length > 1 && /[,\t]/.test(String(r[0])))) add('separator', i);
+    if (pi >= 0) {
+      const p = r[pi];
+      if (p == null || String(p).trim() === '') add('blankPath', i);
+      else {
+        const s = String(p);
+        if (seen.has(s)) add('duplicatePath', i); else seen.add(s);
+        const k = absRe.test(s) ? 'abs' : 'rel';
+        rootN[k]++; if (roots[k].length < LIMIT) roots[k].push(i);
+      }
+    }
+    if (bi >= 0) {
+      const b = r[bi];
+      if (b == null || String(b).trim() === '') add('blankBytes', i);
+      else if (!/^\d+$/.test(String(b))) add('invalidBytes', i);
+      
+    }
+  }
+  if (rootN.abs && rootN.rel) {
+    const k = rootN.abs <= rootN.rel ? 'abs' : 'rel';
+    m.flags.rootAmbiguity = true; m.counts.rootAmbiguity = rootN[k]; m.samples.rootAmbiguity = roots[k].slice();
+  }
+  m.ready = cats.every(c => !m.flags[c]);
+  return m;
+}
+
+
+/**
+ * inventoryScopeCheck(paths)
+ * Metadata-only inspection of a path array. Never touches the filesystem.
+ * Reports evidence as row indexes only; no path content is echoed back.
+ * Does NOT infer equivalence (e.g. "a/b" vs "a\\b") or estimate savings.
+ */
+function inventoryScopeCheck(paths) {
+  if (!Array.isArray(paths)) throw new TypeError("paths must be an array");
+
+  const roots = { unc: [], drive: [], absolute: [], relative: [] };
+  const delimiters = { backslash: [], forward: [], mixed: [], none: [] };
+  const invalid = [];
+  const caseBuckets = new Map(); // lowercased exact string -> Map(rawString -> [idx])
+
+  const classifyRoot = (p) => {
+    if (/^(\\\\|\/\/)[^\\/]+/.test(p)) return "unc";        // \\server or //server
+    if (/^[A-Za-z]:/.test(p)) return "drive";                // C:\, C:/, C:rel
+    if (p.startsWith("/") || p.startsWith("\\")) return "absolute";
+    return "relative";
+  };
+
+  const classifyDelims = (p) => {
+    const b = p.includes("\\"), f = p.includes("/");
+    if (b && f) return "mixed";
+    if (b) return "backslash";
+    if (f) return "forward";
+    return "none";
+  };
+
+  paths.forEach((p, i) => {
+    if (typeof p !== "string" || p.length === 0) { invalid.push(i); return; }
+    roots[classifyRoot(p)].push(i);
+    delimiters[classifyDelims(p)].push(i);
+
+    // Collision = identical string except letter case. No delimiter or
+    // Unicode normalization: those would be equivalence guesses.
+    const key = p.toLowerCase();
+    if (!caseBuckets.has(key)) caseBuckets.set(key, new Map());
+    const variants = caseBuckets.get(key);
+    if (!variants.has(p)) variants.set(p, []);
+    variants.get(p).push(i);
+  });
+
+  const presentRootKinds = Object.keys(roots).filter((k) => roots[k].length);
+  const presentDelimKinds = ["backslash", "forward"].filter(
+    (k) => delimiters[k].length
+  );
+
+  const caseCollisionGroups = [];
+  for (const variants of caseBuckets.values()) {
+    if (variants.size > 1) {
+      caseCollisionGroups.push(
+        [...variants.values()].flat().sort((a, b) => a - b)
+      );
+    }
+  }
+  caseCollisionGroups.sort((a, b) => a[0] - b[0]);
+
+  return {
+    total: paths.length,
+    invalid,
+    roots,
+    delimiters,
+    mixedRootRisk: {
+      flagged: presentRootKinds.length > 1,
+      kinds: presentRootKinds,
+    },
+    mixedDelimiterRisk: {
+      flagged: delimiters.mixed.length > 0 || presentDelimKinds.length > 1,
+      rows: delimiters.mixed.slice(),
+    },
+    caseCollisionRisk: {
+      flagged: caseCollisionGroups.length > 0,
+      groups: caseCollisionGroups, // each group: row indexes of distinct-casing variants
+    },
+  };
+}
+
+
+function renderCollisionGroups(groups, esc) {
+  const MAX_GROUPS = 10, MAX_EXAMPLES = 10;
+  const list = Array.isArray(groups) ? groups.filter(g => Array.isArray(g) && g.length > 1) : [];
+  if (!list.length) return '';
+  const shown = list.slice(0, MAX_GROUPS);
+  const items = shown.map((group, gi) => {
+    const examples = group.slice(0, MAX_EXAMPLES).map(index => {
+      const n = Number(index);
+      if (!Number.isInteger(n) || n < 0) return '';
+      const record = n + 2; // header row occupies record 1
+      return `<li><button type="button" data-own="inventoryRow:${n + 1}" aria-label="Open record ${record}">Record ${record}</button></li>`;
+    }).join('');
+    const extra = group.length - Math.min(group.length, MAX_EXAMPLES);
+    return `<li><details>
+<summary>Group ${gi + 1} · ${esc(String(group.length))} records differ only by letter case</summary>
+<ul>${examples}</ul>${extra > 0 ? `<p>${esc(String(extra))} more not shown.</p>` : ''}
+</details></li>`;
+  }).join('');
+  const more = list.length - shown.length;
+  return `<section aria-labelledby="collision-heading">
+<h3 id="collision-heading">Casing variants to review</h3>
+<p>Paths that differ only in letter case may collide on a case-insensitive destination. Review the original records before choosing destination names. Matching names alone cannot establish duplicate content.</p>
+<ul>${items}</ul>${more > 0 ? `<p>${esc(String(more))} more groups not shown.</p>` : ''}
+</section>`;
+}
+
+function inventoryReviewRisks(rows,esc){
+ const m=inventoryReadiness(rows);
+ if(m.columns.path<0||m.columns.bytes<0)return '';
+ const paths=rows.slice(1).map(r=>r[m.columns.path]);
+ const scope=inventoryScopeCheck(paths);
+ const groups=scope.caseCollisionRisk.groups;
+ const issues=[];
+ const issue=(label,indexes,count=indexes.length)=>{
+  if(!count)return;
+  issues.push('<details><summary>'+esc(label)+' · '+count+'</summary>'+indexes.slice(0,10).map(i=>button('inventoryRow:'+i,'Record '+(i+1),'link')).join(' ')+(count>10?'<p>Showing the first 10.</p>':'')+'</details>');
+ };
+ const seen=new Map(),duplicates=new Set();
+ paths.forEach((p,i)=>{
+  if(!p||!p.trim())return;
+  if(seen.has(p)){duplicates.add(seen.get(p));duplicates.add(i+1)}else seen.set(p,i+1);
+ });
+ issue('Records sharing an exact path',[...duplicates]);
+ for(const [k,title] of Object.entries({blankPath:'Missing path',blankBytes:'Missing size',invalidBytes:'Check byte formatting',missingField:'Unexpected column count'}))issue(title,m.samples[k],m.counts[k]);
+ if(scope.mixedRootRisk.flagged){
+  const examples=Object.values(scope.roots).filter(g=>g.length).map(g=>g[0]+1);
+  issue('Path formats in this export',examples);
+ }
+ if(!groups.length&&!issues.length)return '';
+ return '<section class="rr-pattern"><h3>Check before comparing or moving</h3><p>Review the original records below. Counts can overlap. No files or totals were changed.</p>'+issues.join('')+renderCollisionGroups(groups,esc)+'</section>';
+}
 /**
  * growthBreakdown(group, selected, h, signed) -> HTML string
  *

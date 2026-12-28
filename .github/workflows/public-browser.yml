@@ -38,19 +38,17 @@ jobs:
             
             
             await p.goto(base+'#mine');
-            await p.evaluate(()=>location.hash='connections');await snap();
-            console.log(errors,(await p.innerText('main')).slice(0,350));
-            await p.locator('input[name=cxNeed][value=unsure]').check();await snap();
-            const picker=p.locator('#cxPathPicker'),search=picker.locator('input[type=search]');
-            console.log(errors,(await picker.innerText()).slice(0,340));
-            await search.fill('OneFS');await picker.locator('.cxpath-provider').first().click();await snap();
-            console.log((await picker.innerText()).slice(-520));
-            assert.ok(!(await picker.innerText()).includes('Live sign-in'));
-            await search.fill('Amazon S3');await picker.locator('.cxpath-provider').first().click();await snap();
-            const signed=picker.getByRole('button',{name:/View listing setup/});
-            console.log('CHARTFRAME '+(await picker.screenshot({type:'jpeg',quality:50})).toString('base64'));
-            await signed.click();await snap();
-            assert.ok(await p.isVisible('[data-own="cxS3"]'));assert.ok(!await p.isVisible('[data-own="cxAzure"]'));
+            await p.setInputFiles('#choose',['old.csv','after.csv'].map((name,i)=>({name,mimeType:'text/csv',buffer:Buffer.from('Path,Bytes\nSales/red.txt,'+(i?41:7)+'\nSales/RED.txt,15\nSales/blue.txt,13\nSales/blue.txt,17')})));
+            await p.waitForTimeout(1400);await p.evaluate(()=>location.hash='mine-compare');await snap();
+            await p.locator('[data-pair-action="listedCompare:0"]').click();await snap();
+            console.log((await p.innerText('.gpair-result')).slice(0,310),errors);
+            await p.locator('[data-own^="listedRow:a:"]').first().click();await snap();
+            const risk=p.locator('dialog[open] .rr-pattern');console.log((await risk.innerText()).slice(0,370),errors);
+            await risk.locator('summary').last().click();await risk.locator('[data-own="inventoryRow:2"]').click();await snap();
+            assert.match(await p.innerText('#listingSource'),/Sales\/RED.txt/);
+            await risk.locator('summary').first().click();await risk.locator('[data-own="inventoryRow:4"]').click();await snap();
+            assert.match(await p.innerText('#listingSource'),/17/);
+            console.log('CHARTFRAME '+(await risk.screenshot({type:'jpeg',quality:50})).toString('base64'));
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
