@@ -39,7 +39,7 @@ jobs:
             
             await p.goto(base+'#mine');
             const goto=async hash=>{await p.evaluate(h=>location.hash=h,hash);await snap()};
-            await goto('mine');
+            const csv=(name,body)=>({name,mimeType:'text/csv',buffer:Buffer.from(body)});
             const x=['Ticket ID,Incident ID,Captured At,Initial Subject'],y=['Ticket ID,Routed At,Agent,Human Route,Verified At,Verified By,Verified Route,Manual Minutes'];
             const iso=ms=>new Date(ms).toISOString().slice(0,19)+'Z';
             for(let i=0;i<120;i++){
