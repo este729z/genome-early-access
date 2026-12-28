@@ -10705,6 +10705,43 @@ html[data-theme=dark] .opp-nav{--fg:#f2f2f2;--bg:#161616;--bd:#9a9a9a;--ac:#8ab4
 @media (prefers-reduced-motion:reduce){.gjflow .gj-row{transition:none}}
 
 #pvJoin,.gjflow{min-width:0;overflow-wrap:anywhere}.gjlog-list{max-height:18rem;overflow:auto}
+:root{--grtime-bg:#fff;--grtime-fg:#1b1f24;--grtime-muted:#57606a;--grtime-border:#d0d7de;--grtime-accent:#0a5bd3;--grtime-accent-fg:#fff;--grtime-chip:#f3f5f8;--grtime-focus:#0a5bd3}
+:root[data-theme="dark"]{--grtime-bg:#161b22;--grtime-fg:#e6edf3;--grtime-muted:#9da7b3;--grtime-border:#3d444d;--grtime-accent:#4c8dff;--grtime-accent-fg:#0d1117;--grtime-chip:#21262d;--grtime-focus:#79a8ff}
+.grtime{font:inherit;color:var(--grtime-fg);background:var(--grtime-bg);border:1px solid var(--grtime-border);border-radius:8px;padding:.75rem;display:grid;gap:.5rem;box-sizing:border-box;max-width:100%}
+.grtime *,.grtime *::before,.grtime *::after{box-sizing:inherit}
+.grtime__form{display:flex;flex-direction:column;gap:.5rem;margin:0}
+.grtime__label{display:flex;flex-direction:column;gap:.25rem;flex:1 1 auto;min-width:0}
+.grtime__label-text{font-size:.875em;font-weight:600;color:var(--grtime-muted)}
+.grtime__input,.grtime__submit,.grtime__chip{font:inherit;color:inherit;border-radius:6px;min-height:2.25rem}
+.grtime__input{width:100%;padding:.375rem .625rem;background:var(--grtime-bg);border:1px solid var(--grtime-border)}
+.grtime__submit{padding:.375rem 1rem;border:1px solid var(--grtime-accent);background:var(--grtime-accent);color:var(--grtime-accent-fg);font-weight:600;cursor:pointer;align-self:flex-start}
+.grtime__chips{display:flex;flex-wrap:wrap;gap:.375rem}
+.grtime__chip{padding:.25rem .625rem;font-size:.875em;background:var(--grtime-chip);border:1px solid var(--grtime-border);cursor:pointer;text-align:start}
+.grtime__chip:hover,.grtime__submit:hover{filter:brightness(1.08)}
+.grtime__input:focus-visible,.grtime__submit:focus-visible,.grtime__chip:focus-visible{outline:2px solid var(--grtime-focus);outline-offset:2px}
+.grtime__answer{font-size:.9375em;line-height:1.45;overflow-wrap:anywhere}
+.grtime__answer:empty{display:none}
+@media (min-width:40rem){.grtime__form{flex-direction:row;align-items:flex-end}.grtime__submit{align-self:auto}}
+@media (prefers-reduced-motion:reduce){.grtime *{transition:none!important}}
+
+.grtime-result{--gt-bg:#fff;--gt-fg:#14161c;--gt-muted:#5b6170;--gt-line:#e3e6ee;--gt-track:#eef0f5;--gt-bar:linear-gradient(90deg,#4f6bff,#7a5cff);--gt-hover:#f5f7ff;--gt-focus:#4f6bff;font:inherit;color:var(--gt-fg);background:var(--gt-bg);border:1px solid var(--gt-line);border-radius:14px;padding:16px;box-sizing:border-box;max-width:100%}
+:root[data-theme="dark"] .grtime-result{--gt-bg:#15171e;--gt-fg:#eef0f6;--gt-muted:#a3a9b8;--gt-line:#2a2e3a;--gt-track:#232734;--gt-bar:linear-gradient(90deg,#7d93ff,#a48bff);--gt-hover:#1c2030;--gt-focus:#9aabff}
+.grtime-result *{box-sizing:border-box}
+.grtime-result .grtime-title{font:inherit;font-weight:650;font-size:1.05em;margin:0 0 4px}
+.grtime-result .grtime-note{margin:0 0 12px;color:var(--gt-muted);font-size:.9em}
+.grtime-result .grtime-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.grtime-result .grtime-row{font:inherit;color:inherit;width:100%;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:center;text-align:start;background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 10px;cursor:pointer;transition:background-color .15s,border-color .15s}
+.grtime-result .grtime-row:hover{background:var(--gt-hover);border-color:var(--gt-line)}
+.grtime-result .grtime-row:focus-visible{outline:2px solid var(--gt-focus);outline-offset:2px}
+.grtime-result .grtime-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0}
+.grtime-result .grtime-label{font-weight:550;overflow-wrap:anywhere;min-width:0}
+.grtime-result .grtime-detail{color:var(--gt-muted);font-variant-numeric:tabular-nums;white-space:normal}
+.grtime-result .grtime-track{display:block;height:10px;border-radius:999px;background:var(--gt-track);overflow:hidden}
+.grtime-result .grtime-bar{display:block;height:100%;border-radius:inherit;background:var(--gt-bar);transition:width .3s ease}
+.grtime-result .grtime-hint{margin:10px 0 0;color:var(--gt-muted);font-size:.85em}
+@media (max-width:520px){.grtime-result{padding:12px}.grtime-result .grtime-row{grid-template-columns:1fr;gap:6px}}
+@media (prefers-reduced-motion:reduce){.grtime-result .grtime-row,.grtime-result .grtime-bar{transition:none}}
+@media (forced-colors:active){.grtime-result .grtime-bar{background:CanvasText}.grtime-result .grtime-track{border:1px solid CanvasText}}
 
 .da158{--bg:#fff;--fg:#1b1f24;--mut:#59636e;--bd:#d6dbe1;--ac:#0b5cad;--acf:#fff;--soft:#f3f6f9;list-style:none;margin:0 0 .75rem;padding:1rem;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:10px;font:inherit;line-height:1.5;display:grid;gap:.6rem;min-width:0}
 html[data-theme=dark] .da158{--bg:#161b22;--fg:#e6edf3;--mut:#9da7b3;--bd:#30363d;--ac:#4c9be8;--acf:#0d1117;--soft:#1f262e}
@@ -39729,6 +39766,115 @@ function combinedProcessPaths(logs,indices,confirmed){
  return {...series,total:groups.size,skipped:groups.size-series.used,sources,name:'Across '+sources.length+' logs',coverage,insight:joinLogInsight(cases)};
 }
 
+
+
+function routeTimeStats(cases) {
+  if (!Array.isArray(cases)) throw new TypeError('cases must be an array');
+
+  function median(sorted) {
+    var n = sorted.length, m = n >> 1;
+    return n % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
+  }
+  function asc(a, b) { return a - b; }
+
+  var durations = [];
+  var pairMap = new Map();
+
+  for (var i = 0; i < cases.length; i++) {
+    var c = cases[i];
+    var ev = c && c.events;
+    if (!Array.isArray(ev) || ev.length < 2) {
+      throw new TypeError('case ' + i + ': events must be an array of at least 2');
+    }
+    for (var k = 0; k < ev.length; k++) {
+      var e = ev[k];
+      if (!e || typeof e.step !== 'string') {
+        throw new TypeError('case ' + i + ' event ' + k + ': step must be a string');
+      }
+      if (!Number.isSafeInteger(e.at)) {
+        throw new TypeError('case ' + i + ' event ' + k + ': at must be an integer');
+      }
+      if (k > 0 && e.at <= ev[k - 1].at) {
+        throw new RangeError('case ' + i + ' event ' + k + ': at must be strictly increasing');
+      }
+    }
+
+    durations.push({ id: i, ms: ev[ev.length - 1].at - ev[0].at });
+
+    var local = new Map();
+    for (var j = 1; j < ev.length; j++) {
+      var from = ev[j - 1].step, to = ev[j].step;
+      var key = JSON.stringify([from, to]);
+      var rec = local.get(key);
+      if (!rec) { rec = { from: from, to: to, vals: [] }; local.set(key, rec); }
+      rec.vals.push(ev[j].at - ev[j - 1].at);
+    }
+    local.forEach(function (rec, key) {
+      var agg = pairMap.get(key);
+      if (!agg) { agg = { from: rec.from, to: rec.to, samples: [] }; pairMap.set(key, agg); }
+      agg.samples.push({ id: i, ms: median(rec.vals.sort(asc)) });
+    });
+  }
+
+  durations.sort(function (a, b) { return b.ms - a.ms || a.id - b.id; });
+
+  var pairs = [];
+  pairMap.forEach(function (agg) {
+    var vals = agg.samples.map(function (s) { return s.ms; }).sort(asc);
+    var n = vals.length;
+    var ordered = agg.samples.slice().sort(function (a, b) { return b.ms - a.ms || a.id - b.id; });
+    pairs.push({
+      from: agg.from,
+      to: agg.to,
+      median: median(vals),
+      p90: vals[Math.max(0, Math.ceil(0.9 * n) - 1)],
+      ids: ordered.map(function (s) { return s.id; }),
+      waits: ordered.map(function (s) { return s.ms; })
+    });
+  });
+
+  pairs.sort(function (a, b) {
+    if (b.median !== a.median) return b.median - a.median;
+    if (b.ids.length !== a.ids.length) return b.ids.length - a.ids.length;
+    if (a.from !== b.from) return a.from < b.from ? -1 : 1;
+    if (a.to !== b.to) return a.to < b.to ? -1 : 1;
+    return 0;
+  });
+
+  return { durations: durations, pairs: pairs };
+}
+
+
+function routeTimeAnswer(cases,question){
+ const q=String(question).trim().toLowerCase().replace(/[?.!]+$/,'').replace(/\s+/g,' ').replace(/\b(longset|longst|longets)\b/g,'longest').replace(/\b(csaes|caes|casess)\b/g,'cases').replace(/\b(houres|horus)\b/g,'hours');
+ const empty={title:'Ask about elapsed time',note:'Try “Which case was fastest?”, “Where is the longest wait?” or “Which cases took at least 2 days?”',rows:[]};
+ if(!cases.length||!q||q.length>250)return empty;
+ const match=q.match(/^(?:(?:which|what|show|list|find|how many)(?: me)?(?: all)? )?(?:cases?|requests?|tickets?)(?: that)?(?: took| taking| lasted| lasting| were| ran for)? (longer than|more than|over|above|at least|under|less than|shorter than|at most|up to) (\d+(?:\.\d{1,6})?) *(seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d)$/);
+ const gap=/^(?:where (?:is|was|are|were|did we see) |(?:show|find|list)(?: me)? |(?:what|which) (?:is|was|are|were) )?(?:our |the )?(?:longest|slowest|biggest) (?:waits?|delays?|handoffs?|transitions?|gaps?|bottlenecks?)(?: between steps)?$/.test(q);
+ const ranked=q.match(/^(?:(?:show|list|find)(?: me)? |(?:what|which) (?:is|was|are|were) )?(?:the )?(slowest|longest|shortest|fastest) (?:cases?|tickets?|requests?)$/)||q.match(/^(?:what|which) (?:cases?|requests?|tickets?) (?:was|were|took|finished)(?: the)? (longest|slowest|shortest|fastest)$/);
+ if(!match&&!gap&&!ranked)return empty;
+ const {durations,pairs}=routeTimeStats(cases);
+ const fmt=ms=>{for(const [scale,label] of [[86400000,'d'],[3600000,'h'],[60000,'min'],[1000,'s'],[1,'ms']])if(ms>=scale)return (ms/scale).toLocaleString('en-US',{maximumFractionDigits:3})+' '+label;return '0 ms'};
+ if(gap){
+  const rows=pairs.slice(0,8).map(({from,to,median,p90,ids},index)=>({index,label:from+' → '+to,detail:fmt(median)+' median · '+fmt(p90)+' p90 · '+ids.length+(ids.length===1?' case':' cases'),ms:median,ids}));
+  return {title:'Longest typical waits between steps',note:'Top '+rows.length+' of '+pairs.length+' adjacent step pairs. Repeated waits use one median per case. The 90th percentile uses nearest rank. Elapsed time includes waiting and does not explain the cause.',rows};
+ }
+ let list=durations,ascending=ranked&&/shortest|fastest/.test(ranked[1]);
+ if(match){
+  const [,op,amount,unit]=match;
+  const micros=Math.round(Number(amount)*1e6)*({s:1,m:60,h:3600,d:86400}[unit[0]]);
+  if(!Number.isSafeInteger(micros))return empty;
+  const threshold=micros/1000;
+  ascending=/under|less|shorter|at most|up to/.test(op);
+  list=list.filter(({ms})=>op==='at least'?ms>=threshold:/at most|up to/.test(op)?ms<=threshold:ascending?ms<threshold:ms>threshold);
+ }
+ if(ascending)list=list.slice().reverse();
+ const title=match?list.length+' of '+cases.length+' cases took '+match[1]+' '+match[2]+' '+match[3]:ascending?'Shortest observed cases':'Longest observed cases';
+ const rows=list.slice(0,8).map(({id,ms},index)=>({index,label:String(cases[id].id),detail:fmt(ms),ms,ids:[id]}));
+ if(list.length>8)rows.push({index:8,label:'Inspect all '+list.length+' cases',detail:'Including the remaining '+(list.length-8),ms:0,ids:list.map(r=>r.id)});
+ return {title,note:'First to last recorded event in each included case. Days are 24 hours. Elapsed time includes waiting.',rows};
+}
+
 // Same complete-file checks as desktop Replay. Keep the cache tied to the selected File object.
 const ticketSourceCheck=(()=>{
 // Local preflight only. Absence of a pattern is not approval to use the data.
@@ -42358,7 +42504,7 @@ function pathExplorer(m, esc) {
   return `<section class="pv267" aria-label="Path explorer">
   <div><h3>Observed routes · ${esc(m.name)}</h3>
     <p>${n(m.total)} cases · ${n(m.used)} used · ${n(m.skipped)} skipped. Elapsed time includes waiting, from the first recorded step to the last.${m.skipped?" Single events, tied timestamps and identical histories are excluded.":""}</p></div>
-<div class="gplab"><div class="gplab-nav" role="group" aria-label="Investigate this event log"><button type="button" data-lab-tab="delay">Where did work slow down?</button><button type="button" data-lab-tab="order">Check step order</button><button type="button" data-lab-tab="repeat">Estimate repeat costs</button></div>${m.insight?joinLogInsightView(m.insight,m.sources,esc):''}<div class="gplab-pane"></div><div class="gplab-proof"></div></div>
+<div class="gplab"><div class="gplab-nav" role="group" aria-label="Investigate this event log"><button type="button" data-lab-tab="ask">Ask about time</button><button type="button" data-lab-tab="delay">Where did work slow down?</button><button type="button" data-lab-tab="order">Check step order</button><button type="button" data-lab-tab="repeat">Estimate repeat costs</button></div>${m.insight?joinLogInsightView(m.insight,m.sources,esc):''}<div class="gplab-pane"></div><div class="gplab-proof"></div></div>
   <div><small>Route · cases · median elapsed time</small><ol class="pv267-mix">${mix}</ol></div>
   <div class="pv267-pick">
     <label>Route<select data-path-route>${rOpts}</select></label>
@@ -42749,10 +42895,11 @@ function processReworkView(model, esc) {
 
 // Keep evidence indices tied to the active event log and its original row bindings.
 function processLabAction(event){
- const el=event.target.closest('[data-join-proof],[data-lab-tab],[data-process-proof],[data-control-choice],[data-control-required],[data-control-target],[data-rework-form],[data-lab-case]');
+ const el=event.target.closest('[data-route-ask],[data-route-question],[data-route-proof],[data-join-proof],[data-lab-tab],[data-process-proof],[data-control-choice],[data-control-required],[data-control-target],[data-rework-form],[data-lab-case]');
  const lab=el?.closest('.gplab');
  if(!lab)return;
- const isForm=el.hasAttribute('data-rework-form');
+ const askForm=el.hasAttribute('data-route-ask');
+ const isForm=askForm||el.hasAttribute('data-rework-form');
  if(event.type==='submit'&&isForm)event.preventDefault();
  if(isForm?!['submit','input'].includes(event.type):event.type!==(el.tagName==='SELECT'?'change':'click'))return;
  const sessionState=aiReview,paths=activePaths(sessionState);
@@ -42764,7 +42911,10 @@ function processLabAction(event){
   const state=lab.analysis={cases,m};
   for(const tab of lab.querySelectorAll('[data-lab-tab]'))tab.setAttribute('aria-pressed',String(tab===el));
   proof.replaceChildren();
-  if(el.dataset.labTab==='delay'){
+  if(el.dataset.labTab==='ask'){
+   pane.innerHTML=routeTimeForm(h);
+   pane.querySelector('[name=question]').focus();
+  }else if(el.dataset.labTab==='delay'){
    state.drift=processDrift(cases,String);
    pane.innerHTML=processDriftView(state.drift,h);
   }else if(el.dataset.labTab==='repeat'){
@@ -42795,6 +42945,16 @@ function processLabAction(event){
   pane.querySelector('[data-control-result]').innerHTML=processControlResult(current.order,h);
   proof.replaceChildren();current.shown=null;
  }
+ if(askForm||el.dataset.routeQuestion){
+  const input=pane.querySelector('[name=question]'),answer=pane.querySelector('[data-route-answer]');
+  if(!input||!answer)return;
+  proof.replaceChildren();state.shown=null;state.time=null;answer.replaceChildren();
+  if(event.type==='input')return;
+  if(el.dataset.routeQuestion)input.value=el.dataset.routeQuestion;
+  state.time=routeTimeAnswer(state.cases,input.value);
+  answer.innerHTML=routeTimeView(state.time,h);
+  return;
+ }
  if(isForm){
   const output=pane.querySelector('[data-rework-estimate]');
   output.innerHTML=processReworkEstimate(event.type==='submit'?processRework(state.cases,Object.fromEntries(new FormData(el)),String):null,h);
@@ -42811,9 +42971,9 @@ function processLabAction(event){
   line.querySelector('button')?.focus({preventScroll:true});line.scrollIntoView({block:'nearest'});
   return;
  }
- if(!el.dataset.processProof&&!el.hasAttribute('data-join-proof')){update(el.dataset.controlChoice);return}
+ if(!el.dataset.processProof&&!el.hasAttribute('data-join-proof')&&!el.hasAttribute('data-route-proof')){update(el.dataset.controlChoice);return}
  const [kind,k,side]=(el.dataset.processProof||'join:'+el.dataset.joinProof).split(':');
- const ids=kind==='join'?m.insight.rows[k].ids:kind==='drift'?state.drift?.rows[k]?.[side+'Ids']:kind==='control'?state.order?.[k]:state.rework?.rows[k]?.ids;
+ const ids=el.hasAttribute('data-route-proof')?state.time?.rows[Number(el.dataset.routeProof)]?.ids:kind==='join'?m.insight.rows[k].ids:kind==='drift'?state.drift?.rows[k]?.[side+'Ids']:kind==='control'?state.order?.[k]:state.rework?.rows[k]?.ids;
  if(!Array.isArray(ids)||!ids.length)return;
  state.shown=ids;
  proof.innerHTML='<label>Inspect a case · '+ids.length+' matching<select data-lab-case><option value="" disabled selected>Choose case</option>'+ids.map((i,j)=>'<option value="'+j+'">'+h(state.cases[i].id)+' · '+h(state.cases[i].duration)+'</option>').join('')+'</select></label>';
@@ -42920,6 +43080,50 @@ function logJoinAction(e){
  one('pvPaths').outerHTML=pathsView(s);
 }
 if(typeof document!=='undefined')for(const kind of ['change','click'])document.addEventListener(kind,logJoinAction);
+
+function routeTimeForm(esc) {
+  const presets = ["Where is the longest wait?", "Which cases took longer than 4 hours?"];
+  const chips = presets.map(q =>
+    `<button type="button" class="grtime__chip" data-route-question="${esc(q)}">${esc(q)}</button>`
+  ).join("");
+  return `<section class="grtime" aria-label="${esc("Ask GENOME about workflow history")}">` +
+    `<form class="grtime__form" data-route-ask novalidate>` +
+      `<label class="grtime__label"><span class="grtime__label-text">${esc("Ask GENOME")}</span>` +
+        `<input class="grtime__input" type="text" name="question" maxlength="250" required autocomplete="off" ` +
+        `placeholder="${esc("Ask about the selected workflow history")}"></label>` +
+      `<button type="submit" class="grtime__submit">${esc("Ask")}</button>` +
+    `</form>` +
+    `<div class="grtime__chips" role="group" aria-label="${esc("Suggested questions")}">${chips}</div>` +
+    `<div class="grtime__answer" data-route-answer role="status" aria-live="polite"></div>` +
+  `</section>`;
+}
+
+function routeTimeView(model, esc) {
+  const m = model && typeof model === 'object' ? model : {};
+  const rows = (Array.isArray(m.rows) ? m.rows : [])
+    .slice(0, 9)
+    .filter((r) => r && Number.isInteger(r.index) && r.index >= 0);
+  const msOf = (r) => (Number.isFinite(r.ms) && r.ms > 0 ? r.ms : 0);
+  const max = rows.reduce((a, r) => Math.max(a, msOf(r)), 0);
+  const items = rows.map((r) => {
+    const pct = max > 0 ? Math.round((msOf(r) / max) * 1000) / 10 : 0;
+    const label = esc(String(r.label == null ? '' : r.label));
+    const detail = esc(String(r.detail == null ? '' : r.detail));
+    return '<li><button type="button" class="grtime-row" data-route-proof="' + esc(String(r.index)) + '">' +
+      '<span class="grtime-meta"><span class="grtime-label">' + label + '</span>' +
+      '<span class="grtime-detail">' + detail + '</span></span>' +
+      (msOf(r)===0?'':'<span class="grtime-track" aria-hidden="true"><span class="grtime-bar" style="width:' + pct + '%"></span></span>') +
+      '</button></li>';
+  }).join('');
+  const title = esc(String(m.title == null ? '' : m.title));
+  const note = m.note ? '<p class="grtime-note">' + esc(String(m.note)) + '</p>' : '';
+  const body = items
+    ? '<ul class="grtime-list">' + items + '</ul><p class="grtime-hint">' + esc('Select a result to inspect the original cases.') + '</p>'
+    : '';
+  return '<section class="grtime-result" aria-label="' + title + '">' +
+    '<h3 class="grtime-title">' + title + '</h3>' + note + body + '</section>';
+}
+
 
 function discoveryAnswerCard(row,i,esc){var e=function(x){return esc(String(x==null?'':x))};
  var r=row||{},it=r.item||{},hits=(Array.isArray(r.hits)?r.hits:[]).slice(0,2),k=e(i),id='da158-'+k;
@@ -56833,7 +57037,7 @@ async function deviceHint(nav) {
 
 function createGenomeOfflineReadiness({onChange = () => {}} = {}) {
   const serviceWorker = navigator.serviceWorker;
-  const expectedRelease = 'selection-recovery-289';
+  const expectedRelease = 'workflow-time-296';
   let active = null, observed = null, repairPending = null, updateWorker = null, stopped = false;
 
   function request(type) {
