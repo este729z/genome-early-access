@@ -38,7 +38,7 @@ jobs:
             
             
             await p.goto(base+'#mine');
-            const files=[['review.txt','Lee reviewed Project Maple on 2025-02-01.'],['minutes.txt','Any new questions? Sam approved Project Maple on 2025-02-04.'],['update.txt','Correction: Sam approved Project Maple on 2025-02-07.'],['proposal.txt','[DRAFT] Sam approved Project Maple on 2025-02-09.']];
+            const files=[['review.txt','Lee reviewed Project Maple on 2025-02-01.'],['minutes.txt','Any new questions? Sam approved Project Maple on 2025-02-04.'],['update.txt','Sam conditionally approved Project Maple on 2025-02-07.'],['proposal.txt','[DRAFT] Sam approved Project Maple on 2025-02-09.']];
             await p.setInputFiles('#choose',files.map(([name,text])=>({name,mimeType:'text/plain',buffer:Buffer.from(text)})));
             await p.waitForTimeout(1300);await p.evaluate(()=>location.hash='mine-ask');await snap();
             const ask=async q=>{
@@ -51,10 +51,10 @@ jobs:
             assert.doesNotMatch(await answer.innerText(),/3 calendar days|6 calendar days/i);
             const corrected=answer.locator('.ah-row').filter({hasText:'2025-02-07'});
             await corrected.locator('button').click();
-            assert.match(await p.locator('dialog[open] mark').first().innerText(),/Correction: Sam approved Project Maple on 2025-02-07/);
+            assert.match(await p.locator('dialog[open] mark').first().innerText(),/Sam conditionally approved Project Maple on 2025-02-07/);
             await p.keyboard.press('Escape');
             await ask('Who approved Project Maple?');
-            assert.match(await answer.innerText(),/correction/i);
+            assert.match(await answer.innerText(),/Uncertain/i);
             assert.deepEqual(errors,[]);
           } finally {await browser.close()}
           JS
