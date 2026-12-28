@@ -501,6 +501,8 @@ An order needs exactly one contract, at least one invoice, one currency and no m
 
 **Compare saved cloud inventories.** In Connections, choose your S3-compatible, Azure Blob or Google Cloud Storage source and select two complete JSON listings together, or three to twelve for trends. Review the order, location and filters before comparing. You can start comparing while GENOME checks for references in the background. If the export omits its scope, confirm it yourself. Limits apply per file (128 KiB, 1,500 objects). This reads local reports without connecting to the account. Missing paths alone cannot establish deletion.
 
+**Spot changes hidden by equal sizes.** In Connections, select two complete saved S3, Azure Blob or Google Cloud Storage JSON listings for the same scope. Under **Shared paths, same size**, inspect changes in reported ETags, versions, timestamps and storage tiers. Open either original record to verify a finding. Only valid fields shared by both reports are compared. Metadata cannot establish identical content or when someone last used an object. Direct listing readers collect fewer fields.
+
 **Explain a change in object storage.** In Connections, select two to twelve saved JSON inventories for the same S3-compatible, Google Cloud Storage or Azure Blob scope. Check the displayed order and confirm any unknown scope. Compare adjacent reports, separate changes on matching paths from paths listed only once, and open individual records from either report. These are local comparisons of exported metadata. A missing entry alone cannot establish deletion.
 
 ## Follow links between files
