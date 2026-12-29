@@ -54,7 +54,7 @@ To inspect individual routes, find **Observed routes**, select a route and a cas
 
 **Test an AI idea.** In the demo AI adoption view, check **Test before a pilot**. Supported ideas describe the records needed and link to AI Replay in My workspace. For other ideas, compare observed pilot results instead.
 
-**Follow a relationship.** In personal Atlas, trace a path and center on another file. Back restores the route. In Explorer, moving up returns keyboard focus to the folder you just left.
+**Follow a relationship.** In personal Atlas, trace a path and center on another file. Open the information icon to see the full location of a connected file. In Explorer, expand **…** in a long folder path to jump to an intermediate folder. Back restores the route. In Explorer, moving up returns keyboard focus to the folder you just left.
 
 ## Choose a business question
 
@@ -1108,6 +1108,10 @@ In the [sample dashboard](https://este729z.github.io/genome-early-access/#home),
 **Find what accounts for most storage.** In the demo storage breakdown or your own Composition chart, choose **Concentration**. Read down to the 80% marker to see how many displayed groups account for most of the selected total. Each row adds one group's contribution. Choose it to investigate. In your own dashboard, choose **Show files** to see the matching records and open a file. Grouped categories such as Remaining groups count as one row. In file-count mode the shares refer to files, not bytes.
 
 **Read the donut chart.** Hover over a segment or use Tab to focus its legend entry. **Preview** shows that group’s amount and share of the total. Move away or tab out to see the total again. In the sample, select a department to filter both charts.
+
+**Jump to evidence in a demo report.** Open **Reports** and choose an investigation under **In this report**. Saving findings in **Notebook** narrows the report to those investigations. In the demo Notebook, expand **supporting records** beneath a finding to see its sources. The contents list appears when the report has more than one investigation.
+
+**Arrange Analytics.** Use **Stack charts** on a wide screen to give each plot a full row. **Side by side** brings the charts back together. Filters and selected data stay in place. Small screens stack the charts automatically.
 
 **Change the dashboard.** In the sample, compare storage over time as stacked areas, individual lines, a snapshot heatmap or **Growth %**. Growth compares each department or source with its own July or August reading. Select a row to open the contributing records for that period. A zero starting value has no percentage. Select a heatmap cell or a point on a line to see usage on that date, the monthly change and the source records behind it. The first snapshot compares forward to the next month. Select a legend label to filter by department or open a source. Hover over a series or focus its label to highlight the matching group in both sample charts. In either workspace, switch composition between donut, pie, bars and heatmap. Use **Expand** for a wider panel and **Restore** to return. The buttons below a chart select the same groups as its segments. Search coverage and largest files have independent view controls. Largest-file shares use only the displayed leaders. Personal charts use the current selection and do not invent historical data.
 
