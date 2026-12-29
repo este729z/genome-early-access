@@ -12,11 +12,11 @@
 
 **Apply your own metadata rules.** In **Ask → Analyze a table**, open one table and select **Customer metadata plugin**. Start with the example or install a JSON definition. Review the source cells behind each label and export the projected results as JSON Lines. [Author and reuse a plugin](GUIDE.md#install-a-customer-metadata-plugin).
 
-**Try a spreadsheet.** Choose a complete CSV, TSV or workbook sheet with up to 500 data rows. In **Ask → Analyze a table**, choose the file or sheet you mean if several match. Review filters, grouping and any converted threshold before you **Calculate**. Open the rows behind a result or rank a group first and calculate within it. After a manual change, calculate again before asking a follow-up. To repeat it on a second table, choose **Use calculation on another table** and match the columns. You can inspect the new source rows separately.
+**Try a spreadsheet.** Choose a complete CSV, TSV or visible workbook sheet with up to 500 data rows. In **Ask**, name a selected file, for example “In shifts.csv, total loads for Day”. If several tables match, choose the file or sheet in **Analyze a table**. Review filters, grouping and any converted threshold before you **Calculate**. Open the rows behind a result or rank a group first and calculate within it. In the same table, start a follow-up with “Of those” to narrow the reviewed rows. After a manual change, calculate again before asking a follow-up. To repeat it on a second table, choose **Use calculation on another table** and match the columns. You can inspect the new source rows separately.
 
 **Planning a migration?** Use the [input guide](GUIDE.md) to review access across a business split, sequence application moves or check whether a storage source still has consumers. These reviews use the records you select and leave your storage unchanged.
 
-After selecting files in Explorer, open **Solutions** in your workspace and choose **Ask about selected files** to limit a new question to those files. The regular Ask link keeps your current Ask scope.
+While GENOME checks a large selection, you can **Pause** after the current read and **Resume** in the same tab. After selecting files in Explorer, open **Solutions** in your workspace and choose **Ask about selected files** to limit a new question to those files. The regular Ask link keeps your current Ask scope.
 
 | What would you like to do? | Explore an example | Try it with your files |
 | --- | --- | --- |
