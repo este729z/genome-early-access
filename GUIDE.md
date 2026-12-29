@@ -232,6 +232,10 @@ Select an application to inspect its process, dependencies, conflicts and source
 
 **Compare groups.** Group a calculation by one or two columns. Overall recalculates each measure from included rows after exclusions. Open **Compare groups** for the equal-weight group mean and median. Select the groups above, below or exactly at the mean to inspect their source rows or run another calculation. This compares unrounded values. If any group is undefined, its measure cannot be compared.
 
+**Check who or what leads.** In Ask → Analyze a table, a question like “Who spent the most minutes on closed tickets?” groups by the person field when one is clear. If there are multiple roles, specify a field such as “Total minutes by agent for closed tickets”. For short codes, name the column, for example “Total weight for Grade A”. Check the proposed filters and grouping against the source rows before relying on the result.
+
+**Refine a table calculation.** After “Average power by area”, try “Now just batteries” and “And charge instead?” on a table with area, equipment class, power and charge. The second follow-up keeps the average, area grouping and class filter. Exact labels take priority over inferred plurals. Review the displayed fields and filters before using the result.
+
 **Run two steps together.** In Ask → Analyze a table, try “Which depot has the highest total crates, then average crates by shift?” using your own column names. Review the ranking and the second calculation before selecting **Calculate**. Ties require you to choose a group. Review ranking evidence to see the other groups. Follow-ups use only the winning rows until you restore all rows.
 
 **Filter by date or range.** Use a column containing complete YYYY-MM-DD dates. Try “total volume filed between 2024-02-29 and 2024-03-01 by location” on a table with Volume, Filed and Location. Between includes both ends. For decimal values, “count rows volume between 12 and 19” works the same way. You can edit each bound before running.
@@ -282,7 +286,7 @@ Ask can match full calendar names to abbreviated month and day columns. Weekend 
 
 **Name your own measures.** After calculating, open **Reuse a calculation in Ask**. For example, use Ratio as percent with rooms sold divided by rooms available, save the measure as “occupancy”, then ask “Which hotel and date had the highest occupancy?” Inspect the formula and source rows. A name remembers the calculation for the current open table only. It does not save filters, carry rows to a different table or train a model. Use **Remove** beside a definition to forget it.
 
-**Find the right table.** If Ask cannot match a calculation automatically, choose **Find a calculation on this device** in a browser with the local model interface. GENOME checks for an already installed English model. Your question and column names and types are used on the device. File names and row values are not added. It considers up to eight different column layouts within the automatic table review limits. Select a matching source, check the proposed formula and filters, then choose **Calculate**. Inspect the original rows to confirm the interpretation. You can cancel or choose a table manually without a model.
+**Find the right table.** In a browser with the local model interface, choose **Find a calculation on this device**. You can compare its interpretation with any offline suggestions. GENOME checks for an already installed English model. Your question and column names and types are used on the device. File names and row values are not added. It considers up to eight different column layouts within the automatic table review limits. Select a matching source, check the proposed formula and filters, then choose **Calculate**. GENOME checks proposed categories against the selected rows locally. Review any spelling or plural matches shown in the suggestion. Use quotes for exact labels. Missing or ambiguous values require clarification, including values to exclude. Inspect the original rows to confirm the interpretation. You can cancel or choose a table manually without a model.
 
 **Check what one row represents.** For an average per record within each group, use a complete, unique identifier. If the same code appears on several lines, clarify whether to count individual rows or distinct records before comparing groups.
 
@@ -327,7 +331,7 @@ Open an exception to inspect the original rule and data. A missing link may mean
 
 **Compare records across two exports.** In Ask → Analyze a table → Analyze tables together, select two complete exports with the same headers. Choose **Review combined rows**, then **Compare records by ID**. Use one or two fields that uniquely identify each row in both tables. GENOME compares text after trimming outer spaces. Open a changed record to check values in each source. Choose **Analyze A** or **Analyze B** to calculate only on that side of the selected group. The combined calculation still includes every row until you select a side. File order does not establish which version is newer.
 
-**Ask about your table.** In Ask, open **Analyze a table** and select a complete CSV, TSV or visible workbook sheet with unique headers, up to 500 rows and 80 columns. Try “total crates by depot” with your own column names. **Match columns** works offline. It checks column names and values in the selected rows. Use double quotes to keep names with punctuation or special meanings intact, for example `total crates for depot "A.B"`. Copy the spelling and capitalization exactly. Include the column name if a label appears in more than one column. Try “total crates by depot excluding Night where crates >= 10” or “which depot has the lowest average crates?” Follow with “and only East” to refine the last calculation in this table. Check the proposed columns, filters and order before calculating. When categories overlap, specify the filter column. Numeric = and != compare decimal values. Use “and” to narrow earlier filters. After “days >= 8”, “and days under 20” keeps both bounds. Start with “instead” or “what about” to switch a filter on the same field. Other fields stay in scope. Continuing with a group narrows the rows available to the next calculation. **Highest first** and **Lowest first** sort on the first measure. Highlight a rank to inspect ties. For a grouped percentage, check **Percentage of** before calculating. “What percentage of records were Fixed at each workshop?” uses each workshop’s own starting rows, including workshops with zero fixes. “Share of Fixed records by workshop” divides by all matching records. Choose **All starting rows** to measure contributions against the original selection. **Base for** opens the denominator for a specific group. With a numeric measure, percentages use totals of that column. A zero denominator is undefined. To narrow the starting rows first, try “Of Radio records, what percentage were Fixed?” Use **Review starting rows** to inspect the selection. **Inspect denominator** shows the underlying rows. Totals with negative amounts are unavailable for percentage shares. On-device interpretation can reuse the last reviewed operation and filters in the same table. Previous filter values are retained locally outside the model. If a proposal fails, confirm the settings again before using them. Where an installed browser model is available, **Suggest calculation** uses your question and column names on device. Check every proposal or choose measures directly. Combine up to three measures, three conditions and two grouping columns. Text matches are case-sensitive. Ratios divide sums. Arithmetic requires complete plain numbers with up to six decimal places. Results are rounded to six places in source units. Excluding a largest or smallest row stops on ties. **Calculate** ranks groups by the first measure. Inspect a group to reopen individual cells, including excluded rows. Continue with retained rows or restore the full table.
+**Ask about your table.** In Ask, open **Analyze a table** and select a complete CSV, TSV or visible workbook sheet with unique headers, up to 500 rows and 80 columns. Try “total crates by depot” with your own column names. **Match columns** works offline. It checks column names and values in the selected rows. Use double quotes to keep names with punctuation or special meanings intact, for example `total crates for depot "A.B"`. Copy the spelling and capitalization exactly. Include the column name if a label appears in more than one column. Try “total crates by depot excluding Night where crates >= 10” or “which depot has the lowest average crates?” Follow with “and only East” to refine the last calculation in this table. Check the proposed columns, filters and order before calculating. When categories overlap, specify the filter column. Numeric = and != compare decimal values. Use “and” to narrow earlier filters. After “days >= 8”, “and days under 20” keeps both bounds. Start with “instead” or “what about” to switch a filter on the same field. Other fields stay in scope. Continuing with a group narrows the rows available to the next calculation. **Highest first** and **Lowest first** sort on the first measure. Highlight a rank to inspect ties. For a grouped percentage, check **Percentage of** before calculating. “What percentage of records were Fixed at each workshop?” uses each workshop’s own starting rows, including workshops with zero fixes. “Share of Fixed records by workshop” divides by all matching records. Choose **All starting rows** to measure contributions against the original selection. **Base for** opens the denominator for a specific group. With a numeric measure, percentages use totals of that column. A zero denominator is undefined. To narrow the starting rows first, try “Of Radio records, what percentage were Fixed?” Use **Review starting rows** to inspect the selection. **Inspect denominator** shows the underlying rows. Totals with negative amounts are unavailable for percentage shares. On-device interpretation can reuse the last reviewed operation and filters in the same table. Previous filter values are retained locally outside the model. After a failed or canceled question, choose **Resume last calculation** to restore the last successful calculation within the same selection. Where an installed browser model is available, **Suggest calculation** uses your question and column names on device. For one selected table, the model can retry missing column names once. It cannot change the requested operations or filters during that retry. Check every proposal or choose measures directly. Combine up to three measures, three conditions and two grouping columns. Text matches are case-sensitive. Ratios divide sums. Arithmetic requires complete plain numbers with up to six decimal places. Results are rounded to six places in source units. Excluding a largest or smallest row stops on ties. **Calculate** ranks groups by the first measure. Inspect a group to reopen individual cells, including excluded rows. Continue with retained rows or restore the full table.
 
 **Measure business outcomes.** In My workspace choose a CSV or TSV export, open Ask with a blank question and expand **Measure business outcomes**. Choose the initiative and observed month. Open **Check inputs and calculations** to verify any measurement. Reselect an updated export to include new months.
 
@@ -516,6 +520,75 @@ Ask **Which records are missing?** to find IDs absent from one or more complete 
 
 **Excel calculations.** Ask can also calculate each eligible XLSX worksheet separately. Use one rectangular table per sheet starting at A1 with headers in row 1. Open a result to inspect its original cell address. Calculations use stored values without Excel formatting, across at most eight input files. Unresolved, clipped or incomplete workbooks and sheets with formulas, hidden data or merged cells require a complete plain-value export. Existing browser preview limits still apply.
 
+### Install a customer metadata plugin
+
+In **My workspace → Ask GENOME → Analyze a table**, open one complete table and expand **Customer metadata plugin**. Use **Load example** to start with the first column, edit the JSON or choose a UTF-8 plugin file. Choose **Install plugin** and review the exact input columns, output fields and rules. The plugin runs locally against **every row in the open table**, including rows outside a calculator filter. To use a smaller scope, open a separate authorized export.
+
+Select **Run on all rows** (the button includes the count). Filter by class and open a source row to check its original cells. A row can have several labels or none. **Download plugin JSON** saves the definition for another compatible table. **Download all results as JSONL** exports every result, even when the display is filtered. Treat downloaded records and any identifying fields as sensitive. **Edit rules** discards computed results. **Remove plugin** clears this panel. Closing the table also removes the installation. No executable plugins, automatic uploads, direct writes or background access are enabled.
+
+#### Authoring kit
+
+The following JavaScript SDK builds a portable JSON definition and checks the shape of a returned file. Run it in your own development tools. Only the JSON definition goes into GENOME. No JavaScript is accepted in the plugin editor.
+
+```js
+// GENOME metadata plugin SDK v1. Local JavaScript, no dependencies.
+function metadataKit(name,version){
+  const fields=[], rules=[];
+  return {
+    field(key,column,options={}){
+      fields.push({...options,key,column});
+      return this;
+    },
+    classify(label,...conditions){
+      rules.push({label,all:conditions.map(([field,op,value])=>
+        value===undefined?{field,op}:{field,op,value})});
+      return this;
+    },
+    definition(){
+      return JSON.stringify({genome:1,name,version,fields,rules},null,2);
+    },
+    read(jsonl,expectedCount){
+      const rows=jsonl.trim().split('\n').map(line=>JSON.parse(line));
+      const seen=new Set();
+      if(rows.length!==expectedCount||rows.some(r=>{
+        if(r.plugin!==name||r.version!==version||!Number.isSafeInteger(r.row)||
+           r.row<1||seen.has(r.row)||!Array.isArray(r.labels)||
+           r.labels.some(label=>!rules.some(rule=>rule.label===label))||
+           !r.metadata||Array.isArray(r.metadata)||
+           Object.keys(r.metadata).length!==fields.length||
+           fields.some(f=>typeof r.metadata[f.key]!=='string'))return true;
+        seen.add(r.row);
+        return false;
+      }))throw Error('Check the plugin version, fields, labels and row count.');
+      return rows;
+    }
+  };
+}
+```
+
+For example, use these headers and data in a CSV.
+
+```csv
+Tracking reference,Days late
+Central/45,3
+Pier/66,4
+```
+
+```js
+const kit=metadataKit('Delivery checks','1.0.0')
+  .field('site','Tracking reference',{split:'/',part:1,required:true})
+  .field('late','Days late',{trim:true,required:true})
+  .classify('Call site',['late','gt','3']);
+const pluginText=kit.definition();
+```
+
+Paste the value of `pluginText` into the editor. The second record receives **Call site**. After downloading the results, pass the file text to `kit.read(jsonl,2)`. To list the sites needing review, use `kit.read(jsonl,2).filter(r=>r.labels.includes('Call site')).map(r=>r.metadata.site)`. This yields `["Pier"]`. Each line contains the plugin name, version, original row number, projected metadata strings and matching labels. The SDK checks structure. Verify the source and the rules before acting on results.
+
+- Use a new three-part version when changing rules. Definitions use `genome: 1`, a name of up to 80 characters and a maximum of 32 KiB. Up to 16 named fields and 24 independent rules are supported. Field keys start with an ASCII letter and contain letters, digits or underscores, up to 48 characters. Use unique keys and labels.
+- Column names must match the table exactly. Use `split` with a literal separator and a one-based `part` from 1 to 64 to extract a segment. Optional `trim` removes outer spaces after extraction. Set `required` to reject empty results. A missing part in a nonempty cell stops the entire run. Fix the source or rule before retrying.
+- All conditions in a rule must hold, with up to eight per rule. Compare case-sensitive text with `eq`, `neq`, `starts` or `contains`. Use `empty` and `present` without a value. Numeric operators `gt`, `gte`, `lt` and `lte` compare plain decimal strings exactly, up to 64 digits on either side of the point. Empty numbers never match an ordered comparison. Invalid numbers stop the run.
+- The single-table limits apply. Input cells are limited to 8,192 characters, extracted fields to 2,048 and the entire JSONL result to one million characters. GENOME withholds incomplete exports. Reduce fields or split the source into smaller complete tables if needed.
+
 ### Explain why a total changed
 
 **Compare two totals.** Choose a complete CSV, TSV or XLSX file, then open **Ask GENOME**. For one eligible table, expand **Compare table totals**. Choose a numeric column to sum, a column with two values to compare and an optional breakdown. The suggested comparison uses recognizable period and measure columns when available. Check the selections before choosing **Compare**.
@@ -570,7 +643,7 @@ Enter all three keyword rule costs to compare it with AI and the original decisi
 
 Ask **Which folders use the most space?** or filter by size and modification date. Select a folder in the breakdown to investigate its matching files. The figures count each file location once, excluding nested folders from their parents. They do not estimate disk space you can reclaim.
 
-In your **Storage explorer**, choose a chart segment to see its files highlighted across charts. Switch to folders or file counts without losing the selection. **Show files** opens the matching list, **Ask about selection** scopes a question to those files, and **Filter dashboard** recalculates the charts for that group alone.
+In your **Storage explorer**, choose a chart segment to see its files highlighted across charts. Switch to folders or file counts without losing the selection. **Show files** opens the matching list, **Ask about selection** scopes a question to those files, and **Filter dashboard** recalculates the charts for that group alone. In **Folders**, choose **Open folder** and then **Browse files** to open that same folder in Explorer. Switching chart types keeps your folder in view.
 
 **Explore a group.** In **Storage explorer**, choose **Data size** to see which groups occupy the most space or **File count** to see which contain the most files. Select a colored cell where a row meets a size range. Open a file by its path, or choose **Filter dashboard** to recalculate the charts for that subset. The filter appears when a group narrows the current view. **Ask about this group** opens a blank question for the selected files. When available, choose a finding such as **File-to-file links** or **Files with possible deadlines** to see the passages. **Back to dashboard** restores the chart and file page. Use the trail above the charts to go back. **Browse files** opens Explorer.
 
@@ -785,6 +858,8 @@ Enter observation dates in **When could we reach a storage limit?** Set the capa
 
 **Compare delivered files.** Add an optional **Output Path** column to the assignment export. Select the export and both outputs together. Use the exact, unique paths shown in Explorer, including folders and capitalization. Open either output from the overlap timeline in Business signals or Ask. A shared file, two files with identical bytes and different files are reported separately. Empty files or incomplete comparisons cannot establish a content match. Identical copies may be intentional and do not establish wasted effort.
 
+In Explorer’s **Business signals**, choose **Compare images** on an overlapping assignment to check two different selected images. Switch between the two teams and **Changes** to see where pixels differ. Each orange cell includes at least one changed pixel. The count uses the full image, even when the preview is smaller. The check stays in this tab. It requires equal dimensions, at most 12 MiB per file, 8,192 pixels per side and 4,194,304 pixels per image. Use uncompressed 24-bit BMP, or static PNG or JPEG where local browser decoding is available. A visual match can include different file metadata. Color management, compression and transparency can affect comparisons. Confirm responsibilities with the teams before combining work.
+
 **Are two teams doing the same work?** Ask that question about assignment exports, or open **Business signals**. Select either team in a timeline to inspect its source row. The highlighted dates show when schedules overlap. Matching tasks need review because independent checks may be intentional.
 
 Add **Task ID** or a specific task description under **Task**, **Task Name**, **Activity** or **Work Description**. Without an ID, a description needs at least eight letters or digits and must differ from the project and deliverable IDs. GENOME compares exact task IDs and descriptions, with the same role or responsibility when supplied. Use consistent columns across exports. Different roles, conflicting labels or missing fields on one side can leave a schedule overlap without a task match.
@@ -860,7 +935,7 @@ In **Data Atlas**, trace a path and expand **Check the direction of each link** 
 
 **Try it with [your files](https://este729z.github.io/genome-early-access/#mine-atlas).** Choose a report and a document it names. Select the document to see which files mention it. Open a passage to check whether the report actually needs the document. A filename in a note is a reason to check. It cannot prove a live system depends on the file. Missing mentions can also mean GENOME could not read a file or you selected only part of a project.
 
-**Explore connections.** In My workspace, Data Atlas uses the full content width. Open **Folders** or **Details** when needed. Choose the same button again or press **Escape** to close the panel. In Atlas or a personal relationship map, select a neighbor to follow its links. Use **Back** to retrace your steps. Switch to **Connection matrix** to see direct links from rows to columns. Choose a count to open the supporting records. When a file names the same target repeatedly, the dashboard counts one link. The matrix counts evidence locations and offers up to eight passages per link. Ask can follow that link through intermediate files. Larger matrices show up to 16 items near the focus. The full reference list remains available.
+**Explore connections.** In My workspace, Data Atlas uses the full content width. Open **Folders** or **Details** when needed. Choose the same button again or press **Escape** to close the panel. In Atlas or a personal relationship map, select a neighbor to follow its links. When files share a name, check the folder label or open **File details** for the full path. Choose the possible mentions to inspect references that could refer to more than one file. An ambiguous mention does not establish a link. Use **Back** to retrace your steps. Switch to **Connection matrix** to see direct links from rows to columns. Choose a count to open the supporting records. When a file names the same target repeatedly, the dashboard counts one link. The matrix counts evidence locations and offers up to eight passages per link. Ask can follow that link through intermediate files. Larger matrices show up to 16 items near the focus. The full reference list remains available.
 
 **Read Data Atlas.** The selected file sits between files that cite it and files it names. The compact map previews up to five files per side, ordered by captured mentions. Choose a count to jump to the full list, or open **Which files are cited most?** to see what to review before making changes. Each citing file counts once, even if it mentions the same document repeatedly. Select a name to refocus, a quote for evidence or **Trace paths** for indirect links.
 
