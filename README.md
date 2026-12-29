@@ -115,6 +115,8 @@ On phones, open **…** to switch workspaces, change the theme or connect data.
 
 **Go deeper** · [Check a quoted requirement](GUIDE.md#search-your-documents) · [Review a proposed move](GUIDE.md#plan-a-move-and-check-the-copy) · [Test AI costs against ticket history](GUIDE.md#find-a-use-for-ai)
 
+**Integrated workspaces.** Investigations follows selected evidence and relationships; Priorities links impact to its sources; AI Replay compares historical outcomes; History searches file dates and tab-only activity; Reports previews the same filtered findings it exports; Settings saves only device preferences. **Data Mobility** offers eight read-only planning tabs for source mapping, waves, conflicts and verification evidence. It never starts a transfer or changes files. Personal capacity, permissions and unlisted destination contents remain unknown. See [Workspace navigation](GUIDE.md#workspace-navigation).
+
 ## Explore a fictional company
 
 In the demo, choose **Drivers** under **Storage over time** to see which groups grew or shrank. Select a row to inspect the change. Percentages use total increases before decreases are deducted.
