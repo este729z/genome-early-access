@@ -12,6 +12,8 @@ The browser runs a production build on your device. Its scripts can be inspected
 
 The guided demo uses fictional records, prepared responses and local calculations. My workspace starts empty. GENOME reads only the files you select, processes them locally and does not send their contents or your search terms to a server. Browser suggestions use text and filename patterns, not live AI. Preview and search coverage vary by format. Verify potential matches in the original documents.
 
+**Optional folder copies.** In My workspace, Data Mobility can write a new folder after you choose both folders and authorize a reviewed copy. The local worker reads the selection and verifies the destination. Your operating system or sync software may send copies to another system. Closing the page or clearing the workspace leaves copies and incomplete output on disk. GENOME does not store folder handles for reuse after closing the page.
+
 Reload or clear the workspace to discard the selection. An optional reminder saved to your device includes the search and filters you chose. Keep it private. GitHub hosts the site and the reader modules and receives ordinary web requests. Feedback submitted to GitHub Issues is public.
 
 ### Optional online storage readers

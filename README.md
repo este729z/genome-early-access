@@ -4,7 +4,7 @@
 
 <p align="center"><a href="https://este729z.github.io/genome-early-access/#solutions"><strong>Explore solutions</strong></a> · <a href="https://este729z.github.io/genome-early-access/#mine">Open GENOME with my files</a> · <a href="https://este729z.github.io/genome-early-access/#home">Try sample data</a> · <a href="#desktop-availability">Get the desktop app</a></p>
 
-<p align="center">No installation or sign-in needed for the browser edition. Your files stay in your browser.</p>
+<p align="center">No installation or sign-in needed for the browser edition. Your browser analyzes files locally.</p>
 
 **Browser license** · Free for personal use and internal evaluation. Business production use requires a separate agreement. [Read the terms](GENOME-LICENSE.md).
 
@@ -117,7 +117,9 @@ On phones, open **…** to switch workspaces, change the theme or connect data.
 
 **Inspect table spread.** In Ask → **Analyze a table**, request range, IQR, mean absolute deviation or median absolute deviation. **Match columns**, review and **Calculate**, then inspect a group and its source cells. IQR is interpolated P75 minus P25; deviations use the exact mean or median, with no scaling. “MAD” requires clarification. **Continue with this group** retains every included row, even while inspecting a percentile bracket.
 
-**Integrated workspaces.** Investigations follows selected evidence and relationships; Priorities links impact to its sources; AI Replay compares historical outcomes; History searches file dates and tab-only activity; Reports previews the same filtered findings it exports; Settings saves only device preferences. **Data Mobility** adds interactive destination and wave schedule comparisons to source mapping, conflicts and verification evidence. Compare the same selection using entered free capacity, prices and transfer limits; inspect holds, switch the proposed target and check sequential wave timing against an optional window. Blank inputs stay unknown. It never starts a transfer or changes files. Personal capacity, permissions and unlisted destination contents remain unknown. See [Workspace navigation](GUIDE.md#workspace-navigation).
+**Copy a folder and verify the result.** Open [Data Mobility](https://este729z.github.io/genome-early-access/#mine-mobility) in My workspace and choose **Copy folders** in a compatible desktop browser. You choose both folders and approve the reviewed file list. GENOME writes a new folder and verifies each copy against the source SHA-256. [Limits and recovery](GUIDE.md#copy-folders).
+
+**Integrated workspaces.** Investigations follows selected evidence and relationships; Priorities links impact to its sources; AI Replay compares historical outcomes; History searches file dates and tab-only activity; Reports previews the same filtered findings it exports; Settings saves only device preferences. **Data Mobility** adds interactive destination and wave schedule comparisons to source mapping, conflicts and verification evidence. Compare the same selection using entered free capacity, prices and transfer limits; inspect holds, switch the proposed target and check sequential wave timing against an optional window. Blank inputs stay unknown. Planning is read-only. Personal capacity, permissions and unlisted destination contents remain unknown. See [Workspace navigation](GUIDE.md#workspace-navigation).
 
 ## Explore a fictional company
 
