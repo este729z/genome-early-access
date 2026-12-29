@@ -12,7 +12,7 @@
 
 **Apply your own metadata rules.** In **Ask → Analyze a table**, open one table and select **Customer metadata plugin**. Start with the example or install a JSON definition. Review the source cells behind each label and export the projected results as JSON Lines. [Author and reuse a plugin](GUIDE.md#install-a-customer-metadata-plugin).
 
-**Try a spreadsheet.** Choose a complete CSV, TSV or workbook sheet with up to 500 data rows. In **Ask → Analyze a table**, compare groups and open the rows behind each result. For a two-step question, rank a group first and then calculate within it. Check the proposed calculation before running it. To repeat it on a second table, choose **Use calculation on another table** and match the columns. You can inspect the new source rows separately.
+**Try a spreadsheet.** Choose a complete CSV, TSV or workbook sheet with up to 500 data rows. In **Ask → Analyze a table**, choose the file or sheet you mean if several match. Review filters, grouping and any converted threshold before you **Calculate**. Open the rows behind a result or rank a group first and calculate within it. After a manual change, calculate again before asking a follow-up. To repeat it on a second table, choose **Use calculation on another table** and match the columns. You can inspect the new source rows separately.
 
 **Planning a migration?** Use the [input guide](GUIDE.md) to review access across a business split, sequence application moves or check whether a storage source still has consumers. These reviews use the records you select and leave your storage unchanged.
 

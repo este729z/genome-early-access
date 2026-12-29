@@ -246,7 +246,11 @@ Select an application to inspect its process, dependencies, conflicts and source
 
 **Check who or what leads.** In Ask → Analyze a table, a question like “Who spent the most minutes on closed tickets?” groups by the person field when one is clear. If there are multiple roles, specify a field such as “Total minutes by agent for closed tickets”. For short codes, name the column, for example “Total weight for Grade A”. Check the proposed filters and grouping against the source rows before relying on the result.
 
-**Refine a table calculation.** After “Average power by area”, try “Now just batteries” and “And charge instead?” on a table with area, equipment class, power and charge. The second follow-up keeps the average, area grouping and class filter. Exact labels take priority over inferred plurals. Review the displayed fields and filters before using the result.
+**Choose a source.** If several tables match, select **Review** beside the intended file or sheet. Check its headers and units. **Calculate separately** keeps results apart. To ask a follow-up, work in one table.
+
+**Refine a table calculation.** After “Average power by area”, try “Now just batteries” and “And charge instead?” on a table with area, equipment class, power and charge. The second follow-up keeps the average, area grouping and class filter. Exact labels take priority over inferred plurals. Check the measure, filters and grouping at each step. Before regrouping a ranked or thresholded result, select the rows to keep or restate the conditions for the new groups.
+
+**Check units and correct a match.** With a column named `soak_ms`, try “Count rows where soak is at least 1.25 seconds”. **Match columns** shows 1.25 seconds = 1250 ms. Supported time and byte thresholds require a clear unit and an exact conversion. MB and MiB differ. If the match is unclear, check the source, set the controls manually in the column’s units and **Calculate** again before asking a follow-up. **Resume last calculation**, when offered, restores the previous result and discards pending edits.
 
 **Run two steps together.** In Ask → Analyze a table, try “Which depot has the highest total crates, then average crates by shift?” using your own column names. Review the ranking and the second calculation before selecting **Calculate**. Ties require you to choose a group. Review ranking evidence to see the other groups. Follow-ups use only the winning rows until you restore all rows.
 
