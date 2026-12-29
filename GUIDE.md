@@ -1001,7 +1001,7 @@ In **Data Atlas**, open **Explore … separate groups** when the visible map has
 
 **Ask about these files** in Data Atlas keeps questions within one linked group, even when other groups contain the same phrase. Choose **More tools** to review references, deadlines, potential sensitive information, file sizes or the most cited files. Use **Back to Data Atlas** after starting from the folder map. Group size counts each file separately and does not measure physical space used.
 
-In **Trace paths**, follow the arrows to distinguish a chain of references from two files mentioning the same source. Select a step to jump to the supporting records. Repeated mentions expand separately for each direction.
+In **Trace paths**, follow the arrows to distinguish a chain of references from two files mentioning the same source. Select a step to jump to the supporting records. Repeated mentions expand separately for each direction. Choose **Ask about these files** on a route, then **Back to Data Atlas** or browser Back to restore the same trace and keyboard focus while its files and search are unchanged.
 
 ## Plan a move and check the copy
 
