@@ -66,6 +66,16 @@ To inspect individual routes, find **Observed routes**, select a route and a cas
 - For guided table calculations, use **Keep qualifying groups** after applying a group threshold, then rank by another measure. For a rate, select the denominator. GENOME divides the two totals and multiplies by 100. Groups with a zero denominator have no rank. Use **Continue with highlighted groups** to include ties. Open the contributing rows to check your result.
 - From a selection in Ask, choose **What should move and why?** to compare keeping the original with copying to two destinations. Costs include the retained original. Review the owner, retention requirements, rates, free capacity and time window. Recalculate after edits. The comparison does not transfer files or grant permission.
 
+### Follow a potential dependency
+
+In Data Atlas, select a file and open **Consequences**. A direct reference has a supporting record. A chain of references suggests a possible impact, but does not prove a workflow would fail. Filter by evidence type, switch between list and table, or select **Full paths** to distinguish files with the same name. Open the cited passage before acting. Returning keeps your selection and map position.
+
+### Read a routing pilot’s first-year return
+
+The estimate values staff time released after review, subtracts setup, twelve months of operating costs and the projected cost of new errors, then divides by setup plus twelve months of operations. For example, a modeled $5,000 time benefit with $900 of investment and $2,000 in new error costs gives a $2,100 net benefit and a 233.3% return. These are illustrative figures. Time released does not guarantee cash savings.
+
+If the pilot introduces errors, enter their expected cost. A missing price leaves the estimate incomplete. With no investment cost, the percentage is undefined. When the pilot introduces more errors than it prevents, GENOME withholds the percentage. Check individual cases and compare the simpler rule before deciding.
+
 ## Choose a business question
 
 | Goal | Example to explore | Decision the records help you make |

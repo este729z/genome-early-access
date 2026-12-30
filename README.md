@@ -10,6 +10,8 @@
 
 **Try the dashboard.** Open [Demo Home](https://este729z.github.io/genome-early-access/#home) and select an owner under **Ownership**. Follow a figure back to its source. In [My workspace](https://este729z.github.io/genome-early-access/#mine), select files and use **Last modified** in the storage dashboard to narrow the view.
 
+**Check what a change could affect.** In Data Atlas, choose **Consequences** to trace a reference, inspect its evidence and see where a dependency is only inferred. Expand a dashboard chart to explore it with the keyboard. For routing pilots, the first-year return now accounts for the cost of new mistakes.
+
 **Ask a follow-up.** Try “How many files under 100 bytes?” on a collection with small files, then “Now median size” and “Now by folder”. For a spreadsheet, use the guided calculation controls to filter groups, rank them by another measure and inspect the original rows. [See the walkthrough](GUIDE.md#investigate-a-dashboard-result).
 
 [Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data. Use **Preview a folder move** to check proposed paths against loaded files for Windows, macOS and Linux.
