@@ -4,6 +4,8 @@
 
 [Explore solutions](https://este729z.github.io/genome-early-access/#solutions) · [Open my workspace](https://este729z.github.io/genome-early-access/#mine) · [Get the desktop app](#desktop-preview-guide)
 
+On [Start](https://este729z.github.io/genome-early-access/#start), **Storage by department** uses only demo data. Choose a snapshot and a department. The total covers all departments. The change in TB compares the selected department with the preceding snapshot, when available. Select the name under **Largest source** to open its history. Use the DNA mark to return to Start.
+
 **On a phone** use the menu beside the DNA mark to change sections. Tap **…** to switch workspaces, connect data, open Solutions or change the theme. Search stays in the top bar when available.
 
 [Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data.
