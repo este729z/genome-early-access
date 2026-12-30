@@ -16,7 +16,7 @@
 
 **Check your own files.** In [My workspace](https://este729z.github.io/genome-early-access/#mine), open **Analytics** and choose a month under **Last modified by month**. Each bar groups files in your current selection by their last change. One inventory cannot show how much storage you used in previous months or predict when it will fill up.
 
-**Check what a change could affect.** In Data Atlas, choose **Consequences** to trace a reference, inspect its evidence and see where a dependency is only inferred. Expand a dashboard chart to explore it with the keyboard. For routing pilots, the first-year return now accounts for the cost of new mistakes.
+**Check what a change could affect.** In Data Atlas, choose **Consequences**. Look **Upstream** for files the selected document names or **Downstream** for files that name it. **Timeline** orders recorded dates. Open the evidence before treating a reference as a dependency. Expand a dashboard chart to explore it with the keyboard. For routing pilots, the first-year return now accounts for the cost of new mistakes.
 
 **Ask a follow-up.** Try “How many files under 100 bytes?” on a collection with small files, then “Now median size” and “Now by folder”. For a spreadsheet, use the guided calculation controls to filter groups, rank them by another measure and inspect the original rows. [See the walkthrough](GUIDE.md#investigate-a-dashboard-result).
 
@@ -105,7 +105,7 @@ To inspect individual routes, find **Observed routes**, select a route and a cas
 
 On phones, open **…** to switch workspaces, change the theme or connect data.
 
-**Home** summarizes your selection. Pick a task in the sidebar to open one view at a time.
+**Home** summarizes your selection. Choose a task in the sidebar or open **Menu** on a phone. The highlighted item shows where you are. Press **/** to search the current workspace. Open **Settings** to choose an appearance or turn off recent activity. Returning to a view with Back or Forward closes Settings.
 
 - **Review findings across files.** In [Reports](https://este729z.github.io/genome-early-access/#mine-reports), filter by source or finding type and open the supporting records. Save the filtered findings as a text file on your device.
 - **Investigate a selection.** Open **Assessments** to review a file selection by type, size or time since modification. Switch between logical bytes and file count. Select a bar to narrow the list, then pick another group to combine filters. Remove individual filters with × or choose the selection again to reset. **Largest files** and **Ask** use the filtered files. Reloading clears this browser session.

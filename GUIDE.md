@@ -72,7 +72,11 @@ To inspect individual routes, find **Observed routes**, select a route and a cas
 
 ### Follow a potential dependency
 
-In Data Atlas, select a file and open **Consequences**. A direct reference has a supporting record. A chain of references suggests a possible impact, but does not prove a workflow would fail. Filter by evidence type, switch between list and table, or select **Full paths** to distinguish files with the same name. Open the cited passage before acting. Returning keeps your selection and map position.
+In **Data Atlas**, select a file and open **Consequences**. For example, if a summary names a spreadsheet and a board report names the summary, start at the summary. **Upstream** shows the spreadsheet. **Downstream** shows the report. Choose **Both ways** to see the chain. A confirmed reference shows a direct link. A longer chain suggests a possible impact. Neither establishes that moving a file will break a process.
+
+Use **Graph** to follow the steps, **List** to scan matches or **Table** to compare recorded details. Choose **Full paths** to distinguish identical names. In **Timeline**, personal files use modification dates and the demo uses recorded run times in UTC. Undated items appear separately. If a source changed after a report, check whether the report needs refreshing. File dates alone cannot tell you which version was used.
+
+Select a step to inspect its evidence and suggested next check. Review recorded owner, department, application, process or user details where available. **Not recorded** means the evidence is missing. Open the cited passage to check the actual wording. Return to the graph in the same session to resume the selected step, zoom and map position.
 
 ### Read a routing pilot’s first-year return
 
@@ -143,6 +147,10 @@ The browser compares file bytes. If two selections have the same name and conten
 **Refresh a focused check.** If Ask can no longer verify the selected files’ links, choose **Recheck** to repeat the scan for those files and answer the original question. Other filenames are used to detect ambiguous references.
 
 ## Workspace navigation
+
+Choose a destination in the sidebar or open **Menu** on a phone. The highlighted destination and page heading identify the current view. In My workspace, try **Analytics**, **Compare** or **AI Studio** with your own selection. Switch to the demo to explore sample records separately. Press **/** to search the active workspace and **Escape** once to dismiss search, even after typing.
+
+Open **Settings** from the sidebar. Press **Escape** to return to the sidebar control or the phone menu button. Back and Forward close the dialog when you change pages. A link to **#mine-settings** opens Settings over My workspace. The address then shows **#mine**. A link to a view cannot restore files after a reload. On a computer, collapsing the sidebar is remembered when local storage is available. Reset also expands it.
 
 - **Investigations:** select a check, file or matrix cell to follow its recorded connections; ambiguous names remain unresolved. Completed document checks refresh the same selection.
 - **Priorities:** open an impact bar or finding to inspect its supporting records and suggested next step. Demo urgency is fictional; personal checks do not estimate business impact.
