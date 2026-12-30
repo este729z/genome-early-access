@@ -10,9 +10,11 @@
 
 **Follow a pilot from evidence to a decision.** [Open AI Studio in the demo](https://este729z.github.io/genome-early-access/#ai). Follow the support proposal through **AI Opportunities** and **AI Readiness**. In **AI Pilot Lab**, choose **Run historical Replay** and select a ticket to inspect the fictional intake and outcome. **AI Business Case** separates measured results from assumptions. **AI Deployment** shows open checks and lets you download a blueprint. It does not deploy a model.
 
-**Try your own records.** Select authorized, de-identified exports in **Explorer** and choose **Explore AI uses**. AI Replay runs historical tests locally inside **AI Pilot Lab**. For supported routing and forecast tests, calculate costs to [prepare a review plan](GUIDE.md#work-through-ai-studio). Keep downloaded plans private because they include results and cost assumptions.
+**Try your own records.** Select authorized, de-identified exports in **Explorer** and choose **Explore AI uses**. AI Replay runs historical tests locally inside **AI Pilot Lab**. For supported routing and forecast tests, calculate costs to [prepare a review plan](GUIDE.md#work-through-ai-studio). For ticket routing, compare the classifier and keyword rule using your own setup, operating, review and error costs. Keep downloaded plans private because they include results and cost assumptions.
 
-**Try the dashboard.** Open [Demo Home](https://este729z.github.io/genome-early-access/#home) and select an owner under **Ownership**. Follow a figure back to its source. In [My workspace](https://este729z.github.io/genome-early-access/#mine), select files and use **Last modified** in the storage dashboard to narrow the view.
+**Read the Home briefing.** On [Demo Home](https://este729z.github.io/genome-early-access/#home), choose an owner under **Ownership**. Open a finding in **Changes, risks and next steps** to inspect the record behind it. In **Forecast**, compare a projection with the recorded September figure before using the pace to plan capacity.
+
+**Check your own files.** In [My workspace](https://este729z.github.io/genome-early-access/#mine), open **Analytics** and choose a month under **Last modified by month**. Each bar groups files in your current selection by their last change. One inventory cannot show how much storage you used in previous months or predict when it will fill up.
 
 **Check what a change could affect.** In Data Atlas, choose **Consequences** to trace a reference, inspect its evidence and see where a dependency is only inferred. Expand a dashboard chart to explore it with the keyboard. For routing pilots, the first-year return now accounts for the cost of new mistakes.
 
