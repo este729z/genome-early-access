@@ -106,7 +106,7 @@ Under **My files**, choose the task that fits the evidence you have. The results
 
 ## Find instructions by task
 
-[Use your own files](#open-your-files) · [Search documents](#search-your-documents) · [Trace a decision](#trace-a-decision) · [Follow references](#follow-links-between-files) · [Plan a move](#plan-a-move-and-check-the-copy)
+[Use your own files](#open-your-files) · [Search documents](#search-your-documents) · [Trace a decision](#trace-a-decision) · [Follow references](#follow-links-between-files) · [Plan a move](#plan-a-move-and-check-the-copy) · [Migration impact and dependencies](#analyze-migration-impact-and-business-dependencies)
 
 [Dashboard](https://este729z.github.io/genome-early-access/#home) · [Storage and folders](#storage-and-folders) · [Compare business records](#compare-business-records) · [AI pilots](#find-a-use-for-ai) · [Connections](#connect-a-source) · [Desktop](#desktop-preview-guide)
 
@@ -1117,6 +1117,18 @@ Planning to move a folder? In **Data Atlas**, narrow the view to the folder or f
 Move previews keep links between added files available for review, even when no references cross the proposed boundary.
 
 **Compare destinations** in an Atlas move preview to see which Windows, macOS and Linux naming rules affect your proposed files. Inspect flagged paths, choose a destination and enter a copy window capacity to plan the order. If another investigation is open, confirm before replacing it. These checks do not test permissions or free space, and no files are copied.
+
+### Analyze migration impact and business dependencies
+
+These checks use exports you select in [My workspace](https://este729z.github.io/genome-early-access/#mine-ask). In **Ask → Analyze a table**, open a complete CSV, TSV or visible workbook sheet with up to 500 data rows. Each check appears only when the table has the columns it needs:
+
+- **Sequence application migrations** · `application`, `depends_on` and `earliest`, with the full plan columns described under [Search your documents](#search-your-documents).
+- **Check migration impact** · `run_id`, `minute_utc` and `transfer_mbps`, one row per application per UTC minute.
+- **Can we retire this storage?** · `source`, `check`, `subject` and `result`.
+- **Review a business split** · `snapshot`, `asset_id`, `entity` and `grants`, with the matching access plan in the same selection.
+- **Apply your relationship rules** · any data export together with a separate CSV or TSV model. Add `required_available` to simulate an outage, move or retirement.
+
+These are read-only reviews of the records you supply. They do not connect to live systems, move data or prove that an application depends on another. GENOME Desktop is not required. To see a worked example with fictional data first, open [the order history data flow](https://este729z.github.io/genome-early-access/#atlas-3-impact) and expand **Simulate business impact**.
 
 ### Estimate transfer time and plan the copy order
 

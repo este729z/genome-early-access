@@ -20,7 +20,7 @@
 
 **Ask a follow-up.** Try “How many files under 100 bytes?” on a collection with small files, then “Now median size” and “Now by folder”. For a spreadsheet, use the guided calculation controls to filter groups, rank them by another measure and inspect the original rows. [See the walkthrough](GUIDE.md#investigate-a-dashboard-result).
 
-[Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data. Use **Preview a folder move** to check proposed paths against loaded files for Windows, macOS and Linux.
+[Solutions](https://este729z.github.io/genome-early-access/#solutions) starts with **My files**. Ask questions across documents, investigate a decision, review duplicates, compare storage, trace dependencies, check a migration, analyze migration impact and business dependencies, evaluate AI opportunities or prepare a report. Choose **Examples** for separate walkthroughs using fictional data. Use **Preview a folder move** to check proposed paths against loaded files for Windows, macOS and Linux.
 
 **Apply your own metadata rules.** In **Ask → Analyze a table**, open one table and select **Customer metadata plugin**. Start with the example or install a JSON definition. Review the source cells behind each label and export the projected results as JSON Lines. [Author and reuse a plugin](GUIDE.md#install-a-customer-metadata-plugin).
 
@@ -28,7 +28,7 @@
 
 **Check a suggestion.** With an available browser model and on-device interpretation enabled, **Suggest calculation** proposes a calculation for review. Ask can flag a different measure, filter or ranking when it can independently match your question to the columns. It can miss a misunderstanding. Verify the plan and inspect the source cells.
 
-**Planning a migration?** Use the [input guide](GUIDE.md) to review access across a business split, sequence application moves or check whether a storage source still has consumers. These reviews use the records you select and leave your storage unchanged.
+**Planning a migration?** In **Ask → Analyze a table**, review access across a business split, sequence application moves, check transfer impact, apply your own relationship rules or check whether a storage source still has consumers. [See which columns each check needs](GUIDE.md#analyze-migration-impact-and-business-dependencies). These reviews use the records you select and leave your storage unchanged.
 
 While GENOME checks a large selection, you can **Pause** after the current read and **Resume** in the same tab. After selecting files in Explorer, open **Solutions** in your workspace and choose **Ask about selected files** to limit a new question to those files. The regular Ask link keeps your current Ask scope.
 
